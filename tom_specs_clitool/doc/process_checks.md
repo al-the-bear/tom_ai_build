@@ -36,6 +36,7 @@ package folder does the same.
 | `:spec-operations` | `<doc.tomspecs.yaml>... [--json]` | The operation registry agrees with itself: ids and names, the screens' primary actions, idempotency keys, the error codes the texts name, the business-object twins (findings, exit `1`); members typed unlike their primary entity's attributes (warnings); see [The operation registry](#the-operation-registry). |
 | `:spec-data-model` | `<doc.tomspecs.yaml>... [--json]` | The data model agrees with itself: keys' columns and foreign keys are attributes of their entity, enumeration attributes name their enum, business objects' key states are their entity's states (findings, exit `1`); relationship summaries and uuid attributes against the relationships (warnings); see [The data model](#the-data-model). |
 | `:spec-message-keys` | `<doc.tomspecs.yaml>... [--json]` | The message-key registry: no key twice, every key with its default copy and the placeholders it declares, a copy key on every enum value and error code, every key a field or text names registered; all findings (exit `1`); see [The message keys](#the-message-keys). |
+| `:spec-usage` | `<doc.tomspecs.yaml>... [--json]` | The registry entries nothing reaches, per kind — external systems, interfaces, screens, operations, rules, acceptance criteria, entities, actors —, as warnings (exit `0`); reviewed leads in `checks/usage_exceptions.yaml` stay quiet; see [What nothing reaches](#what-nothing-reaches). |
 | `:spec-fill-frem` | `<doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>]` | Fills every functional requirement's `FREM` (version, last modified, modified by) from the document's git history; see [Filling FREM from git](#filling-frem-from-git). |
 | `:spec-sync-report` | `<doc.tomspecs.yaml>… [--pairs <ids>] [--at-gate] [--json]` | The document-set validation; a set holding a release document `PRM` is checked with its Blueprint too; see [Checking a release document with its Blueprint](#checking-a-release-document-with-its-blueprint). |
 | `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
@@ -199,6 +200,47 @@ exit code alone.
 | G role lists | warning | A human actor (`ACEN`, `actorKind` human or unset) has no user category (`UCE`) of its name, or a user category no human actor; an actor or user category is not in the stakeholder register (`STKRE`); a role group (`AZGR`) names a role no role definition (`AZRO`) defines, or a defined role is in no group (when groups exist); a column of the role matrix's table (`ROMA`) is no defined role, or a defined role has no column and the matrix's text does not name it; a defined role is not in the role model's `roleKeys`, or a `roleKeys` role is not defined. Names are compared ignoring case. |
 | H entitlements | finding | An entitlement key an authorization requirement names (`AZREQ-ENTL` of an operation or screen), or a key the role matrix's text writes as a code span, is no entitlement of the list (`ENT`) nor a sub-key of one; a key of the matrix's key table (the first column of its first table) is not in the list, or an entitlement of the list is not in the key table. A key the role model lists under `notEntitlements` (a rejected design the text names) passes. Without an entitlement list nothing is checked. |
 | I process roles | warning | A process role's title (`PCROL`) names no actor, user category, stakeholder (register, primary or secondary) or role: none of their names, or of the parts of an `A / B` name, is the title or a whole word or phrase of it (a plural `s` allowed). |
+
+## What nothing reaches
+
+`:spec-usage` reads the document set and lists, per element kind, the entries
+no reference field, link row or text names. A reference field is a form field
+whose model declaration names its target (`refersTo`); a text is any other
+value, read with every inline mark accepted (a reference field's value is read
+as text too, for the ids its prose names, except where a screen's reach is
+judged). A lead can be right — a screen opened by a link in a mail — so every
+code is a warning, and a kind is read only when the set holds its registry.
+
+| Code | When |
+| --- | --- |
+| `externalSystemUnused` | An external system (`EXSYCO`) no reference field names and no interface (`EIE`) names in its text. |
+| `interfaceUnmentioned` | An external interface (`EIE`) the architecture (`SOAT`) or the quality model (`QACM`) names neither by its id nor by its title; the message names which. |
+| `screenUnreached` | A screen (`SCREN`) no navigation reaches: a navigation item, utility item, deep link, tab, drill-down, element or action navigating to it, the landing screens of the navigation overview, a report shown on it, or a transition, action or client entry targeting one of its routes (`SCRTEN` with its `screenId`); nor another screen, the information architecture, the navigation model or the screen flow naming its id or its key as a code span (`` `USERS` `` of `SCREN-ITEM-USERS`). The route map's own `screenId` leads nowhere. |
+| `operationUnused` | An operation (`SVOPE`) no use-case step performs (`serverOperation` of a main, extension, alternative or scenario step) and no requirement (`FRE`, `TERQ`, `SECRQ`, `ORRQ`) names. |
+| `ruleUnnamed` | A business rule (`BIRU`) no reference field and no text outside the rule names, by its id or the number its headline starts with (`BR-12`). |
+| `ruleTitleDuplicate` | Two rules of one document carry one title (its leading number left out, case ignored); reported at the second. |
+| `criterionUncited` | An acceptance criterion (`ACE`) of a requirement no test scenario (`TSSC`) or end-to-end design (`ETETS`) cites: `FR-12 AC-3`, lists (`FR-12 AC-1, AC-2 and AC-4`), ranges (`AC-1 to AC-5`, `AC-1 … AC-5`, `AC-1–AC-5`) and `` FR-12 `ACE-CRIT-3` ``; the requirement's number is the one its headline starts with, the criterion's the last of its id. Read only when the set holds a test scenario or design. |
+| `entityWithoutFunctionRow` | An entity (`DAENT`) no function-to-data row (`FNDMX.entityName`) names. |
+| `entityWithoutBusinessObject` | An entity no business object (`BJOEN`) names, in its headline or text. |
+| `entityWithoutGlossaryEntry` | An entity no glossary entry (`GLENT`: its headline, term or acronym) names, by its name or its name as words (`UserAccount`, `user account`); a plural counts. |
+| `actorWithoutGlossaryEntry` | An actor (`ACEN`) no glossary entry names: its headline without a leading number (`ACT-01` of `ACT-01 Order Clerk`), each part of an `A / B` title, a title without its `(detail)`. |
+
+A reviewed lead goes into `<spec-root>/checks/usage_exceptions.yaml`, each
+with the warning's code, the entry (its section id or its name) and why it is
+right as it stands:
+
+```yaml
+exceptions:
+  - code: screenUnreached
+    entry: SCREN-ITEM-DEVICE-VERIFICATION
+    reason: Opened at the address the device shows, not by navigation.
+```
+
+An exception without its entry or reason, or with an unknown code, is a usage
+error (exit `2`). An exception no lead matches is printed as `STALE`: the lead
+was fixed, or the entry renamed. `--json` prints `spec-usage`: `entries` (per
+class section id), `counts`, the `warnings` (code, document, path, entry,
+name, message), `quieted` and `unusedExceptions`.
 
 ## The ISO/IEC 25010 cross-map
 
@@ -1252,6 +1294,7 @@ kept in its spec root's `checks/` folder and reviewed like code:
 | `coverage_rows.yaml`, `coverage_reasons.yaml` | `coverage` (required) | The rows of the coverage table and the rules classing an empty section |
 | `project_idea_coverage.yaml` | `project-idea-coverage` (optional) | `exclusions`: each Project Idea id not cited, with its `reason` and the `record` that excludes it |
 | `text_references.yaml` | `text-references` (optional) | `kinds` (per kind the patterns of its identifiers), `extension` (the use-case extension pattern), `exceptions` (identifiers never reported), `ignore` (patterns of identifiers never reported) |
+| `usage_exceptions.yaml` | `usage` (optional) | `exceptions`: the reviewed leads, each `{code, entry, reason}` |
 | `question_register.yaml` | `question-register` (optional) | `prefixes` (the question-id prefixes), `groups` (one count column each: `key`, `label` with `{max}`, `prefix`, `from`, `to`) and `statuses` (`key`, `label`, `waiting`) |
 
 Without `question_register.yaml` every upper-case prefix is a question id, each

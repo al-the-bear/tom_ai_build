@@ -42,6 +42,7 @@ const Map<String, String> specCheckCommandNames = {
   'operations': 'spec-operations',
   'data-model': 'spec-data-model',
   'message-keys': 'spec-message-keys',
+  'usage': 'spec-usage',
 };
 
 /// [specChecksCommands]' usage line of [check], with the check id replaced by
@@ -130,6 +131,10 @@ const Map<String, String> specChecksCommands = {
       'registry: no key twice, every key with its default copy and its '
       'placeholders, a copy key for every enum value and error code, every '
       'key a field or text names registered',
+  'usage':
+      'usage <doc.tomspecs.yaml>... [--json] — the registry entries no '
+      'reference field, link row or text names, per kind, as warnings; '
+      'reviewed leads in checks/usage_exceptions.yaml stay quiet',
 };
 
 /// The top-level options; a check's own arguments follow its name and are
@@ -193,6 +198,7 @@ int runSpecChecks(List<String> arguments, {IOSink? out, IOSink? err}) {
       'operations' => _operations(args, o, e),
       'data-model' => _dataModel(args, o, e),
       'message-keys' => _messageKeys(args, o, e),
+      'usage' => _specUsage(args, specRoot, o, e),
       _ => 2,
     };
   } on _Usage catch (u) {
@@ -1581,4 +1587,62 @@ int _messageKeys(List<String> args, IOSink o, IOSink e) {
     'key — ${report.findings.length} finding(s) ${report.counts}',
   );
   return code;
+}
+
+int _specUsage(List<String> args, String? specRoot, IOSink o, IOSink e) {
+  final json = _flag(args, '--json');
+  if (args.isEmpty) throw _Usage();
+  final docs = <String, SpecDocument>{};
+  for (final path in args) {
+    final text = _read(path);
+    try {
+      docs[p.basename(path)] = _definitionOf(text).decode(text);
+    } on Exception catch (x) {
+      e.writeln('DECODE FAILED: $path: $x');
+      return 1;
+    } on ArgumentError catch (x) {
+      e.writeln('DECODE FAILED: $path: ${x.message}');
+      return 1;
+    }
+  }
+  final data = _checkData(
+    specRootOf(args.first, specRoot),
+    'usage_exceptions.yaml',
+  );
+  final List<UsageException> exceptions;
+  try {
+    exceptions = data == null ? const [] : UsageException.parse(data);
+  } on FormatException catch (x) {
+    throw _Usage(x.message);
+  }
+  final report = checkUsage(somSpecModel, docs, exceptions: exceptions);
+  if (json) {
+    o.writeln(
+      const JsonEncoder.withIndent('  ').convert({
+        'format': 'spec-usage',
+        'entries': report.entries,
+        'counts': report.counts,
+        'warnings': [for (final w in report.warnings) w.toJson()],
+        'quieted': report.quieted.length,
+        'unusedExceptions': [
+          for (final x in report.unused) {'code': x.code, 'entry': x.entry},
+        ],
+      }),
+    );
+    return 0;
+  }
+  for (final w in report.warnings) {
+    o.writeln('WARNING   $w');
+  }
+  for (final x in report.unused) {
+    o.writeln(
+      'STALE     usage_exceptions.yaml: ${x.code} ${x.entry} matches no lead',
+    );
+  }
+  o.writeln(
+    'usage     ${report.warnings.length} warning(s) ${report.counts}, '
+    '${report.quieted.length} quieted by exceptions, '
+    '${report.unused.length} stale exception(s)',
+  );
+  return 0;
 }

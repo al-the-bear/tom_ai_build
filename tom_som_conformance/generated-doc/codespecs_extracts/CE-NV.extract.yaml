@@ -15,7 +15,7 @@ extract:
     citableParts: ["CE-EN", "CE-EL", "CE-FM", "CE-TX", "CE-VA", "CE-AC", "CE-SC", "CE-API", "CE-ST", "CE-AZ", "CE-ER", "CE-AU", "CE-ID", "CE-NT", "CE-RP"]
   document:
     root: "SBP"
-    entryCount: 91
+    entryCount: 97
   entries:
     - sectionId: "content"
       headline: null
@@ -1026,6 +1026,18 @@ extract:
       units: ["meridian_codespec_client"]
       value: "Single column"
     - sectionId: "content"
+      headline: null
+      instanceId: null
+      path: "SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screenFlow/navigationModel/overview/content"
+      className: "NavigationOverview"
+      fieldName: "content"
+      formField: "defaultLandingScreen"
+      routedBy: "CodeSpecPart.navigation"
+      routedAt: "NavigationOverview"
+      routingNote: "CE-NV — navigation / routing structure."
+      units: ["meridian_codespec_client"]
+      value: "SCREN-ITEM-SCR-01"
+    - sectionId: "content"
       headline: "Order work list route"
       instanceId: "SCRTEN-ROUT-1"
       path: "SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screenFlow/screenRouteMap/SCRTEN-ROUT-LST-1/content"
@@ -1109,3 +1121,63 @@ extract:
       routingNote: "CE-NV — a route definition: the stable target of every navigation."
       units: ["meridian_codespec_client"]
       value: "orderId"
+    - sectionId: "content"
+      headline: "Open an order from the work list"
+      instanceId: "SCTREN-TRAN-1"
+      path: "SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screenFlow/screenRouteMap/SCTREN-TRAN-LST-1/content"
+      className: "ScreenTransitionEntry"
+      fieldName: "content"
+      formField: "sourceRouteId"
+      routedBy: "CodeSpecPart.navigation"
+      routedAt: "ScreenTransitionEntry"
+      routingNote: "CE-NV — a conditional navigation edge keyed by (source route, action, outcome)."
+      units: ["meridian_codespec_client"]
+      value: "order-work-list"
+    - sectionId: "content"
+      headline: "Open an order from the work list"
+      instanceId: "SCTREN-TRAN-1"
+      path: "SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screenFlow/screenRouteMap/SCTREN-TRAN-LST-1/content"
+      className: "ScreenTransitionEntry"
+      fieldName: "content"
+      formField: "actionId"
+      routedBy: "CodeSpecPart.navigation"
+      routedAt: "ScreenTransitionEntry"
+      routingNote: "CE-NV — a conditional navigation edge keyed by (source route, action, outcome)."
+      units: ["meridian_codespec_client"]
+      value: "SCR-01-ACT-1"
+    - sectionId: "content"
+      headline: "Open an order from the work list"
+      instanceId: "SCTREN-TRAN-1"
+      path: "SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screenFlow/screenRouteMap/SCTREN-TRAN-LST-1/content"
+      className: "ScreenTransitionEntry"
+      fieldName: "content"
+      formField: "outcome"
+      routedBy: "CodeSpecPart.navigation"
+      routedAt: "ScreenTransitionEntry"
+      routingNote: "CE-NV — a conditional navigation edge keyed by (source route, action, outcome)."
+      units: ["meridian_codespec_client"]
+      value: "success"
+    - sectionId: "content"
+      headline: "Open an order from the work list"
+      instanceId: "SCTREN-TRAN-1"
+      path: "SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screenFlow/screenRouteMap/SCTREN-TRAN-LST-1/content"
+      className: "ScreenTransitionEntry"
+      fieldName: "content"
+      formField: "targetRouteId"
+      routedBy: "CodeSpecPart.navigation"
+      routedAt: "ScreenTransitionEntry"
+      routingNote: "CE-NV — a conditional navigation edge keyed by (source route, action, outcome)."
+      units: ["meridian_codespec_client"]
+      value: "order-detail"
+    - sectionId: "content"
+      headline: "Open an order from the work list"
+      instanceId: "SCTREN-TRAN-1"
+      path: "SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screenFlow/screenRouteMap/SCTREN-TRAN-LST-1/content"
+      className: "ScreenTransitionEntry"
+      fieldName: "content"
+      formField: "presentationMode"
+      routedBy: "CodeSpecPart.navigation"
+      routedAt: "ScreenTransitionEntry"
+      routingNote: "CE-NV — a conditional navigation edge keyed by (source route, action, outcome)."
+      units: ["meridian_codespec_client"]
+      value: "replace"

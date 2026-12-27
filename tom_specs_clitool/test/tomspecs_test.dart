@@ -22,7 +22,8 @@ import '../bin/tomspecs.dart';
 /// rendition and its merge back) after `spec-render`, `spec-mark-secondary`
 /// (the marker tool) after `spec-accept-marks`, the text references
 /// `spec-text-references`, the operation registry `spec-operations`, the
-/// data model `spec-data-model`, the message keys `spec-message-keys` and
+/// data model `spec-data-model`, the message keys `spec-message-keys`, the
+/// registry entries nothing reaches `spec-usage` and
 /// `spec-fill-frem` (FREM from git) after `spec-coverage`, and the document-set commands
 /// `spec-sync-report` … `spec-prm-migrate` after `spec-fill-frem` (with
 /// `spec-normalize`, the one-time pass, after `spec-derive-fields`, and
@@ -60,6 +61,7 @@ const _tsb7 = [
   'spec-operations',
   'spec-data-model',
   'spec-message-keys',
+  'spec-usage',
   'spec-fill-frem',
   'spec-sync-report',
   'spec-backfill',

@@ -48,6 +48,15 @@ export 'src/spec_checks/message_keys_check.dart'
         checkMessageKeys,
         messageKeyFindingCodes,
         messagePlaceholders;
+export 'src/spec_checks/usage_check.dart'
+    show
+        UsageException,
+        UsageReport,
+        UsageWarning,
+        checkUsage,
+        criterionCitations,
+        screenNavigationFields,
+        usageWarningCodes;
 export 'src/spec_checks/operations_check.dart'
     show
         OperationFinding,

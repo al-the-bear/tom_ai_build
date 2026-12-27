@@ -34,6 +34,9 @@
   warnings (`CrossCheckReport.warnings`), H the entitlements as findings; the
   role model's optional `notEntitlements` lists keys a text names as no key.
   `SbpNode` reads the Blueprint's YAML tree with document paths.
+- `spec_checks.dart`: `checkUsage`, the registry entries nothing reaches per
+  kind, as warnings with reviewed exceptions (`UsageException`,
+  `usage_exceptions.yaml`; `tomspecs :spec-usage`), and `criterionCitations`.
 - `spec_checks.dart`: `checkDataModel`, the data model against itself —
   keys' columns and foreign keys, enumeration attributes' enums, business
   objects' key states, relationship summaries and uuid attributes

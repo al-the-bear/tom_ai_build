@@ -3155,6 +3155,11 @@ document:
                         description: |2-
                           The new quantity failed validation or reservation.
         SCFLST screenFlow:
+          NAMO navigationModel:
+            NAOV overview:
+              content:
+                defaultLandingScreen: |2-
+                  SCREN-ITEM-SCR-01
           SCRTMP screenRouteMap:
             SCRTEN-ROUT-LST routes:
               SCRTEN-ROUT-1:
@@ -3179,6 +3184,21 @@ document:
                     SCREN-ITEM-SCR-02
                   routeParameters: |2-
                     orderId
+            SCTREN-TRAN-LST transitions:
+              SCTREN-TRAN-1:
+                headline: |2-
+                  Open an order from the work list
+                content:
+                  sourceRouteId: |2-
+                    order-work-list
+                  actionId: |2-
+                    SCR-01-ACT-1
+                  outcome: |2-
+                    success
+                  targetRouteId: |2-
+                    order-detail
+                  presentationMode: |2-
+                    replace
       XDFU designFollowUp:
         ACCESS accessibility:
           ACCESS-ACCE accessibilityOverviewContent:

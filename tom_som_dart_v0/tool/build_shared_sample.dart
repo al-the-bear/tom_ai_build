@@ -2071,6 +2071,20 @@ void _authorScreenRoutes(D00SolutionBlueprint sbp) {
     ..routePath = '/orders/:orderId'
     ..screenId = 'SCREN-ITEM-SCR-02'
     ..routeParameters = 'orderId';
+
+  // How the user reaches the screens: the work list is where a session
+  // lands, and its open action leads to the detail.
+  final flow = sbp.experienceAndInterfaceDesign.experienceCodeSpecs.screenFlow;
+  final open = flow.screenRouteMap.transitions.add();
+  open.$headline = 'Open an order from the work list';
+  open.content
+    ..sourceRouteId = 'order-work-list'
+    ..actionId = 'SCR-01-ACT-1'
+    ..outcome = ScreenFlowOutcome.success
+    ..targetRouteId = 'order-detail'
+    ..presentationMode = ScreenPresentationMode.replace;
+  flow.navigationModel.overview.content.defaultLandingScreen =
+      'SCREN-ITEM-SCR-01';
 }
 
 // ---------------------------------------------------------------------------

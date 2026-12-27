@@ -2968,6 +2968,14 @@ Description: The new quantity failed validation or reservation.
 
 [Also in [XDS SCFLST](xds.tomspecs.md#SCFLST), held there]{.linked}
 
+##### <!--[NAMO]--> <a id="NAMO"></a> Navigation Model
+
+###### <!--[NAOV]--> <a id="NAOV"></a> Overview
+
+| TomSpecField | Value |
+| --- | --- |
+| DefaultLandingScreen | [SCREN-ITEM-SCR-01](#SCREN-ITEM-SCR-01) |
+
 ##### <!--[SCRTMP]--> <a id="SCRTMP"></a> Screen Route Map
 
 ###### <!--[SCRTEN-ROUT-LST]--> <a id="SCRTEN-ROUT-LST"></a> Routes
@@ -2978,6 +2986,16 @@ Description: The new quantity failed validation or reservation.
 | --- | --- | --- | --- | --- | --- |
 | <a id="SCRTEN-ROUT-1"></a>SCRTEN-ROUT-1 | Order work list route | order-work-list | /orders | [SCREN-ITEM-SCR-01](#SCREN-ITEM-SCR-01) | |
 | <a id="SCRTEN-ROUT-2"></a>SCRTEN-ROUT-2 | Order detail route | order-detail | /orders/:orderId | [SCREN-ITEM-SCR-02](#SCREN-ITEM-SCR-02) | orderId |
+
+:::
+
+###### <!--[SCTREN-TRAN-LST]--> <a id="SCTREN-TRAN-LST"></a> Transitions
+
+::: {.records}
+
+| Id | Title | SourceRouteId | ActionId | Outcome | TargetRouteId | PresentationMode |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="SCTREN-TRAN-1"></a>SCTREN-TRAN-1 | Open an order from the work list | order-work-list | SCR-01-ACT-1 | success | order-detail | replace |
 
 :::
 

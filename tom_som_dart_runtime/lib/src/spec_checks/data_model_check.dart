@@ -11,10 +11,10 @@
 library;
 
 import '../spec_document.dart';
+import 'check_items.dart';
 import '../spec_model.dart';
 import '../spec_reflection.dart';
 import '../spec_review_annotations.dart' show applyInlineMarksText;
-import '../spec_section_id.dart';
 
 /// The finding codes, in report order.
 const dataModelFindingCodes = [
@@ -121,18 +121,18 @@ class DataModelReport {
 
 class _Entity {
   _Entity(this.item, this.name);
-  final _Item item;
+  final CheckItem item;
   final String name;
 
   /// Attribute item → its names (headline, column name).
-  final attributes = <_Item, Set<String>>{};
+  final attributes = <CheckItem, Set<String>>{};
 
   bool hasAttribute(String name) =>
       name == implicitIdAttribute ||
       attributes.values.any((n) => n.contains(name));
 
   /// The attribute named [ref]: by its id, headline or column name.
-  _Item? attribute(String ref) {
+  CheckItem? attribute(String ref) {
     for (final e in attributes.entries) {
       if (e.key.id == ref || e.value.contains(ref)) return e.key;
     }
@@ -151,7 +151,7 @@ DataModelReport checkDataModel(
 
   for (final name in documents.keys.toList()..sort()) {
     final doc = documents[name]!;
-    final its = _items(refl, doc);
+    final its = checkItems(refl, doc);
     void add(String code, String path, String message, {String? field}) =>
         out.add(
           DataModelFinding(
@@ -165,12 +165,12 @@ DataModelReport checkDataModel(
 
     // The entities, with their attributes.
     final entities = <_Entity>[];
-    for (final e in its['DAENT'] ?? const <_Item>[]) {
+    for (final e in its['DAENT'] ?? const <CheckItem>[]) {
       entityCount++;
       final entityName =
           _read(doc, '${e.path}/DAENT-IDEN', 'entityName') ?? e.headline;
       final entity = _Entity(e, entityName);
-      for (final a in its['DAATT'] ?? const <_Item>[]) {
+      for (final a in its['DAATT'] ?? const <CheckItem>[]) {
         if (_owner(a, its['DAENT']!) != e) continue;
         entity.attributes[a] = {
           if (a.headline.isNotEmpty) a.headline,
@@ -197,11 +197,11 @@ DataModelReport checkDataModel(
     }
 
     final enums = <String, Set<String>>{};
-    for (final en in its['DMENE'] ?? const <_Item>[]) {
+    for (final en in its['DMENE'] ?? const <CheckItem>[]) {
       final enumName = _read(doc, '${en.path}/content', 'enumName');
       if (enumName == null) continue;
       enums[enumName] = {
-        for (final v in its['DMEVA'] ?? const <_Item>[])
+        for (final v in its['DMEVA'] ?? const <CheckItem>[])
           if (_owner(v, its['DMENE']!) == en)
             ?_read(doc, '${v.path}/content', 'valueId'),
       };
@@ -209,7 +209,7 @@ DataModelReport checkDataModel(
 
     // 1. A key's columns are attributes of its entity.
     for (final entity in entities) {
-      for (final k in its['KEATT'] ?? const <_Item>[]) {
+      for (final k in its['KEATT'] ?? const <CheckItem>[]) {
         if (_owner(k, its['DAENT']!) != entity.item) continue;
         final columns = _read(doc, '${k.path}/content', 'keyColumns');
         for (final c in _list(columns)) {
@@ -226,12 +226,12 @@ DataModelReport checkDataModel(
 
     // 2. A relationship's foreign-key attribute is one of the entity on the
     // side its foreign-key location names.
-    final foreignKeys = <_Item>{};
+    final foreignKeys = <CheckItem>{};
     final linked = <_Entity, Set<_Entity>>{};
-    for (final r in its['ENRLE'] ?? const <_Item>[]) {
+    for (final r in its['ENRLE'] ?? const <CheckItem>[]) {
       relationshipCount++;
       final participants = [
-        for (final p in its['PARTI'] ?? const <_Item>[])
+        for (final p in its['PARTI'] ?? const <CheckItem>[])
           if (p.path.startsWith('${r.path}/')) p,
       ];
       final source =
@@ -309,7 +309,7 @@ DataModelReport checkDataModel(
     // 4. A business object's key states are values of its entity's state
     // enum: the entity of the object's name, its enumeration attribute
     // `state` (else `status`), that attribute's domain enum.
-    for (final bo in its['BJOEN'] ?? const <_Item>[]) {
+    for (final bo in its['BJOEN'] ?? const <CheckItem>[]) {
       objectCount++;
       final states = _list(_read(doc, '${bo.path}/BJOEN-LIFE', 'keyStates'));
       if (states.isEmpty) continue;
@@ -380,7 +380,7 @@ DataModelReport checkDataModel(
     // column one of its keys names — is a relationship's foreign key.
     for (final entity in entities) {
       final keyColumns = {
-        for (final k in its['KEATT'] ?? const <_Item>[])
+        for (final k in its['KEATT'] ?? const <CheckItem>[])
           if (_owner(k, its['DAENT']!) == entity.item)
             ..._list(_read(doc, '${k.path}/content', 'keyColumns')),
       };
@@ -437,7 +437,7 @@ String? _read(SpecDocument doc, String path, String field) {
 }
 
 /// The nearest of [owners] above [item], walking up its path.
-_Item? _owner(_Item item, List<_Item> owners) {
+CheckItem? _owner(CheckItem item, List<CheckItem> owners) {
   final byPath = _ownerIndex[owners] ??= {for (final o in owners) o.path: o};
   var p = item.path;
   while (true) {
@@ -451,42 +451,4 @@ _Item? _owner(_Item item, List<_Item> owners) {
 
 /// The owners by path, per owner list (identity: one list per kind and
 /// document).
-final _ownerIndex = Expando<Map<String, _Item>>();
-
-class _Item {
-  _Item(this.path, this.id, this.headline);
-  final String path;
-  final String id;
-  final String headline;
-}
-
-/// The list items of [doc] by their class's section id, in document order.
-Map<String, List<_Item>> _items(SpecReflection refl, SpecDocument doc) {
-  final out = <String, List<_Item>>{};
-  for (final listPath in doc.listPaths.toList()..sort()) {
-    final res = refl.resolve(listPath);
-    final items = doc.listItems(listPath);
-    for (var i = 0; i < items.length; i++) {
-      final sid = refl.resolve(items[i])?.targetClass?.sectionId;
-      if (sid == null) continue;
-      out
-          .putIfAbsent(sid, () => [])
-          .add(
-            _Item(
-              items[i],
-              effectiveListItemSectionId(
-                storedId: doc.itemSectionId(items[i]),
-                pattern: res?.field?.sectionIdPattern,
-                position: i + 1,
-                fallbackStem: res?.field?.name ?? listPath.split('/').last,
-              ),
-              applyInlineMarksText(
-                doc.headline(items[i]) ?? '',
-                accept: false,
-              ).trim(),
-            ),
-          );
-    }
-  }
-  return out;
-}
+final _ownerIndex = Expando<Map<String, CheckItem>>();

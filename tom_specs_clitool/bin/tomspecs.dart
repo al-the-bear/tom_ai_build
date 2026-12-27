@@ -530,6 +530,17 @@ final List<TomspecsCommand> tomspecsCommands = [
     ],
   ),
   _check(
+    'spec-usage',
+    'usage',
+    'List the registry entries nothing reaches, as warnings',
+    options: const [
+      OptionDefinition.flag(
+        name: 'json',
+        description: 'Print the report as JSON.',
+      ),
+    ],
+  ),
+  _check(
     'spec-fill-frem',
     'fill-frem',
     "Fill each functional requirement's FREM from the document's git history",

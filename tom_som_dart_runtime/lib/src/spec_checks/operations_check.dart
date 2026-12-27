@@ -10,10 +10,10 @@
 library;
 
 import '../spec_document.dart';
+import 'check_items.dart';
 import '../spec_model.dart';
 import '../spec_reflection.dart';
 import '../spec_review_annotations.dart' show applyInlineMarksText;
-import '../spec_section_id.dart';
 
 /// The finding codes, in report order.
 const operationFindingCodes = [
@@ -158,7 +158,7 @@ OperationsReport checkOperations(
   final refl = SpecReflection(model);
   final out = <OperationFinding>[];
   final items = {
-    for (final e in documents.entries) e.key: _items(refl, e.value),
+    for (final e in documents.entries) e.key: checkItems(refl, e.value),
   };
 
   // The set's error codes, and its entities with their attributes' types.
@@ -178,13 +178,13 @@ OperationsReport checkOperations(
       }
     }
     final its = items[e.key]!;
-    for (final entity in its['DAENT'] ?? const <_Item>[]) {
+    for (final entity in its['DAENT'] ?? const <CheckItem>[]) {
       final name =
           _read(doc, '${entity.path}/DAENT-IDEN', 'entityName') ??
           entity.headline;
       if (name.isEmpty) continue;
       final types = entityTypes.putIfAbsent(name, () => {});
-      for (final a in its['DAATT'] ?? const <_Item>[]) {
+      for (final a in its['DAATT'] ?? const <CheckItem>[]) {
         if (!a.path.startsWith('${entity.path}/')) continue;
         final t = _read(doc, '${a.path}/DAATT-DATA', 'dataType');
         if (t != null && a.headline.isNotEmpty) types[a.headline] ??= t;
@@ -213,8 +213,8 @@ OperationsReport checkOperations(
         );
 
     // The operations by name.
-    final ops = <String, _Item>{};
-    for (final op in its['SVOPE'] ?? const <_Item>[]) {
+    final ops = <String, CheckItem>{};
+    for (final op in its['SVOPE'] ?? const <CheckItem>[]) {
       operations++;
       final content = '${op.path}/content';
       final opName = _read(doc, content, 'operationName') ?? '';
@@ -246,7 +246,7 @@ OperationsReport checkOperations(
 
       // 3. idempotentWithKey exactly when the request has an idempotency key.
       final idem = _read(doc, '${op.path}/SVOCT', 'idempotency') ?? '';
-      final hasKey = (its['SVOPM'] ?? const <_Item>[]).any(
+      final hasKey = (its['SVOPM'] ?? const <CheckItem>[]).any(
         (m) =>
             m.path.startsWith('${op.path}/SVOPM-REQM-LST-') &&
             m.headline.toLowerCase().replaceAll(RegExp('[^a-z]'), '') ==
@@ -293,7 +293,7 @@ OperationsReport checkOperations(
       final entity = _read(doc, content, 'primaryDataEntity');
       final types = entity == null ? null : entityTypes[entity];
       if (types != null) {
-        for (final m in its['SVOPM'] ?? const <_Item>[]) {
+        for (final m in its['SVOPM'] ?? const <CheckItem>[]) {
           if (!m.path.startsWith('${op.path}/')) continue;
           final attrType = types[m.headline];
           final memberType = _read(doc, '${m.path}/content', 'memberType');
@@ -316,12 +316,12 @@ OperationsReport checkOperations(
     }
 
     // 2. A screen's primary action is an operation one of its actions calls.
-    for (final screen in its['SCREN'] ?? const <_Item>[]) {
+    for (final screen in its['SCREN'] ?? const <CheckItem>[]) {
       final action = _read(doc, '${screen.path}/SCETR', 'primaryAction');
       if (action == null || action.isEmpty) continue;
       screens++;
       final called = <String>{
-        for (final a in its['SCRAC'] ?? const <_Item>[])
+        for (final a in its['SCRAC'] ?? const <CheckItem>[])
           if (a.path.startsWith('${screen.path}/'))
             for (final o
                 in (_read(doc, '${a.path}/content', 'operations') ?? '').split(
@@ -341,9 +341,9 @@ OperationsReport checkOperations(
     }
 
     // 5. A business-object operation and its server operation agree.
-    for (final bo in its['OBOP'] ?? const <_Item>[]) {
+    for (final bo in its['OBOP'] ?? const <CheckItem>[]) {
       final tail = RegExp(r'^OBOP-OPER-(.+)$').firstMatch(bo.id)?.group(1);
-      _Item? op = ops[bo.headline];
+      CheckItem? op = ops[bo.headline];
       if (op == null && tail != null) {
         for (final e in ops.entries) {
           if (operationKebab(e.key) == tail) op = e.value;
@@ -482,42 +482,4 @@ Iterable<(String, String?, String)> _texts(
       yield (p, f, doc.formField(p, f) ?? '');
     }
   }
-}
-
-class _Item {
-  _Item(this.path, this.id, this.headline);
-  final String path;
-  final String id;
-  final String headline;
-}
-
-/// The list items of [doc] by their class's section id, in document order.
-Map<String, List<_Item>> _items(SpecReflection refl, SpecDocument doc) {
-  final out = <String, List<_Item>>{};
-  for (final listPath in doc.listPaths.toList()..sort()) {
-    final res = refl.resolve(listPath);
-    final items = doc.listItems(listPath);
-    for (var i = 0; i < items.length; i++) {
-      final sid = refl.resolve(items[i])?.targetClass?.sectionId;
-      if (sid == null) continue;
-      out
-          .putIfAbsent(sid, () => [])
-          .add(
-            _Item(
-              items[i],
-              effectiveListItemSectionId(
-                storedId: doc.itemSectionId(items[i]),
-                pattern: res?.field?.sectionIdPattern,
-                position: i + 1,
-                fallbackStem: res?.field?.name ?? listPath.split('/').last,
-              ),
-              applyInlineMarksText(
-                doc.headline(items[i]) ?? '',
-                accept: false,
-              ).trim(),
-            ),
-          );
-    }
-  }
-  return out;
 }

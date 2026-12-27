@@ -11,10 +11,10 @@
 library;
 
 import '../spec_document.dart';
+import 'check_items.dart';
 import '../spec_model.dart';
 import '../spec_reflection.dart';
 import '../spec_review_annotations.dart' show applyInlineMarksText;
-import '../spec_section_id.dart';
 import '../spec_value_markdown.dart' show specProseCodeSpans;
 
 /// The finding codes, in report order.
@@ -123,11 +123,11 @@ MessageKeysReport checkMessageKeys(
   // Every registered key, the set's; and the two-segment prefixes keys use,
   // which make a code span a key (`uam.error.` of `uam.error.validation`).
   final items = {
-    for (final e in documents.entries) e.key: _items(refl, e.value),
+    for (final e in documents.entries) e.key: checkItems(refl, e.value),
   };
   final registered = <String>{};
   for (final e in documents.entries) {
-    for (final k in items[e.key]!['MSGKE'] ?? const <_Item>[]) {
+    for (final k in items[e.key]!['MSGKE'] ?? const <CheckItem>[]) {
       final key = _read(e.value, '${k.path}/content', 'key');
       if (key != null) registered.add(key);
     }
@@ -164,7 +164,7 @@ MessageKeysReport checkMessageKeys(
 
     // 1–3. The registry: no key twice, its default copy, its placeholders.
     final first = <String, String>{};
-    for (final k in its['MSGKE'] ?? const <_Item>[]) {
+    for (final k in its['MSGKE'] ?? const <CheckItem>[]) {
       keyCount++;
       final content = '${k.path}/content';
       final key = _read(doc, content, 'key');
@@ -216,7 +216,7 @@ MessageKeysReport checkMessageKeys(
 
     // 4. Every enum value and error code carries a copy key.
     for (final sid in const ['DMEVA', 'ERCEN']) {
-      for (final v in its[sid] ?? const <_Item>[]) {
+      for (final v in its[sid] ?? const <CheckItem>[]) {
         if (_read(doc, '${v.path}/content', 'copyKey') != null) continue;
         final what = sid == 'DMEVA'
             ? 'the enum value ${_read(doc, '${v.path}/content', 'valueId') ?? v.id}'
@@ -332,37 +332,4 @@ String? _read(SpecDocument doc, String path, String field) {
   if (v == null) return null;
   final t = applyInlineMarksText(v, accept: false).trim();
   return t.isEmpty ? null : t;
-}
-
-class _Item {
-  _Item(this.path, this.id);
-  final String path;
-  final String id;
-}
-
-/// The list items of [doc] by their class's section id, in document order.
-Map<String, List<_Item>> _items(SpecReflection refl, SpecDocument doc) {
-  final out = <String, List<_Item>>{};
-  for (final listPath in doc.listPaths.toList()..sort()) {
-    final res = refl.resolve(listPath);
-    final items = doc.listItems(listPath);
-    for (var i = 0; i < items.length; i++) {
-      final sid = refl.resolve(items[i])?.targetClass?.sectionId;
-      if (sid == null) continue;
-      out
-          .putIfAbsent(sid, () => [])
-          .add(
-            _Item(
-              items[i],
-              effectiveListItemSectionId(
-                storedId: doc.itemSectionId(items[i]),
-                pattern: res?.field?.sectionIdPattern,
-                position: i + 1,
-                fallbackStem: res?.field?.name ?? listPath.split('/').last,
-              ),
-            ),
-          );
-    }
-  }
-  return out;
 }
