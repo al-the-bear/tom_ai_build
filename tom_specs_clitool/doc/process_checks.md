@@ -326,9 +326,10 @@ then runs every check in configuration order on tom_aibuild_base's
 output is one line per finding (`FINDING` / `WARNING`, the check, the
 document, the path and the message), an `ERROR` line per check that could not
 run (a missing script, an import it may not use, a failure in the script; the
-other checks still run, the exit code is `1`), and a summary. `--rounds <n>`
-runs the set n times in the process and prints each run's time (the findings
-are the first round's); `--json` prints `spec-check` with the findings, the
+other checks still run, the exit code is `1`), and a summary without times,
+so the same call gives the same output. `--rounds <n>` runs the set n times in
+the process and prints each run's time and the load's (`TIMING` lines; the
+findings are the first round's); `--json` prints `spec-check` with the findings, the
 errors and the timings (load, indexes, the interpreters created, the scripts
 parsed, the warm calls, each run). A project without the configuration file
 is clean.

@@ -47,6 +47,7 @@ import 'spec_sync_cli.dart' show runSpecSyncReport;
 import 'spec_rendition_set.dart';
 import 'validate_spec_cli.dart' show runValidateSpec;
 import 'yaml_layout_merge.dart' show keepYamlLayout;
+import 'spec_load_cache.dart';
 
 class _UsageError implements Exception {
   const _UsageError(this.message);
@@ -325,10 +326,12 @@ int _create(ArgResults r, StringSink o, SpecReleaseStageHook? onStaged) {
 // ---------------------------------------------------------------------------
 
 final Map<String, SomMetaTree> _trees = {};
-SomMetaTree _tree(String rootType) => _trees.putIfAbsent(
-  rootType,
-  () => buildSomMetaTree(somSpecModel, rootType: rootType),
-);
+SomMetaTree _tree(String rootType) =>
+    SpecLoadCache.current?.tree(rootType) ??
+    _trees.putIfAbsent(
+      rootType,
+      () => buildSomMetaTree(somSpecModel, rootType: rootType),
+    );
 
 SpecRoot? _yamlRoot(String text) => somSpecModel.roots
     .where(
@@ -352,7 +355,7 @@ SpecYamlContents _decode(String path) {
   }
   final SpecYamlContents contents;
   try {
-    contents = SpecDocumentYaml.decode(text, _tree(root.type));
+    contents = decodeSpecYaml(text, _tree(root.type));
   } on Object catch (x) {
     throw _Refused({
       'refused': {'code': 'unreadable', 'file': path},
@@ -838,7 +841,7 @@ SpecYamlContents _decodeText(String label, String text) {
   }
   final SpecYamlContents contents;
   try {
-    contents = SpecDocumentYaml.decode(text, _tree(root.type));
+    contents = decodeSpecYaml(text, _tree(root.type));
   } on Object catch (x) {
     throw _Refused({
       'refused': {'code': 'unreadable', 'file': label},
@@ -1764,7 +1767,7 @@ SpecDocument _decodeToRead(String label, String text) {
   }
   final SpecYamlContents contents;
   try {
-    contents = SpecDocumentYaml.decode(text, _tree(root.type));
+    contents = decodeSpecYaml(text, _tree(root.type));
   } on Object catch (x) {
     throw _Refused({
       'refused': {'code': 'unreadable', 'file': label},
@@ -7894,7 +7897,7 @@ class _Unmergeable implements Exception {
   final root = _yamlRoot(text);
   if (root == null) throw _Unmergeable('$label names no root of the model');
   try {
-    final contents = SpecDocumentYaml.decode(text, _tree(root.type));
+    final contents = decodeSpecYaml(text, _tree(root.type));
     checkSomModelVersion(
       somSpecModel.modelVersionString,
       contents.modelVersion,

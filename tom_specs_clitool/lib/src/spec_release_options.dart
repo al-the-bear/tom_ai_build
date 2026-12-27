@@ -14,6 +14,9 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
+import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
+
+import 'spec_load_cache.dart';
 
 /// A release option given wrong: printed as a usage error, exit 2.
 class SpecReleaseOptionError implements Exception {
@@ -96,9 +99,14 @@ SpecChangeContext? specReleaseContext(
   try {
     prm = prmPath.endsWith('.md')
         ? SpecDocument.fromMarkdown(text, model).document
-        : SpecDocumentYaml.decode(
+        : decodeSpecYaml(
             text,
-            buildSomMetaTree(model, rootType: 'D14ProductReleaseManagement'),
+            identical(model, somSpecModel)
+                ? specMetaTree('D14ProductReleaseManagement')
+                : buildSomMetaTree(
+                    model,
+                    rootType: 'D14ProductReleaseManagement',
+                  ),
           ).document;
   } on Object catch (x) {
     throw SpecReleaseOptionError('$prmPath does not read as a PRM: $x');

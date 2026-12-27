@@ -33,9 +33,9 @@ dependencies:
   # of tom_aibuild_base, which needs ^2.76.0).
   tom_build_base: ^2.76.0
   # The tool base with D4rt tomspecs builds on: its warm D4rt engine
-  # (ScriptEngine, with the extension point of 0.32.0) runs a project's
+  # (ScriptEngine, with the extension point since 0.32.0) runs a project's
   # scripted checks (`tomspecs :spec-check`), one interpreter per process.
-  tom_aibuild_base: ^0.32.0
+  tom_aibuild_base: ^0.34.0
   # The check API and the SOM runtime's D4rt bridges the scripted checks run
   # on (a release member; by path during development, pubspec_overrides).
   tom_som_dart_scripting: ^0.1.0

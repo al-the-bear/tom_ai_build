@@ -201,7 +201,8 @@ unpublished_drift:
     state the current state (tom_specs asis2); :spec-authorization checks G,
     H and I, :spec-usage, :spec-inventory, :spec-lint's placeholders, and
     :spec-check, the scripted checks on tom_aibuild_base's D4rt engine with
-    tom_som_dart_scripting (tom_specs spchk7-14).
+    tom_som_dart_scripting, and several commands of one call sharing what
+    they load (tom_specs spchk7-15).
     Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: comments, README and doc/ reworded to state the current

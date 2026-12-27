@@ -22,6 +22,7 @@ import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:yaml/yaml.dart';
 
 import 'spec_checks_cli.dart' show specRootOf;
+import 'spec_load_cache.dart';
 import 'validate_spec_cli.dart' show resolveSpecDocumentRoot;
 
 /// The configuration file under `<spec-root>/checks/`.
@@ -397,9 +398,9 @@ Future<int> runSpecCheck(
   for (final path in files) {
     final text = File(path).readAsStringSync();
     try {
-      docs[p.basename(path)] = SpecDocumentYaml.decode(
+      docs[p.basename(path)] = decodeSpecYaml(
         text,
-        buildSomMetaTree(somSpecModel, rootType: _rootTypeOf(text)),
+        specMetaTree(_rootTypeOf(text)),
       ).document;
     } on Exception catch (x) {
       e.writeln('DECODE FAILED: $path: $x');
@@ -474,11 +475,15 @@ Future<int> runSpecCheck(
       );
     }
   }
+  if (rounds > 1) {
+    o.writeln('TIMING    load $loadMs ms, index ${report.indexMs} ms');
+  }
+  // No times here: the same call gives the same output (the times are in
+  // the TIMING lines and in --json).
   o.writeln(
     'check     ${checks.length} check(s) on ${docs.length} document(s): '
     '$findingCount finding(s), $warningCount warning(s)'
-    '${report.errors.isEmpty ? '' : ', ${report.errors.length} failed'}; '
-    'load $loadMs ms, index ${report.indexMs} ms',
+    '${report.errors.isEmpty ? '' : ', ${report.errors.length} failed'}',
   );
   return failed ? 1 : 0;
 }

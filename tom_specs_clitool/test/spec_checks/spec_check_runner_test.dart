@@ -90,8 +90,8 @@ void main() {
     );
     expect(
       lines.last,
-      startsWith(
-        'check     2 check(s) on 1 document(s): 1 finding(s), 2 warning(s);',
+      equals(
+        'check     2 check(s) on 1 document(s): 1 finding(s), 2 warning(s)',
       ),
     );
   });

@@ -49,6 +49,7 @@ import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
 import 'spec_checks_cli.dart' show specDocumentRevision, specRootOf;
 import 'spec_normalize.dart';
 import 'spec_lint.dart';
+import 'spec_load_cache.dart';
 import 'spec_prm_migrate.dart';
 import 'spec_release_options.dart';
 import 'yaml_layout_merge.dart';
@@ -1249,7 +1250,7 @@ class _Set {
       }
       final SpecYamlContents contents;
       try {
-        contents = SpecDocumentYaml.decode(text, _tree(root.type));
+        contents = decodeSpecYaml(text, _tree(root.type));
       } on SpecYamlFormatException catch (x) {
         throw _Refused({
           'refused': {'code': 'decode', 'file': path, 'error': x.message},
@@ -1286,10 +1287,12 @@ class _Set {
       .firstOrNull;
 
   static final Map<String, SomMetaTree> _trees = {};
-  static SomMetaTree _tree(String rootType) => _trees.putIfAbsent(
-    rootType,
-    () => buildSomMetaTree(somSpecModel, rootType: rootType),
-  );
+  static SomMetaTree _tree(String rootType) =>
+      SpecLoadCache.current?.tree(rootType) ??
+      _trees.putIfAbsent(
+        rootType,
+        () => buildSomMetaTree(somSpecModel, rootType: rootType),
+      );
 
   static Set<String> _rootsOf(SpecModel model, SpecDocument d) {
     final refl = SpecReflection(model);

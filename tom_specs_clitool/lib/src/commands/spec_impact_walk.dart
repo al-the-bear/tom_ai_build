@@ -7,6 +7,8 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:tom_specs_clitool/tom_specs_clitool.dart';
 
+import '../spec_load_cache.dart';
+
 /// The impact walk of the `tom_specs` change mode (Phase 0, step `impact`):
 /// every section of every document root of the model for a specification —
 /// filled or not, roots the project never created included — with its
@@ -188,9 +190,9 @@ Future<int> _main(List<String> arguments) async {
       );
     }
     fileOf[root.type] = file;
-    documents[root.type] = SpecDocument.fromYaml(
+    documents[root.type] = specDocumentFromYaml(
       text,
-      buildSomMetaTree(model, rootType: root.type),
+      specMetaTreeOf(model, root.type),
     );
   }
 

@@ -613,10 +613,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_aibuild_base
-      sha256: "85a0ef1d85dccd295ecbe327170397a92a9fedd2a3ec0ad87db3d282b3c66293"
+      sha256: "05f255eb22fd31b2e85b7736ffafe79313f2881d6fd955dbb7baaebbc48e5fd2"
       url: "https://pub.dev"
     source: hosted
-    version: "0.32.0"
+    version: "0.34.0"
   tom_analyzer_shared:
     dependency: "direct main"
     description:

@@ -28,6 +28,7 @@ import 'package:args/args.dart' hide OptionType;
 import 'package:tom_build_base/tom_build_base_v2.dart';
 import 'package:tom_specs_clitool/src/bundled_schemas.dart';
 import 'package:tom_specs_clitool/src/spec_check_runner.dart';
+import 'package:tom_specs_clitool/src/spec_load_cache.dart';
 import 'package:tom_specs_clitool/src/spec_checks_cli.dart';
 import 'package:tom_specs_clitool/src/md_links_cli.dart';
 import 'package:tom_specs_clitool/src/spec_release_cli.dart';
@@ -1050,7 +1051,28 @@ class _CommandExecutor extends CommandExecutor {
 /// Runs `tomspecs` with [arguments]; returns the exit code. Help and version
 /// go to [out], usage errors to [err] (stdout and stderr by default); each
 /// command writes its own output to stdout and stderr.
+///
+/// The commands of a call of several commands share what they load
+/// ([SpecLoadCache], a new one unless [loadCache] is given): each document
+/// is decoded once, each meta tree and schema built once; the D4rt engine of
+/// the scripted checks is the process's one interpreter anyway. A call of
+/// one command shares nothing, and keeps no cache whose snapshots would only
+/// cost memory.
 Future<int> runTomspecs(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+  Map<String, Future<int> Function(List<String>)>? runOverrides,
+  SpecLoadCache? loadCache,
+}) {
+  Future<int> run() =>
+      _runTomspecs(arguments, out: out, err: err, runOverrides: runOverrides);
+  final commands = arguments.where((a) => a.startsWith(':')).length;
+  if (loadCache == null && commands < 2) return run();
+  return SpecLoadCache.run(run, loadCache);
+}
+
+Future<int> _runTomspecs(
   List<String> arguments, {
   StringSink? out,
   StringSink? err,

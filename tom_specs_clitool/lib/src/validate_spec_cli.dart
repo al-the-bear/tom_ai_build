@@ -37,6 +37,8 @@ import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_schemas.dart';
 import 'package:yaml/yaml.dart';
 
+import 'spec_load_cache.dart';
+
 import 'spec_rendition_set.dart';
 
 /// The `format` of the `--json` report.
@@ -188,7 +190,9 @@ Future<int> runValidateSpec(
       }
     }
     final schemaId = specSchemaIdFor(root);
-    final tree = buildSomMetaTree(specModel, rootType: root.type);
+    final tree = identical(specModel, somSpecModel)
+        ? specMetaTree(root.type)
+        : buildSomMetaTree(specModel, rootType: root.type);
 
     final findings = <SpecValidationFinding>[];
     final notRun = <Map<String, Object?>>[];
@@ -215,7 +219,7 @@ Future<int> runValidateSpec(
         }
       } else {
         try {
-          decoded[path] = SpecDocument.fromYaml(text, tree);
+          decoded[path] = specDocumentFromYaml(text, tree);
         } on SpecYamlFormatException catch (e) {
           findings.add(
             SpecValidationFinding(
@@ -302,7 +306,7 @@ Future<int> runValidateSpec(
         for (final v in validateSpecDocument(
           specModel,
           doc,
-          somDocSpecsSchema(schemaId),
+          specDocSpecsSchema(schemaId),
           rootType: root.type,
         )) {
           findings.add(
@@ -502,6 +506,27 @@ SpecRoot resolveSpecDocumentRoot(
 }
 
 SpecRoot _resolveRoot(
+  SpecModel model,
+  String? explicit,
+  String text,
+  bool isMarkdown,
+) {
+  // A YAML document's root is read once per call (its whole text parsed).
+  final cache = SpecLoadCache.current;
+  if (cache != null &&
+      explicit == null &&
+      !isMarkdown &&
+      identical(model, somSpecModel)) {
+    final type = cache.rootType(
+      text,
+      () => _readRoot(model, explicit, text, isMarkdown).type,
+    );
+    return model.roots.firstWhere((r) => r.type == type);
+  }
+  return _readRoot(model, explicit, text, isMarkdown);
+}
+
+SpecRoot _readRoot(
   SpecModel model,
   String? explicit,
   String text,

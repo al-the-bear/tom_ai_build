@@ -15,6 +15,7 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
 import 'validate_spec_cli.dart';
+import 'spec_load_cache.dart';
 
 /// The command's options.
 ArgParser extractAnswersParser() => ArgParser()
@@ -117,10 +118,7 @@ Future<int> runExtractAnswers(
       doc = imported.document;
     } else {
       try {
-        doc = SpecDocument.fromYaml(
-          text,
-          buildSomMetaTree(specModel, rootType: root.type),
-        );
+        doc = specDocumentFromYaml(text, specMetaTreeOf(specModel, root.type));
       } on SpecYamlFormatException catch (e) {
         stderrSink.writeln('spec-answers: $path: ${e.message}');
         return 1;

@@ -24,10 +24,10 @@ import 'package:path/path.dart' as p;
 import 'package:tom_som_dart_runtime/spec_checks.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
-import 'package:tom_som_dart_v0/tom_som_dart_v0_schemas.dart';
 import 'package:yaml/yaml.dart';
 
 import 'validate_spec_cli.dart' show resolveSpecDocumentRoot, specSchemaIdFor;
+import 'spec_load_cache.dart';
 
 /// The four stages of the document quality sequence, in order.
 enum SpecQualityStage {
@@ -479,11 +479,11 @@ SpecStatusReport buildSpecStatus(String specRoot) {
       );
       final def = SpecRootDefinition(
         model: model,
-        tree: buildSomMetaTree(model, rootType: root.type),
+        tree: specMetaTreeOf(model, root.type),
         rootType: root.type,
-        schema: somDocSpecsSchema(specSchemaIdFor(root)),
+        schema: specDocSpecsSchema(specSchemaIdFor(root)),
       );
-      docs[name] = def.decode(text);
+      docs[name] = decodeSpecYaml(text, def.tree).document;
       defs[name] = def;
     } on Object {
       // Left undecoded: the board says so.

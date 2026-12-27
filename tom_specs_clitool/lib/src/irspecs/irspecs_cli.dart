@@ -57,7 +57,6 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
         CodeSpecsAreaCatalog,
         SpecDocument,
         SpecGenerationUnit,
-        buildSomMetaTree,
         specGenerationUnits;
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart' show somSpecModel;
 
@@ -78,6 +77,7 @@ import 'mappers/csharp/csharp_aspnet_mapper.dart';
 import 'mappers/go/go_mapper.dart';
 import 'mappers/java/java_spring_mapper.dart';
 import 'mappers/ts/ts_mapper.dart';
+import '../spec_load_cache.dart';
 
 /// The `from-codespecs` option set — exposed so the README correspondence
 /// test reads it.
@@ -467,10 +467,7 @@ List<SpecGenerationUnit> _registerUnitsOf(String specPath) {
     );
     document = isMarkdown
         ? SpecDocument.fromMarkdown(text, somSpecModel).document
-        : SpecDocument.fromYaml(
-            text,
-            buildSomMetaTree(somSpecModel, rootType: root.type),
-          );
+        : specDocumentFromYaml(text, specMetaTree(root.type));
   } on Object catch (e) {
     throw IrSpecsException('--spec: $specPath does not decode: $e');
   }

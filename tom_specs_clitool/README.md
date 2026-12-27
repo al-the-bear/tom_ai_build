@@ -301,7 +301,8 @@ dart run tom_specs_clitool:tomspecs :gate-format :gate-section-citations
 
 - **Several commands per call.** Commands run in order, and the first that
   fails ends the run with its own exit code: 0 clean, 1 findings, 2 bad usage,
-  3 a refused spec check.
+  3 a refused spec check. Several commands in one call is the efficient way to
+  run them: the commands share what they load (see below).
 - **Options.** A command accepts only the options it declares (an undeclared
   option is bad usage, exit 2), and gets the declared defaults of the options
   it was not given.
@@ -311,6 +312,35 @@ dart run tom_specs_clitool:tomspecs :gate-format :gate-section-citations
 - **In process.** Every command runs its function in the binary's own
   process; no command starts another of this package's tools, and formatting
   goes through the linked `dart_style` (`lib/src/dart_format.dart`).
+
+#### What the commands of one call share
+
+A call of several commands (`tomspecs :spec-validate … :spec-usage …
+:spec-check …`) decodes each document once: the documents (found by their
+exact text, so a file an earlier command of the call wrote is read again), the
+root each names, the meta trees and the DocSpecs schemas are kept for the call
+(`lib/src/spec_load_cache.dart`), and every command gets its own copy of a
+document, so one that changes a document in memory changes nothing the next
+reads. The scripted checks' D4rt interpreter is the process's one, so it
+starts once per call. The output is what the commands print run one by one
+(`test/spec_load_cache_test.dart`). A call of one command keeps no cache.
+
+Measured on Tom UAM's 13 documents (29 MB of YAML, the Blueprint 21 MB),
+tomspecs compiled ahead of time, on mbp under load, two alternating runs each:
+loading the whole set (root detection, decode, schemas) costs about 3 s per
+command.
+
+| Run | Without the shared load (run 1 / run 2) | With it (run 1 / run 2) |
+| --- | --- | --- |
+| `:spec-text-references`, 13 documents, alone | 11.7 s / 10.2 s | 8.3 s / 8.9 s |
+| `:spec-usage`, alone | 14.6 s / 8.4 s | 10.3 s / 9.4 s |
+| `:spec-inventory`, alone | 29.2 s / 21.0 s | 19.6 s / 17.7 s |
+| `:spec-check`, Blueprint and Information Model, alone | 3.4 s / 2.6 s | 3.1 s / 2.8 s |
+| **The four in one call** | **46.2 s / 37.7 s** | **27.8 s / 24.8 s** |
+
+Alone, a command runs as it did (the differences are the machine's load); in
+one call, the commands after the first take their documents from the call,
+and `:spec-check`'s own load drops from 2–4 s to 0.15 s.
 
 The **Options** column is each command's whole option surface bar `--help`, and
 `test/entrypoint_options_test.dart` holds it against the command's declared

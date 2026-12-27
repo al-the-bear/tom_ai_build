@@ -16,8 +16,8 @@ import 'package:path/path.dart' as p;
 import 'package:tom_som_dart_runtime/spec_checks.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
-import 'package:tom_som_dart_v0/tom_som_dart_v0_schemas.dart';
 
+import 'spec_load_cache.dart';
 import 'spec_release_options.dart';
 import 'validate_spec_cli.dart' show resolveSpecDocumentRoot, specSchemaIdFor;
 import 'yaml_layout_merge.dart' show keepYamlLayout;
@@ -275,6 +275,11 @@ String? _checkData(String specRoot, String name) {
 }
 
 /// The model, tree, root type and schema of the document [yamlText].
+/// The YAML document [yamlText] decoded (from the call's cache when there is
+/// one).
+SpecDocument _decodeDocument(String yamlText) =>
+    decodeSpecYaml(yamlText, _definitionOf(yamlText).tree).document;
+
 SpecRootDefinition _definitionOf(String yamlText) {
   final root = resolveSpecDocumentRoot(
     somSpecModel,
@@ -284,9 +289,9 @@ SpecRootDefinition _definitionOf(String yamlText) {
   );
   return SpecRootDefinition(
     model: somSpecModel,
-    tree: buildSomMetaTree(somSpecModel, rootType: root.type),
+    tree: specMetaTree(root.type),
     rootType: root.type,
-    schema: somDocSpecsSchema(specSchemaIdFor(root)),
+    schema: specDocSpecsSchema(specSchemaIdFor(root)),
   );
 }
 
@@ -305,7 +310,7 @@ int _validate(List<String> args, IOSink o, IOSink e) {
   final SpecDocument doc;
   try {
     type = _definitionOf(text);
-    doc = type.decode(text);
+    doc = decodeSpecYaml(text, type.tree).document;
   } on Exception catch (x) {
     e.writeln('DECODE FAILED: $x');
     return 1;
@@ -525,7 +530,7 @@ int _renderReadable(
   final SpecDocument doc;
   try {
     type = _definitionOf(text);
-    doc = type.decode(text);
+    doc = decodeSpecYaml(text, type.tree).document;
   } on Exception catch (x) {
     e.writeln('DECODE FAILED: $x');
     return 1;
@@ -601,8 +606,8 @@ int _renderMerge(
   SpecDocument? base;
   try {
     type = _definitionOf(text);
-    decoded = SpecDocumentYaml.decode(text, type.tree);
-    if (baseText != null) base = type.decode(baseText);
+    decoded = decodeSpecYaml(text, type.tree);
+    if (baseText != null) base = decodeSpecYaml(baseText, type.tree).document;
   } on Exception catch (x) {
     e.writeln('DECODE FAILED: $x');
     return 1;
@@ -1165,9 +1170,9 @@ int _featureRegister(List<String> args, IOSink o, IOSink e) {
 
 int _blueprintCoverage(List<String> args, IOSink o, IOSink e) {
   if (args.length != 1) throw _Usage();
-  final doc = SpecDocumentYaml.decode(
+  final doc = decodeSpecYaml(
     _read(args[0]),
-    buildSomMetaTree(somSpecModel, rootType: 'D00SolutionBlueprint'),
+    specMetaTree('D00SolutionBlueprint'),
   ).document;
   final report = checkBlueprintCoverage(somSpecModel, doc);
   for (final finding in report.findings) {
@@ -1425,7 +1430,7 @@ int _textReferences(List<String> args, String? specRoot, IOSink o, IOSink e) {
   for (final path in args) {
     final text = _read(path);
     try {
-      docs[p.basename(path)] = _definitionOf(text).decode(text);
+      docs[p.basename(path)] = _decodeDocument(text);
     } on Exception catch (x) {
       e.writeln('DECODE FAILED: $path: $x');
       return 1;
@@ -1477,7 +1482,7 @@ int _operations(List<String> args, IOSink o, IOSink e) {
   for (final path in args) {
     final text = _read(path);
     try {
-      docs[p.basename(path)] = _definitionOf(text).decode(text);
+      docs[p.basename(path)] = _decodeDocument(text);
     } on Exception catch (x) {
       e.writeln('DECODE FAILED: $path: $x');
       return 1;
@@ -1520,7 +1525,7 @@ int _dataModel(List<String> args, IOSink o, IOSink e) {
   for (final path in args) {
     final text = _read(path);
     try {
-      docs[p.basename(path)] = _definitionOf(text).decode(text);
+      docs[p.basename(path)] = _decodeDocument(text);
     } on Exception catch (x) {
       e.writeln('DECODE FAILED: $path: $x');
       return 1;
@@ -1563,7 +1568,7 @@ int _messageKeys(List<String> args, IOSink o, IOSink e) {
   for (final path in args) {
     final text = _read(path);
     try {
-      docs[p.basename(path)] = _definitionOf(text).decode(text);
+      docs[p.basename(path)] = _decodeDocument(text);
     } on Exception catch (x) {
       e.writeln('DECODE FAILED: $path: $x');
       return 1;
@@ -1603,7 +1608,7 @@ int _specUsage(List<String> args, String? specRoot, IOSink o, IOSink e) {
   for (final path in args) {
     final text = _read(path);
     try {
-      docs[p.basename(path)] = _definitionOf(text).decode(text);
+      docs[p.basename(path)] = _decodeDocument(text);
     } on Exception catch (x) {
       e.writeln('DECODE FAILED: $path: $x');
       return 1;
@@ -1662,7 +1667,7 @@ int _inventory(List<String> args, IOSink o, IOSink e) {
   for (final path in args) {
     final text = _read(path);
     try {
-      docs[p.basename(path)] = _definitionOf(text).decode(text);
+      docs[p.basename(path)] = _decodeDocument(text);
     } on Exception catch (x) {
       e.writeln('DECODE FAILED: $path: $x');
       return 1;
