@@ -46,7 +46,7 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
 import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
-import 'spec_checks_cli.dart' show specDocumentRevision;
+import 'spec_checks_cli.dart' show specDocumentRevision, specRootOf;
 import 'spec_normalize.dart';
 import 'spec_lint.dart';
 import 'spec_prm_migrate.dart';
@@ -193,8 +193,21 @@ ArgParser specNormalizeParser() => ArgParser()
   ..also((p) => _common(p, pairs: false));
 
 /// `:spec-lint` `<file>… [--config <.markdownlint-cli2.yaml>]`
-/// `[--markdownlint <command>] [--json]`.
+/// `[--markdownlint <command>] [--spec-root <dir>] [--strict] [--json]`.
 ArgParser specLintParser() => ArgParser()
+  ..addOption(
+    'spec-root',
+    help:
+        "The spec root whose checks/placeholders.yaml adds placeholder "
+        'markers. Default: the nearest folder above the first document '
+        'holding checks/.',
+    valueHelp: 'dir',
+  )
+  ..addFlag(
+    'strict',
+    help: 'A placeholder left in a value makes the exit code 1.',
+    negatable: false,
+  )
   ..addOption(
     'config',
     help:
@@ -683,8 +696,11 @@ Future<int> runSpecNormalize(
 
 /// `:spec-lint`: a document's values checked against the shared lint rules
 /// (SOM §11.1, §11.3): every Markdown value in its canonical form, MD024 and
-/// MD041 left out, each finding named by its document path. Exit 0 when no
-/// value has a finding, 1 when one has, 2 when markdownlint-cli2 cannot run.
+/// MD041 left out, each finding named by its document path; and the
+/// placeholders left in values (`TBD`, `TODO`, …, plus the project's
+/// `checks/placeholders.yaml`) as warnings. Exit 0 when no value has a
+/// finding, 1 when one has (or, with `--strict`, a placeholder), 2 when
+/// markdownlint-cli2 cannot run.
 Future<int> runSpecLint(
   List<String> arguments, {
   StringSink? out,
@@ -713,6 +729,18 @@ Future<int> runSpecLint(
         .split(' ')
         .where((x) => x.isNotEmpty)
         .toList();
+    final markersFile = File(
+      '${specRootOf(r.rest.first, r.option('spec-root'))}/checks/'
+      'placeholders.yaml',
+    );
+    final SpecPlaceholderMarkers markers;
+    try {
+      markers = markersFile.existsSync()
+          ? SpecPlaceholderMarkers.parse(markersFile.readAsStringSync())
+          : SpecPlaceholderMarkers();
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
     final reports = <Map<String, Object?>>[];
     var any = false;
     for (final path in r.rest) {
@@ -723,20 +751,30 @@ Future<int> runSpecLint(
       final doc = set.set[set.set.names.single]!;
       final values = specLintValues(somSpecModel, doc);
       final findings = _lintValues(values, config, command, path);
-      any = any || findings.isNotEmpty;
+      final placeholders = specPlaceholders(doc, markers);
+      any =
+          any ||
+          findings.isNotEmpty ||
+          (r.flag('strict') && placeholders.isNotEmpty);
       reports.add({
         'file': path,
         'values': values.length,
         'findings': [for (final f in findings) f.toJson()],
+        'placeholders': [for (final x in placeholders) x.toJson()],
       });
       if (!r.flag('json')) {
         o.writeln(
           '$path: ${values.length} values, '
           '${findings.isEmpty ? 'no finding' : '${findings.length} '
-                    'finding${findings.length == 1 ? '' : 's'}'}',
+                    'finding${findings.length == 1 ? '' : 's'}'}, '
+          '${placeholders.isEmpty ? 'no placeholder' : '${placeholders.length} '
+                    'placeholder${placeholders.length == 1 ? '' : 's'}'}',
         );
         for (final f in findings) {
           o.writeln('FINDING  $f');
+        }
+        for (final x in placeholders) {
+          o.writeln('PLACEHOLDER $x');
         }
       }
     }

@@ -24,7 +24,7 @@ package folder does the same.
 | `:spec-accept-marks` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--write]` | Accepts every inline change mark in place, keeping the file's layout, and checks every value against the runtime's `acceptAllMarks` before `--write` writes. `--under` limits it to one section (the section ids of the YAML keys). A release change mark (a mark followed by a change-item token, SOM §11.9.3) is left as written and counted. For a document too large for a whole-file re-encode. |
 | `:spec-mark-secondary` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--kinds provenance,trace,editorial,references] [--reflow] [--all] [--write]` | Writes the secondary prose (provenance notes, trace citations, the provenance-notes preamble, section references) in the reading notation, in place; a dry run without `--write`. See [Marking secondary prose](#marking-secondary-prose). |
 | `:spec-normalize` | `<doc.tomspecs.yaml>... [--dry-run] [--worklist <file.md>] [--stage-folder <dir>] [--json]` | The one-time pass to canonical value Markdown: the provenance notes in the reading notation, the review flags as comment marks, every Markdown value in its canonical form, written with its rendition; reports what it changed per case and lists what is left as a worklist. See [Normalizing a document's values](#normalizing-a-documents-values). |
-| `:spec-lint` | `<doc.tomspecs.yaml>... [--config <.markdownlint-cli2.yaml>] [--markdownlint <command>] [--json]` | Every Markdown value of the documents, in its canonical form, checked against the shared Markdown lint rules with MD024 left out; each finding named by its document path and its line in the value. For gates and the quality manager. See [Linting a document's values](#linting-a-documents-values). |
+| `:spec-lint` | `<doc.tomspecs.yaml>... [--config <.markdownlint-cli2.yaml>] [--markdownlint <command>] [--spec-root <dir>] [--strict] [--json]` | Every Markdown value of the documents, in its canonical form, checked against the shared Markdown lint rules with MD024 left out; each finding named by its document path and its line in the value. Placeholders left in values (`TBD`, `TODO`, …, and the project's `checks/placeholders.yaml`) as warnings. For gates and the quality manager. See [Linting a document's values](#linting-a-documents-values). |
 | `:spec-required-fields` | `<doc.tomspecs.yaml>` | Every form holds the fields the model marks required (`MISSING`); its int, bool and enum fields hold values of their type (`TYPE`); and the ISO/IEC 25010 cross-map (`I25CV`, the Blueprint's quality model) has exactly one entry per characteristic (`ISO25010`). See [The ISO/IEC 25010 cross-map](#the-isoiec-25010-cross-map). |
 | `:spec-question-register` | `<doc.tomspecs.yaml> <index.md> [--write]` | A question index file against the document's question blocks; `--write` rewrites its status counts, the sentence below them and the id range. |
 | `:spec-feature-register` | `<sbp.tomspecs.yaml>` | Every functional requirement linked by exactly one feature; every linked id and prototype feature resolving; the stated total matching. |
@@ -616,7 +616,7 @@ its place in the document.
 
 ```bash
 tomspecs :spec-lint <doc.tomspecs.yaml>... [--config <.markdownlint-cli2.yaml>] \
-  [--markdownlint <command>] [--json]
+  [--markdownlint <command>] [--spec-root <dir>] [--strict] [--json]
 ```
 
 - **The values** are the document's Markdown values (SOM §11.3: content, a
@@ -638,8 +638,25 @@ tomspecs :spec-lint <doc.tomspecs.yaml>... [--config <.markdownlint-cli2.yaml>] 
   <description>`, the line counted in the value; `--json` lists them per
   document.
 
-Exit codes: `0` no finding; `1` a finding; `2` usage, a document that does not
-decode, or a markdownlint-cli2 that does not run.
+- **Placeholders** left in values are warnings, apart from the findings:
+  every value of the document (content and form fields, Markdown or not, with
+  inline marks accepted) is read, fenced code and code spans left out. The
+  shared markers are the words `TBD`, `TODO`, `FIXME`, `TBC` and `XXX`
+  (case-sensitive, whole words), the phrases "to be defined", "to be
+  determined", "lorem ipsum" and "placeholder" (case-insensitive, whole words:
+  "placeholders" is none), and a whole value of `n/a`, `…`, `-` or `?`. A
+  project adds markers in `<spec-root>/checks/placeholders.yaml` (`words`,
+  `phrases`, `wholeValues`, each a list; the spec root is `--spec-root`, by
+  default the nearest folder above the first document holding `checks/`),
+  and lists there the reviewed places where a marker is the wording meant
+  (`exceptions`: `place` — the value's path, ` / ` and its field for a form
+  field —, `marker`, `reason`; each required). Each other one is reported as
+  `PLACEHOLDER <path>[ / <field>] line <n>: <marker>`; `--json` lists them per
+  document under `placeholders`.
+
+Exit codes: `0` no finding; `1` a finding, or with `--strict` a placeholder;
+`2` usage (an unreadable `placeholders.yaml` among it), a document that does
+not decode, or a markdownlint-cli2 that does not run.
 
 ## Moving the release fields into the PRM
 
@@ -1332,6 +1349,7 @@ kept in its spec root's `checks/` folder and reviewed like code:
 | `project_idea_coverage.yaml` | `project-idea-coverage` (optional) | `exclusions`: each Project Idea id not cited, with its `reason` and the `record` that excludes it |
 | `text_references.yaml` | `text-references` (optional) | `kinds` (per kind the patterns of its identifiers), `extension` (the use-case extension pattern), `exceptions` (identifiers never reported), `ignore` (patterns of identifiers never reported) |
 | `usage_exceptions.yaml` | `usage` (optional) | `exceptions`: the reviewed leads, each `{code, entry, reason}` |
+| `placeholders.yaml` | `lint` (optional) | `words`, `phrases`, `wholeValues`: placeholder markers added to the shared ones; `exceptions`: the reviewed places (`place`, `marker`, `reason`) |
 | `question_register.yaml` | `question-register` (optional) | `prefixes` (the question-id prefixes), `groups` (one count column each: `key`, `label` with `{max}`, `prefix`, `from`, `to`) and `statuses` (`key`, `label`, `waiting`) |
 
 Without `question_register.yaml` every upper-case prefix is a question id, each

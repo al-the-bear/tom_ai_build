@@ -197,4 +197,107 @@ void main() {
     expect(code, 2);
     expect(err, contains('markdownlint-cli2 does not run'));
   });
+
+  test('LNT-8: the shared placeholder markers, line by line; code is not '
+      'read', () {
+    final m = SpecPlaceholderMarkers();
+    expect(
+      m.find(
+        'Ready.\nLimits TBD and to be Defined.\n'
+        'A todo, TODOS and `TODO` are no markers.\n'
+        '```\nFIXME in a fence\n```\nLorem Ipsum; the PLACEHOLDER; XXX.',
+      ),
+      [
+        (2, 'TBD'),
+        (2, 'to be Defined'),
+        (7, 'XXX'),
+        (7, 'Lorem Ipsum'),
+        (7, 'PLACEHOLDER'),
+      ],
+    );
+    for (final whole in ['n/a', 'N/A', '…', ' - ', '?']) {
+      expect(m.find(whole), [(1, whole.trim())], reason: whole);
+    }
+    expect(m.find('n/a for guests'), isEmpty);
+    expect(m.find('placeholders of a message key'), isEmpty);
+  });
+
+  test('LNT-9: a project adds markers; an unknown key is refused', () {
+    final m = SpecPlaceholderMarkers.parse(
+      'words: [WIP]\nphrases: [still open]\nwholeValues: [tbd later]\n',
+    );
+    expect(m.find('WIP, and wip.'), [(1, 'WIP')]);
+    expect(m.find('This is Still Open.'), [(1, 'Still Open')]);
+    expect(m.find('TBD later'), [(1, 'TBD later')]);
+    // The shared markers stay.
+    expect(m.find('TODO'), [(1, 'TODO')]);
+    expect(
+      () => SpecPlaceholderMarkers.parse('markers: [X]'),
+      throwsFormatException,
+    );
+    expect(
+      () => SpecPlaceholderMarkers.parse(
+        'exceptions: [{place: a, marker: TODO}]',
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('LNT-11: a reviewed place keeps its placeholder quiet', () {
+    final d = SpecDocument()
+      ..setContent(_control, 'Tom Deploy is a placeholder.')
+      ..setContent(_intro, 'A placeholder, and TBD.');
+    final m = SpecPlaceholderMarkers.parse('''
+exceptions:
+  - place: $_control
+    marker: Placeholder
+    reason: The product name of a product not built yet.
+''');
+    expect(
+      [for (final p in specPlaceholders(d, m)) '$p'],
+      ['$_intro line 1: TBD', '$_intro line 1: placeholder'],
+    );
+  });
+
+  test('LNT-10: placeholders are warnings by path, of every value; --strict '
+      'makes them count; checks/placeholders.yaml adds markers', () async {
+    Directory('${tmp.path}/documents').createSync();
+    Directory('${tmp.path}/checks').createSync();
+    final placed = '${tmp.path}/documents/demo.sbp.tomspecs.yaml';
+    final d = SpecDocument()
+      ..setContent(_control, 'Clean text, scope TBD.')
+      ..setContent(_intro, 'One.\n\nStill WIP here.')
+      ..setFormField('SBP/documentControl/header/content', 'project', 'n/a');
+    File(placed).writeAsStringSync(
+      SpecDocumentYaml.encode(
+        document: d,
+        tree: _tree,
+        modelVersion: somSpecModel.modelVersionString,
+      ),
+    );
+    var (code, out, err) = await run([placed, '--config', config]);
+    expect(code, 0, reason: err);
+    expect(out, contains('2 placeholders'));
+    expect(out, contains('PLACEHOLDER $_control line 1: TBD'));
+    expect(
+      out,
+      contains(
+        'PLACEHOLDER SBP/documentControl/header/content / project line 1: n/a',
+      ),
+    );
+    File('${tmp.path}/checks/placeholders.yaml')
+        .writeAsStringSync('words: [WIP]\n');
+    (code, out, err) = await run([placed, '--config', config, '--strict']);
+    expect(code, 1, reason: err);
+    expect(out, contains('PLACEHOLDER $_intro line 3: WIP'));
+    (code, out, err) = await run([placed, '--config', config, '--json']);
+    final r = ((jsonDecode(out) as Map)['documents'] as List).single as Map;
+    expect((r['placeholders'] as List).length, 3);
+    expect((r['placeholders'] as List).first, {
+      'path': _control,
+      'field': null,
+      'line': 1,
+      'marker': 'TBD',
+    });
+  }, skip: _hasNpx ? null : 'npx is not on the PATH');
 }

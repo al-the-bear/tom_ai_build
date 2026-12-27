@@ -217,3 +217,247 @@ List<SpecLintFinding> parseMarkdownlintOutput(
   });
   return [for (final f in found) f.$2];
 }
+
+/// One placeholder left in a value: a marker of [SpecPlaceholderMarkers].
+class SpecPlaceholder {
+  /// Creates a placeholder.
+  const SpecPlaceholder({
+    required this.path,
+    this.field,
+    required this.line,
+    required this.marker,
+  });
+
+  /// The value's document path.
+  final String path;
+
+  /// Its form field, or null for content.
+  final String? field;
+
+  /// The 1-based line in the value.
+  final int line;
+
+  /// The marker as written in the value.
+  final String marker;
+
+  /// The place as a reader names it: `path` or `path / field`.
+  String get place => field == null ? path : '$path / $field';
+
+  /// The canonical JSON form.
+  Map<String, Object?> toJson() => {
+    'path': path,
+    'field': field,
+    'line': line,
+    'marker': marker,
+  };
+
+  @override
+  String toString() => '$place line $line: $marker';
+}
+
+/// The markers a placeholder is found by: the shared ones and a project's
+/// additions (`<spec-root>/checks/placeholders.yaml`).
+class SpecPlaceholderMarkers {
+  /// The [words] (case-sensitive, whole words), [phrases] (case-insensitive,
+  /// whole words) and [wholeValues] (a value that is nothing else, trimmed,
+  /// case-insensitive).
+  SpecPlaceholderMarkers({
+    List<String> words = const [],
+    List<String> phrases = const [],
+    List<String> wholeValues = const [],
+    this.exceptions = const [],
+  }) : words = {...sharedWords, ...words}.toList(),
+       phrases = {...sharedPhrases, ...phrases}.toList(),
+       wholeValues = {...sharedWholeValues, ...wholeValues}.toList();
+
+  /// The shared case-sensitive words.
+  static const sharedWords = ['TBD', 'TODO', 'FIXME', 'TBC', 'XXX'];
+
+  /// The shared case-insensitive phrases.
+  static const sharedPhrases = [
+    'to be defined',
+    'to be determined',
+    'lorem ipsum',
+    'placeholder',
+  ];
+
+  /// The shared whole values.
+  static const sharedWholeValues = ['n/a', '…', '-', '?'];
+
+  /// The case-sensitive words.
+  final List<String> words;
+
+  /// The case-insensitive phrases.
+  final List<String> phrases;
+
+  /// The whole values.
+  final List<String> wholeValues;
+
+  /// The reviewed places: a marker there is the wording the place means
+  /// (`'placeholder'` in "Tom Deploy is a placeholder"), not a gap.
+  final List<SpecPlaceholderException> exceptions;
+
+  /// The exception [placeholder] matches, or null.
+  SpecPlaceholderException? exceptionFor(SpecPlaceholder placeholder) {
+    for (final e in exceptions) {
+      if (e.place == placeholder.place &&
+          e.marker.toLowerCase() == placeholder.marker.toLowerCase()) {
+        return e;
+      }
+    }
+    return null;
+  }
+
+  /// Reads a project's [yaml]: `words`, `phrases`, `wholeValues` (lists of
+  /// strings), each added to the shared ones, and `exceptions`, the reviewed
+  /// places (`{place, marker, reason}`, `place` the value's path, ` / ` and
+  /// its field for a form field). Anything else throws a [FormatException].
+  factory SpecPlaceholderMarkers.parse(String yaml) {
+    final doc = loadYaml(yaml);
+    if (doc == null) return SpecPlaceholderMarkers();
+    if (doc is! Map) {
+      throw const FormatException('placeholders.yaml: a map expected');
+    }
+    List<String> list(String key) {
+      final v = doc[key];
+      if (v == null) return const [];
+      if (v is! List) {
+        throw FormatException('placeholders.yaml: `$key` is no list');
+      }
+      return [for (final x in v) '$x'];
+    }
+
+    for (final k in doc.keys) {
+      if (!const [
+        'words',
+        'phrases',
+        'wholeValues',
+        'exceptions',
+      ].contains('$k')) {
+        throw FormatException(
+          'placeholders.yaml: unknown key `$k` '
+          '(words, phrases, wholeValues, exceptions)',
+        );
+      }
+    }
+    final ex = doc['exceptions'];
+    if (ex != null && ex is! List) {
+      throw const FormatException('placeholders.yaml: `exceptions` is no list');
+    }
+    final exceptions = <SpecPlaceholderException>[];
+    for (final e in (ex as List?) ?? const []) {
+      String get(String k) => e is Map ? '${e[k] ?? ''}'.trim() : '';
+      if (get('place').isEmpty ||
+          get('marker').isEmpty ||
+          get('reason').isEmpty) {
+        throw const FormatException(
+          'placeholders.yaml: an exception needs a place, a marker and a reason',
+        );
+      }
+      exceptions.add(
+        SpecPlaceholderException(get('place'), get('marker'), get('reason')),
+      );
+    }
+    return SpecPlaceholderMarkers(
+      words: list('words'),
+      phrases: list('phrases'),
+      wholeValues: list('wholeValues'),
+      exceptions: exceptions,
+    );
+  }
+
+  late final RegExp _words = RegExp(
+    '(?<![A-Za-z0-9_])(?:${words.map(RegExp.escape).join('|')})'
+    '(?![A-Za-z0-9_])',
+  );
+
+  late final RegExp _phrases = RegExp(
+    '(?<![A-Za-z0-9_])(?:${phrases.map(RegExp.escape).join('|')})'
+    '(?![A-Za-z0-9_])',
+    caseSensitive: false,
+  );
+
+  /// The markers in [text], each with its 1-based line; fenced code and code
+  /// spans are not read.
+  List<(int, String)> find(String text) {
+    final whole = text.trim().toLowerCase();
+    if (wholeValues.any((w) => w.toLowerCase() == whole)) {
+      return [(1, text.trim())];
+    }
+    final out = <(int, String)>[];
+    String? fence;
+    final lines = const LineSplitter().convert(text);
+    for (var i = 0; i < lines.length; i++) {
+      final line = lines[i];
+      final open = RegExp(r'^\s*(`{3,}|~{3,})').firstMatch(line);
+      if (fence != null) {
+        if (open != null &&
+            open.group(1)![0] == fence[0] &&
+            open.group(1)!.length >= fence.length) {
+          fence = null;
+        }
+        continue;
+      }
+      if (open != null) {
+        fence = open.group(1);
+        continue;
+      }
+      final plain = line.replaceAll(RegExp(r'(`+)[^`]*?\1'), ' ');
+      for (final re in [_words, _phrases]) {
+        for (final m in re.allMatches(plain)) {
+          out.add((i + 1, m.group(0)!));
+        }
+      }
+    }
+    return out;
+  }
+}
+
+/// A reviewed placeholder: the [marker] at [place] is meant, for [reason].
+class SpecPlaceholderException {
+  /// Creates an exception.
+  const SpecPlaceholderException(this.place, this.marker, this.reason);
+
+  /// The value's place: its path, ` / ` and its field for a form field.
+  final String place;
+
+  /// The marker as found (compared ignoring case).
+  final String marker;
+
+  /// Why the marker is meant there.
+  final String reason;
+}
+
+/// Every non-blank value of [doc] — content and form fields, in path order,
+/// with inline marks accepted — scanned for the placeholders [markers] finds;
+/// a placeholder an exception names is left out.
+List<SpecPlaceholder> specPlaceholders(
+  SpecDocument doc,
+  SpecPlaceholderMarkers markers,
+) {
+  final out = <SpecPlaceholder>[];
+  void scan(String path, String? field, String? raw) {
+    if (raw == null) return;
+    final text = applyInlineMarksText(raw, accept: true);
+    if (text.trim().isEmpty) return;
+    for (final (line, marker) in markers.find(text)) {
+      final p = SpecPlaceholder(
+        path: path,
+        field: field,
+        line: line,
+        marker: marker,
+      );
+      if (markers.exceptionFor(p) == null) out.add(p);
+    }
+  }
+
+  for (final path in [...doc.contentPaths]..sort()) {
+    scan(path, null, doc.content(path));
+  }
+  for (final path in [...doc.formPaths]..sort()) {
+    for (final field in [...doc.formFieldNames(path)]..sort()) {
+      scan(path, field, doc.formField(path, field));
+    }
+  }
+  return out;
+}
