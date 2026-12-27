@@ -3,3 +3,12 @@
 
 project_id: SOMGOR
 natures: [tom-framework]
+
+# testkit :test: go test over the whole module (the conformance suite and
+# every unit test under tests/), after go build and go vet. -count=1: the
+# corpus lies outside the module, so go test's cache would report the last
+# result after the corpus changed.
+testkit:
+  runner: go-test
+  build: go build ./... && go vet ./...
+  command: go test -json -count=1 ./...

@@ -1,7 +1,13 @@
 # yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
-# buildkit :build / :clean and testkit :test for tom_som_python_runtime: the commands its own scripts run
-# (the language's defaults do not cover tests that are plain scripts).
+# buildkit :build / :clean and testkit :test for tom_som_python_runtime (the
+# language's defaults do not cover tests that are plain scripts).
 
 project_id: SOMPYR
 natures: [tom-framework]
-test: ./run_tests.sh
+
+# testkit :test: each tests/*.py (the shared-corpus conformance runner and
+# every unit test) as a plain script that exits 0 when it passes.
+testkit:
+  each:
+    - files: tests/*.py
+      command: PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" python3 {file}

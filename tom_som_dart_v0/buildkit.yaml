@@ -67,3 +67,13 @@ golden:
       command: ./build/golden_log
       output: ../tom_som_conformance/golden/cpp.log
       needs: [make, g++]
+
+# testkit :test: dart test (the behavioural and the metadata agreement test,
+# the language default), then the three samples. The shared-sample examples
+# d_ to f_ are driven by tool/build_shared_sample.dart, not by the test run.
+testkit:
+  testers:
+    - name: samples
+      each:
+        - files: [example/a_*.dart, example/b_*.dart, example/c_*.dart]
+          command: dart run {file}

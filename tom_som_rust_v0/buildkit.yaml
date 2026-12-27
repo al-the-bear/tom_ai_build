@@ -3,3 +3,16 @@
 
 project_id: SOMRUST0
 natures: [tom-framework]
+
+# testkit :test: cargo test (the behavioural and the metadata agreement
+# test, the language default), then the three samples.
+testkit:
+  testers:
+    - name: samples
+      each:
+        - command: cargo run --quiet --example a_typed_access
+          name: examples/a_typed_access.rs
+        - command: cargo run --quiet --example b_generic_document
+          name: examples/b_generic_document.rs
+        - command: cargo run --quiet --example c_reflection_metadata
+          name: examples/c_reflection_metadata.rs

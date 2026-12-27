@@ -3,3 +3,19 @@
 
 project_id: SOMGO0
 natures: [tom-framework]
+
+# testkit :test: go test over the module (the behavioural and the metadata
+# agreement test) after go build and go vet, then the three samples.
+testkit:
+  runner: go-test
+  build: go build ./... && go vet ./...
+  command: go test -json -count=1 ./...
+  testers:
+    - name: samples
+      each:
+        - command: go run ./examples/a_typed_access
+          name: examples/a_typed_access
+        - command: go run ./examples/b_generic_document
+          name: examples/b_generic_document
+        - command: go run ./examples/c_reflection_metadata
+          name: examples/c_reflection_metadata

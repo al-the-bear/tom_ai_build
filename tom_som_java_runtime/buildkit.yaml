@@ -1,9 +1,20 @@
 # yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
-# buildkit :build / :clean and testkit :test for tom_som_java_runtime: the commands its own scripts run
-# (the language's defaults do not cover a javac build: the project does not use Maven).
+# buildkit :build / :clean and testkit :test for tom_som_java_runtime (the
+# language's defaults do not cover a javac build: the project does not use
+# Maven).
 
 project_id: SOMJAVAR
 natures: [tom-framework]
 build: ./build_jar.sh
-test: ./run_tests.sh
 clean: rm -rf build target
+
+# testkit :test: the runtime and its tests compiled with javac, then the
+# shared-corpus conformance runner and each *Test class, each a main() that
+# exits 0 when it passes.
+testkit:
+  build: rm -rf build && mkdir -p build && javac -Xlint:all -d build src/tom_som_runtime/*.java tests/*.java
+  each:
+    - command: java -cp build ConformanceRunner ../tom_som_conformance/corpus
+      name: tests/ConformanceRunner.java
+    - files: tests/*Test.java
+      command: java -cp build {file-name}

@@ -1,7 +1,15 @@
 # yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
-# buildkit :build / :clean and testkit :test for tom_som_c_v0: the commands its own scripts run
-# (the language's defaults do not cover a test target: its Makefile has none).
+# buildkit :build / :clean and testkit :test for tom_som_c_v0 (the language's
+# defaults do not cover a test target: its Makefile has none).
 
 project_id: SOMC0
 natures: [tom-framework]
-test: ./run_tests.sh
+
+# testkit :test: the runtime and this tree built with make, then the
+# behavioural test, the metadata agreement test and the three samples, each
+# compiled against both libraries and run.
+testkit:
+  build: make --no-print-directory -C ../tom_som_c_runtime && make --no-print-directory RUNTIME_DIR=../tom_som_c_runtime
+  each:
+    - files: [tests/*_test.c, examples/a_*.c, examples/b_*.c, examples/c_*.c]
+      command: cc -std=c11 -Wall -Wextra -O2 -Iinclude -I../tom_som_c_runtime/include {file} build/libtom_som_c_v0.a ../tom_som_c_runtime/build/libtom_som_c_runtime.a -o build/{file-name} && ./build/{file-name}

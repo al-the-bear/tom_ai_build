@@ -13,13 +13,25 @@ conformance:
   runners:
     dart: dart test test/conformance_test.dart
     python: {dir: ../tom_som_python_runtime, command: python3 tests/conformance_runner.py, needs: python3}
-    javascript: {dir: ../tom_som_javascript_runtime, command: ./run_conformance.sh, needs: node}
-    typescript: {dir: ../tom_som_typescript_runtime, command: ./run_conformance.sh, needs: npm}
-    java: {dir: ../tom_som_java_runtime, command: ./run_conformance.sh, needs: javac}
-    go: {dir: ../tom_som_go_runtime, command: ./run_conformance.sh, needs: go}
+    javascript: {dir: ../tom_som_javascript_runtime, command: node tests/conformance_runner.js, needs: node}
+    typescript:
+      dir: ../tom_som_typescript_runtime
+      build: [test -d node_modules || npm install, ./node_modules/.bin/tsc]
+      command: node dist/tests/conformance_runner.js
+      needs: npm
+    java:
+      dir: ../tom_som_java_runtime
+      build: [rm -rf build, mkdir -p build, javac -Xlint:all -d build src/tom_som_runtime/*.java tests/ConformanceRunner.java]
+      command: java -cp build ConformanceRunner {corpus}
+      needs: javac
+    go:
+      dir: ../tom_som_go_runtime
+      build: [go build ./..., go vet ./...]
+      command: go test ./tests/ -run Conformance -count=1 -v
+      needs: go
     rust: {dir: ../tom_som_rust_runtime, command: cargo test --quiet --test conformance, needs: cargo}
-    c: {dir: ../tom_som_c_runtime, command: ./run_conformance.sh, needs: [make, cc]}
-    cpp: {dir: ../tom_som_cpp_runtime, command: ./run_conformance.sh, needs: [make, c++]}
+    c: {dir: ../tom_som_c_runtime, command: 'make --no-print-directory test CORPUS={corpus}', needs: [make, cc]}
+    cpp: {dir: ../tom_som_cpp_runtime, command: 'make --no-print-directory test CORPUS={corpus}', needs: [make, c++]}
   parity:
     embedded_cases.json: [dart, typescript]
     release_check_cases.json: [dart, typescript]
