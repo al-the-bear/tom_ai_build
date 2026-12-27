@@ -209,6 +209,9 @@ class _Value {
 
 final _token = RegExp(r'[A-Za-z0-9_]+(?:[-.][A-Za-z0-9_]+)*');
 
+/// A whole word of lowered text, as a phrase's lookarounds bound it.
+final _word = RegExp('[a-z0-9]+');
+
 /// Builds the inventory of [documents] (name → document, in set order).
 Inventory buildInventory(SpecModel model, Map<String, SpecDocument> documents) {
   final refl = SpecReflection(model);
@@ -304,11 +307,32 @@ Inventory buildInventory(SpecModel model, Map<String, SpecDocument> documents) {
     }
     counts.forEach((t, n) => tokenHits.putIfAbsent(t, () => []).add((i, n)));
   }
+  // Word → the values whose lowered text holds it as a whole `[a-z0-9]` run,
+  // in value order. A phrase matches only where each of its own runs is such
+  // a word (its lookarounds and inner separators bound them), so the values
+  // of its rarest run are every value it can match.
+  final wordValues = <String, List<int>>{};
+  if (phrases.isNotEmpty) {
+    for (var i = 0; i < values.length; i++) {
+      for (final w in {
+        for (final m in _word.allMatches(values[i].lower)) m.group(0)!,
+      }) {
+        (wordValues[w] ??= []).add(i);
+      }
+    }
+  }
   final phraseHits = <String, List<(int, int)>>{};
   for (final ph in phrases) {
     final re = RegExp('(?<![a-z0-9])${RegExp.escape(ph)}(?![a-z0-9])');
     final hits = <(int, int)>[];
-    for (var i = 0; i < values.length; i++) {
+    List<int>? rarest;
+    for (final m in _word.allMatches(ph)) {
+      final at = wordValues[m.group(0)!] ?? const <int>[];
+      if (rarest == null || at.length < rarest.length) rarest = at;
+    }
+    // A phrase without a word of its own is looked for everywhere.
+    final candidates = rarest ?? [for (var i = 0; i < values.length; i++) i];
+    for (final i in candidates) {
       if (!values[i].lower.contains(ph)) continue;
       final n = re.allMatches(values[i].lower).length;
       if (n > 0) hits.add((i, n));

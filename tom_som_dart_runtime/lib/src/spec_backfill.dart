@@ -239,8 +239,13 @@ SpecBackfillResult backfill(
   final derived = _derivedPhase3(set, bpName, day);
   final c = _SetCheck(derived);
   var index = 0;
+  // The pairs compare without writing: one index of each document's paths
+  // serves them all.
+  final paths = <SpecDocument, _DocPaths>{};
   for (final p in derived.pairs) {
-    if (pairs == null || pairs.contains(p.sectionId)) c.comparePair(p, index);
+    if (pairs == null || pairs.contains(p.sectionId)) {
+      c.comparePair(p, index, paths: paths);
+    }
     index++;
   }
   c.compareLinkRows(pairs, index++);

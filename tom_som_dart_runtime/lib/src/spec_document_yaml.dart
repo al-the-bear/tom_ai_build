@@ -447,8 +447,20 @@ class SpecDocumentYaml {
     String yaml,
     SomMetaTree tree, {
     SpecSchemaResolver? schemas,
+  }) => decodeParsed(
+    yaml.trim().isEmpty ? null : loadYaml(yaml),
+    tree,
+    schemas: schemas,
+  );
+
+  /// [decode] of a text already parsed: [root] is what `loadYaml` read from
+  /// it (null for a blank text). A caller that parsed the text for another
+  /// reason — to tell its root — decodes it without parsing it again.
+  static SpecYamlContents decodeParsed(
+    Object? root,
+    SomMetaTree tree, {
+    SpecSchemaResolver? schemas,
   }) {
-    final root = yaml.trim().isEmpty ? null : loadYaml(yaml);
     if (root is! Map) {
       throw SpecYamlFormatException(
         'not a *.tomspecs.yaml mapping (expected version/document keys)',

@@ -261,7 +261,7 @@ Future<int> runValidateSpec(
       }
     }
 
-    String? markdown;
+    var rendered = false;
     if (doc == null) {
       for (final tier in ['schema', 'instance']) {
         notRun.add({'tier': tier, 'reason': notRunReason});
@@ -277,9 +277,10 @@ Future<int> runValidateSpec(
           ),
         );
       }
-      // Rendered once: the same text the schema tier judges is what
-      // `--markdown-out` writes, so a finding's line points into that file.
-      markdown = doc.toMarkdown(specModel, rootType: root.type);
+      // The schema tier renders the document itself; the text it judges is
+      // what `--markdown-out` writes, so a finding's line points into that
+      // file.
+      rendered = true;
       final out = results.option('markdown-out');
       // The file written links its set (the documents beside the first file);
       // its links change no line, so the schema tier's lines still point into
@@ -461,7 +462,7 @@ Future<int> runValidateSpec(
           '${t.padRight(9)}${skipped != null ? 'not run — ${skipped['reason']}' : '${counts[t]} finding(s)'}',
         );
       }
-      if (results.option('markdown-out') != null && markdown != null) {
+      if (results.option('markdown-out') != null && rendered) {
         stdoutSink.writeln('rendition ${results.option('markdown-out')}');
       }
       stdoutSink.writeln(summary);
@@ -562,7 +563,7 @@ SpecRoot _readRoot(
   } else {
     Object? parsed;
     try {
-      parsed = loadYaml(text);
+      parsed = parseSpecYamlText(text);
     } on YamlException catch (e) {
       throw _UsageError('the document is not valid YAML: ${e.message}');
     }

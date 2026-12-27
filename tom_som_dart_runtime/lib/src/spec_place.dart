@@ -185,10 +185,8 @@ class SpecPlace {
   SpecPlaceResolution resolve(SpecReflection refl, String anchor) {
     final scope = _scopeOf(refl, anchor, scoped: scoped, text: text);
     final candidates = <_Position>[
-      for (final p in _positions(refl, scope))
-        if (p.node.id == sectionId &&
-            _pathMatches(p.ids.sublist(0, p.ids.length - 1), prefix))
-          p,
+      for (final p in _positionsWithId(refl, scope, sectionId))
+        if (_pathMatches(p.ids.sublist(0, p.ids.length - 1), prefix)) p,
     ];
     if (candidates.isEmpty) {
       throw SpecPlaceException(
@@ -725,10 +723,43 @@ _Scope _scopeOf(
   );
 }
 
+/// The positions of each scope a reflection was asked for, with their index
+/// by section id. The walk reads only the model, which a reflection never
+/// changes, so a scope's positions are computed once per reflection: a
+/// document resolves a place per reference, most of them under the same few
+/// scopes.
+final _positionCache = Expando<Map<String, _Positions>>('spec place positions');
+
+class _Positions {
+  _Positions(this.all) {
+    for (final p in all) {
+      (byId[p.node.id] ??= []).add(p);
+    }
+  }
+  final List<_Position> all;
+  final Map<String, List<_Position>> byId = {};
+}
+
+_Positions _cachedPositions(SpecReflection refl, _Scope scope) =>
+    (_positionCache[refl] ??= {}).putIfAbsent(
+      '${scope.path}\u0000${scope.cls.name}\u0000${scope.isListElement}',
+      () => _Positions(List.unmodifiable(_walkPositions(refl, scope))),
+    );
+
 /// Every addressable position beneath (and including) [scope], in model
 /// order. A class reached again on its own path is not descended into, and a
 /// `@Reference` member is a place whose target is not walked.
-List<_Position> _positions(SpecReflection refl, _Scope scope) {
+List<_Position> _positions(SpecReflection refl, _Scope scope) =>
+    _cachedPositions(refl, scope).all;
+
+/// The positions of [_positions] whose section id is [id], in model order.
+List<_Position> _positionsWithId(
+  SpecReflection refl,
+  _Scope scope,
+  String id,
+) => _cachedPositions(refl, scope).byId[id] ?? const [];
+
+List<_Position> _walkPositions(SpecReflection refl, _Scope scope) {
   final out = <_Position>[];
 
   void walk(

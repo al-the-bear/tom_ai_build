@@ -88,6 +88,15 @@ class SpecResolution {
       kind == SpecNodeKind.listItemScalar;
 }
 
+/// The paths each model resolved, with their resolutions ([SpecReflection]).
+final _resolutionCache = Expando<Map<String, SpecResolution?>>(
+  'spec reflection resolutions',
+);
+
+/// The most resolutions kept per model before the cache starts again: enough
+/// for every path of a large document set, a bound for a long-lived host.
+const _resolutionCacheLimit = 1 << 20;
+
 /// Read-only queries over a [SpecModel].
 class SpecReflection {
   /// The model every query answers against. Immutable for the lifetime of the
@@ -96,11 +105,10 @@ class SpecReflection {
   /// a [SpecResolution] returned earlier.
   final SpecModel model;
 
-  /// Wraps a model positionally, and is `const` because the class caches
-  /// nothing: every query walks [model] afresh. That makes construction free,
-  /// so callers create one where they need it rather than threading a shared
-  /// instance — but it also means repeated resolution of the same path is
-  /// repeated work, which is why the hot paths hold one instance.
+  /// Wraps a model positionally, and is `const` because the class holds
+  /// nothing: construction is free, so callers create one where they need it.
+  /// [resolve] keeps its answers with the model, so every reflection of one
+  /// model shares them.
   const SpecReflection(this.model);
 
   // --- enumeration --------------------------------------------------------
@@ -184,6 +192,16 @@ class SpecReflection {
   /// Complex/section fields collapse into their target class; a `-<seq>` suffix
   /// marks a list item and descends into the list's element type.
   SpecResolution? resolve(String path) {
+    // Cached per model: a resolution reads only the model, which never
+    // changes, and a check resolves the same paths many times over.
+    final cache = _resolutionCache[model] ??= <String, SpecResolution?>{};
+    final hit = cache[path];
+    if (hit != null || cache.containsKey(path)) return hit;
+    if (cache.length >= _resolutionCacheLimit) cache.clear();
+    return cache[path] = _resolve(path);
+  }
+
+  SpecResolution? _resolve(String path) {
     final segs = specPathSegments(path);
     if (segs.isEmpty || segs.first.isEmpty) return null;
 

@@ -307,13 +307,38 @@ class _Deriver {
   bool _inScope(String path) =>
       scope == null || scope!.any((s) => path == s || path.startsWith('$s/'));
 
-  _LinkValidator _check() => _LinkValidator(
-    model,
-    doc,
-    readProposed: readProposed,
-    proposeUnbackedRows: proposeUnbackedRows,
-    baselineValues: baselineValues,
-  )..run();
+  /// The last [_check] and what it was made for.
+  _LinkValidator? _checked;
+  (int, bool, bool, Map<String, String>?)? _checkedFor;
+
+  /// The document's link check. Every write of the deriver that changes the
+  /// document adds to [changes], so a check made at the same count of changes
+  /// (with the same settings) answers for the document as it is: it is not
+  /// run again.
+  _LinkValidator _check() {
+    final key = (
+      changes.length,
+      readProposed,
+      proposeUnbackedRows,
+      baselineValues,
+    );
+    final last = _checked;
+    if (last != null &&
+        _checkedFor!.$1 == key.$1 &&
+        _checkedFor!.$2 == key.$2 &&
+        _checkedFor!.$3 == key.$3 &&
+        identical(_checkedFor!.$4, key.$4)) {
+      return last;
+    }
+    _checkedFor = key;
+    return _checked = _LinkValidator(
+      model,
+      doc,
+      readProposed: readProposed,
+      proposeUnbackedRows: proposeUnbackedRows,
+      baselineValues: baselineValues,
+    )..run();
+  }
 
   void run() {
     // Step 1: link ends and rows. Removals first, so a row removed and a row

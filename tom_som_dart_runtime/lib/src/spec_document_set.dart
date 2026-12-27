@@ -745,8 +745,13 @@ class SpecSyncReport {
 SpecSyncReport syncReport(SpecDocumentSet set, {Set<String>? pairs}) {
   final c = _SetCheck(set);
   var index = 0;
+  // The pairs compare without writing: one index of each document's paths
+  // serves them all.
+  final paths = <SpecDocument, _DocPaths>{};
   for (final p in set.pairs) {
-    if (pairs == null || pairs.contains(p.sectionId)) c.comparePair(p, index);
+    if (pairs == null || pairs.contains(p.sectionId)) {
+      c.comparePair(p, index, paths: paths);
+    }
     index++;
   }
   c.compareLinkRows(pairs, index++);
@@ -1002,7 +1007,13 @@ class _SetCheck {
   }
 
   static bool _underAny(String path, Iterable<String> prefixes) =>
-      prefixes.any((p) => path == p || path.startsWith('$p/'));
+      prefixes.any((p) => _isAtOrBelow(path, p));
+
+  /// Whether [path] is [prefix] or beneath it (`<prefix>/...`), without
+  /// building `'$prefix/'`: called for every path of a document per anchor.
+  static bool _isAtOrBelow(String path, String prefix) =>
+      path.startsWith(prefix) &&
+      (path.length == prefix.length || path.codeUnitAt(prefix.length) == 0x2F);
 
   /// The values beneath [anchor] in [doc], with what the pair does not
   /// compare left out: `detailOnly` places, nested pairs, `@SameAs` copies
@@ -1015,8 +1026,16 @@ class _SetCheck {
     SpecSyncPair pair,
     List<String> nested, {
     bool withLinkRows = false,
+    _DocPaths? paths,
   }) {
     final side = _Side(name, root, anchor);
+    // The document's paths at or below the anchor, in its own order: from
+    // [paths] when the caller indexed the document, else every path (the
+    // checks below keep only those).
+    final lists = paths?.lists.atOrBelow(anchor) ?? doc.listPaths;
+    final contents = paths?.contents.atOrBelow(anchor) ?? doc.contentPaths;
+    final forms = paths?.forms.atOrBelow(anchor) ?? doc.formPaths;
+    final headlines = paths?.headlines.atOrBelow(anchor) ?? doc.headlinePaths;
     final skip = _places(doc, pair.sync?.detailOnly ?? const [], anchor);
     final excluded = [
       ...skip.prefixes,
@@ -1027,12 +1046,12 @@ class _SetCheck {
       ))
         ..._expand(doc, b.copyPath),
     ];
-    bool under(String p) => p == anchor || p.startsWith('$anchor/');
+    bool under(String p) => _isAtOrBelow(p, anchor);
     bool out_(String p) => p != anchor && _underAny(p, excluded);
 
     // The values a summary row repeats are derived from its detail element
     // (`@SummaryOf` repeats): never shared, like every derived place.
-    for (final list in doc.listPaths) {
+    for (final list in lists) {
       if (!under(list)) continue;
       final repeats = refl.resolve(list)?.field?.summaryOf?.repeats;
       if (repeats == null || repeats.isEmpty) continue;
@@ -1045,7 +1064,7 @@ class _SetCheck {
     }
 
     side.items[''] = anchor;
-    for (final list in doc.listPaths) {
+    for (final list in lists) {
       if (!under(list) || out_(list)) continue;
       final f = refl.resolve(list)?.field;
       // Derived lists are never shared; link rows are compared by the
@@ -1064,7 +1083,7 @@ class _SetCheck {
         side.items[_key(doc, anchor, item)] = item;
       }
     }
-    for (final p in doc.contentPaths) {
+    for (final p in contents) {
       if (!under(p) || out_(p)) continue;
       if (refl.resolve(p)?.field?.derivedFrom != null) continue;
       final raw = doc.content(p) ?? '';
@@ -1076,7 +1095,7 @@ class _SetCheck {
         null,
       );
     }
-    for (final p in doc.formPaths) {
+    for (final p in forms) {
       if (!under(p) || out_(p)) continue;
       final specs = refl.resolve(p)?.field?.formFields ?? const [];
       for (final field in doc.formFieldNames(p)) {
@@ -1099,7 +1118,7 @@ class _SetCheck {
         );
       }
     }
-    for (final p in doc.headlinePaths) {
+    for (final p in headlines) {
       if (!under(p) || out_(p) || skip.headlines.contains(p)) continue;
       final raw = doc.headline(p) ?? '';
       side.values['h:${_key(doc, anchor, p)}'] = _Value(
@@ -1172,14 +1191,16 @@ class _SetCheck {
     String root,
     List<SpecSyncPair> pairs, {
     required bool blueprintSide,
+    required _DocPaths paths,
   }) {
     final rows = <_LinkRow>[];
     for (final pair in pairs) {
       final pattern = blueprintSide ? pair.blueprintAnchor : pair.detailAnchor;
       for (final anchor in _expand(doc, pattern)) {
         final skip = _places(doc, pair.sync?.detailOnly ?? const [], anchor);
+        final below = '$anchor/';
         for (final list in doc.listPaths) {
-          if (!list.startsWith('$anchor/')) continue;
+          if (!list.startsWith(below)) continue;
           if (_underAny(list, skip.prefixes)) continue;
           final uses = refl.resolve(list)?.field?.extractsLinks ?? const [];
           if (uses.isEmpty) continue;
@@ -1222,8 +1243,7 @@ class _SetCheck {
               if (w.isNotEmpty) proposed[key] = w;
             }
 
-            for (final p in doc.formPaths) {
-              if (p != row && !p.startsWith('$row/')) continue;
+            for (final p in paths.forms.atOrBelow(row)) {
               for (final f in doc.formFieldNames(p)) {
                 if (skipFields.contains('$p#$f')) continue;
                 keep(
@@ -1232,8 +1252,7 @@ class _SetCheck {
                 );
               }
             }
-            for (final p in doc.contentPaths) {
-              if (p != row && !p.startsWith('$row/')) continue;
+            for (final p in paths.contents.atOrBelow(row)) {
               keep(p.substring(row.length), doc.content(p) ?? '');
             }
             for (final ref in refs.toSet()) {
@@ -1300,6 +1319,9 @@ class _SetCheck {
     for (final p in set.pairs) {
       (byDetail[p.detailRoot] ??= []).add(p);
     }
+    // The comparison writes nothing: one index of each document's paths
+    // serves every row.
+    final paths = <SpecDocument, _DocPaths>{};
     for (final e in byDetail.entries) {
       final dtName = set.nameOf(e.key);
       if (dtName == null) continue;
@@ -1309,8 +1331,22 @@ class _SetCheck {
         for (final p in e.value)
           if (_expand(dt, p.detailAnchor).any(dt.hasValuesUnder)) p,
       ];
-      final b = _linkRows(bpName, bp, bpRoot, started, blueprintSide: true);
-      final d = _linkRows(dtName, dt, e.key, started, blueprintSide: false);
+      final b = _linkRows(
+        bpName,
+        bp,
+        bpRoot,
+        started,
+        blueprintSide: true,
+        paths: paths.putIfAbsent(bp, () => _DocPaths(bp)),
+      );
+      final d = _linkRows(
+        dtName,
+        dt,
+        e.key,
+        started,
+        blueprintSide: false,
+        paths: paths.putIfAbsent(dt, () => _DocPaths(dt)),
+      );
       if (b.isEmpty && d.isEmpty) continue;
       _compareRows(b, d, pairs, order, bp, dtName, e.key);
     }
@@ -1551,7 +1587,14 @@ class _SetCheck {
 
   // --- one pair -------------------------------------------------------------
 
-  void comparePair(SpecSyncPair pair, int order) {
+  /// [paths]: an index of each document's paths, kept by the caller while
+  /// nothing writes to the documents (this comparison writes nothing); null:
+  /// every anchor reads all of a document's paths.
+  void comparePair(
+    SpecSyncPair pair,
+    int order, {
+    Map<SpecDocument, _DocPaths>? paths,
+  }) {
     final bpName = set.nameOf(set.blueprintRoot!);
     final dtName = set.nameOf(pair.detailRoot);
     if (bpName == null || dtName == null) return; // not started
@@ -1582,6 +1625,12 @@ class _SetCheck {
       notStartedPairs.add(pair.sectionId);
       return;
     }
+    // The comparison writes nothing, so the nested pairs' places are read
+    // once per pair, not once per anchor.
+    final bpNested = nested(bp, bpRoot, true);
+    final dtNested = nested(dt, pair.detailRoot, false);
+    final bpPaths = paths?.putIfAbsent(bp, () => _DocPaths(bp));
+    final dtPaths = paths?.putIfAbsent(dt, () => _DocPaths(dt));
     for (final k in {...bpAnchors.keys, ...dtAnchors.keys}) {
       final ba = bpAnchors[k], da = dtAnchors[k];
       if (ba == null || da == null) continue; // the outer list reports it
@@ -1591,7 +1640,8 @@ class _SetCheck {
         bpRoot,
         ba,
         pair,
-        nested(bp, bpRoot, true).where((p) => p.startsWith('$ba/')).toList(),
+        bpNested.where((p) => p.startsWith('$ba/')).toList(),
+        paths: bpPaths,
       );
       final d = _collect(
         dtName,
@@ -1599,11 +1649,8 @@ class _SetCheck {
         pair.detailRoot,
         da,
         pair,
-        nested(
-          dt,
-          pair.detailRoot,
-          false,
-        ).where((p) => p.startsWith('$da/')).toList(),
+        dtNested.where((p) => p.startsWith('$da/')).toList(),
+        paths: dtPaths,
       );
       _compare(pair, order, b, d, bp, dt);
     }
@@ -2865,4 +2912,54 @@ List<String> _specValueWords(String value) {
   }
   if (current.isNotEmpty) words.add(current.toString());
   return words;
+}
+
+/// The paths of one document, indexed so the paths at or below one place
+/// are found without reading every path. Valid while the document does not
+/// change: kept only where nothing writes to it.
+class _DocPaths {
+  _DocPaths(SpecDocument doc)
+    : lists = _PathIndex(doc.listPaths),
+      contents = _PathIndex(doc.contentPaths),
+      forms = _PathIndex(doc.formPaths),
+      headlines = _PathIndex(doc.headlinePaths);
+
+  final _PathIndex lists, contents, forms, headlines;
+}
+
+/// One kind of a document's paths, in the document's order, with their
+/// positions sorted by path.
+class _PathIndex {
+  _PathIndex(Iterable<String> paths) : _paths = paths.toList() {
+    _byPath = [for (var i = 0; i < _paths.length; i++) i]
+      ..sort((a, b) => _paths[a].compareTo(_paths[b]));
+  }
+
+  final List<String> _paths;
+  late final List<int> _byPath;
+
+  /// The paths that are [place] or lie beneath it (`<place>/...`), in the
+  /// document's order. Every path starting with [place] sorts into one run;
+  /// the run is read from its first path on.
+  List<String> atOrBelow(String place) {
+    var lo = 0, hi = _byPath.length;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      if (_paths[_byPath[mid]].compareTo(place) < 0) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    final picked = <int>[];
+    for (var i = lo; i < _byPath.length; i++) {
+      final p = _paths[_byPath[i]];
+      if (!p.startsWith(place)) break;
+      if (p.length == place.length || p.codeUnitAt(place.length) == 0x2F) {
+        picked.add(_byPath[i]);
+      }
+    }
+    picked.sort();
+    return [for (final i in picked) _paths[i]];
+  }
 }

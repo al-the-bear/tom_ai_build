@@ -214,6 +214,8 @@ OperationsReport checkOperations(
 
     // The operations by name.
     final ops = <String, CheckItem>{};
+    // Sorted once per document: every operation reads its own range.
+    final texts = _SortedTexts(doc);
     for (final op in its['SVOPE'] ?? const <CheckItem>[]) {
       operations++;
       final content = '${op.path}/content';
@@ -272,7 +274,7 @@ OperationsReport checkOperations(
             if (c.trim().isNotEmpty) c.trim(),
         };
         final seen = <String>{};
-        for (final (path, field, text) in _texts(doc, op.path)) {
+        for (final (path, field, text) in texts.below(op.path)) {
           if (path == content && field == 'errorCodes') continue;
           for (final m in codePattern.allMatches(text)) {
             final c = m.group(1)!;
@@ -467,19 +469,44 @@ String? _read(SpecDocument doc, String path, String field) {
   return t.isEmpty ? null : t;
 }
 
-/// Every text value below [item]: (path, field or null, text).
-Iterable<(String, String?, String)> _texts(
-  SpecDocument doc,
-  String item,
-) sync* {
-  final prefix = '$item/';
-  for (final p in doc.contentPaths.toList()..sort()) {
-    if (p.startsWith(prefix)) yield (p, null, doc.content(p) ?? '');
+/// The text values of one document, their paths sorted once.
+class _SortedTexts {
+  _SortedTexts(this.doc)
+    : _contents = doc.contentPaths.toList()..sort(),
+      _forms = doc.formPaths.toList()..sort();
+
+  final SpecDocument doc;
+  final List<String> _contents;
+  final List<String> _forms;
+
+  /// Every text value below [item]: (path, field or null, text) — the
+  /// contents first, then the forms' fields, each in path order.
+  Iterable<(String, String?, String)> below(String item) sync* {
+    final prefix = '$item/';
+    for (final p in _range(_contents, prefix)) {
+      yield (p, null, doc.content(p) ?? '');
+    }
+    for (final p in _range(_forms, prefix)) {
+      for (final f in doc.formFieldNames(p)) {
+        yield (p, f, doc.formField(p, f) ?? '');
+      }
+    }
   }
-  for (final p in doc.formPaths.toList()..sort()) {
-    if (!p.startsWith(prefix)) continue;
-    for (final f in doc.formFieldNames(p)) {
-      yield (p, f, doc.formField(p, f) ?? '');
+
+  /// The paths of the sorted [paths] that start with [prefix]: one run, from
+  /// the first path not below [prefix].
+  static Iterable<String> _range(List<String> paths, String prefix) sync* {
+    var lo = 0, hi = paths.length;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      if (paths[mid].compareTo(prefix) < 0) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    for (var i = lo; i < paths.length && paths[i].startsWith(prefix); i++) {
+      yield paths[i];
     }
   }
 }

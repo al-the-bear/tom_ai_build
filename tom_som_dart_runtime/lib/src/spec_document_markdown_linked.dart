@@ -41,6 +41,34 @@ String? _resolveAnchor(Set<String> anchors, String id) {
   return found;
 }
 
+/// [_resolveAnchor] over one set of anchors, without a scan of every anchor
+/// per id: the anchors are indexed by each tail that follows one of their
+/// `/`s (`a/b/c` under `b/c` and `c`) on the first id that needs it.
+class _AnchorIndex {
+  _AnchorIndex(this.anchors);
+
+  final Set<String> anchors;
+  Map<String, List<String>>? _byTail;
+
+  /// [id] itself when it is an anchor, else the one anchor ending in
+  /// `/<id>`; null when none or several do.
+  String? resolve(String id) {
+    if (anchors.contains(id)) return id;
+    final found = (_byTail ??= _index())[id];
+    return found != null && found.length == 1 ? found.single : null;
+  }
+
+  Map<String, List<String>> _index() {
+    final out = <String, List<String>>{};
+    for (final a in anchors) {
+      for (var i = a.indexOf('/'); i >= 0; i = a.indexOf('/', i + 1)) {
+        (out[a.substring(i + 1)] ??= []).add(a);
+      }
+    }
+    return out;
+  }
+}
+
 /// [markdown] with every reference placeholder written as a link: to its
 /// anchor when the rendition has it, else to the one anchor ending in
 /// `/<id>`; as the id alone when there is neither, or several.
@@ -49,12 +77,11 @@ String _resolveReferenceLinks(String markdown) {
   final anchors = {
     for (final m in _renditionAnchor.allMatches(markdown)) m.group(1)!,
   };
+  final index = _AnchorIndex(anchors);
   return markdown.replaceAllMapped(_referencePlaceholderPattern, (m) {
     final wanted = m.group(1)!;
     final id = m.group(2)!;
-    final anchor = anchors.contains(wanted)
-        ? wanted
-        : _resolveAnchor(anchors, id);
+    final anchor = anchors.contains(wanted) ? wanted : index.resolve(id);
     return anchor == null ? id : '[$id](#$anchor)';
   });
 }

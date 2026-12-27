@@ -1266,11 +1266,14 @@ class _Set {
     // Each document is named by its first fragment: its files are the
     // fragments of its root, in the order given.
     final files = <String, List<String>>{};
+    final rootsOfFragment = {
+      for (final e in fragments.entries) e.key: _rootsOf(model, e.value),
+    };
     for (final name in set.names) {
       final root = set.rootOf(name);
       files[name] = [
         for (final e in fragments.entries)
-          if (_rootsOf(model, e.value).contains(root)) byName[e.key]!,
+          if (rootsOfFragment[e.key]!.contains(root)) byName[e.key]!,
       ];
     }
     return _Set(set, files, decoded, texts);
@@ -1296,16 +1299,17 @@ class _Set {
 
   static Set<String> _rootsOf(SpecModel model, SpecDocument d) {
     final refl = SpecReflection(model);
-    return {
-      for (final r in model.roots)
-        if ([d.contentPaths, d.formPaths, d.listPaths, d.headlinePaths].any(
+    bool holds(String seg) =>
+        [d.contentPaths, d.formPaths, d.listPaths, d.headlinePaths].any(
           (ps) => ps.any(
             (p) =>
-                p == refl.rootSegment(r) ||
-                p.startsWith('${refl.rootSegment(r)}/'),
+                p.startsWith(seg) &&
+                (p.length == seg.length || p.codeUnitAt(seg.length) == 0x2F),
           ),
-        ))
-          r.type,
+        );
+    return {
+      for (final r in model.roots)
+        if (holds(refl.rootSegment(r))) r.type,
     };
   }
 

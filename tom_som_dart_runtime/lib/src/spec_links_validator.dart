@@ -243,8 +243,13 @@ class _LinkValidator {
   }
 
   bool _populated(String seg) {
-    bool under(Iterable<String> paths) =>
-        paths.any((p) => p == seg || p.startsWith('$seg/'));
+    // Without building `'$seg/'` per path: most roots hold nothing here, so
+    // every path of the document is looked at once per root.
+    bool under(Iterable<String> paths) => paths.any(
+      (p) =>
+          p.startsWith(seg) &&
+          (p.length == seg.length || p.codeUnitAt(seg.length) == 0x2F),
+    );
     return under(doc.contentPaths) ||
         under(doc.formPaths) ||
         under(doc.listPaths) ||

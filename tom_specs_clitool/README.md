@@ -326,21 +326,21 @@ starts once per call. The output is what the commands print run one by one
 (`test/spec_load_cache_test.dart`). A call of one command keeps no cache.
 
 Measured on Tom UAM's 13 documents (29 MB of YAML, the Blueprint 21 MB),
-tomspecs compiled ahead of time, on mbp under load, two alternating runs each:
-loading the whole set (root detection, decode, schemas) costs about 3 s per
-command.
+tomspecs compiled ahead of time, on mbp under heavy load, in CPU seconds (user
+and system; the load moves the wall clock far more), two runs each:
 
-| Run | Without the shared load (run 1 / run 2) | With it (run 1 / run 2) |
-| --- | --- | --- |
-| `:spec-text-references`, 13 documents, alone | 11.7 s / 10.2 s | 8.3 s / 8.9 s |
-| `:spec-usage`, alone | 14.6 s / 8.4 s | 10.3 s / 9.4 s |
-| `:spec-inventory`, alone | 29.2 s / 21.0 s | 19.6 s / 17.7 s |
-| `:spec-check`, Blueprint and Information Model, alone | 3.4 s / 2.6 s | 3.1 s / 2.8 s |
-| **The four in one call** | **46.2 s / 37.7 s** | **27.8 s / 24.8 s** |
+| Run | CPU (run 1 / run 2) |
+| --- | --- |
+| `:spec-text-references`, 13 documents, alone | 5.5 s / 5.5 s |
+| `:spec-usage`, alone | 6.7 s / 6.7 s |
+| `:spec-inventory`, alone | 7.3 s / 7.1 s |
+| `:spec-check`, Blueprint and Information Model, alone | 3.1 s / 3.0 s |
+| **The four in one call** | **15.2 s / 14.9 s** |
 
-Alone, a command runs as it did (the differences are the machine's load); in
-one call, the commands after the first take their documents from the call,
-and `:spec-check`'s own load drops from 2–4 s to 0.15 s.
+In one call, the commands after the first take their documents from the call
+(22.6 s alone against 15 s together), and `:spec-check`'s own load drops from
+2–4 s to 0.15 s. The longest commands on the same set, alone: `:spec-validate`
+on the Blueprint 15 s, `:spec-operations` 3.6 s, `:spec-sync-report` 24 s.
 
 The **Options** column is each command's whole option surface bar `--help`, and
 `test/entrypoint_options_test.dart` holds it against the command's declared

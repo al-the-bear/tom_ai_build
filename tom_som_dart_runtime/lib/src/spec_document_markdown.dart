@@ -619,10 +619,7 @@ class SpecDocumentMarkdown {
     };
     final markdown = anchors.isEmpty
         ? resolved
-        : specLinkValueReferences(
-            resolved,
-            (id) => _resolveAnchor(anchors, id),
-          );
+        : specLinkValueReferences(resolved, _AnchorIndex(anchors).resolve);
     // One newline ends the file: the last section's blank line would make
     // two (MD012).
     return '${markdown.trimRight()}\n';

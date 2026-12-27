@@ -20,6 +20,7 @@ import 'dart:collection';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_schemas.dart';
+import 'package:yaml/yaml.dart';
 
 /// How often the call's loaders loaded and how often the cache served.
 class SpecLoadStats {
@@ -122,7 +123,10 @@ class SpecLoadCache {
       }
     }
     stats.decodes++;
-    final contents = SpecDocumentYaml.decode(text, tree);
+    final contents = SpecDocumentYaml.decodeParsed(
+      parseSpecYamlText(text),
+      tree,
+    );
     (byLength[text.length] ??= []).add(
       _Decoded(
         text,
@@ -154,7 +158,22 @@ DocSpecsSchema specDocSpecsSchema(String id) =>
 /// call's cache when there is one.
 SpecYamlContents decodeSpecYaml(String text, SomMetaTree tree) =>
     SpecLoadCache.current?.decode(text, tree) ??
-    SpecDocumentYaml.decode(text, tree);
+    SpecDocumentYaml.decodeParsed(parseSpecYamlText(text), tree);
+
+/// The text [parseSpecYamlText] parsed last, with its YAML node.
+(String, Object?)? _lastParse;
+
+/// [text] parsed as YAML (null for a blank text), as
+/// [SpecDocumentYaml.decode] parses it. The last text's node is kept, so a
+/// document whose root was told from its parse decodes without parsing again;
+/// a YAML node is never changed, so the two share it. A failure is not kept.
+Object? parseSpecYamlText(String text) {
+  final last = _lastParse;
+  if (last != null && last.$1 == text) return last.$2;
+  final node = text.trim().isEmpty ? null : loadYaml(text);
+  _lastParse = (text, node);
+  return node;
+}
 
 /// [text] as a document of [tree] ([SpecDocument.fromYaml]: bound to its
 /// embedded schemas), from the call's cache when there is one.
