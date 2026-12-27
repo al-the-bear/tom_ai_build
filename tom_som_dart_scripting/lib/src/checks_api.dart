@@ -1,13 +1,13 @@
-/// The script API of the scripted-checks prototype (tom_specs spchk11): what a
-/// D4rt check script reaches as the `specSet` global, and its hand-written
-/// D4rt bridge.
+/// The check API: what a D4rt check script reaches as the `specSet` global,
+/// and its hand-written D4rt bridge.
 ///
 /// The API does the heavy lifting natively — the item index per class, the
-/// values with inline marks accepted, the registries as sets, pattern
-/// matching over a whole subtree — so a script stays a short loop over
-/// precomputed native collections. `_d4rt_scripted_checks.md` (the report in
-/// the tom_specs quest) measures the difference against a script that walks
-/// the raw SOM document through the generated bridges.
+/// values with inline marks accepted and sorted by path, the registries as
+/// sets, pattern matching with compiled patterns cached — so a script stays a
+/// short loop over native collections. Measured on Tom UAM's Blueprint and
+/// Information Model, a check written on it runs in tens of milliseconds where
+/// the same check written on the generated SOM bridges took seconds
+/// (README.md § Why a narrow API).
 library;
 
 import 'package:tom_d4rt/tom_d4rt.dart';
@@ -18,6 +18,7 @@ const checksApiLibrary = 'package:tom_specs/checks_api.dart';
 
 /// One finding a check reports.
 class ScriptedFinding {
+  /// A finding of [check] with [severity] at [path] of [document].
   ScriptedFinding(
     this.check,
     this.severity,
@@ -25,10 +26,20 @@ class ScriptedFinding {
     this.path,
     this.message,
   );
+
+  /// The check's id.
   final String check;
+
+  /// The check's severity (`finding` or `warning`).
   final String severity;
+
+  /// The document's name in the set.
   final String document;
+
+  /// The document path the finding names.
   final String path;
+
+  /// What the check reports.
   final String message;
 
   @override
@@ -40,7 +51,10 @@ class ChecksApi {
   /// Indexes [documents] (name → document) with [model].
   ChecksApi(this.model, this.documents) : _refl = SpecReflection(model);
 
+  /// The model the documents are read with.
   final SpecModel model;
+
+  /// The document set: name → document.
   final Map<String, SpecDocument> documents;
   final SpecReflection _refl;
 
@@ -50,7 +64,11 @@ class ChecksApi {
   /// The check now running, its severity and the documents it reads (empty:
   /// every one), set by the runner.
   String currentCheck = '';
+
+  /// The running check's severity.
   String currentSeverity = 'warning';
+
+  /// The documents the running check reads; empty: every one.
   Set<String> currentDocuments = const {};
 
   Map<String, List<Map<String, String>>>? _items;
@@ -228,3 +246,14 @@ BridgedClass checksApiBridgedClass() => BridgedClass(
     },
   },
 );
+
+/// Registers the check API on [interpreter]: the [ChecksApi] bridged class
+/// and [api] as the `specSet` global, both under [checksApiLibrary]. A script
+/// that imports `package:tom_specs/checks_api.dart` then reaches `specSet`.
+/// Register once and run every check on the same interpreter: the
+/// interpreter stays warm between scripts.
+void registerChecksApi(D4rt interpreter, ChecksApi api) {
+  interpreter
+    ..registerBridgedClass(checksApiBridgedClass(), checksApiLibrary)
+    ..registerGlobalVariable('specSet', api, checksApiLibrary);
+}

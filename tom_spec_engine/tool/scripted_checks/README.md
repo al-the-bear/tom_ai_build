@@ -6,7 +6,8 @@ one process (tom_specs spchk11). The design, the measurements and the
 decisions are in the tom_specs quest's `d4rt_scripted_checks.md`; the product
 runner is spchk14's.
 
-- `checks_api.dart` — the script API (`specSet`) and its D4rt bridge.
+- The script API (`specSet`) and its D4rt bridge are `tom_som_dart_scripting`'s
+  (`ChecksApi`, `registerChecksApi`).
 - `run_prototype.dart` — loads the documents once, builds the native
   indexes, runs every configured script on one interpreter, times each.
 - `run_raw_som.dart` — one script against the raw SOM through the generated

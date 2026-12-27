@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_som_dart_scripting.
+#
+# The D4rt bridges of the SOM runtime are generated HERE — not in the lean
+# pure-data tom_som_dart_runtime — so the runtime stays free of D4rt while a
+# release consumer (tomspecs' scripted checks) reaches the bridges without
+# tom_spec_engine. Only the runtime is bridged: the check API and the meta tree
+# are what a check needs; the typed tom_som_dart_v0 facade (450,000 lines of
+# bridges) stays tom_spec_engine's. See README.md § The bridges.
+#
+# Regenerate with the development-time generator package beside it:
+#   cd tool/bridge_generator && dart run bin/regenerate_bridges.dart
+
+project_id: SOMDSCR
+name: tom_som_dart_scripting
+natures: [tom-framework]
+description: >-
+  D4rt scripting over the TomSpecs SOM — the narrow check API a scripted check
+  runs on and the generated D4rt bridges of the SOM runtime.
+license: BSD-3-Clause
+
+d4rtgen:
+  name: tom_som_dart_scripting
+  helpersImport: package:tom_d4rt/tom_d4rt.dart
+  generateBarrel: true
+  barrelPath: lib/som_bridges.b.dart
+  generateDartscript: true
+  dartscriptPath: lib/som_dartscript.b.dart
+  registrationClass: TomSomRuntimeBridge
+  generateTestRunner: false
+  modules:
+    # The generic runtime: the path-keyed document, the meta-model and
+    # reflection classes, the query facility, the validator and the
+    # node-creation gate.
+    - name: som_runtime
+      barrelFiles:
+        - package:tom_som_dart_runtime/tom_som_dart_runtime.dart
+      barrelImport: package:tom_som_dart_runtime/tom_som_dart_runtime.dart
+      outputPath: lib/src/bridges/som_runtime_bridges.b.dart
+      followAllReExports: false

@@ -32,6 +32,7 @@ const List<String> defaultPackages = [
   'tom_ai/ai_build/tom_doc_scanner',
   'tom_ai/ai_build/tom_doc_specs',
   'tom_ai/ai_build/tom_core_codespecs',
+  'tom_ai/ai_build/tom_som_dart_scripting',
 ];
 
 /// Runs `tomspecs :gate-shipped-paths` with [arguments] and returns its exit code, without ending

@@ -3,9 +3,10 @@
 ///
 /// ## Why this exists
 ///
-/// The bridges are generated *here*, in the engine, from two path siblings that
-/// are edited *elsewhere* (`tom_som_dart_runtime`, `tom_som_dart_v0`). Nothing
-/// in those packages' own workflow prompts a regen, so an edit to their public
+/// The typed facade's bridges are generated *here*, in the engine, from a path
+/// sibling that is edited *elsewhere* (`tom_som_dart_v0`; the runtime's
+/// bridges are tom_som_dart_scripting's, guarded there the same way). Nothing
+/// in that package's own workflow prompts a regen, so an edit to their public
 /// surface silently invalidates the committed bridges. Two failure modes follow,
 /// and only one of them is self-announcing:
 ///
@@ -80,7 +81,6 @@ import 'package:crypto/crypto.dart';
 /// same packages, and [somSurfaceModuleMismatch] checks exactly that so a third
 /// module added to the generator config cannot go unfingerprinted.
 const somPackagePaths = <String, String>{
-  'tom_som_dart_runtime': '../tom_som_dart_runtime',
   'tom_som_dart_v0': '../tom_som_dart_v0',
 };
 

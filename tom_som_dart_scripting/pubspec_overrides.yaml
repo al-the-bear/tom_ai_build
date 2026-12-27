@@ -1,0 +1,8 @@
+# Local-development override (as in tom_specs_clitool and tom_som_dart_v0):
+# resolve the co-developed release-set siblings by path. Excluded from
+# `dart pub publish`; the published package uses the hosted constraints.
+dependency_overrides:
+  tom_som_dart_runtime:
+    path: ../tom_som_dart_runtime
+  tom_som_dart_v0:
+    path: ../tom_som_dart_v0

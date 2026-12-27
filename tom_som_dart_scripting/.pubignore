@@ -1,0 +1,17 @@
+# Files kept in the repository but NOT shipped in the published archive.
+#
+# The bridge generator is a development-time tool with its own pubspec (it
+# depends on tom_d4rt_generator, which no release member may reach).
+tool/bridge_generator/
+# The bridges' freshness guard reads the sibling tom_som_dart_runtime's source
+# (`../tom_som_dart_runtime`), which a hosted install does not have; it guards
+# this repository's bridges, not a consumer's.
+tool/som_surface.dart
+tool/som_surface.stamp.json
+tool/bridge_verification.dart
+test/som_bridge_freshness_test.dart
+test/bridge_verification_test.dart
+# The size and compile-time measurement programs of README § The bridges.
+tool/measure/
+testlog/
+.tom/

@@ -32,6 +32,11 @@ dependencies:
   # and re-exports it. publish_to: none → path.
   tom_spec_engine_scripting:
     path: ../tom_spec_engine_scripting
+  # The SOM runtime's D4rt bridges and the check API (the release package the
+  # runtime bridges moved to, tom_specs spchk13); the engine generates only
+  # the typed v0 facade's bridges itself.
+  tom_som_dart_scripting:
+    path: ../tom_som_dart_scripting
   # The generic SOM runtime — the document memory representation + reflection +
   # validator the `spec` scope (`llm_and_d4rt_tools.md` §5) exposes to D4rt.
   # publish_to: none → consumed by path per the workspace convention for

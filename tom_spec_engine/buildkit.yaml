@@ -2,10 +2,10 @@
 # D4rt bridge generation for the TomSpecs SOM API
 # (`llm_and_d4rt_tools.md` §13.1).
 #
-# The bridges are generated *here*, in the engine plane — NOT in the lean
-# pure-data `tom_som_dart_runtime` / `tom_som_dart_v0` packages — so those keep
-# their minimal footprint (the runtime stays `yaml`-only) while the scripting
-# plane, which already depends on `tom_d4rt`, owns the D4rt binding surface.
+# The typed v0 facade's bridges are generated *here*, in the engine plane — NOT
+# in the lean pure-data `tom_som_dart_v0` — and the runtime's in the release
+# package tom_som_dart_scripting, so a release consumer (tomspecs' scripted
+# checks) reaches the runtime bridges without the engine.
 #
 # Regenerate with (from the tom_d4rt_generator package). Select the project
 # with --scan, not --project: --project takes project names/ids, so a path
@@ -30,18 +30,10 @@ d4rtgen:
   registrationClass: TomSomBridge
   generateTestRunner: false
   modules:
-    # The generic runtime: the path-keyed document, the meta-model/reflection
-    # classes, the query/cursor facility, the validator and the constrained
-    # node-creation gate. This is the core `spec`-scope surface
-    # (`llm_and_d4rt_tools.md` §5).
-    - name: som_runtime
-      barrelFiles:
-        - package:tom_som_dart_runtime/tom_som_dart_runtime.dart
-      barrelImport: package:tom_som_dart_runtime/tom_som_dart_runtime.dart
-      outputPath: lib/src/bridges/som_runtime_bridges.b.dart
-      followAllReExports: false
     # The generated typed editing facade over the runtime — the ergonomic
-    # layer of the `spec` scope.
+    # layer of the `spec` scope. The runtime's own bridges are generated in
+    # tom_som_dart_scripting (`TomSomRuntimeBridge`), which the engine depends
+    # on; `somBridgedLibrary()` registers both.
     - name: som_v0
       barrelFiles:
         - package:tom_som_dart_v0/tom_som_dart_v0.dart

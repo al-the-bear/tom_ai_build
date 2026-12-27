@@ -1,6 +1,6 @@
 /// The raw-SOM variant of the scripted-checks prototype (tom_specs spchk11):
 /// runs one script against the SOM documents through the generated bridges
-/// (`TomSomBridge`), without the checks API, for the measurement only.
+/// (`TomSomRuntimeBridge`, `TomSomBridge`), without the checks API, for the measurement only.
 ///
 ///     dart run tool/scripted_checks/run_raw_som.dart <script.d4rt> \
 ///       <params.yaml-key> <scripted_checks.yaml> <doc>...
@@ -11,6 +11,8 @@ import 'dart:io';
 import 'package:tom_d4rt/tom_d4rt.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
+import 'package:tom_som_dart_scripting/tom_som_dart_scripting.dart'
+    show TomSomRuntimeBridge;
 import 'package:tom_spec_engine/dartscript.b.dart';
 import 'package:yaml/yaml.dart';
 
@@ -46,6 +48,7 @@ Future<void> main(List<String> args) async {
   }
   stdout.writeln('load ${load.elapsedMilliseconds} ms');
   final interpreter = D4rt();
+  TomSomRuntimeBridge.register(interpreter);
   TomSomBridge.register(interpreter);
   interpreter.registerGlobalVariable(
     'documents',

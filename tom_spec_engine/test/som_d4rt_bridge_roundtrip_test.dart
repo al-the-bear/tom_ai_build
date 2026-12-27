@@ -1,6 +1,8 @@
 import 'package:test/test.dart';
 import 'package:tom_d4rt/tom_d4rt.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
+import 'package:tom_som_dart_scripting/tom_som_dart_scripting.dart'
+    show TomSomRuntimeBridge;
 import 'package:tom_spec_engine/dartscript.b.dart';
 
 /// `llm_and_d4rt_tools.md` §13.1: the
@@ -87,6 +89,7 @@ void main() {
 
     setUp(() {
       d4rt = D4rt();
+      TomSomRuntimeBridge.register(d4rt);
       TomSomBridge.register(d4rt);
       doc = SpecDocument();
       model = _fixtureModel();

@@ -11,8 +11,8 @@
 #
 # D4rt itself is in scope: tomspecs runs a project's scripted checks in D4rt
 # (tom_specs d4rt_scripted_checks.md). It reaches the interpreter through
-# tom_aibuild_base, the tool base with D4rt, and the SOM bridges through
-# tom_som_dart_scripting (a member once it exists); tom_d4rt and
+# tom_aibuild_base, the tool base with D4rt, and the check API and the SOM
+# runtime's bridges through the member tom_som_dart_scripting; tom_d4rt and
 # tom_aibuild_base are approved published crossings. The bridge generator
 # tom_d4rt_generator stays forbidden: it is a development-time tool, never a
 # dependency.
@@ -29,6 +29,7 @@ release_set:
   tom_specs_clitool: tom_ai/ai_build/tom_specs_clitool
   tom_code_specs: tom_ai/ai_build/tom_code_specs
   tom_core_codespecs: tom_ai/ai_build/tom_core_codespecs
+  tom_som_dart_scripting: tom_ai/ai_build/tom_som_dart_scripting
 
 # Non-Dart members: no Dart dependency graph, held to existence so a renamed
 # or dropped directory fails the same gate.
@@ -232,7 +233,11 @@ unpublished_drift:
     rcytrial9); 1.37.0: a lookup with newest reads the highest-version row
     (specCompareVersions), and deriveFields in a release writes such places
     plain (tom_specs rcytrial4b); toMarkdown's comment reworded (tom_specs
-    asis2). Published with the runtime's next release.
+    asis2); the spec checks of tom_specs spchk2-9 (text references, operations,
+    data model, message keys, usage, inventory, authorization G/H/I, shared
+    check items), and the README names tom_som_dart_scripting as the home of
+    the runtime's D4rt bridges (tom_specs spchk13). Published with the
+    runtime's next release.
 
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with

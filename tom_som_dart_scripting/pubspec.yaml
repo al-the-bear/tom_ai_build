@@ -1,0 +1,33 @@
+name: tom_som_dart_scripting
+# One line, and the README repeats it word for word
+# (tom_specs_documentation_standard.md §2.1, row 3).
+description: >-
+  D4rt scripting over the TomSpecs SOM — the narrow check API a scripted check
+  runs on and the generated D4rt bridges of the SOM runtime.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_ai_build
+homepage: https://github.com/al-the-bear/tom_ai_build/tree/main/tom_som_dart_scripting
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  # The interpreter the scripts run on, and the bridge helpers the generated
+  # bridges use. A release member may reach it: an approved crossing of
+  # tool/release_set.yaml (tom_specs spchk12).
+  tom_d4rt: ^1.297.1
+  # The SOM runtime: the document, the model and the reflection the check API
+  # reads, and the surface the generated bridges expose. By hosted constraint;
+  # pubspec_overrides.yaml resolves the sibling by path during development.
+  tom_som_dart_runtime: ^1.37.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
+  # The facade's embedded model, for the tests and the example only.
+  tom_som_dart_v0: ^1.28.0
+  # tool/som_surface.dart fingerprints the runtime's public surface
+  # syntactically, so test/som_bridge_freshness_test.dart fails when the
+  # bridges were not regenerated after it moved.
+  analyzer: ^14.1.0
+  crypto: ^3.0.0

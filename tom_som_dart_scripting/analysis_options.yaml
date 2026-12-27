@@ -1,0 +1,13 @@
+include: ../analysis_options.yaml
+
+analyzer:
+  exclude:
+    # The bridge generator is a package of its own (tool/bridge_generator).
+    - tool/bridge_generator/**
+
+linter:
+  rules:
+    # Every public member hand-written here carries a doc comment
+    # (tom_specs_documentation_standard.md §5); the generated bridges declare
+    # their own ignores.
+    public_member_api_docs: true

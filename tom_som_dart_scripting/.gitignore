@@ -1,0 +1,12 @@
+# Dart / pub build state.
+.dart_tool/
+build/
+pubspec.lock
+
+# Test-run artifacts (baselines + last run) — never published.
+testlog/
+
+# tom_d4rt_generator analyzer summary cache (regenerated on every run).
+.tom/
+tool/bridge_generator/.dart_tool/
+tool/bridge_generator/pubspec.lock

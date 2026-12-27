@@ -1,0 +1,24 @@
+name: tom_som_dart_scripting_bridge_generator
+description: >-
+  Development-time tool of tom_som_dart_scripting: regenerates the SOM runtime's
+  D4rt bridges and stamps the surface they were generated from.
+version: 0.1.0
+# Never published: it depends on tom_d4rt_generator, which no release member
+# may reach (tom_specs_clitool/tool/release_set.yaml). The release package
+# beside it does not depend on it; this package is .pubignore'd there.
+publish_to: none
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  # By path, as tom_spec_engine takes it: a generator fix is iterated and
+  # consumed against the current SOM source without a publish in between.
+  tom_d4rt_generator:
+    path: ../../../../d4rt/tom_d4rt_generator
+  # The surface fingerprint (../som_surface.dart) parses syntactically.
+  analyzer: ^14.1.0
+  crypto: ^3.0.0
+
+dev_dependencies:
+  test: ^1.25.6

@@ -258,18 +258,17 @@ print(round.document.content('SBP/content') == doc.content('SBP/content'));
 ### Changing the public surface
 
 This package's public surface is the source for the generated D4rt bridges in
-`tom_spec_engine` (`lib/src/bridges/som_runtime_bridges.b.dart`), which are
-generated **there**, not here. Adding, removing or re-signing anything reachable
-from the barrel makes those bridges stale, so follow the edit with:
+`tom_som_dart_scripting` (`lib/src/bridges/som_runtime_bridges.b.dart`), which
+are generated **there**, not here. Adding, removing or re-signing anything
+reachable from the barrel makes those bridges stale, so follow the edit with:
 
 ```bash
-cd ../tom_spec_engine && dart run tool/regenerate_bridges.dart
+cd ../tom_som_dart_scripting/tool/bridge_generator && dart run bin/regenerate_bridges.dart
 ```
 
-The engine's test suite fails until this is done — see
-`tom_spec_engine/_agent_guidelines/bridge_regeneration.md` § "How staleness is
-caught" — but it fails only for whoever next runs *that* suite, which is why the
-regen belongs here, at the point of editing.
+That package's test suite fails until this is done — see its README § The
+bridges — but it fails only for whoever next runs *that* suite, which is why
+the regen belongs here, at the point of editing.
 
 ### Building and running the tests
 

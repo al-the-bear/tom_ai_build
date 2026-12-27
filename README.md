@@ -125,7 +125,8 @@ held closed by a shipped dependency-closure gate):
 - The **Dart chain**, published on pub.dev: `tom_specs_core`,
   `tom_specs_model`, `tom_specs_clitool`, `tom_som_dart_runtime`,
   `tom_som_dart_v0`, `tom_code_specs`, `tom_core_codespecs`,
-  `tom_doc_scanner`, `tom_doc_specs`.
+  `tom_doc_scanner`, `tom_doc_specs`, and `tom_som_dart_scripting` (the check
+  API and the SOM runtime's D4rt bridges tomspecs' scripted checks run on).
 - The **sixteen non-Dart packages**: the eight `tom_som_<lang>_runtime` /
   `tom_som_<lang>_v0` pairs, shipped source-only in release 1.
 - The **conformance harness**: `tom_som_conformance`.

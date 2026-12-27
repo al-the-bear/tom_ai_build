@@ -4,18 +4,21 @@ The engine exposes the SOM (Specs Outline Model) API to D4rt scripts through
 generated bridge files (`*.b.dart`). These are produced by the
 `tom_d4rt_generator` from the `d4rtgen:` block in [`buildkit.yaml`](../buildkit.yaml).
 
-The bridges are generated **here**, in the engine plane — *not* in the lean
-pure-data `tom_som_dart_runtime` / `tom_som_dart_v0` packages. Those keep a
-minimal footprint (the runtime stays `yaml`-only) while the scripting plane,
-which already depends on `tom_d4rt`, owns the D4rt binding surface.
+The typed `tom_som_dart_v0` facade's bridges are generated **here**, in the
+engine plane — *not* in the lean pure-data SOM packages. The runtime's bridges
+(`tom_som_dart_runtime`) are generated in the release package
+[`tom_som_dart_scripting`](../../tom_som_dart_scripting), which the engine
+depends on: a release consumer (tomspecs' scripted checks) reaches them without
+the engine. `somBridgedLibrary()` registers both (`TomSomRuntimeBridge`, then
+`TomSomBridge`). That package carries the same guards for its bridges; its
+README § The bridges says how to regenerate them.
 
 ## Generated files (do not hand-edit)
 
 | File | Source module |
-|------|---------------|
-| `lib/d4rt_bridges.b.dart` | barrel — registers all modules (`TomSomBridge`) |
-| `lib/dartscript.b.dart` | dartscript registration entry point |
-| `lib/src/bridges/som_runtime_bridges.b.dart` | `tom_som_dart_runtime` public surface |
+| --- | --- |
+| `lib/d4rt_bridges.b.dart` | barrel of the modules generated here |
+| `lib/dartscript.b.dart` | dartscript registration entry point (`TomSomBridge`) |
 | `lib/src/bridges/som_v0_bridges.b.dart` | `tom_som_dart_v0` public surface |
 | `lib/src/bridges/relaxers.b.dart` | generated relaxer support |
 
@@ -24,15 +27,14 @@ the source SOM packages (or `buildkit.yaml`) and regenerate.
 
 ## When to regenerate
 
-Regenerate whenever the **public surface** of either SOM package changes:
-
-- `tom_som_dart_runtime` — the meta-model / document / query / validator classes
-  exported from `package:tom_som_dart_runtime/tom_som_dart_runtime.dart`.
-- `tom_som_dart_v0` — the generated typed editing facade exported from
-  `package:tom_som_dart_v0/tom_som_dart_v0.dart`.
+Regenerate whenever the **public surface** of `tom_som_dart_v0` changes — the
+generated typed editing facade exported from
+`package:tom_som_dart_v0/tom_som_dart_v0.dart` (a change of
+`tom_som_dart_runtime`'s surface regenerates tom_som_dart_scripting's bridges
+instead).
 
 Adding, removing, or changing the signature of any class, method, or field that
-is reachable from those barrels means the bridges are stale until regenerated.
+is reachable from that barrel means the bridges are stale until regenerated.
 
 ## How staleness is caught
 
@@ -41,8 +43,8 @@ public surface has moved since the bridges were last generated, and when the
 generator would now produce different bridges:
 
 | Piece | Role |
-|-------|------|
-| [`tool/som_surface.dart`](../tool/som_surface.dart) | Fingerprints the two SOM packages' public surface |
+| --- | --- |
+| [`tool/som_surface.dart`](../tool/som_surface.dart) | Fingerprints `tom_som_dart_v0`'s public surface |
 | `tool/som_surface.stamp.json` | The fingerprint the committed bridges were generated from — written by the regenerator, committed alongside the bridges |
 | [`test/som_bridge_freshness_test.dart`](../test/som_bridge_freshness_test.dart) | Recomputes the fingerprint and fails when it no longer matches the stamp |
 | [`test/bridges_fresh_test.dart`](../test/bridges_fresh_test.dart) | Regenerates into a scratch tree with `checkBridgeFreshness` and fails when the committed bridges differ |
@@ -104,8 +106,8 @@ discard it with `git checkout -- lib` and commit the refreshed stamp alone.
 Both checks run in **this** package's suite. An edit made in a SOM package and
 committed without anyone running the engine's tests is still not caught at the
 moment it happens — the guard turns a silent breakage into a loud one, it does
-not move detection earlier in wall-clock time. `tom_som_dart_runtime` and
-`tom_som_dart_v0` therefore carry a pointer back to this document, so a surface
+not move detection earlier in wall-clock time. `tom_som_dart_v0` therefore
+carries a pointer back to this document, so a surface
 edit there prompts the regen at the point of editing.
 
 ## How to regenerate
@@ -136,7 +138,7 @@ generator has a path that resolves cleanly, emits nothing, reports no error and
 still names its output file — measured against the real generator with a barrel
 that parses but exports nothing bridgeable:
 
-```
+```text
 totalClasses=0  outputFiles=2  errors=0  isSuccess=true
 probe_bridges.b.dart exists=false
 ```
@@ -149,7 +151,7 @@ would then pass over stale bridges. So
 instead, and the tool refuses to stamp when it says no:
 
 | Refused when | Because |
-|--------------|---------|
+| --- | --- |
 | the generator reported errors | the obvious case, and reported first so a reader sees the cause rather than a symptom of it |
 | no output files were named | nothing was written |
 | **0 classes were generated** | the silent no-op above — the sources resolved but nothing bridgeable was found |
@@ -181,7 +183,7 @@ holds every one of those cases plus the happy path, in the default suite.
 A generation can fail like this, with the error pointing at a *dependency's*
 source rather than at anything you changed:
 
-```
+```text
 ../../d4rt/tom_d4rt_generator/lib/src/build_config_loader.dart:29:50:
   Error: Undefined name 'TomBuildConfig'.
 ```

@@ -1,0 +1,39 @@
+// D4rt Bridge - Generated file, do not edit
+// Dartscript registration for tom_som_dart_scripting
+// Generated: 2026-12-27T09:03:25.993017 by tom_d4rt_generator 1.85.0
+
+/// D4rt Bridge Registration for tom_som_dart_scripting
+library;
+
+import 'package:tom_d4rt/d4rt.dart';
+import 'src/bridges/som_runtime_bridges.b.dart' as som_runtime_bridges;
+import 'src/bridges/relaxers.b.dart' as relaxer_factories;
+
+/// Combined bridge registration for tom_som_dart_scripting.
+class TomSomRuntimeBridge {
+  /// Register all bridges with D4rt interpreter.
+  static void register([D4rt? interpreter]) {
+    final d4rt = interpreter ?? D4rt();
+
+    som_runtime_bridges.SomRuntimeBridge.registerBridges(
+      d4rt,
+      'package:tom_som_dart_runtime/tom_som_dart_runtime.dart',
+    );
+    // Register under sub-package barrels for direct imports
+    for (final barrel in som_runtime_bridges.SomRuntimeBridge.subPackageBarrels()) {
+      som_runtime_bridges.SomRuntimeBridge.registerBridges(d4rt, barrel, onlyOwnPackage: true);
+    }
+
+    // Register generic constructor factories
+    relaxer_factories.registerGenericConstructors();
+    // GEN-079: Register relaxer wrapper factories
+    relaxer_factories.registerRelaxers();
+  }
+
+  /// Get import block for all modules.
+  static String getImportBlock() {
+    final buffer = StringBuffer();
+    buffer.writeln(som_runtime_bridges.SomRuntimeBridge.getImportBlock());
+    return buffer.toString();
+  }
+}

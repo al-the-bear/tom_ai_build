@@ -180,6 +180,7 @@ const tomSpecsPackageRoots = [
   'tom_ai/ai_build/tom_doc_specs',
   'tom_ai/ai_build/tom_spec_engine',
   'tom_ai/ai_build/tom_spec_engine_scripting',
+  'tom_ai/ai_build/tom_som_dart_scripting',
   'tom_ai/ai_build/tom_som_conformance',
   'tom_ai/ai_build/tom_specs_samples',
   'tom_ai/ai_build/tom_specs_clitool',

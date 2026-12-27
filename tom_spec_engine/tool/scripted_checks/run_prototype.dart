@@ -17,10 +17,9 @@ import 'dart:io';
 
 import 'package:tom_d4rt/tom_d4rt.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
+import 'package:tom_som_dart_scripting/tom_som_dart_scripting.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:yaml/yaml.dart';
-
-import 'checks_api.dart';
 
 class _Check {
   _Check(this.id, this.script, this.severity, this.documents, this.params);
@@ -101,8 +100,7 @@ Future<void> main(List<String> args) async {
   // 3. One interpreter, the API registered once.
   final api = ChecksApi(somSpecModel, docs);
   final interpreter = D4rt();
-  interpreter.registerBridgedClass(checksApiBridgedClass(), checksApiLibrary);
-  interpreter.registerGlobalVariable('specSet', api, checksApiLibrary);
+  registerChecksApi(interpreter, api);
 
   // The native indexes, timed apart; then the interpreter's cold start
   // alone, on an empty script.
