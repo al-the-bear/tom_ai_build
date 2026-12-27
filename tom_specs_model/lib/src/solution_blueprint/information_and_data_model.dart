@@ -2199,7 +2199,7 @@ class EntityRelationshipEntry extends DocSpecsSection {
   DocSpecsSection? referentialIntegrity;
 
   // ---------------------------------------------------------------------------
-  // Navigation and Implementation (5 fields)
+  // Navigation and Implementation (6 fields)
   // ---------------------------------------------------------------------------
   /// How the relationship is traversed in code, and where the key physically
   /// sits.
