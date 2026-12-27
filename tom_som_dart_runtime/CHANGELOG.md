@@ -28,6 +28,12 @@
 - `spec_checks.dart`: `checkMessageKeys`, the message-key registry — no key
   twice, default copies and their placeholders, copy keys of enum values and
   error codes, every named key registered (`tomspecs :spec-message-keys`).
+- `crossCheckAuthorization` gains three checks reported by document path:
+  G the role lists (actors, user categories, stakeholders; role definitions,
+  role groups, matrix columns, `roleKeys`) and I the process roles as
+  warnings (`CrossCheckReport.warnings`), H the entitlements as findings; the
+  role model's optional `notEntitlements` lists keys a text names as no key.
+  `SbpNode` reads the Blueprint's YAML tree with document paths.
 - `spec_checks.dart`: `checkDataModel`, the data model against itself —
   keys' columns and foreign keys, enumeration attributes' enums, business
   objects' key states, relationship summaries and uuid attributes

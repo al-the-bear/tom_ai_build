@@ -30,7 +30,7 @@ package folder does the same.
 | `:spec-feature-register` | `<sbp.tomspecs.yaml>` | Every functional requirement linked by exactly one feature; every linked id and prototype feature resolving; the stated total matching. |
 | `:spec-blueprint-coverage` | `<sbp.tomspecs.yaml>` | The upper-level lists held to the lower levels they sum up, without deriving them: every requirement (`FRE`, `TERQ`, `SECRQ`, `ORRQ`) named by exactly one in-scope item (`scopeUnassigned`, `scopeAssignedTwice`); every handler a custom authorization requirement names declared in the access handler registry, and every declared one named (`handlerUndeclared`, `handlerUnused`); every operation naming a screen among its caller screens (`SVOCT.callerScreens`) named by an action of that screen (`SCRAC.operations`), and the other way round (`actionMissing`, `callerScreenMissing`). |
 | `:spec-idea-coverage` | `<project_idea.md> <sbp.tomspecs.yaml> [--exclusions <yaml>] [--all]` | Every Project Idea id cited by a requirement's source, carried by a covered id, or excluded by a record. `--all` lists the covered ids too. |
-| `:spec-authorization` | `<sbp.tomspecs.yaml>` | Operations, the role matrix, screens and use cases agree. |
+| `:spec-authorization` | `<sbp.tomspecs.yaml>` | Operations, the role matrix, screens and use cases agree; the role lists, the entitlements and the process roles agree (checks G, H and I, below). |
 | `:spec-coverage` | `<sample.tomspecs.yaml> <sbp.tomspecs.yaml> [<old.tomspecs.yaml>] [--tsv <out.tsv>]` | How much of the model the document fills, per configured row, and the class of every empty section. |
 | `:spec-text-references` | `<doc.tomspecs.yaml>... [--json]` | The identifiers the documents' texts name — code spans, use-case extensions — against the set's registries, and REST shapes in operations and interfaces that are not REST, as warnings by document path; see [References written in a text](#references-written-in-a-text). Exits `0`. |
 | `:spec-operations` | `<doc.tomspecs.yaml>... [--json]` | The operation registry agrees with itself: ids and names, the screens' primary actions, idempotency keys, the error codes the texts name, the business-object twins (findings, exit `1`); members typed unlike their primary entity's attributes (warnings); see [The operation registry](#the-operation-registry). |
@@ -184,6 +184,21 @@ other locales (`MSGLV`) are no part of the specification and are not read.
 `findings`, each with its code, document, path, field and message. The
 synthetic coverage sample (`exercise_full_model.tomspecs.yaml`) fills required
 fields only and so lists its copy keys as missing.
+
+## The authorization cross-check
+
+`:spec-authorization` reads the Blueprint with the project's role model
+(`checks/authorization_cross_check.yaml`). Checks A to F hold the operation
+registry, the role matrix, the screens and the use cases to each other. Three
+more hold the lists of people, roles and entitlements to each other and report
+by document path; H reports findings, G and I report warnings, which leave the
+exit code alone.
+
+| Check | Kind | When |
+| --- | --- | --- |
+| G role lists | warning | A human actor (`ACEN`, `actorKind` human or unset) has no user category (`UCE`) of its name, or a user category no human actor; an actor or user category is not in the stakeholder register (`STKRE`); a role group (`AZGR`) names a role no role definition (`AZRO`) defines, or a defined role is in no group (when groups exist); a column of the role matrix's table (`ROMA`) is no defined role, or a defined role has no column and the matrix's text does not name it; a defined role is not in the role model's `roleKeys`, or a `roleKeys` role is not defined. Names are compared ignoring case. |
+| H entitlements | finding | An entitlement key an authorization requirement names (`AZREQ-ENTL` of an operation or screen), or a key the role matrix's text writes as a code span, is no entitlement of the list (`ENT`) nor a sub-key of one; a key of the matrix's key table (the first column of its first table) is not in the list, or an entitlement of the list is not in the key table. A key the role model lists under `notEntitlements` (a rejected design the text names) passes. Without an entitlement list nothing is checked. |
+| I process roles | warning | A process role's title (`PCROL`) names no actor, user category, stakeholder (register, primary or secondary) or role: none of their names, or of the parts of an `A / B` name, is the title or a whole word or phrase of it (a plural `s` allowed). |
 
 ## The ISO/IEC 25010 cross-map
 
@@ -1233,7 +1248,7 @@ kept in its spec root's `checks/` folder and reviewed like code:
 
 | File | Read by | Holds |
 | --- | --- | --- |
-| `authorization_cross_check.yaml` | `authorization` (required) | The role model: `platformOnlyKeys`, `roleKeys`, `handlerRoles`, `actorRoles`, `otherActorOperations`, `pendingQuestions` |
+| `authorization_cross_check.yaml` | `authorization` (required) | The role model: `platformOnlyKeys`, `roleKeys`, `handlerRoles`, `actorRoles`, `otherActorOperations`, `pendingQuestions`, and optionally `notEntitlements` |
 | `coverage_rows.yaml`, `coverage_reasons.yaml` | `coverage` (required) | The rows of the coverage table and the rules classing an empty section |
 | `project_idea_coverage.yaml` | `project-idea-coverage` (optional) | `exclusions`: each Project Idea id not cited, with its `reason` and the `record` that excludes it |
 | `text_references.yaml` | `text-references` (optional) | `kinds` (per kind the patterns of its identifiers), `extension` (the use-case extension pattern), `exceptions` (identifiers never reported), `ignore` (patterns of identifiers never reported) |

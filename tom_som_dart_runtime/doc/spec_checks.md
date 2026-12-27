@@ -33,14 +33,14 @@ final validation = sbp.validate(doc); // validation.markdown, .isClean
 ## The functions
 
 | Function | Returns |
-|----------|---------|
+| --- | --- |
 | `AnswerImporter.forYaml(type, yamlText).plan(markdown)` | An `ImportPlan`: the answers (and, allowed, other values) the edited rendition carries, the rewritten YAML, or the refusals |
 | `acceptMarksInPlace(yamlText, tree, under:)` | A `MarksInPlaceResult`: the YAML with the marks accepted in place, verified value for value |
 | `checkRequiredFields(yamlText, metaJson)` | Missing required fields and mistyped values |
 | `checkQuestionRegister(yamlText, index, config:)` | The index against the question blocks; `QuestionRegisterConfig.parse` reads the project's prefixes, groups and statuses |
 | `checkFeatureRegister(yamlText)` | The feature register's findings |
 | `measureProjectIdeaCoverage(idea, sources, exclusions:)` | Each Project Idea id's coverage class (`parseProjectIdea`, `requirementSources`, `parseExclusions` read the inputs) |
-| `crossCheckAuthorization(yamlText, roleModelYaml)` | The authorization cross-check's findings per check |
+| `crossCheckAuthorization(yamlText, roleModelYaml)` | The authorization cross-check's findings per check, and its warnings (role lists, process roles) |
 | `measureCoverage(...)` | The model coverage table |
 | `planFremFill(history, tree)` | A `FremFillPlan`: per functional requirement the `FREM` values of the document revision that last changed it (`FremFill`, `FremRevision`), the findings on the revision rule, and the verified new text; `history` is the document's versions oldest first (`FremHistoryVersion`), read from git by `tomspecs :spec-fill-frem` |
 | `locateValues` / `rewriteValues` | The layout-keeping YAML value rewrite the import uses |

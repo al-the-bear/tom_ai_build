@@ -2,7 +2,7 @@
 // requirements): the operation
 // registry, the role matrix, the screens and the use cases must agree.
 //
-// Six checks, each answering one question:
+// Nine checks, each answering one question:
 //
 //   A  every operation is reachable by some role, and every custom handler an
 //      operation names is in the handler table of `INDM > SVOPR` (and back);
@@ -12,7 +12,18 @@
 //   D  the step-up default list of `SUAP` and the operations' safeguards agree;
 //   E  the four-eyes default list of `ROMA` and the safeguards agree;
 //   F  each operation's "Called by" line names exactly the screens whose
-//      actions call it, and every use case whose steps name it.
+//      actions call it, and every use case whose steps name it;
+//   G  the role lists agree (warnings): the actors, the user categories and
+//      the stakeholder register name the same people; the role definitions,
+//      the role groups, the role matrix's columns and the role model's
+//      `roleKeys` name the same roles;
+//   H  the entitlements agree: every key the authorization requirements and
+//      the role matrix's text name is an entitlement of the list (or a sub-key
+//      of one), and the role matrix's key table names exactly the list;
+//   I  every process role's title names an actor, a user category, a
+//      stakeholder or a role (warnings).
+//
+// G, H and I report by document path.
 //
 // The role model the check reads the Blueprint with — which keys each role
 // can hold, which roles a custom handler admits, which roles an actor acts
@@ -150,11 +161,18 @@ class UseCase {
   final List<Step> steps;
 }
 
-/// The check's result: findings per check, and the two informational lists.
+/// The check's result: findings per check, warnings per check, and the two
+/// informational lists.
 class CrossCheckReport {
   /// The findings of each check, keyed by its name in [checks].
   final Map<String, List<String>> findings = {
     for (final c in checks) c: <String>[],
+  };
+
+  /// The warnings of each warning check, keyed by its name in
+  /// [warningChecks]; they leave the exit code alone.
+  final Map<String, List<String>> warnings = {
+    for (final c in warningChecks) c: <String>[],
   };
 
   /// The use-case steps check C let pass because another actor than the
@@ -174,7 +192,7 @@ class CrossCheckReport {
   /// The number of use cases in the use-case catalogue.
   int useCases = 0;
 
-  /// The names of the six checks, in report order.
+  /// The names of the checks that report findings, in report order.
   static const checks = [
     'A operations reachable',
     'B screen actions',
@@ -182,10 +200,17 @@ class CrossCheckReport {
     'D step-up',
     'E four-eyes',
     'F called by',
+    'H entitlements',
   ];
+
+  /// The names of the checks that report warnings, in report order.
+  static const warningChecks = ['G role lists', 'I process roles'];
 
   /// The number of findings over all checks.
   int get total => findings.values.fold(0, (n, l) => n + l.length);
+
+  /// The number of warnings over all warning checks.
+  int get warningTotal => warnings.values.fold(0, (n, l) => n + l.length);
 }
 
 /// The role model of a project's
@@ -198,8 +223,9 @@ class RoleModel {
     this.handlerRoles,
     this.actorRoles,
     this.otherActorOperations,
-    this.pendingQuestions,
-  );
+    this.pendingQuestions, {
+    this.notEntitlements = const {},
+  });
 
   /// The entitlement keys each role holds (`roleKeys`), with
   /// `platformOnlyKeys` and `tenantKeys` expanded.
@@ -217,6 +243,10 @@ class RoleModel {
   /// The open question ids (`BQ-<n>`) a use-case step may wait for
   /// (`pendingQuestions`).
   final List<String> pendingQuestions;
+
+  /// The keys a text names as what is no key (a rejected design, a
+  /// counter-example), which check H passes (`notEntitlements`, optional).
+  final Set<String> notEntitlements;
 
   /// The role names, in the order of `roleKeys`.
   List<String> get roles => roleKeys.keys.toList();
@@ -259,6 +289,9 @@ class RoleModel {
       actors,
       {for (final o in cfg['otherActorOperations'] as YamlList) '$o'},
       [for (final q in cfg['pendingQuestions'] as YamlList) '$q'],
+      notEntitlements: {
+        for (final k in (cfg['notEntitlements'] as YamlList?) ?? const []) '$k',
+      },
     );
   }
 
@@ -317,8 +350,8 @@ void _serverOperations(Object? node, Set<String> into) {
   }
 }
 
-/// Runs the six checks over the Blueprint in [yamlText] with the role model
-/// in [configYaml].
+/// Runs the checks over the Blueprint in [yamlText] with the role model in
+/// [configYaml].
 CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
   final d = sbpRoot(yamlText);
   final report = CrossCheckReport();
@@ -624,6 +657,9 @@ CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
       );
     }
   });
+
+  _roleLists(SbpNode.root(yamlText), model, report);
+  _entitlements(SbpNode.root(yamlText), model, report);
   return report;
 }
 
@@ -631,3 +667,303 @@ CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
 /// are joined as the source holds them.
 String _raw(Object? node, String name) =>
     node is YamlMap && node[name] != null ? '${node[name]}' : '';
+
+/// A name as compared across the lists: lower case, whitespace collapsed.
+String _norm(String name) =>
+    name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+
+/// The name of a list item: its [formField] in [section] (its `content` when
+/// null), else its headline.
+String _nameOf(SbpNode item, String formField, {String section = 'content'}) {
+  final v = field(child(item.node, section), formField);
+  return v.isNotEmpty ? v : field(item.node, 'headline');
+}
+
+/// The roles a markdown table's header names after its first column: the
+/// first table of [text]; empty when there is none.
+List<String> _tableColumns(String text) {
+  final header = RegExp(r'^\|(.+)\|\s*$', multiLine: true).firstMatch(text);
+  if (header == null) return const [];
+  final cells = header.group(1)!.split('|').map((c) => c.trim()).toList();
+  return [
+    for (final c in cells.skip(1))
+      if (c.isNotEmpty) c.replaceAll('`', ''),
+  ];
+}
+
+/// The first column's cells of the first markdown table of [text], below its
+/// separator row.
+List<String> _tableFirstColumn(String text) {
+  final out = <String>[];
+  var inTable = false, pastSeparator = false;
+  for (final line in text.split('\n')) {
+    final t = line.trim();
+    if (!t.startsWith('|')) {
+      if (inTable) break;
+      continue;
+    }
+    inTable = true;
+    if (RegExp(r'^\|[\s:|-]+\|$').hasMatch(t)) {
+      pastSeparator = true;
+      continue;
+    }
+    if (!pastSeparator) continue;
+    out.add(t.substring(1).split('|').first.trim());
+  }
+  return out;
+}
+
+final RegExp _keyShape = RegExp(r'[a-z][a-z0-9-]*(?:\.[A-Za-z0-9-]+)+');
+
+/// Checks G (role lists) and I (process roles), as warnings by path.
+void _roleLists(SbpNode root, RoleModel model, CrossCheckReport report) {
+  void warn(String check, String message) =>
+      report.warnings[check]!.add(message);
+  const g = 'G role lists';
+
+  // --- G people: actors, user categories, stakeholders --------------------
+  final actors =
+      root.at(['TOMC', 'PSAAI', 'ACOV'])?.items('ACEN-ACTO-LST') ??
+      const <SbpNode>[];
+  final categories =
+      root.at(['INSC', 'SYDSC'])?.items('UCE-USER-LST') ?? const <SbpNode>[];
+  final stakeholders =
+      root.at(['STKG'])?.items('STKRE-STAK-LST') ?? const <SbpNode>[];
+  bool isHuman(SbpNode a) {
+    final kind = field(child(a.node, 'ACID'), 'actorKind');
+    return kind.isEmpty || kind == 'human';
+  }
+
+  final humans = {
+    for (final a in actors)
+      if (isHuman(a)) _norm(field(a.node, 'headline')): a,
+  };
+  final categoryNames = {
+    for (final c in categories) _norm(field(c.node, 'headline')): c,
+  };
+  final stakeholderNames = {
+    for (final s in stakeholders) _norm(field(s.node, 'headline')),
+  };
+  if (categories.isNotEmpty) {
+    humans.forEach((name, a) {
+      if (!categoryNames.containsKey(name)) {
+        warn(g, '${a.path}: the human actor "$name" is no user category');
+      }
+    });
+  }
+  if (actors.isNotEmpty) {
+    categoryNames.forEach((name, c) {
+      if (!humans.containsKey(name)) {
+        warn(g, '${c.path}: the user category "$name" is no human actor');
+      }
+    });
+  }
+  if (stakeholders.isNotEmpty) {
+    final people = {...humans, ...categoryNames};
+    people.forEach((name, n) {
+      if (!stakeholderNames.contains(name)) {
+        warn(
+          g,
+          '${n.path}: "$name" is not in the stakeholder register '
+          '(STKRE)',
+        );
+      }
+    });
+  }
+
+  // --- G roles: definitions, groups, matrix columns, roleKeys -------------
+  final authorization = root.at(['SAAM', 'ACCM', 'USAU']);
+  final roles = {
+    for (final r in authorization?.items('AZRO-ROLE-LST') ?? const <SbpNode>[])
+      _nameOf(r, 'roleName'): r,
+  };
+  final roma = root.at(['SAAM', 'ACCM', 'ROMA']);
+  final romaText = textOf(child(roma?.node, 'content'));
+  if (roles.isNotEmpty) {
+    final groups = authorization?.items('AZGR-GROU-LST') ?? const <SbpNode>[];
+    final grouped = <String>{};
+    for (final group in groups) {
+      for (final ref in group.items('ROLREF-CONT-LST')) {
+        final name = field(child(ref.node, 'content'), 'roleName');
+        if (name.isEmpty) continue;
+        grouped.add(name);
+        if (!roles.containsKey(name)) {
+          warn(g, '${ref.path}: the role group names $name, no defined role');
+        }
+      }
+    }
+    final columns = _tableColumns(romaText);
+    for (final c in columns) {
+      if (!roles.containsKey(c)) {
+        warn(
+          g,
+          '${roma!.path}: the role matrix has a column $c, no defined role',
+        );
+      }
+    }
+    roles.forEach((name, r) {
+      if (groups.isNotEmpty && !grouped.contains(name)) {
+        warn(g, '${r.path}: the role $name is in no role group');
+      }
+      if (roma != null &&
+          !columns.contains(name) &&
+          !RegExp(
+            '(?<![\\w-])${RegExp.escape(name)}(?![\\w-])',
+          ).hasMatch(romaText)) {
+        warn(
+          g,
+          '${r.path}: the role $name has no column in the role matrix and its '
+          'text does not name it',
+        );
+      }
+      if (!model.roleKeys.containsKey(name)) {
+        warn(
+          g,
+          '${r.path}: the role $name is not in the role model\'s roleKeys',
+        );
+      }
+    });
+    for (final name in model.roles) {
+      if (!roles.containsKey(name)) {
+        warn(
+          g,
+          'checks/authorization_cross_check.yaml roleKeys: $name is no defined '
+          'role (AZRO)',
+        );
+      }
+    }
+  }
+
+  // --- I process roles -----------------------------------------------------
+  final names = <String>{
+    for (final a in actors) ..._alternatives(field(a.node, 'headline')),
+    for (final c in categories) ..._alternatives(field(c.node, 'headline')),
+    for (final s in stakeholders) ..._alternatives(field(s.node, 'headline')),
+    for (final s in [
+      ...root.at(['INSC', 'SYDSC', 'SYPUP', 'SAB'])?.items('STKNT-PRIM-LST') ??
+          const <SbpNode>[],
+      ...root.at(['INSC', 'SYDSC', 'SYPUP', 'SAB'])?.items('STKNT-SECO-LST') ??
+          const <SbpNode>[],
+    ])
+      ..._alternatives(field(s.node, 'headline')),
+    for (final r in roles.keys) _norm(r),
+  }..remove('');
+  final processes =
+      root.at(['TOMC', 'OAPC', 'BPDSC', 'PRCAT'])?.items('BPREN-PROC-LST') ??
+      const <SbpNode>[];
+  for (final process in processes) {
+    for (final role
+        in process.child('PRRO')?.items('PCROL-ROLE-LST') ??
+            const <SbpNode>[]) {
+      final title = _norm(field(role.node, 'headline').replaceAll('`', ''));
+      if (title.isEmpty) continue;
+      final named = names.any(
+        (n) =>
+            title == n ||
+            RegExp(
+              '(?<![\\w-])${RegExp.escape(n)}s?(?![\\w-])',
+            ).hasMatch(title),
+      );
+      if (!named) {
+        warn(
+          'I process roles',
+          '${role.path}: the process role "$title" names no actor, user '
+              'category, stakeholder or role',
+        );
+      }
+    }
+  }
+}
+
+/// The names a list title stands for: the whole title, and each part of a
+/// `A / B` title.
+Iterable<String> _alternatives(String title) => {
+  _norm(title),
+  for (final p in title.split(' / ')) _norm(p),
+};
+
+/// Check H (entitlements), as findings by path.
+void _entitlements(SbpNode root, RoleModel model, CrossCheckReport report) {
+  const h = 'H entitlements';
+  void finding(String message) => report.findings[h]!.add(message);
+  final list =
+      root.at(['SAAM', 'ACCM', 'USAU'])?.items('ENT-ENTI-LST') ??
+      const <SbpNode>[];
+  final listed = {for (final e in list) _nameOf(e, 'entitlementName'): e}
+    ..remove('');
+  if (listed.isEmpty) return;
+  bool covered(String key) =>
+      model.notEntitlements.contains(key) ||
+      listed.containsKey(key) ||
+      listed.keys.any((l) => key.startsWith('$l.'));
+
+  // The keys the authorization requirements name.
+  void requirement(SbpNode owner, String what) {
+    final azreq = owner.child('AZREQ');
+    if (azreq == null) return;
+    final entl = azreq.child('AZREQ-ENTL');
+    for (final k in Access.of(azreq.node).keys) {
+      if (!covered(k)) {
+        finding(
+          '${entl?.path ?? azreq.path}: $what requires $k, which is no '
+          'entitlement of the list nor a sub-key of one',
+        );
+      }
+    }
+  }
+
+  for (final o
+      in root.at(['INDM', 'SVOPR'])?.items('SVOPE-OPER-LST') ??
+          const <SbpNode>[]) {
+    requirement(
+      o,
+      'the operation ${field(child(o.node, 'content'), 'operationName')}',
+    );
+  }
+  for (final s
+      in root.at(['XID', 'XCS', 'SCRDZ', 'SCRINV'])?.items('SCREN-ITEM-LST') ??
+          const <SbpNode>[]) {
+    requirement(s, 'the screen ${field(s.node, 'headline')}');
+  }
+
+  // The role matrix: its text, and its key table.
+  final roma = root.at(['SAAM', 'ACCM', 'ROMA']);
+  if (roma == null) return;
+  final text = textOf(child(roma.node, 'content'));
+  final prefixes = {for (final l in listed.keys) l.split('.').first};
+  final spans = <String>{
+    for (final m in RegExp(r'`([^`\n]+)`').allMatches(text))
+      if (RegExp('^${_keyShape.pattern}\$').hasMatch(m.group(1)!) &&
+          prefixes.contains(m.group(1)!.split('.').first))
+        m.group(1)!,
+  };
+  for (final k in spans.toList()..sort()) {
+    if (!covered(k)) {
+      finding(
+        '${roma.path}: the role matrix names $k, which is no entitlement of '
+        'the list nor a sub-key of one',
+      );
+    }
+  }
+  final table = <String>{
+    for (final cell in _tableFirstColumn(text))
+      for (final m in _keyShape.allMatches(cell.replaceAll('`', '')))
+        m.group(0)!,
+  };
+  if (table.isEmpty) return;
+  for (final k in table.toList()..sort()) {
+    if (!listed.containsKey(k)) {
+      finding(
+        '${roma.path}: the role matrix\'s key table names $k, which the '
+        'entitlement list does not hold',
+      );
+    }
+  }
+  listed.forEach((k, e) {
+    if (!table.contains(k)) {
+      finding(
+        '${e.path}: the entitlement $k is not in the role matrix\'s key table',
+      );
+    }
+  });
+}

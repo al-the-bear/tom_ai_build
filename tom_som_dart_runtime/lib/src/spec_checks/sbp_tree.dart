@@ -64,3 +64,62 @@ final _annotated = RegExp(r'\{(\+\+|--|~~|==|>>)|^\s*>', multiLine: true);
 String field(Object? node, String name) => node is YamlMap && node[name] != null
     ? reviewed('${node[name]}').trim()
     : '';
+
+/// A node of the tree with its document path: the root `SBP`, a section by
+/// its field name, a list item as `<list section id>-<position>` beside its
+/// list's parent, as the SOM paths read (`SBP/securityAndAccessModel/
+/// accessControl/authorization/ENT-ENTI-LST-3`).
+class SbpNode {
+  /// Binds [node] to its document [path].
+  const SbpNode(this.node, this.path);
+
+  /// The document root `SBP D00SolutionBlueprint` of [yamlText].
+  factory SbpNode.root(String yamlText) => SbpNode(sbpRoot(yamlText), 'SBP');
+
+  /// The YAML node.
+  final Object? node;
+
+  /// Its document path.
+  final String path;
+
+  /// The child section or list whose key is [id] or starts with `[id] `;
+  /// null when there is none. A section adds its field name to the path; a
+  /// list keeps its parent's, its items carry its id.
+  SbpNode? child(String id) {
+    final n = node;
+    if (n is! YamlMap) return null;
+    for (final entry in n.entries) {
+      final key = '${entry.key}';
+      final parts = key.split(' ');
+      if (parts.first != id) continue;
+      final isList = RegExp(r'-[A-Z]+-LST$').hasMatch(id);
+      return SbpNode(
+        entry.value,
+        isList || parts.length < 2 ? path : '$path/${parts[1]}',
+      );
+    }
+    return null;
+  }
+
+  /// [child] along [ids].
+  SbpNode? at(List<String> ids) {
+    SbpNode? current = this;
+    for (final id in ids) {
+      current = current!.child(id);
+      if (current == null) return null;
+    }
+    return current;
+  }
+
+  /// The items of the list [listId] below this node, each with its path
+  /// (`<listId>-<position>`), in document order; empty when there is none.
+  List<SbpNode> items(String listId) {
+    final list = child(listId);
+    if (list == null || list.node is! YamlMap) return const [];
+    var i = 0;
+    return [
+      for (final e in (list.node as YamlMap).entries)
+        SbpNode(e.value, '${list.path}/$listId-${++i}'),
+    ];
+  }
+}

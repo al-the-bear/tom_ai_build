@@ -1236,6 +1236,13 @@ int _authorization(List<String> args, String? specRoot, IOSink o, IOSink e) {
       o.writeln('  - $m');
     }
   }
+  for (final check in CrossCheckReport.warningChecks) {
+    final list = report.warnings[check]!;
+    o.writeln('## $check: ${list.length} warning(s)');
+    for (final m in list) {
+      o.writeln('  - $m');
+    }
+  }
   o.writeln(
     '## C use cases — steps performed by another actor than the '
     'primary one (consistent): ${report.otherActor.length}',
@@ -1252,6 +1259,7 @@ int _authorization(List<String> args, String? specRoot, IOSink o, IOSink e) {
   }
   o.writeln(
     'SUMMARY ${{for (final c in CrossCheckReport.checks) c: report.findings[c]!.length}} '
+    'warnings ${{for (final c in CrossCheckReport.warningChecks) c: report.warnings[c]!.length}} '
     'operations ${report.operations} screens ${report.screens} use cases ${report.useCases}',
   );
   return report.total == 0 ? 0 : 1;
