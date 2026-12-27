@@ -101,6 +101,16 @@ reflectable.dart
 # and the clitool's own schemas/ (change-report).
 !tom_specs_clitool/lib/src/bundled_schemas.g.dart
 
+# Exception: the bundled rule sets of scripted checks, written from
+# `tom_specs_clitool/rule_sets/` by `tool/bundle_rule_sets.dart`; committed
+# source for the same reason, held level by test/scripted_rule_sets_test.dart.
+!tom_specs_clitool/lib/src/bundled_rule_sets.g.dart
+
+# Exception: the CsModel field table the IR field test reads, written by
+# `test/support/cs_model_fields_codegen.dart` and held level with
+# lib/src/codespecs/cs_model.dart by test/cs_model_fields_test.dart.
+!tom_specs_clitool/test/support/cs_model_fields.g.dart
+
 # Flutter build
 **/Flutter/ephemeral/
 **/Flutter/App.framework

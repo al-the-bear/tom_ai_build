@@ -1,4 +1,4 @@
-import 'dart:mirrors';
+import 'dart:io';
 
 import 'package:tom_specs_core/tom_specs_core.dart';
 import 'package:tom_specs_model/tom_specs_model.dart';
@@ -92,11 +92,35 @@ void main() {
       // The container is the canonical tree root, not a 14th sibling document,
       // so it must not be annotated. Tooling relies on this to exempt it from
       // @SectionId coverage/uniqueness (T1).
-      final annotations = reflectClass(
-        DocSpecsProject,
-      ).metadata.map((m) => m.reflectee);
-      expect(annotations.whereType<Document>(), isEmpty);
-      expect(annotations.whereType<SectionId>(), isEmpty);
+      // Read from the class's own source: the annotation lines between its
+      // doc comment and its declaration (no `dart:mirrors`).
+      expect(DocSpecsProject(), isA<DocSpecsSection>());
+      final annotations = _annotationsOf(
+        'lib/src/docspecs_project.dart',
+        'DocSpecsProject',
+      );
+      expect(annotations, isNot(contains('@Document')));
+      expect(annotations, isNot(contains('@SectionId')));
     });
   });
+}
+
+/// The annotation text written directly above `class [className]` in the
+/// source file [path] (relative to this package): the lines between its doc
+/// comment, or the previous declaration, and the class line.
+String _annotationsOf(String path, String className) {
+  final lines = File(path).readAsLinesSync();
+  final at = lines.indexWhere(
+    (l) => RegExp(
+      '^(abstract |final |sealed |base )*class $className\\b',
+    ).hasMatch(l),
+  );
+  expect(at, greaterThanOrEqualTo(0), reason: 'class $className in $path');
+  final above = <String>[];
+  for (var i = at - 1; i >= 0; i--) {
+    final line = lines[i].trim();
+    if (line.isEmpty || line.startsWith('///') || line == '}') break;
+    above.insert(0, line);
+  }
+  return above.join('\n');
 }

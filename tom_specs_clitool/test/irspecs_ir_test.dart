@@ -2,7 +2,9 @@
 /// validates against its JSON Schema, reads back equal, and keeps every
 /// CsModel field.
 ///
-/// The field test walks the CsModel objects reflectively, so it needs no list
+/// The field test walks the CsModel objects through `csModelFields`, the
+/// table `support/cs_model_fields.g.dart` generated from the CsModel source
+/// (`cs_model_fields_test.dart` fails while it is stale), so it needs no list
 /// of fields of its own: a field added to CsModel is compared as soon as it
 /// exists, and it fails twice over until the IR carries it — once because the
 /// read-back object lacks its value, once because it is in neither
@@ -12,7 +14,6 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:mirrors';
 
 import 'package:json_schema/json_schema.dart';
 import 'package:path/path.dart' as p;
@@ -21,6 +22,8 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show CodeSpecsAreaCatalog;
 import 'package:tom_specs_clitool/tom_specs_clitool.dart';
 import 'package:yaml/yaml.dart';
+
+import 'support/cs_model_fields.g.dart';
 
 /// The two Meridian trios, as (name, shared, client, server) roots.
 final _trios = {
@@ -62,7 +65,16 @@ _readTrio(List<String> roots) {
   );
 }
 
-/// Every difference between [a] and [b], field by field, reflectively.
+/// The fields of the CsModel object [o] by name; fails for an object the
+/// generated table does not know.
+Map<String, Object?> _fieldsOf(Object o) =>
+    csModelFields(o) ??
+    (throw StateError(
+      '${o.runtimeType} is no CsModel class of the generated table; run '
+      'dart run test/support/cs_model_fields_codegen.dart',
+    ));
+
+/// Every difference between [a] and [b], field by field.
 /// `CsFile.source` is skipped: the IR omits it on purpose.
 List<String> _differences(Object? a, Object? b, String path) {
   if (a == null || b == null) {
@@ -91,28 +103,18 @@ List<String> _differences(Object? a, Object? b, String path) {
   if (a.runtimeType != b.runtimeType) {
     return ['$path: ${a.runtimeType} != ${b.runtimeType}'];
   }
-  final className = MirrorSystem.getName(reflect(a).type.simpleName);
+  final fieldsA = _fieldsOf(a);
+  final fieldsB = _fieldsOf(b);
   return [
-    for (final field in _fieldsOf(a))
-      if (!(className == 'CsFile' && field == 'source'))
-        ..._differences(
-          reflect(a).getField(Symbol(field)).reflectee,
-          reflect(b).getField(Symbol(field)).reflectee,
-          '$path.$field',
-        ),
+    for (final field in fieldsA.keys)
+      if (!(a is CsFile && field == 'source'))
+        ..._differences(fieldsA[field], fieldsB[field], '$path.$field'),
   ];
 }
 
 bool _sameKeys(List<Object?> a, List<Object?> b) =>
     a.length == b.length &&
     [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((s) => s);
-
-/// The instance fields [object]'s class declares (CsModel classes extend no
-/// class with fields of its own but `CsValue`, which has none).
-List<String> _fieldsOf(Object object) => [
-  for (final d in reflect(object).type.declarations.values)
-    if (d is VariableMirror && !d.isStatic) MirrorSystem.getName(d.simpleName),
-];
 
 /// Every (class, field) pair of the CsModel objects reachable from [root].
 Map<String, Set<String>> _modelFields(Object? root) {
@@ -121,11 +123,10 @@ Map<String, Set<String>> _modelFields(Object? root) {
     if (o == null || o is String || o is num || o is bool || o is Enum) return;
     if (o is List) return o.forEach(walk);
     if (o is Map) return o.values.forEach(walk);
-    final name = MirrorSystem.getName(reflect(o).type.simpleName);
-    final fields = out.putIfAbsent(name, () => {});
-    for (final field in _fieldsOf(o)) {
+    final fields = out.putIfAbsent('${o.runtimeType}', () => {});
+    for (final MapEntry(key: field, value: value) in _fieldsOf(o).entries) {
       fields.add(field);
-      walk(reflect(o).getField(Symbol(field)).reflectee);
+      walk(value);
     }
   }
 
