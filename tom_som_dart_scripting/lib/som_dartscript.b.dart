@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Dartscript registration for tom_som_dart_scripting
-// Generated: 2026-12-27T09:03:25.993017 by tom_d4rt_generator 1.85.0
+// Generated: 2026-12-27T19:40:20.649621 by tom_d4rt_generator 1.85.0
 
 /// D4rt Bridge Registration for tom_som_dart_scripting
 library;

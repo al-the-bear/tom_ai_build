@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 62 files
-// Generated: 2026-12-27T09:03:24.069711 by tom_d4rt_generator 1.85.0
+// Generated: 2026-12-27T19:40:20.036084 by tom_d4rt_generator 1.85.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -13531,6 +13531,13 @@ BridgedClass _createSpecDocumentYamlBridge() {
         final schemas = D4.getOptionalNamedArg<$tom_som_dart_runtime_40.SpecSchemaResolver?>(named, 'schemas');
         return $tom_som_dart_runtime_35.SpecDocumentYaml.decode(yaml, tree, schemas: schemas);
       },
+      'decodeParsed': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 2, 'decodeParsed');
+        final root = D4.getRequiredArg<Object?>(positional, 0, 'root', 'decodeParsed');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_43.SomMetaTree>(positional, 1, 'tree', 'decodeParsed');
+        final schemas = D4.getOptionalNamedArg<$tom_som_dart_runtime_40.SpecSchemaResolver?>(named, 'schemas');
+        return $tom_som_dart_runtime_35.SpecDocumentYaml.decodeParsed(root, tree, schemas: schemas);
+      },
     },
     constructorSignatures: {
       '': 'SpecDocumentYaml()',
@@ -13548,6 +13555,7 @@ BridgedClass _createSpecDocumentYamlBridge() {
       'plainKey': 'String plainKey(String key)',
       'dedupEmptyLines': 'String dedupEmptyLines(String value)',
       'decode': 'SpecYamlContents decode(String yaml, SomMetaTree tree, {SpecSchemaResolver? schemas})',
+      'decodeParsed': 'SpecYamlContents decodeParsed(Object? root, SomMetaTree tree, {SpecSchemaResolver? schemas})',
     },
     staticGetterSignatures: {
       'formatVersion': 'int get formatVersion',
