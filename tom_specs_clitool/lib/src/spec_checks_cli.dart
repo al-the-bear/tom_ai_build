@@ -40,6 +40,7 @@ const Map<String, String> specCheckCommandNames = {
   'fill-frem': 'spec-fill-frem',
   'text-references': 'spec-text-references',
   'operations': 'spec-operations',
+  'data-model': 'spec-data-model',
 };
 
 /// [specChecksCommands]' usage line of [check], with the check id replaced by
@@ -118,6 +119,11 @@ const Map<String, String> specChecksCommands = {
       "agrees with itself: ids and names, the screens' primary actions, "
       'idempotency keys, the error codes the texts name, the business-object '
       "twins; members typed unlike their entity's attributes as warnings",
+  'data-model':
+      'data-model <doc.tomspecs.yaml>... [--json] — the data model agrees '
+      "with itself: keys' columns and foreign keys are attributes, "
+      "enumeration attributes name their enum, key states are the entity's "
+      'states; relationship summaries and uuid attributes as warnings',
 };
 
 /// The top-level options; a check's own arguments follow its name and are
@@ -179,6 +185,7 @@ int runSpecChecks(List<String> arguments, {IOSink? out, IOSink? err}) {
       'fill-frem' => _fillFrem(args, o, e),
       'text-references' => _textReferences(args, specRoot, o, e),
       'operations' => _operations(args, o, e),
+      'data-model' => _dataModel(args, o, e),
       _ => 2,
     };
   } on _Usage catch (u) {
@@ -1472,6 +1479,49 @@ int _operations(List<String> args, IOSink o, IOSink e) {
   o.writeln(
     'operations ${report.operations} operations, ${report.screens} screens '
     'with a primary action, ${report.twins} business-object twins — '
+    '${report.errors.length} finding(s), ${report.warnings.length} '
+    'warning(s) ${report.counts}',
+  );
+  return code;
+}
+
+int _dataModel(List<String> args, IOSink o, IOSink e) {
+  final json = _flag(args, '--json');
+  if (args.isEmpty) throw _Usage();
+  final docs = <String, SpecDocument>{};
+  for (final path in args) {
+    final text = _read(path);
+    try {
+      docs[p.basename(path)] = _definitionOf(text).decode(text);
+    } on Exception catch (x) {
+      e.writeln('DECODE FAILED: $path: $x');
+      return 1;
+    } on ArgumentError catch (x) {
+      e.writeln('DECODE FAILED: $path: ${x.message}');
+      return 1;
+    }
+  }
+  final report = checkDataModel(somSpecModel, docs);
+  final code = report.errors.isEmpty ? 0 : 1;
+  if (json) {
+    o.writeln(
+      const JsonEncoder.withIndent('  ').convert({
+        'format': 'spec-data-model',
+        'entities': report.entities,
+        'relationships': report.relationships,
+        'businessObjects': report.businessObjects,
+        'counts': report.counts,
+        'findings': [for (final f in report.findings) f.toJson()],
+      }),
+    );
+    return code;
+  }
+  for (final f in report.findings) {
+    o.writeln('${f.isWarning ? 'WARNING ' : 'FINDING '}  $f');
+  }
+  o.writeln(
+    'data model ${report.entities} entities, ${report.relationships} '
+    'relationships, ${report.businessObjects} business objects — '
     '${report.errors.length} finding(s), ${report.warnings.length} '
     'warning(s) ${report.counts}',
   );

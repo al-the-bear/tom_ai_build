@@ -33,6 +33,14 @@ export 'src/spec_checks/authorization_cross_check.dart'
         Step,
         UseCase,
         crossCheckAuthorization;
+export 'src/spec_checks/data_model_check.dart'
+    show
+        DataModelFinding,
+        DataModelReport,
+        checkDataModel,
+        dataModelFindingCodes,
+        dataModelWarningCodes,
+        implicitIdAttribute;
 export 'src/spec_checks/operations_check.dart'
     show
         OperationFinding,

@@ -25,6 +25,10 @@
   branch step and is unique (`extensionLabelMismatch`), its branch and resume
   steps are its own use case's (`extensionTargetForeign`), and it names a
   resume step exactly when it resumes (`resumeStepMissing`).
+- `spec_checks.dart`: `checkDataModel`, the data model against itself —
+  keys' columns and foreign keys, enumeration attributes' enums, business
+  objects' key states, relationship summaries and uuid attributes
+  (`tomspecs :spec-data-model`).
 - `spec_checks.dart`: `checkOperations`, the operation registry against
   itself — ids and names, the screens' primary actions, idempotency keys, the
   error codes the texts name, the business-object twins, members typed

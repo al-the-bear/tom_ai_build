@@ -508,6 +508,17 @@ final List<TomspecsCommand> tomspecsCommands = [
     ],
   ),
   _check(
+    'spec-data-model',
+    'data-model',
+    'Check that the data model agrees with itself',
+    options: const [
+      OptionDefinition.flag(
+        name: 'json',
+        description: 'Print the report as JSON.',
+      ),
+    ],
+  ),
+  _check(
     'spec-fill-frem',
     'fill-frem',
     "Fill each functional requirement's FREM from the document's git history",

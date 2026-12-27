@@ -1040,6 +1040,40 @@ document:
                   sensitivityLevel: DCLSE-ITEM-1
                   isPii: |2-
                     No
+              DAATT-ATTR-4:
+                headline: |2-
+                  client_id
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    client_id
+                  description: |2-
+                    The tenant the role belongs to.
+                DAATT-DATA dataTypeSpec:
+                  dataType: |2-
+                    uuid
+                  physicalType: |2-
+                    UUID
+                DAATT-SECU securityClassification:
+                  sensitivityLevel: DCLSE-ITEM-1
+                  isPii: |2-
+                    No
+              DAATT-ATTR-5:
+                headline: |2-
+                  application_id
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    application_id
+                  description: |2-
+                    The application that declares the role.
+                DAATT-DATA dataTypeSpec:
+                  dataType: |2-
+                    uuid
+                  physicalType: |2-
+                    UUID
+                DAATT-SECU securityClassification:
+                  sensitivityLevel: DCLSE-ITEM-1
+                  isPii: |2-
+                    No
             KEATT-KEYA-LST keyAttributes:
               KEATT-KEYA-1:
                 headline: |2-
@@ -1114,6 +1148,57 @@ document:
                 DAATT-DTEN enumerationTypeOptions:
                   domainEnum: |2-
                     TomAuthState
+                DAATT-SECU securityClassification:
+                  sensitivityLevel: DCLSE-ITEM-1
+                  isPii: |2-
+                    No
+              DAATT-ATTR-3:
+                headline: |2-
+                  client_id
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    client_id
+                  description: |2-
+                    The tenant the grant belongs to.
+                DAATT-DATA dataTypeSpec:
+                  dataType: |2-
+                    uuid
+                  physicalType: |2-
+                    UUID
+                DAATT-SECU securityClassification:
+                  sensitivityLevel: DCLSE-ITEM-1
+                  isPii: |2-
+                    No
+              DAATT-ATTR-4:
+                headline: |2-
+                  application_id
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    application_id
+                  description: |2-
+                    The application of the graded role.
+                DAATT-DATA dataTypeSpec:
+                  dataType: |2-
+                    uuid
+                  physicalType: |2-
+                    UUID
+                DAATT-SECU securityClassification:
+                  sensitivityLevel: DCLSE-ITEM-1
+                  isPii: |2-
+                    No
+              DAATT-ATTR-5:
+                headline: |2-
+                  role_id
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    role_id
+                  description: |2-
+                    The graded role.
+                DAATT-DATA dataTypeSpec:
+                  dataType: |2-
+                    uuid
+                  physicalType: |2-
+                    UUID
                 DAATT-SECU securityClassification:
                   sensitivityLevel: DCLSE-ITEM-1
                   isPii: |2-

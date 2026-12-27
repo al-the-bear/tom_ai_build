@@ -34,6 +34,7 @@ package folder does the same.
 | `:spec-coverage` | `<sample.tomspecs.yaml> <sbp.tomspecs.yaml> [<old.tomspecs.yaml>] [--tsv <out.tsv>]` | How much of the model the document fills, per configured row, and the class of every empty section. |
 | `:spec-text-references` | `<doc.tomspecs.yaml>... [--json]` | The identifiers the documents' texts name — code spans, use-case extensions — against the set's registries, and REST shapes in operations and interfaces that are not REST, as warnings by document path; see [References written in a text](#references-written-in-a-text). Exits `0`. |
 | `:spec-operations` | `<doc.tomspecs.yaml>... [--json]` | The operation registry agrees with itself: ids and names, the screens' primary actions, idempotency keys, the error codes the texts name, the business-object twins (findings, exit `1`); members typed unlike their primary entity's attributes (warnings); see [The operation registry](#the-operation-registry). |
+| `:spec-data-model` | `<doc.tomspecs.yaml>... [--json]` | The data model agrees with itself: keys' columns and foreign keys are attributes of their entity, enumeration attributes name their enum, business objects' key states are their entity's states (findings, exit `1`); relationship summaries and uuid attributes against the relationships (warnings); see [The data model](#the-data-model). |
 | `:spec-fill-frem` | `<doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>]` | Fills every functional requirement's `FREM` (version, last modified, modified by) from the document's git history; see [Filling FREM from git](#filling-frem-from-git). |
 | `:spec-sync-report` | `<doc.tomspecs.yaml>… [--pairs <ids>] [--at-gate] [--json]` | The document-set validation; a set holding a release document `PRM` is checked with its Blueprint too; see [Checking a release document with its Blueprint](#checking-a-release-document-with-its-blueprint). |
 | `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
@@ -141,6 +142,27 @@ and the entities with their attributes are the whole set's.
 and the `findings`, each with its code, `warning`, document, path, field and
 message. The paging of `list*` operations is a project's convention and not
 checked.
+
+## The data model
+
+`:spec-data-model` reads each document of the set on its own: its entities
+(`DAENT`) with their attributes (`DAATT`: named by headline and column name)
+and keys (`KEATT`), its relationships (`ENRLE`), its domain enums (`DMENE`)
+and its business objects (`BJOEN`). Every entity holds its primary key `id`
+without declaring it.
+
+| Code | Kind | When |
+| --- | --- | --- |
+| `keyColumnUnknown` | finding | A key's column (`KEATT.keyColumns`, comma-separated) is no attribute of its entity. |
+| `foreignKeyAttributeMisplaced` | finding | A relationship's foreign-key attribute (`ENRLE-NAVI.foreignKeyAttribute`) is no attribute of the entity on the side `foreignKeyLocation` names: the source or the target (its entity reference, else its participants' entity names); a junction table names no side. |
+| `enumerationWithoutEnum` | finding | An attribute of data type `enumeration` names no domain enum (`DAATT-DTEN.domainEnum`). |
+| `keyStateUnknown` | finding | A business object's key state (`BJOEN-LIFE.keyStates`, comma-separated) is no value (`DMEVA.valueId`) of its entity's state enum: the entity of the object's name, its enumeration attribute `state` (else `status`), that attribute's domain enum. Without them nothing is checked. |
+| `relationshipSummaryMismatch` | warning | An entity's relationship summary (`DAENT-RELA`: parent, child and referenced entities, prose) names an entity — its name as a whole word — that no relationship links it to, or a relationship links an entity the summary does not name. |
+| `uuidNotForeignKey` | warning | An attribute of data type `uuid` that is not its entity's own key (`id`, or a column one of its keys names) is the foreign-key attribute of no relationship. |
+
+`--json` prints `spec-data-model`: `entities`, `relationships`,
+`businessObjects`, `counts` and the `findings`, each with its code,
+`warning`, document, path, field and message.
 
 ## The ISO/IEC 25010 cross-map
 
