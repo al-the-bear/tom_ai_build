@@ -18,3 +18,13 @@ checks:
       # default), `:spec-release-report` writes the two change-report files.
       runtimePaths: [_ai/trail/, _ai/quests]
       runtimeNames: [quest.yaml, live-trail.md, base-to-release.change-report.md, generated-artefacts.md]
+
+publish:
+  # The warnings of `pub publish --dry-run` this package carries on purpose
+  # (buildkit :publish publishes on no other warning).
+  accepted-warnings:
+    - contains: 'Your dependency on "dart_style" should allow more than one version'
+      reason: >-
+        dart_style is pinned exactly to the workspace SDK's formatter, so the
+        generated Dart matches `dart format` byte for byte;
+        test/dart_style_pin_test.dart fails when the SDK moves past it.
