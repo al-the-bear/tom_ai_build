@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 62 files
-// Generated: 2026-12-26T16:59:45.599502 by tom_d4rt_generator 1.85.0
+// Generated: 2026-12-27T06:20:57.277174 by tom_d4rt_generator 1.85.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -68,8 +68,8 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart' as $tom_som_dart
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart' as $tom_som_dart_runtime_58;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart' as $tom_som_dart_runtime_59;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart' as $tom_som_dart_runtime_60;
-import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart' as $tom_som_dart_runtime_61;
-import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart' as $tom_som_dart_runtime_62;
+import 'package:tom_som_dart_runtime/src/spec_validator.dart' as $tom_som_dart_runtime_61;
+import 'package:tom_som_dart_runtime/src/spec_value_markdown.dart' as $tom_som_dart_runtime_62;
 
 /// Bridge class for som_runtime module.
 class SomRuntimeBridge {
@@ -1853,7 +1853,7 @@ class SomRuntimeBridge {
       (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_document_assembly.dart', show: null, hide: null),
       (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_document_markdown.dart', show: null, hide: null),
       (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_markdown_table.dart', show: null, hide: null),
-      (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_value_markdown.dart', show: null, hide: null),
+      (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_value_markdown.dart', show: null, hide: {'SpecProseReferences', 'specProseReferences', 'specProseCodeSpans'}),
       (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_document_set_rendition.dart', show: null, hide: null),
       (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_document_set.dart', show: null, hide: null),
       (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_document_strip.dart', show: null, hide: null),
@@ -1899,7 +1899,7 @@ class SomRuntimeBridge {
       (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_serialization_order.dart', show: null, hide: null),
       (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_text_pattern.dart', show: null, hide: null),
       (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_typed_values.dart', show: null, hide: null),
-      (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_validator.dart', show: null, hide: null),
+      (source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart', target: 'package:tom_som_dart_runtime/src/spec_validator.dart', show: null, hide: {'SpecSectionIdNames', 'specSectionIdNames', 'specProseFormField', 'SpecProseValue', 'specProseValues', 'specItemSectionIds'}),
     ];
   }
 

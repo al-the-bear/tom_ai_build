@@ -1,0 +1,33 @@
+// The audit-event format (tom_uam op_check): an operation's audit event names
+// events of the configured shape, and each category in parentheses is a value
+// of the audit-category enum.
+import 'package:tom_specs/checks_api.dart';
+
+void main(Map params) {
+  final categories = <String>{};
+  for (final e in specSet.items('DMENE')) {
+    if (specSet.field(e['doc'], e['path'], 'content', 'enumName') != params['categoryEnum']) continue;
+    for (final v in specSet.items('DMEVA')) {
+      if (v['doc'] == e['doc'] && v['path'].startsWith('${e['path']}/')) {
+        categories.add(specSet.field(v['doc'], v['path'], 'content', 'valueId'));
+      }
+    }
+  }
+  final ignore = (params['ignoreWords'] as List).toSet();
+  for (final o in specSet.items('SVOPE')) {
+    final doc = o['doc'];
+    final path = o['path'];
+    final audit = specSet.field(doc, path, 'SVOCT', 'auditEvent');
+    if (audit.isEmpty) continue;
+    if (specSet.find(audit, params['eventPattern']).isEmpty && !audit.startsWith('none')) {
+      specSet.report(doc, path, 'audit event "$audit" names no event of the form ${params['eventPattern']}');
+    }
+    for (final c in specSet.find(audit, r'\(([a-z ,`]+)\)', 1)) {
+      for (final w in specSet.find(c, '[a-z]+')) {
+        if (!categories.contains(w) && !ignore.contains(w)) {
+          specSet.report(doc, path, 'audit category "$w" not in ${params['categoryEnum']}');
+        }
+      }
+    }
+  }
+}

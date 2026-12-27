@@ -1,0 +1,52 @@
+// The identifiers a business rule names exist (tom_uam check_rules O, M, E,
+// J, B, R): operations, message keys, error codes, jobs, rules, requirements.
+import 'package:tom_specs/checks_api.dart';
+
+void main(Map params) {
+  final ops = specSet.names('SVOPE', 'content', 'operationName');
+  final keys = specSet.names('MSGKE', 'content', 'key');
+  final codes = specSet.names('ERCEN', 'content', 'code');
+  final jobs = specSet.names('SCJOB', '', 'id');
+  final rules = specSet.names('BIRU', '', 'id');
+  final reqs = <String>{};
+  for (final sid in ['FRE', 'TERQ', 'SECRQ', 'ORRQ']) {
+    for (final h in specSet.names(sid, '', 'headline')) {
+      reqs.addAll(specSet.find(h, params['requirementPattern']));
+    }
+  }
+  final verbs = <String>{};
+  for (final o in ops) {
+    verbs.addAll(specSet.find(o, '^[a-z]+'));
+  }
+  final opVerbs = (params['operationVerbs'] as List).toSet();
+  for (final r in specSet.items('BIRU')) {
+    final doc = r['doc'];
+    final path = r['path'];
+    final body = specSet.text(doc, path);
+    final impl = specSet.field(doc, path, 'BIRU-IMPL', 'implementationPoint');
+    for (final w in specSet.find(impl, r'\b([a-z]+[A-Z][A-Za-z]+)\b', 1)) {
+      if (!ops.contains(w)) specSet.report(doc, path, 'O `$w` (implementationPoint) is no operation');
+    }
+    for (final w in specSet.find(body, r'`([a-z]+[A-Z][A-Za-z]*)`', 1).toSet()) {
+      final v = specSet.find(w, '^[a-z]+').first;
+      if (verbs.contains(v) && opVerbs.contains(v) && !ops.contains(w)) {
+        specSet.report(doc, path, 'O `$w` looks like an operation and is none');
+      }
+    }
+    for (final w in specSet.find(body, params['messageKeyPattern'], 1).toSet()) {
+      if (!keys.contains(w)) specSet.report(doc, path, 'M `$w` is no message key');
+    }
+    for (final w in specSet.find(body, params['errorCodePattern']).toSet()) {
+      if (!codes.contains(w)) specSet.report(doc, path, 'E `$w` is not in the error-code registry');
+    }
+    for (final w in specSet.find(body, r'SCJOB-JOB-[A-Z0-9-]*[A-Z0-9]').toSet()) {
+      if (!jobs.contains(w)) specSet.report(doc, path, 'J `$w` is not defined');
+    }
+    for (final w in specSet.find(body, r'BIRU-BUSI-[A-Z0-9-]*[A-Z0-9]').toSet()) {
+      if (!rules.contains(w) && w != 'BIRU-BUSI-LST') specSet.report(doc, path, 'B `$w` is not defined');
+    }
+    for (final w in specSet.find(body, params['requirementPattern']).toSet()) {
+      if (!reqs.contains(w)) specSet.report(doc, path, 'R `$w` is not in the register');
+    }
+  }
+}

@@ -1,0 +1,51 @@
+// rule-identifiers written against the raw SOM document through the
+// generated bridges, without the checks API: the script finds the items by
+// path, reads every value and matches in the interpreter. For the
+// measurement only (tom_specs spchk11).
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
+import 'package:tom_specs/checks_api.dart';
+
+int main(Map params) {
+  final doc = documents['sbp'];
+  final ops = <String>{};
+  final keys = <String>{};
+  final codes = <String>{};
+  for (final p in doc.formPaths) {
+    final o = doc.formField(p, 'operationName');
+    if (o != null && p.contains('/SVOPE-OPER-LST-')) ops.add(o.trim());
+    final k = doc.formField(p, 'key');
+    if (k != null && p.contains('/MSGKE-MKEY-LST-')) keys.add(k.trim());
+    final c = doc.formField(p, 'code');
+    if (c != null && p.contains('/ERCEN-CODE-LST-')) codes.add(c.trim());
+  }
+  final keyRe = RegExp(params['messageKeyPattern']);
+  final codeRe = RegExp(params['errorCodePattern']);
+  final ruleItem = RegExp(r'^(.*/BIRU-BUSI-LST-\d+)(/|$)');
+  // Rule item path → its text.
+  final bodies = <String, StringBuffer>{};
+  void add(String path, String? value) {
+    if (value == null) return;
+    final m = ruleItem.firstMatch(path);
+    if (m == null) return;
+    bodies.putIfAbsent(m.group(1), () => StringBuffer()).writeln(value);
+  }
+  for (final p in doc.contentPaths) {
+    add(p, doc.content(p));
+  }
+  for (final p in doc.formPaths) {
+    for (final f in doc.formFieldNames(p)) {
+      add(p, doc.formField(p, f));
+    }
+  }
+  var n = 0;
+  for (final e in bodies.entries) {
+    final body = e.value.toString();
+    for (final m in keyRe.allMatches(body)) {
+      if (!keys.contains(m.group(1))) n++;
+    }
+    for (final m in codeRe.allMatches(body)) {
+      if (!codes.contains(m.group(0))) n++;
+    }
+  }
+  return n;
+}

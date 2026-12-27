@@ -76,6 +76,9 @@ dev_dependencies:
   # what keeps a ~10 MB scan to about a second.
   analyzer: ^14.1.0
   crypto: ^3.0.0
+  # Tool-only: the scripted-checks prototype (tool/scripted_checks/) reads its
+  # check configuration (tom_specs spchk11).
+  yaml: ^3.1.2
   # The D4rt bridge generator that produces the SOM `*.b.dart` binding surface
   # from the `d4rtgen:` block in buildkit.yaml. Used only by
   # tool/regenerate_bridges.dart — see _agent_guidelines/bridge_regeneration.md.
