@@ -2364,7 +2364,7 @@ runtime and nine `v0` packages — and for a long time nothing ran them together
 so a suite could stay red without anyone noticing.
 
 [`tool/run_all_suites.sh`](tool/run_all_suites.sh) closes that: every SOM package
-now carries a uniform `run_tests.sh` that runs everything hand-authored in it,
+now carries a `testkit:` section in its `buildkit.yaml`, so `testkit :test` runs everything hand-authored in it,
 whatever the ecosystem underneath, and this driver is the aggregate over all
 eighteen. Before the suites it runs five gates — `sample_coverage`
 ([`tool/check_sample_coverage.dart`](tool/check_sample_coverage.dart)),
@@ -2527,7 +2527,7 @@ tom_som_conformance/
  tom_som_<lang>_runtime  ×9            tom_som_<lang>_v0  ×9
  (hand-authored, generic)              (generated, typed facade)
       │                                       │
-      │   each ships run_tests.sh             │   each ships a golden generator
+      │   each tested by testkit :test        │   each ships a golden generator
       └───────────────┬───────────────────────┘
                       ▼
              tom_som_conformance          ← you are here
