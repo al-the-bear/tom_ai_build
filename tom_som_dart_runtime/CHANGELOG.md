@@ -2,6 +2,17 @@
 
 ## 1.37.0
 
+- `SpecDocumentYaml.decodeParsed`: `decode` of a text already parsed, for a
+  caller that parsed it to tell its root.
+- The set and document checks are faster on a large document set, their
+  findings unchanged: `SpecPlace` keeps the positions of each scope per
+  reflection and `SpecReflection.resolve` its answers per model (both read
+  only the model); the rendition looks up an anchor by its tail instead of
+  scanning every anchor; `deriveFields` reuses its link check while nothing
+  changed; `syncReport` and `backfill` read the paths under an anchor or a
+  link row from an index while nothing writes; `checkOperations` sorts a
+  document's paths once; `buildInventory` searches a name only in the values
+  holding its rarest word.
 - A `lookup` derivation with `newest` (`SpecDerivation.newest`) reads the
   matching row holding the highest version (`specCompareVersions`), whatever
   the list order, and several matching rows are then no `derivedLookupMiss`:

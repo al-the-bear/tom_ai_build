@@ -205,7 +205,11 @@ unpublished_drift:
     tom_som_dart_scripting, several commands of one call sharing what they
     load, and the bundled rule sets of scripted checks (tom_specs
     spchk7-17); the parity exceptions of the embedded DocSpecs side, now in
-    all nine planes, removed (tom_specs goldenembed1).
+    all nine planes, removed (tom_specs goldenembed1); the IR field test and
+    the generated CsModel field table without dart:mirrors (tom_specs
+    irmirror1); :spec-validate renders once, the YAML a root was told from
+    is not parsed again, :spec-sync-report reads each fragment's roots once,
+    and the README's timings are the current ones (tom_specs spperf1).
     Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: comments, README and doc/ reworded to state the current
@@ -243,8 +247,9 @@ unpublished_drift:
     asis2); the spec checks of tom_specs spchk2-9 (text references, operations,
     data model, message keys, usage, inventory, authorization G/H/I, shared
     check items), and the README names tom_som_dart_scripting as the home of
-    the runtime's D4rt bridges (tom_specs spchk13). Published with the
-    runtime's next release.
+    the runtime's D4rt bridges (tom_specs spchk13); the slow checks' hot
+    spots fixed without a change of output, SpecDocumentYaml.decodeParsed
+    (tom_specs spperf1). Published with the runtime's next release.
 
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with
