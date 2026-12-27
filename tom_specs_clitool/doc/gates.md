@@ -30,7 +30,7 @@ Each gate answers one question, exits `0` when the answer is yes, and names
 every offender when it is not.
 
 | Gate | Asks | Runs in the default `dart test`? |
-|------|------|----------------------------------|
+| --- | --- | --- |
 | `:gate-section-citations` | Does every `§` citation resolve to a real heading? | yes |
 | `:gate-todo-citations` | Does every cited quest-todo id name exactly one open todo? | yes |
 | `:gate-oe-citations` | Does every cited `OE-` id have a register row? | yes |
@@ -84,7 +84,7 @@ Each reports counts, then a verdict.
 **`:gate-section-citations`** resolves every `§` against `index.md`'s
 convention — a bare `§N` means *this* document:
 
-```
+```text
 Scanned 320 file(s) against 15 document(s) in tom_ai/ai_build/tom_specs_model/doc; 3744 citation(s).
   self          1952
   cross-document 1766
@@ -103,7 +103,7 @@ exhibit its syntax).
 
 **`:gate-todo-citations`** resolves every cited quest-todo id:
 
-```
+```text
 Scanned 24 document(s) from tom_ai/ai_build/tom_specs_model/doc and the cited READMEs against 2514 todo stem(s) from 6 file(s).
   open       0
   closed     0
@@ -118,7 +118,7 @@ is a violation whatever their statuses — the fix is to write the date code.
 
 **`:gate-oe-citations`** resolves every `OE-` id against the register:
 
-```
+```text
 Scanned 96 file(s) against 35 registered id(s) from tom_ai/ai_build/tom_specs_model/doc/tom_specs_editor_specification.md.
   citations  89 (23 distinct id(s))
   undefined  0
@@ -133,8 +133,8 @@ is what reserves its number, so an unused row is not an error.
 `:gate-release-closure` walks the committed manifest (`tool/release_set.yaml`)
 and holds the release-1 set closed:
 
-```
-Walked 9 release package(s) and 2 approved crossing(s); 58 dependency edge(s) classified, 17 source-only member(s) checked.
+```text
+Walked 9 release package(s) and 5 approved crossing(s); 109 dependency edge(s) classified, 17 source-only member(s) checked.
   forbidden            0
   unapprovedWorkspace  0
   pathMismatch         0
@@ -143,15 +143,21 @@ OK — the release set is closed: every edge stays inside the set, crosses at an
 ```
 
 Every edge must stay inside the set, cross at an approved published package, or
-land on third-party pub — and must **never** reach the excluded plane, which is
-red even when allowlisted. Approving a crossing does not approve what sits
-behind it: the walk continues through the crossing's own manifest.
+land on third-party pub — and must **never** reach the excluded plane
+(`tom_spec_engine*`, `tom_specs_editor`, `tom_specs_reviewer`, `tom_brain_*`,
+`tom_assistant*`, `tom_d4rt_generator`), which is red even when allowlisted.
+D4rt is in scope: tomspecs runs a project's scripted checks in it, so
+`tom_aibuild_base` (the tool base with D4rt) and `tom_d4rt` are approved
+crossings beside `tom_analyzer_shared`, `tom_build_base`, `tom_dcli`,
+`tom_todo_model` and `tom_query`. Approving a crossing does not approve what
+sits behind it: the walk continues through the crossing's own manifest. A
+crossing no member reaches yet is counted when one does.
 
 ### The API-signature gate
 
 `:gate-api-signatures` holds the packages in `tool/api_signature_set.yaml`:
 
-```
+```text
 tom_ai/ai_build/tom_core_codespecs: 25 fence(s), 0 usage sample(s), 25 member(s) compared, 0 disagree
 tom_ai/ai_build/tom_code_specs: 61 fence(s), 0 usage sample(s), 61 member(s) compared, 0 disagree
 ...
@@ -165,7 +171,7 @@ with its element: existence, `const` / `factory` / `static`, return type, and
 each parameter's kind, type and default. A fault names the document, the line
 of the fence, the member and what differs:
 
-```
+```text
 tom_ai/ai_build/tom_specs_core/doc/api/api_summary_annotations.md:293  Field(): omits `countOf`
 ```
 
@@ -186,7 +192,7 @@ tom_ai/ai_build/<package>` and add it to the set once it reads zero.
 `:gate-dartdoc` builds each package in `tool/dartdoc_build_set.yaml`
 and reads what `dart doc` said and what it rendered:
 
-```
+```text
 tom_ai/ai_build/tom_specs_clitool: 0 warning(s), 0 error(s), 0 stray link(s)
 ```
 
@@ -216,7 +222,7 @@ source; the fix regenerates every facade.
 trio. It takes `--shared`, `--client` and `--server`; **all three are required**,
 and omitting one exits `2` with usage rather than crashing:
 
-```
+```text
 Error: the CodeSpecs trio is the pass's subject; missing required option(s): --shared, --client, --server.
 ```
 
@@ -226,7 +232,7 @@ The trio is the pass's *subject*, not its only input. Some checks cannot be
 answered from emitted code alone, and each takes its own corroborating input:
 
 | Input | Unlocks |
-|-------|---------|
+| --- | --- |
 | `--migrations` | Check 13 — migration convergence |
 | `--cs-vocabulary` | Checks 40 and 41 — feature-hook completeness and reserved protocol paths, against `csFeatureHooks` / `csFeatureReservedPaths` |
 | `--cs-vocabulary` + `--core-source` | Check 9 — the catalogue mirrors |
@@ -249,6 +255,7 @@ as without it.
 
 Two machine-readable outputs exist for a tool that would otherwise scrape the
 text. The exit codes are the same in every mode.
+
 - **`--json`** writes the result as one versioned document (format
   `codespecs-validation`, version 1). It carries the inputs, the unrun checks,
   the areas a gate record excluded, the 47 checks, the tokens left as is by
@@ -281,7 +288,7 @@ tier, over one document or several fragments. See
 
 A broken `§` citation reports the file, the line, the citation and the fix:
 
-```
+```text
 1 citation(s) resolve to no heading:
   tom_ai/ai_build/tom_specs_model/doc/index.md:187: §99.4 — DANGLING — bare, and index.md declares no §99.4. A bare citation means this document, so name the one it belongs to: `<file>.md §99.4`
 ```
@@ -303,7 +310,7 @@ Every gate's default corpus is **enumerated in source**, not discovered by
 sweeping the workspace:
 
 | Gate | Default corpus | Where |
-|------|---------------|-------|
+| --- | --- | --- |
 | Section citations | The doc folder + every TomSpecs README + every package `doc/` folder + the comments of the citing source trees — each package's `lib/`, `bin/`, `test/` and `tool/` | `defaultCitedReadmes`, `defaultCitedDocFolders`, `defaultCitedSourceRoots` |
 | Todo citations | The doc folder + the same READMEs + the same `doc/` folders | `defaultCitedReadmes`, `defaultCitedDocFolders` |
 | OE citations | The editor project + the doc folder + the quest bookkeeping | `defaultCitingRoots` |
@@ -334,7 +341,7 @@ source root is gated the day it is written.
 ## Error Handling
 
 | Situation | Result |
-|-----------|--------|
+| --- | --- |
 | A `§` citation resolving to no heading | `no such section` non-zero; exit `1` naming file, line and rule |
 | A cited todo id that is closed, missing, or ambiguous | The matching counter non-zero; exit `1` |
 | A cited `OE-` id with no register row | `undefined` non-zero; exit `1` |

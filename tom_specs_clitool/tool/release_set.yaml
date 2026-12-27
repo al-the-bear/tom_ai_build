@@ -5,9 +5,17 @@
 # eight non-Dart runtime/v0 pairs and the conformance assets. The editor,
 # tom_spec_engine with tom_spec_engine_scripting, and tom_specs_reviewer are
 # out of scope — excluding the engine is what removes the tom_assistant /
-# tom_brain / tom_d4rt links — and
-# the `forbid` list is that exclusion made mechanical: red wherever reached,
-# allowlisted or not.
+# tom_brain links (its sqlite3-FFI vector store, publish_to: none, its 474k-line
+# bridges) — and the `forbid` list is that exclusion made mechanical: red
+# wherever reached, allowlisted or not.
+#
+# D4rt itself is in scope: tomspecs runs a project's scripted checks in D4rt
+# (tom_specs d4rt_scripted_checks.md). It reaches the interpreter through
+# tom_aibuild_base, the tool base with D4rt, and the SOM bridges through
+# tom_som_dart_scripting (a member once it exists); tom_d4rt and
+# tom_aibuild_base are approved published crossings. The bridge generator
+# tom_d4rt_generator stays forbidden: it is a development-time tool, never a
+# dependency.
 
 # Dart members: package name -> container-root-relative directory. The walk
 # starts here and recurses through `dependencies`.
@@ -79,6 +87,22 @@ allow:
     reason: >-
       Published to pub.dev; hosted dependency of tom_todo_model from 7.3.0 (the
       item index and its condition evaluator). It has no runtime dependencies.
+  tom_aibuild_base:
+    path: tom_ai/basics/tom_aibuild_base
+    reason: >-
+      Published to pub.dev; the tool base tomspecs moves onto (tom_specs
+      spchk14), whose library `package:tom_aibuild_base/d4rt.dart` carries the
+      D4rt engine tomspecs runs a project's scripted checks in, warm, in one
+      process. Its workspace dependencies are tom_build_base, tom_dcli,
+      tom_todo_model (approved above), tom_d4rt (below) and the member
+      tom_som_dart_runtime; it reaches no tom_d4rt_dcli.
+  tom_d4rt:
+    path: tom_ai/d4rt/tom_d4rt
+    reason: >-
+      Published to pub.dev; the D4rt interpreter, a hosted dependency of
+      tom_aibuild_base and of tom_som_dart_scripting, which tomspecs' scripted
+      checks run on. Its own dependencies are third-party (analyzer,
+      pub_semver).
 
 # Never reachable, allowlisted or not. Exact names, or `prefix*`.
 forbid:
@@ -87,7 +111,6 @@ forbid:
   - tom_specs_reviewer
   - tom_brain_*
   - tom_assistant*
-  - tom_d4rt
   - tom_d4rt_generator
 
 # Names with these prefixes are workspace-authored; any other dependency is
