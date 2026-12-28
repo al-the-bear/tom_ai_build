@@ -211,7 +211,9 @@ unpublished_drift:
     is not parsed again, :spec-sync-report reads each fragment's roots once,
     and the README's timings are the current ones (tom_specs spperf1);
     :gate-api-signatures removed with its library and exports, the
-    signatures held by buildkit's docs.api-signatures (tom_specs apisig1).
+    signatures held by buildkit's docs.api-signatures (tom_specs apisig1);
+    tool/standards/validate_standard.py removed, the emit test validating
+    on tom_aibuild_base's JSON Schema validator (tom_specs 05h_wst7).
     Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: comments, README and doc/ reworded to state the current

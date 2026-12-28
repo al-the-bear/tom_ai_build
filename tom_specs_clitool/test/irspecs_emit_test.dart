@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
+import 'package:tom_aibuild_base/json_schema.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show CodeSpecsAreaCatalog;
 import 'package:tom_specs_clitool/tom_specs_clitool.dart';
@@ -21,7 +22,6 @@ final _meridian = p.absolute(
 final _areas = p.absolute(
   '../tom_specs_model/generated-doc/codespecs/codespecs_areas.json',
 );
-final _validator = p.absolute('tool/standards/validate_standard.py');
 
 /// The IR of a trio whose three packages sit under [root] as
 /// `<prefix>_shared` / `_client` / `_server`.
@@ -45,37 +45,29 @@ List<IrDocument> _ir(String root, String prefix) {
   return [for (final d in documents) readIrYaml(writeIrYaml(d))];
 }
 
-final String _python = Platform.isWindows ? 'py' : 'python3';
+/// Each standard's vendored meta-schema (`tool/standards/README.md`).
+const _metaSchemas = {
+  'openapi': 'openapi-3.1/schema-base-2022-10-07.json',
+  'jsonschema': 'jsonschema-2020-12/schema.json',
+  'asyncapi': 'asyncapi-3.0.0/asyncapi-3.0.0.json',
+};
 
-/// Why the vendored validator cannot run here — no Python, or one without
-/// `jsonschema` and `referencing` (`tool/standards/README.md`) — or `null`
-/// when it can.
-final String? _noValidator = () {
-  try {
-    final r = Process.runSync(_python, [
-      if (Platform.isWindows) '-3',
-      '-c',
-      'import jsonschema, referencing',
-    ]);
-    return r.exitCode == 0
-        ? null
-        : 'the validator needs Python with jsonschema and referencing '
-              '(tool/standards/README.md): ${'${r.stderr}'.trim().split('\n').last}';
-  } on ProcessException {
-    return 'the validator needs Python ($_python is not on the PATH)';
-  }
-}();
+/// Every vendored file under its `$id`, so no reference leaves the folder.
+final _registry = JsonSchemaRegistry.withMetaSchemas()
+  ..addDirectory(p.absolute('tool/standards'));
 
-/// Runs the vendored validator over [file]; returns its exit code and output.
-({int code, String output}) _validate(String standard, String file) {
-  final python = _python;
-  final result = Process.runSync(python, [
-    if (Platform.isWindows) '-3',
-    _validator,
-    standard,
-    file,
-  ]);
-  return (code: result.exitCode, output: '${result.stdout}${result.stderr}');
+/// The errors of [document] against [standard]'s meta-schema, one line each
+/// (`<path> - <message>`, `(root)` at the root), ordered by path.
+List<String> _validate(String standard, Object? document) {
+  final schema = jsonDecode(
+    File(p.absolute('tool/standards', _metaSchemas[standard]!))
+        .readAsStringSync(),
+  );
+  final validator = JsonSchemaValidator(schema, registry: _registry);
+  return [
+    for (final e in sortedByPath(validator.errors(document)))
+      '${e.location.isEmpty ? '(root)' : e.location} - ${e.message}',
+  ];
 }
 
 Map<String, dynamic> _json(IrEmission e) =>
@@ -120,12 +112,8 @@ void main() {
       ('asyncapi', emitAsyncApi),
     ]) {
       test(standard, () {
-        final emission = emit(meridian);
-        final file = File(p.join(scratch.path, '$standard.json'))
-          ..writeAsStringSync(emission.files.values.single);
-        final result = _validate(standard, file.path);
-        expect(result.code, 0, reason: result.output);
-      }, skip: _noValidator ?? false);
+        expect(_validate(standard, _json(emit(meridian))), isEmpty);
+      });
     }
 
     test('icu: every message parses as ICU MessageFormat', () {
@@ -137,34 +125,29 @@ void main() {
     });
 
     test('the validator rejects what its standard rejects', () {
-      final bad = File(p.join(scratch.path, 'bad.json'))
-        ..writeAsStringSync(
-          jsonEncode({
-            'openapi': '3.1.0',
-            'info': {'title': 'x'},
-            'paths': {
-              '/a': {
-                'post': {
-                  'responses': {
-                    '200': {
-                      'description': 'ok',
-                      'content': {
-                        'application/json': {
-                          'schema': {'type': 'objectx'},
-                        },
-                      },
+      final errors = _validate('openapi', {
+        'openapi': '3.1.0',
+        'info': {'title': 'x'},
+        'paths': {
+          '/a': {
+            'post': {
+              'responses': {
+                '200': {
+                  'description': 'ok',
+                  'content': {
+                    'application/json': {
+                      'schema': {'type': 'objectx'},
                     },
                   },
                 },
               },
             },
-          }),
-        );
-      final result = _validate('openapi', bad.path);
-      expect(result.code, 1);
-      expect(result.output, contains("'version' is a required property"));
-      expect(result.output, contains('objectx'));
-    }, skip: _noValidator ?? false);
+          },
+        },
+      });
+      expect(errors, contains("info - 'version' is a required property"));
+      expect(errors.where((e) => e.contains('objectx')), isNotEmpty);
+    });
   });
 
   group('IRE2: what the documents say', () {
@@ -501,14 +484,7 @@ class CloseTheDay {}
       contains('ReleaseReservations: its retries'),
       contains('CloseTheDay: the cron trigger'),
     ]);
-    final file = File(p.join(scratch.path, 'asyncapi_jobs.json'))
-      ..writeAsStringSync(emission.files.values.single);
-    // The meta-schema check needs the vendored validator; the references
-    // resolve whatever the host carries.
-    if (_noValidator == null) {
-      final result = _validate('asyncapi', file.path);
-      expect(result.code, 0, reason: result.output);
-    }
+    expect(_validate('asyncapi', doc), isEmpty);
     for (final ref in _refs(doc)) {
       expect(_resolves(doc, ref), isTrue, reason: ref);
     }

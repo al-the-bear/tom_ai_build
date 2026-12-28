@@ -9,6 +9,10 @@
   `apiSignatureSetPath`. The signatures an API summary quotes are held to the
   code by the rule `docs.api-signatures` of `buildkit :check`
   (tom_aibuild_base 0.45.0), over every package with summaries.
+- `tool/standards/validate_standard.py`: `test/irspecs_emit_test.dart` checks
+  the documents `:ir-emit` writes against the vendored meta-schemas with
+  tom_aibuild_base's JSON Schema validator, without Python; the constraint is
+  `tom_aibuild_base: ^0.45.0`.
 
 ## 0.40.0
 
