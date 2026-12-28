@@ -16,7 +16,6 @@ elsewhere — `index.md`'s citation convention, the release-set manifest,
 - [Core Components](#core-components)
   - [The three citation gates](#the-three-citation-gates)
   - [The release-closure gate](#the-release-closure-gate)
-  - [The API-signature gate](#the-api-signature-gate)
   - [The documentation-build gate](#the-documentation-build-gate)
   - [The CodeSpecs validator](#the-codespecs-validator)
 - [Reading a citation failure](#reading-a-citation-failure)
@@ -38,7 +37,6 @@ every offender when it is not.
 | `pub_archive_ignores_test.dart` (no command) | Does every release member's pub archive carry every file git tracks that no `.pubignore` excludes? | yes |
 | `:gate-doc-coverage` | Is every measured package at or above its ratchet floor? | yes |
 | `:gate-format` | Is every governed package what `dart format` would write? | yes |
-| `:gate-api-signatures` | Does every signature a governed API summary quotes agree with the code? | yes |
 | `:gate-dartdoc` | Does every governed package's `dart doc` build print nothing, and link only where its author chose? | yes |
 | `:codespecs-validate` | Does a generated CodeSpecs trio satisfy the `codespecs_derivation_contract.md` §6 checks? | no — needs a trio |
 
@@ -154,26 +152,18 @@ crossings beside `tom_analyzer_shared`, `tom_build_base`, `tom_dcli`,
 sits behind it: the walk continues through the crossing's own manifest. A
 crossing no member reaches yet is counted when one does.
 
-### The API-signature gate
+### API signatures: a buildkit rule
 
-`:gate-api-signatures` holds the packages in `tool/api_signature_set.yaml`:
-
-```text
-tom_ai/ai_build/tom_core_codespecs: 25 fence(s), 0 usage sample(s), 25 member(s) compared, 0 disagree
-tom_ai/ai_build/tom_code_specs: 61 fence(s), 0 usage sample(s), 61 member(s) compared, 0 disagree
-...
-```
-
-An API summary is what a reader consults *instead of* the source, and every
-stale signature in one still parses — a renamed parameter, a positional
-argument that became named, a constructor that gained three parameters. So the
-gate resolves the package with the analyzer and compares each quoted member
-with its element: existence, `const` / `factory` / `static`, return type, and
-each parameter's kind, type and default. A fault names the document, the line
-of the fence, the member and what differs:
+The signatures an API summary quotes are held to the code by the rule
+`docs.api-signatures` of `buildkit :check`, over every package with
+`doc/api/` summaries (`buildkit :check --path tom_ai/ai_build --rule
+docs.api-signatures`). It resolves the package with the analyzer and compares
+each quoted member with its element: existence, `const` / `factory` /
+`static`, return type, and each parameter's kind, type and default. A finding
+names the document, the line of the fence, the member and what differs:
 
 ```text
-tom_ai/ai_build/tom_specs_core/doc/api/api_summary_annotations.md:293  Field(): omits `countOf`
+tom_specs_core/doc/api/api_summary_annotations.md:293  Field(): omits `countOf`
 ```
 
 `omits` means the code has a parameter the quote lacks; `has no named parameter`
@@ -182,11 +172,6 @@ reachable from no public library — export it, or stop documenting it as API.
 `does not parse as a signature` usually means the quote carries an initializer
 list, a private constructor or a cut-off parameter list: a summary quotes the
 signature, never the implementation.
-
-`members compared` is the number to watch on a new package: a package whose
-fences all read as usage samples would pass having compared nothing, so the
-command refuses a run that compared none. Survey a package with `--package
-tom_ai/ai_build/<package>` and add it to the set once it reads zero.
 
 ### The documentation-build gate
 

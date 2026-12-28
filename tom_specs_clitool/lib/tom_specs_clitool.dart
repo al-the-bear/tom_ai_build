@@ -13,12 +13,6 @@ export 'src/dartdoc_build.dart'
         buildDartdoc,
         dartdocBuildSetPath,
         strayDoclinks;
-export 'src/api_signatures.dart'
-    show
-        ApiSignatureReport,
-        ApiSignatureSet,
-        apiSignatureSetPath,
-        checkApiSignatures;
 export 'src/model_reader.dart'
     show
         ModelReader,

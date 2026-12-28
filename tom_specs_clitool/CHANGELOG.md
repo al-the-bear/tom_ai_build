@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+
+- `tomspecs :gate-api-signatures`, with `tool/api_signature_set.yaml` and the
+  exports `checkApiSignatures`, `ApiSignatureReport`, `ApiSignatureSet` and
+  `apiSignatureSetPath`. The signatures an API summary quotes are held to the
+  code by the rule `docs.api-signatures` of `buildkit :check`
+  (tom_aibuild_base 0.45.0), over every package with summaries.
+
 ## 0.40.0
 
 ### Changed — on tom_todo_model 8

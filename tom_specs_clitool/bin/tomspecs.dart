@@ -50,8 +50,6 @@ import 'package:tom_specs_clitool/tom_specs_clitool.dart'
 
 import 'package:tom_specs_clitool/src/commands/editor_build.dart'
     as editor_build;
-import 'package:tom_specs_clitool/src/commands/gate_api_signatures.dart'
-    as gate_api_signatures;
 import 'package:tom_specs_clitool/src/commands/gate_dartdoc.dart'
     as gate_dartdoc;
 import 'package:tom_specs_clitool/src/commands/gate_doc_coverage.dart'
@@ -928,12 +926,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Report every governed Dart file dart format would rewrite',
     gate_format.checkFormatParser,
     gate_format.runCheckFormat,
-  ),
-  _tool(
-    'gate-api-signatures',
-    'Report API-summary signatures that disagree with the code',
-    gate_api_signatures.checkApiSignaturesParser,
-    gate_api_signatures.runCheckApiSignatures,
   ),
   _tool(
     'gate-dartdoc',

@@ -122,7 +122,6 @@ const _tsb7 = [
   'editor-summaries',
   'editor-build',
   'gate-format',
-  'gate-api-signatures',
   'gate-dartdoc',
   'gate-doc-coverage',
   'gate-oe-citations',

@@ -209,7 +209,9 @@ unpublished_drift:
     the generated CsModel field table without dart:mirrors (tom_specs
     irmirror1); :spec-validate renders once, the YAML a root was told from
     is not parsed again, :spec-sync-report reads each fragment's roots once,
-    and the README's timings are the current ones (tom_specs spperf1).
+    and the README's timings are the current ones (tom_specs spperf1);
+    :gate-api-signatures removed with its library and exports, the
+    signatures held by buildkit's docs.api-signatures (tom_specs apisig1).
     Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: comments, README and doc/ reworded to state the current
