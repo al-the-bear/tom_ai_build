@@ -100,7 +100,7 @@ shared types, and the serialization and snapshot support.
 ### The document set
 
 | Root class | Code | Document |
-|------------|------|----------|
+| --- | --- | --- |
 | `D00SolutionBlueprint` | SBP | Solution Blueprint — the master document every Phase-3 document derives from |
 | `D01CurrentLandscapeAssessment` | CLA | Current landscape assessment |
 | `D02TargetOperatingModel` | TOM | Target operating model |
@@ -123,11 +123,11 @@ decided by
 ### What is derived from this model
 
 | Artefact | Produced by | Consumed by |
-|----------|-------------|-------------|
+| --- | --- | --- |
 | `spec_model.meta.json` — the resolved class graph | `tom_specs_clitool`'s `ModelJsonExporter` | all nine SOM runtimes, the editor, the reviewer |
 | Nine `tom_som_<lang>_v0` typed facades + `_runtime` pairs | `tomspecs :som-generate` | applications reading or writing specifications |
 | DocSpecs schemas | `docspecs_schema_generator.dart` | document validation |
-| Class-tree outlines (`generated-doc/outlines/`) | `tom_specs_clitool/tool/regenerate_outlines.sh` | review and documentation |
+| Class-tree outlines (`generated-doc/outlines/`) | the `outline-*` steps of `tom_specs_clitool`'s `regenerate:` (`buildkit :regenerate --only docs`) | review and documentation |
 | The CodeSpecs area catalogue (`generated-doc/codespecs/`) | `tomspecs :codespecs-areas` | Phase-4 extract generation |
 | `lib/codespecs_areas.dart` — the same catalogue as Dart | the same command, in the same pass | a Dart consumer that must not read a file |
 
@@ -154,7 +154,7 @@ void main() {
 ## Examples
 
 | Sample | Demonstrates |
-|--------|--------------|
+| --- | --- |
 | [example/tom_specs_model_example.dart](example/tom_specs_model_example.dart) | Constructing a Solution Blueprint root and writing its document header |
 
 ## Usage
@@ -194,7 +194,7 @@ Two mechanical steps follow every model edit, in this order:
 cd ../tom_specs_clitool
 dart run bin/tomspecs.dart :model-stamp-order  # renumber @SerializationOrder
 dart run bin/tomspecs.dart :som-generate       # regenerate the nine runtimes
-./tool/regenerate_outlines.sh                 # refresh generated-doc/outlines
+buildkit :regenerate --only docs              # refresh generated-doc/outlines
 ```
 
 The stamping step is not optional: the generator refuses to run past an
@@ -203,7 +203,7 @@ stamp from the tool rather than by hand.
 
 ## Architecture
 
-```
+```text
 tom_specs_model
 ├── lib/src/common/                 shared enums, Requirement, Risk, header
 ├── lib/src/solution_blueprint/     D00 — the master document
@@ -235,7 +235,7 @@ tom_specs_model
 
 ## Ecosystem
 
-```
+```text
               tom_specs_core            the annotation vocabulary
                      │
                      ▼
@@ -261,7 +261,7 @@ this package's own [`doc/`](doc) folder and the two CodeSpecs documents in
 `tom_core_codespecs/doc/`:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of the whole set, and the `§` citation convention |
 | [doc/tom_specs_model_rules.md](doc/tom_specs_model_rules.md) | Model layout, field shapes, section ids, annotations, the structural invariants, and the outliner |
 | [doc/som_multiplatform_spec_model.md](doc/som_multiplatform_spec_model.md) | The nine-language generation, the metadata tree, serialization, schemas, validation and packaging |
@@ -288,7 +288,7 @@ packages, as opposed to this package's own `example/`:
 visibly apart in the one folder that hosts both:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [doc/package/index.md](doc/package/index.md) | The catalogue of this package's own documentation |
 | [doc/package/authoring_a_section_class.md](doc/package/authoring_a_section_class.md) | Writing a model class, and the stamp/regenerate/outline sequence that must follow |
 | [doc/package/document_roots.md](doc/package/document_roots.md) | `DocSpecsProject`, the fourteen entry points, the projections and the two save paths |
@@ -298,7 +298,7 @@ visibly apart in the one folder that hosts both:
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_specs_core](../tom_specs_core) | The annotation vocabulary this model is written in |
 | [tom_specs_clitool](../tom_specs_clitool) | The generator, validator, outliner and citation gates that read this model |
 | [tom_som_dart_v0](../tom_som_dart_v0) | The generated Dart facade — what a Dart consumer actually depends on |
@@ -314,5 +314,5 @@ nine generated runtime and facade packages are kept in lockstep with it.
 Test suite: **43 tests, all passing** (`dart test`).
 
 Part of **TomSpecs Release 1** — see the repository's `README.md` and
-`RELEASE_NOTES.md` (https://github.com/al-the-bear/tom_ai_build). Licensed
+`RELEASE_NOTES.md` (<https://github.com/al-the-bear/tom_ai_build>). Licensed
 under BSD 3-Clause.

@@ -12,7 +12,7 @@ here cite it rather than restating it
 ## Guides
 
 | Document | Covers |
-|----------|--------|
+| --- | --- |
 | [tutorial.md](tutorial.md) | Using the SOM from Java end to end: install, open a document, read a section, edit it, validate it and serialize it — one verified program, with its real output |
 
 ## API reference
@@ -22,7 +22,7 @@ It is **not committed** — it is output, it is large, and it regenerates:
 
 ```bash
 cd ../tom_specs_clitool
-./tool/regenerate_api_references.sh java_v0
+API_DOCS_TARGETS=java_v0 buildkit :pipeline api-references
 ```
 
 The reasoning, and the per-language generator notes, are in
@@ -39,7 +39,7 @@ normally installs the facade, which depends on the runtime.
 ## Beyond this package
 
 | Where | What it decides |
-|-------|-----------------|
+| --- | --- |
 | [`som_multiplatform_spec_model.md`](../../tom_specs_model/doc/som_multiplatform_spec_model.md) | The object model, the two access paths, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, the validator, and the conformance corpus |
 | [`som_toolchains.md`](../../tom_specs_model/doc/som_toolchains.md) | This language plane's build, test and documentation toolchains |
 | [`tom_specs_model_meta_schema.md`](../../tom_specs_model/doc/tom_specs_model_meta_schema.md) | The on-disk schema of `meta/spec_model.meta.json` |

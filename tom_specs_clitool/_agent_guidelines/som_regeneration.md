@@ -240,15 +240,19 @@ DONE WHEN has more than once left red without anyone noticing:
    `tom_som_dart_scripting`
    (`cd tool/bridge_generator && dart run bin/regenerate_bridges.dart`) after a
    change to the runtime's public API; the `tom_som_dart_v0` facade's bridges
-   in `tom_spec_engine`
-   ([bridge_regeneration.md](../../tom_spec_engine/_agent_guidelines/bridge_regeneration.md))
+   in `tom_spec_engine` (`buildkit -p tom_spec_engine :regenerate --only
+   bridges`,
+   [bridge_regeneration.md](../../tom_spec_engine/_agent_guidelines/bridge_regeneration.md))
    after a model change. Then `dart analyze` and `dart test` in
    `tom_som_dart_scripting` and in `tom_spec_engine`: their bridge freshness
    tests say whether a regeneration is owed, and `dart analyze` whether the
    regenerated bridges compile.
-3. **The conformance driver:** `tom_som_conformance/tool/run_all_suites.sh`,
-   all 24 suites — the nine runtimes, the nine facades, the sample gates and
-   the editor's `flutter test` (`tom_specs_editor`, in `tom_forge`).
+3. **The conformance suites and gates:** in `tom_ai/ai_build`, `testkit -p
+   'tom_som_*_runtime' -p 'tom_som_*_v0' :test` (the nine runtimes and the nine
+   facades, the formatter checks included); from the container root,
+   `buildkit :check --path tom_ai/ai_build --rule som` (the sample and corpus
+   gates); and the editor's suite, `testkit :test` in `tom_specs_editor` (in
+   `tom_forge`), read after `buildkit :doctor` when it is red.
 4. **The reviewer:** `flutter test` (or `testkit :test`) in
    `tom_specs_reviewer`, which compiles against the runtime and pins its
    snapshot's stamp in its README.

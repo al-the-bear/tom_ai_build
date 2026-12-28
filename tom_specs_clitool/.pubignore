@@ -35,9 +35,8 @@ tool/model_surface.stamp.json
 # schemas the emitters never read.
 tool/standards/
 
-# The published-test release step downloads this workspace's release members
-# from pub.dev and runs their archives; it walks the workspace (the release
-# manifest above, the container two levels up), so a consumer of the tool
-# cannot run it, and shipping it made every fix to the release step drift the
-# published clitool.
-tool/verify_published_tests.sh
+# The D4rt step scripts of this package's pipelines (buildkit.yaml) walk the
+# workspace (the eighteen SOM packages beside this one), so a consumer of the
+# tool cannot run them, and shipping them would make every fix to a step drift
+# the published clitool.
+tool/steps/

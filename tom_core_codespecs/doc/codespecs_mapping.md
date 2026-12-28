@@ -179,7 +179,7 @@ Phase 4 a Dart-only phase, and the nine-language SOM exists so that a project
 specified in TomSpecs is not thereby a Dart project. It is therefore a
 nine-language surface under the ordinary discipline: a conformance corpus table
 that every runner loads, and the parity gate that proves all nine read it
-(`tom_som_conformance/tool/parity_gate.sh`). A vocabulary implemented nine ways
+(`testkit :parity` in `tom_som_dart_runtime`). A vocabulary implemented nine ways
 and asked about by no corpus case is a vocabulary that can be wrong in agreement
 — the standing lesson this quest has paid for three times.
 

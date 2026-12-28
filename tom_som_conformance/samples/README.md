@@ -29,8 +29,8 @@ at once.
 
 ## Gates over the samples
 
-Two gates hold every `*.tomspecs.yaml` file here, and both run first in
-`../tool/run_all_suites.sh`:
+Two gates hold every `*.tomspecs.yaml` file here, both rules of `buildkit :check`
+(`som.sample-decode`, `som.sample-coverage`):
 
 - **decode** (`tom_som_dart_v0/tool/verify_samples.dart`) — every sample must
   decode through its root's typed one-call loader against that root's metadata

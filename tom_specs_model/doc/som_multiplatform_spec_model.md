@@ -4516,9 +4516,9 @@ creation gate).
   typed facade classes plus the generated meta module), with barrels
   `lib/d4rt_bridges.b.dart` + `lib/dartscript.b.dart` (`TomSomBridge`). Those two
   figures move with every model change, so they are not the way to check the
-  bridges are current: `tom_spec_engine`'s `som_bridge_freshness_test` recomputes
-  a fingerprint of the two SOM packages' public surface against
-  `tool/som_surface.stamp.json` on every `dart test`, and catches an *additive*
+  bridges are current: `tom_spec_engine`'s `bridges_fresh_test` regenerates them
+  into a scratch tree on every `dart test` and compares, and the rule
+  `generated.fresh` of `buildkit :check` does the same; both catch an *additive*
   staleness — SOM gains a class, the bridge still compiles — that a count read by
   eye would not. A
   sandboxed script importing only the bridged packages drives the typed facade +
@@ -4719,29 +4719,25 @@ surface a newly-unexercised rule.
 
 ### 19.1 Running everything: the two cross-language drivers
 
-The golden logs are only one of the two cross-language checks, and each has a
-driver in `tom_som_conformance/tool/`:
+The golden logs are only one of the two cross-language checks; both run on
+testkit, and the language-agnostic gates beside them on `buildkit :check`:
 
-| Driver | What it proves |
+| Check | What it proves |
 | --- | --- |
-| `regenerate_golden.sh` | Rebuilds all nine golden logs and asserts they are byte-identical — the nine APIs read the same specification identically. |
-| `run_all_suites.sh` | Runs the **eighteen** hand-authored suites (nine runtime + nine `v0` packages), so a red suite surfaces the same way a golden mismatch does. Runs four language-agnostic gates first — the `sample_coverage` instantiation gate (`check_sample_coverage.dart`), `corpus_copies`, `sample_decode` and `sample_validate` — once rather than nine times, and the spec-authoring app's Flutter suite (`editor`) last, since no Dart-only driver can run it. |
+| The `golden:` section of `tom_som_dart_v0` (`testkit :test --family golden`) | Rebuilds all nine golden logs and asserts each is byte-identical to the Dart reference — the nine APIs read the same specification identically. |
+| The **eighteen** hand-authored suites (`testkit -p 'tom_som_*_runtime' -p 'tom_som_*_v0' :test` in `tom_ai/ai_build`) | Nine runtime + nine `v0` packages, so a red suite surfaces the same way a golden mismatch does. |
+| The rules `som.*` of `buildkit :check` (`--path tom_ai/ai_build --rule som`) | The language-agnostic gates, once rather than nine times: the `sample_coverage` instantiation gate (`check_sample_coverage.dart`), `corpus_copies`, `sample_decode`, `sample_validate` and `sample_schema`. |
 
 Every SOM package declares its tests in the `testkit:` section of its
 `buildkit.yaml`, so `testkit :test` runs everything hand-authored in it, whatever
 the ecosystem underneath (`dart test`, `python3`, `node`, `go test`, `cargo
-test`, `javac` + `java`, `make` + `cc`/`g++`).
-`run_all_suites.sh` is the aggregate over those eighteen: it takes optional
-suite names to narrow the run, `--strict` to fail on a skipped suite,
-`--log-dir` to place the per-suite logs (default: a timestamped folder under the
-workspace `ztmp/`), and it skips a suite whose toolchain is absent with the
-reason stated rather than reporting a false pass.
-
-Both drivers prepend `~/.cargo/bin` to `PATH` when `cargo` is not already
-resolvable there: rustup wires cargo up in the *interactive* shell profile only,
-so a non-interactive run on a host that can perfectly well build Rust would
-otherwise skip or die on the two Rust suites. A gate that reflects a `PATH`
-quirk rather than the code is nearly as bad as no gate at all.
+test`, `javac` + `java`, `make` + `cc`/`g++`); a runner whose program is absent
+is skipped with the reason stated rather than reported as a false pass. testkit
+finds the programs on the `PATH` it is started with: rustup and the Go tarball
+wire themselves into the *interactive* shell profile only, so a run from a
+non-interactive shell on a host that can perfectly well build Rust would skip
+the two Rust suites. A gate that reflects a `PATH` quirk rather than the code is
+nearly as bad as no gate at all.
 
 ## 20. Backward compatibility
 

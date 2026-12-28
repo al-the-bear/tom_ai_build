@@ -69,10 +69,11 @@ dart run bin/tomspecs.dart :gate-oe-citations
 dart run bin/tomspecs.dart :gate-release-closure
 ```
 
-Or all three citation gates as blocking steps after an outline refresh:
+Or all three as rules of `buildkit :check` (from the container root; never
+cached, since what they read is spread over the tree):
 
 ```bash
-./tool/regenerate_outlines.sh
+buildkit :check --rule tomspecs
 ```
 
 ## Core Components
@@ -356,9 +357,9 @@ count is printed at all.
 
 ## Best Practices
 
-- **Run `regenerate_outlines.sh` after any documentation pass.** It runs all
-  three citation gates as blocking steps, which is cheaper than finding out from
-  a failed suite.
+- **Run `buildkit :check --rule tomspecs` after any documentation pass.** It
+  runs all three citation gates, which is cheaper than finding out from a failed
+  suite.
 - **Read `no such section`, not `dangling`.** Only the first is a defect;
   `dangling` and `unverifiable` are classifications, not failures.
 - **Write the date code in a todo citation.** A bare stem is `ambiguous`

@@ -502,7 +502,7 @@ fn unstamped_document_has_empty_model_version() {
 // --- live-document conformance case durability guard (YRD8 / dsa13) ---------
 
 /// The cross-language golden harness
-/// (`tom_som_conformance/tool/regenerate_golden.sh` + `compare_golden.dart`)
+/// (the `golden:` section of `tom_som_dart_v0`'s buildkit.yaml)
 /// already exercises the shared Meridian sample end to end and asserts the Rust
 /// `rust.log` is byte-identical to the Dart reference. But `golden/` is
 /// git-ignored, so this committed test pins the three live-document guarantees

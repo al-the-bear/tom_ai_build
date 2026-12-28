@@ -47,7 +47,7 @@ cd tom_ai/ai_build/tom_specs_clitool
 # 1. After any model edit: re-stamp, regenerate, re-outline.
 dart run bin/tomspecs.dart :model-stamp-order --package ../tom_specs_model
 dart run bin/tomspecs.dart :som-generate
-./tool/regenerate_outlines.sh
+buildkit :regenerate --only docs     # the outline-* steps of buildkit.yaml
 ```
 
 Step 1 is optional in practice — `:som-generate` re-stamps as its first act
@@ -61,7 +61,7 @@ to a full generation.
 `:som-generate` runs five phases in order:
 
 | Phase | Produces |
-|-------|----------|
+| --- | --- |
 | Re-stamp | `@SerializationOrder` renumbered from source order |
 | Spec-ops | `tom_specs_model/lib/src/generated/spec_ops.g.dart` |
 | Per-language emit | Nine `tom_som_<lang>_v0` projects: typed facade, metadata module, `meta/spec_model.meta.json`, `schemas/`, manifest |
@@ -80,7 +80,7 @@ so a normal run takes none.
 
 A clean run prints a header, then one block per language:
 
-```
+```text
 som-generate: restamped @SerializationOrder — files changed: 0, members stamped: 5153, restamped: 5153
 som-generate: spec-ops registry — 1254 classes, unchanged → lib/src/generated/spec_ops.g.dart
 som-generate: config <…>/tom_specs_clitool/tom_som.yaml
@@ -130,7 +130,7 @@ misordering.
 dart run bin/tomspecs.dart :model-stamp-order --package ../tom_specs_model --dry-run
 ```
 
-```
+```text
 model-stamp-order: [dry-run] files changed: 0, members stamped: 5153, restamped (removed old): 5153
 ```
 
@@ -138,7 +138,7 @@ Read those three numbers precisely, because two of them do not mean what they
 look like:
 
 | Number | Means |
-|--------|-------|
+| --- | --- |
 | `files changed` | Files whose content actually **differs** after stamping. `0` is the idempotent case |
 | `members stamped` | Every member that carries a stamp — the model's size, not the diff |
 | `restamped (removed old)` | Every member whose existing stamp was replaced. Equal to `members stamped` on a fully-stamped model, because stamping is remove-and-rewrite |
@@ -156,7 +156,7 @@ Each of these produces a *subset* of what the canonical run produces. Reach for
 one only when you know why the canonical run is not what you want.
 
 | Entry point | Produces | Reach for it when |
-|-------------|----------|-------------------|
+| --- | --- | --- |
 | `:model-spec-ops` | The `SpecClassOps` registry alone | Writing it somewhere else (`--output`), or refreshing it against a given model without a nine-language run |
 | `:schema-docspecs` | The DocSpecs schema tree for one model package | Emitting a schema into a non-default `--out-dir`, stamped with a specific `--version` / `--label` |
 | `:schema-docspecs-yaml` | The YAML schemas | Same, for the other artefact — it is a separate entry point because the two emit different things from different inputs |
@@ -165,7 +165,7 @@ one only when you know why the canonical run is not what you want.
 `codespecs_areas.dart --check` verifies without writing, which is what the test
 suite runs:
 
-```
+```text
 OK — up to date ../tom_specs_model/generated-doc/codespecs/codespecs_areas.json
   27 area(s), 7 slice(s), 15473 byte(s).
 ```
@@ -207,7 +207,7 @@ next test run red for the wrong reason.
 ## Error Handling
 
 | Situation | Result |
-|-----------|--------|
+| --- | --- |
 | A model member with no `@SerializationOrder` | Hard error before any emission; the generator refuses to run |
 | A model edit with no regeneration | `model_freshness_test.dart` fails in the default suite |
 | A `@SectionId` collision or other `tom_specs_model_rules.md` §10.2 invariant breach | The static validator reports it at generation time |
@@ -229,9 +229,10 @@ impossible.
 - **Commit the stamp with the packages.** They are one change.
 - **Regenerate the bridges when the note appears.** The generator tells you; the
   engine's own freshness test will otherwise tell you later and less kindly.
-- **Re-run the outliner after any model-shape change.** `regenerate_outlines.sh`
-  also runs all three citation gates, so it is the cheapest way to find out you
-  broke one.
+- **Re-run the outliner after any model-shape change.** `buildkit :regenerate
+  --only docs` rewrites the outlines whose inputs moved; `buildkit :check --rule
+  tomspecs` (from the container root) then runs all three citation gates, the
+  cheapest way to find out you broke one.
 
 ---
 

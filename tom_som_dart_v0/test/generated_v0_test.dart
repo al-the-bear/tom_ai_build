@@ -490,8 +490,8 @@ void main() {
   });
 
   // Live-document conformance case (YRD8 / dsa7). The cross-language golden
-  // harness (`tom_som_conformance/tool/regenerate_golden.sh` +
-  // `compare_golden.dart`) already exercises the shared Meridian sample end to
+  // harness (the `golden:` section of this package's buildkit.yaml) already
+  // exercises the shared Meridian sample end to
   // end and the Dart golden is the reference reading. This committed group is
   // the *durability guard* for the three live-document guarantees the golden's
   // `generic-*`, `docspecs`, and `meta-*` sections encode, plus a fourth the

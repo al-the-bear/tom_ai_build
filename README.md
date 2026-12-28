@@ -90,8 +90,9 @@ Per pair:
 The cross-language proof lives in
 [`tom_som_conformance/`](tom_som_conformance/README.md): a shared corpus and
 golden logs that all nine runtimes must reproduce byte-identically.
-`testkit :test` per package, `tom_som_conformance/tool/run_all_suites.sh
---strict` for everything at once.
+`testkit :test` per package; `testkit -p 'tom_som_*_runtime' -p
+'tom_som_*_v0' :test` here for the eighteen at once, and `buildkit :check
+--path tom_ai/ai_build --rule som` for the sample and corpus gates.
 
 ## Documentation map
 

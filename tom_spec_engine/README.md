@@ -245,24 +245,20 @@ tom_spec_engine
 The SOM bridges are generated in **this** package rather than in the lean
 pure-data `tom_som_dart_runtime` / `tom_som_dart_v0`: the scripting plane
 already depends on `tom_d4rt`, so it owns the binding surface and those two stay
-free of it. `tool/regenerate_bridges.dart` drives `tom_d4rt_generator` from the
-`d4rtgen:` block in `buildkit.yaml`.
+free of it. `buildkit :regenerate --only bridges` drives `tom_d4rt_generator`
+(the `d4rtgen` binary) from the `d4rtgen:` block in `buildkit.yaml`.
 
-Staleness is caught mechanically rather than remembered. `tool/som_surface.dart`
-fingerprints the two SOM packages' **public surface**, a successful regeneration
-writes `tool/som_surface.stamp.json`, and `test/som_bridge_freshness_test.dart`
-recomputes the fingerprint in the default `dart test` run. That catches
-*additive* staleness too — SOM gaining a class or member while the existing
-bridge still compiles — which a build error never would.
+Staleness is caught mechanically rather than remembered: `test/bridges_fresh_test.dart`
+regenerates into a scratch tree under `.dart_tool/` in the default `dart test`
+run and fails on any difference from the committed bridges, and the rule
+`generated.fresh` of `buildkit :check` does the same with the binary. That
+catches *additive* staleness too — SOM gaining a class or member while the
+existing bridge still compiles — which a build error never would, and a moved
+generator as well as a moved SOM surface.
 
-Re-run `dart run tool/regenerate_bridges.dart` whenever the public surface of
-either SOM package changes — anything reachable from the
-`tom_som_dart_runtime` or `tom_som_dart_v0` barrel — and whenever the generator
-itself has moved. The second case is the one the fingerprint cannot see, so
-`test/bridges_fresh_test.dart` regenerates into a scratch tree under
-`.dart_tool/` and fails on any difference from the committed bridges. Commit
-`tool/som_surface.stamp.json` together with the bridges: a regeneration
-committed without its stamp leaves the freshness test red.
+Regenerate whenever the public surface of `tom_som_dart_v0` changes — anything
+reachable from its barrel — and whenever the generator itself has moved
+(`_agent_guidelines/bridge_regeneration.md`).
 
 ### Vector runtime precondition
 

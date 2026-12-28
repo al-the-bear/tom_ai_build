@@ -235,7 +235,7 @@ committed** — it is output, and it regenerates:
 
 ```bash
 cd ../tom_specs_clitool
-./tool/regenerate_api_references.sh c_runtime
+API_DOCS_TARGETS=c_runtime buildkit :pipeline api-references
 ```
 
 That renders it with `doxygen`. The reasoning behind not committing it, and

@@ -7,12 +7,13 @@
 // and testing stale generated code. The check regenerates into a scratch tree
 // under `.dart_tool/` and never writes to the package.
 //
-// It complements test/som_bridge_freshness_test.dart, which fingerprints the
-// SOM surface but cannot see the other input, the generator itself. See
-// _agent_guidelines/bridge_regeneration.md, "How staleness is caught".
+// It covers both inputs of the bridges, the SOM surface and the generator
+// itself; the rule generated.fresh of buildkit :check does the same with the
+// d4rtgen binary. See _agent_guidelines/bridge_regeneration.md, "How staleness
+// is caught".
 //
-// When it fails: run `dart run tool/regenerate_bridges.dart` and commit what it
-// changes, stamp included.
+// When it fails: run `buildkit -p tom_spec_engine :regenerate --only bridges`
+// and commit what it changes.
 
 import 'dart:io';
 
@@ -33,7 +34,8 @@ void main() {
       freshness.stale,
       isEmpty,
       reason:
-          'run tool/regenerate_bridges.dart and commit:\n  '
+          'run buildkit -p tom_spec_engine :regenerate --only bridges and '
+          'commit:\n  '
           '${freshness.stale.join('\n  ')}',
     );
     // SCE30 / scf12: a committed generated file no run writes any more is

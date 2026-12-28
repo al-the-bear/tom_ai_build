@@ -13,11 +13,12 @@ or an annotation's `note` — is followed, in this order, by:
 1. `dart run bin/tomspecs.dart :som-generate` (the `@SerializationOrder` restamp, the
    `spec_ops.g.dart` registry, the nine `tom_som_*_v0` packages and the stamp,
    [som_regeneration.md](som_regeneration.md));
-2. the SOM D4rt bridges in `tom_spec_engine`, about 20 minutes
-   ([bridge_regeneration.md](../../tom_spec_engine/_agent_guidelines/bridge_regeneration.md));
-   a regeneration whose diff is only the `// Generated:` header lines keeps the
-   stamp and drops the bridge diff;
-3. the outlines: `tool/regenerate_outlines.sh`;
+2. the SOM D4rt bridges in `tom_spec_engine`
+   (`buildkit -p tom_spec_engine :regenerate --only bridges`,
+   [bridge_regeneration.md](../../tom_spec_engine/_agent_guidelines/bridge_regeneration.md));
+   a regeneration whose diff is only the `// Generated:` header lines drops the
+   bridge diff;
+3. the outlines: `buildkit :regenerate --only docs` in this package;
 4. the two model-graph assets: `dart run bin/tomspecs.dart :model-json --target reviewer`
    and `--target editor` (the editor's asset is in the `tom_forge` repository);
 5. the closing steps of [som_regeneration.md](som_regeneration.md) (the

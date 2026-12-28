@@ -179,6 +179,10 @@ pipelines:
     core:
       - commands:
           - d4rt tool/steps/api_docs.dart provision --install
+  doc-generators-install-dry-run:
+    core:
+      - commands:
+          - d4rt tool/steps/api_docs.dart provision --install --dry-run
   doc-generators-markdown:
     core:
       - commands:

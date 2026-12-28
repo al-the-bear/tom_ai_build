@@ -165,7 +165,7 @@ committed** — it is output, and it regenerates:
 
 ```bash
 cd ../tom_specs_clitool
-./tool/regenerate_api_references.sh rust_v0
+API_DOCS_TARGETS=rust_v0 buildkit :pipeline api-references
 ```
 
 That renders it with `cargo doc`. The reasoning behind not committing it, and

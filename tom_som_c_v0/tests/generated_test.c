@@ -740,8 +740,8 @@ static int strlist_eq(const SomStrList *a, const SomStrList *b) {
 }
 
 /* Live-document conformance case durability guard (YRD8 / dsa14). The
- * cross-language golden harness (tom_som_conformance/tool/regenerate_golden.sh +
- * compare_golden.dart) already exercises the shared Meridian sample end to end
+ * cross-language golden harness (the golden: section of tom_som_dart_v0's
+ * buildkit.yaml) already exercises the shared Meridian sample end to end
  * and asserts c.log is byte-identical to the Dart reference, but golden/ is
  * git-ignored. This committed test pins the three live-document guarantees the C
  * golden generator emits, plus a fourth the golden has no section for —

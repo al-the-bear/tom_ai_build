@@ -29,7 +29,7 @@ Map<String, Set<String>> tomspecsTableRows(String markdown) {
 /// commands' declared options in correspondence, both ways.
 ///
 /// It is a test and not a CLI on purpose. The three citation gates ship both
-/// because an operator runs them — `tool/regenerate_outlines.sh` does — but
+/// because an operator runs them — `buildkit :check --rule tomspecs` does — but
 /// nobody runs a README-currency check by hand, so a second entry point would
 /// be a surface to maintain with no caller.
 ///

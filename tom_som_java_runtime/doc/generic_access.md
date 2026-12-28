@@ -222,7 +222,7 @@ committed** — it is output, and it regenerates:
 
 ```bash
 cd ../tom_specs_clitool
-./tool/regenerate_api_references.sh java_runtime
+API_DOCS_TARGETS=java_runtime buildkit :pipeline api-references
 ```
 
 That renders it with `javadoc`. The reasoning behind not committing it, and

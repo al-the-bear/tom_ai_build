@@ -91,7 +91,7 @@ void main() {
 
 Output:
 
-```
+```text
 Three order systems with no shared customer record.
 1
 Wholesale order capture.
@@ -105,7 +105,7 @@ true
 Five properties, all of which the tooling depends on:
 
 | Property | Why |
-|----------|-----|
+| --- | --- |
 | Extends `DocSpecsSection` | Gives the class the stored headline, id, content and form the parser fills |
 | Public mutable fields with initialisers | The editor writes them in place; the ops registry closes over them |
 | No getters, no computed members | A getter surfaces as a synthetic field in the analyzer element model and pollutes what `ModelReader` sees |
@@ -120,7 +120,7 @@ code, so it is registered against them by type instead. See
 ### The three member kinds
 
 | Kind | Declared as | Becomes |
-|------|-------------|---------|
+| --- | --- | --- |
 | A section with a body | A typed section leaf — `TextSection`, `ErDiagramSection`, … | A content node whose format the type fixes |
 | A subsection | Another model class | A nested section |
 | A repeated subsection | `List<T>` of a model class | A list container plus its element sections |
@@ -174,7 +174,7 @@ void main() {
 
 Output:
 
-```
+```text
 A worked example.
 Nested one level down.
 First, Second
@@ -223,7 +223,7 @@ dart run bin/tomspecs.dart :model-stamp-order
 dart run bin/tomspecs.dart :som-generate
 
 # 3. Refresh the committed outlines.
-./tool/regenerate_outlines.sh
+buildkit :regenerate --only docs
 ```
 
 Step 2 is the one that cannot be skipped. It writes
@@ -238,7 +238,7 @@ A model class throws nothing; it is data. Every diagnostic comes from a reader,
 and knowing which one narrows the search:
 
 | Mistake | Reported by | When |
-|---------|-------------|------|
+| --- | --- | --- |
 | A member with no `@SerializationOrder` | `tomspecs :som-generate` | Hard error; the generator refuses to run |
 | A reachable section with no routing verdict | The validator, invariant `ROUTE-TOTAL` | Generation time |
 | A duplicate `@SectionId` | The validator, invariant `ID-UNIQUE` | Generation time |

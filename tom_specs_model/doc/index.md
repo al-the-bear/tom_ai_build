@@ -275,7 +275,7 @@ leave a stale copy sitting among the hand-written docs.
 
 | Folder | Contents | Regenerate with |
 | --- | --- | --- |
-| [../generated-doc/outlines/](../generated-doc/outlines/index.md) | One outline per document root (D00–D13) plus the whole-model `DocSpecsProject` outline and a compact `SolutionBlueprint` outline, rendered from the live Dart model | `tom_specs_clitool/tool/regenerate_outlines.sh` |
+| [../generated-doc/outlines/](../generated-doc/outlines/index.md) | One outline per document root (D00–D14) plus the whole-model `DocSpecsProject` outline and a compact `SolutionBlueprint` outline, rendered from the live Dart model | `buildkit :regenerate --only docs` in `tom_specs_clitool` |
 | `../generated-doc/codespecs/` | `codespecs_areas.json` — the 27-area CodeSpecs catalogue (26 active parts + the CE-EN `domainEnum` extract home) transcribed from `codespecs_mapping.md` §4.1 + §4.4.3 + §4.4.6, plus the Stage-A gate tables of `codespecs_prompt.md` §4.4.2/§4.5; the input all nine runtimes' `spec_codespecs_extract` and `CodeSpecsGate` read | `tomspecs :codespecs-areas` |
 
 Never edit anything under `generated-doc/` by hand — re-run the generator and

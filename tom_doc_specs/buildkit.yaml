@@ -3,3 +3,14 @@
 
 project_id: DOCSPEC
 natures: [tom-framework]
+
+# buildkit :regenerate: the JSON Schemas JsonSchemaRegistry finds by `$id` when
+# the workspace holds none, bundled from tool/bundled_schemas/ (run from
+# source); `buildkit :regenerate --check` says whether the bundle is current.
+regenerate:
+  bundled-schemas:
+    kind: schemas
+    inputs: [tool/bundle_schemas.dart, "tool/bundled_schemas/**"]
+    outputs: [lib/src/schema/bundled_schemas.g.dart]
+    command: [dart, run, tool/bundle_schemas.dart]
+    check: [dart, run, tool/bundle_schemas.dart, --check]

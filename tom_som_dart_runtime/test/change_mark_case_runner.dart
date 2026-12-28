@@ -17,9 +17,9 @@
 // `change_schemas/` (the task register's schema, whose prose fields declare
 // `contentMediaType: text/markdown`). The token cases are not in
 // `change_mark_cases.json`: that file is replayed by all nine runtimes, and
-// these two by Dart and TypeScript only (`tool/parity_gate.sh`,
-// `partial_suites`), until 14_rcy2_alfj-embedded-sections-prm-checks-change-
-// marks ports them.
+// these two by Dart and TypeScript only (the parity table of this package's
+// `conformance:` section), until 14_rcy2_alfj-embedded-sections-prm-checks-
+// change-marks ports them.
 //
 // The Dart reference writes every file here (`UPDATE_CORPUS=1` or
 // `UPDATE_CHANGE_MARKS=1`) and, on every run, replays the committed cases.

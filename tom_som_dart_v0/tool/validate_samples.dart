@@ -21,8 +21,7 @@
 //     `MNSST-STEP-2` is wanted.
 //
 // A check that runs only on request is a check that drifts, so this one runs
-// on every conformance-suite run (`run_all_suites.sh`, suite
-// `sample_validate`).
+// as the rule `som.sample-validate` of `buildkit :check`.
 //
 // EVERY SAMPLE, WITH EXCEPTIONS STATED. `verify_samples.dart` documents that
 // coverage-oriented samples need not satisfy list minima or `refersTo`

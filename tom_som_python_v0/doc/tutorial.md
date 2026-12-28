@@ -170,7 +170,7 @@ committed** — it is output, and it regenerates:
 
 ```bash
 cd ../tom_specs_clitool
-./tool/regenerate_api_references.sh python_v0
+API_DOCS_TARGETS=python_v0 buildkit :pipeline api-references
 ```
 
 That renders it with `pdoc`. The reasoning behind not committing it, and

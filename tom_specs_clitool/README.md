@@ -143,7 +143,7 @@ Each fails a build step rather than reporting a warning.
 | Release closure | The release-1 package set is dependency-closed | `tomspecs :gate-release-closure`, `test/release_closure_test.dart` |
 | Release drift | Every release member is at its published tree, or says why not | `tomspecs :gate-release-drift`, `test/release_drift_test.dart` |
 | Archive ignores | No release member's pub archive drops a file git tracks because a `.gitignore` excludes it — asked of `dart pub publish --dry-run` itself, since git and pub read ignore negations differently | `test/pub_archive_ignores_test.dart` |
-| Published tests | Every release member's own tests pass on the local tree before a publish (`--preflight`), and from its pub.dev archive after one | `tool/verify_published_tests.sh` (a **release step**, not a standing gate) |
+| Published tests | Every release member's own tests pass on the local tree before a publish (`--preflight`), and from its pub.dev archive after one | `buildkit :publish --verify` over the members of `tool/release_set.yaml` (a **release step**, not a standing gate) |
 | Doc coverage | Every measured package is at or above its ratchet floor, and enables `public_member_api_docs` | `tomspecs :gate-doc-coverage`, `test/doc_coverage_test.dart` |
 | Formatting | Every governed package is what `dart format` would write | `tomspecs :gate-format`, `test/format_test.dart` |
 | API signatures | Every signature a governed package's API summary (`doc/api/api_summary_*.md`) quotes agrees with the code | `tomspecs :gate-api-signatures`, `test/api_signatures_test.dart` |
@@ -169,10 +169,15 @@ dart run bin/tomspecs.dart :som-generate
 # → ../tom_som_{dart,python,java,javascript,typescript,go,rust,c,cpp}_v0
 #   each with lib/ (or src/), meta/spec_model.meta.json, schemas/, manifest
 
-# Re-render the committed outlines, then run the three citation gates.
-./tool/regenerate_outlines.sh
-# → 16 outlines under ../tom_specs_model/generated-doc/outlines/
-# → exits non-zero if any cited todo id, § section or OE- id has gone stale
+# Re-render the committed outlines (the outline-* steps of buildkit.yaml's
+# regenerate: section, each a tomspecs :model-outline run).
+buildkit :regenerate --only docs
+# → 17 outlines under ../tom_specs_model/generated-doc/outlines/, each step run
+#   when the model or the outliner changed
+
+# The three citation gates, rules of buildkit :check (from the container root).
+buildkit :check --rule tomspecs
+# → fails when a cited todo id, § section or OE- id has gone stale
 ```
 
 Both are idempotent: a second run with an unchanged model rewrites the same
@@ -452,7 +457,7 @@ of the table above.
 | `:som-generate` | Generate the per-language `tom_som_<slug>_<label>` projects ("Running the generator" above). |
 | `:model-json` | Export the resolved meta-data class graph alone. Refresh either **committed** asset with `--target editor` / `--target reviewer` — the target owns both the path and the version stamp, which the two assets pin differently (`tom_specs_model/doc/tom_specs_model_meta_schema.md`, "Refreshing the committed assets"). `--package` + `--output` is for ad-hoc exports elsewhere, and `--model-version` / `--model-label` override the stamp it writes. |
 | `:model-outline` | Render a class-tree outline of the model from any document root. `--root-type` picks the root; the two `--show-schema-annotations` / `--stop-at-detailed-in` flags set how much of each class is rendered, and `--max-line-length` wraps it. |
-| `:gate-todo-citations` | Check that every quest-todo id cited inline in `tom_specs_model/doc` and in the cited project READMEs still names **exactly one open** todo. Exits `1` on a citation of closed or non-existent work, and on a bare stem that several todos answer to. `--no-default-readmes` scans the doc folder alone; `--doc` retargets it, `--extra` adds a file, `--doc-folder` adds a package `doc/` tree (`--no-default-doc-folders` drops the default ones), `--quest` names the todo corpora to resolve against and `--vocabulary` the token allowlist; `--verbose` lists every resolution. Run by `tool/regenerate_outlines.sh` and by `test/todo_citations_test.dart` (see below). |
+| `:gate-todo-citations` | Check that every quest-todo id cited inline in `tom_specs_model/doc` and in the cited project READMEs still names **exactly one open** todo. Exits `1` on a citation of closed or non-existent work, and on a bare stem that several todos answer to. `--no-default-readmes` scans the doc folder alone; `--doc` retargets it, `--extra` adds a file, `--doc-folder` adds a package `doc/` tree (`--no-default-doc-folders` drops the default ones), `--quest` names the todo corpora to resolve against and `--vocabulary` the token allowlist; `--verbose` lists every resolution. Run by the rule `tomspecs.todo-citations` of `buildkit :check` and by `test/todo_citations_test.dart` (see below). |
 | `:gate-section-citations` | Resolve every `§` citation in `tom_specs_model/doc` against `index.md`'s citation convention — a bare `§N` means *this* document. Exits `1` on a citation that resolves to no heading. The gate is **closed**: its default corpus is the doc folder, every TomSpecs README (`defaultCitedReadmes`), every package `doc/` folder (`defaultCitedDocFolders`) and the comments of every citing source tree (`defaultCitedSourceRoots` — each package's `lib/`, `bin/`, `test/` and `tool/`). The last two enumerate *roots* and discover the files beneath them, so a guide or a source file added tomorrow is gated the day it is written. Comments are read per kind: Dart's `///` through a **parse** (a line scan reads a test fixture's string literal as a doc comment), `#` in shell/Python/YAML, `//` in the C family the eight non-Dart SOM planes are written in. `--extra <file>` adds one more file to that corpus, `--doc-folder <dir>` adds a package `doc/` tree, `--doc` retargets the doc folder and `--source` the source roots, and `--no-default-readmes` / `--no-default-doc-folders` / `--no-default-sources` drop any default set; `--verbose` lists every resolution. |
 | `:gate-oe-citations` | Resolve every `OE-` id cited in the editor project, the doc folder and the quest's bookkeeping against the Open-Ends Register (`tom_specs_editor_specification.md` §22). Exits `1` on a citation with no register row, and on a register that defines one id twice. `--root` / `--register` retarget it; `--verbose` lists every resolution. |
 | `:gate-format` | Report every governed Dart file `dart format` would rewrite, against the committed manifest (`tool/format_set.yaml`). Formats with the linked `dart_style` (`lib/src/dart_format.dart`), never `dart format` as a process, each file in its package's language version as `dart format` takes it; the formatter is pinned to the SDK's own (`test/dart_style_pin_test.dart`), so the gate and the command developers run agree. **Reports, never repairs** — `dart format <path>` is the repair, and a gate that rewrote files would edit a branch at a moment nobody chose. Enumerates the files itself so `*.b.dart` can be excluded: `tom_spec_engine`'s generated D4rt bridge is 973,181 lines and costs five minutes against four seconds for everything else. `test/format_test.dart` runs it in the default `dart test`. Exits `1` unformatted, `2` could not run (a file that does not parse). |
@@ -512,20 +517,21 @@ of the table above.
 | `:editor-summaries` | Build an analyzer `sdk_summary.sum` (and, with `--package`, a one-off grouped `packages.sum`) for a single consumer. This is **not** the producer of `tom_specs_editor`'s scoped summary asset set — that set has one generator, `tom_ai/modules_forge/tom_dart_editor_bundler`, which also emits the `summary_scopes.g.dart` helper naming its asset keys. Here it serves `--sdk-only`, writing into `--out-dir` (see `split_sdk_summary.dart` below). |
 | `:editor-build` | Build orchestration for the editor app. Its `--generate-summaries` step *invokes* the bundler against `tom_specs_editor/buildkit.yaml` rather than generating the asset set itself, so the assets and the paths the app asks for cannot disagree. `--os` picks the target platform, `--buildkit` the config, `--model` / `--editor` / `--summaries` the paths it reads, and `--no-flutter-build` stops before the Flutter step. |
 
-And in `tool/` — thirteen entries: five scripts, one library file two of them
-share, and seven data files a gate reads. A script here is a maintained entry
-point, not a scratch file: one-shot census and codemod tooling is deleted once
-its campaign closes, because a script that reads a shape the model no longer has
-is worse than absent — it still looks runnable.
+And in `tool/` — the programs the sections of this package's `buildkit.yaml`
+run, and the data files a gate reads. A program here is a maintained step, not a
+scratch file: one-shot census and codemod tooling is deleted once its campaign
+closes, because a program that reads a shape the model no longer has is worse
+than absent — it still looks runnable. What is run by hand goes through
+`buildkit`: the committed outlines and generated sources are `regenerate:` steps
+(`buildkit :regenerate`), the citation gates rules (`buildkit :check --rule
+tomspecs`), the API references pipelines (`buildkit :pipeline api-references`),
+the published tests `buildkit :publish --verify`.
 
 | Entry | Purpose | Re-run when |
 | --- | --- | --- |
-| `regenerate_outlines.sh` | The drift-proof batch entry point: renders all 16 committed outlines (`DocSpecsProject` + D00–D13, plus the compact `SolutionBlueprint`) into `tom_specs_model/generated-doc/outlines/`, then runs **all three** citation gates — `:gate-todo-citations`, `:gate-section-citations` and `:gate-oe-citations` — as blocking steps under `set -e`. | Any model-shape change, and any documentation pass. Commit the diff. |
-| `verify_published_tests.sh` | Download each release member's **actual archive from pub.dev**, `dart pub get` it in a directory with no workspace siblings, and run its shipped tests. A release step rather than a standing gate: the archive's tests are only meaningful against the archive's dependencies, and a local tree run against published siblings reports the stale-publish drift as a test failure. It therefore **refuses to start** while `:gate-release-drift` is red (`--allow-drift` overrides). Downloads rather than reconstructs the archive from `git ls-files` minus `.pubignore`, because a reconstruction re-implements pub's packaging rules and would hide the untracked-fixture case that motivated this. `--strict` makes a skip a failure. **`--preflight`** asks the same question one step earlier: it runs each member's own `dart test` on the local tree, with no drift precondition, so a stale shipped test fails before the upload rather than after it. | `--preflight` before every `dart pub publish`; the archive run after a lockstep publish. |
-| `regenerate_api_references.sh` | The API-reference driver over all eighteen SOM packages, running the eight per-language generators into `<package>/build/api_doc/`. Its shape is `tom_som_conformance/tool/run_all_suites.sh`'s: per-target selection, and a skip with the reason stated when a toolchain is absent, with `--strict` turning a skip into a failure. The rendered output is gitignored (`som_toolchains.md`, "Documentation generation"). | The documented sources change and a reference is wanted locally. |
-| `provision_doc_generators.sh` | Report which of the eight documentation generators a host carries, and install the only two that are ever a documentation-only install — `pdoc` and `doxygen`. Reports by default and installs on `--install`; `--dry-run` prints the commands, `--markdown` emits the `som_toolchains.md` host table. For `pdoc` it reports the **interpreter behind the tool** and checks it for PyYAML and Python >= 3.13, because pdoc imports the module rather than parsing it, and below 3.13 it re-parses the whole module per class — so the version alone cannot tell a working install from one that dies at import or one that never finishes on a facade. | A host is brought up for documentation generation. |
-| `lib/doc_toolchain_path.sh` | Not an entry point: the toolchain `PATH` rules the two scripts above share, so the provisioner cannot certify a host the driver then skips. Resolves what a non-interactive shell hides — `~/.cargo/bin` and the Go tarball, Dart when it is the SDK bundled with a Flutter checkout, and `javadoc` **from JDK 21 by preference** (Homebrew's `openjdk@21` is keg-only, so a platform `/usr/bin/javadoc` shim for another major wins by default). | A toolchain installs somewhere the rules do not look. |
-| `split_sdk_summary.dart` | Turns `assets/sdk_summary.sum` into the committed `lib/src/sdk_summary/` chunk set that `analyzer_bootstrap.dart` loads — the only producer of it. Pairs with `tomspecs :editor-summaries --sdk-only`, which builds the `.sum`. | The Dart SDK version or the analyzer major moves (`tom_specs_model/doc/som_toolchains.md`, "Regenerating after an SDK change"). |
+| `steps/api_docs.dart` | The D4rt step script of the pipelines `api-references` (every SOM package's API reference into its gitignored `build/api_doc/`, by the eight per-language generators: dart doc, pdoc, typedoc via `npx` at a pinned version, go doc, cargo doc, javadoc, doxygen) and `doc-generators` / `doc-generators-install` / `doc-generators-markdown` (which generators the host carries; installs the only two that are ever a documentation-only install, `pdoc` and `doxygen`; the `som_toolchains.md` host table). A package whose generator is missing is skipped with the reason stated (`API_DOCS_STRICT=1`: a failure), `API_DOCS_TARGETS` narrows a run. For `pdoc` it reports the **interpreter behind the tool** and checks it for PyYAML and Python >= 3.13, because pdoc imports the module rather than parsing it, and below 3.13 it re-parses the whole module per class. Both modes find the generators on the same `PATH` (what a non-interactive shell hides: `~/.cargo/bin`, the Go tarball, Node from nvm, Dart from a Flutter checkout, javadoc **from JDK 21 by preference**), so the report cannot certify a host the generation then skips. | The documented sources change and a reference is wanted locally; a host is brought up for documentation generation. |
+| `bundle_schemas.dart`, `bundle_rule_sets.dart` | Write `lib/src/bundled_schemas.g.dart` (the JSON Schemas TomSpecs owns and the DocSpecs schemas beside them) and `lib/src/bundled_rule_sets.g.dart` (the rule sets under `rule_sets/`), so the binary carries them; the `bundled-schemas` and `bundled-rule-sets` steps of `regenerate:`, whose `--check` the default `dart test` repeats. | A schema or a rule set changes. |
+| `split_sdk_summary.dart` | Turns `assets/sdk_summary.sum` into the committed `lib/src/sdk_summary/` chunk set that `analyzer_bootstrap.dart` loads — the only producer of it (the `sdk-summary` step of `regenerate:`). Pairs with `tomspecs :editor-summaries --sdk-only`, which builds the `.sum`. | The Dart SDK version or the analyzer major moves (`tom_specs_model/doc/som_toolchains.md`, "Regenerating after an SDK change"). |
 | `format_set.yaml` | Data, not a script: the committed record of which trees `dart format` governs, plus the source directories checked in each and the `*.b.dart` suffix it does not govern. Its header carries the two decisions behind it — the style is the SDK default and deliberately unpinned (Dart 3.7 removed the short style and offers no way back), and generated Dart inside the gate obliges its generator to emit formatted output, which is why `generateSpecOpsRegistry` formats what it writes (the linked `dart_style`). | A package joins or leaves the quest. |
 | `doc_coverage_manifest.yaml` | Data, not a script: the committed record of the agreed documentation bar — a `floor:` and the `tom_specs_documentation_standard.md` §5 `target:` per measured package, plus the exempt and excluded lists. Read by `:gate-doc-coverage` and `test/doc_coverage_test.dart`. Its header states the ratchet rule and what the measurement cannot see (`tom_specs_documentation_standard.md` §5 discounts a comment that restates its identifier; no mechanical check can). | A sweep raises coverage — via `--raise`, never by hand. |
 | `api_signature_set.yaml` | Data, not a script: the packages whose API summaries `:gate-api-signatures` holds to the code, and why the others are not there. | A package's summaries read zero — survey with `--package` first. |
@@ -695,10 +701,11 @@ question the next one depends on:
    chain moves, regenerate after the bump (`buildkit :versioner` run inside
    `tom_specs_model`, then `tomspecs :som-generate`), so the generated packages
    carry the new version.
-3. **Preflight.** `tool/verify_published_tests.sh --preflight` runs every
-   member's own `dart test` on the local tree, with the conformance driver
-   (`tom_som_conformance/tool/run_all_suites.sh`) and this package's `dart
-   test` beside it. A member whose own suite fails is not published: its tests
+3. **Preflight.** `buildkit :publish --verify --preflight` over the members
+   (from the container root, each member `-p <member>`) runs every member's own
+   `dart test` on the local tree, with the eighteen SOM suites (`testkit -p
+   'tom_som_*_runtime' -p 'tom_som_*_v0' :test` in `tom_ai/ai_build`) and this
+   package's `dart test` beside it. A member whose own suite fails is not published: its tests
    ship in the archive, and nothing else runs them before a consumer does.
 4. **Publish.** From the container root,
    `_bin/publishing/publish_staged.sh <member-dir>...`, the members in
@@ -721,11 +728,14 @@ question the next one depends on:
    `dart run tool/bundle_schemas.dart ../tom_specs_model/schemas schemas`
    bundles both owners' schemas (and this package's DocSpecs schemas beside
    them, `schemas/<id>/<version>/<id>.<version>.docspecs-schema.yaml`) into
-   the binary, and `tom_som_conformance/tool/bundle_embedded_schemas.dart`
-   bundles the published copies into the runtimes.
+   the binary (the `bundled-schemas` step of `regenerate:`), and the
+   `embedded-schemas` step of `tom_som_dart_runtime` (`buildkit -p
+   tom_som_dart_runtime :regenerate --only embedded-schemas --force`) bundles
+   the published copies into the runtimes.
 7. **Verify.** Once pub.dev serves the new versions,
-   `tool/verify_published_tests.sh --strict` runs each archive's shipped tests
-   against hosted dependencies.
+   `buildkit :publish --verify --strict` over the members runs each archive's
+   shipped tests against hosted dependencies; it refuses a member that is not
+   what pub.dev carries (`--allow-drift` overrides).
 8. **Rebuild the extension's bundles.** `dart run bin/tomspecs.dart
    :gate-extension-bundles` names the VS Code extension's copies of ai_build
    that are behind HEAD and the command that repacks each, run in the
@@ -806,7 +816,7 @@ Four things about it are deliberate:
   semantic judgement and stays with a human reading pass.
 
 The check runs from two places, because a citation goes stale from two sides: a
-documentation pass trips it through `tool/regenerate_outlines.sh`, and a todo
+documentation pass trips it through `buildkit :check --rule tomspecs`, and a todo
 archive trips it through `test/todo_citations_test.dart`, which runs in the
 default `dart test`.
 

@@ -31,7 +31,7 @@ before it writes anything — `1254 classes and 25 enums` is the sanity check th
 the run saw the whole model rather than a fragment.
 
 | Entry point | Produces | For |
-|-------------|----------|-----|
+| --- | --- | --- |
 | `:model-outline` | A markdown class-tree outline | A human reading the model's shape |
 | `:model-json` | The resolved class graph as JSON | The editor and reviewer apps |
 | `:editor-summaries` | An analyzer `sdk_summary.sum` | Faster analyzer startup in a consumer |
@@ -44,13 +44,15 @@ cd tom_ai/ai_build/tom_specs_clitool
 # One outline, written to the default generated-doc location.
 dart run bin/tomspecs.dart :model-outline --package ../tom_specs_model --root-type D03InformationModel
 
-# All sixteen committed outlines, then all three citation gates.
-./tool/regenerate_outlines.sh
+# All seventeen committed outlines (the outline-* steps of buildkit.yaml's
+# regenerate: section), then all three citation gates (from the container root).
+buildkit :regenerate --only docs
+buildkit :check --rule tomspecs
 ```
 
 A single-root run prints three lines:
 
-```
+```text
 Outliner: analyzing <…>/tom_specs_model ...
 Found 1254 classes and 25 enums.
 Outline written to <…>/tom_specs_model/generated-doc/outlines/InformationModel_outline.md
@@ -64,7 +66,7 @@ so even an ad-hoc run lands in the right place under the right name.
 ### The outliner
 
 | Option | Does |
-|--------|------|
+| --- | --- |
 | `--package` *(required)* | The model package to scan |
 | `--root-type` | Which document root to start from. Defaults to `D00SolutionBlueprint` |
 | `--output` | Override the derived output path |
@@ -76,11 +78,13 @@ so even an ad-hoc run lands in the right place under the right name.
 to thousands of lines, and the compact form shows where each subtree *goes*
 rather than what is in it.
 
-**`tool/regenerate_outlines.sh` is the entry point to use** for anything but a
-one-off. It renders all sixteen committed outlines — the container root, D00–D13
-and the compact Solution Blueprint — and then runs all three citation gates as
-blocking steps. So it is simultaneously the outline refresher and the cheapest
-way to discover you broke a citation.
+**`buildkit :regenerate --only docs` is the entry point to use** for anything
+but a one-off. Its seventeen `outline-*` steps (`regenerate:` in this package's
+`buildkit.yaml`) render the committed outlines — the container root, D00–D14 and
+the compact Solution Blueprint — each when the model or the outliner changed
+since it last ran (`--force` renders all; `--check` writes nothing and says
+which are not current). The three citation gates are rules of `buildkit :check`
+(`--rule tomspecs`), the cheapest way to discover you broke a citation.
 
 ### The JSON exporter
 
@@ -88,7 +92,7 @@ way to discover you broke a citation.
 silently resolved:
 
 | Mode | Invocation | Writes |
-|------|-----------|--------|
+| --- | --- | --- |
 | Committed asset | `--target editor` \| `--target reviewer` | The target's own path, with the target's own version stamp |
 | Ad-hoc | `--package <path> --output <file.json>` | Wherever you say |
 
@@ -98,7 +102,7 @@ with `--output`, `--model-version` or `--model-label`.
 
 An ad-hoc export prints what it found and what it wrote:
 
-```
+```text
 model-json: analyzing <…>/tom_specs_model ...
 Found 1254 classes, 25 enums.
 Wrote 14 roots, 1254 classes to <…>/model.json (model version 0)
@@ -123,7 +127,7 @@ and the paths an app asks for come to disagree.
 An outline is one line per member, indented by nesting. The notation is terse
 because the whole point is fitting a document's shape on a screen:
 
-```
+```text
 # Information Model Outline
 
   - content, erDiagram @mermaid-er, objectDiagram @mermaid
@@ -138,10 +142,10 @@ because the whole point is fitting a document's shape on a screen:
 ```
 
 | Notation | Means |
-|----------|-------|
+| --- | --- |
 | `content, erDiagram, objectDiagram` | Content-bearing members, listed together on one line |
 | `@mermaid-er` | The member's content type, from its declared section leaf |
-| `name: `Type`` | A subsection member and the class it is |
+| ``name: `Type` `` | A subsection member and the class it is |
 | `` `Type`[] `` | A list member |
 | `[1,]` | Cardinality — at least one, no upper bound (`@Min(1)`) |
 | `@Form(a, b, c)` | The section is a form; these are its field names |
@@ -169,21 +173,23 @@ signal that would have reported the problem.
 ## Error Handling
 
 | Situation | Result |
-|-----------|--------|
+| --- | --- |
 | `--package` omitted from `:model-outline` | The `mandatory` option is reported and usage printed |
 | `--root-type` naming no `@Document` root | Reported; nothing written |
 | `--target` combined with `--output` / `--model-version` / `--model-label` | Rejected — the target owns both |
 | A model that fails to resolve | The analyzer's diagnostics, before anything is written |
-| `regenerate_outlines.sh` with a broken citation | Non-zero exit from the gate step; the outlines are still written first |
+| A broken citation | The rule `tomspecs.section-citations` (or its todo / OE sibling) fails in `buildkit :check`; the outlines are a separate step and unaffected |
+| An outline edited by hand | `buildkit :regenerate --check --only docs` reports its step not current; `buildkit :regenerate --only docs` writes it back |
 
-`regenerate_outlines.sh` runs under `set -e` with the gates as blocking steps, so
-a gate failure fails the script — but the outlines it wrote before the gate ran
-are still on disk. Review the diff before assuming the run did nothing.
+A step whose outline was edited by hand runs again, because the step hashes its
+outputs too, so a hand edit never survives a regeneration. Review the diff of a
+run before assuming it did nothing.
 
 ## Best Practices
 
-- **Use `regenerate_outlines.sh`, not the outliner directly**, for anything but
-  a one-off look. It refreshes all sixteen and runs the gates.
+- **Use `buildkit :regenerate --only docs`, not the outliner directly**, for
+  anything but a one-off look. It refreshes all seventeen; `buildkit :check
+  --rule tomspecs` runs the gates.
 - **Read the `Found N classes` line.** A number well below 1254 means the run
   saw a fragment of the model, and everything after it is wrong.
 - **Reach for `--stop-at-detailed-in` on the Solution Blueprint.** The full

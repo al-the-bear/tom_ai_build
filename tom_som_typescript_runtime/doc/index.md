@@ -12,7 +12,7 @@ here cite it rather than restating it
 ## Guides
 
 | Document | Covers |
-|----------|--------|
+| --- | --- |
 | [generic_access.md](generic_access.md) | Driving a document by path, the model as data, and when to prefer this over the typed facade |
 | [review_annotations.md](review_annotations.md) | Listing and editing review annotations — comment blocks, question blocks and inline marks (SOM §11.9) |
 
@@ -23,7 +23,7 @@ It is **not committed** — it is output, it is large, and it regenerates:
 
 ```bash
 cd ../tom_specs_clitool
-./tool/regenerate_api_references.sh typescript_runtime
+API_DOCS_TARGETS=typescript_runtime buildkit :pipeline api-references
 ```
 
 The reasoning, and the per-language generator notes, are in
@@ -40,7 +40,7 @@ normally installs the facade, which depends on the runtime.
 ## Beyond this package
 
 | Where | What it decides |
-|-------|-----------------|
+| --- | --- |
 | [`som_multiplatform_spec_model.md`](../../tom_specs_model/doc/som_multiplatform_spec_model.md) | The object model, the two access paths, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, the validator, and the conformance corpus |
 | [`som_toolchains.md`](../../tom_specs_model/doc/som_toolchains.md) | This language plane's build, test and documentation toolchains |
 | [`tom_specs_model_meta_schema.md`](../../tom_specs_model/doc/tom_specs_model_meta_schema.md) | The on-disk schema of `meta/spec_model.meta.json` |

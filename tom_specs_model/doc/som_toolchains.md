@@ -58,8 +58,8 @@ below).
 ## Secondary host `mbp` (macOS arm64)
 
 The full nine-language stack is also installed and verified on **`mbp`**
-(macOS, Apple Silicon `arm64`). The conformance harness
-(`tom_som_conformance/tool/regenerate_golden.sh`) passes end-to-end: all nine
+(macOS, Apple Silicon `arm64`). The conformance harness (the `golden:` section
+of `tom_som_dart_v0`, `testkit :test --family golden`) passes end-to-end: all nine
 golden logs are byte-identical to `dart.log`. Versions were matched to
 `bomber` where the install channel allows pinning; compiler-suite versions
 (Dart, Go, Apple clang) follow their own channels and are equal-or-newer.
@@ -320,35 +320,35 @@ verification is its build + suite (`testkit :test`).
 
 ## Exercising every toolchain at once
 
-Two drivers in `tom_som_conformance/tool/` reach every language
+Two testkit runs reach every language
 ([`som_multiplatform_spec_model.md`](som_multiplatform_spec_model.md) §19.1):
-`regenerate_golden.sh` (the nine golden logs) and `run_all_suites.sh` (the
-eighteen hand-authored suites — nine runtime + nine `v0` packages, each behind
-that package's `testkit :test`, from the `testkit:` section of its `buildkit.yaml`). Together they are the fastest way to
-confirm a host's whole nine-language stack actually works:
+the golden family of `tom_som_dart_v0` (the nine golden logs) and the eighteen
+hand-authored suites — nine runtime + nine `v0` packages, each run by
+`testkit :test` from the `testkit:` section of its `buildkit.yaml`. Together
+they are the fastest way to confirm a host's whole nine-language stack actually
+works:
 
 ```bash
-cd tom_ai/ai_build/tom_som_conformance
-./tool/run_all_suites.sh --strict     # every suite must run and pass
-./tool/regenerate_golden.sh           # nine logs, then the byte-identity compare
+cd tom_ai/ai_build
+testkit -p 'tom_som_*_runtime' -p 'tom_som_*_v0' :test --family none
+cd tom_som_dart_v0 && testkit :test --family golden   # nine logs, byte-identity
 ```
 
-`--strict` turns a *skipped* suite into a failure, which is what you want on a
-host that claims full coverage: without it a missing toolchain is reported as a
-skip with its reason, so the driver stays usable on partially-provisioned hosts.
-Full coverage for `run_all_suites.sh` also means Flutter and a `tom_forge`
-checkout, because its last step runs the spec-authoring app's Flutter suite;
-Flutter is found through `FLUTTER_ROOT`, else the SDK the resolved `dart`
-belongs to.
-Both drivers add `~/.cargo/bin` to `PATH` when needed, because rustup wires
-cargo into the interactive profile only.
+A runner, writer or tester whose program is missing is skipped with its reason,
+never counted as a pass, so a partially-provisioned host can still run what it
+has; on a host that claims full coverage every row must read passed. testkit
+finds the programs on the `PATH` it is started with: rustup and the Go tarball
+wire themselves into the interactive profile only, so start it from a shell
+that has `cargo` and `go`. The spec-authoring app's Flutter suite runs on its
+own, `testkit :test` in `tom_specs_editor` (a `tom_forge` checkout).
 
 ### Formatting checks
 
-After a suite passes, `run_all_suites.sh` checks that the package's code is in
-its formatter's style, so an agent can format its own edit without rewriting
-the rest of the package. Code that is not fails the step and names the files,
-and running the formatter on them is the repair.
+Each of these packages has a `format` tester in its `testkit:` section, one
+test that checks the package's code is in its formatter's style, so an agent
+can format its own edit without rewriting the rest of the package. Code that is
+not fails the test and names the files, and running the formatter on them is
+the repair.
 
 | Package | Check | Scope |
 | --- | --- | --- |
@@ -366,10 +366,10 @@ would change. A check that the next generation fails would not be kept, so the
 facade code is held to its emitter instead. The C and C++ facades are not
 checked for the same reason.
 
-A host without the formatter still runs the suite; the row then says `format
-not checked`. `clang-format` is the one formatter that does not come with its
-language's toolchain: `brew install clang-format` on macOS, `apt install
-clang-format` on Linux.
+A host without the formatter fails the `format` test with the shell's
+`command not found`; the rest of the suite runs. `clang-format` is the one
+formatter that does not come with its language's toolchain: `brew install
+clang-format` on macOS, `apt install clang-format` on Linux.
 
 ## Documentation generation
 
@@ -378,32 +378,30 @@ every SOM package's `build/api_doc/`, and names a generator per language.
 This section records the eight tools, how each is obtained, the exact
 invocation, and what happens when one is absent.
 
-**One driver reaches all eighteen packages**
-([`tom_specs_clitool/tool/regenerate_api_references.sh`](../../tom_specs_clitool/tool/regenerate_api_references.sh)):
+**One pipeline reaches all eighteen packages**, `api-references` of
+`tom_specs_clitool`'s `buildkit.yaml`, a D4rt step script
+([`tom_specs_clitool/tool/steps/api_docs.dart`](../../tom_specs_clitool/tool/steps/api_docs.dart)):
 
 ```bash
 cd tom_ai/ai_build/tom_specs_clitool
-./tool/regenerate_api_references.sh                    # every available language
-./tool/regenerate_api_references.sh --strict           # a skip is a failure
-./tool/regenerate_api_references.sh dart_runtime rust_v0
-./tool/regenerate_api_references.sh --list             # the eighteen target names
+buildkit :pipeline api-references                                      # every available language
+API_DOCS_STRICT=1 buildkit :pipeline api-references                    # a skip is a failure
+API_DOCS_TARGETS='dart_runtime rust_v0' buildkit :pipeline api-references
 ```
 
-It lives beside the generator rather than in `tom_som_conformance` because its
-subject is the *eighteen packages*, which is `tom_specs_clitool`'s subject
-already — the conformance package's subject is the corpus. Its shape is
-deliberately `run_all_suites.sh`'s: one entry point, per-target selection, and a
-**skip with the reason stated** when a toolchain is missing, never a silent
-pass. `--strict` turns a skip into a failure, which is what a host claiming full
-coverage should use.
+The targets are the package names without `tom_som_` (`dart_runtime` …
+`cpp_v0`). It lives beside the generator rather than in `tom_som_conformance`
+because its subject is the *eighteen packages*, which is `tom_specs_clitool`'s
+subject already — the conformance folder's subject is the corpus. A missing
+toolchain is a **skip with the reason stated**, never a silent pass, and the
+summary says the run is incomplete; `API_DOCS_STRICT=1` turns a skip into a
+failure, which is what a host claiming full coverage should use.
 
-The driver resolves toolchains that a non-interactive run cannot see, for the
-same reason the conformance drivers do — a toolchain the host HAS but the shell
-cannot see reads as a missing generator rather than as the `PATH` quirk it is.
-The rules live in
-[`tool/lib/doc_toolchain_path.sh`](../../tom_specs_clitool/tool/lib/doc_toolchain_path.sh),
-shared with the provisioner below so the two cannot disagree about what counts
-as installed:
+The step resolves toolchains that a non-interactive run cannot see — a
+toolchain the host HAS but the shell cannot see reads as a missing generator
+rather than as the `PATH` quirk it is. Generation and the provisioner below
+share the same rules, so the two cannot disagree about what counts as
+installed:
 
 - `~/.cargo/bin`, the Go tarball locations and `~/.local/bin` — rustup and the
   Go tarball wire themselves into the *interactive* profile only, and
@@ -432,13 +430,13 @@ are present and performs those two:
 
 ```bash
 cd tom_ai/ai_build/tom_specs_clitool
-./tool/provision_doc_generators.sh                     # report; non-zero if any missing
-./tool/provision_doc_generators.sh --install           # install pdoc and doxygen
-./tool/provision_doc_generators.sh --install --dry-run # print the commands only
-./tool/provision_doc_generators.sh --markdown          # this section's host table
+buildkit :pipeline doc-generators                  # report; fails if any is missing
+buildkit :pipeline doc-generators-install          # install pdoc and doxygen
+buildkit :pipeline doc-generators-install-dry-run  # print the commands only
+buildkit :pipeline doc-generators-markdown         # this section's host table
 ```
 
-It reports by default and installs only when asked: a script that changes a host
+It reports by default and installs only when asked: a step that changes a host
 as a side effect of being asked a question is one nobody dares run on a server.
 It installs only the two that are ever a documentation-only install — a missing
 `go`, `cargo`, `javadoc` or Dart SDK is a *toolchain* gap, which belongs to the
@@ -508,7 +506,8 @@ refuses to hold is a line nobody can satisfy.
 | **C** | `doxygen` | `apt-get install doxygen` / `brew install doxygen` | HTML tree |
 | **C++** | `doxygen` | Same | HTML tree |
 
-The exact invocations are in the driver, one `gen_<tool>` function each. Six of
+The exact invocations are in the driver, the step script
+`tom_specs_clitool/tool/steps/api_docs.dart`, one `gen<Tool>` function each. Six of
 them needed a non-obvious adjustment, and each is worth knowing before invoking
 the tool by hand:
 

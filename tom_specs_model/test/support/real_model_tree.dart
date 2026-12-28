@@ -31,8 +31,8 @@ final String realModelMetaPath =
 /// in a hosted install of this package — and these tests ship in the published
 /// archive. Before this check they threw `PathNotFoundException` there: a
 /// consumer running `dart test` on what pub.dev carries saw seven crashes and
-/// no explanation. Found by `tom_specs_clitool/tool/verify_published_tests.sh`,
-/// which runs the published archive the way a consumer would.
+/// no explanation. Found by running the published archive the way a consumer
+/// would (`buildkit :publish --verify`).
 ///
 /// The path is assembled from `Directory.current` rather than written as a
 /// literal, which is exactly why the lexical `:gate-shipped-paths` gate could

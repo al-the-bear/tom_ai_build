@@ -72,33 +72,24 @@ dependencies:
 dev_dependencies:
   lints: ^6.0.0
   test: ^1.25.6
-  # Test/tool-only. `tool/som_surface.dart` fingerprints the public API surface
-  # of the two SOM packages the bridges are generated from, so
-  # `test/som_bridge_freshness_test.dart` can fail when that surface has moved
-  # and the bridges have not been regenerated (see
-  # _agent_guidelines/bridge_regeneration.md § "How staleness is caught").
-  # The parse is SYNTACTIC only — no resolution, no dependency graph — which is
-  # what keeps a ~10 MB scan to about a second.
-  analyzer: ^14.1.0
-  crypto: ^3.0.0
   # Tool-only: the scripted-checks prototype (tool/scripted_checks/) reads its
   # check configuration (tom_specs spchk11).
   yaml: ^3.1.2
   # The D4rt bridge generator that produces the SOM `*.b.dart` binding surface
   # from the `d4rtgen:` block in buildkit.yaml. Used only by
-  # tool/regenerate_bridges.dart — see _agent_guidelines/bridge_regeneration.md.
+  # test/bridges_fresh_test.dart, which regenerates into a scratch tree and
+  # compares (buildkit :regenerate runs the d4rtgen binary) — see
+  # _agent_guidelines/bridge_regeneration.md.
   #
   # Consumed by PATH (not from pub.dev) on purpose. The engine's SOM inputs
   # (tom_som_dart_v0 / tom_som_dart_runtime) are unpublished path siblings under
   # active development, so a generator bug that only surfaces against the current
   # SOM source (e.g. the $-prefixed `$sectionId` escaping fix) has to be iterated
-  # *and consumed* locally. As a hosted dev-dep that meant publish → bump → `pub
+  # *and checked* locally. As a hosted dev-dep that meant publish → bump → `pub
   # upgrade` for every iteration, and `pub upgrade` updates pubspec.lock without
-  # refreshing .dart_tool/package_config.json — so `dart run` kept resolving the
-  # OLD generator and regenerated stale bridges. A path dep removes the version
-  # indirection entirely: the regenerator always runs the current generator
-  # source, so the SOM bridges can never go stale against a not-yet-published
-  # generator. Safe because this is a build-only DEV dependency and the engine is
+  # refreshing .dart_tool/package_config.json — so the test kept resolving the
+  # OLD generator. A path dep removes the version indirection entirely: the test
+  # always runs the current generator source. Safe because this is a build-only DEV dependency and the engine is
   # itself `publish_to: none` (already all-path). The workspace "no path deps"
   # rule targets runtime missing-API errors on published artifacts — neither
   # applies here.

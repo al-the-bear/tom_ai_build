@@ -5,7 +5,7 @@
 /// what they share**. By construction it cannot notice a capability only one of
 /// them has: a facility added to Dart alone produces no golden mismatch, no red
 /// suite and no coverage finding, because there is nothing in the shared corpus
-/// to disagree about. `parity_gate.sh` can prove a specific capability reached
+/// to disagree about. `testkit :parity` can prove a specific capability reached
 /// all nine, but only by being run BY HAND against a deliberately mutated
 /// corpus, so the evidence exists for the one capability somebody thought to
 /// check and for nothing else.

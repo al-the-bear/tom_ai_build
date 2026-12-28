@@ -427,8 +427,8 @@ const defaultCitedDocFolders = [
 /// **`tool/` is not Dart**, and it is listed anyway: [listScannedSources] takes
 /// the shell, Python and YAML those directories are made of, and
 /// [hashComments] lifts their `#` comments the way [dartDocComments] lifts a
-/// `///`. A `regenerate_*.sh` documents itself in a header block and a manifest
-/// documents each entry above it; both cite, so both are held.
+/// `///`. A shell or Python script documents itself in a header block and a
+/// manifest documents each entry above it; both cite, so both are held.
 ///
 /// **A generated tree is listed like any other**, on the same reasoning the
 /// nine generated `_v0` READMEs are: a citation broken in an emitted file is
@@ -456,7 +456,6 @@ const defaultCitedSourceRoots = [
   'tom_ai/ai_build/tom_doc_specs/lib',
   'tom_ai/ai_build/tom_spec_engine/lib',
   'tom_ai/ai_build/tom_spec_engine/test',
-  'tom_ai/ai_build/tom_spec_engine/tool',
   'tom_ai/ai_build/tom_spec_engine_scripting/lib',
   'tom_ai/ai_build/tom_spec_engine_scripting/test',
   'tom_ai/ai_build/tom_som_conformance/tool',
@@ -650,9 +649,9 @@ final RegExp _docLine = RegExp(r'^\s*//+[ \t]?(.*)$');
 /// of the lines around them — the non-Dart twin of [dartDocComments].
 ///
 /// Those three are the languages `tool/` is written in, and in all three the
-/// `#` comment *is* the documentation, exactly as `///` is in Dart: a
-/// `regenerate_*.sh` explains itself in a header block, and a manifest explains
-/// each entry above it. A gate that read only `.dart` would hold a package's
+/// `#` comment *is* the documentation, exactly as `///` is in Dart: a script
+/// explains itself in a header block, and a manifest explains each entry above
+/// it. A gate that read only `.dart` would hold a package's
 /// library to the citation convention and leave the scripts that drive it
 /// unchecked.
 ///

@@ -5,26 +5,27 @@
 `tom_specs_model/lib/src/`; hand edits are lost on the next run. Hand-written
 documentation lives in [`../../doc/`](../../doc/index.md).
 
-To regenerate **all** outlines at once, run the canonical batch script from
-`tom_specs_clitool/` (this is the drift-proof entry point — re-run it after any
-model-shape change and commit the diff):
+To regenerate **all** outlines at once, run the `outline-*` steps of
+`tom_specs_clitool`'s `regenerate:` section from `tom_specs_clitool/` (the
+drift-proof entry point — each step runs when the model or the outliner
+changed; re-run after any model-shape change and commit the diff):
 
-```
-./tool/regenerate_outlines.sh
+```text
+buildkit :regenerate --only docs
 ```
 
 To regenerate a single outline, run from `tom_specs_clitool/` with the root
 class name. The default output path already points here, so `-o` is only needed
 for a non-standard file name:
 
-```
+```text
 dart run bin/tomspecs.dart :model-outline --package ../tom_specs_model --root-type <RootClassName>
 ```
 
 Add `--stop-at-detailed-in` (short: `-c`) to stop expansion at `@DetailedIn`
 boundaries and emit a compact outline:
 
-```
+```text
 dart run bin/tomspecs.dart :model-outline --package ../tom_specs_model --root-type D00SolutionBlueprint \
   --stop-at-detailed-in \
   -o ../tom_specs_model/generated-doc/outlines/SolutionBlueprint_compact_outline.md
@@ -35,13 +36,13 @@ dart run bin/tomspecs.dart :model-outline --package ../tom_specs_model --root-ty
 ## Whole-model outline
 
 | Root Class | Description | Outline |
-|------------|-------------|---------|
+| --- | --- | --- |
 | `DocSpecsProject` | The tree root the tooling walks — **not** an `@Document`. Expands every document root in one outline. | [outline](DocSpecsProject_outline.md) |
 
 ## Document outlines
 
-| ID  | Document | Root Class | Description | Outline |
-|-----|----------|------------|-------------|---------|
+| ID | Document | Root Class | Description | Outline |
+| --- | --- | --- | --- | --- |
 | SBP | Solution Blueprint | `D00SolutionBlueprint` | Comprehensive specification covering all aspects of the system from current landscape through target operating model, information model, solution architecture, security, experience design, quality & acceptance, and delivery / transition planning. Master document — all others `basedOn` SBP. | [outline](SolutionBlueprint_outline.md) |
 | SBP | Solution Blueprint *(compact)* | `D00SolutionBlueprint` | Same as above but tree traversal stops at `@DetailedIn` boundaries — each such section shows a `→ DocId` marker instead of expanding its sub-tree. | [outline](SolutionBlueprint_compact_outline.md) |
 | CLA | Current Landscape Assessment | `D01CurrentLandscapeAssessment` | Detailed analysis of the current systems and processes the target system will replace — landscape, pain points, metrics, risks, replacement inventory, and migration considerations. | [outline](CurrentLandscapeAssessment_outline.md) |
@@ -64,7 +65,7 @@ dart run bin/tomspecs.dart :model-outline --package ../tom_specs_model --root-ty
 ## Related hand-written documentation
 
 | File | Purpose |
-|------|---------|
+| --- | --- |
 | [../../doc/index.md](../../doc/index.md) | Catalogue of all hand-written TomSpecs documentation |
 | [../../doc/tom_specs_model_rules.md](../../doc/tom_specs_model_rules.md) | The model-authoring authority — section IDs, annotations, structural invariants, and the outliner tool (§11: notation, type expansion, output rules) |
 | [../../doc/som_multiplatform_spec_model.md](../../doc/som_multiplatform_spec_model.md) | The SOM authority — nine-language generation, metadata tree, generated SOM surfaces, md/yaml serialization, schema generation, packaging |

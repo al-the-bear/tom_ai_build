@@ -6,6 +6,7 @@
 //   buildkit :pipeline api-references            # every package's build/api_doc/
 //   buildkit :pipeline doc-generators            # report; fails when one is missing
 //   buildkit :pipeline doc-generators-install    # install what is missing
+//   buildkit :pipeline doc-generators-install-dry-run  # print the install commands
 //   buildkit :pipeline doc-generators-markdown   # the som_toolchains.md table
 //
 // `generate` writes each package's reference into its gitignored
@@ -619,32 +620,77 @@ Future<void> provision(StepContext c, String path, List<String> options) async {
     c.log('all eight generators available.');
     return;
   }
+  // Only pdoc and doxygen are ever a documentation-only install; a missing
+  // Dart, Go, Rust or JDK is a toolchain gap, reported by the re-probe.
   var ok = true;
-  for (final r in wanting) {
-    final command = r[0] == 'pdoc'
-        ? installPdocCommand(path)
-        : r[0] == 'doxygen'
-        ? installDoxygenCommand(path)
-        : '';
-    c.log('installing ${r[0]}:');
+  String status(String name) => rows.firstWhere((r) => r[0] == name)[1];
+  void installOne(String heading, String command, String how) {
+    c.log(heading);
     if (command.isEmpty) {
-      c.log(
-        '  (no install command for this platform — install by hand: ${r[3]})',
-      );
+      c.log('  (no install command for this platform — install by hand: $how)');
       ok = false;
-      continue;
+      return;
     }
     c.log('  \$ $command');
-    if (dryRun) continue;
+    if (dryRun) return;
     final res = Process.runSync(
       'sh',
       ['-c', command],
       environment: {'PATH': path},
     );
-    c.log('${res.stdout}${res.stderr}'.trim());
+    final out = '${res.stdout}${res.stderr}'.trim();
+    if (out.isNotEmpty) c.log(out);
     if (res.exitCode != 0) ok = false;
   }
+
+  final pdocStatus = status('pdoc');
+  if (pdocStatus == 'missing' || pdocStatus == 'inadequate') {
+    installOne(
+      'installing pdoc (with PyYAML, which pdoc needs because it imports the '
+      'module):',
+      installPdocCommand(path),
+      rows.firstWhere((r) => r[0] == 'pdoc')[3],
+    );
+  } else {
+    c.log('pdoc: already present');
+  }
+  if (status('doxygen') == 'missing') {
+    installOne(
+      'installing doxygen:',
+      installDoxygenCommand(path),
+      doxygenHint(path),
+    );
+  } else {
+    c.log('doxygen: already present');
+  }
+  if (dryRun) {
+    c.log('');
+    c.log('dry run: nothing was installed.');
+    return;
+  }
+  c.log('');
+  c.log('re-probing:');
+  final again = [
+    probeSimple('dart doc', 'dart', ['--version'], path, (v) => v, '', ''),
+    probePdoc(path),
+    which('npx', path) != null
+        ? ['typedoc', 'by-design', '', '']
+        : ['typedoc', 'missing', '', ''],
+    probeSimple('go doc', 'go', ['version'], path, (v) => v, '', ''),
+    probeSimple('cargo doc', 'cargo', ['--version'], path, (v) => v, '', ''),
+    probeSimple('javadoc', 'javadoc', ['--version'], path, (v) => v, '', ''),
+    probeSimple('doxygen', 'doxygen', ['--version'], path, (v) => v, '', ''),
+  ];
+  for (final r in again) {
+    final shown = r[1] == 'by-design' ? 'not-installed-by-design' : r[1];
+    c.log('  ${r[0].padRight(10)} $shown');
+  }
+  final still = again
+      .where((r) => r[1] == 'missing' || r[1] == 'inadequate')
+      .length;
+  if (still > 0) throw 'api_docs: $still still missing.';
   if (!ok) throw 'api_docs: an install failed or has no command here';
+  c.log('all eight generators available.');
 }
 
 /// A generator that is present when [exe] is on [path].

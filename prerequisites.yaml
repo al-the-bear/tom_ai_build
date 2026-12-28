@@ -93,7 +93,7 @@ sections:
     title: Packaging and the API references
     description: >-
       The packages of the other languages are built for release with Maven (Java) and Python's `build`;
-      tom_specs_clitool/tool/regenerate_api_references.sh renders the API references with each language's
+      tom_specs_clitool's pipeline api-references renders the API references with each language's
       generator (dart doc, pdoc, typedoc through npx, go doc, cargo doc, javadoc, doxygen).
     secrets: []
     tools:

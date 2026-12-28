@@ -421,10 +421,11 @@ workspace `docs` action writes for every Dart package.
 | Java | `javadoc` |
 | C / C++ | `doxygen` |
 
-All eight are driven by one entry point —
-[`tom_specs_clitool/tool/regenerate_api_references.sh`](../../tom_specs_clitool/tool/regenerate_api_references.sh)
+All eight are driven by one entry point — the pipeline `api-references` of
+`tom_specs_clitool` (`buildkit :pipeline api-references` there, the step script
+[`tool/steps/api_docs.dart`](../../tom_specs_clitool/tool/steps/api_docs.dart))
 — which reaches all eighteen SOM packages, skips a missing toolchain **with its
-reason stated**, and turns a skip into a failure under `--strict`. Its
+reason stated**, and turns a skip into a failure under `API_DOCS_STRICT=1`. Its
 per-language invocations, and the several non-obvious adjustments they needed,
 are recorded in [`som_toolchains.md`](som_toolchains.md), "Documentation
 generation".
@@ -740,7 +741,7 @@ noted as not applicable.
 
 - [ ] Public-API coverage at or above the §5 bar for the package kind
 - [ ] No comment that merely restates its identifier counted toward coverage
-- [ ] `build/api_doc/` **regenerates** with the §5 tool for the language — the folder is gitignored, so what is checked is that `tom_specs_clitool/tool/regenerate_api_references.sh` produces it, not that it is committed
+- [ ] `build/api_doc/` **regenerates** with the §5 tool for the language — the folder is gitignored, so what is checked is that `buildkit :pipeline api-references` in `tom_specs_clitool` produces it, not that it is committed
 - [ ] Behaviour decided by a subject-matter document cites it, by name and section
 
 **Corpus:**

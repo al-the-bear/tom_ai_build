@@ -575,8 +575,7 @@ Future<void> _mainGenerateSom(List<String> arguments) async {
       'bridges in tom_spec_engine are now stale.',
     );
     stdout.writeln(
-      '      cd ../tom_spec_engine && '
-      'dart run tool/regenerate_bridges.dart',
+      '      buildkit -p tom_spec_engine :regenerate --only bridges',
     );
   }
 
