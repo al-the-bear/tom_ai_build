@@ -256,6 +256,16 @@ DONE WHEN has more than once left red without anyone noticing:
 4. **The reviewer:** `flutter test` (or `testkit :test`) in
    `tom_specs_reviewer`, which compiles against the runtime and pins its
    snapshot's stamp in its README.
+5. **The samples:** `testkit --scan . :test` in
+   `tom_ai/ai_build/tom_specs_samples` (`:baseline` instead on a host where a
+   sample has no baseline yet): each sample's own tests and its
+   `examples:` section, whose language ports read the facades and runtimes
+   from source. A model change moves the counts they print (classes, section
+   types, positions, the runtimes' validation codes), so their
+   `expected_output.txt` files are re-recorded in the same todo, each changed
+   line read against the change. The Dart ports resolve the published
+   `tom_som_dart_v0` and `tom_som_dart_runtime`, so theirs move with a
+   release of those packages.
 
 A failure in a package the change touched is fixed in the same todo; a
 failure the change did not cause is filed where it belongs
