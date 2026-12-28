@@ -61,8 +61,9 @@ makes adding a constant the act that demands its case.
 Around those two sit the sample gates (every reachable model structure must be
 instantiated by some sample, and every sample must still decode), the aggregate
 suite driver (all eighteen hand-authored test suites, run together, so none can
-sit red unnoticed), and `parity_gate.sh`, which settles the one question the
-other gates cannot: whether a table is actually *read* by all nine runners.
+sit red unnoticed), and the parity gate (`testkit :parity`), which settles the
+one question the other gates cannot: whether a table is actually *read* by all
+nine runners.
 
 ## Features
 
@@ -70,13 +71,13 @@ other gates cannot: whether a table is actually *read* by all nine runners.
 
 | Gate | Entry point | Goes red when |
 | --- | --- | --- |
-| Instantiation coverage | [`tool/check_sample_coverage.dart`](tool/check_sample_coverage.dart) | a model structure exists that no sample instantiates |
-| Sample decode | [`tom_som_dart_v0/tool/verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart) | a committed sample no longer decodes through the typed loader |
-| Golden byte-identity | [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh) → [`tool/compare_golden.dart`](tool/compare_golden.dart) | any of the nine logs differs from the Dart reference by one byte |
-| Corpus load-bearing | [`tool/parity_gate.sh`](tool/parity_gate.sh) | a deliberately broken expectation leaves any suite green |
-| Corpus copies | [`tool/check_corpus_copies.dart`](tool/check_corpus_copies.dart) | a fixture copied into a published package has drifted from the corpus it came from |
+| Instantiation coverage | rule `som.sample-coverage` ([`tool/check_sample_coverage.dart`](tool/check_sample_coverage.dart)) | a model structure exists that no sample instantiates |
+| Sample decode | rule `som.sample-decode` ([`tom_som_dart_v0/tool/verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart)) | a committed sample no longer decodes through the typed loader |
+| Golden byte-identity | the `golden:` section of [`tom_som_dart_v0/buildkit.yaml`](../tom_som_dart_v0/buildkit.yaml) (`testkit :test --family golden` there) | any of the nine logs differs from the Dart reference by one byte |
+| Corpus load-bearing | `testkit :parity` in `tom_som_dart_runtime` (the parity table of its `conformance:` section) | a deliberately broken expectation leaves any runner green |
+| Corpus copies | rule `som.corpus-copies` ([`tool/check_corpus_copies.dart`](tool/check_corpus_copies.dart)) | a fixture copied into a published package has drifted from the corpus it came from |
 | Enum coverage | [`tom_som_dart_runtime/test/enum_coverage_test.dart`](../tom_som_dart_runtime/test/enum_coverage_test.dart) | a contract enum carries a constant no corpus table exercises |
-| Aggregate suites | [`tool/run_all_suites.sh`](tool/run_all_suites.sh) | any of the twenty-four reported results is a failure |
+| Aggregate suites | `testkit :test` over the eighteen packages, and `buildkit :check` over `tom_ai/ai_build` | any test of the eighteen suites, any sample/corpus rule fails |
 | Packaging sweep | the nine `buildFromSource` commands (SOM §17) | a facade regenerates with churn, or a language fails to build or pack |
 
 Every gate is *ratcheted* rather than advisory: each has a committed expectation
@@ -86,22 +87,18 @@ un-reopenable.
 ## Quick start
 
 ```bash
-# Everything hand-authored, the five sample/corpus gates and the editor's
-# Flutter suite. Absent toolchains skip with the reason stated; --strict turns
-# a skip into a failure.
-./tool/run_all_suites.sh
-# → a PASS / FAIL / SKIP table over twenty-four results, non-zero exit on any failure
+# From tom_ai/ai_build: everything hand-authored in the eighteen SOM packages,
+# the formatter checks included. A runner whose program is missing is skipped
+# with the reason stated; non-zero exit on any failure.
+testkit -p 'tom_som_*_runtime' -p 'tom_som_*_v0' :test --family none
 
-# The nine-way byte-identity proof (needs all nine toolchains installed).
-./tool/regenerate_golden.sh
-# → golden/<lang>.log for all nine, then compare_golden.dart asserts byte equality
+# The sample/corpus gates (rules som.*; their verdicts are cached).
+buildkit :check --path tom_ai/ai_build --rule som
 
-# If the logs already exist, just re-run the comparison.
-dart run tool/compare_golden.dart
-# → one "OK <lang>.log (<n> bytes) == dart.log" line per compared language —
-#   eight of them, because dart.log is the reference and is not compared to
-#   itself — then "PASSED: all 8 language logs are byte-identical to dart.log."
-#   and exit 0; on a mismatch, the first differing line and exit 1
+# The nine-way byte-identity proof (in tom_som_dart_v0; needs the nine toolchains).
+testkit :test --family golden
+# → golden/<lang>.log for all nine, each recorded as `golden > <lang>`, passed
+#   when it is byte-identical to golden/dart.log
 ```
 
 ## Usage
@@ -191,17 +188,17 @@ re-running the builder.
 #### Running
 
 ```bash
-# Regenerate all nine logs and assert byte-identity (needs the nine toolchains):
-./tool/regenerate_golden.sh
-
-# Or, if the logs already exist, just re-run the comparison:
-dart run tool/compare_golden.dart
+# In tom_som_dart_v0: write all nine logs and assert byte-identity (needs the
+# nine toolchains):
+testkit :test --family golden
 ```
 
-[`tool/compare_golden.dart`](tool/compare_golden.dart) compares raw bytes (not
-decoded text), so a stray CR, BOM, or trailing-newline difference is caught. On a
-mismatch it reports the first differing line against the Dart reference and exits
-non-zero. A green run proves all nine language APIs yield exactly the same
+The `golden:` section of [`tom_som_dart_v0/buildkit.yaml`](../tom_som_dart_v0/buildkit.yaml)
+names the nine writers (each with its build steps and the program it `needs:`)
+and `dart` as the reference. testkit compares raw bytes (not decoded text), so a
+stray CR, BOM, or trailing-newline difference is caught; each language is a test
+of its own (`golden > <lang>`), its writer's output kept in
+`testlog/families/`. A green run proves all nine language APIs yield exactly the same
 reading of the same specification — within the bound stated next.
 
 ##### The parity claim's bound
@@ -237,8 +234,8 @@ the harness's diet:
 - **Instantiated somewhere in the sample set, Dart-decoded.** The samples
   under [`samples/`](samples/) together instantiate the *full* SBP-reachable
   model — the `sample_coverage` gate
-  ([`tool/check_sample_coverage.dart`](tool/check_sample_coverage.dart), run
-  first by [`tool/run_all_suites.sh`](tool/run_all_suites.sh)) walks the model
+  ([`tool/check_sample_coverage.dart`](tool/check_sample_coverage.dart), the
+  rule `som.sample-coverage` of `buildkit :check`) walks the model
   meta
   ([`tom_som_dart_v0/meta/spec_model.meta.json`](../tom_som_dart_v0/meta/spec_model.meta.json))
   from the `D00SolutionBlueprint` root and holds both metrics (instantiated list
@@ -290,7 +287,7 @@ The nine generators are always at the **same** `FORMAT` revision — there is no
 tolerated lag. Raising the format is therefore one indivisible change: add the
 capability to all nine `tom_som_<lang>_runtime` packages, teach the nine
 meta-emitters to emit it, lift the nine golden generators, and re-run
-`regenerate_golden.sh` until the comparison is green again. Because all nine
+the golden family until the comparison is green again. Because all nine
 logs are byte-identical, any mismatch is a genuine regression rather than a
 known lag.
 
@@ -420,8 +417,8 @@ tables, `refs` and `records` divs, section tables, styled-div headings, and the
 `LINK-LST` and `CRIT-LST` and the section `ATTR`, which no other case uses.
 `UPDATE_CORPUS=1` writes them from
 `tom_som_dart_runtime/test/reading_view_docspecs_cases.dart`. All nine
-runners run them, like the rest of the table. The `sample_schema` gate of
-`tool/run_all_suites.sh` validates every sample in the table layout, the one
+runners run them, like the rest of the table. The `som.sample-schema.*`
+rules of `buildkit :check` validate every sample in the table layout, the one
 `tomspecs :spec-validate` renders.
 
 ##### …and so does the editor tier (SOM §9)
@@ -483,7 +480,7 @@ because no case had ever declared a `num`.
 The trap has a second form here, worth stating because the enum-coverage guard
 cannot catch it: a table that exists but is **loaded by one runner** is no better
 than a table that does not exist. The editor surface shipped Dart-only for two
-rounds while a doc-comment, the golden harness and `run_all_suites.sh` all
+rounds while a doc-comment, the golden harness and the aggregate suite driver all
 reported nine-way parity, because `editor_cases.json` resolved at exactly one
 site in the repo. A corpus binds only the runners that read it — so wiring a new
 table into all nine runners is part of adding it, not a follow-up.
@@ -990,8 +987,8 @@ value by the typed reads and the instance tier until decided, a headline
 listed under `@headline`. They sit under a key of their own beside `cases`,
 and all nine runners read both.
 
-Each of the seven tables is proven load-bearing with
-[`tool/parity_gate.sh`](tool/parity_gate.sh), over `dart_runtime`
+Each of the seven tables is proven load-bearing with the parity gate
+(`testkit :parity`), over `dart_runtime`
 (2026-11-24, the rendition table 2026-11-25), over `typescript_runtime`
 (2026-11-25), over `javascript_runtime` (2026-11-26), over
 `python_runtime` (2026-11-26), over `go_runtime` (2026-11-26), over
@@ -1033,9 +1030,9 @@ side — the kinds `parse`, `check`, `resolve`, `docspecs` and `docspecsSchema`
 embedded API: 14_rcy2`) and the cases whose schema only the bundled copies
 hold (`bundled schema copies: 14_rcy2`), until
 `14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports them.
-[`tool/parity_gate.sh`](tool/parity_gate.sh) lists the table in one place
-(`partial_suites`), so a gate over it defaults to `dart_runtime
-typescript_runtime`; a mutation of a DocSpecs-side case names the nine suites.
+The parity table of `tom_som_dart_runtime`'s `conformance:` section lists the
+file in one place, so a gate over it requires the Dart and TypeScript runners;
+a mutation of a DocSpecs-side case names the nine with `--runner`.
 
 The shared invalid DocSpecs fixture of the golden harness
 ([`samples/invalid_demo_document.tomspecs.md`](samples/invalid_demo_document.tomspecs.md))
@@ -1124,8 +1121,8 @@ with its release's Solution Blueprint (`SpecRelease.read`) and checked with it
 release (SOM §11.2 `changes`, SOM §12.3 rule 6, SOM §11.9.5
 `changesMalformed`). It is replayed by the Dart and TypeScript runtimes only,
 until `14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports it to the
-other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites` beside `embedded_cases.json`.
+other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it beside `embedded_cases.json`.
 
 Its model is [`corpus/release.meta.json`](corpus/release.meta.json): the
 `PRM` with the model's member names, classes and section ids, and a Solution
@@ -1218,7 +1215,7 @@ path every writer of a release in work goes through:
 They are not cases of `change_mark_cases.json`, which all nine runtimes
 replay: both are replayed by the Dart and TypeScript runtimes only, until
 `14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports them, and
-[`tool/parity_gate.sh`](tool/parity_gate.sh) lists both in `partial_suites`.
+the parity table of `tom_som_dart_runtime`'s `conformance:` section lists both.
 Their model is [`corpus/change_marks.meta.json`](corpus/change_marks.meta.json)
 (the release fixture's model with a priority enum and an effort int on the
 functional requirement and an embedded task register `SBP/tasks`), their
@@ -1292,8 +1289,8 @@ version as base), an empty change set and the open state of the base PRM
 synchronization points `open` or `differences`, copied with their ids), and
 the refusals. It is replayed by the Dart and TypeScript runtimes only, until
 `14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports it to the
-other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 It uses the release checks' model and documents (`corpus/release.meta.json`,
 `corpus/release/`). A document of a case is `{name, file, edits}`: the corpus
@@ -1354,8 +1351,8 @@ report (`change-report/1.0`, or `1.2` when it lists the dependency update's
 planning writes), the documents with every release change mark removed, and
 the refusals. It is replayed by the Dart and TypeScript
 runtimes only, until `14_rcy2_alfj-embedded-sections-prm-checks-change-marks`
-ports it to the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh)
-lists it in `partial_suites`.
+ports it to the other seven; the parity table
+of `tom_som_dart_runtime`'s `conformance:` section lists it.
 
 It uses the release change marks' model, document and schemas
 (`corpus/change_marks.meta.json`, `corpus/change_marks/`,
@@ -1434,8 +1431,8 @@ marks it overlaps, the conflict blocks and a removal, then round by round),
 and the refusals `reportInvalid`, `notRound` and `mixedReleases`, each with a
 case. It is replayed by the Dart and TypeScript runtimes only, until
 `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 The file holds the round reports once, as `reports` (`{name, text}`): three
 rounds of the change-marks document, each ended with `roundEnd` with the
@@ -1484,8 +1481,8 @@ empty side; fragments — and `specDiffMarkdown`, the report. Every change
 kind, marks mode and refusal code (`fromDocuments`, `toDocuments`) has a
 case. It is replayed by the Dart and TypeScript runtimes only, until
 `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 Its documents are the release change marks' (`corpus/change_marks.meta.json`,
 `corpus/change_marks/`, `corpus/change_schemas/`), built as the round end's
@@ -1525,8 +1522,8 @@ given — and `impactEvaluationMarkdown`. Every finding (`missingVerdict`,
 `noChangeItems`) and refusal (`verdictsInvalid`, `testsMapInvalid`) has a
 case. It is replayed by the Dart and TypeScript runtimes only, until
 `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 Every case runs over the walk of the shared Demo document (`model.meta.json`,
 `state.json` as `Demo`, the absent `Sidecar` walked too), the area catalogue
@@ -1571,8 +1568,8 @@ planning writes: listed apart in the base-to-release report
 (`change-report/1.2`), counted in the index, never escaped. It is replayed
 by the Dart and TypeScript runtimes only, until
 `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 The round reports are those of
 [`corpus/section_history_cases.json`](corpus/section_history_cases.json)
@@ -1618,8 +1615,8 @@ refusal. Every refusal code (`invalidOp`, `releaseClosed`,
 `wrongStatus`, `unknownItem`, `unknownLink`) has a case. It is replayed by
 the Dart and TypeScript runtimes only, until
 `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 Every case runs over the release tier's documents
 ([`corpus/release/`](corpus/release/), the model `release.meta.json`): a
@@ -1662,8 +1659,8 @@ round-end tier builds them (`{file, edits}`). The team review merge's table,
 `review_merge_cases.json`, is untouched: the three-way merge works on its
 engine beside it. It is replayed by the Dart and TypeScript runtimes only,
 until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the
-other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1701,8 +1698,8 @@ runs over the change-marks tier's model and document and the release tier's
 release document, built as the round-end tier builds them (mark edits
 included). It is replayed by the Dart and TypeScript runtimes only, until
 `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1741,8 +1738,8 @@ release documents, another product's ignored. Every refusal of `replay` and
 folder's (`versionUsed`, `versionBump`). It runs over the release tier's model
 and documents. It is replayed by the Dart and TypeScript runtimes only, until
 `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1787,8 +1784,8 @@ of one synchronization point. The second model version is
 tier's model with a field `protocol` on the external interface's form. It is
 replayed by the Dart and TypeScript runtimes only, until
 `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1828,8 +1825,8 @@ an item and for a feature, `notReleased`, `baseMissing`). Each release is the
 release tier's release document rewritten by its edits, read with the tier's
 Blueprint as its copy. It is replayed by the Dart and TypeScript runtimes
 only, until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to
-the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+the other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1875,8 +1872,8 @@ without a gate and at gates `G3.1`, `G3.2` and `G6.2`, an unneeded entry, a
 missing dependency change, a deleted record, and the change items' codes.
 It is replayed by the Dart and TypeScript runtimes only, until
 `14_rcy4_alkt-dependency-double-check-other-seven-runtimes` ports it to the
-other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1927,8 +1924,8 @@ applied record and its refusal; and the refusals of a block that is no list
 and one that does not read (stored as written through `rawDepch`, as the
 Markdown reader keeps it). It is replayed by the Dart and TypeScript runtimes
 only, until `14_rcy4_alkt-dependency-double-check-other-seven-runtimes` ports
-it to the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it
-in `partial_suites`.
+it to the other seven; the parity table of `tom_som_dart_runtime`'s
+`conformance:` section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1982,8 +1979,8 @@ folder. The snapshot of every case after the first is the first plan applied,
 and the Dart runner checks that every plan, applied, leaves nothing to plan.
 It is replayed by the Dart and TypeScript runtimes only, until
 `14_rcy4c_allu-candidates-sync-other-seven-runtimes` ports it to the other
-seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -2043,7 +2040,7 @@ test/conformance_test.dart` in `tom_som_dart_runtime`); the Dart and
 TypeScript runtimes replay it, each case to its `expect` with `sameAsMarkdown`
 true. The other seven runtimes have every operation it uses and replay it once
 `14_rcy5_alnr-review-form-cases-other-seven-runtimes` adds their case runners;
-[`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in `partial_suites`
+the parity table of `tom_som_dart_runtime`'s `conformance:` section lists it
 until then.
 
 ##### …and the canonical form of a value's Markdown
@@ -2090,8 +2087,8 @@ revision entries, one holding no root (`noRevisionHistory`), and every other
 refusal (`releaseReleased`, `notMajor`, `previousNotReleased`,
 `previousNoTag`). It is replayed by the Dart and TypeScript runtimes only,
 until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the
-other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -2131,8 +2128,8 @@ their evidence). The tier has its own small model and document, built by the
 Dart reference: [`corpus/release_views.meta.json`](corpus/release_views.meta.json)
 and `corpus/release_views/`. It is replayed by the Dart and TypeScript
 runtimes only, until `14_rcy3_alfj-round-end-section-history-diff-merge`
-ports it to the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh)
-lists it in `partial_suites`.
+ports it to the other seven; the parity table
+of `tom_som_dart_runtime`'s `conformance:` section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -2172,8 +2169,8 @@ and document, built by the Dart reference:
 [`corpus/defect_criteria.meta.json`](corpus/defect_criteria.meta.json) and
 `corpus/defect_criteria/`. It is replayed by the Dart and TypeScript runtimes
 only, until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to
-the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
-`partial_suites`.
+the other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section lists it.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -2192,7 +2189,7 @@ byte-identical: a header, `FORMAT 1`, then per case a `CASE` line, a
 `-`) and a `CLARIFICATIONS` line. Fields are separated by a tab, text escaped
 (`\\`, `\n`, `\r`, `\t`).
 
-##### Proving a table is load-bearing: `tool/parity_gate.sh`
+##### Proving a table is load-bearing: `testkit :parity`
 
 Nine green suites do not show that nine runners read a table, and check counts
 cannot settle it either — each runner's base count differs (Dart/Python/JS/Rust
@@ -2201,15 +2198,18 @@ a coincidence, not evidence. The only decisive test is to **break the corpus and
 require every suite to notice**:
 
 ```sh
-tool/parity_gate.sh --corpus editor_cases.json \
+# in tom_som_dart_runtime
+testkit :parity --file editor_cases.json \
   --from '"expect": "2\.0"' --to '"expect": "2"'
 ```
 
-It mutates one expectation, runs the named suites (default: the nine
-`*_runtime`), and passes only when **all** of them go red; any suite that stays
-green is not reading the table. The corpus is restored unconditionally on exit,
+It mutates one expectation, runs the conformance runners the parity table names
+for the file (every runner for a file the table does not name; `--runner`
+names them instead), and passes only when **all** of them go red; a runner that
+stays green is not reading the table, and one skipped for a missing program
+proves nothing, so both fail the gate. The corpus is restored whatever happens,
 and the mutation must match exactly once — a pattern that hits twice, or not at
-all, is not a controlled experiment, so the script refuses to run rather than
+all, is not a controlled experiment, so the gate refuses to run rather than
 report a result it cannot justify.
 
 Pick a mutation the reference genuinely produces and a plausible port genuinely
@@ -2222,7 +2222,7 @@ results sit in the same file, and it is easy to reach for the nearest unique
 string. But corrupting an input just asks the nine runners a *different* question
 — they compute the new answer, agree on it, and stay green, which is the correct
 outcome and proves nothing about whether they read the table. The gate reporting
-"all suites stayed green" on such a mutation is the script working, not the
+"stayed green" for every runner on such a mutation is the gate working, not the
 corpus failing.
 
 ##### TypeScript step — build the runtime `dist/` first (CS4-D6)
@@ -2231,8 +2231,8 @@ The TypeScript golden generator (and the `tom_som_typescript_v0` facade in
 general) imports `SpecDocument` from `tom_som_typescript_runtime` by bare
 package name, which resolves to the runtime's git-ignored
 `dist/src/index.d.ts`. On a clean checkout that file does not exist yet, so the
-runtime must be built before the facade. `regenerate_golden.sh` already does
-this explicitly for the TypeScript step, and the facade's `npm run build` has a
+runtime must be built before the facade. The TypeScript writer of the
+`golden:` section builds it first (its `build:` steps), and the facade's `npm run build` has a
 `prebuild` script that builds the runtime first — so both paths work without a
 manual pre-step. See
 [`tom_som_typescript_v0/README.md`](../tom_som_typescript_v0/README.md).
@@ -2352,10 +2352,10 @@ every facade regenerates to the current model version with zero committed
 churn), builds/packs all nine languages with the commands above, and re-asserts
 the done-criteria: `dart analyze` clean, the `tom_specs_clitool` suite green, the
 nine language APIs green, and cross-language golden byte-identity unaffected (the
-`regenerate_golden.sh` run above). A green sweep proves the 18 packages are
+golden family run above). A green sweep proves the 18 packages are
 internally consistent, versioned to the model, and independently buildable.
 
-### The eighteen test suites — `run_all_suites.sh`
+### The eighteen test suites and the sample gates
 
 The golden harness proves the nine APIs *read* the sample identically (see
 "The parity claim's bound" above for how far the sample reaches). It says
@@ -2363,32 +2363,42 @@ nothing about the eighteen hand-authored test suites that sit in the nine
 runtime and nine `v0` packages — and for a long time nothing ran them together,
 so a suite could stay red without anyone noticing.
 
-[`tool/run_all_suites.sh`](tool/run_all_suites.sh) closes that: every SOM package
-now carries a `testkit:` section in its `buildkit.yaml`, so `testkit :test` runs everything hand-authored in it,
-whatever the ecosystem underneath, and this driver is the aggregate over all
-eighteen. Before the suites it runs five gates — `sample_coverage`
-([`tool/check_sample_coverage.dart`](tool/check_sample_coverage.dart)),
-`sample_decode`
-([`tom_som_dart_v0/tool/verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart)),
-`sample_validate`
-([`tom_som_dart_v0/tool/validate_samples.dart`](../tom_som_dart_v0/tool/validate_samples.dart)),
-`sample_schema`
-([`tomspecs :spec-validate`](../tom_specs_clitool/bin/tomspecs.dart))
-and `corpus_copies`
-([`tool/check_corpus_copies.dart`](tool/check_corpus_copies.dart)) — and after
-them one step that is not a SOM package, `editor`, so a run reports
-twenty-four results in total.
+Every SOM package carries a `testkit:` section in its `buildkit.yaml`, so
+`testkit :test` runs everything hand-authored in it, whatever the ecosystem
+underneath; the Rust, Go and C/C++ packages add a `format` tester, one test that
+fails naming what the language's formatter would change. From `tom_ai/ai_build`
+one command runs all eighteen:
 
-`editor` runs `flutter test` in the spec-authoring app,
-`tom_ai/modules_forge/tom_specs_editor`. It rides here because nothing else can run it:
-the editor is a Flutter app outside the release scope, so neither a Dart-only
-driver nor a release step reaches it, and this is the driver run after every
-model change, which is when the editor breaks. The step runs
-`_bin/check_pub_cache.sh` first, because pub-cache damage presents as undefined
-classes in a dependency — the editor's suite once read as broken for two days
-for exactly that reason. A damaged cache is named on the row, ahead of the test
-log, so the cache is suspected before the code is. Without a `tom_forge`
-checkout the step skips with that reason stated.
+```bash
+testkit -p 'tom_som_*_runtime' -p 'tom_som_*_v0' :test --family none
+```
+
+The sample and corpus gates are rules of `buildkit :check`, declared in the
+`tom_ai/ai_build` scope of `buildkit_master.yaml` (repository rules: they read
+this folder and the samples beside it), each a program of `tom_som_dart_v0` or
+the `tomspecs` binary, compiled once and its verdict cached by its inputs —
+`som.sample-coverage`
+([`tool/check_sample_coverage.dart`](tool/check_sample_coverage.dart)),
+`som.sample-decode`
+([`tom_som_dart_v0/tool/verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart)),
+`som.sample-validate`
+([`tom_som_dart_v0/tool/validate_samples.dart`](../tom_som_dart_v0/tool/validate_samples.dart)),
+`som.sample-schema.<sample>`
+([`tomspecs :spec-validate`](../tom_specs_clitool/bin/tomspecs.dart), one rule
+per sample: a new sample gets its rule there) and `som.corpus-copies`
+([`tool/check_corpus_copies.dart`](tool/check_corpus_copies.dart)):
+
+```bash
+buildkit :check --path tom_ai/ai_build --rule som
+```
+
+The spec-authoring app, `tom_ai/modules_forge/tom_specs_editor`, is a Flutter app
+outside the release scope, so neither a Dart-only run nor a release step reaches
+it; after a model change, when the editor breaks, run its suite too
+(`testkit :test` there). Pub-cache damage presents as undefined classes in a
+dependency — the editor's suite once read as broken for two days for exactly
+that reason — so a red editor suite is read after `buildkit :doctor`, which
+names a damaged cache before the code is suspected.
 
 `sample_validate` exists because `uam_access_hub` carried eleven
 `danglingReference` findings from a check that had existed for weeks: a
@@ -2401,7 +2411,8 @@ Blueprint section could not be written validly by any document, and nothing
 noticed until a project did: the only schema-checked document reached part of
 the model, and the exercise sample — which reaches all of it — had never been
 schema-valid, so it could not be gated. Its generator
-([`tool/build_exercise_sample.dart`](tool/build_exercise_sample.dart)) now emits
+([`tool/build_exercise_sample.dart`](tool/build_exercise_sample.dart), the
+`exercise-sample` step of `tom_som_dart_v0`'s `regenerate:` section) now emits
 a schema-valid document: items keyed by their list's id pattern, a fenced block
 for every diagram or code format, every required form field filled, a required
 `@OneOf` discriminator set to one case per instance, and every `refersTo` value
@@ -2413,29 +2424,14 @@ a sibling workspace project cannot run from a hosted install; two of
 `tom_som_dart_runtime`'s tests did, and now carry copies of the corpus fixtures
 instead. Comparing a copy against its original means reading across the
 workspace — exactly what the copy exists to spare the published package. This
-package is source-only, so it can do the reading; the owner of a file is also
+folder is source-only, so it can do the reading; the owner of a file is also
 the right place to ask whether its copies still agree with it.
 
-```bash
-./tool/run_all_suites.sh                    # everything, skipping absent toolchains
-./tool/run_all_suites.sh --strict           # a skipped suite is a failure
-./tool/run_all_suites.sh rust_v0 c_runtime  # just these
-./tool/run_all_suites.sh --log-dir <dir>    # place the per-suite logs
-```
-
-Per-suite output goes to one log file each (default: a timestamped folder under
-the workspace `ztmp/`), with a PASS / FAIL / SKIP summary table at the end and a
-non-zero exit on any failure. A suite whose toolchain is absent is **skipped
-with the reason stated**, never reported as a pass — and `--strict` turns that
-skip into a failure for hosts that claim full coverage.
-
-The driver adds `~/.cargo/bin` to `PATH` when `cargo` is not already resolvable:
-rustup wires cargo up in the *interactive* shell profile only, so a
-non-interactive run would otherwise skip the two Rust suites on a host that can
-perfectly well run them. A skip that reflects a `PATH` quirk is nearly as bad as
-no gate at all. `regenerate_golden.sh` carries the same prepend. For the
-`editor` step the same reasoning finds Flutter: `FLUTTER_ROOT` when set, else
-the Flutter SDK that the resolved `dart` belongs to (following a symlink).
+A runner, writer or tester whose program is absent is **skipped with the reason
+stated**, never reported as a pass. testkit resolves the programs on the PATH it
+is started with: rustup and the Go tarball wire themselves into the
+*interactive* shell profile only, so start it from a shell that has `cargo` and
+`go`, or a host that can run them reports them skipped.
 
 #### The suites read their root set from the generated registry
 
@@ -2510,9 +2506,9 @@ tom_som_conformance/
 | [`samples/`](samples/) | The shared specification samples: the Meridian pair (`meridian_order_management.tomspecs.yaml` + `.md`, authored through the Dart typed facade and loaded by every language's golden generator), the hand-authored UAM access-hub sample, the generated full-model exercise sample, and the deliberately invalid companion fixture. Together the `*.tomspecs.yaml` samples instantiate the **full** SBP-reachable model (the coverage manifest is empty); only the Meridian pair feeds the golden harness. See [`samples/README.md`](samples/README.md). |
 | [`samples/meridian_codespecs/`](samples/meridian_codespecs/) | The Phase-4 CodeSpecs trio authored from the Meridian sample's extracts — `meridian_codespec_shared` / `_client` / `_server`, the three-project split. Skeletal `Cs*`-annotated Dart depending only on [`tom_code_specs`](../tom_code_specs/), kept as a worked reference for what Phase 4 produces; outside the golden harness and outside the coverage gate, which read `*.tomspecs.yaml` only. |
 | [`corpus/`](corpus/) | Language-agnostic case tables plus their expected outputs, consumed by each runtime's conformance runner. **Every tier has a `##### …and so does the <tier>` subsection above, and each one names its own tables** — the tiers are not listed here, because a list in two places is a list that goes stale in one of them (it did: the scripting tier and the version check were both added without this row noticing). What keeps the tables *complete* is the enum-coverage guard — see "Corpus completeness" above before adding a check to any runtime. |
-| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/`, `golden/change_write/`, `golden/release_folder/`, `golden/round_end/`, `golden/section_history/`, `golden/diff/`, `golden/impact_set/`, `golden/release_report/`, `golden/change_set/`, `golden/three_way_merge/`, `golden/take_in/`, `golden/replay/`, `golden/sync_check/`, `golden/consolidate/`, `golden/major_baseline/`, `golden/release_views/` and `golden/defect_criteria/`: the embedded-sections, release-checks, release-change-marks, release write-path, release-folder, round-end, section-history, semantic-diff, impact-set, release-report, change-set, three-way-merge, take-in, replay, cross-product-check, consolidation, history-reset, release-views and defect-criteria logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
+| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by the golden family (`testkit :test --family golden` in `tom_som_dart_v0`). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/`, `golden/change_write/`, `golden/release_folder/`, `golden/round_end/`, `golden/section_history/`, `golden/diff/`, `golden/impact_set/`, `golden/release_report/`, `golden/change_set/`, `golden/three_way_merge/`, `golden/take_in/`, `golden/replay/`, `golden/sync_check/`, `golden/consolidate/`, `golden/major_baseline/`, `golden/release_views/` and `golden/defect_criteria/`: the embedded-sections, release-checks, release-change-marks, release write-path, release-folder, round-end, section-history, semantic-diff, impact-set, release-report, change-set, three-way-merge, take-in, replay, cross-product-check, consolidation, history-reset, release-views and defect-criteria logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
 | [`generated-doc/`](generated-doc/) | Generator output, kept out of the hand-written tree so a stray ad-hoc run cannot leave a stale copy among authored files. One type so far: `codespecs_extracts/`, the 27 per-area Phase-4 extracts emitted by `spec_codespecs_extract` over the Meridian sample, as `.extract.yaml` (the artifact of record) / `.extract.md` (the rendered view) pairs plus `gate.verdicts.yaml`. |
-| [`tool/`](tool/) | Nine files, five concerns. The golden harness — [`regenerate_golden.sh`](tool/regenerate_golden.sh) + [`compare_golden.dart`](tool/compare_golden.dart). The aggregate driver — [`run_all_suites.sh`](tool/run_all_suites.sh), four sample/corpus gates, eighteen test suites and the editor's Flutter suite. The `sample_coverage` gate — [`check_sample_coverage.dart`](tool/check_sample_coverage.dart) with its committed remaining set [`sample_coverage_manifest.yaml`](tool/sample_coverage_manifest.yaml) (now empty — see "The parity claim's bound") and the exercise-sample generator [`build_exercise_sample.dart`](tool/build_exercise_sample.dart). And the corpus load-bearing gate — [`parity_gate.sh`](tool/parity_gate.sh). The bundled schemas of the embedded sections — [`bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart). The `sample_decode` and `sample_validate` gates' tools live with the Dart facade ([`verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart), [`validate_samples.dart`](../tom_som_dart_v0/tool/validate_samples.dart)). |
+| [`tool/`](tool/) | The programs the sections and rules of the SOM packages run (none of them is run by hand): the `sample_coverage` gate — [`check_sample_coverage.dart`](tool/check_sample_coverage.dart) with its committed remaining set [`sample_coverage_manifest.yaml`](tool/sample_coverage_manifest.yaml) (now empty — see "The parity claim's bound"), the rule `som.sample-coverage`; the exercise-sample generator [`build_exercise_sample.dart`](tool/build_exercise_sample.dart), the `exercise-sample` step of `tom_som_dart_v0`'s `regenerate:`; the corpus-copies gate [`check_corpus_copies.dart`](tool/check_corpus_copies.dart), the rule `som.corpus-copies`; the bundled schemas of the embedded sections — [`bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart), the `embedded-schemas` step of `tom_som_dart_runtime`'s `regenerate:`. The golden harness is the `golden:` section of `tom_som_dart_v0`, the parity gate `testkit :parity` in `tom_som_dart_runtime`, the `sample_decode` and `sample_validate` gates programs of `tom_som_dart_v0`. |
 
 ## Ecosystem
 
@@ -2574,11 +2570,11 @@ harness enforces:
 ## Status
 
 **No manifest and no version.** This is not a package: the assets are consumed in
-place by the eighteen SOM packages' own test runners and by the drivers in
+place by the eighteen SOM packages' own test runners and by the programs in
 [`tool/`](tool/), so there is nothing to publish and nothing to pin.
 
-**Twenty-three results** from `./tool/run_all_suites.sh` — the four
-sample/corpus gates, the eighteen hand-authored suites and the editor's Flutter
-suite — all passing on a host with the nine toolchains and Flutter present, and
-skipped with the reason stated where a toolchain is absent. The **nine golden logs are at `FORMAT 10` and byte-identical**, and the
+The eighteen hand-authored suites (`testkit :test`), the nine sample/corpus rules
+(`buildkit :check --rule som`) and the editor's Flutter suite all pass on a host
+with the nine toolchains and Flutter present; a runner whose program is absent
+is skipped with the reason stated. The **nine golden logs are at `FORMAT 10` and byte-identical**, and the
 instantiation-coverage manifest is **empty**.

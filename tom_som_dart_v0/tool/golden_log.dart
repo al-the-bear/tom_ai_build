@@ -5,9 +5,9 @@
 // emits a canonical, deterministic log of *essentially every section* read
 // through **both** the generic string-path API and the typed facade. The nine
 // per-language generators (one per `tom_som_<lang>_v0`) all emit the identical
-// byte stream; `tom_som_conformance/tool/compare_golden.dart` then asserts every
-// language's log is byte-identical, proving all nine APIs yield exactly the same
-// reading of the same specification.
+// byte stream; the `golden:` section of this package's buildkit.yaml then
+// asserts every language's log is byte-identical, proving all nine APIs yield
+// exactly the same reading of the same specification.
 //
 // The format is defined once here (the Dart generator is the reference) and
 // mirrored verbatim by the other eight. It is intentionally line-oriented,
