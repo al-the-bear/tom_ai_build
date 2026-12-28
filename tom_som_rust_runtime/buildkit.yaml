@@ -3,3 +3,13 @@
 
 project_id: SOMRUSTR
 natures: [tom-framework]
+
+# testkit :test: the language default, then the formatter check.
+testkit:
+  testers:
+    # The sources are formatted as the language's formatter writes them (one
+    # test: it fails naming the files and lines the formatter would change).
+    - name: format
+      each:
+        - command: 'cargo fmt --check -- -l'
+          name: cargo fmt

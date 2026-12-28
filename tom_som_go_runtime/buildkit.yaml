@@ -12,3 +12,10 @@ testkit:
   runner: go-test
   build: go build ./... && go vet ./...
   command: go test -json -count=1 ./...
+  testers:
+    # The sources are formatted as the language's formatter writes them (one
+    # test: it fails naming the files and lines the formatter would change).
+    - name: format
+      each:
+        - command: 'out="$(gofmt -l . | grep -v -x -e tom_som_go_v0.go -e tom_som_go_v0_meta.go)"; echo "$out"; test -z "$out"'
+          name: gofmt

@@ -19,3 +19,9 @@ testkit:
           name: examples/b_generic_document
         - command: go run ./examples/c_reflection_metadata
           name: examples/c_reflection_metadata
+    # The sources are formatted as the language's formatter writes them (one
+    # test: it fails naming the files and lines the formatter would change).
+    - name: format
+      each:
+        - command: 'out="$(gofmt -l . | grep -v -x -e tom_som_go_v0.go -e tom_som_go_v0_meta.go)"; echo "$out"; test -z "$out"'
+          name: gofmt

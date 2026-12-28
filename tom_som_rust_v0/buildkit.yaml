@@ -16,3 +16,9 @@ testkit:
           name: examples/b_generic_document.rs
         - command: cargo run --quiet --example c_reflection_metadata
           name: examples/c_reflection_metadata.rs
+    # The sources are formatted as the language's formatter writes them (one
+    # test: it fails naming the files and lines the formatter would change).
+    - name: format
+      each:
+        - command: 'rustfmt --check -l --edition 2021 examples/*.rs tests/*.rs'
+          name: rustfmt

@@ -77,3 +77,40 @@ testkit:
       each:
         - files: [example/a_*.dart, example/b_*.dart, example/c_*.dart]
           command: dart run {file}
+
+# The conformance programs: the sample gates are rules of buildkit :check
+# (checks: tools: in the tom_ai/ai_build scope of buildkit_master.yaml, which
+# names these programs); the two in tom_som_conformance/tool/ (a folder of the
+# repository, no project) are compiled against this package.
+tools:
+  verify-samples:
+    entry: tool/verify_samples.dart
+    description: Every shared sample decodes (documents/ and the conformance samples).
+  validate-samples:
+    entry: tool/validate_samples.dart
+    description: Every shared sample validates on the instance tier (validateDocument is empty).
+  check-sample-coverage:
+    entry: ../tom_som_conformance/tool/check_sample_coverage.dart
+    description: The samples instantiate every reachable model structure the coverage manifest does not record.
+  check-corpus-copies:
+    entry: ../tom_som_conformance/tool/check_corpus_copies.dart
+    description: Every committed copy of a corpus file still matches the original.
+
+# buildkit :regenerate: the shared samples and what is derived from them. Each
+# reads its paths from its own location, so it runs from source (dart run).
+regenerate:
+  shared-sample:
+    kind: fixtures
+    inputs: [tool/build_shared_sample.dart, "lib/**", "meta/**", "schemas/**"]
+    outputs: [documents/meridian_order_management.tomspecs.yaml, documents/meridian_order_management.tomspecs.md]
+    command: [dart, run, tool/build_shared_sample.dart]
+  meridian-extracts:
+    kind: fixtures
+    inputs: [tool/build_meridian_extracts.dart, "documents/**", "../tom_som_dart_runtime/lib/**"]
+    outputs: ["../tom_som_conformance/generated-doc/codespecs_extracts/*"]
+    command: [dart, run, tool/build_meridian_extracts.dart]
+  exercise-sample:
+    kind: fixtures
+    inputs: [../tom_som_conformance/tool/build_exercise_sample.dart, meta/spec_model.meta.json]
+    outputs: [../tom_som_conformance/samples/exercise_full_model.tomspecs.yaml]
+    command: [dart, ../tom_som_conformance/tool/build_exercise_sample.dart, ../tom_som_conformance]
