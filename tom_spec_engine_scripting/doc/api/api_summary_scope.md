@@ -426,3 +426,39 @@ const SpecSearchCursor(this.cursor);
 | `count()` | `int` | How many matches remain from the current position, re-validated against the live document, without consuming any. |
 
 ## Global Functions and Constants
+
+Each base scope and each injected global has its names as constants, and each
+injected type has the function that builds its D4rt bridge. The bridges declare
+no constructors: a script never constructs these types, it reaches the single
+instance its scope injects.
+
+### Constants
+
+| Constant | Type | Value | Description |
+| --- | --- | --- | --- |
+| `specScopeName` | `String` | `'spec'` | The conventional name of the `spec` base scope (`spec_scope.dart`). |
+| `filesScopeName` | `String` | `'files'` | The conventional name of the `files` base scope (`files_scope.dart`). |
+| `specApiLibrary` | `String` | `'package:tom_spec_engine/spec_api.dart'` | The library URI a script imports to bring the injected `spec` global and the `SpecApi` type into scope. |
+| `specApiGlobalName` | `String` | `'spec'` | The name of the injected document-API global. |
+| `specApiLibraryName` | `String` | `'spec_api'` | The de-duplication name of the `spec_api` bridged-library block. |
+| `specModelApiLibrary` | `String` | `'package:tom_spec_engine/spec_model_api.dart'` | The library URI a script imports to bring the injected `model` global and the `SpecModelApi` type into scope. |
+| `specModelApiGlobalName` | `String` | `'model'` | The name of the injected reflection global. |
+| `specModelApiLibraryName` | `String` | `'spec_model_api'` | The de-duplication name of the `spec_model_api` bridged-library block. |
+| `specSearchApiLibrary` | `String` | `'package:tom_spec_engine/spec_search_api.dart'` | The library URI a script imports to bring the injected `search` global and the `SpecSearchApi` / `SpecSearchCursor` types into scope. |
+| `specSearchApiGlobalName` | `String` | `'search'` | The name of the injected grep global. |
+| `specSearchApiLibraryName` | `String` | `'spec_search_api'` | The de-duplication name of the `spec_search_api` bridged-library block. |
+| `specFilesLibrary` | `String` | `'package:tom_spec_engine/spec_files.dart'` | The library URI a script imports to reach the injected `files` global and the `SpecFileFacade` type. |
+| `specFilesGlobalName` | `String` | `'files'` | The name of the injected file-facade global. |
+| `specFilesLibraryName` | `String` | `'spec_files'` | The de-duplication name of the `spec_files` bridged-library block. |
+
+### Functions
+
+| Function | Signature | Description |
+| --- | --- | --- |
+| `specScope` | `ScriptScope specScope(SpecController controller, {String name = specScopeName, SpecModel? Function()? model, SpecQueryEngine? Function()? search})` | Builds the `spec` scope bound to `controller`: it always injects a `SpecApi` as the `spec` global; the `model` and `search` providers, when given, add a `SpecModelApi` as the `model` global and a `SpecSearchApi` as the `search` global. The providers are queried on every interpreter build (every validate and run); one that returns `null` leaves its global out of that build. |
+| `filesScope` | `ScriptScope filesScope(SpecFileFacade facade, {String name = filesScopeName})` | Builds the `files` scope bound to `facade`: one `spec_files` block that registers the `SpecFileFacade` bridge and injects the facade as the `files` global, and the grants `read=any` plus one `write=<root>` per writable root of the facade. No raw `dart:io` write surface is bridged. |
+| `specApiBridgedClass` | `BridgedClass specApiBridgedClass()` | The bridge exposing `SpecApi`'s methods to a D4rt script. |
+| `specModelApiBridgedClass` | `BridgedClass specModelApiBridgedClass()` | The bridge exposing `SpecModelApi`'s read-only reflection methods; no setter or mutating method. |
+| `specSearchApiBridgedClass` | `BridgedClass specSearchApiBridgedClass()` | The bridge exposing `SpecSearchApi`'s `query` and `grep`, each returning a `SpecSearchCursor`. |
+| `specSearchCursorBridgedClass` | `BridgedClass specSearchCursorBridgedClass()` | The bridge exposing `SpecSearchCursor`'s paging methods (`next`, `take`, `toList`, `count`). |
+| `specFileFacadeBridgedClass` | `BridgedClass specFileFacadeBridgedClass()` | The bridge exposing `SpecFileFacade`'s read methods and its whitelist-guarded write methods. |

@@ -19,3 +19,12 @@ checks:
       # The editor specification lists the files each editor opens in the
       # workspace it runs in, among them the chat variables under `_ai/local/`.
       runtimePaths: [_ai/trail/, _ai/local/]
+  exceptions:
+    - rule: docs.api-summary
+      path: lib/src/{solution_blueprint,requirements_specification,target_operating_model,interaction_scenarios,information_model,security_access_specification,integration_interface_specification,architecture_technology_specification,experience_design_specification,quality_acceptance_plan,transition_rollout_plan,delivery_roadmap,current_landscape_assessment,codespecs_projection,product_release_management}/**
+      reason: >-
+        The per-section classes, fields and enums of the fifteen document
+        roots are catalogued by the generated outlines
+        (generated-doc/outlines/), not by the hand-written summaries;
+        doc/api/api_summary_document_roots.md names the roots and points
+        there.

@@ -21,10 +21,10 @@ For task-oriented guidance see
 ## Overview
 
 The module declares **one mixin, two classes and two abstract-final utilities**,
-plus three module-level resolver functions.
+plus three module-level resolver functions and three dirty-state functions.
 
 | Declaration | Role |
-|-------------|------|
+| --- | --- |
 | `SpecNode` (mixin) | The contract, supplied by overriding — the hand-written path |
 | `SpecClassOps` | The same contract as callbacks — the generated path |
 | `SpecRegistry` | Maps a concrete `Type` to its `SpecClassOps` |
@@ -38,7 +38,7 @@ been snapshotted.
 
 ## Class Hierarchy
 
-```
+```text
 Object
 ├── SpecClassOps          the callback form of the contract
 ├── SpecSlot              one child relationship
@@ -65,13 +65,13 @@ later in-place edit corrupts them all.
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `isDirtySinceSnapshot` | `bool` | Whether this node has been mutated since the last snapshot. A new node reports `true`. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `markDirty()` | `void` | Marks this node changed, so the next snapshot clones it instead of sharing its predecessor's copy. Call it with the edit, not with the snapshot. |
 | `specSlots()` | `List<SpecSlot>` | The child-node relationships, in a **stable order**. Leaves inherit the empty default. A **method**, not a getter — a getter would surface as a synthetic field in the analyzer element model. |
 | `cloneShallow()` | `SpecNode` | Same scalar values, the **same** child references. Must not deep-copy: the snapshotter rewrites children afterwards. Abstract — every implementation supplies it. |
@@ -105,7 +105,7 @@ const SpecClassOps({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `slots` | `List<SpecSlot> Function(Object)` | The registry equivalent of `specSlots`. |
 | `cloneShallow` | `Object Function(Object)` | The registry equivalent of `cloneShallow`. |
 | `yamlScalar` | `String? Function(Object)?` | The registry equivalent of `yamlScalar`. `null` for a container. |
@@ -121,14 +121,14 @@ contract via codegen. Keyed by concrete `Type`.
 #### Static Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `isEmpty` | `bool` | Whether nothing has been registered yet. `true` until a `DocSpecsProject` is constructed. |
 | `length` | `int` | How many types are registered. |
 
 #### Static Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `register(Type type, SpecClassOps ops)` | `void` | Registers the contract for `type`. Called by the generated `registerSpecOps()`. |
 | `opsFor(Type type)` | `SpecClassOps?` | The registered contract, or `null` for a type the model does not contain. |
 
@@ -165,7 +165,7 @@ narrowing it back to the field's concrete element type.
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `isList` | `bool` | Which constructor made this slot. |
 | `label` | `String?` | The model member's **Dart identifier** — not the serialization key. `null` for a slot walked structurally only. |
 | `sectionId` | `String?` | The child's effective section id, or `null` when neither the member nor its target class carries one. |
@@ -182,7 +182,7 @@ Produces structurally-shared snapshots of a node tree.
 #### Static Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `snapshot(Object live, {Object? previous})` | `Object` | Captures `live`. Every subtree unchanged since `previous` is shared **by identity**; only changed nodes and their ancestors are cloned. Clears `live`'s dirty flags, so the next call is incremental. Pass `previous: null` for the first, full snapshot. |
 | `restore(Object node)` | `Object` | An independent deep copy, for restoring a snapshot into a fresh editable tree. Shares nothing with `node`. |
 
@@ -197,9 +197,18 @@ override when the node has one, and falls back to the registered
 one tree.
 
 | Function | Signature | Description |
-|----------|-----------|-------------|
+| --- | --- | --- |
 | `specSlotsOf` | `List<SpecSlot> specSlotsOf(Object node)` | The node's child relationships, or the empty list. |
 | `cloneShallowOf` | `Object cloneShallowOf(Object node)` | A shallow copy. Throws `StateError` naming the type when the node has neither the mixin nor registered ops. |
 | `yamlScalarOf` | `String? yamlScalarOf(Object node)` | The node's own scalar payload, or `null`. |
+
+Three dirty-state functions read and write the same `Expando` the `SpecNode`
+members use. They take any node as `Object`, mixin-based or registry-backed.
+
+| Function | Signature | Description |
+| --- | --- | --- |
+| `isDirtySinceSnapshotOf` | `bool isDirtySinceSnapshotOf(Object node)` | Whether the node changed since the last snapshot. A new or unrecorded node is dirty. |
+| `markDirtyNode` | `void markDirtyNode(Object node)` | Marks the node changed since the last snapshot. The shared document controller calls it on every edit. |
+| `markCleanNode` | `void markCleanNode(Object node)` | Clears the node's dirty flag; the snapshotter calls it after folding the node in. |
 
 The module declares no public constants.

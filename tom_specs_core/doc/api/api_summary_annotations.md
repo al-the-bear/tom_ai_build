@@ -72,13 +72,14 @@ member *must* carry which annotation, see
   - [LinkRelation](#linkrelation)
   - [DerivationKind](#derivationkind)
   - [ExtractMode](#extractmode)
+- [Global Functions and Constants](#global-functions-and-constants)
 
 ## Overview
 
 The module declares **38 annotation classes** across six families, three value
 classes that are not annotations — the `Field` element of `@Form`, the
 `ListRelation` of `@SyncedWith` and the `InverseOf` of the `Field` qualifier
-`inverseOf:` — and **6 closed enums**.
+`inverseOf:` — and **6 closed enums**, plus one top-level constant.
 Every class is `const`-constructible, so applying an annotation allocates
 nothing: two identical annotations are the same object.
 
@@ -1120,3 +1121,9 @@ The three shapes a derived value takes.
 What `deriveFields` does with an id an `@ExtractsLinks` finds in text.
 
 **Values (2):** `generate`, `warn`
+
+## Global Functions and Constants
+
+| Constant | Type | Description |
+| --- | --- | --- |
+| `deferredCodeSpecParts` | `Set<CodeSpecPart>` | The [CodeSpecPart] values that are deferred: reserved so a SOM section can carry `@CodeSpecKind`, but with no `@Cs*` annotation, no built-on `tom_core` class and no generated code (`codespecs_mapping.md` §4.3). The generation-routing invariant `PART-ROUTED` reads it: a deferred part has no generated surface, so it needs no bearer reachable from the CodeSpecs generation projection. Holds `CodeSpecPart.workflow`. |

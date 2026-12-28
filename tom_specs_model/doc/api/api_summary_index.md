@@ -1,7 +1,8 @@
 # TomSpecs Model API Reference: Index
 
-The public API of `tom_specs_model`, one summary per module. Everything is
-exported from the single barrel `package:tom_specs_model/tom_specs_model.dart`.
+The public API of `tom_specs_model`, one summary per module. Everything but the
+`codespecs_areas` library is exported from the single barrel
+`package:tom_specs_model/tom_specs_model.dart`.
 
 | Module | Summary | Covers |
 | --- | --- | --- |
@@ -9,6 +10,9 @@ exported from the single barrel `package:tom_specs_model/tom_specs_model.dart`.
 | `common` | [api_summary_common.md](api_summary_common.md) | `DocumentHeader`, review teams and the reviewers of a revision, the authorization-requirement model, and the shared enums |
 | `snapshot` | [api_summary_snapshot.md](api_summary_snapshot.md) | `SpecNode`, `SpecClassOps`, `SpecRegistry`, `SpecSlot`, `SpecSnapshotter` |
 | `serialization` | [api_summary_serialization.md](api_summary_serialization.md) | `SpecProjection`, `SpecYaml`, `connectProjection` |
+| `codespecs_areas` (own library) | [api_summary_codespecs_areas.md](api_summary_codespecs_areas.md) | `somCodeSpecsAreas`, `somCodeSpecsAreasJson` |
+
+## Per-section classes
 
 **The ~3000 per-section classes are deliberately not summarised here.** They are
 catalogued by the generated outlines under

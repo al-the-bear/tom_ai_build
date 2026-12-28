@@ -69,7 +69,7 @@ parts are gaps and which are reuse verdicts, see
 The package declares **26 classes** and **14 enums** across eight modules.
 
 | Module | Part | Classes | Enums |
-|--------|------|---------|-------|
+| --- | --- | --- | --- |
 | `client_application.dart` | CE-CL | `TomClientApplication` | *(none)* |
 | `layout_node.dart` | CE-LO | `TomLayoutContainerNode`, `TomLayoutSlotNode`, `TomLayoutOverrideDelta`, `TomLayoutModel` | `TomLayoutContainerKind`, `TomLayoutDeltaOp` |
 | `message_key.dart` | CE-TX | `TomMessageKey`, `TomMessageKeyRegistry` | `TomMessageRole`, `TomMessageCategory` |
@@ -85,7 +85,7 @@ therefore not a gap class — it belongs in the package whose type it needs.
 
 ## Class Hierarchy
 
-```
+```text
 Object
 ├── CE-CL — client application
 │   └── TomClientApplication
@@ -135,6 +135,7 @@ of the `TomLayoutNode` base the layout tree walks.
 The client-application descriptor a CodeSpec's `@CsClient` (CE-CL) is built on.
 
 ##### Constructors
+
 ```dart
 TomClientApplication({
   this.clientId = '',
@@ -149,7 +150,7 @@ TomClientApplication({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `clientId` | `String` | Stable identifier of the client application (e.g. |
 | `displayName` | `String` | Human-readable name of the client application. |
 | `platforms` | `List<String>` | The target platforms this client is built for (e.g. |
@@ -166,6 +167,7 @@ A container node in the generated base layout tree.
 **Extends:** `TomLayoutNode`
 
 ##### Constructors
+
 ```dart
 TomLayoutContainerNode({
   super.nodeId,
@@ -178,7 +180,7 @@ TomLayoutContainerNode({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `kind` | `TomLayoutContainerKind` | Which of the nine closed container kinds this node is. |
 | `properties` | `Map<String, Object?>` | Container-level properties (spacing, alignment, column count, …), keyed by property name. |
 | `children` | `List<TomLayoutNode>` | Child nodes, in paint/flow order. |
@@ -190,6 +192,7 @@ A leaf node that *places* an element which is defined elsewhere.
 **Extends:** `TomLayoutNode`
 
 ##### Constructors
+
 ```dart
 TomLayoutSlotNode({
   super.nodeId,
@@ -201,7 +204,7 @@ TomLayoutSlotNode({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `referencedId` | `String` | Id of the element (field, action, component) this slot places. |
 | `hints` | `Map<String, Object?>` | Layout hints for the placed element (flex, span, alignment, …). |
 
@@ -210,6 +213,7 @@ TomLayoutSlotNode({
 One entry in the authored override layer — an id-addressed delta applied on top of the generated base tree.
 
 ##### Constructors
+
 ```dart
 TomLayoutOverrideDelta({
   this.op = TomLayoutDeltaOp.setSlotHint,
@@ -223,7 +227,7 @@ TomLayoutOverrideDelta({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `op` | `TomLayoutDeltaOp` | Which of the five closed operations this delta performs. |
 | `targetNodeId` | `String` | The node this delta addresses. |
 | `newParentNodeId` | `String?` | New parent for [TomLayoutDeltaOp.reparent] and [TomLayoutDeltaOp.insertContainer]; `null` for the other operations. |
@@ -234,6 +238,7 @@ TomLayoutOverrideDelta({
 The two-layer layout holder a CodeSpec's `@CsLayout` (CE-LO) is built on.
 
 ##### Constructors
+
 ```dart
 TomLayoutModel({
   this.layoutId = '',
@@ -245,15 +250,16 @@ TomLayoutModel({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `layoutId` | `String` | Stable identifier of this layout (typically the form or screen it lays out). |
 | `base` | `TomLayoutContainerNode?` | The generated layer — regenerated wholesale from the semantic model. |
 | `overrides` | `List<TomLayoutOverrideDelta>` | The authored layer — id-addressed deltas applied on top of [base]. |
+| `nodeIds` | `Set<String>` | Every node id in the generated [base] tree. |
 
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `findNode(String nodeId)` | `TomLayoutNode?` | The node with [nodeId] in the generated [base] tree, or `null`. |
 | `reconcileWarnings()` | `List<String>` | Deltas that no longer resolve against the regenerated [base] tree — an addressed node that is gone, one that now has the wrong kind for the operation, an `insertContainer` whose id the base has taken, or a missing new parent. One warning per fault; nothing is dropped. |
 
@@ -264,6 +270,7 @@ TomLayoutModel({
 One catalogued message key with its base copy and per-locale translations.
 
 ##### Constructors
+
 ```dart
 TomMessageKey({
   this.key = '',
@@ -279,7 +286,7 @@ TomMessageKey({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `key` | `String` | The catalogue key (e.g. |
 | `baseCopy` | `String` | Copy in the registry's base locale. |
 | `role` | `TomMessageRole` | What this message is for. |
@@ -293,6 +300,7 @@ TomMessageKey({
 The message-key catalogue a CodeSpec's `@CsMessage` (CE-TX) is built on.
 
 ##### Constructors
+
 ```dart
 TomMessageKeyRegistry({this.baseLocale = 'en'});
 ```
@@ -300,13 +308,14 @@ TomMessageKeyRegistry({this.baseLocale = 'en'});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `baseLocale` | `String` | Locale whose copy is held in [TomMessageKey.baseCopy]. |
+| `keys` | `List<TomMessageKey>` | Every catalogued entry, in registration order. |
 
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `hasKey(String key)` | `bool` | Whether [key] is catalogued. |
 | `register(TomMessageKey entry)` | `void` | Adds [entry] to the catalogue. |
 | `forErrorCode(String errorCode)` | `TomMessageKey?` | The entry rendering CE-ER code [errorCode], or `null` when the code has no copy yet. |
@@ -319,6 +328,7 @@ TomMessageKeyRegistry({this.baseLocale = 'en'});
 One addressable screen in the navigation graph.
 
 ##### Constructors
+
 ```dart
 TomRouteDefinition({
   this.routeId = '',
@@ -331,7 +341,7 @@ TomRouteDefinition({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `routeId` | `String` | Stable identifier of the route, unique within the registry. |
 | `path` | `String?` | The route's URL path, when it is deep-linkable. |
 | `title` | `String` | Human-readable title of the screen. |
@@ -342,6 +352,7 @@ TomRouteDefinition({
 Placement of a form onto a screen (`codespecs_mapping.md` §5.11).
 
 ##### Constructors
+
 ```dart
 TomFormScreenAssignment({
   this.formId = '',
@@ -353,7 +364,7 @@ TomFormScreenAssignment({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `formId` | `String` | Id of the form being placed. |
 | `routeId` | `String` | Id of the route the form is placed on. |
 | `presentation` | `TomScreenPresentation` | Whether the form takes over the screen or is layered over it. |
@@ -363,6 +374,7 @@ TomFormScreenAssignment({
 One conditional edge of the screen flow: from a screen, via an action, for a given outcome, to a target screen.
 
 ##### Constructors
+
 ```dart
 TomScreenFlowEdge({
   this.sourceRouteId = '',
@@ -376,7 +388,7 @@ TomScreenFlowEdge({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `sourceRouteId` | `String` | Route the action is triggered from. |
 | `actionId` | `String` | Id of the triggering action. |
 | `outcome` | `TomFlowOutcome` | Outcome that selects this edge. |
@@ -388,19 +400,29 @@ TomScreenFlowEdge({
 The route registry and screen-flow model a CodeSpec's `@CsRoute` / `@CsScreenFlow` (CE-NV) is built on.
 
 ##### Constructors
+
 ```dart
 TomRouteRegistry();
 ```
 
+##### Properties
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `routes` | `List<TomRouteDefinition>` | Every registered route, in registration order. |
+| `assignments` | `List<TomFormScreenAssignment>` | Every form-to-screen assignment, in registration order. |
+| `flowEdges` | `List<TomScreenFlowEdge>` | Every screen-flow edge, in registration order (unmodifiable). |
+
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `hasRoute(String routeId)` | `bool` | Whether [routeId] names a registered route. |
 | `registerRoute(TomRouteDefinition route)` | `void` | Registers [route]. |
 | `assignForm(TomFormScreenAssignment assignment)` | `void` | Places a form onto a screen. |
 | `assignmentFor(String formId)` | `TomFormScreenAssignment?` | The placement of [formId], or `null` when the form is unplaced. |
 | `addFlowEdge(TomScreenFlowEdge edge)` | `void` | Adds a conditional screen-flow edge. |
+| `targetFor(String sourceRouteId, String actionId, TomFlowOutcome outcome)` | `String?` | The route [actionId] reaches from [sourceRouteId] for [outcome], or `null` when that outcome navigates nowhere (the screen simply stays). |
 | `danglingRouteReferences()` | `Set<String>` | Route ids referenced by edges or assignments that are not registered. |
 
 ### CE-JB — job declaration
@@ -410,6 +432,7 @@ TomRouteRegistry();
 The spec-side job declaration a CodeSpec's `@CsJob` (CE-JB) is built on.
 
 ##### Constructors
+
 ```dart
 TomJobDeclaration({
   this.jobId = '',
@@ -425,7 +448,7 @@ TomJobDeclaration({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `jobId` | `String` | Stable identifier of the job, unique within the system. |
 | `displayName` | `String` | Human-readable name of the job. |
 | `enabled` | `bool` | Whether the job is deployed at all. |
@@ -433,11 +456,12 @@ TomJobDeclaration({
 | `serviceUnitId` | `String?` | Id of the service unit that owns this job. |
 | `readEntities` | `List<Type>` | The CE-DB entities the job reads, as `Type` literals. |
 | `writtenEntities` | `List<Type>` | The CE-DB entities the job writes, as `Type` literals. |
+| `targetEntities` | `Set<Type>` | Every entity the job touches, read or written, without duplicates: an entity both read and written is one target. |
 
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `runsIn(String environment)` | `bool` | Whether the job is deployed to [environment]. |
 
 ### CE-NT — notification catalogue
@@ -447,6 +471,7 @@ TomJobDeclaration({
 A declared delivery channel — the spec-side counterpart of `NotificationChannelEntry` (`NTFCH`).
 
 ##### Constructors
+
 ```dart
 TomNotificationChannelDeclaration({
   this.channelId = '',
@@ -460,7 +485,7 @@ TomNotificationChannelDeclaration({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `channelId` | `String` | Stable identifier, matching the `TomMessageChannel` name it delivers on. |
 | `displayName` | `String` | Human-readable name of the channel. |
 | `fallbackChannelId` | `String?` | The channel to use when this one is unavailable in a deployment. |
@@ -470,7 +495,7 @@ TomNotificationChannelDeclaration({
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `carries(TomNotificationUrgency urgency)` | `bool` | Whether this channel may carry a notification of [urgency]. |
 
 #### TomNotificationType
@@ -478,6 +503,7 @@ TomNotificationChannelDeclaration({
 A declared notification type — the spec-side counterpart of `NotificationTypeEntry` (`NTFTY`).
 
 ##### Constructors
+
 ```dart
 TomNotificationType({
   this.typeId = '',
@@ -496,7 +522,7 @@ TomNotificationType({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `typeId` | `String` | Stable identifier of the notification type, unique within the system. |
 | `displayName` | `String` | Human-readable name ("Order Confirmation", "Password Reset"). |
 | `category` | `TomNotificationCategory` | What the notification is for; see [TomNotificationCategory]. |
@@ -507,11 +533,12 @@ TomNotificationType({
 | `triggerEvent` | `String?` | The system event that emits this notification, if one is named. |
 | `contentTemplateKey` | `String?` | The CE-TX message key naming the body template. |
 | `localized` | `bool` | Whether the template is translated. |
+| `isEssential` | `bool` | Whether this type survives a blanket opt-out (`globalOptOut` covers only non-essential notifications): a type the user cannot configure, or one with a mandatory channel, is essential. |
 
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `channelsFor(TomNotificationPreferences? preferences)` | `List<String>` | The channel ids this type is delivered on for a user holding [preferences] (`null` for a user who has expressed none). |
 
 #### TomNotificationPreferences
@@ -519,6 +546,7 @@ TomNotificationType({
 A user's notification preferences — the spec-side counterpart of `UserNotificationPreferences` (`UNP`).
 
 ##### Constructors
+
 ```dart
 TomNotificationPreferences({
   this.userId,
@@ -531,7 +559,7 @@ TomNotificationPreferences({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `userId` | `String?` | The user these preferences belong to. |
 | `globalOptOut` | `bool` | Whether the user has opted out of all non-essential notifications. |
 | `mutedTypeIds` | `Set<String>` | Type ids the user has muted individually. |
@@ -540,7 +568,7 @@ TomNotificationPreferences({
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `silences(TomNotificationType type)` | `bool` | Whether these preferences silence [type]'s optional channels. |
 
 #### TomNotificationCatalog
@@ -548,6 +576,7 @@ TomNotificationPreferences({
 The declared notification catalogue: every channel and every type the system has.
 
 ##### Constructors
+
 ```dart
 TomNotificationCatalog({
   List<TomNotificationChannelDeclaration>? channels,
@@ -558,15 +587,16 @@ TomNotificationCatalog({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `channels` | `Map<String, TomNotificationChannelDeclaration>` | The declared channels, by [TomNotificationChannelDeclaration.channelId]. |
 | `types` | `Map<String, TomNotificationType>` | The declared types, by [TomNotificationType.typeId]. |
 
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `fallbackChainFrom(String channelId)` | `List<String>` | The fallback chain starting at [channelId], nearest first. |
+| `deliveryChannelsFor(String typeId, TomNotificationPreferences? preferences)` | `List<String>` | The channels [typeId] is delivered on for [preferences], restricted to channels that are declared and that carry the type's urgency: type constraints, user preferences and each channel's urgency ceiling in one call. An unknown type id yields an empty list. |
 
 ### CE-API — operation binding
 
@@ -575,6 +605,7 @@ TomNotificationCatalog({
 One wire parameter of a [TomOperationBinding]: where it is read from, and which request member of the operation it supplies.
 
 ##### Constructors
+
 ```dart
 const TomBindingParameter(
   this.name, {
@@ -586,7 +617,7 @@ const TomBindingParameter(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The parameter's name on the wire. |
 | `source` | `TomBindingSource` | Where on the request the parameter is read from. |
 | `member` | `String` | The operation's request member this parameter supplies. |
@@ -596,6 +627,7 @@ const TomBindingParameter(
 A second HTTP shape for an operation that already has a name.
 
 ##### Constructors
+
 ```dart
 const TomOperationBinding(
   this.operation, {
@@ -614,7 +646,7 @@ const TomOperationBinding(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `methods` | `Set<String>` | *(static const)* The HTTP methods a binding may declare — the closed set the CodeSpecs validator holds [method] to. |
 | `operation` | `String` | The name of the operation this binding serves, verbatim. |
 | `method` | `String` | The HTTP method, one of [methods]. |
@@ -636,6 +668,7 @@ const TomOperationBinding(
 One grouping key of a report — the "by what" of the grouped projection.
 
 ##### Constructors
+
 ```dart
 TomReportDimension({
   required this.key,
@@ -648,7 +681,7 @@ TomReportDimension({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `key` | `String` | The stable alias the dimension is projected under, and that a [TomReportColumn] names to display it. |
 | `columnName` | `String` | The CE-DB entity column being grouped by. |
 | `valueKind` | `TomReportValueKind` | The value type the grouped key carries. |
@@ -657,7 +690,7 @@ TomReportDimension({
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A diagnostic rendering used in validation messages. |
 
 #### TomReportMeasure
@@ -665,6 +698,7 @@ TomReportDimension({
 One aggregated value of a report — the "how much" of the grouped projection.
 
 ##### Constructors
+
 ```dart
 TomReportMeasure({
   required this.key,
@@ -679,7 +713,7 @@ TomReportMeasure({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `key` | `String` | The stable alias the aggregate is projected under. |
 | `function` | `TomReportMeasureFunction` | The aggregate applied. |
 | `columnName` | `String?` | The CE-DB entity column aggregated, or `null` for a bare row count. |
@@ -690,7 +724,7 @@ TomReportMeasure({
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A diagnostic rendering used in validation messages. |
 
 #### TomReportColumn
@@ -698,6 +732,7 @@ TomReportMeasure({
 One projected output column of a report.
 
 ##### Constructors
+
 ```dart
 TomReportColumn({
   required this.name,
@@ -712,7 +747,7 @@ TomReportColumn({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The column's machine-facing name in the result envelope. |
 | `sourceKey` | `String` | The [TomReportDimension.key] or [TomReportMeasure.key] this column shows. |
 | `valueKind` | `TomReportValueKind` | The value type rendered. |
@@ -723,7 +758,7 @@ TomReportColumn({
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A diagnostic rendering used in validation messages. |
 
 #### TomReportParameter
@@ -731,6 +766,7 @@ TomReportColumn({
 A runtime input the caller supplies when the report is run.
 
 ##### Constructors
+
 ```dart
 TomReportParameter({
   required this.name,
@@ -746,7 +782,7 @@ TomReportParameter({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The parameter's name in the report's request shape. |
 | `valueKind` | `TomReportValueKind` | The value type the caller supplies. |
 | `required` | `bool` | Whether the query needs a value for this parameter. |
@@ -758,7 +794,7 @@ TomReportParameter({
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A diagnostic rendering used in validation messages. |
 
 #### TomReportChart
@@ -766,6 +802,7 @@ TomReportParameter({
 A chart a report declares over its own projected columns.
 
 ##### Constructors
+
 ```dart
 TomReportChart({
   required this.chartId,
@@ -780,18 +817,19 @@ TomReportChart({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `chartId` | `String` | The chart's id, unique within its report. |
 | `kind` | `TomReportChartKind` | The chart form. |
 | `title` | `String?` | The CE-TX message key for the chart title. |
 | `categoryColumn` | `String` | The [TomReportColumn.name] supplying the category (x) axis. |
 | `valueColumns` | `List<String>` | The [TomReportColumn.name]s supplying the plotted values. |
 | `seriesColumn` | `String?` | The [TomReportColumn.name] that splits the data into series, if any. |
+| `referencedColumns` | `Iterable<String>` | Every column name this chart refers to: [categoryColumn], the [valueColumns] and [seriesColumn] when set. |
 
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A diagnostic rendering used in validation messages. |
 
 #### TomReportDefinition
@@ -799,6 +837,7 @@ TomReportChart({
 A complete authored report definition — the CE-RP CodeSpec's holder.
 
 ##### Constructors
+
 ```dart
 TomReportDefinition({
   required this.reportId,
@@ -817,7 +856,7 @@ TomReportDefinition({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `reportId` | `String` | The report's stable id — the key a `CsReportRef` const carries. |
 | `displayName` | `String?` | The CE-TX message key for the report's title. |
 | `sourceEntity` | `Type` | The CE-DB entity the projection selects from, as a `Type` literal. |
@@ -828,11 +867,13 @@ TomReportDefinition({
 | `charts` | `List<TomReportChart>` | The charts declared over the projected columns. |
 | `deliveryChannels` | `List<TomReportDeliveryChannel>` | The channels this report is delivered on. |
 | `scheduleExpression` | `String?` | When the report runs unattended — a recurrence expression, verbatim. |
+| `isAggregated` | `bool` | Whether the report aggregates rather than listing rows (it has measures). |
+| `requiredParameters` | `Iterable<TomReportParameter>` | The parameters a caller must supply a value for. |
 
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A diagnostic rendering used in validation messages. |
 
 #### TomReportResultSection
@@ -840,6 +881,7 @@ TomReportDefinition({
 One titled block of a [TomReportResult]: columns over a stream of rows.
 
 ##### Constructors
+
 ```dart
 TomReportResultSection({
   required this.columns,
@@ -851,7 +893,7 @@ TomReportResultSection({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `title` | `String?` | An optional caption for the block. |
 | `columns` | `List<TomReportColumn>` | The section's columns, in output order. |
 | `rows` | `Stream<List<Object?>>` | A **fresh** stream of the section's rows, pulled once, in order. Each read calls the `openRows` factory the section was built with, so two deliveries of one result are two independent passes. |
@@ -859,7 +901,7 @@ TomReportResultSection({
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A diagnostic rendering used in validation messages. |
 
 #### TomReportResult
@@ -871,14 +913,14 @@ it.
 ##### Constructors
 
 | Constructor | Description |
-|-------------|-------------|
+| --- | --- |
 | `TomReportResult({required String reportId, required String title, required List<TomReportResultSection> sections, List<TomReportChart> charts = const [], Map<String, String> metadata = const {}})` | Creates a result. Throws `ArgumentError` when `sections` is empty. `metadata` is stored unmodifiable. |
 | `TomReportResult.single({required String reportId, required String title, required TomReportResultSection section, List<TomReportChart> charts = const [], Map<String, String> metadata = const {}})` | A single-section result — the common case. |
 
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `reportId` | `String` | The `TomReportDefinition.reportId` this result came from. |
 | `title` | `String` | The rendered document title. |
 | `sections` | `List<TomReportResultSection>` | The result's sections, in output order; never empty. Each carries its own `columns` and `rows`. |
@@ -888,7 +930,7 @@ it.
 ##### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A diagnostic rendering used in validation messages. |
 
 ## Enums
@@ -898,7 +940,7 @@ it.
 The closed set of layout containers a CodeSpec may author (`codespecs_mapping.md` §5.22).
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `row` | Horizontal sequence. |
 | `column` | Vertical sequence. |
 | `wrap` | Horizontal sequence that wraps onto further lines. |
@@ -914,7 +956,7 @@ The closed set of layout containers a CodeSpec may author (`codespecs_mapping.md
 The closed grammar of override deltas in the authored layer (`codespecs_mapping.md` §5.22).
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `reparent` | Move an existing node under a different parent. |
 | `setContainerProp` | Set a property on an existing container node. |
 | `setSlotHint` | Set a layout hint (flex, span, alignment) on an existing slot. |
@@ -926,7 +968,7 @@ The closed grammar of override deltas in the authored layer (`codespecs_mapping.
 What a catalogued message is *for* (`codespecs_mapping.md` §5.21).
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `error` | Copy for a failure, paired 1:1 with a CE-ER error code. |
 | `notification` | Copy for a user-facing notification. |
 | `email` | Copy rendered into an email. |
@@ -938,7 +980,7 @@ What a catalogued message is *for* (`codespecs_mapping.md` §5.21).
 The derived-vs-catalogued split of `codespecs_mapping.md` §5.8/§5.21.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `uiCopy` | Copy attached to UI surfaces that are not element labels. |
 | `errorCopy` | Copy for a CE-ER error code. |
 
@@ -947,7 +989,7 @@ The derived-vs-catalogued split of `codespecs_mapping.md` §5.8/§5.21.
 How a target screen replaces or covers the current one (`codespecs_mapping.md` §5.11).
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `replace` | The target takes over the current screen. |
 | `popup` | The target is layered over the current screen, which stays mounted. |
 
@@ -956,7 +998,7 @@ How a target screen replaces or covers the current one (`codespecs_mapping.md` �
 The outcome of an action, which selects the navigation target (`codespecs_mapping.md` §5.11).
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `success` | The action completed. |
 | `error` | The action failed with a processing error. |
 | `validationError` | The action was rejected by validation. |
@@ -966,7 +1008,7 @@ The outcome of an action, which selects the navigation target (`codespecs_mappin
 What a notification is *for* — the closed catalogue authored in `NotificationTypeEntry.category`.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `transactional` | A direct consequence of a user action (order confirmation, receipt). |
 | `marketing` | Promotional content. |
 | `system` | Operational messages about the system itself (maintenance, quota). |
@@ -977,7 +1019,7 @@ What a notification is *for* — the closed catalogue authored in `NotificationT
 How urgent a notification is — the closed catalogue authored in `NotificationTypeEntry.urgency`.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `low` | Can wait indefinitely; a digest is appropriate. |
 | `medium` | The default — delivered promptly but not interrupting. |
 | `high` | Should reach the user the same day. |
@@ -988,7 +1030,7 @@ How urgent a notification is — the closed catalogue authored in `NotificationT
 Where a [TomBindingParameter] finds the request member it supplies.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `path` | A `{name}` capture in the binding's [TomOperationBinding.path]. |
 | `query` | A query-string parameter. |
 | `body` | A field of the decoded request body. |
@@ -999,7 +1041,7 @@ Where a [TomBindingParameter] finds the request member it supplies.
 The error shape a [TomOperationBinding] renders a failed operation in.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `resultEnvelope` | The CE-ER `Result` envelope of `codespecs_mapping.md` §7 — the shape the operation's primary binding speaks. |
 | `problemJson` | RFC 9457 problem details (`application/problem+json`). |
 | `scim` | The SCIM error response of RFC 7644 §3.12. |
@@ -1010,7 +1052,7 @@ The error shape a [TomOperationBinding] renders a failed operation in.
 The value types a report column or parameter may carry.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `string` | Free text. |
 | `integer` | A whole number. |
 | `decimal` | A fractional number. |
@@ -1026,7 +1068,7 @@ The value types a report column or parameter may carry.
 The aggregate a [TomReportMeasure] computes.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `count` | The number of rows, or of non-null values of the measured column. |
 | `sum` | The total of the measured column across the group. |
 | `avg` | The mean of the measured column across the group. |
@@ -1038,7 +1080,7 @@ The aggregate a [TomReportMeasure] computes.
 How a rendered report reaches its audience.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `apiResponse` | Returned inline from the report's own CE-API operation. |
 | `fileExport` | Rendered to a file and stored, for later download. |
 | `email` | Rendered and mailed, resolved as a CE-NT notification type. |
@@ -1048,7 +1090,7 @@ How a rendered report reaches its audience.
 The chart forms a report may declare.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `bar` | Categorical comparison as bars. |
 | `line` | A trend across an ordered axis. |
 | `pie` | Part-to-whole as circular segments. |

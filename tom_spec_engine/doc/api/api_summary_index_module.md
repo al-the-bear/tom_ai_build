@@ -26,12 +26,12 @@ tier *is*, see
 The module declares **4 classes** and **1 enums** across 1 source file(s).
 
 | Source file | Holds |
-|-------------|-------|
+| --- | --- |
 | `structural_lexical_index.dart` | The index, its query and its hits — `IndexQuery`, `IndexHit`, `IndexUpdateStats`, `StructuralLexicalIndex`, `IndexStateFilter` |
 
 ## Class Hierarchy
 
-```
+```text
 Object
 ├── IndexQuery
 ├── IndexHit
@@ -46,6 +46,7 @@ Object
 An AND-combined query over the tier-1 index: an optional BM25 [text] match plus structural facet filters.
 
 #### Constructors
+
 ```dart
 const IndexQuery({
   this.text,
@@ -63,7 +64,7 @@ const IndexQuery({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `text` | `String?` | Free text; tokenised and scored by BM25 over the indexed section text. |
 | `kinds` | `Set<SpecNodeKind>?` | The node kinds to include (any-of); `null` admits every kind. |
 | `className` | `String?` | The model class a node must *be*. |
@@ -78,6 +79,7 @@ const IndexQuery({
 One ranked match from [StructuralLexicalIndex.search].
 
 #### Constructors
+
 ```dart
 const IndexHit({
   required this.path,
@@ -91,7 +93,7 @@ const IndexHit({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `path` | `String` | The section-id path of the matched node. |
 | `kind` | `SpecNodeKind` | The node kind. |
 | `classId` | `String?` | The model class the node *is* (`null` for leaves / containers). |
@@ -101,7 +103,7 @@ const IndexHit({
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A compact diagnostic rendering. |
 
 ### IndexUpdateStats
@@ -109,6 +111,7 @@ const IndexHit({
 What an [StructuralLexicalIndex.update] changed, so callers (and tests) can verify the refresh was incremental.
 
 #### Constructors
+
 ```dart
 const IndexUpdateStats({this.added = 0, this.updated = 0, this.removed = 0});
 ```
@@ -116,7 +119,7 @@ const IndexUpdateStats({this.added = 0, this.updated = 0, this.removed = 0});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `added` | `int` | Sections newly indexed (a path not previously present). |
 | `updated` | `int` | Sections re-indexed in place (a path already present). |
 | `removed` | `int` | Sections dropped from the index. |
@@ -125,13 +128,20 @@ const IndexUpdateStats({this.added = 0, this.updated = 0, this.removed = 0});
 
 The tier-1 inverted index + structural facet store.
 
+#### Properties
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `sectionCount` | `int get` | The number of indexed sections. |
+
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `termsOf(String path)` | `Set<String>` | The distinct lexical terms indexed for the section at [path] (empty when the path is not indexed). |
 | `lookup(String path)` | `IndexHit?` | The indexed hit (kind / class / headline, zero score) for the section at [path], or `null` when the path is not indexed. |
 | `rebuild(Iterable<SpecNodeProjection> nodes)` | `void` | Replaces the entire index with [nodes] (a full rebuild). |
+| `update({Iterable<SpecNodeProjection> changed = const [], Iterable<String> removed = const []})` | `IndexUpdateStats` | Incrementally refreshes the index: drops the [removed] paths, then re-indexes each [changed] projection (replacing or adding its record); every other posting stays as it is. |
 | `search(IndexQuery query)` | `List<IndexHit>` | Searches the index, returning hits ranked by BM25 (text queries) or in path order (facet-only queries), after AND-combining all facet filters. |
 
 ## Enums
@@ -141,7 +151,7 @@ The tier-1 inverted index + structural facet store.
 The value-presence facet of an [IndexQuery].
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `empty` | The node currently holds no value. |
 | `nonEmpty` | The node currently holds at least one value. |
 

@@ -214,6 +214,7 @@ const ScriptRunResult({
 | `result` | `Object?` | The auto-awaited `main()` return value, or `null` on error / void. |
 | `error` | `String?` | The error message when the run threw, else `null`. |
 | `stack` | `String?` | The stack trace when the run threw, else `null`. |
+| `ok` | `bool get` | Whether the run completed without throwing (`error` is `null`). |
 
 #### Methods
 
@@ -247,8 +248,10 @@ ScriptTools({
 
 | Method | Return Type | Description |
 | --- | --- | --- |
+| `author(String name, String source, {List<String> scopes = const ['spec']})` | `AuthoredScript` | `script_author` — stores [source] under [name] as a `*.d4rt.dart` file in `agent/scripts/`, recording the [scopes] it targets in a header; returns the stored script's identity and path. Throws [ArgumentError] on an unsafe name. |
 | `list()` | `List<StoredScript>` | `script_list` — every stored script, with its recorded scopes. |
 | `get(String name)` | `StoredScript` | `script_get` — the stored script named [name]. |
+| `validate({String? source, String? name, List<String>? scopes, List<Object?>? args})` | `ScriptValidation` | `script_validate` — parses and declaration-resolves [source] or the stored script [name] against the granted scopes' bridged surface without running `main()`; checks that a `main()` is declared, introspects its argument contract (returned on `ScriptValidation.entrypoint`), and, when [args] is given, checks them against it. |
 
 ### FileScriptStore
 
@@ -294,6 +297,7 @@ const DocSearchMatch({
   this.snippet,
   this.matchSpans = const [],
 });
+factory DocSearchMatch.from(SpecQueryMatch m);
 ```
 
 #### Properties
@@ -426,6 +430,7 @@ const DocReflection({
   this.allowedChildren = const [],
 });
 const DocReflection.unresolved(this.path);
+factory DocReflection.resolve(SpecModel model, String path);
 ```
 
 #### Properties
@@ -508,6 +513,7 @@ DocTools({
 | `search(SpecQuery query, {int? pageSize})` | `DocSearchPage` | `doc_search` — runs [query] (the `llm_and_d4rt_tools.md` §6 grep facility), opens a cursor under a fresh id, and returns the first page. |
 | `iterate(String cursorId, {int? pageSize})` | `DocSearchPage` | `doc_search_iterate` — advances the cursor named [cursorId] by one page. |
 | `reflect(String path)` | `DocReflection` | `doc_reflect` — the meta-model facts the node at [path] addresses: its kind/class, structural facets (`@SectionId` / `@MapsTo` / `@DetailedIn`), the class annotations, and the model-permitted children (allowed `doc_add_node` segments + their types). |
+| `addNode(String parentPath, String childSegment, {String? itemId, String? content, Map<String, String>? fields})` | `DocAddNodeResult` | `doc_add_node` — creates the model-permitted child [childSegment] under [parentPath] through [controller], so it lands in the one change log; [content] and [fields] populate the new node in the same call, each value through the same controller. A model violation is returned as a coded failed result, never thrown; a failed populate leaves the created node in place (undoable through the controller). |
 
 ### FileReadResult
 
@@ -609,3 +615,7 @@ FileTools(this.facade);
 | `write(String path, String content)` | `FileWriteResult` | `file_write` — writes [content] to [path] (whitelist-checked). |
 
 ## Global Functions and Constants
+
+| Constant | Type | Value | Description |
+| --- | --- | --- | --- |
+| `scriptFileSuffix` | `String` | `'.d4rt.dart'` | The file-name suffix every stored script carries (`script_store.dart`). |

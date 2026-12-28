@@ -150,6 +150,7 @@ MemoryTools({required this.recall, this.onRefresh});
 
 | Method | Return Type | Description |
 | --- | --- | --- |
+| `recallQuery(String query, {MemRecallMode mode = MemRecallMode.fused, int k = 10})` | `Future<MemRecallResult>` | `mem_recall` — recalls the sections most relevant to [query]; for a [mode] other than `fused` the fused hits are filtered to those that mode surfaced, from an enlarged internal candidate set so the result still reaches [k] where possible. |
 | `refresh()` | `Future<MemRefreshResult>` | `mem_refresh` — runs the bound re-index callback, or reports `refreshed: false` when none is bound. |
 
 ## Enums

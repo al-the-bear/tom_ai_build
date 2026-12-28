@@ -10,8 +10,8 @@ exposes what is the first thing to settle — see
 [scripting.md § Choosing which barrel](../scripting.md#choosing-which-barrel-to-import).
 
 | Module | Summary | Covers | Behind |
-|--------|---------|--------|--------|
-| `scope` | [api_summary_scope.md](api_summary_scope.md) | The `memory` scope's `MemoryApi` and the SOM bridged library | full barrel only |
+| --- | --- | --- | --- |
+| `scope` | [api_summary_scope.md](api_summary_scope.md) | The `memory` scope's `MemoryApi`, the SOM bridged library with the generated bridges `SomV0Bridge` and `TomSomBridge`, and the package metadata constants | full barrel only |
 | `tools` | [api_summary_tools.md](api_summary_tools.md) | `MemoryTools` and its result values | full barrel only |
 | `index` | [api_summary_index_module.md](api_summary_index_module.md) | `StructuralLexicalIndex`, `IndexQuery`, `IndexHit` | both barrels |
 | `memory` | [api_summary_memory.md](api_summary_memory.md) | `SpecRecall`, `SpecMemory`, `SpecRagGraph`, the incremental indexer and the embedder | full barrel only |
