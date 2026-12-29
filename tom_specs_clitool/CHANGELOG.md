@@ -30,7 +30,7 @@
   `--author`); the release tools read the release document with the
   release's documents; renditions declare their YAML's stamp.
 - The slow commands are faster, their outputs unchanged.
-- SDK minimum `^3.13.0`; `tom_aibuild_base: ^0.46.0`.
+- SDK minimum `^3.13.0`; `tom_aibuild_base: ^0.47.0`.
 
 ### Fixed
 
