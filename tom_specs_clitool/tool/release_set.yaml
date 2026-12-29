@@ -153,6 +153,9 @@ unpublished_drift:
   tom_som_dart_runtime: >-
     1.38.0: :spec-operations reads an item error code as listed (tom_specs
     spchk4b). Published with this change.
+  tom_core_codespecs: >-
+    0.14.6: the CodeSpecs documents name the item error codes (tom_specs
+    spchk4b). Published with this change.
   tom_specs_clitool: >-
     0.42.0 on model 1.29.0 and runtime 1.38.0 (tom_specs spchk4b). Published
     with this change.

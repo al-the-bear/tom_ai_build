@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.6
+
+- No code change. `codespecs_mapping.md` and the derivation contract name a
+  server operation's item error codes (`OperationItemErrorEntry`, `SVOIE`):
+  each a `CsErrorCode` on the shared response DTO that carries it, never on
+  the handler's error arm (§3.2.1).
+
 ## 0.14.5
 
 - No code change. The CodeSpecs documents in `doc/` formatted and
