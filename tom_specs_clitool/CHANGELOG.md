@@ -4,6 +4,12 @@
 
 ### Changed
 
+- Every § a message, a test name or a document of the package cites names
+  its document (`codespecs_derivation_contract.md §2.4`, not a bare `§2.4`):
+  the CodeSpecs checks' and the areas catalogue's errors, the validator's and
+  the invariant correspondence's messages. A check's `definedIn` and `title`,
+  and the texts the catalogue and the mappers emit, are unchanged.
+
 - A rendition holding review annotations its YAML lacks (an answer, a comment,
   a comment-thread reply) is not overwritten: `:spec-render` and every
   command that writes a rendition refuse with `renditionHoldsReview`, naming
