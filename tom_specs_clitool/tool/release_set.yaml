@@ -143,7 +143,19 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift: {}
+unpublished_drift:
+  tom_specs_model: >-
+    1.29.0: a server operation's item error codes (SVOIE, tom_specs spchk4b).
+    Published with this change.
+  tom_som_dart_v0: >-
+    1.29.0 regenerated from model 1.29.0 on runtime ^1.38.0 (tom_specs
+    spchk4b). Published with this change.
+  tom_som_dart_runtime: >-
+    1.38.0: :spec-operations reads an item error code as listed (tom_specs
+    spchk4b). Published with this change.
+  tom_specs_clitool: >-
+    0.42.0 on model 1.29.0 and runtime 1.38.0 (tom_specs spchk4b). Published
+    with this change.
 
 published_from:
   tom_specs_core: {version: '0.5.10', commit: 'becaec52'}
