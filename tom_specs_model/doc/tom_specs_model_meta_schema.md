@@ -231,8 +231,12 @@ annotation gives:
 `validateSpecModelMeta` holds it: `embedded` is present exactly when the
 `contentType` is `Embedded`, `mediaType` and `schema` are non-empty strings,
 `shape` is `list`, `map` or `value`, `itemKey` stands only with `shape: list`,
-and no other key appears. Each language's content-type meta record
-(`SomContentTypeMeta`) carries the same four fields, read from the
+and no other key appears. The `embedded` object is the curated copy of these
+arguments; the field's lossless `annotations` block carries the whole
+`@ContentType`, its `type` and `description` included. Each language's
+content-type meta record (`SomContentTypeMeta`) carries the same four fields
+beside its type and description, named in the language's style (`itemKey`,
+`item_key` in Python, Rust and C, `ItemKey` in Go), read from the
 `ContentType` annotation, and the meta diff compares them.
 
 A field also carries its own lossless `annotations` block (omitted when empty),

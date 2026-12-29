@@ -25,13 +25,13 @@ It is a single consolidated reference covering:
 | Who does what | [PF-ROL](#pf-rol-roles) |
 | The tooling that carries the process (in `tom_specs_tooling.md`) | [PF-TOO](#pf-too-tooling) |
 | Issue and bug-fix handling during delivery | [PF-ISS](#pf-iss-issues-and-bug-fixes) |
-| Life after release — upgrade cycles, and changes in the process | [PF-UPG](#pf-upg-upgrade-cycles) |
+| Life after the initial development — releases of a kind on a path | [PF-UPG](#pf-upg-upgrade-cycles) |
 
 ### PF-DOC-SCP Scope
 
 **In scope:** the end-to-end process, its phases, artifacts, gates and roles;
 the per-deliverable and per-document quality loops; the issue workflow; the
-upgrade cycle. The tooling that carries it is
+releases after the initial development. The tooling that carries it is
 [`tom_specs_tooling.md`](tom_specs_tooling.md).
 
 **Out of scope:**
@@ -78,11 +78,32 @@ implementer can go wrong is small and well understood.
 
 ### PF-FLW-OVE Eight Phases and Their Gates
 
+Every run of `tom_specs` starts in **Phase 0** and follows one of four paths,
+each ending in the **release phase R** (`tom_specs_release_cycles.md` §RCY-PTH):
+
+| Path | Run | Phases and gates |
+| --- | --- | --- |
+| **Initial development** | The first release, `1.0.0`: the whole specification, no change set | Phase 0 (start only), Phases 1 to 8 with G1 to G8, Phase R |
+| **Full path** | A release whose change set is not small; every major | Phase 0 with G0, the Phases 1 to 7 the change set touches with their gates, Phase R |
+| **Short path** | A patch or minor release with a small change set | Phase 0 with G0, Phase S with GS, Phase R |
+| **Emergency path** | An emergency release, started by a person | Phase 0 (start only), Phase E with GE, Phase R; Phase E.2 when the specification follows the release |
+
+Phase 0 asks what the run is; for a patch, minor or major release it plans the
+change set, walks its impact, proposes the path and ends with G0. Phase R ends
+every path: the regression, the final documents and the release report, the
+delivery record, GR, then the tag, the merge and the hand-over. The diagram
+shows the initial development; a release passes the same phases as its path
+names them.
+
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                        TOMSPECS PROJECT FLOW                                 │
 └──────────────────────────────────────────────────────────────────────────────┘
 
+  ⓪  RELEASE START (Phase 0)
+     what the run is · version · line · base · release folder
+        │
+        ▼  initial development: on to Phase 1
   ①  PROJECT IDEA (PI)
      notes · documents · videos · transcripts · meeting minutes
         │
@@ -122,7 +143,11 @@ implementer can go wrong is small and well understood.
      ready for deployment · optional multi-tenant provisioning
         │
         ▼  ══ G8 ══  deployment readiness
-     PRODUCTION  ──►  upgrade cycles (PF-UPG)
+  Ⓡ  RELEASE (Phase R)
+     regression · final documents · release report · delivery record
+        │
+        ▼  ══ GR ══  release ready, then R4: tag, merge, hand-over
+     PRODUCTION  ──►  releases (PF-UPG)
 ```
 
 **Phases 3 to 6 have two gates each.** Phase *x*.1 produces the phase's results
@@ -130,9 +155,8 @@ and ends with G*x*.1, which passes them with every change accepted; Phase *x*.2
 does the work after it — the earlier results brought level with them, the todos
 collected for other quests filed, the quest's own todos parked for after G*x*.1
 done — and ends with G*x*.2, which checks that work. Changes after Phase 6 come
-back through the change procedure (PF-UPG-CHG), from the start of the process,
-or as defects and inconsistencies found in Phases 7 and 8, which go back to
-Phase 6.
+back as a release (PF-UPG-CHG), from Phase 0, or as defects and inconsistencies
+found in Phases 7 and 8, which go back to Phase 6.
 
 **Every gate can fail.** A failed gate returns the work to the current phase for
 remediation. A re-evaluation re-checks the failed items and every passed item
@@ -532,6 +556,12 @@ it must do, at what boundaries, with what errors).
    carries the facet; and every category F item's clarification has its
    regression test. It runs at G5.1 and in every release's Phase 5.
 
+**The derivation rule.** Every criterion and every example of the
+examples-and-criteria facet (`tom_specs_release_cycles.md` §RCY-DEF-FAC) yields
+at least one test mapped to it, and every clarification of a defect yields its
+regression test, derived from the clarification
+(`tom_specs_release_cycles.md` §RCY-DEF-WHY).
+
 **Output.** Test files covering every CodeSpec element. All tests initially
 **FAIL or SKIP** — there is no implementation yet. A test baseline is recorded
 for Phase 6.
@@ -745,9 +775,10 @@ multi-tenancy requirements from the `SBP` / `ATS`.
 system available for per-client provisioning with automated subscriber
 onboarding.
 
-**Gate G8** — deployment readiness. After it passes, the system leaves the
-creation process and enters **upgrade cycles** ([PF-UPG](#pf-upg-upgrade-cycles)).
-The `DRM` Delivery Roadmap defines when that transition occurs.
+**Gate G8** — deployment readiness. After it passes, Phase R releases the
+initial development; every later change is a **release**
+([PF-UPG](#pf-upg-upgrade-cycles)). The `DRM` Delivery Roadmap's stage plan
+says which stages later releases deliver.
 
 ---
 
@@ -972,9 +1003,9 @@ what no annotation links.
 | Parked todos done | Todo review | Every todo the quest parked for after G3.1 is completed, or moved to a later phase with the reason |
 | No review annotations left | Annotation count | Neither the Blueprint nor an earlier result Phase 3.2 changed holds a comment, question or conflict block or an inline mark other than a release change mark (SOM §11.9) |
 | Change limited to its impact *(release)* | Change review | In a release: every modification Phase 3.2 made to an earlier result lies within the release's impact set or an accepted amendment — or the phase records "no change in this phase"; not applicable in the initial development |
-| Dependency gate passed *(release)* | Decision check | Every feature taken into the release has its dependency changes `agreed` or `available` and planned available before Phase 7, or your answer for the feature is recorded in the `PRM` — will be ready (with name, date and reason, and whether the feature gets a switch), later release, reduce, or the release waits (`tom_specs_dependency_gate.md`) |
+| Dependency gate passed *(release)* | Decision check | Every feature taken into the release has its dependency changes `agreed` or `available` and planned available before Phase 7, or your answer for the feature is recorded in the `PRM` — will be ready (with name, date and reason, and whether the feature gets a switch), later release, reduce, or the release waits — never a deputy's (`tom_specs_dependency_gate.md`) |
 | No dependency change unfiled *(release)* | Tool check | The dependency check (`tomspecs :spec-dep-check`) reports no `depNotFiled` |
-| Synchronization points before Phase 4 *(release)* | Cross-product check | Every `beforePhase4` synchronization point passed (`tomspecs :spec-sync-check`, all `equal`), or your answer for it is recorded (`tom_specs_sync_points.md`) |
+| Synchronization points before Phase 4 *(release)* | Cross-product check | Every `beforePhase4` synchronization point passed (`tomspecs :spec-sync-check`, all `equal`), or your answer for it is recorded; no point skipped as `partnerUnavailable` (`tom_specs_sync_points.md`) |
 
 ### PF-GAT-G4 G4 — CodeSpecs Complete
 
@@ -1148,7 +1179,7 @@ business logic can still leak data or bypass a rule.
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | Earlier results consistent | Consistency review | Every earlier phase's result this phase changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of the phase's last step before the gate (or "no change") |
 | Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
-| Late slips decided *(release)* | Decision check | Every dependency that missed `byImplementation` has your late-slip answer recorded in the `PRM` — switch the feature off, or the release waits (`tom_specs_dependency_gate.md`) |
+| Late slips decided *(release)* | Decision check | Every dependency that missed `byImplementation` has your late-slip answer recorded in the `PRM` — switch the feature off, or the release waits (`tom_specs_dependency_gate.md`); a feature switched off is recorded in the delivery record |
 | Defects closed *(release)* | `PRM` check 5 and evidence | Every category F item has its root cause (F1–F5), its clarification (for F4 the `QAP` change, for F5 the dependency change or the corrected interface), its regression tests, red-green evidence, and its escape note with each other place closed by a change item of this release. A test that cannot compile on the base counts as red only when the failure is in the test itself and the reviewer confirms it; a base that passes means the defect is not reproduced and the item fails |
 | F4 gaps closed in their area *(release)* | Decision check | For every F4 item (a test type missing from the strategy) the defect's own area is closed in this release; for each other area its escape note names, your answer is recorded: a second emergency release, or the next patch |
 
@@ -1184,7 +1215,7 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 | Release checks pass | `PRM` checks 1–3 and 6 | The `PRM`, checked with the release's copy of the Blueprint, passes the checks of references, categories, blocked features, and version and base (`tom_specs_model_rules.md` §2.7) |
 | Change set accepted | Sign-off check | The change set is non-empty and you accepted it at 03 Review the Planning |
 | Impact set accepted | Sign-off check | `impact/impact_set.yaml` and `impact/evaluation.md` are written and you accepted them at 06 Accept the Impact and the Path |
-| Path decided | Decision check | `release-path` is `full` or `short` as you confirmed at 06; a major is full |
+| Path decided | Decision check | `release-path` is `full` or `short` as you confirmed at 06; a major is full; a short path cites the impact set's computed measure (at most 12 subtrees written, no new document) and states that it adds no entity or interface operation and breaks no assumption |
 | Dependency update clean | Tool check | The dependency update ran at planning without unhandled findings |
 | Synchronization points listed | Content check | `impact/evaluation.md` lists the synchronization points the change set touches, or states that it touches none |
 
@@ -1196,7 +1227,7 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 | --- | --- | --- |
 | Change limited to its impact | Change review | Every modification lies within the release's impact set or an accepted amendment, written as change marks naming its change items |
 | Changed documents valid | Validation | Every changed specification document is valid on every tier; the CodeSpecs and IR are valid when the short path reached them |
-| Regression passed | Full suite execution | The regression against the base release's frozen baseline (`tomspecs :spec-regression`) shows no regression — no test that passed there fails, did not run or is gone; planned inversions and new tests are no regressions —, or the product has no code |
+| Regression passed | Full suite execution | The regression against the base release's frozen baseline (`tomspecs :spec-regression`) has no finding — no test that passed there fails, did not run or is gone, no planned inversion is missing or fails, and no new test fails —, or the product has no code |
 | No expected-to-fail test left | Test check | Every test a change item made false is inverted and archived |
 | Documents final | Content check | Every changed document is final: its last round ended, every revision entry it wrote carries the release version and its change items |
 | Nothing outside the impact | Diff review | The release's code branch, compared with the base release's tag, changes nothing outside the impact set and its accepted amendments |
@@ -1205,7 +1236,7 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 | Derivation criteria met for what changed | Tool check | For the tests the short path changed or added, the criteria of G5.1 hold: the derivation check over the test mapping and the back-link index S2 wrote (every test mapped to a section), and each category F item's regression tests derived from its clarification |
 | Defects closed | `PRM` check 5 and evidence | For every category F item of the release, the defect criteria of G7 hold |
 | F4 gaps closed in their area | Decision check | For every F4 item the defect's own area is closed in this release; for each other area its escape note names, your answer is recorded: a second emergency release, or the next patch |
-| Synchronization points before Phase 4 | Cross-product check | Every `beforePhase4` synchronization point passed, or your answer for it is recorded (before S2) |
+| Synchronization points before Phase 4 | Cross-product check | Every `beforePhase4` synchronization point passed, or your answer for it is recorded (before S2); no point skipped as `partnerUnavailable` |
 
 ### PF-GAT-GE GE — Emergency Release Ready
 
@@ -1215,8 +1246,8 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 | --- | --- | --- |
 | Fix complete | Content check | Every change item of the emergency has its fix on `release/<version>`, cut from the production tag |
 | Red-green evidence recorded | Tool check | Each item's regression tests ran red on the production tag and green on the fix (`tomspecs :spec-red-green`, verdict `red-green`), recorded in `evidence/CI-<n>/red_green.yaml` and stable over its repeated runs; a flaky result is no evidence |
-| Regression passed | Full suite execution | The whole suite passes on the fix, compared with the production release's frozen baseline |
-| Synchronization points before the release | Cross-product check | Every `beforeRelease` synchronization point passed, or your answer for it is recorded |
+| Regression passed | Full suite execution | The whole suite passes on the fix, compared with the production release's frozen baseline: no regression and no new test failing; a test an emergency item marks expected to fail is no finding |
+| Synchronization points before the release | Cross-product check | Every `beforeRelease` synchronization point passed, or your answer for it is recorded; no point skipped as `partnerUnavailable` |
 | Specification done or scheduled | Content check | E3 is done (specify first), or scheduled with its deadline `specifyWithin` in the `PRM` (release first) |
 | F4 gaps closed in their area | Decision check | For every F4 item the defect's own area is closed in this release; for each other area its escape note names, your answer is recorded: a second emergency release, or the next patch |
 
@@ -1226,7 +1257,7 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 
 | Criterion | Check method | Pass condition |
 | --- | --- | --- |
-| Synchronization points before the release | Cross-product check | Every `beforeRelease` synchronization point passed, or your answer for it is recorded |
+| Synchronization points before the release | Cross-product check | Every `beforeRelease` synchronization point passed, or your answer for it is recorded; no point skipped as `partnerUnavailable` |
 | Release report complete | Tool check | `change_report/` holds the release report (`tomspecs :spec-release-report`) and its completeness check passed |
 | Every document has its YAML of record | Tool check | Every rendition in `documents/` has its YAML of record beside it: the release report names none as `notCovered` |
 | Delivery record complete | `PRM` check 7 | The delivery record names every change item delivered or not, the features switched off after a late slip and the stages delivered |
@@ -1709,7 +1740,7 @@ defeats the purpose of independent verification.
 | `QM-DEV` | Development Quality Manager | AI Quality | 5–6 | `DEV` | Reviews and iterates on test and implementation quality |
 | `TM` | Test Manager | AI Specialist | 5–7 | — | Ensures test completeness, coverage and correctness |
 | `SEC` | Security Responsible | AI Specialist | 3–8 | — | Verifies framework compliance and the absence of workarounds |
-| `CHG` | Change Analyst | AI Specialist | 0 (change mode, PF-UPG-CHG) | — | Finds what a change touches before anybody commits to it: the impact walk, the effort, the principles touched, reductions and completions; judges amendments in later phases |
+| `CHG` | Change Analyst | AI Specialist | 0 (a release's planning and impact, PF-UPG-CHG) | — | Finds what a change touches before anybody commits to it: the impact walk, the effort, the principles touched, reductions and completions; judges amendments in later phases |
 | `PM` | Project Manager | Human | 1–8 | all | Phase transitions, scope, priority, approvals |
 | `BA` | Business Analyst | Human | 1–3, 7 | `SPEC`, `QM-SPEC` | Requirements, domain expertise, acceptance |
 | `SA` | Solution Architect | Human | 3–6 | `DES`, `QM-DES` | Technical decisions, architecture, framework guidance |
@@ -1864,262 +1895,166 @@ check methods.
 
 ## PF-ISS Issues and Bug Fixes
 
-From **Phase 3 onward**, individual issues — specification inconsistencies,
-defects found during implementation, failures found during acceptance testing —
-are worked through a lightweight per-issue sequence. This is **not** a phase
-gate; it is a checklist that agents execute automatically for every issue.
+An issue is owned by **one product**. It arrives in the quest that owns the
+repository it was reported in; the quest evaluates it, and only a person
+accepts or rejects it. An accepted issue is filed as a **candidate** in its
+owning product's candidates group with a proposed category — F (defect), D (fix
+or minimal change) or B (added behaviour) — and, for a defect, a proposed root
+cause; a release takes it into its change set as a change item
+(`tom_specs_release_cycles.md` §RCY-OWN, §RCY-MOD-CAT). An issue that cannot
+wait starts an **emergency** instead (`tom_specs_release_cycles.md` §RCY-EMG).
+
+A finding about a run's own work before its release — a gate finding, a defect
+acceptance testing finds — is no issue item: it is reworked in the run, in the
+current phase or through [phase re-entry](#pf-itr-ree-phase-re-entry).
 
 The general workflow is the workspace-wide one in the workspace guideline
-`issue_implementation.md`. What follows is how it plugs into the TomSpecs flow and what is checked at each
-step.
+`issue_implementation.md`. What follows is how an issue runs through a release.
 
 ### PF-ISS-SEQ The Issue Sequence
 
 ```text
-  ┌──────────┐  ┌──────────┐  ┌───────────┐  ┌────────┐  ┌────────┐
-  │ TRIAGE   │─►│ TEST     │─►│ IMPLEMENT │─►│ VERIFY │─►│ CLOSE  │
-  └──────────┘  └──────────┘  └───────────┘  └────────┘  └────────┘
-       │              │             │             │           │
-       ▼              ▼             ▼             ▼           ▼
-  Root cause     Test exists   Code compiles  All tests   Commit
-  identified     and fails     and is clean   pass        clean
-  Scope clear    Issue ID ref  No warnings    No regress. Baseline
-                                                          updated
+  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌───────────┐  ┌────────┐  ┌────────┐
+  │ ACCEPT   │─►│ CLARIFY  │─►│ DERIVE   │─►│ IMPLEMENT │─►│ VERIFY │─►│ CLOSE  │
+  └──────────┘  └──────────┘  └──────────┘  └───────────┘  └────────┘  └────────┘
+   candidate     the spec      regression    the fix        green,       delivered,
+   of its        clarified     test, red     in the         regression   closing
+   product       (F, D, B)     on the base   release        passed       steps run
 ```
 
-**The test is written first and the fix second — always.** A defect that cannot be reproduced
-in a test is not understood well enough to be fixed. This holds for one-line
-changes.
+**A defect is closed through the specification.** The requirement it violated
+is clarified, the regression test is derived from the clarification, fails on
+the base release and passes on the release; the change item holds its root
+cause, its red-green evidence and an escape note, and the gap is closed
+everywhere it exists in the same release (`tom_specs_release_cycles.md`
+§RCY-DEF). A D or B item is specified like any change item, and its tests are
+linked the same way (`tom_specs_release_cycles.md` §RCY-OWN-TST). In an
+emergency the fix and its regression test may come before the clarification,
+which follows within the product's deadline (`tom_specs_release_cycles.md`
+§RCY-EMG-ORD).
 
 ### PF-ISS-CHK Per-Step Checks
 
-**Triage** — trigger: the issue is picked up.
-
-| Check | Pass condition |
+| Step | Checked by |
 | --- | --- |
-| Description exists | Non-empty, with expected vs actual behaviour |
-| Reproduction steps present (defects) | Steps to reproduce are documented |
-| Affected component identified | The files or modules are named |
-| Scope assessed | Which tests, which modules, cross-project or not |
-| Traced to specification | Where the behaviour is specified — or a note that it is not, which makes this a specification defect, not a code defect |
-| Not a duplicate | No existing open issue covers it |
-
-**Test** — trigger: after writing the failing test.
-
-| Check | Pass condition |
-| --- | --- |
-| At least one test exists | A test file references the issue ID |
-| Test references the issue ID | Test name or description contains it, e.g. `[BUG-123]` |
-| Test currently fails | Running it produces a failure — RED |
-| Fails for the right reason | The failure relates to the reported issue, not to a setup error |
-| Conventions followed | File location, naming and structure per the test guidelines |
-
-**Implement** — trigger: the fix is written (tests should now pass).
-
-| Check | Pass condition |
-| --- | --- |
-| Issue tests pass | The previously failing tests are GREEN |
-| Existing tests still pass | No regressions |
-| Static analysis clean | 0 errors, 0 warnings in the affected packages |
-| Formatting clean | No formatting deviations |
-| Minimal change | Changes are confined to the issue scope |
-| Edge cases covered | The edge cases raised in triage are tested |
-
-**Verify** — trigger: after the implementation checks pass.
-
-| Check | Pass condition |
-| --- | --- |
-| Full suite passes | All tests in the project, not just the affected package |
-| Baseline comparison | No regressions against the most recent baseline |
-| Cross-project impact | Dependent projects still compile and pass their tests |
-
-**Close** — trigger: after verification passes.
-
-| Check | Pass condition |
-| --- | --- |
-| Commit references the issue ID | The commit message contains it |
-| Nothing uncommitted | The working tree is clean |
-| Baseline updated | The new baseline reflects the fix |
-| Resolution recorded | The issue carries a resolution summary |
-| Specification updated where needed | If the fix changed intended behaviour, the owning specification section was updated too |
-
-The close record is written to `_ai/quality/evidence/issues/<issue_id>_closed.yaml`
-with the timestamps of each check, the tests added, the files changed and the
-commit.
+| Accept | The quest's evaluation: owning product, category, proposed root cause, link to the report; a duplicate linked to the existing candidate or change item |
+| Clarify | The gates of the specification phases the path passes, or GS: the change marked with its change items, inside the impact set |
+| Derive | G5.1 or GS: every clarification has its regression test (`tomspecs :spec-derivation-check`) |
+| Implement | G6.1 or GS: every test passes; the regression tests' red-green evidence is recorded (`tomspecs :spec-red-green`) |
+| Verify | G7 or GS: the defect criteria — root cause, clarification, regression tests, red-green evidence, escape note; GR: the regression and the suite check |
+| Close | R4: the change item delivered, then the issue's closing steps (`tom_specs_release_cycles.md` §RCY-OWN-FIX) |
 
 ### PF-ISS-CRO Cross-Project Issues
 
-| Scenario | Handling |
-| --- | --- |
-| Same project group | Full sequence in the original project; inline fix in the related project |
-| Different project group | Triage only in the original project → file a new issue for the other project → a fresh sequence there → resume the original when unblocked |
-| Reassignment | Triage is re-run in the new project — the previous triage may not apply |
-| Circular reassignment (max 3) | Escalate to a human; the sequence is suspended until ownership is resolved |
+The owning product keeps the issue. When other products are involved, the
+release that takes its change item files **dependency changes**: a TomSpecs
+provider specifies and tests its part in its own release, a todo-based partner
+runs the owner's todos, an external provider gets a negotiation. A root cause
+F5 (the provider behaves otherwise) always spreads this way
+(`tom_specs_release_cycles.md` §RCY-OWN-SPR).
 
 ### PF-ISS-SPC Specification Defects
 
-An issue whose root cause is in the specification is **not** fixed in code. It
-is routed to the owning phase through
-[phase re-entry](#pf-itr-ree-phase-re-entry): the specification is corrected,
-the correction runs through the document quality sequence, the CodeSpecs and
-tests derived from the changed section are regenerated or re-derived, and only
-then is the code changed. Fixing the code and leaving the specification wrong
-breaks the traceability chain the whole process rests on.
+An issue whose root cause is in the specification is a change item of category
+D or F and is **not** fixed in code alone: the specification is corrected in
+the release, the CodeSpecs and tests derived from the changed sections follow,
+and only then is the code changed. Fixing the code and leaving the
+specification wrong breaks the traceability chain the whole process rests on.
 
 ---
 
 ## PF-UPG Upgrade Cycles
 
-Once a system passes G8 and enters production, it leaves the creation process
-and enters **upgrade cycles**. The `DRM` Delivery Roadmap defines when that
-transition occurs and what cadence applies afterwards. Each change of an
-upgrade cycle runs through the `tom_specs` process in its **change mode**
-(PF-UPG-CHG); a change may also start before production, on a project that has
-reached only some of the phases.
+After the initial development, every change to the system is a **release**:
+one change set run once through `tom_specs`, of one of four kinds — emergency,
+patch, minor, major — on the path its kind and its impact decide
+(`tom_specs_release_cycles.md` §RCY-MOD, §RCY-PTH). The `DRM` Delivery
+Roadmap's stage plan says which stages the releases of a line deliver.
 
 ### PF-UPG-DIF How an Upgrade Differs
 
-| Aspect | Initial creation | Upgrade cycle |
+| Aspect | Initial development | Release |
 | --- | --- | --- |
-| Phase 1 | Project Idea from scratch | The Project Idea is updated in every change, so it stays the true statement of what the system is for |
-| Phase 2 | Full Blueprint | Incremental Blueprint update, scoped to the change |
-| Phase 3 | All twelve documents | Only the affected documents |
-| Baseline | None exists | The previous release **is** the baseline |
-| Regression | Not applicable | The primary concern |
-| Gate scope | Full evaluation | Delta evaluation — changed areas plus regression |
-| Test strategy | Build the suite | Extend the suite; run the full regression suite |
-| Security | Initial audit | Delta audit plus a re-scan for newly published vulnerabilities |
-| Deployment | First deployment | Rolling update with tested rollback |
+| Scope | The whole specification | A change set of change items in the release's `PRM` |
+| Folder | `releases/1.0.0/` | Its own `releases/<version>/`, created from the base release's folder |
+| Phases | Phase 0 (start), Phases 1 to 8, Phase R | Phase 0 with G0, the path, Phase R |
+| Changes | Written as the documents are made | Inside the impact set, marked with their change items; anything else is an amendment a person decides |
+| Baseline | None | The base release's frozen test baseline |
+| Gate scope | Full evaluation | The phase's criteria with the release criteria, for what changed |
+| Hand-over | First deployment | Hand-over to the product's deployment process |
 
 ### PF-UPG-TRG Triggers
 
-An upgrade cycle is opened by any of: business feature requests; technology
-updates (framework, language, platform); compliance or regulatory change;
-security vulnerabilities; performance or capacity needs; new external systems
-appearing in the integration landscape.
+A release takes change items of six categories: requests from other products,
+internal changes, features of later stages and deferred features, fixes and
+minimal changes, core ideas of a new major, and defects. They wait as
+candidates of the product until a release takes them
+(`tom_specs_release_cycles.md` §RCY-MOD-CAT, §RCY-CAN).
 
 ### PF-UPG-CYC The Cycle
 
+A release plans its change set, specifies it, realizes it cumulatively and
+releases it (`tom_specs_release_cycles.md` §RCY-MOD-RUN). In the process that
+is Phase 0, the path its Phase 0 decided, and Phase R:
+
 ```text
-┌──────────────┐   ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
-│  UC-1        │   │  UC-2        │   │  UC-3        │   │  UC-4        │
-│  Change      │──►│  Impact      │──►│  Spec        │──►│  CodeSpec    │
-│  Collection  │   │  Analysis    │   │  Update      │   │  Update      │
-└──────────────┘   └──────────────┘   └──────────────┘   └──────┬───────┘
-        ┌─────────────────────────────────────────────────────────┘
-        ▼
-┌──────────────┐   ┌──────────────┐   ┌──────────────┐
-│  UC-5        │   │  UC-6        │   │  UC-7        │
-│  Test        │──►│  Implement   │──►│  Release     │
-│  Update      │   │              │   │              │
-└──────────────┘   └──────────────┘   └──────────────┘
+  ┌──────────┐     full path:      Phases 1–7 the change set touches ──┐
+  │ PHASE 0  │──►  short path:     Phase S, gate GS ───────────────────┼──►  PHASE R
+  │ G0       │     emergency path: Phase E, gate GE (from 00 Start) ───┘     GR, R4
+  └──────────┘
 ```
-
-**UC-1 Change Collection.** Collect change requests from every source — users,
-operations, security, compliance. Categorize them (feature / defect /
-technical debt / security / compliance), prioritize on business value against
-effort, and group them into release candidates.
-
-**UC-2 Impact Analysis.** Trace which specification documents change, which
-CodeSpecs elements change, and which tests need updating. Assess backward
-compatibility for API, data and UI. Assess risk per change and check whether
-external integrations are affected. **The key difference from initial
-development:** impact analysis must consider the *running* system, not only the
-documents. The traceability chain makes the impact set computable.
-
-**UC-3 Spec Update.** Update only the affected documents. Track the version and
-the change — what changed, why, and when — inside each document. Re-run the
-cross-reference and consistency checks over the whole set afterwards, because a
-local change can break a distant reference.
-
-**UC-4 CodeSpec Update.** Update existing CodeSpecs, add elements for new
-functionality, mark removed functionality as deprecated, and add migration
-declarations for changed data structures.
-
-**UC-5 Test Update.** Add tests for new functionality, update tests for changed
-functionality, freeze the existing suite as the regression baseline, and add
-migration tests for data changes.
-
-**UC-6 Implementation.** As Phase 6, scoped to the change. Two additional
-constraints: existing functionality must not break, and database changes are
-**migrations**, not a fresh schema. Feature flags may be used for gradual
-rollout of user-visible change.
-
-**UC-7 Release.** Versioned release with a changelog generated from the change
-requests, a **mandatory** rollback plan, coordinated tenant upgrades where
-multi-tenant, and a blue-green or canary deployment.
 
 ### PF-UPG-CHG A Change in the Process
 
-In `tom_specs` a change is a run of its own in **change mode**: the process's
-first step asks whether the run is the initial development or a change. The
-upgrade cycle maps onto the phases as follows:
-
-| Cycle | Change mode |
-| --- | --- |
-| UC-1 Change Collection, UC-2 Impact Analysis | Phase 0 Change Intent and Impact: `change_intend.md` (intended effect, exclusions); the change analyst's walk over every section, area, test and code unit, with the effort for the specification and for the implementation, the principles the change touches, reductions and completions proposed; your acceptance at G0 |
-| UC-3 Spec Update | Phases 1–3 update the existing documents: the Project Idea, the Blueprint and, through its changed sections and the model's traceability, the Phase-3 documents wave by wave; every step reads the whole document against the change and changes only the impact set |
-| UC-4 CodeSpec Update | Phase 4: the change's own clone; the CodeSpecs and IR delta by token |
-| UC-5 Test Update | Phase 5: the frozen baseline; tests the change makes false marked expected to fail |
-| UC-6 Implementation | Phase 6, scoped to the change; the expected-to-fail tests inverted and archived |
-| UC-7 Release | Phase 7 scoped to the change; Phase R: the regression against the base release, the final documents and the release report, the delivery record, gate GR, then R4 — the tag, the merge and the hand-over |
-
-**Traceability.** A change has an id that names its branch, its folder
-(`<spec-root>/changes/<id>/`) and its commits; every revision entry it writes
-carries `changeId`. Every review shows the document with the last round's marks
-and a read-only accumulated copy against the commit the change started from, so
-what the change did stays visible after every round.
+The process's first step asks whether the run is the initial development or a
+release of a kind, and the run follows the path for it. Every agent step of a
+release keeps the release rules (`tom_specs_release_cycles.md` §RCY-PTH-RUL):
+everything is written in the release folder; a step changes only the items of
+its phase that the impact set names and reads every section; every change is
+marked with the change items it serves; the first step after every review ends
+the round; a section that needs another product gets its dependency change at
+once; revision entries carry the release version and its change items, and
+commit messages start with `<product>@<version>:`.
 
 ### PF-UPG-SML The Short Path for a Small Change
 
-A small change — one requirement reworded, one field added, one screen's text
-— does not need nine gates. It is a release on the **short path** of
-`tom_specs`, Phase S (the TomSpecs process description, § Releases and
-paths): Phase 0 plans the release and walks its impact, and its path proposal
-chooses the short path when the change set is small — at most 12 subtrees
-written (the impact set's `measure`: one per `affected` verdict, a verdict set
-on the item a change writes), no new document, no new entity or interface
-operation, no assumption broken. **S1** updates every affected document of Phases 1–3 in one
-walk over the impact set (no waves), with your review; the **escalation
-decision** after it moves the release to the full path when the change grows,
-nothing lost (same folder, `PRM`, marks and reports); **S2** carries the change
-into the CodeSpecs, IR, tests and code when the project has them; gate **GS**
-closes Phase S, and Phase R releases it.
-
-It keeps what makes a change safe — the impact walk and its acceptance at G0,
-changes only inside the impact set, change marks naming their change items, the
-round end after every review, the regression — and drops the separate gates
-G1–G7, Phase 3's waves and Phase 7 as a phase of its own.
+A small change set runs on the **short path**, Phase S
+(`tom_specs_release_cycles.md` §RCY-PTH-SHO): Phase 0's path proposal chooses
+it when the impact set's measure is small, and a person confirms it at G0.
+**S1** updates every affected document of Phases 1–3 in one walk over the
+impact set, with your review; the **escalation decision** after it moves the
+release to the full path when the change grows, nothing lost; **S2** carries
+the change into the CodeSpecs, IR, tests and code when the project has them;
+gate **GS** closes Phase S, and Phase R releases it.
 
 ### PF-UPG-TYP Upgrade Types
 
-| Type | Characteristics |
-| --- | --- |
-| **Minor** (patch / feature) | No breaking changes; backward-compatible API; additive database changes only; applicable without downtime |
-| **Major** | May break compatibility; requires migration steps; may require API versioning and coordinated client updates; extended testing phase |
-| **Emergency** (hotfix) | Security vulnerability or critical defect; abbreviated process with fast-track approval; **tests are still mandatory**; documentation is updated after the fact |
+| Kind | Takes | Path |
+| --- | --- | --- |
+| **Emergency** | Urgent fixes and defects only, from the production release | The emergency path |
+| **Patch** | Fixes and defects; fix-sized requests from other products | The short or the full path |
+| **Minor** | Requests, internal changes, features no longer blocked, fixes, defects | The short or the full path |
+| **Major** | Every category, the core ideas of a new major included | The full path, starting clean |
 
-The emergency path shortens the *process*, never the *evidence*. A hotfix
-without a test that reproduces the defect is not permitted.
+The categories per kind are `tom_specs_release_cycles.md` §RCY-MOD-KND. The
+emergency path shortens the *process*, never the *evidence*: its fix carries a
+regression test red on the production tag and green on the fix, and its
+specification step is never skipped (`tom_specs_release_cycles.md` §RCY-EMG).
 
 ### PF-UPG-REG The Regression Gate
 
-Every upgrade cycle carries a mandatory regression gate in addition to the
-normal phase gates for the parts it touches:
-
-| Criterion | Check method | Pass condition |
-| --- | --- | --- |
-| Existing tests pass | Full suite execution | 0 regressions |
-| No new static analysis issues | Baseline comparison | No new warnings or errors |
-| No security regressions | Security delta scan | No new vulnerabilities |
-| API backward compatibility | API diff analysis | No unplanned breaking change |
-| Database migration tested | Migration test | Forward **and** rollback both successful |
-| Performance not degraded | Benchmark comparison | Within 5% of the baseline |
+Every release ends with R1's regression against the base release's frozen
+baseline, checked at GR ([PF-GAT-GR](#pf-gat-gr-gr--release-ready)); GS and GE
+check it for their paths. The run is frozen as the release's own baseline, and
+every test mapped to a clarification still runs and passes. Static analysis,
+the security audit and the non-functional targets are checked by the gates of
+the phases the path passes, for what changed.
 
 ### PF-UPG-MTN Multi-Tenant Upgrades
 
-Where the system is provisioned per tenant, the release step carries additional
-decisions, all of which belong in the `TRP`:
+Where the system is provisioned per tenant, the hand-over of a release to the
+deployment process carries additional decisions, all of which belong in the
+`TRP`:
 
 - Simultaneous upgrade of all tenants, or a phased rollout
 - Tenant-specific feature flags
@@ -2179,9 +2114,9 @@ Changes before acceptance need none of this — that is the point of the
 DRAFT/REVIEWED stages.
 
 Once the specification as a whole has been built — a project that has passed a
-later gate, up to a running application — a change to it runs as a **change**
-in `tom_specs`' change mode ([PF-UPG-CHG](#pf-upg-chg-a-change-in-the-process)):
-Phase 0 is its change request and impact analysis, and its approval is gate G0.
+later gate, up to a running application — a change to it runs as a **release**
+([PF-UPG-CHG](#pf-upg-chg-a-change-in-the-process)): Phase 0 is its planning and
+impact analysis, and its approval is gate G0.
 
 ### PF-SUP-DOC Documentation Derivation
 

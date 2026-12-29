@@ -92,7 +92,7 @@ flowchart TB
 
 | Component | Where | Role | State | Owner |
 | --- | --- | --- | --- | --- |
-| VS Code extension | `tom_ai/vscode/tom_vscode_extension` | The tool the process is worked in: MD Browser, process engine, queue, runs, sessions, agents, about 225 `tomAi_*` tools, MCP server | today | vscode_extension |
+| VS Code extension | `tom_ai/vscode/tom_vscode_extension` | The tool the process is worked in: MD Browser, process engine, queue, lanes, sessions, agents, products and releases, more than 300 `tomAi_*` tools, MCP server | today | vscode_extension |
 | MD Browser | in the extension | Renders documents; answers, comments, marks, Grill me / Explain; Finish review round and gate buttons | today | vscode_extension |
 | Bundled binary | the extension's `bin/<platform>/` | `tomspecs`, compiled from `tom_specs_clitool`: every CLI tool as a command | today | tom_specs, vscode_extension |
 | TomSpecs code stack | `tom_ai/ai_build/` | The model, the nine SOM runtimes, the CLI tools, CodeSpecs, IR Specs, the conformance corpus (§4) | today | tom_specs |
@@ -109,8 +109,10 @@ flowchart TB
 
 Every TomSpecs project is worked in the VS Code extension today. Tom UAM, the
 first project, went through Phases 1 and 2 and is in Phase 3 with it. The
-process runs up to Phase 4 with full tool support; Phases 5 to 8 have their
-steps defined (§5) but no TomSpecs-specific tools (§7).
+process runs up to Phase 4 with full tool support, and its release tools serve
+Phase 0, every review round, the take-in and replay, the dependency update, the
+test derivation check and the release phase R (§3.4, §7); Phases 6 and 7 have
+their steps defined (§5) but no TomSpecs-specific tools.
 
 ### 3.1 The MD Browser
 
@@ -134,8 +136,10 @@ gate's decision in one click.
 
 ### 3.2 The process engine and the PROCESS view
 
-The engine reads a process definition from `_ai/processes/<id>/` and keeps a
-quest's position per run in `process-state.<quest>[.<run>].yaml`. It supports:
+The engine reads a process definition from `_ai/processes/<id>/`. Every
+process runs on a todo: its position, its whole process stack, its variables
+and the lane its queue items go to are the todo's process entry, an item of its
+`processes` list (`tom_specs_release_cycles.md` §RCY-EXT-PRC). It supports:
 
 - phases, steps and sub-steps; repeatable levels;
 - gates with `onFail`, and post-gate todos;
@@ -143,20 +147,30 @@ quest's position per run in `process-state.<quest>[.<run>].yaml`. It supports:
   agent where needed);
 - subprocesses and branches on a stack, with inputs and outputs, and follow-up
   processes;
-- runs: several process positions per quest, each with its own chat variables,
-  sessions and queue lane.
+- state-only processes: a flow facet whose status and history live in the
+  todo's process entry, moved with `tomAi_setFlowStatus`;
+- process items, which run a whole process on its todo step after step.
 
-The PROCESS view shows the position and moves it: **Proceed** queues the step's
-prompt and moves on once that prompt and what it queued are done; **Decide…**
-takes the decision after a gate, a phase end or a repeatable level. The process
-editor and the branching editor edit definitions.
+The PROCESS view shows one todo's process, the focus process, and moves it:
+**Proceed** queues the step's prompt and moves on once that prompt and what it
+queued are done; **Decide…** takes the decision after a gate, a phase end or a
+repeatable level (`tom_specs_release_cycles.md` §RCY-EXT-PRV). *Start
+process…* in the todo panel, or `tomAi_startProcess`, puts a process on a todo.
+The process editor and the branching editor edit definitions.
 
 ### 3.3 Runs, queue, sessions and agents
 
-- **The queue** sends prompts one lane per run, in parallel across runs: walks
-  over a todo group (`<prefix>*`), pre-prompts and follow-ups, done
-  notifications to any quest, run or session, waits for the user and for
-  background work. A `decision-needed` todo holds the walk.
+- **Runs are lanes** of the queue: each with its settings, sessions
+  (`<session>@<run>`), chat variables and default role, and no position of its
+  own; one lane carries several todos' processes. Every quest has the standard
+  lanes `default`, `planning`, `quest-keeper` and `quest-master`, and every
+  release in work its release lane `rel-<product>-<x>_<y>_<z>`
+  (`tom_specs_release_cycles.md` §RCY-EXT-LAN).
+- **The queue** sends each lane's prompts in order, the lanes in parallel:
+  walks over a todo group (`<prefix>*`), todo, group and process items,
+  pre-prompts and follow-ups, done notifications to any quest, lane or session,
+  waits for the user and for background work. A `decision-needed` todo holds
+  the walk.
 - **Sessions** keep a conversation: continued, per prompt or per queue
   iteration, each with its profile and its own trails and memory.
 - **Agent transports:** the Claude Agent SDK, the direct Anthropic API,
@@ -185,7 +199,58 @@ status, merge, decide conflicts). Further tool sets:
   (`tomspecs :ir-map`),
   status and runbooks;
 - **plain Markdown:** DocSpecs sections and question blocks in any `.md`, used
-  for the process' own working documents.
+  for the process' own working documents;
+- **the release tools:** the release commands of the bundled `tomspecs`, run
+  by the extension's release tools on a release named `<product>@<version>`,
+  never by a path (the table below).
+
+The release commands take every document, folder and git reference as an
+argument and assume no layout; the extension's tools follow the
+`<product folder>/releases/<version>/` convention and pass the paths
+(`tom_specs_release_cycles.md` §RCY-FLD-ARG). Each command's options, reads,
+writes and refusals are in the clitool's documents: `doc/release_tools.md`
+(release folders, round end, section history, diff, impact set, release
+report, change set, merge, take-in, replay, dependency update, candidates
+sync), `doc/process_checks.md`, and the README's command table "The `tomspecs`
+binary"; each tool's arguments and refusals are the extension's
+`doc/llm_tools.md` (sections 4.23c to 4.23e, and the long forms in its
+section 10), its views and
+pages `doc/releases_and_collaboration.md` and `doc/quick_reference.md`.
+
+| `tomspecs` command | What it does | Extension tool |
+| --- | --- | --- |
+| `:spec-release-create` | A release folder created from its base release's folder: documents copied with heading change ids stripped, a new `PRM` with the base's open state | `tomAi_createReleaseFolder`; `tomAi_startRelease` runs it as the release start's first step (then the release todo, lane and lease) |
+| `:spec-round-end` | A review round ended: the round change report, then the release change marks removed | `tomAi_specRoundEnd` |
+| `:spec-section-history` | One section's history through a release, from its round reports | `tomAi_sectionHistory`; the MD Browser's section-history badge |
+| `:spec-diff` | The semantic diff of two versions of a specification | `tomAi_specDiff` |
+| `:spec-impact-walk`, `:spec-impact-set` | The impact walk of the documents; the impact set from the walk and the verdicts, with the generated part of its evaluation | `tomAi_specImpactWalk`; `tomAi_releaseImpact` |
+| `:spec-release-report` | The release change report: the round reports, the base-to-release report, the completeness check, the generated artefacts | `tomAi_releaseReport` |
+| `:spec-change-set` | The change set written into the `PRM` | `tomAi_planChangeSet` |
+| `:spec-merge` | The three-way merge of two versions of a specification against their common base | none of its own: the take-in and the merge driver merge with it |
+| `:spec-take-in` | Another line's released release taken into a release in work, up to the end of its Phase 3 | `tomAi_takeIn` |
+| `:spec-replay` | Another line's released release replayed as a new patch release, or recorded as owed | `tomAi_replay` |
+| `:spec-dep-check` | The dependency double check: the `PRM`'s dependency changes and change items against the todo files | `tomAi_checkDependencies` |
+| `:spec-dep-update` | The dependency update: file, back-sync, check, the planning state into the `PRM` | `tomAi_syncDependencies`, `tomAi_fileDependencyChanges`, `tomAi_addDependencyChange` |
+| `:spec-candidates-sync` | The candidates group kept level with the specification's open scope | `tomAi_syncSpecTodos` |
+| `:spec-sync-check`, `:spec-sync-agree` | The shared sections checked against each partner; the agreed versions written | `tomAi_checkSyncPoints` |
+| `:spec-consolidate` | The consolidation of a major: what its released releases delivered | `tomAi_consolidate` |
+| `:spec-major-baseline` | The history reset at a major and the clarification merge | `tomAi_majorBaseline` |
+| `:spec-release-view` | What the documents say for a release, filtered by the features it delivers | `tomAi_releaseView` |
+| `:spec-release-notes` | A release's notes | `tomAi_releaseNotes` |
+| `:spec-trace` | A change item traced to its sections, areas, code and tests, or a section back to its items | `tomAi_specTrace` |
+| `:spec-derivation-check`, `:spec-suite-check`, `:spec-regression` | The defect checks: tests derived from criteria, examples and clarifications; the tests mapped to clarifications in the suite; the regression against the base release's frozen baseline | `tomAi_defectCheck` |
+| `:spec-red-green` | A defect item's regression tests run on the base and on the release | `tomAi_defectRedGreen` |
+| `:spec-merge-driver` | The git merge driver of `*.tomspecs.yaml`, its registration and the merged renditions (§4.4) | none: registered by hand per clone |
+| `:spec-root-migrate` | A spec root in the layout before releases moved into its first release folder (§4.5) | `tomAi_migrateSpecRoot` |
+
+Around the commands, the extension's release tools plan and run the release
+itself: the release todo (`tomAi_createReleaseTodo`, `tomAi_updateReleaseTodo`,
+`tomAi_queueReleaseTodo`, `tomAi_releaseTodoAction`, `tomAi_getReleaseState`),
+the release lease (`tomAi_claimReleaseLease`), the candidates
+(`tomAi_planReleaseCandidates`, `tomAi_proposeChangeItem`,
+`tomAi_decideCandidate`), the release branches (`tomAi_createBranch`,
+`tomAi_mergeBranch`) and the issues of a release (`tomAi_issueClosingSteps`);
+the families are listed in `tom_specs_release_cycles.md` §RCY-EXT-PAG.
 
 `doc/tomspecs_agent_workflow.md` in the extension is the recipe an agent
 follows.
@@ -227,8 +292,11 @@ sequenceDiagram
 
 ### 3.7 What today's setup does not cover
 
-- **Phases 5 to 8.** Their steps exist; no TomSpecs tool serves test
-  derivation, acceptance against the QAP, release or rollout (§7).
+- **Phases 6 and 7, and the hand-over.** Their steps exist; no TomSpecs tool
+  serves implementation or acceptance against the QAP, and the deployment
+  after the release phase belongs to the product's deployment process
+  (`tom_specs_release_cycles.md` §RCY-PTH-REL). The test derivation and the
+  release phase have their checks (§7).
 - **Reviewers without VS Code.** A team review hands out copies as files in
   its review folder (`reviews/<review>/`: `round-<n>/outbound/base/` out,
   `returned/<member>/` back, SOM §11.9.9 *The review folder*); the user
@@ -281,16 +349,19 @@ The command table with every command's options is the clitool README's
 
 ### 4.3 Renditions and linked sections
 
-Two planned additions change what every front end shows:
+Two parts of the stack shape what every front end shows:
 
-- **The reading view** (the reading_view idea, `01a..06a_rdv*`): the
-  `*.tomspecs.yaml` / `*.tomspecs.md` names, a reading notation owned by
-  DocSpecs, form tables in the standard rendition, readable renditions with a
-  merge back, and their rendering in the MD Browser and `tom_specs_editor`.
-- **Linked sections** (the section_automation idea): link annotations in the
-  model, validation of a project's document set, and the runtime operations
-  sync report, backfill, prefill and derived fields, with tools and commands for
-  each.
+- **The reading view**: the `*.tomspecs.yaml` / `*.tomspecs.md` names, a
+  reading notation owned by DocSpecs, form tables in the standard rendition,
+  and readable renditions with their merge back (`tomspecs :spec-readable`,
+  `tom_specs_clitool`'s `doc/process_checks.md`), rendered in the MD Browser
+  and read in the document editor (`tom_specs_editor_specification.md` §13).
+- **Linked sections**: the link annotations of the model
+  (`tom_specs_model_rules.md` §9.7), the validation of a project's document set
+  and the operations that keep the places it shares level — the sync report,
+  backfill, prefill and derived fields (`tomspecs :spec-sync-report`,
+  `:spec-backfill`, `:spec-prefill`, `:spec-derive-fields`, each with its
+  extension tool).
 
 ### 4.4 Merging specifications in git
 
@@ -374,13 +445,16 @@ command assumes none).
 
 ## 5. The processes the tools run
 
-Five processes in `_ai/processes/` are what a host runs for TomSpecs work.
+The processes in `_ai/processes/` a host runs for TomSpecs work. Every
+process runs on a todo, in a lane (§3.2, §3.3).
 
 | Process | What it is for | Shape |
 | --- | --- | --- |
-| `tom_specs` | The creation process of `tom_specs_project_flow.md`, for every specification run of a product's life: the initial development and every release (patch, minor, major, emergency) | Phase 0 (release start, planning and impact) and Phases 1–8 on the initial-development and full paths, Phase S on the short path, Phase E on the emergency path, Phase R on every path; gates G0–G8, GS, GE and GR with their checklists (`tom_specs_gate_checklists.md`); the Phase 2 and 3 step plan with step folders |
-| `tom_specs_take_in` | Another line's released release taken into a release in work, started as a subprocess from a step of Phases 0–3 | One step (merge, conflicts, `takenIn`, `repeatFrom`) and its review |
+| `tom_specs` | One process for every run of an application's life: the initial development and every release (patch, minor, major, emergency). It runs on the release's release todo (`group_kind: release`), in the release lane `rel-<product>-<x>_<y>_<z>`; its run parameters (`release-kind`, `release-version`, `release-line`, `release-path`, `release-folder`, `active-change-items`, …) are the todo's process entry | Phase 0 (release start, planning and impact) on every run; then one of four paths — the initial development (Phases 1–8), the full path (the Phases 1–7 the change set touches), the short path (Phase S), the emergency path (Phase E) — and the release phase R, which every path shares; gates G0–G8, GS, GE and GR with their checklists (`tom_specs_gate_checklists.md`); the Phase 2 and 3 step plan with step folders. The paths: `tom_specs_release_cycles.md` §RCY-PTH; where the process state lives: `tom_specs_release_cycles.md` §RCY-EXT |
+| `tom_specs_take_in` | Another line's released release taken into a release in work (`tomAi_takeIn`), a subprocess started from a step of Phases 0–3 of `tom_specs` | One step (merge, conflicts, `takenIn`, `repeatFrom`) and its review; the step that started it goes on or moves back to `repeatFrom` |
 | `team_document_review` | A review round by a team, started as a subprocess from a review step | Distribute (prepare, collect, check) and consolidate (merge, review, iterate, hand back) |
+| `release-master` | The release master of a release's lane: the release's message, event and check items, one prompt each, between the release's process steps | One step in five points: read, classify, read the release state, answer or act or escalate, record |
+| `negotiation`, `pull-request`, `candidate`, `tracking` | State-only processes on todos (a flow facet `<id>.flow.yaml`, no prompts): a dependency change negotiated with a provider, contributed as a pull request, a candidate proposed or accepted, the requester's view of a request (`tom_specs_release_cycles.md` §RCY-DEP-PRC) | Statuses, transitions and an end mapping onto the todo's core status; moved with `tomAi_setFlowStatus`, read with `tomAi_getTodoProcesses` |
 | `idea_to_todos` | From an idea to filed todos in the quests it affects | Idea, blueprint, deepening, todos; four gates |
 | `process_design` | Designing or revising a process, this one included | Intent, design, generation; three gates |
 
@@ -389,25 +463,27 @@ step's todos, and queues one walk per todo group plus a closing item.
 
 **What a host must provide to run them:**
 
-1. **A process engine** with runs, the position stack, conditions, decision
-   steps, gates with `onFail`, post-gate todos, subprocesses with inputs and
-   outputs.
-2. **A queue** with todo walks, process items, named sessions, and a pause on
-   `decision-needed` todos.
+1. **A process engine** with processes on todos, the position stack,
+   conditions, decision steps, gates with `onFail`, post-gate todos,
+   subprocesses with inputs and outputs, and state-only processes.
+2. **A queue** of lanes with todo walks, process items, named sessions, and a
+   pause on `decision-needed` todos.
 3. **User-action steps:** "your turn" and confirm-done.
 4. **The template engine:** file includes, chat variables, run parameters, and
    the Assist prompts (Finish review round, gate decision, Grill me, Explain).
-5. **Chat variables per run**, with `process-subject`.
+5. **Chat variables per lane**, with `process-subject`.
 6. **Asking:** questions with choices; documents with Finish review round, gate
    and decision buttons.
 7. **The MD Browser:** answering, commenting, marks, Grill me / Explain,
    document links per step.
-8. **The annotation, spec, team-review and CodeSpecs tools** (§3.4).
-9. **Todo tools:** id generation, cross-quest todos and `blocked_by`.
+8. **The annotation, spec, team-review, CodeSpecs and release tools** (§3.4),
+   with the bundled `tomspecs`.
+9. **Todo tools:** id generation, cross-quest todos, reference todos,
+   `blocked_by`, products, and the release todo with its release phase todos.
 10. **Process authoring:** validation, writing a definition, the process
     editor.
-11. **Shell and git** for branches, clones, commits and pull requests (change
-    mode, closing items).
+11. **Shell and git** for release branches, clones, commits, the release tag
+    and pull requests (closing items).
 
 Today only the VS Code extension provides all eleven.
 
@@ -594,17 +670,25 @@ sequenceDiagram
 
 ### 7.1 Per phase
 
+The phases and paths are those of `tom_specs_release_cycles.md` §RCY-PTH. In a
+release in work every spec write tool writes release change marks naming the
+active change items, and every review round ends with `tomAi_specRoundEnd`;
+the rows below do not repeat it.
+
 | Phase | Today | Planned |
 | --- | --- | --- |
-| 0 Change intent and impact | VS Code extension: the change mode's steps, question rounds, the CodeSpecs query and trace tools | Runtime and quest application; the impact-walk tool (`tom_spec_change5_akin-som-impact-walk`) |
+| 0 Release start, planning and impact | VS Code extension: the release start (`tomAi_startRelease`); a major's baseline and stage plan (`tomAi_majorBaseline`, `tomAi_consolidate`); planning (`tomAi_planReleaseCandidates`, `tomAi_planChangeSet`, `tomAi_syncDependencies`, `tomAi_checkDependencies`); intent rounds as question rounds; the impact walk and impact set (`tomAi_specImpactWalk`, `tomAi_releaseImpact`); the CodeSpecs query and trace tools | Runtime and quest application |
 | 1 Project Idea | VS Code extension: question rounds, MD Browser | Runtime, quest application |
-| 2 Solution Blueprint | VS Code extension: spec tools, MD Browser review, team review, process checks, gates | Runtime, quest application; reviewers in Webwork's Review area; the reading view; set validation (section_automation) |
-| 3 Detailed Specifications | as Phase 2, over twelve documents; the Blueprint kept level by hand | as Phase 2; prefill and backfill (section_automation) |
-| 4 CodeSpecs | VS Code extension: the CodeSpecs tools over the bundled `tomspecs` | Runtime with `tomspecs`; extract and IR comparison for changes (`tom_spec_change6_akin-codespecs-extract-comparison`) |
-| 5 Test Derivation | steps defined; `testkit` from the agent, with its expected-to-fail convention for the tests a change makes false (`(FAIL <change-id>)`, `testkit :expected-fail`, the archive `test/archived/<change-id>/`); no TomSpecs tool | open |
-| 6 Implementation | steps defined; agent work; no TomSpecs tool | open |
-| 7 Application Candidate | steps defined; no TomSpecs tool | open |
-| 8 / 8C Release, or regression and pull request | steps defined; `gh` for the pull request | open |
+| 2 Solution Blueprint | VS Code extension: spec tools, MD Browser review, team review, process checks, set validation (`tomAi_specSyncReport`), gates | Runtime, quest application; reviewers in Webwork's Review area; the reading view |
+| 3 Detailed Specifications | as Phase 2, over twelve documents; prefill, backfill and derived fields (`tomAi_specPrefill`, `tomAi_specBackfill`, `tomAi_specDeriveFields`); a take-in from another line (`tomAi_takeIn`, Phases 0–3) | as Phase 2 |
+| 4 CodeSpecs | VS Code extension: the CodeSpecs tools over the bundled `tomspecs`; the trace of a change item (`tomAi_specTrace`) | Runtime with `tomspecs`; extract and IR comparison for changes |
+| 5 Test Derivation | `testkit` from the agent, with its expected-to-fail convention for the tests a change makes false (`(FAIL <change-id>)`, `testkit :expected-fail`, the archive `test/archived/<change-id>/`); the derivation check (`tomAi_defectCheck` `derivation`) | Runtime |
+| 6 Implementation | agent work; a defect item's red-green evidence (`tomAi_defectRedGreen`) | open |
+| 7 Application Candidate | steps defined; the gate checks every defect item's evidence; no TomSpecs tool of its own | open |
+| 8 Release Candidate | steps defined; no TomSpecs tool | open |
+| S Short path | as Phases 1–3 for the sections the impact set names, then the delta, tests and implementation as Phases 4–6; the derivation check and the regression at S2 and gate GS (`tomAi_defectCheck`) | as those phases |
+| E Emergency path | as Phase S for the emergency's items, the derivation check at E3, the regression at gate GE (`tomAi_defectCheck`); the release as Phase R | as those phases |
+| R Release | the regression and suite check (`tomAi_defectCheck` `regression`, `suite`; the frozen baseline with `freeze`); the release change report (`tomAi_releaseReport`); the release notes and view (`tomAi_releaseNotes`, `tomAi_releaseView`); the dependency update; the tag and merge (`tomAi_mergeBranch`); the issue closing steps (`tomAi_issueClosingSteps`) | Runtime |
 
 ### 7.2 Per activity
 
@@ -613,11 +697,18 @@ sequenceDiagram
 | Authoring | Agent through the `tomAi_spec*` tools; the user in the rendition or YAML; `tom_specs_editor` for model-driven editing | `tom_specs_editor` in Webforge; the tools in the runtime |
 | Question rounds | `tomAi_askUser`; question blocks answered in the MD Browser | Asks as runtime requests answered by any host; Webwork for reviewers |
 | Review | MD Browser; team review rounds with files carried by hand | MD Browser counterpart in Webforge; Webwork's Review area and review consolidation; the shared component |
-| Gates | Gate prompts and checklists; gate buttons or Decide… | The same through the runtime in any host; gates taking in answers (`tom_spec_change11_akml-gates-take-in-answers-and-recommend`); the gate layout (`later4_akmt-tom-specs-gates-with-new-process-features`) |
-| Process engine and runs | VS Code extension | Runtime |
+| Gates | Gate prompts and checklists; gate buttons or Decide… | The same through the runtime in any host; gates taking in answers and recommending; the gate layout |
+| Process engine and lanes | VS Code extension | Runtime |
 | Queue and agents | VS Code extension | Runtime |
 | CodeSpecs and IR | Extension tools over the bundled `tomspecs` | Runtime over `tomspecs` |
-| Status and supervision | PROCESS and RUNS views (one machine); the status matrix per specification (`tomspecs :spec-status`) | The runtime remote control; the quality dashboard (§11) |
+| Release planning | RELEASE PLANNING page, CANDIDATES and INCOMING REQUESTS views; `tomAi_planReleaseCandidates`, `tomAi_planChangeSet`, `tomAi_proposeChangeItem`, `tomAi_decideCandidate`, `tomAi_syncSpecTodos` | Runtime |
+| Impact | `tomAi_specImpactWalk`, `tomAi_releaseImpact` (`tomspecs :spec-impact-walk`, `:spec-impact-set`) | Runtime |
+| Round end | `tomAi_specRoundEnd` (`tomspecs :spec-round-end`); a section's history from the round reports (`tomAi_sectionHistory`, the MD Browser's badge) | Runtime |
+| Take-in | the `tom_specs_take_in` subprocess with `tomAi_takeIn` (`tomspecs :spec-take-in`), its conflicts decided with `tomAi_specDecideConflicts` | Runtime |
+| Replay | `tomAi_replay` (`tomspecs :spec-replay`) | Runtime |
+| Dependency update | `tomAi_syncDependencies`, `tomAi_fileDependencyChanges`, `tomAi_addDependencyChange`, `tomAi_checkDependencies` (`tomspecs :spec-dep-update`, `:spec-dep-check`); shared sections with `tomAi_checkSyncPoints`; the DEPENDENCIES view | Runtime |
+| Release report | `tomAi_releaseReport` (`tomspecs :spec-release-report`), `tomAi_releaseNotes`, `tomAi_specDiff` | Runtime |
+| Status and supervision | PROCESS and RUNS views (one machine); the status matrix per specification (`tomspecs :spec-status`); RELEASES, RELEASE EXPLORER and the WORKSPACE RELEASE MAP (`tomAi_getReleaseState`, `tomAi_getReleaseMap`) | The runtime remote control; the quality dashboard (§11) |
 
 ## 8. Data and files every tool shares
 
@@ -626,19 +717,40 @@ writers apart: one implementation writes `_ai` (today the extension, later the
 runtime), and documents are written through the SOM runtimes with a revision
 check, refused when the file changed since it was read.
 
+A product's specification lives in its **release folders**,
+`<product folder>/releases/<version>/`, one per release; a release folder is
+what the tools call a spec root (`tom_specs_release_cycles.md` §RCY-FLD-LAY),
+written `<release>` below. The product folder holds the product's `README.md`
+with its table of releases. A spec root in the layout before releases holds the
+same folders directly until it is moved (§4.5). A released folder is the record
+of its release and is never written again (`tom_specs_release_cycles.md`
+§RCY-FLD-REC).
+
 | Data | Where | Written by | Read by |
 | --- | --- | --- | --- |
-| TomSpecs documents and renditions | `<spec-root>/…/*.tomspecs.yaml` and `.md` (renamed `*.tomspecs.*` by the reading view) | spec tools, `tom_specs_editor`, the user | every tool |
+| Release folder | `<product folder>/releases/<version>/`, created from its base release's folder (the initial development's without a base) | `tomspecs :spec-release-create` (`tomAi_createReleaseFolder`, `tomAi_startRelease`) | every release tool |
+| Release document `PRM` | `<release>/<product>.prm.tomspecs.yaml` and its `.md` rendition: the release part, the change set, the providers and dependency changes, the synchronization points, the take-ins, the delivery record | the release start, `:spec-change-set`, `:spec-dep-update`, the spec tools (change items, intent), `:spec-round-end` | every release tool, the release views |
+| TomSpecs documents and renditions | `<release>/documents/<project>.<abbr>.tomspecs.yaml` and `.tomspecs.md`, the release's own copy of the specification | spec tools (release change marks in a release in work), `tom_specs_editor`, the user | every tool |
+| Idea documents | `<release>/ideas/` (the initial development and a major only) | the process | Phase 1 |
 | Review annotations | inside the documents (SOM §11.9) | spec tools, MD Browser, `tom_md_editor` | every review surface |
-| Step folders | `<spec-root>/phase<N>_…/<NN_step>/` with `revision.md` (the commit the documents stood at when the step began), `answers.md`, review documents, `consistency.md` — never a copy of the documents | the agent | the user (MD Browser) |
+| Step folders | `<release>/phase<N>_…/<NN_step>/` with `revision.md` (the commit the documents stood at when the step began), `answers.md`, review documents, `consistency.md` — never a copy of the documents | the agent | the user (MD Browser) |
+| Round change reports | `<review step folder>/<NN>_Review round <n>/<round>.change-report.md`, one per review round (`<round>` the `--round` given, else the folder's name) | `:spec-round-end` (`tomAi_specRoundEnd`) | `:spec-section-history`, `:spec-release-report`, `:spec-diff` (a round's end commit), the gates |
+| Release change report | `<release>/change_report/`: `index.md`, `rounds/<nn>_<round>.change-report.md`, `base-to-release.change-report.md`, `generated-artefacts.md` | `:spec-release-report` (`tomAi_releaseReport`) | the release review, gate GR |
+| Impact set | `<release>/impact/`: `walk.json` (the impact walk), `verdicts.yaml` (the change analyst's verdicts), `impact_set.yaml`, `evaluation.md` (its generated part, then the analyst's evaluation), `backlinks.json` (carried from the base), `take_in_<version>.md` (a take-in's overlap report) | `:spec-impact-walk`, the agent, `:spec-impact-set` (`tomAi_releaseImpact`), `:spec-take-in` | every later step, the take-in, the trace |
+| Section-history cache | `<release>/.section-history/`, git-ignored, regenerated when a round report is newer | `:spec-section-history` (`tomAi_sectionHistory`) | the MD Browser's section-history badge |
+| Test mapping, frozen baseline | `<release>/quality/tests_map.yaml`, `<release>/quality/baseline/`, `<release>/quality/inverted.yaml` | Phases 5 and 6; `:spec-regression --freeze` | the impact set, the trace, the defect checks |
+| Check results | `<release>/results/<check>.json` (`dep-check.json`, `sync-check.<partner>.json`, `trace.<item>.json`, …) | the release-wide tools | the DEPENDENCIES view, the RELEASE EXPLORER |
+| Agreed versions of shared sections | `<release>/sync/<partner>/<section id>.agreed.tomspecs.yaml` | `:spec-sync-agree` (`tomAi_checkSyncPoints`) | `:spec-sync-check` |
+| Consolidation of a major | `<product folder>/consolidation/major-<n>.md` | `:spec-consolidate` (`tomAi_consolidate`) | `:spec-major-baseline`, a major's stage plan |
 | Team review rounds | review folder `reviews/<review>/` with `review.yaml` and per round `round-<n>/` (`outbound/base/`, optional `outbound/<member>/`, `returned/<member>/`, `consolidated/` with `merge-report.json`); the state is read from the folder (SOM §11.9.9 *The review folder*); a round folder of the layout before is converted on first use | team-review tools; the members; Webwork's Team Review (planned) | team-review tools, MD Browser; Webwork's Review areas (planned) |
-| Gate checklists, reports, evidence | `<spec-root>/gates/`, `<spec-root>/quality/evidence/gates/` (`tom_specs_gate_checklists.md`) | gate prompts | the user, the next gate, `tomspecs :spec-status` |
-| Status matrix | `<spec-root>/quality/status.md`, derived from the documents, step folders and gate reports | `tomspecs :spec-status` | the user (MD Browser), commit messages (`--summary`) |
-| Process checks data | `<spec-root>/checks/` (`tom_specs_clitool/doc/process_checks.md`) | the project | `tomspecs :spec-*` |
-| CodeSpecs extracts, gate record, IR | `<spec-root>/generated-doc/codespecs_extracts/`, `<spec-root>/irspecs/` | CodeSpecs tools | the authoring steps, the mappers |
-| Process definitions | `_ai/processes/<id>/` | process editor, `process_design` | the engine |
-| Process position | `_ai/quests/<quest>/process-state.<quest>[.<run>].yaml` | the engine | every host |
-| Todos | `_ai/quests/<quest>/todos.<quest>.todo.yaml` | agents, the todo panels | the queue, every host |
+| Gate checklists, reports, evidence | `<release>/gates/`, `<release>/quality/evidence/gates/` (`tom_specs_gate_checklists.md`) | gate prompts | the user, the next gate, `tomspecs :spec-status` |
+| Status matrix | `<release>/quality/status.md`, derived from the documents, step folders and gate reports | `tomspecs :spec-status` | the user (MD Browser), commit messages (`--summary`) |
+| Process checks data | `<release>/checks/` (`tom_specs_clitool/doc/process_checks.md`) | the project | `tomspecs :spec-*` |
+| CodeSpecs extracts, gate record, IR | `<release>/generated-doc/codespecs_extracts/`, `<release>/irspecs/` | CodeSpecs tools | the authoring steps, the mappers |
+| Products | `products` of `_ai/quests/<quest>/quest.yaml` (id, name, description, product folder, projects) | PRODUCT MANAGEMENT, the product tools | every release tool |
+| Process definitions | `_ai/processes/<id>/` (`<id>.process.yaml`; a flow facet `<id>.flow.yaml`) | process editor, `process_design` | the engine |
+| Process state | the todo's `processes` entry: position, stack, variables and lane of a process with prompts; status and history of a state-only process (`tom_specs_release_cycles.md` §RCY-EXT-PRC) | the engine, `tomAi_setProcessState`, `tomAi_setFlowStatus` | every host |
+| Todos | `_ai/quests/<quest>/todos.<quest>.todo.yaml` and the quest's other todo files; the release todo and its release phase todos among them | agents, the todo panels | the queue, every host |
 | Queue, sessions, trails, memory | `_ai/…` | the engine | hosts |
 
 **The data flow of a team review round:**
@@ -705,8 +817,8 @@ working there; the process no longer depends on it.
 - **A quality dashboard.** The document status board is
   `tomspecs :spec-status`; the quality dashboard and weekly report of
   `tom_specs_project_flow.md` §PF-GAT-EVD are not built.
-- **Phases 5 to 8.** Which tools serve test derivation, acceptance, release and
-  rollout.
+- **Phases 6 to 8.** Which tools serve implementation, acceptance and the
+  release candidate beyond the defect checks (§7.1).
 - **Host transports and tools in the runtime.** Whether VS Code's language
   models and Copilot stay host transports, and whether runtime agents see
   editor tools, is open in the ai_runtime quest.

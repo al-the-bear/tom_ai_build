@@ -838,7 +838,8 @@ finding names, after the ten phases above:
 | `embeddedParse` | the YAML does not parse; the line is mapped back into the document |
 | `embeddedSchema` | a schema error, one per error, with its JSON path |
 | `embeddedDuplicateKey` | a `shape: list` value with an `itemKey`: an entry without the key, or two entries with one key value (reported at the second) |
-| `embeddedSchemaNotFound` | the schema the member names is neither a readable path nor a known `$id` |
+| `embeddedSchemaNotFound` | the schema the member names is neither a readable path nor a known `$id`, or a schema it `$ref`s is not found; the rest still validates |
+| `embeddedSchemaUnsupported` | the schema uses a keyword the runtime's checker does not support (named with its place in the schema); the rest of the schema is still checked |
 | `embeddedComments` | a warning: the block holds YAML comments, which the canonical writing drops |
 
 **Section ids in prose (phase 12).** After the embedded members, every value
@@ -1554,7 +1555,8 @@ same rules before a rendition is written. The parser skips any
   `codeSpec` is.
 - **`changes` — the heading change ids of a release:** the change items whose
   release change marks (§11.9.3) changed a value of the section, in the same
-  key-value region, written **after** `codeSpec` and `units`:
+  key-value region, written **after** `codeSpec` and `units`
+  (`tom_specs_release_cycles.md` §RCY-MRK-HDG):
 
   ```markdown
   ## <!--[FRE-REQU-TENANT-REACH] changes="CHI-ITEM-3,CHI-ITEM-7"--> Tenant reach
@@ -1660,7 +1662,7 @@ no anchors:
        spec:
          provider: PRV-PROV-1
          form: candidate
-         interface: IIS/externalInterfaces/INTE-LST-4
+         interface: IIS/externalInterfaces/EIE-INTE-LST-4
          neededBy:
            changeItems: [CHI-ITEM-1]
            byContract: phase4
@@ -1670,8 +1672,8 @@ no anchors:
    - **Canonical writing.** A runtime writes the value (`setEmbedded`) as
      canonical YAML: the keys of a mapping in the order the schema declares
      them (a todo's in the todo model's field order), two-space indent, block
-     style only (no flow style), so rewriting an unchanged value changes no
-     byte. Every writer of an embedded value goes through it; none edits the
+     style only (no flow style), strings quoted only where YAML needs it, so
+     rewriting an unchanged value changes no byte. Every writer of an embedded value goes through it; none edits the
      YAML text by hand. `embedded()` answers the parsed value, and the value
      stays readable as its text.
    - **Comments.** The canonical writing keeps no YAML comment, so a comment in
@@ -2334,7 +2336,11 @@ There are three kinds:
   either.
 
 A team review adds four notations on top of these: attribution tokens,
-individual answers, conflict blocks and `open:` answers (§11.9.8).
+individual answers, conflict blocks and `open:` answers (§11.9.8). A release
+in work adds one more: the **release change mark**, an insert, delete or
+substitute mark followed by a change-item token naming the change items it
+serves (`{#CHI-ITEM-3,CHI-ITEM-7}`), never decided in a review, with the
+section's heading change ids beside it (`changes`, §11.2; both §11.9.3).
 
 **Annotations last one review round.** They are the working state of a review,
 not content, and they leave the document when the round's changes are taken
@@ -2786,7 +2792,7 @@ reported, never applied.
 
 **Release change marks.** Every change a release makes to its documents is
 marked, and every mark names the change items it serves
-(`tom_specs_release_cycles.md`, change marks and change reports). A
+(`tom_specs_release_cycles.md` §RCY-MRK-INL). A
 **release change mark** is an insert, delete or substitute mark followed by a
 **change-item token** `{#…}` naming its change items:
 

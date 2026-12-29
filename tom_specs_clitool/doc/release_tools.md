@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set`, `:spec-merge`, `:spec-take-in`, `:spec-replay`, `:spec-dep-update` and `:spec-candidates-sync`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set`, `:spec-merge`, `:spec-merge-driver`, `:spec-take-in`, `:spec-replay`, `:spec-dep-update` and `:spec-candidates-sync`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -17,6 +17,7 @@ dart pub global run tom_specs_clitool:tomspecs :spec-impact-set <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-release-report <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-change-set <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-merge <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-merge-driver <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-take-in <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-replay <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-dep-update <options>
@@ -43,6 +44,7 @@ paths.
 | `:spec-release-report` | `--release <folder> (--base <folder> \| --from-empty) --out <folder> [--reports <file>]... [--prm <file>] [--base-ref <ref>] [--release-ref <ref>] [--extracts <folder>] [--ir <folder>] [--code <folder>]... [--tests <folder>]... [--max-diff-lines <n>] [--overwrite] [--stage-folder <dir>] [--dry-run] [--json]` | Writes the release's change report; see [The change report of a release](#the-change-report-of-a-release). |
 | `:spec-change-set` | `--prm <file> [--blueprint <file>] (--ops <file> \| <shorthand>) [--stage-folder <dir>] [--expected-revision <rev>] [--dry-run] [--json]` | Writes the release's change set: change items added, taken, removed, dropped and moved; see [The change set](#the-change-set). |
 | `:spec-merge` | `(--base <set> \| --base-ref <ref>:<path>) (--ours <set> \| --ours-ref <ref>:<path>) (--theirs <set> \| --theirs-ref <ref>:<path>) [--repo <dir>] [--out <folder>] [--path <document path>] [--report <file.md>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Merges two versions of a specification against their common base; see [The three-way merge](#the-three-way-merge). |
+| `:spec-merge-driver` | `<base> <ours> <theirs> <path>`, or `(--install \| --install-hook \| --check \| --uninstall \| --render-merged [--from <rev>]) --repo <dir> [--json]` | The git merge driver of `*.tomspecs.yaml`: merges the three versions git passes with the three-way merge, or registers the driver in a clone, checks, uninstalls, or regenerates the renditions of the merged documents; see [The git merge driver](#the-git-merge-driver). |
 | `:spec-take-in` | `--release <folder> --from <folder> --base <folder> [--impact <file>] [--phase <n>] [--releases <dir>] [--report <file.md>] [--date <date>] [--author <id>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Takes another line's released release into a release in work; see [The take-in](#the-take-in). |
 | `:spec-replay` | `--items <folder> --onto <folder> --to <folder> --version <version> [--line <line>] [--select <item>]... [--releases <dir>] [--stage-folder <dir>] [--dry-run] [--json]`, or `--owe --release <folder> --items <folder> [--date <date>] [--stage-folder <dir>] [--dry-run] [--json]` | Sets up another line's released release as a new patch release, or records in a release in work that it owes that replay; see [The replay](#the-replay). |
 | `:spec-dep-update` | `--prm <file> --quests-root <dir> --owner-quest <quest> [--blueprint <file>] [--integration <file>] [--prm-set <file>…] [--provider-prm <file>…] [--root <dir>] [--prm-source <path>] [--phase-date <phase>=<date>…] [--gate <id>] (--plan-out <file> \| --applied <file>) [--stage-folder <dir>] [--expected-revision <rev>] [--dry-run] [--json]` | The dependency update: plans what is to be filed, back-syncs the filed todos, checks, writes the planning state into the `PRM` and lists what a person decides; see [The dependency update](#the-dependency-update). |
@@ -54,6 +56,8 @@ equal and `1` when they differ, `:spec-impact-set` `1` when the verdicts
 have findings, `:spec-release-report` `1` when a change from the base is in
 no round report, `:spec-change-set` `1` when an operation is refused,
 `:spec-merge` and `:spec-take-in` `1` when conflicts are left,
+`:spec-merge-driver` `1` when conflict blocks or the text fallback are left,
+a `--check` finds something missing or `--render-merged` skips a document,
 `:spec-dep-update` `1` when the double check after the writes has findings,
 `:spec-candidates-sync` `1` when the plan has findings. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
@@ -862,6 +866,66 @@ Refused, exit `2`: `refMissing`, `pathMissing`, `notInGit`, `noRoot`,
 The decisions are the runtime's `mergeThreeWay` and `splitIntoFragments`
 (`tom_som_dart_runtime`, `lib/src/release/spec_three_way_merge.dart`, on the
 team review merge's engine); this command reads the sets and writes the
+result.
+
+## The git merge driver
+
+```bash
+tomspecs :spec-merge-driver --install --repo products/tom_uam
+tomspecs :spec-merge-driver --check --repo products/tom_uam
+```
+
+The git merge driver of `*.tomspecs.yaml` (`tom_specs_tooling.md` §4.4):
+when git merges a branch, a document both sides changed is merged by the
+three-way merge of `:spec-merge`, per section, list item, form field and
+value, instead of line by line.
+
+### The merge
+
+Git calls the driver with the four files it passes a merge driver (`%O %A %B
+%P`): `tomspecs :spec-merge-driver <base> <ours> <theirs> <path>`. The three
+versions are merged as [The three-way merge](#the-three-way-merge) merges
+them — list items by section id, form fields by name, values paragraph by
+paragraph, embedded YAML by key — and the result is written into `<ours>`,
+the file git takes as the merged one:
+
+| What | How |
+| --- | --- |
+| The sides | Each read with its own model stamp; an empty side (a file added on both sides has no base) is an empty document. All sides populate one root. |
+| The result | Written with the newer side's stamp, in the layout of ours where its values did not change, and read back before it is written: YAML that does not decode to the merged document is not written. |
+| Marks | Change marks and their change-item tokens stay as each side wrote them; heading change ids are merged as sets. |
+| Conflicts | A value both sides changed differently keeps its base, with a conflict block `X-<n>` carrying both, decided later as a review round's are (`tomAi_specDecideConflicts`). |
+| The text fallback | A side that holds leftover conflict markers, names no root of the model, does not parse or carries a stamp the installed model does not read, or sides populating different roots: merged as text by `git merge-file`, conflict markers and all, the reason on stderr. |
+
+One line on stderr says what was merged: the values merged, the items added,
+removed and moved, and the conflict blocks by id. Exit `0` clean; `1` with
+conflict blocks or after the text fallback, which leaves the file for a
+person to resolve before the merge is committed.
+
+### Registering the driver
+
+The driver is registered per clone, by hand; nothing is installed globally
+and nothing is scheduled. Each run takes `--repo <dir>` (any folder inside
+the clone) and runs alone; `--json` prints its result as JSON.
+
+| Option | What it does |
+| --- | --- |
+| `--install` | Adds `*.tomspecs.yaml merge=tomspecs` and `*.tomspecs.md merge=ours` to the clone's `.gitattributes` (commit it), and writes `merge.tomspecs.name`, `merge.tomspecs.driver = tomspecs :spec-merge-driver %O %A %B %P` and the `merge.ours` driver (`true`) into the local git config. Idempotent; a `merge.ours` driver another tool set is left as it is. |
+| `--check` | Reports what is missing: the attributes, the local config, `tomspecs` on `PATH`; and whether the hook is installed. Exit `1` when something is missing (the hook is optional). |
+| `--uninstall` | Removes the local config the driver wrote and its `post-merge` hook; `.gitattributes` is left as committed. |
+| `--install-hook` | Writes the opt-in local `post-merge` hook that runs `--render-merged` after every merge. A hook that is not the driver's is refused (`hookExists`), never overwritten. |
+| `--render-merged [--from <rev>]` | Regenerates the renditions of the `*.tomspecs.yaml` files added or changed between `--from` (default `ORIG_HEAD`) and `HEAD`. A document that does not read is skipped, named, and the run exits `1`. |
+
+Renditions are never merged: `merge=ours` keeps our side of every
+`*.tomspecs.md`, and the hook or `--render-merged` writes them again from the
+merged YAML; commit them with the merge.
+
+Refused, exit `2`: `notInGit` (`--repo` in no git repository), `hookExists`;
+two runs in one call, a merge without the four files, or a run without
+`--repo` are usage errors.
+
+The merge is the runtime's `mergeThreeWay` (`tom_som_dart_runtime`), the one
+`:spec-merge` runs; this command reads the files git passes and writes the
 result.
 
 ## The take-in

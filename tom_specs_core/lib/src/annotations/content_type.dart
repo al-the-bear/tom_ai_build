@@ -22,7 +22,7 @@
 ///   'The dependency changes of this release.',
 ///   mediaType: 'application/vnd.tom.tomspecs.dependency-changes+yaml',
 ///   schema: 'https://raw.githubusercontent.com/al-the-bear/tom_binaries/'
-///       'main/schemas/dependency-change/1.0/dependency-change.schema.json',
+///       'main/schemas/dependency-change/1.3/dependency-change.schema.json',
 ///   shape: 'list',
 ///   itemKey: 'id',
 /// )

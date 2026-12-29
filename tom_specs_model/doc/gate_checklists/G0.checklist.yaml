@@ -9,7 +9,7 @@
 formatVersion: 1
 gate: G0
 title: Release Planned
-checklistVersion: 2.1.0
+checklistVersion: 3.0.0
 criteria: tom_specs_project_flow.md §PF-GAT-G0
 document: the PRM, impact/impact_set.yaml, impact/evaluation.md
 items:
@@ -38,9 +38,9 @@ items:
     criterion: "Path decided"
     inspect: "release-path is full or short as you confirmed at 06; a major is full."
     method: query
-    how: "The run variable release-path (tomAi_readChatVariable), release-kind, and § Path of impact/evaluation.md with your confirmation; a short path against the impact set's measure (measure.subtrees, measure.newDocuments)."
+    how: "The run variable release-path (tomAi_readChatVariable), release-kind, and § Path of impact/evaluation.md with your confirmation; a short path against the impact set's measure (measure.subtrees, measure.newDocuments) and the analyst's judgement in § Path (no new entity or interface operation, no assumption broken)."
     evidence: "The variable's value, the confirmed path and the measure § Path cites."
-    pass: "release-path is full or short and equals the confirmed path; a major is full; a short path cites the computed measure: at most 12 subtrees written and no new document."
+    pass: "release-path is full or short and equals the confirmed path; a major is full; a short path cites the computed measure: at most 12 subtrees written and no new document, and § Path states that the change set adds no entity or interface operation and breaks no assumption."
   - id: G0-DEP-1
     criterion: "Dependency update clean"
     inspect: "The dependency update ran at planning without unhandled findings."

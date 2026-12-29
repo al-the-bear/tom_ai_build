@@ -212,7 +212,7 @@ generator of these schemas, not a consumer of a hand-written one. See the
 `D14ProductReleaseManagement` (`lib/src/product_release_management/`) is the
 **product and release management** document: what one release of a product does
 and when. The specification says what the system is; the `PRM` records the
-release. The method it serves is `tom_specs_release_cycles.md §RCY-PRM`; this
+release. The method it serves is `tom_specs_release_cycles.md` §RCY-PRM; this
 section states its classes and the rules its instance checks enforce.
 
 **Its classes.** Every class below the root routes
@@ -227,7 +227,7 @@ so no artifact is generated from it (§10.2 `ROUTE-TOTAL`).
 | `ChangeItemEntry.defectDetail` | `DefectDetail` (`DEFDET`) | On a category F item: the root cause (`f1TestNotDerived` … `f5ProviderBehavesOtherwise`), the clarifications, the regression tests and the escape note; the red-green evidence (`EvidenceRun`, `EVIRUN`: side, commit, date, result, its path under `evidence/<change item>/`) and every other place with the same gap (`GapClosure`, `GAPCLO`: the place and the change item that closes it). |
 | `providers` (`PRV-PROV-LST`) | `ProviderEntry` (`PRV`) | One entry per provider, its headline the provider's name: kind (`internalTomSpecs`, `internalOther`, `openSource`, `externalInfluenceable`, `externalProduct`), quest, repository, fork or organisation, product folder, and the process its dependency todos run through. |
 | `synchronizationPoints` (`SYNPOI-SYNC-LST`) | `SyncPointEntry` (`SYNPOI`) | Partner (a provider of this document) and partner release, position (`beforePhase4`, `beforeRelease`), state (`open`, `differences`, `agreed`, `decided`), the agreed date and the decision; the shared sections it covers (`sharedSections`, `SYNPOI-SHAR-REF`, references to the register entries `SHSEC`, §9.7.1). |
-| `dependencyChanges` | `DependencyChanges` (`DEPCH`) | The changes this release needs from its providers, as embedded YAML (§5.6): a list keyed by `id`, media type `application/vnd.tom.tomspecs.dependency-changes+yaml`, schema `dependency-change` 1.3 (`schemas/dependency-change/1.3/`). Each entry is a todo of the todo schema 1.3 of item type `dependency-change`, whose prose fields (`contentMediaType: text/markdown`) are the ones a release writes change marks into: its id `DEP-<n>`, its title, description, status and the other todo fields, `notes` for remarks, and under `spec` the provider (`PRV-PROV-<n>`), the form (`change`, `candidate`, `negotiation`, `fork`, `product`), the interface (a document path), what needs it (`neededBy`: change items, features, stages, `byContract` and `byImplementation` phases, and `release`, the later release that needs an entry filed ahead of it), the change items it changed for in this release, the todos the dependency update generated (`generated`: todo, flow, flow status, status), and the planning state the update writes (`state`: to-file, filed, accepted, agreed, in-work, available, refused, withdrawn; `plannedAvailability`, a date; for a candidate a TomSpecs provider took, `providerRelease` and `providerReleaseStatus`). |
+| `dependencyChanges` | `DependencyChanges` (`DEPCH`) | The changes this release needs from its providers, as embedded YAML (§5.6): a list keyed by `id`, media type `application/vnd.tom.tomspecs.dependency-changes+yaml`, schema `dependency-change` 1.3 (`schemas/dependency-change/1.3/`; the method: `tom_specs_release_cycles.md` §RCY-DEP-ENT). Each entry is a todo of the todo schema 1.3 of item type `dependency-change`, whose prose fields (`contentMediaType: text/markdown`) are the ones a release writes change marks into: its id `DEP-<n>`, its title, description, status and the other todo fields, `notes` for remarks, and under `spec` the provider (`PRV-PROV-<n>`), the form (`change`, `candidate`, `negotiation`, `fork`, `product`), the interface (a document path), what needs it (`neededBy`: change items, features, stages, `byContract` and `byImplementation` phases, and `release`, the later release that needs an entry filed ahead of it), the change items it changed for in this release, the todos the dependency update generated (`generated`: todo, flow, flow status, status), and the planning state the update writes (`state`: to-file, filed, accepted, agreed, in-work, available, refused, withdrawn; `plannedAvailability`, a date; for a candidate a TomSpecs provider took, `providerRelease` and `providerReleaseStatus`). |
 | `impactSet` | `ImpactSetReference` (`IMPSET`) | The path of the impact set file in the release folder, `impact/impact_set.yaml`. |
 | `deliveryRecord` | `DeliveryRecord` (`DLR`) | Written at the release: the stages delivered, the path of the exported release change report, what the release delivers against what was planned, the requirements and artifacts it delivers, what it does not deliver, and how it is rolled back; per change item (`DeliveredItem`, `DELITE`) delivered or not with its five conditions, and `readyForRelease` for the record before the release, where every condition but released holds; the features switched off after a late slip (`SwitchedOffFeature`, `SWOFEA`); where each feature the release works on stands (`featureStatus`, `FEDLST-FEAT-LST`, `FeatureDeliveryStatus` `FEDLST`: the feature by reference, its delivery status). |
 
@@ -258,11 +258,13 @@ alone, the instance tier skips them, as it skips every reference whose target
 the document does not reach.
 
 **The seven checks.** A `PRM` is checked together with its release's copy of the
-Solution Blueprint. These are rules of the instance tier, built into the
-runtimes; a `PRM` that breaks one is invalid:
+Solution Blueprint (`tom_specs_release_cycles.md` §RCY-PRM-CHK). These are rules
+of the instance tier, built into the runtimes; a `PRM` that breaks one is
+invalid:
 
 1. **References resolve.** Every reference from the `PRM` resolves: features,
-   requirements, stages, providers, the replayed items, the base release.
+   requirements, stages, providers, the interface sections its dependency
+   changes name, the shared sections, the replayed items, the base release.
 2. **Categories fit the kind.** A change item's category is one the release's
    kind accepts (`tom_specs_release_cycles.md` §RCY-MOD-KND), and an emergency
    holds only D and F items.
@@ -742,7 +744,8 @@ for a missing field.
 Every kind of item tests are derived from has a place where its behaviour is
 stated precisely enough to derive a test. That place is the
 **examples-and-criteria facet** or one of the existing places that count as
-it.
+it. Why a defect goes through it is `tom_specs_release_cycles.md` §RCY-DEF-FAC;
+this section states its structure.
 
 **The facet** is `ExamplesAndCriteria` (`EXACR`,
 `lib/src/solution_blueprint/examples_and_criteria.dart`), with two lists:
@@ -785,9 +788,9 @@ and the entries of the existing places (`AcceptanceCriterionEntry`,
 carry an optional form field `origin`: `<version>:CHI-ITEM-<n>`, the release and
 the defect's change item that added the clarification (`1.4.1:CHI-ITEM-2`). It
 is set only on a clarification, the step a defect's escape analysis takes
-(`tom_specs_release_cycles.md`), and kept across releases and the history
-reset, so a criterion still says why it exists after the release that added it
-is gone.
+(`tom_specs_release_cycles.md` §RCY-DEF-CLA), and kept across releases and
+the history reset, so a criterion still says why it exists after the release
+that added it is gone.
 
 ## 6. Field classification and form decomposition
 
@@ -1938,7 +1941,8 @@ of a link, or in a value computed from rows. The link annotations of
 runtimes can keep them so (check them, derive them, carry them across). The
 annotations are written into the meta like `@CodeSpecKind`
 (`tom_specs_model_meta_schema.md`) and are model-only `traceability`
-(§9.5).
+(§9.5). They link places of one product's documents; a section two products
+share is linked by an entry of the shared sections register instead (§9.7.1).
 
 **Places.** Every link annotation names places with one grammar, the one
 `refersTo` and `productOf` use:
@@ -2218,7 +2222,10 @@ Two TomSpecs products that share an interface each hold it in their own
 specification. A **shared section** declares the two copies one interface.
 `@SyncedWith` is a type-level link between two documents of one product; a
 shared section is an instance-level link to one section of another product, so
-it is declared by an entry of its own rather than by an annotation.
+it is declared by an entry of its own rather than by an annotation. What a
+shared section means for the releases of the two products is
+`tom_specs_release_cycles.md` §RCY-SYN; this section states the register and the
+rules the check applies.
 
 **The register.** The list `sharedSections` (`SHSEC-SHAR-LST`) of the
 Blueprint's system boundaries (`SystemBoundaries`), mapped at the root of the
