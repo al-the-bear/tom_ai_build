@@ -1,0 +1,225 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.28"
+document:
+  ATS D06ArchitectureTechnologySpecification:
+    BTREQ basicTechnicalRequirements:
+      PLLNG platformAndLanguage:
+        DEPTAR-DEPL-LST deploymentTargets:
+          DEPTAR-DEPL-1:
+            headline: |2-
+              Back-office web client
+            content:
+              targetCategory: |2-
+                Web
+              targetEnvironment: |2-
+                Production
+          DEPTAR-DEPL-2:
+            headline: |2-
+              Order service
+            content:
+              targetCategory: |2-
+                Container
+              targetEnvironment: |2-
+                Production
+      AS architectureStyle:
+        ARCM-COMP-LST components:
+          ARCM-COMP-1:
+            headline: |2-
+              Order contract package
+            content:
+              componentType: |2-
+                Package
+              domain: |2-
+                Order capture and fulfilment
+        GENUN-UNIT-LST generationUnits:
+          GENUN-UNIT-1:
+            headline: |2-
+              meridian_codespec_shared
+            content:
+              unitId: |2-
+                meridian_codespec_shared
+              kind: |2-
+                shared
+              component: |2-
+                ARCM-COMP-1
+            GEMAP-MAPP-LST mappings:
+              GEMAP-MAPP-1:
+                headline: |2-
+                  CE-API
+                content:
+                  area: |2-
+                    CE-API
+                  mapping: |2-
+                    dart-tom
+              GEMAP-MAPP-2:
+                headline: |2-
+                  CE-AZ
+                content:
+                  area: |2-
+                    CE-AZ
+                  mapping: |2-
+                    dart-tom
+              GEMAP-MAPP-3:
+                headline: |2-
+                  CE-EN
+                content:
+                  area: |2-
+                    CE-EN
+                  mapping: |2-
+                    dart-tom
+              GEMAP-MAPP-4:
+                headline: |2-
+                  CE-ER
+                content:
+                  area: |2-
+                    CE-ER
+                  mapping: |2-
+                    dart-tom
+              GEMAP-MAPP-5:
+                headline: |2-
+                  CE-TX
+                content:
+                  area: |2-
+                    CE-TX
+                  mapping: |2-
+                    dart-tom
+          GENUN-UNIT-2:
+            headline: |2-
+              meridian_codespec_client
+            content:
+              unitId: |2-
+                meridian_codespec_client
+              kind: |2-
+                client
+              deploymentTarget: |2-
+                DEPTAR-DEPL-1
+            GEMAP-MAPP-LST mappings:
+              GEMAP-MAPP-1:
+                headline: |2-
+                  CE-LO
+                content:
+                  area: |2-
+                    CE-LO
+                  mapping: |2-
+                    dart-tom
+              GEMAP-MAPP-2:
+                headline: |2-
+                  CE-NV
+                content:
+                  area: |2-
+                    CE-NV
+                  mapping: |2-
+                    dart-tom
+              GEMAP-MAPP-3:
+                headline: |2-
+                  CE-SC
+                content:
+                  area: |2-
+                    CE-SC
+                  mapping: |2-
+                    dart-tom
+              GEMAP-MAPP-4:
+                headline: |2-
+                  CE-TX
+                content:
+                  area: |2-
+                    CE-TX
+                  mapping: |2-
+                    dart-tom
+                  note: |2-
+                    The client's own interface texts; the message-key registry names the shared unit alone.
+          GENUN-UNIT-3:
+            headline: |2-
+              meridian_codespec_server
+            content:
+              unitId: |2-
+                meridian_codespec_server
+              kind: |2-
+                server
+              deploymentTarget: |2-
+                DEPTAR-DEPL-2
+            GEMAP-MAPP-LST mappings:
+              GEMAP-MAPP-1:
+                headline: |2-
+                  CE-CF
+                content:
+                  area: |2-
+                    CE-CF
+                  mapping: |2-
+                    dart-tom
+              GEMAP-MAPP-2:
+                headline: |2-
+                  CE-DB
+                content:
+                  area: |2-
+                    CE-DB
+                  mapping: |2-
+                    dart-tom
+              GEMAP-MAPP-3:
+                headline: |2-
+                  CE-SU
+                content:
+                  area: |2-
+                    CE-SU
+                  mapping: |2-
+                    dart-tom
+            GEEMI-EMIT-LST emitters:
+              GEEMI-EMIT-1:
+                headline: |2-
+                  openapi
+                content:
+                  emitter: |2-
+                    openapi
+                  note: |2-
+                    The order service operations, for the web client and the partner integrations.
+              GEEMI-EMIT-2:
+                headline: |2-
+                  jsonschema
+                content:
+                  emitter: |2-
+                    jsonschema
+                  note: |2-
+                    The wire types the operations carry.
+    SDR softwareDesignRequirements:
+      LAMS layeringAndModuleStructure:
+        BCE-BOUN-LST boundedContexts:
+          BCE-BOUN-1:
+            headline: |2-
+              Ordering
+            content:
+              contextName: |2-
+                Ordering
+              domainArea: |2-
+                Order capture and fulfilment
+              owningTeam: |2-
+                Order Management
+            BCES scope:
+              purpose: |2-
+                Owns the order aggregate and its lifecycle from capture to dispatch.
+          BCE-BOUN-2:
+            headline: |2-
+              Customer
+            content:
+              contextName: |2-
+                Customer
+              domainArea: |2-
+                Customer master data
+              owningTeam: |2-
+                Order Management
+            BCES scope:
+              purpose: |2-
+                Owns customer identity and the credit standing orders are checked against.
+          BCE-BOUN-3:
+            headline: |2-
+              Catalogue
+            content:
+              contextName: |2-
+                Catalogue
+              domainArea: |2-
+                Product catalogue and pricing
+              owningTeam: |2-
+                Order Management
+            BCES scope:
+              purpose: |2-
+                Owns the product master and the price list orders are priced from.

@@ -1,0 +1,457 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.28"
+document:
+  ISC D05InteractionScenarios:
+    ACOV actorOverview:
+      ACEN-ACTO-LST actors:
+        ACEN-ACTO-1:
+          headline: |2-
+            ACT-01 Order Clerk
+          ACID identification:
+            actorType: |2-
+              Human
+            actorKind: |2-
+              human
+            category: |2-
+              Primary
+            organizationalUnit: |2-
+              Order Operations
+            estimatedCount: |2-
+              25
+            geographicDistribution: |2-
+              Single distribution centre
+            description: |2-
+              Clears the order work list, amends lines, and cancels orders before dispatch.
+          ACINSU interactions:
+            primaryInteractions: |2-
+              INEN-INTE-UC-03
+            secondaryInteractions: |2-
+              INEN-INTE-UC-01
+        ACEN-ACTO-2:
+          headline: |2-
+            ACT-02 Order Supervisor
+          ACID identification:
+            actorType: |2-
+              Human
+            actorKind: |2-
+              human
+            category: |2-
+              Primary
+            organizationalUnit: |2-
+              Order Operations
+            estimatedCount: |2-
+              4
+            geographicDistribution: |2-
+              Single distribution centre
+            description: |2-
+              Reviews orders on Hold and releases them back into the lifecycle.
+          ACINSU interactions:
+            primaryInteractions: |2-
+              INEN-INTE-UC-02
+        ACEN-ACTO-3:
+          headline: |2-
+            ACT-03 Pricing Admin
+          ACID identification:
+            actorType: |2-
+              Human
+            actorKind: |2-
+              human
+            category: |2-
+              Supporting
+            organizationalUnit: |2-
+              Commercial
+            estimatedCount: |2-
+              3
+            geographicDistribution: |2-
+              Single distribution centre
+            description: |2-
+              Maintains the price lists that the synchronous pricing step consumes.
+        ACEN-ACTO-4:
+          headline: |2-
+            ACT-04 EDI Integration Account
+          ACID identification:
+            actorType: |2-
+              System
+            actorKind: |2-
+              internalSystem
+            category: |2-
+              Primary
+            organizationalUnit: |2-
+              Integration
+            estimatedCount: |2-
+              1
+            geographicDistribution: |2-
+              Single distribution centre
+            description: |2-
+              Machine account through which the wholesale EDI adapter submits orders.
+          ACINSU interactions:
+            primaryInteractions: |2-
+              INEN-INTE-UC-01
+    INCA interactionCatalog:
+      INEN-INTE-LST interactions:
+        INEN-INTE-UC-01:
+          INID identification:
+            useCaseName: |2-
+              Capture Wholesale Order (EDI)
+            briefDescription: |2-
+              A wholesale EDI purchase order is captured, validated, priced, reserved, and confirmed.
+            fullDescription: |2-
+              The EDI adapter submits a translated purchase order to the capture command API. The system validates the customer and lines, prices each line synchronously, reserves stock, and confirms the order — emitting a domain event at every transition so the work list and public tracking page stay current.
+            primaryActor: |2-
+              ACT-04 EDI Integration Account
+            supportingActors: |2-
+              ACT-01 Order Clerk
+            goalLevel: |2-
+              User goal
+            designScope: |2-
+              System
+          PRANTR-PREC-LST preconditions:
+            PRANTR-PREC-1:
+              content:
+                trigger: |2-
+                  An EDI 850 purchase order arrives at the wholesale adapter.
+                triggerType: |2-
+                  External
+                triggerSource: |2-
+                  EDI gateway
+                triggerData: |2-
+                  EDI 850 document
+                precondition: |2-
+                  The submitting Integration account is authenticated and scoped to the wholesale channel.
+          POANGU-POST-LST postconditions:
+            POANGU-POST-1:
+              content:
+                minimalGuarantees: |2-
+                  Either an Order exists in a well-defined state or the submission is rejected with a reason; no partial order is persisted.
+                dataPostcondition: |2-
+                  Order and OrderLine rows persisted; reservation recorded against Product stock.
+                successGuarantees: |2-
+                  The Order is in state Confirmed with priced, reserved lines and a full event history.
+          MASUSC mainScenario:
+            MNSST-STEP-LST steps:
+              MNSST-STEP-1:
+                content:
+                  stepNumber: 1
+                  actorAction: |2-
+                    EDI adapter submits the translated order to the capture API.
+                  systemResponse: |2-
+                    System creates the Order in state Captured and emits OrderCaptured.
+                  dataInvolved: |2-
+                    Order, OrderLine
+                  uiElementUsed: |2-
+                    —
+              MNSST-STEP-2:
+                content:
+                  stepNumber: 2
+                  actorAction: |2-
+                    System validates customer credit and line stock references.
+                  systemResponse: |2-
+                    Order moves to Validated; invalid references are flagged per line.
+                  dataInvolved: |2-
+                    Customer, Product
+                  businessRuleApplied: |2-
+                    Credit limit not exceeded
+              MNSST-STEP-3:
+                content:
+                  stepNumber: 3
+                  actorAction: |2-
+                    System prices each line against the active price list.
+                  systemResponse: |2-
+                    Unit price is snapshotted onto each line; Order moves to Priced.
+                  dataInvolved: |2-
+                    PriceList, OrderLine
+                  businessRuleApplied: |2-
+                    FR-02 price snapshot
+              MNSST-STEP-4:
+                content:
+                  stepNumber: 4
+                  actorAction: |2-
+                    System reserves stock for every line.
+                  systemResponse: |2-
+                    Reservations recorded; Order moves to Reserved.
+                  dataInvolved: |2-
+                    Product
+                  businessRuleApplied: |2-
+                    FR-03 reserve before confirm
+              MNSST-STEP-5:
+                content:
+                  stepNumber: 5
+                  actorAction: |2-
+                    System confirms the order.
+                  systemResponse: |2-
+                    Order moves to Confirmed within five minutes and appears on the work list.
+                  dataInvolved: |2-
+                    Order
+                  businessRuleApplied: |2-
+                    FR-04 five-minute confirmation
+          USCAEX extensions:
+            EXTEN-EXTE-LST extensions:
+              EXTEN-EXTE-1:
+                headline: |2-
+                  2a Credit limit exceeded
+                content:
+                  returnKind: |2-
+                    resumeAtStep
+                  branchPoint: |2-
+                    MNSST-STEP-2
+                  condition: |2-
+                    Customer credit limit would be exceeded
+                  extensionType: |2-
+                    Exception
+                  outcome: |2-
+                    Order is placed on Hold for supervisor review (see UC-02).
+                  severity: |2-
+                    High
+                  description: |2-
+                    Validation detects the order exceeds the customer credit limit.
+                EXTEN-RESU resumePoint:
+                  resumeStep: |2-
+                    MNSST-STEP-3
+                EXTST-STEP-LST steps:
+                  EXTST-STEP-1:
+                    content:
+                      stepNumber: |2-
+                        2a.1
+                      action: |2-
+                        System places the Order on Hold and emits OrderHeld.
+                      response: |2-
+                        Order appears in the Hold filter of the work list with reason "Credit exceeded".
+              EXTEN-EXTE-2:
+                headline: |2-
+                  4a Insufficient stock
+                content:
+                  returnKind: |2-
+                    resumeAtStep
+                  branchPoint: |2-
+                    MNSST-STEP-4
+                  condition: |2-
+                    Insufficient stock for one or more lines
+                  extensionType: |2-
+                    Exception
+                  outcome: |2-
+                    The affected line is placed on Hold; other lines proceed.
+                  severity: |2-
+                    Medium
+                  description: |2-
+                    Reservation cannot be fully satisfied for a line.
+                EXTEN-RESU resumePoint:
+                  resumeStep: |2-
+                    MNSST-STEP-5
+                EXTST-STEP-LST steps:
+                  EXTST-STEP-1:
+                    content:
+                      stepNumber: |2-
+                        4a.1
+                      action: |2-
+                        System holds the unsatisfiable line and reserves the rest.
+                      response: |2-
+                        The order is partially reserved; the held line is flagged for follow-up.
+        INEN-INTE-UC-02:
+          INID identification:
+            useCaseName: |2-
+              Release Order Hold
+            briefDescription: |2-
+              A supervisor reviews an order on Hold and releases it back into the lifecycle.
+            fullDescription: |2-
+              A supervisor opens an order on Hold from the work list, reviews the hold reason, and either releases it — resuming the lifecycle at the transition that placed it on Hold — or cancels it, recording a reason in both cases.
+            primaryActor: |2-
+              ACT-02 Order Supervisor
+            goalLevel: |2-
+              User goal
+            designScope: |2-
+              System
+          PRANTR-PREC-LST preconditions:
+            PRANTR-PREC-1:
+              content:
+                trigger: |2-
+                  Supervisor selects a held order from the work list.
+                triggerType: |2-
+                  User
+                triggerSource: |2-
+                  Order Work List screen
+                precondition: |2-
+                  An order exists in state Hold and the actor holds the Order Supervisor role.
+          POANGU-POST-LST postconditions:
+            POANGU-POST-1:
+              content:
+                auditTrail: |2-
+                  Release attributed to the supervisor principal with timestamp and reason.
+                successGuarantees: |2-
+                  The order resumes at the transition that placed it on Hold, with the release reason audited.
+          MASUSC mainScenario:
+            MNSST-STEP-LST steps:
+              MNSST-STEP-1:
+                content:
+                  stepNumber: 1
+                  actorAction: |2-
+                    Supervisor opens the held order and reviews the reason.
+                  systemResponse: |2-
+                    System shows the lifecycle timeline and the hold reason.
+                  dataInvolved: |2-
+                    Order
+                  uiElementUsed: |2-
+                    Order Detail timeline
+              MNSST-STEP-2:
+                content:
+                  stepNumber: 2
+                  actorAction: |2-
+                    Supervisor releases the order with a reason.
+                  systemResponse: |2-
+                    System resumes the lifecycle and emits OrderHoldReleased.
+                  dataInvolved: |2-
+                    Order
+                  businessRuleApplied: |2-
+                    FR-06 hold release
+        INEN-INTE-UC-03:
+          INID identification:
+            useCaseName: |2-
+              Amend Order Line Before Dispatch
+            briefDescription: |2-
+              A clerk changes a line quantity before dispatch, re-running pricing and reservation.
+            fullDescription: |2-
+              A clerk edits the quantity of a line on a not-yet-dispatched order. The system re-prices and re-reserves only the affected line and records the amendment on the audit trail.
+            primaryActor: |2-
+              ACT-01 Order Clerk
+            goalLevel: |2-
+              User goal
+            designScope: |2-
+              System
+          PRANTR-PREC-LST preconditions:
+            PRANTR-PREC-1:
+              content:
+                trigger: |2-
+                  Clerk edits a line quantity on the Order Detail screen.
+                triggerType: |2-
+                  User
+                triggerSource: |2-
+                  Order Detail screen
+                precondition: |2-
+                  The order is not yet dispatched and the actor holds the Order Clerk role.
+          POANGU-POST-LST postconditions:
+            POANGU-POST-1:
+              content:
+                dataPostcondition: |2-
+                  OrderLine updated; prior values retained in the event history.
+                successGuarantees: |2-
+                  The amended line carries a fresh price snapshot and reservation; the amendment is audited.
+          MASUSC mainScenario:
+            MNSST-STEP-LST steps:
+              MNSST-STEP-1:
+                content:
+                  stepNumber: 1
+                  actorAction: |2-
+                    Clerk changes the quantity of a line and saves.
+                  systemResponse: |2-
+                    System validates the new quantity and re-prices the line.
+                  serverOperation: |2-
+                    amendOrderLine
+                  dataInvolved: |2-
+                    OrderLine, PriceList
+                  businessRuleApplied: |2-
+                    FR-05 amend before dispatch
+                SVCST-STEP-LST serverCallSteps:
+                  SVCST-STEP-1:
+                    headline: |2-
+                      Stage the core fields
+                    content:
+                      role: |2-
+                        assembleRequest
+                      systemAction: |2-
+                        Puts the line id, the new quantity and the order version onto the amendment command.
+                  SVCST-STEP-2:
+                    headline: |2-
+                      Attach the justification
+                    content:
+                      role: |2-
+                        assembleRequest
+                      systemAction: |2-
+                        Adds the clerk's justification note to the command.
+                      condition: |2-
+                        Only when the clerk entered a justification
+                  SVCST-STEP-3:
+                    headline: |2-
+                      Apply the price snapshot
+                    content:
+                      role: |2-
+                        handleResponse
+                      systemAction: |2-
+                        Applies the returned price snapshot and reservation state to the open line.
+                  SVCST-STEP-4:
+                    headline: |2-
+                      Surface the rejection
+                    content:
+                      role: |2-
+                        handleError
+                      systemAction: |2-
+                        Leaves the line at its stored quantity and shows screen.order.amend.error beside the field.
+              MNSST-STEP-2:
+                content:
+                  stepNumber: 2
+                  actorAction: |2-
+                    System re-reserves stock for the amended line.
+                  systemResponse: |2-
+                    Reservation is adjusted; the order returns to Confirmed if fully satisfied.
+                  dataInvolved: |2-
+                    Product
+                  businessRuleApplied: |2-
+                    FR-03 reserve before confirm
+    KESC keyScenarios:
+      SCNRY-SCEN-LST scenarios:
+        SCNRY-SCEN-1:
+          headline: |2-
+            SCN-01 Happy-path wholesale order, capture to fulfilment
+          SCID identification:
+            scenarioType: |2-
+              End-to-end
+            description: |2-
+              A clean wholesale order flows from EDI capture through to fulfilment with no holds.
+            businessGoal: |2-
+              Confirm and fulfil a wholesale order without manual intervention.
+            primaryActor: |2-
+              ACT-04 EDI Integration Account
+            supportingActors: |2-
+              ACT-01 Order Clerk
+            priority: |2-
+              high
+            complexity: |2-
+              Medium
+          SCNST-STEP-LST steps:
+            SCNST-STEP-1:
+              content:
+                stepNumber: 1
+                actor: |2-
+                  ACT-04 EDI Integration Account
+                action: |2-
+                  Submits a two-line wholesale order.
+                systemResponse: |2-
+                  Order captured, validated, priced, reserved, and confirmed within five minutes.
+            SCNST-STEP-2:
+              content:
+                stepNumber: 2
+                actor: |2-
+                  ACT-01 Order Clerk
+                action: |2-
+                  Observes the confirmed order on the work list.
+                systemResponse: |2-
+                  Order shows state Confirmed with both lines priced and reserved.
+                serverOperation: |2-
+                  fetchOrderWorkList
+              SVCST-STEP-LST serverCallSteps:
+                SVCST-STEP-1:
+                  headline: |2-
+                    Render the work list page
+                  content:
+                    role: |2-
+                      handleResponse
+                    systemAction: |2-
+                      Renders the returned page of work-list rows into the order table.
+            SCNST-STEP-3:
+              content:
+                stepNumber: 3
+                actor: |2-
+                  System
+                action: |2-
+                  Receives the warehouse dispatch webhook.
+                systemResponse: |2-
+                  Order moves to Fulfilled and the public tracking page updates.

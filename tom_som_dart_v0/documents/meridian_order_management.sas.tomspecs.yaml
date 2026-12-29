@@ -1,0 +1,78 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.28"
+document:
+  SAS D08SecurityAccessSpecification:
+    RESPRO resourceProtection:
+      DALESE dataLevelSecurity:
+        TDIP tenantDataIsolationPolicy:
+          content:
+            tenantIsolationModel: |2-
+              SharedDatabase_SharedSchema
+    USAU userAuthorization:
+      AZRO-ROLE-LST roleDefinitions:
+        AZRO-ROLE-1:
+          headline: |2-
+            Order Clerk
+          content:
+            roleName: |2-
+              Order Clerk
+            roleCategory: |2-
+              Business
+            description: |2-
+              Works the order queue: captures, amends, and confirms orders.
+          ARES structure:
+            roleScope: |2-
+              Global
+            inheritsFrom: |2-
+              none
+            permissionSet: |2-
+              order.read, order.amend
+        AZRO-ROLE-2:
+          headline: |2-
+            Order Supervisor
+          content:
+            roleName: |2-
+              Order Supervisor
+            roleCategory: |2-
+              Business
+            description: |2-
+              Everything a clerk may do, plus releasing credit and stock holds.
+          ARES structure:
+            roleScope: |2-
+              Global
+            inheritsFrom: |2-
+              Order Clerk
+            permissionSet: |2-
+              order.read, order.amend, order.hold.release
+      ENT-ENTI-LST entitlements:
+        ENT-ENTI-1:
+          headline: |2-
+            order.read
+          content:
+            entitlementName: |2-
+              order.read
+            accessType: |2-
+              Read
+            description: |2-
+              See orders in the work list and open their detail.
+        ENT-ENTI-2:
+          headline: |2-
+            order.amend
+          content:
+            entitlementName: |2-
+              order.amend
+            accessType: |2-
+              Write
+            description: |2-
+              Change quantities and lines on an order that is not yet dispatched.
+        ENT-ENTI-3:
+          headline: |2-
+            order.hold.release
+          content:
+            entitlementName: |2-
+              order.hold.release
+            accessType: |2-
+              Approve
+            description: |2-
+              Release a credit or stock hold placed on an order.

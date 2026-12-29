@@ -5,6 +5,9 @@
 // serialises it to the language-agnostic `*.tomspecs.yaml` wire format (and a
 // human-readable markdown rendition) under this package's own `documents/`,
 // so that the examples which load it keep working from a hosted install.
+// Beside it go the Phase 3 documents started from it (`prefill`), each with
+// its rendition, the set rendered together so every cross-document link
+// lands in a file shipped beside it.
 //
 // The YAML file is the single artifact every language runtime loads for the
 // `d_sample_*`/`e_sample_*` access examples, so it must be produced through the
@@ -291,11 +294,46 @@ parallel-run gate passes.''');
   final model = SpecModel.fromJson(
     jsonDecode(metaFile.readAsStringSync()) as Map<String, dynamic>,
   );
-  final markdown = doc.toMarkdown(model, rootType: 'D00SolutionBlueprint');
-  final mdFile = File(
-    '${samplesDir.path}/meridian_order_management.tomspecs.md',
+  // The Phase 3 documents the Blueprint is detailed in, started from it
+  // (`prefill`, BP-8): every root a pair of the Blueprint names gets its
+  // document `meridian_order_management.<root id>.tomspecs.yaml`, so the
+  // Blueprint's `@DetailedIn` links land in files shipped beside it.
+  final set = SpecDocumentSet(model, {_blueprintFile: doc});
+  for (final rootType in set.missingRoots) {
+    final root = model.rootByType(rootType);
+    final id = (root.sectionId ?? root.type).toLowerCase();
+    prefill(
+      set,
+      rootType,
+      name: '$_stem.$id.tomspecs.yaml',
+      date: _prefillDate,
+    );
+  }
+  for (final name in set.names) {
+    if (name == _blueprintFile) continue;
+    File('${samplesDir.path}/$name').writeAsStringSync(
+      SpecDocumentYaml.encode(
+        document: set[name]!,
+        tree: buildSomMetaTree(model, rootType: set.rootOf(name)),
+        modelVersion: sampleModelVersion,
+      ),
+    );
+  }
+
+  // The renditions, rendered as one set: a link into another document is
+  // written only when the set holds it and its rendition has the anchor.
+  final renditions = renderSpecDocumentSet(model, [
+    for (final name in set.names)
+      SpecSetRenditionMember(
+        name.replaceFirst(RegExp(r'\.yaml$'), '.md'),
+        set[name]!,
+        model.rootByType(set.rootOf(name)!),
+      ),
+  ]);
+  renditions.forEach(
+    (file, text) => File('${samplesDir.path}/$file').writeAsStringSync(text),
   );
-  mdFile.writeAsStringSync(markdown);
+  final markdown = renditions['$_stem.tomspecs.md']!;
 
   // Gate, tier A1 — schema *completeness*: the emitted markdown must validate
   // cleanly against the generated Solution Blueprint DocSpecs schema (via the
@@ -350,6 +388,16 @@ parallel-run gate passes.''');
   );
   stdout.writeln('  document validates cleanly against the instance tier');
 }
+
+/// The file stem every document of the sample set shares.
+const String _stem = 'meridian_order_management';
+
+/// The Blueprint's file name in the sample set.
+const String _blueprintFile = '$_stem.tomspecs.yaml';
+
+/// The date ids of rows the prefill derives are lettered with, fixed so the
+/// Phase 3 documents do not churn per build (the Blueprint's approval date).
+const String _prefillDate = '2026-05-18';
 
 /// The `id/version` a rendition declares in its SOM §11.1 header line.
 String _docspecDeclaration(String markdown) =>

@@ -1,0 +1,1323 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.28"
+document:
+  IFM D03InformationModel:
+    DAENT-ENTI-LST entities:
+      DAENT-ENTI-1:
+        DAENT-IDEN identity:
+          entityName: |2-
+            Order
+          tableName: |2-
+            mom_order
+          entityAlias: |2-
+            ORD
+          entityStereoType: |2-
+            Entity
+          description: |2-
+            A customer order captured from EDI or REST and driven through the lifecycle. Realizes FR-01, FR-04, FR-05, FR-06.
+        DAENT-CLAS classification:
+          category: |2-
+            Transactional
+          boundedContext: |2-
+            Ordering
+          aggregateRoot: |2-
+            Order
+          owningDomain: |2-
+            Order Management
+          dataOwner: |2-
+            Head of Order Operations
+          sourceSystem: |2-
+            MOM
+        DAATT-ATTR-LST attributes:
+          DAATT-ATTR-1:
+            headline: |2-
+              orderId
+            DAATT-IDEN identity:
+              columnName: |2-
+                order_id
+              description: |2-
+                Stable order identifier.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                uuid
+              physicalType: |2-
+                uuid
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-ORDER-CUSTOMER-ID:
+            headline: |2-
+              customerId
+            DAATT-IDEN identity:
+              columnName: |2-
+                customer_id
+              description: |2-
+                Reference to the ordering customer.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                uuid
+              physicalType: |2-
+                uuid
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-3:
+            headline: |2-
+              channel
+            DAATT-IDEN identity:
+              columnName: |2-
+                channel
+              description: |2-
+                Capture channel: EDI or REST.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                enumeration
+              physicalType: |2-
+                varchar(8)
+            DAATT-DTEN enumerationTypeOptions:
+              domainEnum: |2-
+                OrderChannel
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-4:
+            headline: |2-
+              status
+            DAATT-IDEN identity:
+              columnName: |2-
+                status
+              description: |2-
+                Lifecycle state (Captured..Closed, with Hold).
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                enumeration
+              physicalType: |2-
+                varchar(16)
+            DAATT-DTEN enumerationTypeOptions:
+              domainEnum: |2-
+                OrderStatus
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-5:
+            headline: |2-
+              createdAt
+            DAATT-IDEN identity:
+              columnName: |2-
+                created_at
+              description: |2-
+                Capture timestamp (UTC).
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                dateTime
+              physicalType: |2-
+                timestamptz
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+        KEATT-KEYA-LST keyAttributes:
+          KEATT-KEYA-1:
+            headline: |2-
+              pk_order
+            content:
+              keyType: |2-
+                Primary
+              keyColumns: |2-
+                order_id
+              description: |2-
+                Primary key of the order.
+      DAENT-ENTI-2:
+        DAENT-IDEN identity:
+          entityName: |2-
+            OrderLine
+          tableName: |2-
+            mom_order_line
+          entityAlias: |2-
+            OLN
+          entityStereoType: |2-
+            Entity
+          description: |2-
+            A single product/quantity within an order, with a snapshotted price. Realizes FR-02, FR-03, FR-05.
+        DAENT-CLAS classification:
+          category: |2-
+            Transactional
+          boundedContext: |2-
+            Ordering
+          aggregateRoot: |2-
+            Order
+          owningDomain: |2-
+            Order Management
+          dataOwner: |2-
+            Head of Order Operations
+          sourceSystem: |2-
+            MOM
+        DAATT-ATTR-LST attributes:
+          DAATT-ATTR-1:
+            headline: |2-
+              lineId
+            DAATT-IDEN identity:
+              columnName: |2-
+                line_id
+              description: |2-
+                Stable line identifier.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                uuid
+              physicalType: |2-
+                uuid
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-ORDER-LINE-ORDER-ID:
+            headline: |2-
+              orderId
+            DAATT-IDEN identity:
+              columnName: |2-
+                order_id
+              description: |2-
+                Owning order reference.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                uuid
+              physicalType: |2-
+                uuid
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-ORDER-LINE-PRODUCT-ID:
+            headline: |2-
+              productId
+            DAATT-IDEN identity:
+              columnName: |2-
+                product_id
+              description: |2-
+                Referenced product.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                uuid
+              physicalType: |2-
+                uuid
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-4:
+            headline: |2-
+              quantity
+            DAATT-IDEN identity:
+              columnName: |2-
+                quantity
+              description: |2-
+                Ordered quantity.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                integer
+              physicalType: |2-
+                int
+            DATAA-CONS-LST constraints:
+              DATAA-CONS-1:
+                headline: |2-
+                  quantity-positive
+                content:
+                  mandatory: |2-
+                    Required
+                  nullable: |2-
+                    No
+                  validationRules: |2-
+                    required, min:1
+                  constraintExpression: |2-
+                    quantity > 0
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-5:
+            headline: |2-
+              unitPrice
+            DAATT-IDEN identity:
+              columnName: |2-
+                unit_price
+              description: |2-
+                Snapshotted unit price at pricing time.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                decimal
+              physicalType: |2-
+                numeric(12,2)
+            DATAA-CONS-LST constraints:
+              DATAA-CONS-1:
+                headline: |2-
+                  unit-price-non-negative
+                content:
+                  mandatory: |2-
+                    Required
+                  nullable: |2-
+                    No
+                  validationRules: |2-
+                    required, min:0
+                  constraintExpression: |2-
+                    unit_price >= 0
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+        KEATT-KEYA-LST keyAttributes:
+          KEATT-KEYA-1:
+            headline: |2-
+              pk_order_line
+            content:
+              keyType: |2-
+                Primary
+              keyColumns: |2-
+                line_id
+              description: |2-
+                Primary key of the order line.
+          KEATT-KEYA-2:
+            headline: |2-
+              fk_line_order
+            content:
+              keyType: |2-
+                Foreign
+              keyColumns: |2-
+                order_id
+              description: |2-
+                References the owning order.
+            KEATT-REFE-REF referencedEntityRef:
+              ref: |2-
+                DAENT-ENTI-1
+      DAENT-ENTI-3:
+        DAENT-IDEN identity:
+          entityName: |2-
+            Customer
+          tableName: |2-
+            mom_customer
+          entityAlias: |2-
+            CUS
+          entityStereoType: |2-
+            Entity
+          description: |2-
+            A wholesale or e-commerce customer that places orders. Realizes FR-01.
+        DAENT-CLAS classification:
+          category: |2-
+            Master
+          boundedContext: |2-
+            Customer
+          aggregateRoot: |2-
+            Customer
+          owningDomain: |2-
+            Customer Management
+          dataOwner: |2-
+            Commercial
+          sourceSystem: |2-
+            MOM
+        DAATT-ATTR-LST attributes:
+          DAATT-ATTR-1:
+            headline: |2-
+              customerId
+            DAATT-IDEN identity:
+              columnName: |2-
+                customer_id
+              description: |2-
+                Stable customer identifier.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                uuid
+              physicalType: |2-
+                uuid
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-2:
+            headline: |2-
+              name
+            DAATT-IDEN identity:
+              columnName: |2-
+                name
+              description: |2-
+                Customer legal name (PII).
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                string
+              physicalType: |2-
+                varchar(200)
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-2
+              isPii: |2-
+                true
+          DAATT-ATTR-3:
+            headline: |2-
+              creditLimit
+            DAATT-IDEN identity:
+              columnName: |2-
+                credit_limit
+              description: |2-
+                Approved credit limit used by validation.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                decimal
+              physicalType: |2-
+                numeric(14,2)
+            DATAA-CONS-LST constraints:
+              DATAA-CONS-1:
+                headline: |2-
+                  credit-limit-non-negative
+                content:
+                  mandatory: |2-
+                    Required
+                  nullable: |2-
+                    No
+                  validationRules: |2-
+                    required, min:0
+                  constraintExpression: |2-
+                    credit_limit >= 0
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-2
+              isPii: |2-
+                false
+        KEATT-KEYA-LST keyAttributes:
+          KEATT-KEYA-1:
+            headline: |2-
+              pk_customer
+            content:
+              keyType: |2-
+                Primary
+              keyColumns: |2-
+                customer_id
+              description: |2-
+                Primary key of the customer.
+      DAENT-ENTI-4:
+        DAENT-IDEN identity:
+          entityName: |2-
+            Product
+          tableName: |2-
+            mom_product
+          dataSourceName: |2-
+            catalog
+          tenancy: |2-
+            system
+          entityAlias: |2-
+            PRD
+          entityStereoType: |2-
+            Entity
+          description: |2-
+            A sellable product referenced by order lines and priced by the price list. Realizes FR-02, FR-03.
+        DAENT-CLAS classification:
+          category: |2-
+            Master
+          boundedContext: |2-
+            Catalogue
+          aggregateRoot: |2-
+            Product
+          owningDomain: |2-
+            Merchandising
+          dataOwner: |2-
+            Merchandising
+          sourceSystem: |2-
+            MOM
+        DAATT-ATTR-LST attributes:
+          DAATT-ATTR-1:
+            headline: |2-
+              productId
+            DAATT-IDEN identity:
+              columnName: |2-
+                product_id
+              description: |2-
+                Stable product identifier.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                uuid
+              physicalType: |2-
+                uuid
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-2:
+            headline: |2-
+              sku
+            DAATT-IDEN identity:
+              columnName: |2-
+                sku
+              description: |2-
+                Stock-keeping unit.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                string
+              physicalType: |2-
+                varchar(40)
+            DATAA-CONS-LST constraints:
+              DATAA-CONS-1:
+                headline: |2-
+                  sku-format
+                content:
+                  mandatory: |2-
+                    Required
+                  nullable: |2-
+                    No
+                  unique: |2-
+                    Unique
+                  validationRules: |2-
+                    required, pattern:^[A-Z0-9]{4}-[A-Z0-9]{4}$
+                  patternRegex: |2-
+                    ^[A-Z0-9]{4}-[A-Z0-9]{4}$
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+          DAATT-ATTR-3:
+            headline: |2-
+              name
+            DAATT-IDEN identity:
+              columnName: |2-
+                name
+              description: |2-
+                Product display name.
+            DAATT-DATA dataTypeSpec:
+              dataType: |2-
+                string
+              physicalType: |2-
+                varchar(200)
+            DAATT-SECU securityClassification:
+              sensitivityLevel: |2-
+                DCLSE-ITEM-1
+              isPii: |2-
+                false
+        KEATT-KEYA-LST keyAttributes:
+          KEATT-KEYA-1:
+            headline: |2-
+              pk_product
+            content:
+              keyType: |2-
+                Primary
+              keyColumns: |2-
+                product_id
+              description: |2-
+                Primary key of the product.
+    ENREL entityRelationships:
+      content: |2-
+        The foreign-key relationships binding the ordering core together.
+      ENRLE-ITEM-LST items:
+        ENRLE-ITEM-1:
+          headline: |2-
+            Order-owns-Lines
+          ENRLE-IDEN identity:
+            relationshipType: |2-
+              Composition
+            businessJustification: |2-
+              Maintains referential integrity across the ordering core.
+            implementationType: |2-
+              Foreign Key
+            description: |2-
+              An order owns one or more order lines.
+          ENRLE-CARD cardinality:
+            sourceCardinality: |2-
+              1
+            targetCardinality: |2-
+              1..*
+          ENRLE-NAVI navigation:
+            navigability: |2-
+              Bidirectional
+            foreignKeyLocation: |2-
+              target
+            foreignKeyAttribute: |2-
+              DAATT-ATTR-ORDER-LINE-ORDER-ID
+          ENRLE-SOUR-REF sourceEntityRef:
+            ref: |2-
+              DAENT-ENTI-1
+          ENRLE-TARG-REF targetEntityRef:
+            ref: |2-
+              DAENT-ENTI-2
+        ENRLE-ITEM-2:
+          headline: |2-
+            Order-placed-by-Customer
+          ENRLE-IDEN identity:
+            relationshipType: |2-
+              Association
+            businessJustification: |2-
+              Maintains referential integrity across the ordering core.
+            implementationType: |2-
+              Foreign Key
+            description: |2-
+              Each order is placed by exactly one customer.
+          ENRLE-CARD cardinality:
+            sourceCardinality: |2-
+              *
+            targetCardinality: |2-
+              1
+          ENRLE-NAVI navigation:
+            navigability: |2-
+              Bidirectional
+            foreignKeyLocation: |2-
+              source
+            foreignKeyAttribute: |2-
+              DAATT-ATTR-ORDER-CUSTOMER-ID
+          ENRLE-SOUR-REF sourceEntityRef:
+            ref: |2-
+              DAENT-ENTI-1
+          ENRLE-TARG-REF targetEntityRef:
+            ref: |2-
+              DAENT-ENTI-3
+        ENRLE-ITEM-3:
+          headline: |2-
+            Line-references-Product
+          ENRLE-IDEN identity:
+            relationshipType: |2-
+              Association
+            businessJustification: |2-
+              Maintains referential integrity across the ordering core.
+            implementationType: |2-
+              Foreign Key
+            description: |2-
+              Each order line references exactly one product.
+          ENRLE-CARD cardinality:
+            sourceCardinality: |2-
+              *
+            targetCardinality: |2-
+              1
+          ENRLE-NAVI navigation:
+            navigability: |2-
+              Bidirectional
+            foreignKeyLocation: |2-
+              source
+            foreignKeyAttribute: |2-
+              DAATT-ATTR-ORDER-LINE-PRODUCT-ID
+          ENRLE-SOUR-REF sourceEntityRef:
+            ref: |2-
+              DAENT-ENTI-2
+          ENRLE-TARG-REF targetEntityRef:
+            ref: |2-
+              DAENT-ENTI-4
+    DATCL dataClassification:
+      DCLSE-ITEM-LST items:
+        DCLSE-ITEM-1:
+          headline: |2-
+            Internal
+          DCLSE-IDEN identity:
+            classificationLevel: |2-
+              Internal
+            description: |2-
+              Internal data of the ordering core.
+        DCLSE-ITEM-2:
+          headline: |2-
+            Confidential
+          DCLSE-IDEN identity:
+            classificationLevel: |2-
+              Confidential
+            description: |2-
+              Confidential data of the ordering core.
+    DOMEN domainEnumRegistry:
+      DMENE-ENUM-LST enums:
+        DMENE-ENUM-1:
+          headline: |2-
+            OrderChannel
+          content:
+            enumName: |2-
+              OrderChannel
+            description: |2-
+              The capture channel an order arrived through. Types the Order.channel attribute.
+            backingType: |2-
+              String
+          DMEVA-VALU-LST values:
+            DMEVA-VALU-1:
+              headline: |2-
+                edi
+              content:
+                valueId: |2-
+                  edi
+                backingValue: |2-
+                  EDI
+                copyKey: |2-
+                  enum.orderChannel.edi
+                description: |2-
+                  The wholesale electronic data interchange channel.
+            DMEVA-VALU-2:
+              headline: |2-
+                rest
+              content:
+                valueId: |2-
+                  rest
+                backingValue: |2-
+                  REST
+                copyKey: |2-
+                  enum.orderChannel.rest
+                description: |2-
+                  The public REST order API.
+        DMENE-ENUM-2:
+          headline: |2-
+            OrderStatus
+          content:
+            enumName: |2-
+              OrderStatus
+            description: |2-
+              The order lifecycle state (Captured -> Validated -> Priced -> Reserved -> Confirmed -> Fulfilled -> Closed, with Hold and Cancelled). Types the Order.status attribute.
+            backingType: |2-
+              String
+            defaultValue: |2-
+              captured
+          DMEVA-VALU-LST values:
+            DMEVA-VALU-1:
+              headline: |2-
+                captured
+              content:
+                valueId: |2-
+                  captured
+                backingValue: |2-
+                  Captured
+                copyKey: |2-
+                  enum.orderStatus.captured
+                description: |2-
+                  Accepted from EDI or REST; lifecycle entry state.
+            DMEVA-VALU-2:
+              headline: |2-
+                validated
+              content:
+                valueId: |2-
+                  validated
+                backingValue: |2-
+                  Validated
+                copyKey: |2-
+                  enum.orderStatus.validated
+                description: |2-
+                  Customer and product references verified.
+            DMEVA-VALU-3:
+              headline: |2-
+                priced
+              content:
+                valueId: |2-
+                  priced
+                backingValue: |2-
+                  Priced
+                copyKey: |2-
+                  enum.orderStatus.priced
+                description: |2-
+                  Unit prices snapshotted onto every line.
+            DMEVA-VALU-4:
+              headline: |2-
+                reserved
+              content:
+                valueId: |2-
+                  reserved
+                backingValue: |2-
+                  Reserved
+                copyKey: |2-
+                  enum.orderStatus.reserved
+                description: |2-
+                  Stock reserved for every line.
+            DMEVA-VALU-5:
+              headline: |2-
+                confirmed
+              content:
+                valueId: |2-
+                  confirmed
+                backingValue: |2-
+                  Confirmed
+                copyKey: |2-
+                  enum.orderStatus.confirmed
+                description: |2-
+                  Confirmed to the customer with a fulfilment window.
+            DMEVA-VALU-6:
+              headline: |2-
+                fulfilled
+              content:
+                valueId: |2-
+                  fulfilled
+                backingValue: |2-
+                  Fulfilled
+                copyKey: |2-
+                  enum.orderStatus.fulfilled
+                description: |2-
+                  Dispatched; the public tracking page reflects it.
+            DMEVA-VALU-7:
+              headline: |2-
+                closed
+              content:
+                valueId: |2-
+                  closed
+                backingValue: |2-
+                  Closed
+                copyKey: |2-
+                  enum.orderStatus.closed
+                description: |2-
+                  Invoiced and complete; terminal state.
+            DMEVA-VALU-8:
+              headline: |2-
+                hold
+              content:
+                valueId: |2-
+                  hold
+                backingValue: |2-
+                  Hold
+                copyKey: |2-
+                  enum.orderStatus.hold
+                description: |2-
+                  Awaiting manual review; resumes at the transition that placed it on hold.
+            DMEVA-VALU-9:
+              headline: |2-
+                cancelled
+              content:
+                valueId: |2-
+                  cancelled
+                backingValue: |2-
+                  Cancelled
+                copyKey: |2-
+                  enum.orderStatus.cancelled
+                description: |2-
+                  Cancelled before dispatch, with an audited reason; terminal state.
+    ERCRG errorCodeRegistry:
+      content: |2-
+        The shared application error codes the Result envelope's error arm carries.
+      ERCEN-CODE-LST errorCodes:
+        ERCEN-CODE-1:
+          headline: |2-
+            Validation failed
+          content:
+            content: |2-
+              A request member failed its declared validation rules; field-level details name the offending members.
+            code: |2-
+              VALIDATION_FAILED
+            category: |2-
+              Validation
+            severity: |2-
+              Error
+            retryable: false
+            copyKey: |2-
+              screen.order.amend.error
+        ERCEN-CODE-2:
+          headline: |2-
+            Order already dispatched
+          content:
+            content: |2-
+              The order left the amendable window before the command arrived (FR-05: amendments only before dispatch).
+            code: |2-
+              ORDER_ALREADY_DISPATCHED
+            category: |2-
+              BusinessRule
+            severity: |2-
+              Error
+            retryable: false
+            copyKey: |2-
+              screen.order.amend.error
+        ERCEN-CODE-3:
+          headline: |2-
+            Order version conflict
+          content:
+            content: |2-
+              The order changed between the clerk's read and the amendment; the client reloads and may retry.
+            code: |2-
+              ORDER_VERSION_CONFLICT
+            category: |2-
+              Conflict
+            severity: |2-
+              Warning
+            retryable: true
+            copyKey: |2-
+              error.order.versionConflict
+    RSLTE resultEnvelope:
+      content:
+        content: |2-
+          Every operation returns this one envelope: a success arm carrying the operation's response members, or an error arm carrying a code from the error code registry.
+        discriminatorField: |2-
+          success
+        successArm: |2-
+          value
+        errorArm: |2-
+          error
+        retryable: true
+        severity: |2-
+          Info | Warning | Error | Fatal
+      RSFDE-FLDD-LST fieldDetails:
+        RSFDE-FLDD-1:
+          headline: |2-
+            Invalid quantity detail
+          content:
+            fieldPath: |2-
+              newQuantity
+            errorCodeRef: |2-
+              VALIDATION_FAILED
+            message: |2-
+              The quantity must be a positive whole number
+    MSGKR messageKeyRegistry:
+      MSGKE-MKEY-LST messageKeys:
+        MSGKE-MKEY-1:
+          headline: |2-
+            Work list title
+          content:
+            key: |2-
+              screen.orders.title
+            defaultCopy: |2-
+              Orders
+            description: |2-
+              Page title of the order work list (SCR-01).
+        MSGKE-MKEY-2:
+          headline: |2-
+            State filter label
+          content:
+            key: |2-
+              screen.orders.filter.state
+            defaultCopy: |2-
+              State
+            description: |2-
+              Label of the state selector on the work list filter bar.
+        MSGKE-MKEY-3:
+          headline: |2-
+            State filter hint
+          content:
+            key: |2-
+              screen.orders.filter.state.hint
+            defaultCopy: |2-
+              Show only orders in the selected lifecycle state
+            description: |2-
+              Helper text of the state selector.
+        MSGKE-MKEY-4:
+          headline: |2-
+            Open order action
+          content:
+            key: |2-
+              screen.orders.action.open
+            defaultCopy: |2-
+              Open
+            description: |2-
+              Row action that navigates from the work list to order detail.
+        MSGKE-MKEY-5:
+          headline: |2-
+            Refresh work list action
+          content:
+            key: |2-
+              screen.orders.action.refresh
+            defaultCopy: |2-
+              Refresh
+            description: |2-
+              Header action that loads the work list again.
+        MSGKE-MKEY-6:
+          headline: |2-
+            Empty queue message
+          content:
+            key: |2-
+              screen.orders.empty
+            defaultCopy: |2-
+              No orders match the selected state filter
+            description: |2-
+              Shown on the work list when the filtered queue is empty, and as the status column's empty-data copy.
+        MSGKE-MKEY-7:
+          headline: |2-
+            Clear filter action
+          content:
+            key: |2-
+              screen.orders.empty.action.clear
+            defaultCopy: |2-
+              Clear filter
+            description: |2-
+              Recovery action offered on the empty work list.
+        MSGKE-MKEY-8:
+          headline: |2-
+            Order detail title
+          content:
+            key: |2-
+              screen.order.title
+            defaultCopy: |2-
+              Order {orderId}
+            placeholders: |2-
+              orderId
+            description: |2-
+              Page title of order detail (SCR-02).
+        MSGKE-MKEY-9:
+          headline: |2-
+            Amend line action
+          content:
+            key: |2-
+              screen.order.action.amend
+            defaultCopy: |2-
+              Amend line
+            description: |2-
+              Submit action on an order line.
+        MSGKE-MKEY-10:
+          headline: |2-
+            Release hold action
+          content:
+            key: |2-
+              screen.order.action.release
+            defaultCopy: |2-
+              Release hold
+            description: |2-
+              Header action that releases a credit or stock hold.
+        MSGKE-MKEY-11:
+          headline: |2-
+            Amendment rejected message
+          content:
+            key: |2-
+              screen.order.amend.error
+            defaultCopy: |2-
+              The amendment could not be applied
+            description: |2-
+              Shown on order detail when a line amendment fails validation or reservation.
+        MSGKE-MKEY-12:
+          headline: |2-
+            Retry amendment action
+          content:
+            key: |2-
+              screen.order.amend.action.retry
+            defaultCopy: |2-
+              Retry
+            description: |2-
+              Recovery action offered after a rejected amendment.
+        MSGKE-MKEY-13:
+          headline: |2-
+            Version conflict message
+          content:
+            key: |2-
+              error.order.versionConflict
+            defaultCopy: |2-
+              The order changed while you were editing; reload and retry
+            description: |2-
+              Copy of the ORDER_VERSION_CONFLICT error code.
+        MSGKE-MKEY-14:
+          headline: |2-
+            Amend line operation description
+          content:
+            key: |2-
+              op.order.amendLine
+            defaultCopy: |2-
+              Re-prices and re-reserves an amended order line
+            description: |2-
+              Description of the amendOrderLine server operation.
+        MSGKE-MKEY-15:
+          headline: |2-
+            Work list operation description
+          content:
+            key: |2-
+              op.order.fetchWorkList
+            defaultCopy: |2-
+              Fetches a state-filtered page of the order work list
+            description: |2-
+              Description of the fetchOrderWorkList server operation.
+        MSGKE-MKEY-16:
+          headline: |2-
+            Order channel EDI
+          content:
+            key: |2-
+              enum.orderChannel.edi
+            defaultCopy: |2-
+              EDI
+            description: |2-
+              The label of the order channel edi.
+        MSGKE-MKEY-17:
+          headline: |2-
+            Order channel REST
+          content:
+            key: |2-
+              enum.orderChannel.rest
+            defaultCopy: |2-
+              REST
+            description: |2-
+              The label of the order channel rest.
+        MSGKE-MKEY-18:
+          headline: |2-
+            Order status Captured
+          content:
+            key: |2-
+              enum.orderStatus.captured
+            defaultCopy: |2-
+              Captured
+            description: |2-
+              The label of the order status captured.
+        MSGKE-MKEY-19:
+          headline: |2-
+            Order status Validated
+          content:
+            key: |2-
+              enum.orderStatus.validated
+            defaultCopy: |2-
+              Validated
+            description: |2-
+              The label of the order status validated.
+        MSGKE-MKEY-20:
+          headline: |2-
+            Order status Priced
+          content:
+            key: |2-
+              enum.orderStatus.priced
+            defaultCopy: |2-
+              Priced
+            description: |2-
+              The label of the order status priced.
+        MSGKE-MKEY-21:
+          headline: |2-
+            Order status Reserved
+          content:
+            key: |2-
+              enum.orderStatus.reserved
+            defaultCopy: |2-
+              Reserved
+            description: |2-
+              The label of the order status reserved.
+        MSGKE-MKEY-22:
+          headline: |2-
+            Order status Confirmed
+          content:
+            key: |2-
+              enum.orderStatus.confirmed
+            defaultCopy: |2-
+              Confirmed
+            description: |2-
+              The label of the order status confirmed.
+        MSGKE-MKEY-23:
+          headline: |2-
+            Order status Fulfilled
+          content:
+            key: |2-
+              enum.orderStatus.fulfilled
+            defaultCopy: |2-
+              Fulfilled
+            description: |2-
+              The label of the order status fulfilled.
+        MSGKE-MKEY-24:
+          headline: |2-
+            Order status Closed
+          content:
+            key: |2-
+              enum.orderStatus.closed
+            defaultCopy: |2-
+              Closed
+            description: |2-
+              The label of the order status closed.
+        MSGKE-MKEY-25:
+          headline: |2-
+            Order status On hold
+          content:
+            key: |2-
+              enum.orderStatus.hold
+            defaultCopy: |2-
+              On hold
+            description: |2-
+              The label of the order status hold.
+        MSGKE-MKEY-26:
+          headline: |2-
+            Order status Cancelled
+          content:
+            key: |2-
+              enum.orderStatus.cancelled
+            defaultCopy: |2-
+              Cancelled
+            description: |2-
+              The label of the order status cancelled.
+    SVOPR serverOperationRegistry:
+      content: |2-
+        The application's own operation surface. Both operations return the shared
+        Result envelope; the client-side handling of each call is stated on the
+        interaction step that cites the operation.
+      SVOPE-OPER-LST operations:
+        SVOPE-OPER-1:
+          headline: |2-
+            Amend Order Line
+          content:
+            operationName: |2-
+              amendOrderLine
+            descriptionKey: |2-
+              op.order.amendLine
+            primaryDataEntity: |2-
+              OrderLine
+            errorCodes: |2-
+              VALIDATION_FAILED, ORDER_ALREADY_DISPATCHED, ORDER_VERSION_CONFLICT
+            purpose: |2-
+              Applies a quantity change to one order line before dispatch, re-pricing and re-reserving only the affected line under optimistic concurrency.
+          AZREQ authorization:
+            content:
+              requirementKind: |2-
+                role
+              rationale: |2-
+                Amending a line is a clerk action on the order queue; the supervisor role inherits it via Order Clerk.
+            AZREQ-ROLE roleRequirement:
+              roles: |2-
+                Order Clerk
+          SVOPM-REQM-LST requestMembers:
+            SVOPM-REQM-1:
+              headline: |2-
+                orderId
+              content:
+                memberType: |2-
+                  Text
+                required: true
+                description: |2-
+                  The order the amended line belongs to.
+            SVOPM-REQM-2:
+              headline: |2-
+                lineId
+              content:
+                memberType: |2-
+                  Text
+                required: true
+                description: |2-
+                  The line whose quantity changes.
+            SVOPM-REQM-3:
+              headline: |2-
+                newQuantity
+              content:
+                memberType: |2-
+                  Integer
+                required: true
+                description: |2-
+                  The new ordered quantity; must satisfy the quantity-positive constraint on OrderLine.quantity.
+            SVOPM-REQM-4:
+              headline: |2-
+                orderVersion
+              content:
+                memberType: |2-
+                  Integer
+                required: true
+                description: |2-
+                  The order version the clerk read; a stale version is rejected with ORDER_VERSION_CONFLICT.
+            SVOPM-REQM-5:
+              headline: |2-
+                justification
+              content:
+                memberType: |2-
+                  Text
+                required: false
+                description: |2-
+                  The clerk's justification note, when one was entered.
+          SVOPM-RESM-LST responseMembers:
+            SVOPM-RESM-1:
+              headline: |2-
+                unitPrice
+              content:
+                memberType: |2-
+                  Decimal
+                required: true
+                description: |2-
+                  The fresh price snapshot applied to the amended line.
+            SVOPM-RESM-2:
+              headline: |2-
+                reserved
+              content:
+                memberType: |2-
+                  Boolean
+                required: true
+                description: |2-
+                  Whether stock was re-reserved for the amended line.
+            SVOPM-RESM-3:
+              headline: |2-
+                orderStatus
+              content:
+                memberType: |2-
+                  Text
+                required: true
+                description: |2-
+                  The order state after the amendment (Confirmed when fully satisfied); a value of the OrderStatus domain enum.
+            SVOPM-RESM-4:
+              headline: |2-
+                orderVersion
+              content:
+                memberType: |2-
+                  Integer
+                required: true
+                description: |2-
+                  The order version after the amendment, for the next optimistic write.
+          SVOCT controls:
+            rateLimitClass: |2-
+              interactive
+            apiStyle: |2-
+              tomPost
+        SVOPE-OPER-2:
+          headline: |2-
+            Fetch Order Work List
+          content:
+            operationName: |2-
+              fetchOrderWorkList
+            descriptionKey: |2-
+              op.order.fetchWorkList
+            primaryDataEntity: |2-
+              Order
+            errorCodes: |2-
+              VALIDATION_FAILED
+            purpose: |2-
+              Returns one state-filtered page of the order work list in queue order.
+          AZREQ authorization:
+            content:
+              requirementKind: |2-
+                role
+              rationale: |2-
+                The work list exposes every open order, so the query is limited to the two roles that work the queue.
+            AZREQ-ROLE roleRequirement:
+              roles: |2-
+                Order Clerk, Order Supervisor
+          SVOPM-REQM-LST requestMembers:
+            SVOPM-REQM-1:
+              headline: |2-
+                stateFilter
+              content:
+                memberType: |2-
+                  DomainEnum
+                required: false
+                domainEnum: |2-
+                  OrderStatus
+                description: |2-
+                  Show only orders in this lifecycle state; absent means every open state.
+            SVOPM-REQM-2:
+              headline: |2-
+                page
+              content:
+                memberType: |2-
+                  Integer
+                required: false
+                description: |2-
+                  Zero-based page index; defaults to the first page.
+          SVOPM-RESM-LST responseMembers:
+            SVOPM-RESM-1:
+              headline: |2-
+                orders
+              content:
+                memberType: |2-
+                  DataEntity
+                multiValued: true
+                required: true
+                dataEntity: |2-
+                  Order
+                description: |2-
+                  The page of matching orders in queue order.
+            SVOPM-RESM-2:
+              headline: |2-
+                totalCount
+              content:
+                memberType: |2-
+                  Integer
+                required: true
+                description: |2-
+                  Total matching orders across all pages.
+          SVOCT controls:
+            rateLimitClass: |2-
+              interactive
+      RLCLS-CLAS-LST rateLimitClasses:
+        RLCLS-CLAS-1:
+          content:
+            className: |2-
+              interactive
+            limit: |2-
+              120
+            window: |2-
+              1 minute
+            scope: |2-
+              per user

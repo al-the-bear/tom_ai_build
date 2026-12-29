@@ -1,0 +1,373 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.28"
+document:
+  XDS D09ExperienceDesignSpecification:
+    SCRDZ screens:
+      SCRINV screenInventory:
+        SCREN-ITEM-LST items:
+          SCREN-ITEM-SCR-01:
+            headline: |2-
+              Order Work List
+            content:
+              purpose: |2-
+                The single, state-filtered queue from which clerks work every order.
+            SCECL classification:
+              screenCategory: |2-
+                List
+              routePattern: |2-
+                order-work-list
+            AZREQ access:
+              content:
+                requirementKind: |2-
+                  role
+                rationale: |2-
+                  The work list exposes every open order, so it is limited to the two roles that work the queue.
+              AZREQ-ROLE roleRequirement:
+                roles: |2-
+                  Order Clerk, Order Supervisor
+            SCETR traceability:
+              relatedUseCases: |2-
+                INEN-INTE-UC-01, INEN-INTE-UC-02
+              relatedRequirements: |2-
+                FRE-REQU-ORDER-CAPTURE, FRE-REQU-CONFIRM-SLA, FRE-REQU-HOLD-RELEASE
+              dataEntities: |2-
+                Order
+              primaryAction: |2-
+                fetchOrderWorkList
+            SCENPR presentation:
+              pageTitleResource: |2-
+                screen.orders.title
+              layout: |2-
+                Master-detail
+            SCSE sections:
+              SCRSC-ITEM-LST items:
+                SCRSC-ITEM-1:
+                  headline: |2-
+                    State filter bar
+                  content:
+                    sectionId: |2-
+                      SCR-01-SEC-1
+                    sectionType: |2-
+                      Toolbar
+                    purpose: |2-
+                      Filter the queue by lifecycle state.
+                  SSEL layout:
+                    layoutDirection: |2-
+                      Horizontal
+                    displayOrder: 1
+                  SCREL-ELEM-LST elements:
+                    SCREL-ELEM-1:
+                      headline: |2-
+                        State selector
+                      content:
+                        elementId: |2-
+                          SCR-01-EL-1
+                        elementType: |2-
+                          selectField
+                      SEER resources:
+                        labelResource: |2-
+                          screen.orders.filter.state
+                        hintResource: |2-
+                          screen.orders.filter.state.hint
+                SCRSC-ITEM-2:
+                  headline: |2-
+                    Order table
+                  content:
+                    sectionId: |2-
+                      SCR-01-SEC-2
+                    sectionType: |2-
+                      DataTable
+                    purpose: |2-
+                      The work list itself, keyboard-navigable for high-volume clerks.
+                  SSEL layout:
+                    layoutDirection: |2-
+                      Vertical
+                    displayOrder: 2
+                  SCREL-ELEM-LST elements:
+                    SCREL-ELEM-1:
+                      headline: |2-
+                        Order ID column
+                      content:
+                        elementId: |2-
+                          SCR-01-EL-2
+                        elementType: |2-
+                          textField
+                      SEFS fieldSpec:
+                        content:
+                          fieldName: |2-
+                            orderId
+                          dataType: |2-
+                            string
+                    SCREL-ELEM-2:
+                      headline: |2-
+                        Status column
+                      content:
+                        elementId: |2-
+                          SCR-01-EL-3
+                        elementType: |2-
+                          statusIndicator
+                      SEDD dataDisplay:
+                        content:
+                          dataSource: |2-
+                            Order.status
+                          displayFormat: |2-
+                            Coloured state chip, one colour per lifecycle state
+                          emptyStateMessageResource: |2-
+                            screen.orders.empty
+            SCAC actions:
+              SCRAC-ITEM-LST items:
+                SCRAC-ITEM-1:
+                  headline: |2-
+                    Open order
+                  content:
+                    actionId: |2-
+                      SCR-01-ACT-1
+                    actionType: |2-
+                      Navigate
+                    owningController: |2-
+                      Order
+                    contextType: |2-
+                      OrderViewModel
+                    description: |2-
+                      Opens the selected order's detail screen.
+                  SAEV visual:
+                    labelResource: |2-
+                      screen.orders.action.open
+                    placement: |2-
+                      Row
+                    buttonStyle: |2-
+                      Primary
+                SCRAC-ITEM-2:
+                  headline: |2-
+                    Refresh work list
+                  content:
+                    actionId: |2-
+                      SCR-01-ACT-2
+                    actionType: |2-
+                      Query
+                    owningController: |2-
+                      Order
+                    contextType: |2-
+                      OrderViewModel
+                    description: |2-
+                      Loads the current page of the work list again.
+                    operations: |2-
+                      fetchOrderWorkList
+                  SAEV visual:
+                    labelResource: |2-
+                      screen.orders.action.refresh
+                    placement: |2-
+                      Header
+                    buttonStyle: |2-
+                      Secondary
+            SCST states:
+              SCRST-ITEM-LST items:
+                SCRST-ITEM-1:
+                  headline: |2-
+                    Empty queue
+                  content:
+                    stateId: |2-
+                      empty-queue
+                    primaryActionLabel: |2-
+                      screen.orders.empty.action.clear
+                    messageResource: |2-
+                      screen.orders.empty
+                    primaryActionTarget: |2-
+                      SCR-01-EL-1
+                    description: |2-
+                      No orders match the selected state filter.
+          SCREN-ITEM-SCR-02:
+            headline: |2-
+              Order Detail
+            content:
+              purpose: |2-
+                The lifecycle timeline and inline actions for a single order.
+            SCECL classification:
+              screenCategory: |2-
+                Detail
+              parentScreenId: |2-
+                SCREN-ITEM-SCR-01
+              routePattern: |2-
+                order-detail
+            AZREQ access:
+              content:
+                requirementKind: |2-
+                  role
+                rationale: |2-
+                  Order detail carries the amendment actions, so it is held to the same two roles as the work list it is reached from.
+              AZREQ-ROLE roleRequirement:
+                roles: |2-
+                  Order Clerk, Order Supervisor
+            SCETR traceability:
+              relatedUseCases: |2-
+                INEN-INTE-UC-02, INEN-INTE-UC-03
+              relatedRequirements: |2-
+                FRE-REQU-AMEND-CANCEL, FRE-REQU-HOLD-RELEASE
+              dataEntities: |2-
+                Order, OrderLine
+              primaryAction: |2-
+                amendOrderLine
+            SCENPR presentation:
+              pageTitleResource: |2-
+                screen.order.title
+              layout: |2-
+                Single column
+            SCSE sections:
+              SCRSC-ITEM-LST items:
+                SCRSC-ITEM-1:
+                  headline: |2-
+                    Lifecycle timeline
+                  content:
+                    sectionId: |2-
+                      SCR-02-SEC-1
+                    sectionType: |2-
+                      Timeline
+                    purpose: |2-
+                      Show every state transition with its authenticated actor.
+                  SSEL layout:
+                    layoutDirection: |2-
+                      Vertical
+                    displayOrder: 1
+                SCRSC-ITEM-2:
+                  headline: |2-
+                    Order lines
+                  content:
+                    sectionId: |2-
+                      SCR-02-SEC-2
+                    sectionType: |2-
+                      EditableTable
+                    purpose: |2-
+                      Editable list of lines with price and reservation status.
+                  SSEL layout:
+                    layoutDirection: |2-
+                      Vertical
+                    displayOrder: 2
+                  SCREL-ELEM-LST elements:
+                    SCREL-ELEM-1:
+                      headline: |2-
+                        Quantity field
+                      content:
+                        elementId: |2-
+                          SCR-02-EL-1
+                        elementType: |2-
+                          numberField
+                      SEEB behavior:
+                        readonlyCondition: |2-
+                          order.status == "Dispatched"
+                      SEFS fieldSpec:
+                        content:
+                          fieldName: |2-
+                            quantity
+                          dataType: |2-
+                            integer
+            SCAC actions:
+              SCRAC-ITEM-LST items:
+                SCRAC-ITEM-1:
+                  headline: |2-
+                    Amend line
+                  content:
+                    actionId: |2-
+                      SCR-02-ACT-1
+                    actionType: |2-
+                      Submit
+                    owningController: |2-
+                      Order
+                    contextType: |2-
+                      OrderViewModel
+                    description: |2-
+                      Submits the amended line quantity for revalidation.
+                    operations: |2-
+                      amendOrderLine
+                  SAEV visual:
+                    labelResource: |2-
+                      screen.order.action.amend
+                    placement: |2-
+                      Row
+                    buttonStyle: |2-
+                      Primary
+                SCRAC-ITEM-2:
+                  headline: |2-
+                    Release hold
+                  content:
+                    actionId: |2-
+                      SCR-02-ACT-2
+                    actionType: |2-
+                      Submit
+                    owningController: |2-
+                      Order
+                    contextType: |2-
+                      OrderViewModel
+                    description: |2-
+                      Releases the credit hold on the order.
+                  SAEV visual:
+                    labelResource: |2-
+                      screen.order.action.release
+                    placement: |2-
+                      Header
+                    buttonStyle: |2-
+                      Secondary
+            SCST states:
+              SCRST-ITEM-LST items:
+                SCRST-ITEM-1:
+                  headline: |2-
+                    Amendment rejected
+                  content:
+                    stateId: |2-
+                      amendment-rejected
+                    primaryActionLabel: |2-
+                      screen.order.amend.action.retry
+                    messageResource: |2-
+                      screen.order.amend.error
+                    primaryActionTarget: |2-
+                      SCR-02-ACT-1
+                    description: |2-
+                      The new quantity failed validation or reservation.
+    SCFLST screenFlow:
+      NAMO navigationModel:
+        NAOV overview:
+          content:
+            defaultLandingScreen: |2-
+              SCREN-ITEM-SCR-01
+      SCRTMP screenRouteMap:
+        SCRTEN-ROUT-LST routes:
+          SCRTEN-ROUT-1:
+            headline: |2-
+              Order work list route
+            content:
+              routeId: |2-
+                order-work-list
+              routePath: |2-
+                /orders
+              screenId: |2-
+                SCREN-ITEM-SCR-01
+          SCRTEN-ROUT-2:
+            headline: |2-
+              Order detail route
+            content:
+              routeId: |2-
+                order-detail
+              routePath: |2-
+                /orders/:orderId
+              screenId: |2-
+                SCREN-ITEM-SCR-02
+              routeParameters: |2-
+                orderId
+        SCTREN-TRAN-LST transitions:
+          SCTREN-TRAN-1:
+            headline: |2-
+              Open an order from the work list
+            content:
+              sourceRouteId: |2-
+                order-work-list
+              actionId: |2-
+                SCR-01-ACT-1
+              outcome: |2-
+                success
+              targetRouteId: |2-
+                order-detail
+              presentationMode: |2-
+                replace
+    ACCESS accessibility:
+      ACCESS-ACCE accessibilityOverviewContent:
+        accessibilityStatement: true

@@ -1,0 +1,18 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.28"
+document:
+  CLA D01CurrentLandscapeAssessment:
+    CUOPME-OPER-LST operationalMetrics:
+      CUOPME-OPER-1:
+        content: |2-
+          Median order-to-confirmation time: 4.2 hours (wholesale), 9 hours (e-commerce).
+      CUOPME-OPER-2:
+        content: |2-
+          Nightly batch window: 2h10m, during which no orders can be confirmed.
+      CUOPME-OPER-3:
+        content: |2-
+          Manual price-override rate: 11% of wholesale lines, indicating pricing drift.
+      CUOPME-OPER-4:
+        content: |2-
+          Order-status enquiry calls: ~340/week to the operations desk.

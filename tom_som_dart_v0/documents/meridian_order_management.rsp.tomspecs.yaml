@@ -1,0 +1,548 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.28"
+document:
+  RSP D04RequirementsSpecification:
+    FR functionalRequirements:
+      headline: |2-
+        Functional Requirements (FR)
+      FRE-REQU-LST requirements:
+        FRE-REQU-ORDER-CAPTURE:
+          headline: |2-
+            FR-01 — Capture orders from EDI and REST channels
+          content:
+            status: |2-
+              approved
+          FRED details:
+            category: |2-
+              Order Capture
+            description: |2-
+              The system must accept orders from the wholesale EDI adapter and the public REST order API, translating both into a single internal order-capture command so downstream processing is channel-agnostic.
+          FREP priority:
+            priority: |2-
+              must
+            businessValue: |2-
+              high
+            effort: |2-
+              M
+            riskLevel: |2-
+              medium
+          FRES source:
+            requestDate: |2-
+              2026-04-02
+            source: |2-
+              VP Operations
+            rationale: |2-
+              Both channels must feed the same lifecycle to retire re-keying.
+          FREV verification:
+            customerSatisfaction: |2-
+              5
+            customerDissatisfaction: |2-
+              1
+          RAC acceptanceCriteria:
+            ACE-CRIT-LST criteria:
+              ACE-CRIT-1:
+                headline: |2-
+                  FR-01-AC-1 — EDI order accepted
+                content:
+                  given: |2-
+                    a well-formed EDI 850 purchase order
+                  when: |2-
+                    the EDI adapter submits it to the capture API
+                  then: |2-
+                    an Order is created in state Captured and a domain event is emitted
+                  verificationMethod: |2-
+                    Automated test
+                  testType: |2-
+                    Integration
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+              ACE-CRIT-2:
+                headline: |2-
+                  FR-01-AC-2 — REST order accepted
+                content:
+                  given: |2-
+                    a valid REST order payload from an authenticated partner
+                  when: |2-
+                    POST /orders is called
+                  then: |2-
+                    an Order is created in state Captured with the same shape as EDI
+                  verificationMethod: |2-
+                    Automated test
+                  testType: |2-
+                    Integration
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+          RT traceability:
+            RETRAR artifacts:
+              relatedScreens: |2-
+                SCREN-ITEM-SCR-01
+        FRE-REQU-SYNC-PRICING:
+          headline: |2-
+            FR-02 — Price orders synchronously at capture time
+          content:
+            status: |2-
+              approved
+          FRED details:
+            category: |2-
+              Pricing
+            description: |2-
+              Pricing must be computed synchronously during order processing and the resulting unit price snapshotted onto each order line, eliminating the nightly batch and making historical orders reproducible.
+          FREP priority:
+            priority: |2-
+              must
+            businessValue: |2-
+              high
+            effort: |2-
+              M
+            riskLevel: |2-
+              medium
+          RAC acceptanceCriteria:
+            ACE-CRIT-LST criteria:
+              ACE-CRIT-1:
+                headline: |2-
+                  FR-02-AC-1 — Price snapshotted onto line
+                content:
+                  given: |2-
+                    an order with two lines
+                  when: |2-
+                    the order is priced
+                  then: |2-
+                    each line stores the resolved unit price as of the pricing timestamp
+                  verificationMethod: |2-
+                    Automated test
+                  testType: |2-
+                    Integration
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+        FRE-REQU-STOCK-RESERVATION:
+          headline: |2-
+            FR-03 — Reserve stock before confirmation
+          content:
+            status: |2-
+              approved
+          FRED details:
+            category: |2-
+              Fulfilment
+            description: |2-
+              Before an order is confirmed the system must reserve stock for every line; insufficient stock places the affected line on Hold rather than failing the whole order.
+          FREP priority:
+            priority: |2-
+              must
+            businessValue: |2-
+              high
+            effort: |2-
+              L
+            riskLevel: |2-
+              high
+          RAC acceptanceCriteria:
+            ACE-CRIT-LST criteria:
+              ACE-CRIT-1:
+                headline: |2-
+                  FR-03-AC-1 — Stock reserved when available
+                content:
+                  given: |2-
+                    an order whose lines all have sufficient stock on hand
+                  when: |2-
+                    the order is submitted for confirmation
+                  then: |2-
+                    every line reserves its quantity and the order is eligible to confirm
+                  verificationMethod: |2-
+                    Automated test
+                  testType: |2-
+                    Integration
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+              ACE-CRIT-2:
+                headline: |2-
+                  FR-03-AC-2 — Short line placed on Hold
+                content:
+                  given: |2-
+                    an order with one line whose demand exceeds available stock
+                  when: |2-
+                    reservation runs before confirmation
+                  then: |2-
+                    only the short line is placed on Hold while the remaining lines reserve normally
+                  verificationMethod: |2-
+                    Automated test
+                  testType: |2-
+                    Integration
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+        FRE-REQU-CONFIRM-SLA:
+          headline: |2-
+            FR-04 — Confirm orders within five minutes
+          content:
+            status: |2-
+              approved
+          FRED details:
+            category: |2-
+              Order Lifecycle
+            description: |2-
+              An order that passes validation, pricing, and reservation must reach state Confirmed within five minutes of capture, with the confirmation communicated on the operations work list and the public tracking page.
+          FREP priority:
+            priority: |2-
+              must
+            businessValue: |2-
+              high
+            effort: |2-
+              M
+            riskLevel: |2-
+              medium
+          RAC acceptanceCriteria:
+            ACE-CRIT-LST criteria:
+              ACE-CRIT-1:
+                headline: |2-
+                  FR-04-AC-1 — Order confirmed within budget
+                content:
+                  given: |2-
+                    a captured order that passes validation, pricing, and reservation
+                  when: |2-
+                    the lifecycle processes it under normal load
+                  then: |2-
+                    the order reaches state Confirmed within five minutes of capture
+                  verificationMethod: |2-
+                    Automated test
+                  testType: |2-
+                    Integration
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+              ACE-CRIT-2:
+                headline: |2-
+                  FR-04-AC-2 — Confirmation surfaced to operations and tracking
+                content:
+                  given: |2-
+                    an order that has just reached state Confirmed
+                  when: |2-
+                    the confirmation event is published
+                  then: |2-
+                    the order appears as Confirmed on the operations work list and the public tracking page
+                  verificationMethod: |2-
+                    Automated test
+                  testType: |2-
+                    Integration
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+          RT traceability:
+            RETRAR artifacts:
+              relatedScreens: |2-
+                SCREN-ITEM-SCR-01
+        FRE-REQU-AMEND-CANCEL:
+          headline: |2-
+            FR-05 — Amend or cancel an order before dispatch
+          content:
+            status: |2-
+              approved
+          FRED details:
+            category: |2-
+              Order Amendment
+            description: |2-
+              Until an order is dispatched, a clerk must be able to amend line quantities and cancel lines or the whole order; each amendment re-runs pricing and reservation for the affected lines and is fully audited.
+          FREP priority:
+            priority: |2-
+              should
+            businessValue: |2-
+              medium
+            effort: |2-
+              M
+            riskLevel: |2-
+              medium
+          RAC acceptanceCriteria:
+            ACE-CRIT-LST criteria:
+              ACE-CRIT-1:
+                headline: |2-
+                  FR-05-AC-1 — Amendment re-runs pricing and reservation
+                content:
+                  given: |2-
+                    a confirmed order that has not yet dispatched
+                  when: |2-
+                    a clerk changes a line quantity
+                  then: |2-
+                    pricing and reservation re-run for the affected line and the change is written to the audit trail
+                  verificationMethod: |2-
+                    Automated test
+                  testType: |2-
+                    Integration
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+              ACE-CRIT-2:
+                headline: |2-
+                  FR-05-AC-2 — Cancellation blocked after dispatch
+                content:
+                  given: |2-
+                    an order that has already dispatched
+                  when: |2-
+                    a clerk attempts to cancel it
+                  then: |2-
+                    the cancellation is rejected and the rejection is recorded in the audit trail
+                  verificationMethod: |2-
+                    Automated test
+                  testType: |2-
+                    Integration
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+          RT traceability:
+            RETRAR artifacts:
+              relatedScreens: |2-
+                SCREN-ITEM-SCR-02
+        FRE-REQU-HOLD-RELEASE:
+          headline: |2-
+            FR-06 — Release a manual hold
+          content:
+            status: |2-
+              approved
+          FRED details:
+            category: |2-
+              Exception Handling
+            description: |2-
+              An Order Supervisor must be able to review an order on Hold and release it back into the lifecycle, recording a reason that is attached to the audit trail.
+          FREP priority:
+            priority: |2-
+              must
+            businessValue: |2-
+              high
+            effort: |2-
+              S
+            riskLevel: |2-
+              low
+          RAC acceptanceCriteria:
+            ACE-CRIT-LST criteria:
+              ACE-CRIT-1:
+                headline: |2-
+                  FR-06-AC-1 — Supervisor releases hold
+                content:
+                  given: |2-
+                    an order in state Hold
+                  when: |2-
+                    a supervisor releases it with a reason
+                  then: |2-
+                    the order resumes at the transition that placed it on Hold and the reason is audited
+                  verificationMethod: |2-
+                    Automated test
+                  testType: |2-
+                    Integration
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+          RT traceability:
+            RETRAR artifacts:
+              relatedScreens: |2-
+                SCREN-ITEM-SCR-01, SCREN-ITEM-SCR-02
+    TR1 technicalRequirements:
+      TERQ-REQU-LST requirements:
+        TERQ-REQU-CONFIRM-LATENCY:
+          headline: |2-
+            TR-01 — Confirmation latency budget
+          content:
+            status: |2-
+              approved
+          TRED details:
+            priority: |2-
+              critical
+            category: |2-
+              Performance
+            subcategory: |2-
+              Latency
+            rationale: |2-
+              Sub-30s p95 keeps the five-minute business promise safe under 3x peak.
+            description: |2-
+              The 95th-percentile order-confirmation latency must stay within budget under peak load.
+            source: |2-
+              Operations SLA
+          TREM measurement:
+            metric: |2-
+              p95 capture-to-confirmation latency
+            currentValue: |2-
+              4.2h (legacy)
+            targetValue: |2-
+              < 30s
+            measurementMethod: |2-
+              Distributed tracing over the confirmation span
+            measurementEnvironment: |2-
+              Load test at 3x peak-hour volume
+            measurementFrequency: |2-
+              Per release + continuous in production
+        TERQ-REQU-CAPTURE-AVAILABILITY:
+          headline: |2-
+            TR-02 — Capture API availability
+          content:
+            status: |2-
+              approved
+          TRED details:
+            priority: |2-
+              critical
+            category: |2-
+              Reliability
+            subcategory: |2-
+              Availability
+            rationale: |2-
+              Marketplace partners depend on the capture API being continuously reachable.
+            description: |2-
+              The order-capture API must meet a 99.9% monthly availability target.
+            source: |2-
+              Partner integration agreement
+          TREM measurement:
+            metric: |2-
+              Monthly capture-API availability
+            targetValue: |2-
+              >= 99.9%
+            measurementMethod: |2-
+              Synthetic probes + gateway success-rate metrics
+            measurementFrequency: |2-
+              Monthly
+        TERQ-REQU-EVENT-SOURCED:
+          headline: |2-
+            TR-03 — Event-sourced order service
+          content:
+            status: |2-
+              approved
+          TRED details:
+            priority: |2-
+              critical
+            category: |2-
+              Architecture
+            subcategory: |2-
+              Persistence
+            rationale: |2-
+              Reproducible history and rebuildable projections are core to auditability.
+            description: |2-
+              The order service must be event-sourced: the append-only event log is the system of record and all read models are projections rebuildable from the log.
+            source: |2-
+              Enterprise Architecture Board
+    SR1 securityRequirements:
+      SECRQ-REQU-LST requirements:
+        SECRQ-REQU-RBAC:
+          headline: |2-
+            SR-01 — Role-based access control
+          content:
+            description: |2-
+              Access is governed by the roles Order Clerk, Order Supervisor, Pricing Admin, and Integration (machine) accounts scoped to specific channels; every state transition is attributed to an authenticated principal.
+          SEREENCL classification:
+            priority: |2-
+              critical
+            category: |2-
+              Access Control
+            subcategory: |2-
+              Authorization
+            rationale: |2-
+              Least privilege across human and machine actors.
+            threatMitigated: |2-
+              Unauthorized order manipulation
+            dataClassification: |2-
+              Internal
+            source: |2-
+              Security chapter
+          SEREENCO compliance:
+            owaspCategory: |2-
+              A01:2021 Broken Access Control
+            nistControl: |2-
+              AC-6
+            complianceReference: |2-
+              Corporate IAM policy v3
+        SECRQ-REQU-PII-AT-REST:
+          headline: |2-
+            SR-02 — Encrypt customer PII at rest
+          content:
+            description: |2-
+              All customer personally identifiable information must be encrypted at rest.
+          SEREENCL classification:
+            priority: |2-
+              critical
+            category: |2-
+              Data Protection
+            subcategory: |2-
+              Encryption
+            rationale: |2-
+              GDPR obligations on customer records with a 7-year retention.
+            threatMitigated: |2-
+              PII disclosure from storage compromise
+            dataClassification: |2-
+              Confidential
+            source: |2-
+              Data Protection Officer
+          SEREENCO compliance:
+            nistControl: |2-
+              SC-28
+            complianceReference: |2-
+              GDPR Art. 32
+        SECRQ-REQU-OAUTH2-PARTNERS:
+          headline: |2-
+            SR-03 — OAuth2 client credentials on the public API
+          content:
+            description: |2-
+              The public order API must authenticate partners with OAuth2 client-credentials tokens and enforce per-partner rate limits at the gateway.
+          SEREENCL classification:
+            priority: |2-
+              critical
+            category: |2-
+              API Security
+            subcategory: |2-
+              Authentication
+            rationale: |2-
+              Machine-to-machine partner access without shared secrets in code.
+            threatMitigated: |2-
+              Credential replay and partner impersonation
+            dataClassification: |2-
+              Internal
+            source: |2-
+              Security chapter
+          SEREENCO compliance:
+            owaspCategory: |2-
+              API2:2023 Broken Authentication
+            nistControl: |2-
+              IA-5
+    OR organizationalRequirements:
+      ORRQ-REQU-LST requirements:
+        ORRQ-REQU-TRAIN-OPS-DESK:
+          headline: |2-
+            OR-01 — Train the operations desk on MOM
+          content:
+            description: |2-
+              Before cutover the order-operations desk must be trained to run the full order lifecycle on MOM alone, including hold release and amendments.
+          OREI impact:
+            impactedGroups: |2-
+              Order Operations desk
+            impactedUserCount: |2-
+              25
+            changeType: |2-
+              Process + tooling
+            changeComplexity: |2-
+              medium
+            resistance: |2-
+              low
+        ORRQ-REQU-PARALLEL-RUN-STAFFING:
+          headline: |2-
+            OR-02 — Staff the parallel run
+          content:
+            description: |2-
+              The two-week parallel run against OrderDesk requires staffing to reconcile both systems daily until the < 0.1% variance gate passes.
+          OREI impact:
+            impactedGroups: |2-
+              Order Operations, Finance
+            impactedUserCount: |2-
+              30
+            changeType: |2-
+              Temporary dual-running
+            changeComplexity: |2-
+              medium
+            resistance: |2-
+              medium

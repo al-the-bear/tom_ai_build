@@ -101,8 +101,8 @@ tools:
 regenerate:
   shared-sample:
     kind: fixtures
-    inputs: [tool/build_shared_sample.dart, "lib/**", "meta/**", "schemas/**"]
-    outputs: [documents/meridian_order_management.tomspecs.yaml, documents/meridian_order_management.tomspecs.md]
+    inputs: [tool/build_shared_sample.dart, "lib/**", "meta/**", "schemas/**", "../tom_som_dart_runtime/lib/**"]
+    outputs: ["documents/meridian_order_management*.tomspecs.yaml", "documents/meridian_order_management*.tomspecs.md"]
     command: [dart, run, tool/build_shared_sample.dart]
   meridian-extracts:
     kind: fixtures
