@@ -1,32 +1,23 @@
 # TomSpecs: release cycles and the tooling behind them
 
-Three documents on how products built with TomSpecs move through releases, how releases of different products depend on each other, and how the Tom AI extension for VS Code runs the work with AI agents. They build on each other, so read them in this order.
+Two documents on how products built with TomSpecs move through releases, how releases of different products depend on each other, and how the Tom AI extension for VS Code runs the work with AI agents. Read the release model first, then how the extension carries it.
 
-## 1. Release cycles and dependencies
+## 1. Release cycles: how a specified application lives
 
-[release_cycles_and_dependencies.md](release_cycles/release_cycles_and_dependencies.md)
+[tom_specs_release_cycles.md](../tom_specs_model/doc/tom_specs_release_cycles.md)
 
-The release model:
+The authority for the release model:
 
-- every product keeps a stable Solution Blueprint and specification, with one project and release management (PRM) document per release;
-- change sets have categories, and there are four release kinds: emergency, patch, minor and major;
-- changes are taken in up to the end of Phase 3 and replayed after it;
-- dependency changes on other products are filed early as one todo group per provider per release;
-- they are needed by contract before Phase 4 and by implementation before Phase 7;
-- a defect is closed by clarifying the requirement it violated.
+- every release of a product has its own release folder in the product folder, holding its whole working state: its documents and its release document (`PRM`);
+- a release is one change set run once; change items have categories, and a release is of a kind: initial, emergency, patch, minor or major;
+- candidates are collected per product and taken into a release's change set at its planning;
+- release change marks and change reports record what each review round and release changed;
+- releases of several lines run in parallel: another line's release is taken in up to the end of Phase 3 and replayed after it;
+- changes needed from other products are filed early as dependency changes, needed by contract before Phase 4 and by implementation before Phase 7;
+- a defect is closed through the specification, by clarifying the requirement it violated;
+- the release paths of the `tom_specs` process (initial development, full, short, emergency, the release phase), what runs on its own, and how the extension carries releases.
 
-## 2. Release cycle support in TomSpecs
-
-[release_cycle_support_tomspecs.md](release_cycles/release_cycle_support_tomspecs.md)
-
-What the TomSpecs process and tools need for the release model:
-
-- one `tom_specs` process with paths for initial development, full changes, small changes and emergencies;
-- the PRM document, and dependency changes embedded as todo YAML;
-- the gate that always asks the user when a dependency is not yet agreed;
-- the order in which it is built.
-
-## 3. Working with AI agents as a team: what the Tom AI extension does
+## 2. Working with AI agents as a team: what the Tom AI extension does
 
 [tomspecs_tooling_now.md](https://github.com/al-the-bear/tom_vscode/blob/main/articles/tomspecs_tooling/tomspecs_tooling_now.md)
 
@@ -40,4 +31,4 @@ The extension as it is:
 - releases: the release paths of `tom_specs`, the release start, release todos with partner quests, candidates and release planning, the issue flow, and the release views;
 - the ways the user is asked and informed, and the management views.
 
-All three documents carry diagrams; each diagram's SVG contains a text description and a Mermaid equivalent.
+Both documents carry diagrams; each diagram's SVG contains a text description and a Mermaid equivalent.
