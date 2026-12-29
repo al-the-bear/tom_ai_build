@@ -143,144 +143,16 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift:
-  tom_som_dart_v0: >-
-    Since 1.25.1: the Meridian sample document's rendition restamped at
-    model 1.25 (build_tom 02_wst9a) and the test families in buildkit.yaml
-    (50928db4); 1.25.2 regenerated from model 1.25.2, whose doc comments
-    state the current model only (tom_specs 07_rcy4); no code change;
-    1.26.0 regenerated from model 1.26.0 (the release document's delivery
-    record, take-ins and change items, the criterion's statement; tom_specs
-    rcytrial7); 1.27.0 regenerated from model 1.27.0 (the header's lookup
-    with newest) on runtime ^1.37.0 (tom_specs rcytrial4b); 1.27.1
-    regenerated from model 1.27.1, whose doc comments name no plan ids and no
-    former shapes, and the loadYaml comment reworded (tom_specs asis2).
-    Published with the facade's next release.
-  tom_specs_model: >-
-    Since 1.25.1: documentation only, the versions line of
-    llm_and_d4rt_tools.md (tom_spec_engine on tom_d4rt_dcli ^2.11.0); 1.25.2
-    rewords the doc comments, annotation notes and doc/ to state the current
-    state (no work-item ids, no history; tom_specs 07_rcy4); 1.26.0 adds the
-    release document's delivery record fields, a take-in's items, how,
-    reason and amendment, a change item's impact and workaround, and the
-    acceptance criterion's statement (tom_specs rcytrial7); the gate
-    checklists' not-applicable readings, fail-tool and the carry-over rule
-    (doc only, tom_specs rcytrial10); Phase 7's stand-in deploy and
-    G8-TRP-1 without a TRP (doc only, tom_specs rcytrial11); 1.27.0: the
-    header's version, date and author follow the highest-version revision
-    entry (DerivedFrom.lookup newest; tom_specs rcytrial4b); 1.27.1: doc
-    comments without plan ids or 'the former' narration, the GR checklist's
-    header and a project-flow line reworded (tom_specs asis2); SOM §19's
-    invalid fixture reaches the embedded-YAML rules in all nine planes (doc
-    only, tom_specs goldenembed1). Published with the model's next release.
-  tom_specs_clitool: >-
-    Since 0.38.0: :spec-release-create copies the base's test mapping
-    quality/tests_map.yaml into the new release folder, with its test;
-    release_tools.md and process_checks.md name the mapping's place; the
-    bundled schemas carry dependency-change 1.3, and release_tools.md and
-    process_checks.md describe a dependency change a later release needs
-    (`spec.neededBy.release`); comments, README and doc/ reworded to state
-    the current state, the run-time paths declared in buildkit.yaml
-    (tom_specs 07_rcy4); :spec-round-end, :spec-diff and
-    :spec-release-report read the release document with the release's
-    documents (tom_specs rcytrial5); :spec-validate warns about form
-    preambles holding prose (tom_specs rcytrial7b); :spec-release-create
-    dates the release document's first revision entry (--date, --author) and
-    :spec-release-report names the renditions without their YAML of record
-    (tom_specs rcytrial8); renditions declare their YAML's stamp,
-    :spec-suite-check reads testkit's ID column, a dart test JSON run and an
-    empty back-link index, generated-artefacts.md is lint-clean (tom_specs
-    rcytrial9); its SDK minimum raised to its lock's, ^3.13.0, and the code
-    formatted in that language version (locks.sdk, tom_specs rcytrial11b);
-    :spec-regression compares a run with the base release's frozen baseline
-    and freezes the release's own, :spec-derivation-check reports a test
-    mapped to no section (tom_specs rcytrial12); :spec-impact-set reports
-    the size measure and keeps the analyst's part of impact/evaluation.md,
-    :spec-release-create carries the base's impact/backlinks.json (tom_specs
-    rcytrial13); DERIVE-SOURCE checks a lookup's newest (tom_specs
-    rcytrial4b); the emitters' loadYaml comment and one comment reworded to
-    state the current state (tom_specs asis2); :spec-authorization checks G,
-    H and I, :spec-usage, :spec-inventory, :spec-lint's placeholders, and
-    :spec-check, the scripted checks on tom_aibuild_base's D4rt engine with
-    tom_som_dart_scripting, several commands of one call sharing what they
-    load, and the bundled rule sets of scripted checks (tom_specs
-    spchk7-17); the parity exceptions of the embedded DocSpecs side, now in
-    all nine planes, removed (tom_specs goldenembed1); the IR field test and
-    the generated CsModel field table without dart:mirrors (tom_specs
-    irmirror1); :spec-validate renders once, the YAML a root was told from
-    is not parsed again, :spec-sync-report reads each fragment's roots once,
-    and the README's timings are the current ones (tom_specs spperf1);
-    :gate-api-signatures removed with its library and exports, the
-    signatures held by buildkit's docs.api-signatures (tom_specs apisig1);
-    tool/standards/validate_standard.py removed, the emit test validating
-    on tom_aibuild_base's JSON Schema validator (tom_specs 05h_wst7);
-    :gate-dartdoc removed, the dart doc builds held by buildkit's
-    dartdoc.build (tom_specs 05h_wst10).
-    Published with the clitool's next release.
-  tom_specs_core: >-
-    Since 0.5.9: comments, README and doc/ reworded to state the current
-    state (tom_specs 07_rcy4); 0.5.10: DerivedFrom.lookup(newest:), the row
-    holding the highest version (tom_specs rcytrial4b). Published with the
-    package's next release.
-  tom_doc_scanner: >-
-    Since 0.3.2: documentation only — a comment and the README reworded, the
-    README's links point at the tom_doc_specs README (tom_specs 07_rcy4);
-    its SDK minimum raised to its lock's, ^3.11.0 (locks.sdk, tom_specs
-    rcytrial11b). Published with the package's next release.
-  tom_doc_specs: >-
-    Since 0.5.4: documentation only — a comment and the README no longer cite
-    the AI-state layer (tom_specs 07_rcy4). Published with the package's next
-    release.
-  tom_som_dart_runtime: >-
-    Since 1.36.0: comments and the README reworded to state the current
-    state (tom_specs 07_rcy4); validateDocument reads a release in work's
-    release change marks accepted (phases 1-10), and deriveFields in a
-    release in work reads pending review proposals as proposed, as the set's
-    derivedChangePending scan does (tom_specs rcytrial4); the release
-    report's completeness check leaves the release document's own facts
-    (PRM/release) out (tom_specs rcytrial5); the three-way merge takes their
-    items under colliding ids beside ours, never writes an unplaced path, and
-    lets a derived value follow the merged sources (tom_specs rcytrial6);
-    the take-in records the items it took in and how (tom_specs rcytrial7);
-    preambleProseFindings, the warning for form preambles holding prose
-    (tom_specs rcytrial7b); createReleaseFolder writes the new release
-    document's first revision entry, and releaseReport names the documents it
-    cannot cover (tom_specs rcytrial8); the release report's completeness
-    check matches by section id and its files carry one stamp (tom_specs
-    rcytrial9); 1.37.0: a lookup with newest reads the highest-version row
-    (specCompareVersions), and deriveFields in a release writes such places
-    plain (tom_specs rcytrial4b); toMarkdown's comment reworded (tom_specs
-    asis2); the spec checks of tom_specs spchk2-9 (text references, operations,
-    data model, message keys, usage, inventory, authorization G/H/I, shared
-    check items), and the README names tom_som_dart_scripting as the home of
-    the runtime's D4rt bridges (tom_specs spchk13); the slow checks' hot
-    spots fixed without a change of output, SpecDocumentYaml.decodeParsed
-    (tom_specs spperf1). Published with the runtime's next release.
-
-  tom_som_dart_scripting: >-
-    Since 0.1.0: the runtime's D4rt bridges regenerated for
-    SpecDocumentYaml.decodeParsed (tom_specs quest_refresh31). They call the
-    runtime's unpublished 1.37.0 API, so the package is published with the
-    runtime's next release, not before it.
-
-  tom_code_specs: >-
-    Since 0.20.0: documentation only — the README and doc/ formatted with
-    buildkit :mdformat and markdownlint-clean (fences, tables, a heading
-    level); the library comment and the README state the current owner
-    without the retired quest (tom_specs asis2). Published with the package's
-    next release.
-  tom_core_codespecs: >-
-    Since 0.14.4: documentation only — the CodeSpecs documents in doc/
-    formatted with buildkit :mdformat and markdownlint-clean (fences, tables,
-    a stray table header, two lines that rendered as list items); the README
-    and codespecs_mapping.md name only API that exists (TomDbMigrations.migrateAll,
-    no TomClientConfiguration or TomButton; tom_specs 07_rcy5); one sentence
-    of codespecs_mapping.md reworded (tom_specs asis2). Published with the
-    package's next release.
+unpublished_drift: {}
 
 published_from:
-  tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
-  tom_doc_scanner: {version: '0.3.2', commit: '5fae638f'}
-  tom_doc_specs: {version: '0.5.4', commit: '6edadfb1'}
-  tom_code_specs: {version: '0.19.3', commit: 'e19a08c5'}
-  tom_core_codespecs: {version: '0.14.3', commit: '5fae638f'}
+  tom_specs_core: {version: '0.5.10', commit: 'becaec52'}
+  tom_doc_scanner: {version: '0.3.3', commit: 'becaec52'}
+  tom_doc_specs: {version: '0.5.5', commit: 'becaec52'}
+  tom_specs_model: {version: '1.28.0', commit: 'becaec52'}
+  tom_som_dart_runtime: {version: '1.37.1', commit: 'becaec52'}
+  tom_som_dart_v0: {version: '1.28.0', commit: 'becaec52'}
+  tom_som_dart_scripting: {version: '0.1.1', commit: 'becaec52'}
+  tom_code_specs: {version: '0.20.1', commit: 'becaec52'}
+  tom_core_codespecs: {version: '0.14.5', commit: 'becaec52'}
+  tom_specs_clitool: {version: '0.41.0', commit: 'becaec52'}
