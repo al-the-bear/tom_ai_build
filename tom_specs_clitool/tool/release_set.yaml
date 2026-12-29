@@ -150,8 +150,23 @@ unpublished_drift:
     buildkit.yaml (tom_specs binref1); a rendition holding review
     annotations its YAML lacks is not overwritten (renditionHoldsReview,
     --force; tom_specs rendguard1); the README's gate table names each
-    check's owner, tomspecs or buildkit (tom_specs checksplit1). Published
-    with the clitool's next release.
+    check's owner, tomspecs or buildkit (tom_specs checksplit1); every §
+    reference of its messages, tests and docs names its document (tom_specs
+    secrefs1). Published with the clitool's next release.
+  tom_som_dart_runtime: >-
+    Since 1.38.0: test names and comments, and one validation message's
+    comment, name the document a § cites (tom_specs secrefs1); no API or
+    behaviour change. Published with the runtime's next release.
+  tom_specs_model: >-
+    Since 1.29.0: line comments in the model source name the document a §
+    of an annotation note cites (no token of the model changed, so no
+    regeneration), and two citations in doc/ moved onto the line naming
+    their document (tom_specs secrefs1). Published with the model's next
+    release.
+  tom_code_specs: >-
+    Since 0.20.1: the README's diagram and four test names name the
+    document a § cites (tom_specs secrefs1). Published with the package's
+    next release.
 
 published_from:
   tom_specs_core: {version: '0.5.10', commit: 'becaec52'}
