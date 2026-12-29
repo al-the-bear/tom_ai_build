@@ -560,15 +560,7 @@ ${[for (final (i, v) in values.indexed) '        I25CE-CHAR-${i + 1}:\n         
       expect(r.forms, greaterThan(20000));
       expect(r.missing, isEmpty);
       expect(r.iso25010, isEmpty, reason: 'the eight characteristics, once');
-      // Model 1.28.0 made `foreignKeyLocation` an enum; tom_uam moves its
-      // values (`Organization.parentOrganization`) to the enum and to
-      // `foreignKeyAttribute` in a todo of its own quest. Until its Blueprint
-      // holds them, those values are the one known bad type; drop the filter
-      // then.
-      expect(
-        r.badTypes.where((b) => !b.contains(': foreignKeyLocation = ')),
-        isEmpty,
-      );
+      expect(r.badTypes, isEmpty);
     });
   });
 }
