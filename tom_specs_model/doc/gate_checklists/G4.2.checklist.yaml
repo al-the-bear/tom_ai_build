@@ -3,13 +3,13 @@
 # The criteria are tom_specs_project_flow.md §PF-GAT-G4-2. G4.2 closes
 # Phase 4.2, the work after G4.1: the earlier results brought level with
 # Phase 4.1's (tomspecs :spec-sync-report, then :spec-backfill over the
-# set), the todos collected for other quests filed, and the quest's own
-# todos parked for after G4.1 done. Format, location, versioning and the
+# set), the release's dependency changes filed and level, and the work
+# parked for after G4.1 done. Format, location, versioning and the
 # gate report: tom_specs_gate_checklists.md.
 formatVersion: 1
 gate: G4.2
 title: Earlier Results Brought Level
-checklistVersion: 2.1.1
+checklistVersion: 3.0.0
 criteria: tom_specs_project_flow.md §PF-GAT-G4-2
 document: the earlier phases' results Phase 4.1 changed (SBP, the Phase-3 documents), and the quest's todos
 items:
@@ -39,23 +39,23 @@ items:
     evidence: consistency.md — each change with the result it changed and what caused it, or "no change".
     pass: consistency.md exists, every change it lists is in its result and reviewed, and no statement of an earlier result contradicts Phase 4.1's.
 
-  # ── Collected todos filed ──────────────────────────────────────────────────
+  # ── Dependency changes filed ───────────────────────────────────────────────
   - id: G4-FILED-1
-    criterion: Collected todos filed
-    inspect: Every todo collected for another quest that this gate files (phaseoq*, tagged collected and target:<quest>) was filed in its target quest, carried forward or cancelled.
+    criterion: Dependency changes filed
+    inspect: Every dependency change of the release's PRM (DEPCH) — the work another product has to do for this release — was filed by the dependency update and is level with its todo; none is left unfiled, and none whose todo moved, was deleted or drifted from the interface it names.
     method: query
-    how: The quest's phaseoq* todos, open and archived, against the todo files of their target quests — each by the id it was filed under.
-    evidence: Each collected todo with its outcome — the quest and id it was filed under, the phaseoq id it was carried forward as, or the reason it was cancelled.
-    pass: No collected todo due at this gate is left open; each filed one exists in its target quest.
+    how: tomAi_checkDependencies (tomspecs :spec-dep-check over the release's PRM and the quests' todo files), run before the gate; its result in the release folder's results/dep-check.json.
+    evidence: The dependency check's result — clean, or each finding with its entry (DEP-<n>) and how it was resolved.
+    pass: The dependency check is clean.
 
-  # ── Parked todos done ──────────────────────────────────────────────────────
+  # ── Parked work done ───────────────────────────────────────────────────────
   - id: G4-PARKED-1
-    criterion: Parked todos done
-    inspect: The quest's own todos collected during Phase 4.1 for after its gate were done in Phase 4.2.
+    criterion: Parked work done
+    inspect: The work parked during Phase 4.1 for after its gate — the todos of Phase 4.2's release phase todo — was done in Phase 4.2.
     method: query
-    how: The quest's todos recorded for Phase 4.2 (the third standard todo of Phase 4.2 names them) — each one's status.
-    evidence: Each parked todo with its status, or "none parked".
-    pass: Every parked todo is completed, or moved to a later phase with the reason.
+    how: The groups of Phase 4.2's release phase todo (<product>_r<version>_p4-2_g*) — each todo's status.
+    evidence: Each todo of Phase 4.2's release phase todo with its status, or "none parked".
+    pass: Every todo of Phase 4.2's release phase todo is completed, or moved to a later phase with the reason.
 
   # ── Change limited to its impact (release) ───────────────────────────────
   - id: G4-CHANGE-2

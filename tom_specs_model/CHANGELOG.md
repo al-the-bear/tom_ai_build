@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The generic checklists G3.2 (4.0.0), G4.2, G5.2 and G6.2 (3.0.0) and
+  `tom_specs_project_flow.md` §PF-GAT-G3-2 … §PF-GAT-G6-2 check the release's
+  dependency changes (`G<N>-FILED-1`: `tomAi_checkDependencies` clean) and the
+  todos of Phase <N>.2's release phase todo (`G<N>-PARKED-1`) instead of the
+  todos collected for other quests; Phase <N>.2 plans two standard todos.
+
 ## 1.29.0
 
 - A server operation's item error codes (`ServerOperationEntry.itemErrorCodes`,
