@@ -252,6 +252,44 @@ void main() {
       );
     });
 
+    test('the text fallback honours git merge-file: a clean text merge '
+        'exits 0', () async {
+      // Files that name no root of the model are merged as text.
+      write('b.txt', 'one\ntwo\nthree\n');
+      write('a.txt', 'ONE\ntwo\nthree\n');
+      write('t.txt', 'one\ntwo\nTHREE\n');
+      final (code, _, err) = await run([
+        p.join(repo, 'b.txt'),
+        p.join(repo, 'a.txt'),
+        p.join(repo, 't.txt'),
+        'specs/x.tomspecs.yaml',
+      ]);
+      expect(err, contains('merged as text by git merge-file'));
+      expect(code, 0);
+      expect(
+        File(p.join(repo, 'a.txt')).readAsStringSync(),
+        'ONE\ntwo\nTHREE\n',
+      );
+    });
+
+    test('the text fallback honours git merge-file: conflicts exit 1 with '
+        'markers', () async {
+      write('b.txt', 'one\ntwo\nthree\n');
+      write('a.txt', 'one\nOURS\nthree\n');
+      write('t.txt', 'one\nTHEIRS\nthree\n');
+      final (code, _, _) = await run([
+        p.join(repo, 'b.txt'),
+        p.join(repo, 'a.txt'),
+        p.join(repo, 't.txt'),
+        'specs/x.tomspecs.yaml',
+      ]);
+      expect(code, 1);
+      expect(
+        File(p.join(repo, 'a.txt')).readAsStringSync(),
+        allOf(contains('<<<<<<< ours'), contains('>>>>>>> theirs')),
+      );
+    });
+
     test('the rendition keeps ours (merge=ours)', () {
       write('specs/shop.sbp.tomspecs.md', 'base rendition\n');
       final r = scenario(
@@ -364,6 +402,32 @@ void main() {
         expect(hook.readAsStringSync(), '#!/bin/sh\necho mine\n');
       },
     );
+
+    test('--check reads the local config only: a global registration is '
+        'not the repository\'s', () async {
+      expect((await run(['--uninstall', '--repo', repo])).$1, 0);
+      final global = File(p.join(tmp.path, 'global.gitconfig'))
+        ..writeAsStringSync(
+          '[merge "tomspecs"]\n'
+          '\tdriver = tomspecs :spec-merge-driver %O %A %B %P\n'
+          '[merge "ours"]\n'
+          '\tdriver = true\n',
+        );
+      final r = Process.runSync(
+        tomspecs,
+        [':spec-merge-driver', '--check', '--repo', repo, '--json'],
+        environment: {
+          ...env(),
+          'GIT_CONFIG_GLOBAL': global.path,
+          'GIT_CONFIG_NOSYSTEM': '1',
+        },
+      );
+      expect(r.exitCode, 1, reason: '${r.stdout}${r.stderr}');
+      expect((jsonDecode('${r.stdout}') as Map)['missingConfig'], [
+        'merge.tomspecs.driver',
+        'merge.ours.driver',
+      ]);
+    });
 
     test('usage: four files, or one mode with --repo', () async {
       expect((await run(['a', 'b'])).$1, 2);

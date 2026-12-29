@@ -8005,7 +8005,7 @@ int _mergeDriver(List<String> args, StringSink o, StringSink e) {
       'tomspecs merge $path: ${x.message}; merged as text by git merge-file '
       'instead',
     );
-    Process.runSync('git', [
+    final merged = Process.runSync('git', [
       'merge-file',
       '-L',
       'ours',
@@ -8017,7 +8017,17 @@ int _mergeDriver(List<String> args, StringSink o, StringSink e) {
       basePath,
       theirsPath,
     ]);
-    return 1;
+    // `git merge-file` exits 0 on a clean merge, with the number of
+    // conflicts (capped at 127) when it wrote markers, and negative or above
+    // 127 when it could not merge at all (the file left as it was).
+    final code = merged.exitCode;
+    if (code == 0) return 0;
+    if (code > 0 && code <= 127) return 1;
+    e.writeln(
+      'tomspecs merge $path: git merge-file failed (exit $code), $oursPath '
+      'left as ours, unmerged: ${'${merged.stderr}'.trim()}',
+    );
+    return 2;
   }
 }
 
@@ -8130,8 +8140,11 @@ int _driverCheck(String top, ArgResults r, StringSink o) {
       if (!lines.contains(l)) l,
   ];
   // The driver as written, and some `merge.ours` driver (another tool's
-  // counts: renditions only need one that keeps ours).
-  String? config(String key) => _git(top, ['config', '--get', key])?.trim();
+  // counts: renditions only need one that keeps ours). Read from the
+  // repository's local config only, where --install writes them and
+  // --uninstall removes them: a global entry is not this repository's.
+  String? config(String key) =>
+      _git(top, ['config', '--local', '--get', key])?.trim();
   final missingConfig = [
     if (config('merge.tomspecs.driver') !=
         kMergeDriverConfig['merge.tomspecs.driver'])

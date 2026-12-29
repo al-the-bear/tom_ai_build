@@ -895,12 +895,15 @@ the file git takes as the merged one:
 | The result | Written with the newer side's stamp, in the layout of ours where its values did not change, and read back before it is written: YAML that does not decode to the merged document is not written. |
 | Marks | Change marks and their change-item tokens stay as each side wrote them; heading change ids are merged as sets. |
 | Conflicts | A value both sides changed differently keeps its base, with a conflict block `X-<n>` carrying both, decided later as a review round's are (`tomAi_specDecideConflicts`). |
-| The text fallback | A side that holds leftover conflict markers, names no root of the model, does not parse or carries a stamp the installed model does not read, or sides populating different roots: merged as text by `git merge-file`, conflict markers and all, the reason on stderr. |
+| The text fallback | A side that holds leftover conflict markers, names no root of the model, does not parse or carries a stamp the installed model does not read, or sides populating different roots: merged as text by `git merge-file`, conflict markers where the sides overlap, the reason on stderr. |
 
 One line on stderr says what was merged: the values merged, the items added,
-removed and moved, and the conflict blocks by id. Exit `0` clean; `1` with
-conflict blocks or after the text fallback, which leaves the file for a
-person to resolve before the merge is committed.
+removed and moved, and the conflict blocks by id. Exit `0` clean, also a
+text fallback that `git merge-file` merged without a conflict; `1` with
+conflict blocks or with the text fallback's conflict markers, which leave the
+file for a person to resolve before the merge is committed; `2` when
+`git merge-file` could not run (its error on stderr, our side left
+unmerged). Git takes every exit but `0` as a conflict.
 
 ### Registering the driver
 
@@ -911,7 +914,7 @@ the clone) and runs alone; `--json` prints its result as JSON.
 | Option | What it does |
 | --- | --- |
 | `--install` | Adds `*.tomspecs.yaml merge=tomspecs` and `*.tomspecs.md merge=ours` to the clone's `.gitattributes` (commit it), and writes `merge.tomspecs.name`, `merge.tomspecs.driver = tomspecs :spec-merge-driver %O %A %B %P` and the `merge.ours` driver (`true`) into the local git config. Idempotent; a `merge.ours` driver another tool set is left as it is. |
-| `--check` | Reports what is missing: the attributes, the local config, `tomspecs` on `PATH`; and whether the hook is installed. Exit `1` when something is missing (the hook is optional). |
+| `--check` | Reports what is missing: the attributes, the local config (a registration in the global or system config is not the clone's and counts as missing), `tomspecs` on `PATH`; and whether the hook is installed. Exit `1` when something is missing (the hook is optional). |
 | `--uninstall` | Removes the local config the driver wrote and its `post-merge` hook; `.gitattributes` is left as committed. |
 | `--install-hook` | Writes the opt-in local `post-merge` hook that runs `--render-merged` after every merge. A hook that is not the driver's is refused (`hookExists`), never overwritten. |
 | `--render-merged [--from <rev>]` | Regenerates the renditions of the `*.tomspecs.yaml` files added or changed between `--from` (default `ORIG_HEAD`) and `HEAD`. A document that does not read is skipped, named, and the run exits `1`. |
