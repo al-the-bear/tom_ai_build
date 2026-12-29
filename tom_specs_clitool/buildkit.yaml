@@ -12,6 +12,9 @@ versioner:
 
 checks:
   settings:
+    # `dart doc` builds silent and its prose links land where the package
+    # chose (buildkit's dartdoc.build).
+    dartdoc.build: {enabled: true}
     docs.no-ai-citations:
       # What the tools read and write in whichever workspace they run in, not
       # citations: `:spec-dep-check` reads the quests root (`_ai/quests` by

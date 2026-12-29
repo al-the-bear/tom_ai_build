@@ -50,8 +50,6 @@ import 'package:tom_specs_clitool/tom_specs_clitool.dart'
 
 import 'package:tom_specs_clitool/src/commands/editor_build.dart'
     as editor_build;
-import 'package:tom_specs_clitool/src/commands/gate_dartdoc.dart'
-    as gate_dartdoc;
 import 'package:tom_specs_clitool/src/commands/gate_doc_coverage.dart'
     as gate_doc_coverage;
 import 'package:tom_specs_clitool/src/commands/gate_format.dart' as gate_format;
@@ -926,12 +924,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Report every governed Dart file dart format would rewrite',
     gate_format.checkFormatParser,
     gate_format.runCheckFormat,
-  ),
-  _tool(
-    'gate-dartdoc',
-    "Build the governed packages' API docs and report their warnings",
-    gate_dartdoc.checkDartdocBuildParser,
-    gate_dartdoc.runCheckDartdocBuild,
   ),
   _tool(
     'gate-doc-coverage',

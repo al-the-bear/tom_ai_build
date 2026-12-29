@@ -7,3 +7,9 @@ description: >-
   document, the scope registry, search and the doc, file and script tools,
   without the memory plane.
 license: BSD-3-Clause
+
+checks:
+  settings:
+    # `dart doc` builds silent and its prose links land where the package
+    # chose (buildkit's dartdoc.build).
+    dartdoc.build: {enabled: true}

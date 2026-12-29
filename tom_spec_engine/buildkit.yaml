@@ -40,3 +40,9 @@ d4rtgen:
       barrelImport: package:tom_som_dart_v0/tom_som_dart_v0.dart
       outputPath: lib/src/bridges/som_v0_bridges.b.dart
       followAllReExports: false
+
+checks:
+  settings:
+    # `dart doc` builds silent and its prose links land where the package
+    # chose (buildkit's dartdoc.build).
+    dartdoc.build: {enabled: true}

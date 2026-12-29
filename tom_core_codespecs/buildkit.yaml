@@ -3,3 +3,9 @@
 
 project_id: CDSPCCOR
 natures: [tom-framework]
+
+checks:
+  settings:
+    # `dart doc` builds silent and its prose links land where the package
+    # chose (buildkit's dartdoc.build).
+    dartdoc.build: {enabled: true}

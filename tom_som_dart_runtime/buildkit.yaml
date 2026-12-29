@@ -70,3 +70,9 @@ regenerate:
     inputs: [../tom_som_conformance/tool/bundle_embedded_schemas.dart]
     outputs: [lib/src/spec_bundled_schemas.g.dart, ../tom_som_typescript_runtime/src/spec_bundled_schemas.ts]
     command: [dart, ../tom_som_conformance/tool/bundle_embedded_schemas.dart]
+
+checks:
+  settings:
+    # `dart doc` builds silent and its prose links land where the package
+    # chose (buildkit's dartdoc.build).
+    dartdoc.build: {enabled: true}

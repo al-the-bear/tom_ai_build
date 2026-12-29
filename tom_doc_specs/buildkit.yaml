@@ -14,3 +14,9 @@ regenerate:
     outputs: [lib/src/schema/bundled_schemas.g.dart]
     command: [dart, run, tool/bundle_schemas.dart]
     check: [dart, run, tool/bundle_schemas.dart, --check]
+
+checks:
+  settings:
+    # `dart doc` builds silent and its prose links land where the package
+    # chose (buildkit's dartdoc.build).
+    dartdoc.build: {enabled: true}

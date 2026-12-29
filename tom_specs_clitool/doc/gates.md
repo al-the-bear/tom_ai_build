@@ -16,7 +16,7 @@ elsewhere — `index.md`'s citation convention, the release-set manifest,
 - [Core Components](#core-components)
   - [The three citation gates](#the-three-citation-gates)
   - [The release-closure gate](#the-release-closure-gate)
-  - [The documentation-build gate](#the-documentation-build-gate)
+  - [The documentation build: a buildkit rule](#the-documentation-build-a-buildkit-rule)
   - [The CodeSpecs validator](#the-codespecs-validator)
 - [Reading a citation failure](#reading-a-citation-failure)
 - [Scan sets are closed](#scan-sets-are-closed)
@@ -37,7 +37,6 @@ every offender when it is not.
 | `pub_archive_ignores_test.dart` (no command) | Does every release member's pub archive carry every file git tracks that no `.pubignore` excludes? | yes |
 | `:gate-doc-coverage` | Is every measured package at or above its ratchet floor? | yes |
 | `:gate-format` | Is every governed package what `dart format` would write? | yes |
-| `:gate-dartdoc` | Does every governed package's `dart doc` build print nothing, and link only where its author chose? | yes |
 | `:codespecs-validate` | Does a generated CodeSpecs trio satisfy the `codespecs_derivation_contract.md` §6 checks? | no — needs a trio |
 
 The ones that run in the suite are those with a fixed subject. The CodeSpecs
@@ -173,14 +172,12 @@ reachable from no public library — export it, or stop documenting it as API.
 list, a private constructor or a cut-off parameter list: a summary quotes the
 signature, never the implementation.
 
-### The documentation-build gate
+### The documentation build: a buildkit rule
 
-`:gate-dartdoc` builds each package in `tool/dartdoc_build_set.yaml`
-and reads what `dart doc` said and what it rendered:
-
-```text
-tom_ai/ai_build/tom_specs_clitool: 0 warning(s), 0 error(s), 0 stray link(s)
-```
+Whether `dart doc` builds each package without a word, and whether every link
+in its doc-comment prose lands in a package the writer chose, is the rule
+`dartdoc.build` of `buildkit :check`, enabled in each package's `buildkit.yaml`
+(`buildkit :check --path tom_ai/ai_build --rule dartdoc.build`).
 
 **Every warning counts.** The common one is `unresolved doc reference [x]`: a
 bracketed name that renders as literal brackets, which no reader can tell from
@@ -188,19 +185,15 @@ intended text. Write the name in backticks when it is not a link, or name what
 it should resolve to.
 
 **A stray link** is the case `dart doc` does not warn about: it binds an
-unresolvable name to whichever package answers. `[file]` in a
-`DocCoverageManifest` comment had become a live link into the `file` package,
-which `tom_specs_clitool` does not depend on. A doc-prose link may land in the
-writing package, the SDK, a direct dependency, or a package one of those
-re-exports; anything else is reported as `<page>: [text] -> <package>`.
+unresolvable name to whichever package answers. A doc-prose link may land in
+the writing package, the SDK, a direct dependency, or a package one of those
+re-exports; anything else is reported.
 
-A build that fails without a verdict line, or pages that carry no doc prose for
-the link scan to read, end the run with exit `2` rather than a pass.
-`tom_som_dart_v0` is in the set, which governs the model's doc text as well:
-the generator copies every model doc comment and `@ContentHelp` text into the
-facade, where a bracketed name resolves against the facade's members, not the
-model's. Write a name the facade does not declare in backticks, in the model
-source; the fix regenerates every facade.
+`tom_som_dart_v0` is among the packages, which governs the model's doc text as
+well: the generator copies every model doc comment and `@ContentHelp` text into
+the facade, where a bracketed name resolves against the facade's members, not
+the model's. Write a name the facade does not declare in backticks, in the
+model source; the fix regenerates every facade.
 
 ### The CodeSpecs validator
 

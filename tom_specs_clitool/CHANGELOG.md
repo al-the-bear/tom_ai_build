@@ -13,6 +13,11 @@
   the documents `:ir-emit` writes against the vendored meta-schemas with
   tom_aibuild_base's JSON Schema validator, without Python; the constraint is
   `tom_aibuild_base: ^0.45.0`.
+- `tomspecs :gate-dartdoc`, with `tool/dartdoc_build_set.yaml` and the exports
+  `buildDartdoc`, `strayDoclinks`, `allowedDoclinkPackages`, `DartdocBuildSet`,
+  `DartdocBuildReport` and `dartdocBuildSetPath`. The `dart doc` build of each
+  package is the rule `dartdoc.build` of `buildkit :check`, enabled in the
+  packages' `buildkit.yaml`.
 
 ## 0.40.0
 

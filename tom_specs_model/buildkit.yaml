@@ -15,6 +15,9 @@ versioner:
 
 checks:
   settings:
+    # `dart doc` builds silent and its prose links land where the package
+    # chose (buildkit's dartdoc.build).
+    dartdoc.build: {enabled: true}
     docs.no-ai-citations:
       # The editor specification lists the files each editor opens in the
       # workspace it runs in, among them the chat variables under `_ai/local/`.

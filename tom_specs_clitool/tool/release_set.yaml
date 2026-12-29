@@ -213,7 +213,9 @@ unpublished_drift:
     :gate-api-signatures removed with its library and exports, the
     signatures held by buildkit's docs.api-signatures (tom_specs apisig1);
     tool/standards/validate_standard.py removed, the emit test validating
-    on tom_aibuild_base's JSON Schema validator (tom_specs 05h_wst7).
+    on tom_aibuild_base's JSON Schema validator (tom_specs 05h_wst7);
+    :gate-dartdoc removed, the dart doc builds held by buildkit's
+    dartdoc.build (tom_specs 05h_wst10).
     Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: comments, README and doc/ reworded to state the current

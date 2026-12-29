@@ -114,3 +114,9 @@ regenerate:
     inputs: [../tom_som_conformance/tool/build_exercise_sample.dart, meta/spec_model.meta.json]
     outputs: [../tom_som_conformance/samples/exercise_full_model.tomspecs.yaml]
     command: [dart, ../tom_som_conformance/tool/build_exercise_sample.dart, ../tom_som_conformance]
+
+checks:
+  settings:
+    # `dart doc` builds silent and its prose links land where the package
+    # chose (buildkit's dartdoc.build).
+    dartdoc.build: {enabled: true}

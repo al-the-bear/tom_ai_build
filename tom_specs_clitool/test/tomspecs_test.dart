@@ -122,7 +122,6 @@ const _tsb7 = [
   'editor-summaries',
   'editor-build',
   'gate-format',
-  'gate-dartdoc',
   'gate-doc-coverage',
   'gate-oe-citations',
   'gate-section-citations',
@@ -179,16 +178,6 @@ void main() {
     expect(out, contains('--format'));
     expect(out, contains('One of: json'));
     expect(out, isNot(contains('--mapper')));
-  });
-
-  test('TS8: :gate-dartdoc refuses a package folder that is not there '
-      'as bad usage', () async {
-    final (code, _, _) = await _run([
-      ':gate-dartdoc',
-      '--package',
-      'no/such/package',
-    ]);
-    expect(code, 2);
   });
 
   group('TS5: several commands in one call (TSB-5)', () {
