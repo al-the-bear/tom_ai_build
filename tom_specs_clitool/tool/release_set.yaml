@@ -149,8 +149,9 @@ unpublished_drift:
     inside tom_ai/ai_build and accepts a warning in the package's own
     buildkit.yaml (tom_specs binref1); a rendition holding review
     annotations its YAML lacks is not overwritten (renditionHoldsReview,
-    --force; tom_specs rendguard1). Published with the clitool's next
-    release.
+    --force; tom_specs rendguard1); the README's gate table names each
+    check's owner, tomspecs or buildkit (tom_specs checksplit1). Published
+    with the clitool's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.10', commit: 'becaec52'}
