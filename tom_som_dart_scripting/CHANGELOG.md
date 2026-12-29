@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- No code change. The archive ships the package's tests (`test/`), which
+  0.1.0 left out.
+
 ## 0.1.0
 
 - The check API (`ChecksApi`, `registerChecksApi`, `ScriptedFinding`): the

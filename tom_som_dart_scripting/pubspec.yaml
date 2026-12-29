@@ -4,7 +4,7 @@ name: tom_som_dart_scripting
 description: >-
   D4rt scripting over the TomSpecs SOM — the narrow check API a scripted check
   runs on and the generated D4rt bridges of the SOM runtime.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/al-the-bear/tom_ai_build
 homepage: https://github.com/al-the-bear/tom_ai_build/tree/main/tom_som_dart_scripting
 
