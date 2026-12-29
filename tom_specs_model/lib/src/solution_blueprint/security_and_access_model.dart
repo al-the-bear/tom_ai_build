@@ -14931,7 +14931,7 @@ class LogProtectionPolicy extends DocSpecsSection {
 @CodeSpecKind(
   [CodeSpecPart.serverConfiguration],
   note:
-      'CE-CF — retention is the canonical §4.3.2 example of a sink '
+      'CE-CF — retention is the canonical §4.3.2 example of a sink ' // codespecs_mapping.md
       'setting that is not CE-LG.',
 )
 class LogRetentionPolicy extends DocSpecsSection {

@@ -2283,7 +2283,7 @@ CorpusGuardedEnum(
   declared: _wire(DocSpecsViolationRule.values),
   corpusFile: 'docspecs_cases.json',
   exercised: (c) => { /* pull the tokens out of the decoded table */ },
-  why: 'a §14 DocSpecs rule that eight runtimes need not implement',
+  why: 'a SOM §14 DocSpecs rule that eight runtimes need not implement',
 ),
 ```
 

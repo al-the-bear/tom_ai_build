@@ -442,7 +442,7 @@ SpecChip? _linkChip(SpecAnnotation a) {
         tooltip:
             'Tests are derived from this item kind: it carries the '
             'examples-and-criteria facet or a place that counts as it '
-            '(§10.2 TEST-FACET)',
+            '(§10.2 TEST-FACET)', // tom_specs_model_rules.md
       );
     case 'TestFacet':
       return const SpecChip(

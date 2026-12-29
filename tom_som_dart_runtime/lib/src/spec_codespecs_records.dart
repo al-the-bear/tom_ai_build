@@ -325,7 +325,7 @@ class CodeSpecsGateRecord {
       if (verdict == null) {
         throw CodeSpecsRecordError(
           '$source gives $area the verdict `$word` — codespecs_prompt.md '
-          '§6.2 knows `sufficient`, `not applicable` and `insufficient` only',
+          '§6.2 knows `sufficient`, `not applicable` and `insufficient` only', // codespecs_prompt.md
         );
       }
       entries.add(

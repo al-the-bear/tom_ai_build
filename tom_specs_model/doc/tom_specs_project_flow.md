@@ -117,24 +117,24 @@ names them.
      derived from the SBP section mapping, with far more detail
         │
         ▼  ══ G3.1 ══  human review (business)
-        ▼  ══ G3.2 ══  earlier results brought level, collected todos filed
+        ▼  ══ G3.2 ══  earlier results brought level, parked work done
   ④  CODESPECS
      skeletal application: screens, forms, fields+types, validations,
      layouts, REST APIs / server methods, persistence classes, DB schema
         │
         ▼  ══ G4.1 ══  human review (software engineering), AI+script supported
-        ▼  ══ G4.2 ══  earlier results brought level, collected todos filed
+        ▼  ══ G4.2 ══  earlier results brought level, parked work done
   ⑤  TEST DERIVATION
      test suite for all parts of the system, derived from CodeSpecs code
      combined with the Phase-3 detailed specification
         │
         ▼  ══ G5.1 ══  human review (software engineering), AI+script supported
-        ▼  ══ G5.2 ══  earlier results brought level, collected todos filed
+        ▼  ══ G5.2 ══  earlier results brought level, parked work done
   ⑥  IMPLEMENTATION
      business code written until all tests pass
         │
         ▼  ══ G6.1 ══  human review (software engineering): code quality + security
-        ▼  ══ G6.2 ══  earlier results brought level, collected todos filed
+        ▼  ══ G6.2 ══  earlier results brought level, parked work done
   ⑦  APPLICATION CANDIDATE
      deployed to a test environment, tested per the QAP quality plan
         │
@@ -152,9 +152,8 @@ names them.
 
 **Phases 3 to 6 have two gates each.** Phase *x*.1 produces the phase's results
 and ends with G*x*.1, which passes them with every change accepted; Phase *x*.2
-does the work after it — the earlier results brought level with them, the todos
-collected for other quests filed, the quest's own todos parked for after G*x*.1
-done — and ends with G*x*.2, which checks that work. Changes after Phase 6 come
+does the work after it — the earlier results brought level with them, the work
+parked for after G*x*.1 (the todos of its release phase todo) done — and ends with G*x*.2, which checks that work. Changes after Phase 6 come
 back as a release (PF-UPG-CHG), from Phase 0, or as defects and inconsistencies
 found in Phases 7 and 8, which go back to Phase 6.
 
@@ -356,10 +355,10 @@ cross-reference resolution and consistency checking.
 **Purpose.** Bring the earlier results level with what Phase 3.1 settled, and
 finish the work collected for after G3.1, on results a gate has accepted.
 
-**Input.** The results G3.1 passed, every change in them accepted; the todos
-collected during Phase 3.1.
+**Input.** The results G3.1 passed, every change in them accepted; the todos of
+Phase 3.2's release phase todo, parked during Phase 3.1.
 
-**Activities.** Three standard todos, filed under new names each time:
+**Activities.** Two standard todos, filed under new names each time:
 
 1. **Bring the earlier results level.** The Blueprint: the document-set
    validation (`tomspecs :spec-sync-report`), then `tomspecs :spec-backfill`
@@ -370,11 +369,12 @@ collected during Phase 3.1.
    into the Blueprint, and the backfill runs again. The Blueprint is then read
    top-down as a document of its own. The Project Idea is brought up to date as
    marked changes the user reviews, recorded in `consistency.md` (PF-ITR-REE).
-2. **File the todos collected for other quests** that this gate files.
-3. **Do the quest's own todos** collected during Phase 3.1 for after its gate.
+2. **Do the work parked for after G3.1** — the todos of Phase 3.2's release phase
+   todo. The dependency changes other products have to make are filed and kept
+   level by the dependency update, not here (PF-GAT-G3-2 checks them).
 
 **Output.** The earlier results consistent with Phase 3.1's, the set
-validation clean, the collected todos filed and the parked ones done.
+validation clean, the parked work done.
 
 **Gate G3.2** — checks that work (PF-GAT-G3).
 
@@ -488,10 +488,10 @@ reading of the specification, and whether it is implementable.
 **Purpose.** Bring the earlier results level with what Phase 4.1 settled, and
 finish the work collected for after G4.1, on results a gate has accepted.
 
-**Input.** The results G4.1 passed, every change in them accepted; the todos
-collected during Phase 4.1.
+**Input.** The results G4.1 passed, every change in them accepted; the todos of
+Phase 4.2's release phase todo, parked during Phase 4.1.
 
-**Activities.** Three standard todos, filed under new names each time:
+**Activities.** Two standard todos, filed under new names each time:
 
 1. **Bring the earlier results level.** The Phase-3 documents Phase 4.1
    changed are brought up to date as marked changes the user reviews, recorded
@@ -499,11 +499,12 @@ collected during Phase 4.1.
    Blueprint follows it as in Phase 3.2: the document-set validation
    (`tomspecs :spec-sync-report`), then `tomspecs :spec-backfill`, then the
    Blueprint read top-down as a document of its own.
-2. **File the todos collected for other quests** that this gate files.
-3. **Do the quest's own todos** collected during Phase 4.1 for after its gate.
+2. **Do the work parked for after G4.1** — the todos of Phase 4.2's release phase
+   todo. The dependency changes other products have to make are filed and kept
+   level by the dependency update, not here (PF-GAT-G4-2 checks them).
 
 **Output.** The earlier results consistent with Phase 4.1's, the set
-validation clean, the collected todos filed and the parked ones done.
+validation clean, the parked work done.
 
 **Gate G4.2** — checks that work (PF-GAT-G4).
 
@@ -575,10 +576,10 @@ matters more here than elegance: a missing test is a missing requirement.
 **Purpose.** Bring the earlier results level with what Phase 5.1 settled, and
 finish the work collected for after G5.1, on results a gate has accepted.
 
-**Input.** The results G5.1 passed, every change in them accepted; the todos
-collected during Phase 5.1.
+**Input.** The results G5.1 passed, every change in them accepted; the todos of
+Phase 5.2's release phase todo, parked during Phase 5.1.
 
-**Activities.** Three standard todos, filed under new names each time:
+**Activities.** Two standard todos, filed under new names each time:
 
 1. **Bring the earlier results level.** The Phase-3 documents and the CodeSpecs trio Phase 5.1
    changed are brought up to date as marked changes the user reviews, recorded
@@ -586,11 +587,12 @@ collected during Phase 5.1.
    Blueprint follows it as in Phase 3.2: the document-set validation
    (`tomspecs :spec-sync-report`), then `tomspecs :spec-backfill`, then the
    Blueprint read top-down as a document of its own.
-2. **File the todos collected for other quests** that this gate files.
-3. **Do the quest's own todos** collected during Phase 5.1 for after its gate.
+2. **Do the work parked for after G5.1** — the todos of Phase 5.2's release phase
+   todo. The dependency changes other products have to make are filed and kept
+   level by the dependency update, not here (PF-GAT-G5-2 checks them).
 
 **Output.** The earlier results consistent with Phase 5.1's, the set
-validation clean, the collected todos filed and the parked ones done.
+validation clean, the parked work done.
 
 **Gate G5.2** — checks that work (PF-GAT-G5).
 
@@ -668,10 +670,10 @@ can be introduced during generation is correspondingly small.
 **Purpose.** Bring the earlier results level with what Phase 6.1 settled, and
 finish the work collected for after G6.1, on results a gate has accepted.
 
-**Input.** The results G6.1 passed, every change in them accepted; the todos
-collected during Phase 6.1.
+**Input.** The results G6.1 passed, every change in them accepted; the todos of
+Phase 6.2's release phase todo, parked during Phase 6.1.
 
-**Activities.** Three standard todos, filed under new names each time:
+**Activities.** Two standard todos, filed under new names each time:
 
 1. **Bring the earlier results level.** The Phase-3 documents, the CodeSpecs trio and the test suite Phase 6.1
    changed are brought up to date as marked changes the user reviews, recorded
@@ -679,11 +681,12 @@ collected during Phase 6.1.
    Blueprint follows it as in Phase 3.2: the document-set validation
    (`tomspecs :spec-sync-report`), then `tomspecs :spec-backfill`, then the
    Blueprint read top-down as a document of its own.
-2. **File the todos collected for other quests** that this gate files.
-3. **Do the quest's own todos** collected during Phase 6.1 for after its gate.
+2. **Do the work parked for after G6.1** — the todos of Phase 6.2's release phase
+   todo. The dependency changes other products have to make are filed and kept
+   level by the dependency update, not here (PF-GAT-G6-2 checks them).
 
 **Output.** The earlier results consistent with Phase 6.1's, the set
-validation clean, the collected todos filed and the parked ones done.
+validation clean, the parked work done.
 
 **Gate G6.2** — checks that work (PF-GAT-G6).
 
@@ -948,8 +951,8 @@ defect that survives G2 is multiplied by the Phase-3 expansion.
 
 Phase 3 has two gates (PF-PHA-P3): **G3.1** passes the phase's own
 results, the twelve documents; **G3.2** passes the work after it — the earlier results
-brought level with them, the todos collected for other quests filed, and the
-quest's own todos parked for after G3.1 done. Their generic checklists are
+brought level with them, the release's dependency changes filed and level, and
+the work parked for after G3.1 done. Their generic checklists are
 `G3.1.checklist.yaml` and `G3.2.checklist.yaml`
 ([`tom_specs_gate_checklists.md`](tom_specs_gate_checklists.md)).
 
@@ -999,8 +1002,8 @@ what no annotation links.
 | --- | --- | --- |
 | Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own |
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 3.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 3.2's backfill step (or "no change") |
-| Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
-| Parked todos done | Todo review | Every todo the quest parked for after G3.1 is completed, or moved to a later phase with the reason |
+| Dependency changes filed | Dependency check | Every dependency change of the release's `PRM` is filed and level with its todo: `tomAi_checkDependencies` (`tomspecs :spec-dep-check`) is clean |
+| Parked work done | Todo review | Every todo of Phase 3.2's release phase todo is completed, or moved to a later phase with the reason |
 | No review annotations left | Annotation count | Neither the Blueprint nor an earlier result Phase 3.2 changed holds a comment, question or conflict block or an inline mark other than a release change mark (SOM §11.9) |
 | Change limited to its impact *(release)* | Change review | In a release: every modification Phase 3.2 made to an earlier result lies within the release's impact set or an accepted amendment — or the phase records "no change in this phase"; not applicable in the initial development |
 | Dependency gate passed *(release)* | Decision check | Every feature taken into the release has its dependency changes `agreed` or `available` and planned available before Phase 7, or your answer for the feature is recorded in the `PRM` — will be ready (with name, date and reason, and whether the feature gets a switch), later release, reduce, or the release waits — never a deputy's (`tom_specs_dependency_gate.md`) |
@@ -1011,8 +1014,8 @@ what no annotation links.
 
 Phase 4 has two gates (PF-PHA-P4): **G4.1** passes the phase's own
 results, the CodeSpecs trio; **G4.2** passes the work after it — the earlier results
-brought level with them, the todos collected for other quests filed, and the
-quest's own todos parked for after G4.1 done. Their generic checklists are
+brought level with them, the release's dependency changes filed and level, and
+the work parked for after G4.1 done. Their generic checklists are
 `G4.1.checklist.yaml` and `G4.2.checklist.yaml`
 ([`tom_specs_gate_checklists.md`](tom_specs_gate_checklists.md)).
 
@@ -1058,16 +1061,16 @@ validator and by the determinism the derivation contract obliges it to.
 | --- | --- | --- |
 | Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own, or the backfill changed nothing in it |
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 4.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 4.2's backfill step (or "no change") |
-| Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
-| Parked todos done | Todo review | Every todo the quest parked for after G4.1 is completed, or moved to a later phase with the reason |
+| Dependency changes filed | Dependency check | Every dependency change of the release's `PRM` is filed and level with its todo: `tomAi_checkDependencies` (`tomspecs :spec-dep-check`) is clean |
+| Parked work done | Todo review | Every todo of Phase 4.2's release phase todo is completed, or moved to a later phase with the reason |
 | Change limited to its impact *(release)* | Change review | In a release: every modification Phase 4.2 made to an earlier result lies within the release's impact set or an accepted amendment — or the phase records "no change in this phase"; not applicable in the initial development |
 
 ### PF-GAT-G5 G5 — Test Suite Derived
 
 Phase 5 has two gates (PF-PHA-P5): **G5.1** passes the phase's own
 results, the derived test suite; **G5.2** passes the work after it — the earlier results
-brought level with them, the todos collected for other quests filed, and the
-quest's own todos parked for after G5.1 done. Their generic checklists are
+brought level with them, the release's dependency changes filed and level, and
+the work parked for after G5.1 done. Their generic checklists are
 `G5.1.checklist.yaml` and `G5.2.checklist.yaml`
 ([`tom_specs_gate_checklists.md`](tom_specs_gate_checklists.md)).
 
@@ -1102,16 +1105,16 @@ quest's own todos parked for after G5.1 done. Their generic checklists are
 | --- | --- | --- |
 | Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own, or the backfill changed nothing in it |
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 5.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 5.2's backfill step (or "no change") |
-| Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
-| Parked todos done | Todo review | Every todo the quest parked for after G5.1 is completed, or moved to a later phase with the reason |
+| Dependency changes filed | Dependency check | Every dependency change of the release's `PRM` is filed and level with its todo: `tomAi_checkDependencies` (`tomspecs :spec-dep-check`) is clean |
+| Parked work done | Todo review | Every todo of Phase 5.2's release phase todo is completed, or moved to a later phase with the reason |
 | Change limited to its impact *(release)* | Change review | In a release: every modification Phase 5.2 made to an earlier result lies within the release's impact set or an accepted amendment — or the phase records "no change in this phase"; not applicable in the initial development |
 
 ### PF-GAT-G6 G6 — Implementation Complete
 
 Phase 6 has two gates (PF-PHA-P6): **G6.1** passes the phase's own
 results, the implemented system; **G6.2** passes the work after it — the earlier results
-brought level with them, the todos collected for other quests filed, and the
-quest's own todos parked for after G6.1 done. Their generic checklists are
+brought level with them, the release's dependency changes filed and level, and
+the work parked for after G6.1 done. Their generic checklists are
 `G6.1.checklist.yaml` and `G6.2.checklist.yaml`
 ([`tom_specs_gate_checklists.md`](tom_specs_gate_checklists.md)).
 
@@ -1157,8 +1160,8 @@ business logic can still leak data or bypass a rule.
 | --- | --- | --- |
 | Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own, or the backfill changed nothing in it |
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 6.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 6.2's backfill step (or "no change") |
-| Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
-| Parked todos done | Todo review | Every todo the quest parked for after G6.1 is completed, or moved to a later phase with the reason |
+| Dependency changes filed | Dependency check | Every dependency change of the release's `PRM` is filed and level with its todo: `tomAi_checkDependencies` (`tomspecs :spec-dep-check`) is clean |
+| Parked work done | Todo review | Every todo of Phase 6.2's release phase todo is completed, or moved to a later phase with the reason |
 | Change limited to its impact *(release)* | Change review | In a release: every modification Phase 6.2 made to an earlier result lies within the release's impact set or an accepted amendment — or the phase records "no change in this phase"; not applicable in the initial development |
 
 ### PF-GAT-G7 G7 — Business Acceptance Complete

@@ -81,7 +81,7 @@ void main() {
     });
   });
 
-  test('the model holds it, and marks every item kind of §5.10', () async {
+  test('the model holds it, and marks every item kind of tom_specs_model_rules.md §5.10', () async {
     final modelPath = p.normalize(
       p.join(Directory.current.path, '..', 'tom_specs_model'),
     );

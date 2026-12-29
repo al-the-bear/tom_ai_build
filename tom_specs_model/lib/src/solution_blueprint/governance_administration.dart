@@ -29,7 +29,7 @@ import '../common/enums.dart';
     'PMBOK — project governance & organizational structure',
     'ISO 21500 — project management (governance, roles & responsibilities)',
   ],
-  'The root of §3.1: how the project is organized — reporting lines, governance '
+  'The root of §3.1: how the project is organized — reporting lines, governance ' // D00 (the Solution Blueprint's own section numbering)
   'arrangements, and the steering committee that oversees it.',
 )
 @SectionId('PRJOG')
@@ -419,7 +419,7 @@ class CommitteeResponsibilityEntry extends DocSpecsSection {
     'PMBOK — resource management (project team & staffing)',
     'ISO 21500 — project management (resources)',
   ],
-  'The root of §3.2: who staffs the project — the team structure, each assigned '
+  'The root of §3.2: who staffs the project — the team structure, each assigned ' // D00 (the Solution Blueprint's own section numbering)
   'member, and any unfilled resource requirements.',
 )
 @ContentHelp(
@@ -1597,7 +1597,7 @@ class DistributionRecipientPreferences extends DocSpecsSection {
     'ISO/IEC/IEEE 12207 — software life cycle (change management)',
     'PMBOK — perform integrated change control',
   ],
-  'The root of §3.4: the end-to-end change-control procedure for project '
+  'The root of §3.4: the end-to-end change-control procedure for project ' // D00 (the Solution Blueprint's own section numbering)
   'documents — how changes are requested, impact-assessed, decided by the '
   'control board, and categorised.',
 )
@@ -2763,7 +2763,7 @@ class ChangeCategoryEntry extends DocSpecsSection {
     'ISO/IEC/IEEE 29148 — front matter (legal & contractual constraints)',
     'ISO 9001:2015 — documented information (contractual requirements)',
   ],
-  'The root of §3.6: gathers all administrative agreements and constraints — '
+  'The root of §3.6: gathers all administrative agreements and constraints — ' // D00 (the Solution Blueprint's own section numbering)
   'IP, confidentiality, regulatory compliance, audit, insurance, and other '
   'legal agreements — not covered by earlier sections.',
 )

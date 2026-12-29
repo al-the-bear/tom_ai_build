@@ -190,17 +190,17 @@ class InvariantCorrespondence {
   List<String> get problems => [
     ...malformed,
     for (final e in unimplemented)
-      '§10.2 invariant `${e.id}` ("${e.title}") is documented but no check '
+      'tom_specs_model_rules.md §10.2 invariant `${e.id}` ("${e.title}") is documented but no check '
           'in the validator cites it — either implement it or remove the '
-          'entry (§10.2 meta-rule: a structural rule lives in the '
+          'entry (tom_specs_model_rules.md §10.2 meta-rule: a structural rule lives in the '
           'validator, not only in a test)',
     for (final c in undocumented)
       if (c.isOrdinal)
-        '$c cites §10.2 invariant ${c.id} by list position — §10.2 is cited '
+        '$c cites tom_specs_model_rules.md §10.2 invariant ${c.id} by list position — §10.2 is cited '
             'by id, never by ordinal, because a reordering silently '
             're-points an ordinal at a different rule'
       else
-        '$c cites §10.2 invariant `${c.id}`, which §10.2 does not define — '
+        '$c cites tom_specs_model_rules.md §10.2 invariant `${c.id}`, which §10.2 does not define — '
             'correct the citation, or add the invariant (ids are allocated '
             'once and never reused, so a retired id stays retired)',
   ];
@@ -221,7 +221,9 @@ class InvariantCorrespondence {
 /// of a different list, not a lapsed citation of this one. An uppercase
 /// id-shaped follower is unambiguous either way — no other list in the corpus
 /// uses ids.
-final RegExp _citationHead = RegExp(r'(§10\.2,?\s+)?[Ii]nvariants?\s+');
+final RegExp _citationHead = RegExp(
+  r'(§10\.2,?\s+)?[Ii]nvariants?\s+', // tom_specs_model_rules.md
+);
 
 /// Consumes one joiner run plus one bare token from the tail of a citation.
 ///
@@ -389,7 +391,7 @@ InvariantCorrespondence compareInvariants({
   for (final e in entries) {
     if (e.id.isEmpty || !_isInvariantId(e.id)) {
       malformed.add(
-        '§10.2 entry ${e.number} ("${e.title}") does not open with an '
+        'tom_specs_model_rules.md §10.2 entry ${e.number} ("${e.title}") does not open with an '
         'invariant id in an inline-code span — every entry must define the id '
         'it is cited by, since the list position is not citable',
       );
@@ -398,7 +400,7 @@ InvariantCorrespondence compareInvariants({
     final prior = seen[e.id];
     if (prior != null) {
       malformed.add(
-        '§10.2 defines the id `${e.id}` twice (entries ${prior.number} and '
+        'tom_specs_model_rules.md §10.2 defines the id `${e.id}` twice (entries ${prior.number} and '
         '${e.number}) — an id is allocated once, so a citation of it resolves '
         'to exactly one invariant',
       );

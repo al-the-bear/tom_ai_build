@@ -11,7 +11,7 @@
 //
 // The validator runs TWICE, and the difference is the lesson: without
 // `--extracts`, checks 35 and 36 announce themselves unrun; with it they run,
-// and they are the two that decide the §9.6 self-sufficiency property.
+// and they are the two that decide the `codespecs_mapping.md` §9.6 self-sufficiency property.
 //
 // `TOM_SAMPLE_RECORD=1 dart test` writes the reports instead of comparing
 // them, and only while the trio is what the IR maps to.

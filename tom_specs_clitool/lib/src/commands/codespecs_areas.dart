@@ -39,8 +39,8 @@ ArgParser codespecsAreasParser() => ArgParser()
   ..addOption(
     'prompt',
     help:
-        'The starting-prompt document whose §4.4/§4.5 gate tables are '
-        'transcribed. Default: '
+        'The starting-prompt document whose gate tables are transcribed '
+        '(codespecs_prompt.md §4.4/§4.5). Default: '
         'tom_specs_model/doc/codespecs_prompt.md.',
   )
   ..addOption(

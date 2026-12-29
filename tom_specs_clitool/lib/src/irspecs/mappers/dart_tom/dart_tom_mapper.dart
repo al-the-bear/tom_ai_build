@@ -155,7 +155,7 @@ class _File {
         throw IrMapException(
           '${file.path}:${comment.location.line}: a comment that is neither '
           'the banner nor a doc comment (codespecs_derivation_contract.md '
-          '§2.8 C6)',
+          '§2.8 C6)', // codespecs_derivation_contract.md
         );
       }
     }

@@ -61,7 +61,7 @@ void main() {
     },
   );
 
-  test('every content field carries one of the four §5.6 annotations', () {
+  test('every content field carries one of the four tom_specs_model_rules.md §5.6 annotations', () {
     // The annotation is what a spec author reads beside the input, so an
     // undocumented `content` is a section whose only guidance is its headline.
     // A class-level `@Form` does not count: it documents the form fields, not

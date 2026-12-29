@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A place's positions (`spec_place.dart`) are kept per model rather than per
+  reflection: every validation makes a reflection of its own, so the second
+  validation of a document walked every scope again. No output changes.
+
 ## 1.38.0
 
 - `checkOperations`' `errorCodeNotListed`: a code an operation's text names

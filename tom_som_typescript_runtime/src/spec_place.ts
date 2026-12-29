@@ -18,7 +18,7 @@
  * `<list>-*`, and never reads a value.
  */
 
-import { FormFieldSpec, SpecClass, SpecField, SpecFieldKind } from './spec_model';
+import { FormFieldSpec, SpecClass, SpecField, SpecFieldKind, SpecModel } from './spec_model';
 import { specPathSegments } from './spec_paths';
 import { SpecNodeKind, SpecReflection } from './spec_reflection';
 
@@ -195,10 +195,8 @@ export class SpecPlace {
    */
   resolve(refl: SpecReflection, anchor: string): SpecPlaceResolution {
     const scope = _scopeOf(refl, anchor, this.scoped, this.text);
-    const candidates = _positions(refl, scope).filter(
-      (p) =>
-        p.node.id === this.sectionId &&
-        _pathMatches(p.ids.slice(0, p.ids.length - 1), this.prefix),
+    const candidates = _positionsWithId(refl, scope, this.sectionId).filter(
+      (p) => _pathMatches(p.ids.slice(0, p.ids.length - 1), this.prefix),
     );
     if (candidates.length === 0) {
       throw new SpecPlaceException(
@@ -235,7 +233,8 @@ export class SpecPlace {
         path,
         formField: field,
         className: n.className,
-        sectionIds: p.ids,
+        // A copy: the position is shared by every later use of its scope.
+        sectionIds: [...p.ids],
       });
 
     const slot = this.slot;
@@ -736,7 +735,8 @@ export function specSectionPositions(
       new SpecSectionPosition({
         path: p.node.path,
         className: p.node.className,
-        sectionIds: p.ids,
+        // A copy: the position is shared by every later use of its scope.
+        sectionIds: [...p.ids],
         member: p.member,
         isMember: !p.node.ownNode,
       }),
@@ -818,11 +818,77 @@ function _scopeOf(
 }
 
 /**
+ * The positions of each scope of a model, with their index by section id. The
+ * walk reads only the model, which nothing changes once it is loaded, so a
+ * scope's positions are computed once per model: a document resolves a place
+ * per reference, most of them under the same few scopes, and every validation
+ * makes a reflection of its own (as the Dart runtime's `_positionCache`). A
+ * model loaded again is a new key.
+ */
+const _positionCache = new WeakMap<SpecModel, Map<string, _Positions>>();
+
+interface _Positions {
+  readonly all: readonly _Position[];
+  readonly byId: ReadonlyMap<string, readonly _Position[]>;
+}
+
+/** How many times a scope's positions were walked (not served from the cache). */
+let _positionWalks = 0;
+
+/**
+ * The number of position walks so far: a scope's first use
+ * per model walks, every later one is served from the cache. For the
+ * package's tests.
+ */
+export function _specPlacePositionWalks(): number {
+  return _positionWalks;
+}
+
+function _cachedPositions(refl: SpecReflection, scope: _Scope): _Positions {
+  let byScope = _positionCache.get(refl.model);
+  if (byScope === undefined) {
+    byScope = new Map();
+    _positionCache.set(refl.model, byScope);
+  }
+  const key = `${scope.path}\u0000${scope.cls.name}\u0000${scope.isListElement}`;
+  let cached = byScope.get(key);
+  if (cached === undefined) {
+    const all = Object.freeze(_walkPositions(refl, scope));
+    const byId = new Map<string, _Position[]>();
+    for (const p of all) {
+      const list = byId.get(p.node.id);
+      if (list === undefined) {
+        byId.set(p.node.id, [p]);
+      } else {
+        list.push(p);
+      }
+    }
+    cached = { all, byId };
+    byScope.set(key, cached);
+  }
+  return cached;
+}
+
+/**
  * Every addressable position beneath (and including) `scope`, in model order.
  * A class reached again on its own path is not descended into, and a
  * `@Reference` member is a place whose target is not walked.
  */
-function _positions(refl: SpecReflection, scope: _Scope): _Position[] {
+function _positions(refl: SpecReflection, scope: _Scope): readonly _Position[] {
+  return _cachedPositions(refl, scope).all;
+}
+
+/** The positions of {@link _positions} whose section id is `id`, in model order. */
+function _positionsWithId(
+  refl: SpecReflection,
+  scope: _Scope,
+  id: string,
+): readonly _Position[] {
+  return _cachedPositions(refl, scope).byId.get(id) ?? [];
+}
+
+function _walkPositions(refl: SpecReflection, scope: _Scope): _Position[] {
+  _positionWalks++;
   const out: _Position[] = [];
 
   const walk = (

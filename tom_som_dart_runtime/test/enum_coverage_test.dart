@@ -814,7 +814,7 @@ final List<CorpusGuardedEnum> _guarded = [
     // (`notation_docspecs_cases.dart`), the reading view's rules theirs
     // (`readingView: true`); all nine runners run every case.
     why:
-        'a §14 DocSpecs rule that eight runtimes need not implement — the '
+        'a SOM §14 DocSpecs rule that eight runtimes need not implement — the '
         'exact gap that let all eleven rules go unexercised until tscomp8',
   ),
   CorpusGuardedEnum(
@@ -880,7 +880,7 @@ final List<CorpusGuardedEnum> _guarded = [
           if (f['kind'] != null) f['kind'] as String,
     },
     why:
-        'a §7.1 field kind no port is ever asked to classify, so eight '
+        'a SOM §7.1 field kind no port is ever asked to classify, so eight '
         'decoders could disagree about it undetected',
   ),
   CorpusGuardedEnum(
@@ -1035,7 +1035,7 @@ final List<CorpusGuardedEnum> _guarded = [
         k['editability'] as String,
     },
     why:
-        'the §4.2/§21 verdict on whether a document may be edited at all — a '
+        'the SOM §4.2/§21 verdict on whether a document may be edited at all — a '
         'port that classifies `readOnlyCrossMajor` as `editable` corrupts a '
         'document it was supposed to refuse, and `somEditabilityFor` is the '
         'single definition the throwing check switches on, so a wrong '
@@ -1053,7 +1053,7 @@ final List<CorpusGuardedEnum> _guarded = [
           r['reason'] as String,
     },
     why:
-        'a §11.7 import rejection no port is ever asked to report — and the '
+        'a SOM §11.7 import rejection no port is ever asked to report — and the '
         'failure that hides behind an unexercised reason is the one the '
         'protocol exists to prevent: a port that *drops* the unplaceable block '
         'instead of reporting it looks identical to one that never met it',
@@ -1082,7 +1082,7 @@ final List<CorpusGuardedEnum> _guarded = [
             ?.cast<String>(),
     },
     why:
-        'the §8.3 routing verdict that decides whether a section reaches the '
+        'the codespecs_mapping.md §8.3 routing verdict that decides whether a section reaches the '
         'Phase-4 extract at all — and the two failures it hides are opposite '
         'and both silent: a port that misreads `feedsProcess` as `feedsCode` '
         'puts follow-up prose in front of the authoring agent as if it were '
@@ -1187,7 +1187,7 @@ final List<ExemptEnum> _exempt = [
     names: SomMetaKind.values.map((v) => v.name).toList(),
     mirrorNames: SpecFieldKind.values.map((v) => v.name).toList(),
     note:
-        'The metadata tree\'s spelling of the same §7.1 kind vocabulary as '
+        'The metadata tree\'s spelling of the same SOM §7.1 kind vocabulary as '
         'SpecFieldKind, which is registered. The tree is built from the model '
         'rather than serialized, so there is no token in the corpus to diff '
         'against; ECG4 pins the two enums constant-for-constant instead, which '

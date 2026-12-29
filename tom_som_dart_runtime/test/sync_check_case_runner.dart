@@ -28,8 +28,8 @@ import 'release_case_runner.dart';
 /// The description of `sync_check_cases.json`.
 const syncCheckCasesDescription =
     'The cross-product check over shared sections '
-    '(tom_specs_release_cycles.md §RCY-SYN-CHK, tom_specs_model_rules.md '
-    '§9.7.1): syncCheck pairs each shared section our register declares with '
+    '(tom_specs_release_cycles.md §RCY-SYN-CHK, '
+    'tom_specs_model_rules.md §9.7.1): syncCheck pairs each shared section our register declares with '
     'the partner product with the partner\'s declaration (paths crossed, one '
     'provider and one consumer), compares the two copies value by value '
     '(list items by stored section id, derived places left out) and with '

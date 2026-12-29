@@ -127,7 +127,7 @@ void main() {
         transcribed.difference(declared),
         isEmpty,
         reason:
-            '§4.1 names a kind value the CodeSpecPart enum does not '
+            'codespecs_mapping.md §4.1 names a kind value the CodeSpecPart enum does not '
             'declare — the enum is generated from that table, so one of the '
             'two has moved without the other.',
       );
@@ -141,7 +141,7 @@ void main() {
         declared.difference(transcribed).length,
         1,
         reason:
-            'the enum should hold exactly one non-area value — the §4.3 '
+            'the enum should hold exactly one non-area value — the codespecs_mapping.md §4.3 '
             'deferred candidate. Surplus: '
             '${(declared.difference(transcribed).toList()..sort()).join(", ")}',
       );
@@ -163,7 +163,7 @@ void main() {
             expect(
               cited,
               lessThan(entry.key),
-              reason: '§4.4.2 forbids forward references between slices',
+              reason: 'codespecs_mapping.md §4.4.2 forbids forward references between slices',
             );
           }
         }
@@ -180,33 +180,27 @@ void main() {
       },
     );
 
-    test(
-      'every area places itself in the slices its authoring steps sit in',
-      () {
-        final catalog = buildAreasCatalog(mapping);
-        final sliceOf = {for (final s in catalog.slices) s['number'] as int: s};
-        for (final area in catalog.areas) {
-          final slices = (area['slices'] as List).cast<int>();
+    test('every area places itself in the slices its authoring steps sit in', () {
+      final catalog = buildAreasCatalog(mapping);
+      final sliceOf = {for (final s in catalog.slices) s['number'] as int: s};
+      for (final area in catalog.areas) {
+        final slices = (area['slices'] as List).cast<int>();
+        expect(slices, isNotEmpty, reason: '${area['code']} sits in no slice');
+        for (final n in slices) {
           expect(
-            slices,
-            isNotEmpty,
-            reason: '${area['code']} sits in no slice',
-          );
-          for (final n in slices) {
-            expect(
-              sliceOf.containsKey(n),
-              isTrue,
-              reason: '${area['code']} names slice $n, which §4.4.3 has not',
-            );
-          }
-          expect(
-            (area['authoringSteps'] as List),
-            isNotEmpty,
-            reason: '${area['code']} has no authoring step',
+            sliceOf.containsKey(n),
+            isTrue,
+            reason:
+                '${area['code']} names slice $n, which codespecs_mapping.md §4.4.3 has not',
           );
         }
-      },
-    );
+        expect(
+          (area['authoringSteps'] as List),
+          isNotEmpty,
+          reason: '${area['code']} has no authoring step',
+        );
+      }
+    });
 
     test('the step table is transcribed whole and agrees with the areas', () {
       final catalog = buildAreasCatalog(mapping);
@@ -214,7 +208,8 @@ void main() {
       expect(
         [for (final s in steps) s['number']],
         [for (var i = 1; i <= 31; i++) i],
-        reason: '§4.4.6 numbers 31 steps in authoring order',
+        reason:
+            'codespecs_mapping.md §4.4.6 numbers 31 steps in authoring order',
       );
       final areaCodes = {for (final a in catalog.areas) a['code'] as String};
       final sliceNumbers = {for (final s in catalog.slices) s['number'] as int};

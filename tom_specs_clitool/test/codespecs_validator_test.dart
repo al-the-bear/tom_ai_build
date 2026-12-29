@@ -401,12 +401,15 @@ void _redGreen(
   });
 }
 
+/// A defining section the report names: codespecs_derivation_contract.md.
+const _n5 = '§2.1 N5'; // codespecs_derivation_contract.md
+
 void main() => defineCodeSpecsFixtures();
 
 /// Declares every fixture; with [throughIr], each is checked through the IR.
 void defineCodeSpecsFixtures({bool throughIr = false}) {
   _throughIr = throughIr;
-  group('§6 check catalogue', () {
+  group('codespecs_derivation_contract.md §6 check catalogue', () {
     test('names the forty-seven checks in table order', () {
       expect(codeSpecsChecks.map((c) => c.number), [
         for (var i = 1; i <= 47; i++) i,
@@ -427,10 +430,13 @@ void defineCodeSpecsFixtures({bool throughIr = false}) {
     test('a violation names its check number and defining section', () {
       const violation = CodeSpecsViolation(
         check: 3,
-        definedIn: '§2.1 N1',
+        definedIn: '§2.1 N1', // codespecs_derivation_contract.md
         message: 'no name',
       );
-      expect('$violation', 'codespecs check 3 [§2.1 N1]: no name');
+      expect(
+        '$violation',
+        'codespecs check 3 [§2.1 N1]: no name', // codespecs_derivation_contract.md
+      );
     });
   });
 
@@ -476,7 +482,7 @@ enum Colour { red }
       expect(finality('topLevel'), (true, false));
     });
 
-    test('§3.3.6\'s secret holder reads as static, final and late', () {
+    test('codespecs_derivation_contract.md §3.3.6\'s secret holder reads as static, final and late', () {
       final secret = project.declarations.firstWhere((d) => d.name == 'secret');
       expect(
         (secret.isFinal, secret.isLate, secret.isStatic),
@@ -493,161 +499,178 @@ enum Colour { red }
     });
   });
 
-  group('1 — identifier collisions (§2.1 N4)', () {
-    _redGreen(
-      1,
-      '§2.1 N4',
-      says: contains('derived twice'),
-      red: _input(
-        client: {
-          'lib/a.dart': '''
+  group(
+    '1 — identifier collisions (codespecs_derivation_contract.md §2.1 N4)',
+    () {
+      _redGreen(
+        1,
+        '§2.1 N4', // codespecs_derivation_contract.md
+        says: contains('derived twice'),
+        red: _input(
+          client: {
+            'lib/a.dart': '''
 @CodeSpec('ce-fm.orderForm', source: ['SBP.4.1'])
 @DocSpec([DocRef('SBP.4.1', 'the order form')])
 @CsForm()
 class orderForm {}
 ''',
-          'lib/b.dart': '''
+            'lib/b.dart': '''
 @CodeSpec('ce-fm.orderForm', source: ['SBP.9.2'])
 @DocSpec([DocRef('SBP.9.2', 'the other order form')])
 @CsForm()
 class orderForm {}
 ''',
-        },
-      ),
-      green: _input(
-        client: {
-          'lib/a.dart': '''
+          },
+        ),
+        green: _input(
+          client: {
+            'lib/a.dart': '''
 @CodeSpec('ce-fm.orderForm', source: ['SBP.4.1'])
 @DocSpec([DocRef('SBP.4.1', 'the order form')])
 @CsForm()
 class orderForm {}
 ''',
-          'lib/b.dart': '''
+            'lib/b.dart': '''
 @CodeSpec('ce-fm.returnForm', source: ['SBP.9.2'])
 @DocSpec([DocRef('SBP.9.2', 'the return form')])
 @CsForm()
 class returnForm {}
 ''',
-        },
-      ),
-    );
-  });
+          },
+        ),
+      );
+    },
+  );
 
-  group('2 — reference resolution (§2.1 N9)', () {
-    _redGreen(
-      2,
-      '§2.1 N9',
-      says: contains('resolves to no declaration'),
-      red: _input(
-        client: {
-          'lib/a.dart': '''
+  group(
+    '2 — reference resolution (codespecs_derivation_contract.md §2.1 N9)',
+    () {
+      _redGreen(
+        2,
+        '§2.1 N9', // codespecs_derivation_contract.md
+        says: contains('resolves to no declaration'),
+        red: _input(
+          client: {
+            'lib/a.dart': '''
 @CsTrigger(kind: CsTriggerKind.userGesture, action: CsActionRef('placeOrder'))
 class submitButton {}
 ''',
-        },
-      ),
-      green: _input(
-        client: {
-          'lib/a.dart': '''
+          },
+        ),
+        green: _input(
+          client: {
+            'lib/a.dart': '''
 const placeOrder = CsActionRef('placeOrder');
 
 @CsTrigger(kind: CsTriggerKind.userGesture, action: CsActionRef('placeOrder'))
 class submitButton {}
 ''',
-        },
-      ),
-    );
+          },
+        ),
+      );
 
-    test('a reference resolves only in the locus that declares its kind', () {
-      // CsActionRef is client-owned (`codespecs_derivation_contract.md` §2.6): a declaration of the same id in the
-      // server project must not satisfy it.
-      final input = _input(
-        client: {
-          'lib/a.dart': '''
+      test('a reference resolves only in the locus that declares its kind', () {
+        // CsActionRef is client-owned (`codespecs_derivation_contract.md` §2.6): a declaration of the same id in the
+        // server project must not satisfy it.
+        final input = _input(
+          client: {
+            'lib/a.dart': '''
 @CsTrigger(kind: CsTriggerKind.userGesture, action: CsActionRef('placeOrder'))
 class submitButton {}
 ''',
-        },
-        server: {'lib/a.dart': "const placeOrder = CsActionRef('placeOrder');"},
-      );
-      expect(_forCheck(2, input), isNotEmpty);
-    });
-  });
+          },
+          server: {
+            'lib/a.dart': "const placeOrder = CsActionRef('placeOrder');",
+          },
+        );
+        expect(_forCheck(2, input), isNotEmpty);
+      });
+    },
+  );
 
-  group('3 — missing designated name (§2.1 N1)', () {
-    _redGreen(
-      3,
-      '§2.1 N1',
-      says: contains('no designated name field and no headline'),
-      red: _input(
-        client: {
-          'lib/a.dart': '''
+  group(
+    '3 — missing designated name (codespecs_derivation_contract.md §2.1 N1)',
+    () {
+      _redGreen(
+        3,
+        '§2.1 N1', // codespecs_derivation_contract.md
+        says: contains('no designated name field and no headline'),
+        red: _input(
+          client: {
+            'lib/a.dart': '''
 @CodeSpec('', source: ['SBP.4.1'])
 @DocSpec([DocRef('SBP.4.1', 'a section with no name field')])
 @CsForm()
 class Unnamed {}
 ''',
-        },
-      ),
-      green: _input(
-        client: {
-          'lib/a.dart': '''
+          },
+        ),
+        green: _input(
+          client: {
+            'lib/a.dart': '''
 @CodeSpec('ce-fm.orderForm', source: ['SBP.4.1'])
 @DocSpec([DocRef('SBP.4.1', 'the order form')])
 @CsForm()
 class orderForm {}
 ''',
-        },
-      ),
-    );
+          },
+        ),
+      );
 
-    test('the failure names the section, not the symbol', () {
-      final raised = _forCheck(
-        3,
-        _input(
-          client: {
-            'lib/a.dart': '''
+      test('the failure names the section, not the symbol', () {
+        final raised = _forCheck(
+          3,
+          _input(
+            client: {
+              'lib/a.dart': '''
 @CodeSpec('', source: ['SBP.4.1', 'SBP.4.2'])
 @DocSpec([DocRef('SBP.4.1', 'a'), DocRef('SBP.4.2', 'b')])
 class Unnamed {}
 ''',
-          },
+            },
+          ),
+        );
+        expect(raised.single.message, contains('SBP.4.1, SBP.4.2'));
+      });
+    },
+  );
+
+  group(
+    '4 — missing authored key (codespecs_derivation_contract.md §2.1 N5)',
+    () {
+      _redGreen(
+        4,
+        '§2.1 N5', // codespecs_derivation_contract.md
+        says: contains('carries no table'),
+        red: _input(server: {'lib/a.dart': "@CsTable('') class Order {}"}),
+        green: _input(
+          server: {'lib/a.dart': "@CsTable('orders') class Order {}"},
         ),
       );
-      expect(raised.single.message, contains('SBP.4.1, SBP.4.2'));
-    });
-  });
 
-  group('4 — missing authored key (§2.1 N5)', () {
-    _redGreen(
-      4,
-      '§2.1 N5',
-      says: contains('carries no table'),
-      red: _input(server: {'lib/a.dart': "@CsTable('') class Order {}"}),
-      green: _input(
-        server: {'lib/a.dart': "@CsTable('orders') class Order {}"},
-      ),
-    );
+      test('an absent key is as missing as a blank one', () {
+        final input = _input(
+          client: {'lib/a.dart': '@CsClient() class Shell {}'},
+        );
+        expect(_forCheck(4, input).single.message, contains('no clientId'));
+      });
 
-    test('an absent key is as missing as a blank one', () {
-      final input = _input(
-        client: {'lib/a.dart': '@CsClient() class Shell {}'},
+      test(
+        'a ref const declared with no key fails at its declaration site',
+        () {
+          final input = _input(
+            shared: {'lib/a.dart': "const shipped = CsMessageKey('');"},
+          );
+          expect(_forCheck(4, input).single.message, contains('CsMessageKey'));
+        },
       );
-      expect(_forCheck(4, input).single.message, contains('no clientId'));
-    });
+    },
+  );
 
-    test('a ref const declared with no key fails at its declaration site', () {
-      final input = _input(
-        shared: {'lib/a.dart': "const shipped = CsMessageKey('');"},
-      );
-      expect(_forCheck(4, input).single.message, contains('CsMessageKey'));
-    });
-  });
-
-  group('5 — empty explication (§2.4)', () {
+  group('5 — empty explication (codespecs_derivation_contract.md §2.4)', () {
     _redGreen(
       5,
-      '§2.4',
+      '§2.4', // codespecs_derivation_contract.md
       says: contains('throws with no explication'),
       red: _input(
         server: {
@@ -684,59 +707,61 @@ class OrderService {
     });
   });
 
-  group('6 — fabricated values (§2.4 invariant 2)', () {
-    _redGreen(
-      6,
-      '§2.4 invariant 2',
-      says: contains('could the generator have made this value up'),
-      red: _input(
-        server: {
-          'lib/a.dart': '''
+  group(
+    '6 — fabricated values (codespecs_derivation_contract.md §2.4 invariant 2)',
+    () {
+      _redGreen(
+        6,
+        '§2.4 invariant 2', // codespecs_derivation_contract.md
+        says: contains('could the generator have made this value up'),
+        red: _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   int total() {
     return 0;
   }
 }
 ''',
-        },
-      ),
-      green: _input(
-        server: {
-          'lib/a.dart': '''
+          },
+        ),
+        green: _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   int total() {
     throw UnsupportedError('Sums the order lines.');
   }
 }
 ''',
-        },
-      ),
-    );
-
-    test('an arrow getter that throws is a stub, not a fabricated value', () {
-      // The idiomatic generated getter stub — misreading it as a return would
-      // make the check fire on every emitted accessor.
-      final input = _input(
-        server: {
-          'lib/a.dart': "class S { String get name => throw UnsupportedError('The name.'); }",
-        },
+          },
+        ),
       );
-      expect(_forCheck(6, input), isEmpty);
-    });
 
-    test('an arrow getter that returns a literal is fabricated', () {
-      final input = _input(
-        server: {'lib/a.dart': "class S { String get name => 'Order'; }"},
-      );
-      expect(_forCheck(6, input), isNotEmpty);
-    });
+      test('an arrow getter that throws is a stub, not a fabricated value', () {
+        // The idiomatic generated getter stub — misreading it as a return would
+        // make the check fire on every emitted accessor.
+        final input = _input(
+          server: {
+            'lib/a.dart': "class S { String get name => throw UnsupportedError('The name.'); }",
+          },
+        );
+        expect(_forCheck(6, input), isEmpty);
+      });
 
-    test('a 3b body returns the last step\'s collaborator call', () {
-      // `codespecs_derivation_contract.md` §2.4 B3's own shape. Reading "returns a value" as the offence would
-      // reject every form-3b body the derivation produces.
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('an arrow getter that returns a literal is fabricated', () {
+        final input = _input(
+          server: {'lib/a.dart': "class S { String get name => 'Order'; }"},
+        );
+        expect(_forCheck(6, input), isNotEmpty);
+      });
+
+      test('a 3b body returns the last step\'s collaborator call', () {
+        // `codespecs_derivation_contract.md` §2.4 B3's own shape. Reading "returns a value" as the offence would
+        // reject every form-3b body the derivation produces.
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   late final OrderServiceCollaborator collaborator;
   Future<int> total(String orderId) async {
@@ -745,15 +770,15 @@ class OrderService {
   }
 }
 ''',
-        },
-      );
-      expect(_forCheck(6, input), isEmpty);
-    });
+          },
+        );
+        expect(_forCheck(6, input), isEmpty);
+      });
 
-    test('a return of a final local bound from a call is not fabricated', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a return of a final local bound from a call is not fabricated', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   int total(String orderId) {
     final lines = query.select(orderId);
@@ -761,17 +786,17 @@ class OrderService {
   }
 }
 ''',
-        },
-      );
-      expect(_forCheck(6, input), isEmpty);
-    });
+          },
+        );
+        expect(_forCheck(6, input), isEmpty);
+      });
 
-    test('a return of a value the body composed is fabricated', () {
-      // The shape `codespecs_derivation_contract.md` §2.4 invariant 2 exists for: the value looks obtained, and
-      // every part of it came out of the generator.
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a return of a value the body composed is fabricated', () {
+        // The shape `codespecs_derivation_contract.md` §2.4 invariant 2 exists for: the value looks obtained, and
+        // every part of it came out of the generator.
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   String label(String orderId) {
     final lines = query.select(orderId);
@@ -779,15 +804,15 @@ class OrderService {
   }
 }
 ''',
-        },
-      );
-      expect(_forCheck(6, input), isNotEmpty);
-    });
+          },
+        );
+        expect(_forCheck(6, input), isNotEmpty);
+      });
 
-    test('a bare return returns nothing, so it fabricates nothing', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a bare return returns nothing, so it fabricates nothing', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   void cancel(String orderId) {
     collaborator.cancelReleasesTheHold(orderId);
@@ -795,16 +820,17 @@ class OrderService {
   }
 }
 ''',
-        },
-      );
-      expect(_forCheck(6, input), isEmpty);
-    });
-  });
+          },
+        );
+        expect(_forCheck(6, input), isEmpty);
+      });
+    },
+  );
 
-  group('7 — back-link set equality (§2.5 rules 4–5)', () {
+  group('7 — back-link set equality (codespecs_derivation_contract.md §2.5 rules 4–5)', () {
     _redGreen(
       7,
-      '§2.5 rules 4–5',
+      '§2.5 rules 4–5', // codespecs_derivation_contract.md
       says: contains('differs from the @DocSpec section ids'),
       red: _input(
         client: {
@@ -907,14 +933,16 @@ class orderForm {
     });
   });
 
-  group('8 — per-kind slot exclusivity (§2.3)', () {
-    _redGreen(
-      8,
-      '§2.3',
-      says: contains("fills the 'channel' slot"),
-      red: _input(
-        client: {
-          'lib/a.dart': '''
+  group(
+    '8 — per-kind slot exclusivity (codespecs_derivation_contract.md §2.3)',
+    () {
+      _redGreen(
+        8,
+        '§2.3', // codespecs_derivation_contract.md
+        says: contains("fills the 'channel' slot"),
+        red: _input(
+          client: {
+            'lib/a.dart': '''
 const enter = CsActionRef('enter');
 
 @CsTrigger(
@@ -926,11 +954,11 @@ const enter = CsActionRef('enter');
 )
 class orderScreen {}
 ''',
-        },
-      ),
-      green: _input(
-        client: {
-          'lib/a.dart': '''
+          },
+        ),
+        green: _input(
+          client: {
+            'lib/a.dart': '''
 const enter = CsActionRef('enter');
 
 @CsTrigger(
@@ -941,72 +969,73 @@ const enter = CsActionRef('enter');
 )
 class orderScreen {}
 ''',
-        },
-      ),
-    );
+          },
+        ),
+      );
 
-    test('@CsAuthorize slots are exclusive per requirement', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('@CsAuthorize slots are exclusive per requirement', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 @CsAuthorize(requirement: CsAuthRequirement.role, roles: [], groups: ['ops'])
 class Reports {}
 ''',
-        },
-      );
-      expect(_forCheck(8, input).single.message, contains("'groups' slot"));
-    });
+          },
+        );
+        expect(_forCheck(8, input).single.message, contains("'groups' slot"));
+      });
 
-    test('an empty list is an unfilled slot, not a filled one', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('an empty list is an unfilled slot, not a filled one', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 @CsAuthorize(requirement: CsAuthRequirement.role, roles: [], groups: [])
 class Reports {}
 ''',
-        },
-      );
-      expect(_forCheck(8, input), isEmpty);
-    });
+          },
+        );
+        expect(_forCheck(8, input), isEmpty);
+      });
 
-    test('@CsJob slots are exclusive per trigger', () {
-      final input = _input(
-        server: {
-          'lib/a.dart':
-              "@CsJob(trigger: CsJobTrigger.cron, cron: '0 * * * *', event: 'x') "
-              'class Nightly {}',
-        },
-      );
-      expect(_forCheck(8, input).single.message, contains("'event' slot"));
-    });
+      test('@CsJob slots are exclusive per trigger', () {
+        final input = _input(
+          server: {
+            'lib/a.dart':
+                "@CsJob(trigger: CsJobTrigger.cron, cron: '0 * * * *', event: 'x') "
+                'class Nightly {}',
+          },
+        );
+        expect(_forCheck(8, input).single.message, contains("'event' slot"));
+      });
 
-    test('@CsJob interval admits its period and anchor, and only those', () {
-      final ok = _input(
-        server: {
-          'lib/a.dart':
-              '@CsJob(trigger: CsJobTrigger.interval, '
-              'interval: Duration(minutes: 90), '
-              "intervalAnchor: '2026-01-01T00:30:00Z') "
-              'class Sweep {}',
-        },
-      );
-      expect(_forCheck(8, ok), isEmpty);
-      final bad = _input(
-        server: {
-          'lib/a.dart':
-              "@CsJob(trigger: CsJobTrigger.cron, cron: '0 * * * *', "
-              'interval: Duration(minutes: 90)) '
-              'class Sweep {}',
-        },
-      );
-      expect(_forCheck(8, bad).single.message, contains("'interval' slot"));
-    });
-  });
+      test('@CsJob interval admits its period and anchor, and only those', () {
+        final ok = _input(
+          server: {
+            'lib/a.dart':
+                '@CsJob(trigger: CsJobTrigger.interval, '
+                'interval: Duration(minutes: 90), '
+                "intervalAnchor: '2026-01-01T00:30:00Z') "
+                'class Sweep {}',
+          },
+        );
+        expect(_forCheck(8, ok), isEmpty);
+        final bad = _input(
+          server: {
+            'lib/a.dart':
+                "@CsJob(trigger: CsJobTrigger.cron, cron: '0 * * * *', "
+                'interval: Duration(minutes: 90)) '
+                'class Sweep {}',
+          },
+        );
+        expect(_forCheck(8, bad).single.message, contains("'interval' slot"));
+      });
+    },
+  );
 
-  group('9 — mirrored catalogues (§5.3)', () {
+  group('9 — mirrored catalogues (codespecs_derivation_contract.md §5.3)', () {
     _redGreen(
       9,
-      '§5.3',
+      '§5.3', // codespecs_derivation_contract.md
       says: contains('does not mirror'),
       red: _input(
         mirrors: const [
@@ -1080,14 +1109,16 @@ class Reports {}
     });
   });
 
-  group('10 — error copy category (§3.1.3)', () {
-    _redGreen(
-      10,
-      '§3.1.3',
-      says: contains('role error but category uiCopy'),
-      red: _input(
-        shared: {
-          'lib/a.dart': '''
+  group(
+    '10 — error copy category (codespecs_derivation_contract.md §3.1.3)',
+    () {
+      _redGreen(
+        10,
+        '§3.1.3', // codespecs_derivation_contract.md
+        says: contains('role error but category uiCopy'),
+        red: _input(
+          shared: {
+            'lib/a.dart': '''
 @CsText(
   baseCopy: 'The order could not be placed.',
   role: CsTextRole.error,
@@ -1095,11 +1126,11 @@ class Reports {}
 )
 class orderFailed {}
 ''',
-        },
-      ),
-      green: _input(
-        shared: {
-          'lib/a.dart': '''
+          },
+        ),
+        green: _input(
+          shared: {
+            'lib/a.dart': '''
 @CsText(
   baseCopy: 'The order could not be placed.',
   role: CsTextRole.error,
@@ -1107,82 +1138,96 @@ class orderFailed {}
 )
 class orderFailed {}
 ''',
-        },
-      ),
-    );
-
-    test('the default category is uiCopy, so an error role must say so', () {
-      final input = _input(
-        shared: {
-          'lib/a.dart':
-              "@CsText(baseCopy: 'x', role: CsTextRole.error) class e {}",
-        },
+          },
+        ),
       );
-      expect(_forCheck(10, input), isNotEmpty);
-    });
-  });
 
-  group('11 — locus dependency arrow (§2.2)', () {
-    _redGreen(
-      11,
-      '§2.2',
-      says: contains('only client and server may depend on shared'),
-      red: _input(
-        shared: {
-          'lib/a.dart': "import 'package:$_clientPackage/a.dart';\nclass A {}",
-        },
-      ),
-      green: _input(
-        client: {
-          'lib/a.dart': "import 'package:$_sharedPackage/a.dart';\nclass A {}",
-        },
-      ),
-    );
+      test('the default category is uiCopy, so an error role must say so', () {
+        final input = _input(
+          shared: {
+            'lib/a.dart':
+                "@CsText(baseCopy: 'x', role: CsTextRole.error) class e {}",
+          },
+        );
+        expect(_forCheck(10, input), isNotEmpty);
+      });
+    },
+  );
 
-    test('client and server may not see each other either', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': "import 'package:$_clientPackage/a.dart';\nclass A {}",
-        },
+  group(
+    '11 — locus dependency arrow (codespecs_derivation_contract.md §2.2)',
+    () {
+      _redGreen(
+        11,
+        '§2.2', // codespecs_derivation_contract.md
+        says: contains('only client and server may depend on shared'),
+        red: _input(
+          shared: {
+            'lib/a.dart':
+                "import 'package:$_clientPackage/a.dart';\nclass A {}",
+          },
+        ),
+        green: _input(
+          client: {
+            'lib/a.dart':
+                "import 'package:$_sharedPackage/a.dart';\nclass A {}",
+          },
+        ),
       );
-      expect(_forCheck(11, input), isNotEmpty);
-    });
-  });
 
-  group('12 — operation agreement (§3.4.2)', () {
-    _redGreen(
-      12,
-      '§3.4.2',
-      says: contains('which the shared project does not declare'),
-      red: _input(
-        server: {
-          'lib/a.dart': "@CsEndpoint('order.place') class PlaceOrder {}",
-        },
-      ),
-      green: _input(
-        shared: {
-          'lib/a.dart':
-              "@CsEndpoint('order.place') class PlaceOrderContract {}",
-        },
-        server: {
-          'lib/a.dart': "@CsEndpoint('order.place') class PlaceOrder {}",
-        },
-      ),
-    );
+      test('client and server may not see each other either', () {
+        final input = _input(
+          server: {
+            'lib/a.dart':
+                "import 'package:$_clientPackage/a.dart';\nclass A {}",
+          },
+        );
+        expect(_forCheck(11, input), isNotEmpty);
+      });
+    },
+  );
 
-    test('a shared CsOperationRef const also declares the operation', () {
-      final input = _input(
-        shared: {'lib/a.dart': "const place = CsOperationRef('order.place');"},
-        server: {
-          'lib/a.dart': "@CsEndpoint('order.place') class PlaceOrder {}",
-        },
+  group(
+    '12 — operation agreement (codespecs_derivation_contract.md §3.4.2)',
+    () {
+      _redGreen(
+        12,
+        '§3.4.2', // codespecs_derivation_contract.md
+        says: contains('which the shared project does not declare'),
+        red: _input(
+          server: {
+            'lib/a.dart': "@CsEndpoint('order.place') class PlaceOrder {}",
+          },
+        ),
+        green: _input(
+          shared: {
+            'lib/a.dart':
+                "@CsEndpoint('order.place') class PlaceOrderContract {}",
+          },
+          server: {
+            'lib/a.dart': "@CsEndpoint('order.place') class PlaceOrder {}",
+          },
+        ),
       );
-      expect(_forCheck(12, input), isEmpty);
-    });
-  });
 
-  group('13 — cumulative DDL convergence (§3.3.5)', () {
-    const model = '''
+      test('a shared CsOperationRef const also declares the operation', () {
+        final input = _input(
+          shared: {
+            'lib/a.dart': "const place = CsOperationRef('order.place');",
+          },
+          server: {
+            'lib/a.dart': "@CsEndpoint('order.place') class PlaceOrder {}",
+          },
+        );
+        expect(_forCheck(12, input), isEmpty);
+      });
+    },
+  );
+
+  group(
+    '13 — cumulative DDL convergence (codespecs_derivation_contract.md §3.3.5)',
+    () {
+      const model = '''
 @CsTable('orders')
 class Order {
   @CsColumn(column: 'id')
@@ -1193,67 +1238,68 @@ class Order {
 }
 ''';
 
-    _redGreen(
-      13,
-      '§3.3.5',
-      says: contains("@CsColumn 'total'"),
-      red: _input(
-        server: {'lib/a.dart': model},
-        migrations: const {
-          '001_initial.sql': 'CREATE TABLE orders (id TEXT PRIMARY KEY);',
-        },
-      ),
-      green: _input(
-        server: {'lib/a.dart': model},
-        migrations: const {
-          '001_initial.sql': 'CREATE TABLE orders (id TEXT PRIMARY KEY);',
-          '002_total.sql': 'ALTER TABLE orders ADD COLUMN total REAL;',
-        },
-      ),
-    );
-
-    test('a DDL column no @CsColumn declares fails the other way too', () {
-      final input = _input(
-        server: {'lib/a.dart': model},
-        migrations: const {
-          '001_initial.sql':
-              'CREATE TABLE orders (id TEXT, total REAL, legacy TEXT);',
-        },
+      _redGreen(
+        13,
+        '§3.3.5', // codespecs_derivation_contract.md
+        says: contains("@CsColumn 'total'"),
+        red: _input(
+          server: {'lib/a.dart': model},
+          migrations: const {
+            '001_initial.sql': 'CREATE TABLE orders (id TEXT PRIMARY KEY);',
+          },
+        ),
+        green: _input(
+          server: {'lib/a.dart': model},
+          migrations: const {
+            '001_initial.sql': 'CREATE TABLE orders (id TEXT PRIMARY KEY);',
+            '002_total.sql': 'ALTER TABLE orders ADD COLUMN total REAL;',
+          },
+        ),
       );
-      expect(
-        _forCheck(13, input).single.message,
-        contains("leaves column 'legacy'"),
-      );
-    });
 
-    test('migrations apply in version order, so a later drop wins', () {
-      final applied = applyMigrations(const {
-        '002_drop.sql': 'ALTER TABLE orders DROP COLUMN legacy;',
-        '001_initial.sql': 'CREATE TABLE orders (id TEXT, legacy TEXT);',
+      test('a DDL column no @CsColumn declares fails the other way too', () {
+        final input = _input(
+          server: {'lib/a.dart': model},
+          migrations: const {
+            '001_initial.sql':
+                'CREATE TABLE orders (id TEXT, total REAL, legacy TEXT);',
+          },
+        );
+        expect(
+          _forCheck(13, input).single.message,
+          contains("leaves column 'legacy'"),
+        );
       });
-      expect(applied, {
-        'orders': {'id'},
+
+      test('migrations apply in version order, so a later drop wins', () {
+        final applied = applyMigrations(const {
+          '002_drop.sql': 'ALTER TABLE orders DROP COLUMN legacy;',
+          '001_initial.sql': 'CREATE TABLE orders (id TEXT, legacy TEXT);',
+        });
+        expect(applied, {
+          'orders': {'id'},
+        });
       });
-    });
 
-    test('a table constraint is not a column', () {
-      final applied = applyMigrations(const {
-        '001.sql':
-            'CREATE TABLE orders (id TEXT, customer TEXT, '
-            'PRIMARY KEY (id), FOREIGN KEY (customer) REFERENCES c(id));',
+      test('a table constraint is not a column', () {
+        final applied = applyMigrations(const {
+          '001.sql':
+              'CREATE TABLE orders (id TEXT, customer TEXT, '
+              'PRIMARY KEY (id), FOREIGN KEY (customer) REFERENCES c(id));',
+        });
+        expect(applied['orders'], {'id', 'customer'});
       });
-      expect(applied['orders'], {'id', 'customer'});
-    });
 
-    test('no migrations means nothing to converge on', () {
-      expect(_forCheck(13, _input(server: {'lib/a.dart': model})), isEmpty);
-    });
-  });
+      test('no migrations means nothing to converge on', () {
+        expect(_forCheck(13, _input(server: {'lib/a.dart': model})), isEmpty);
+      });
+    },
+  );
 
-  group('14 — the non-declarable compose token (§3.2.2)', () {
+  group('14 — the non-declarable compose token (codespecs_derivation_contract.md §3.2.2)', () {
     _redGreen(
       14,
-      '§3.2.2',
+      '§3.2.2', // codespecs_derivation_contract.md
       says: contains("declares 'compose'"),
       red: _input(
         shared: {
@@ -1279,10 +1325,10 @@ class Order {
     });
   });
 
-  group('15 — overridableBy scope narrowing (§3.3.6, §5.3)', () {
+  group('15 — overridableBy scope narrowing (codespecs_derivation_contract.md §3.3.6, §5.3)', () {
     _redGreen(
       15,
-      '§3.3.6, §5.3',
+      '§3.3.6, §5.3', // codespecs_derivation_contract.md
       says: contains('which is not strictly narrower than its own'),
       red: _input(
         client: {
@@ -1323,10 +1369,10 @@ class Order {
     });
   });
 
-  group('16 — a secret carries no default (§3.3.6)', () {
+  group('16 — a secret carries no default (codespecs_derivation_contract.md §3.3.6)', () {
     _redGreen(
       16,
-      '§3.3.6',
+      '§3.3.6', // codespecs_derivation_contract.md
       says: contains('a credential in the source tree'),
       red: _input(
         server: {
@@ -1367,10 +1413,10 @@ class ServerConfig {
     });
   });
 
-  group('17 — notification fallback channel (§3.2.9)', () {
+  group('17 — notification fallback channel (codespecs_derivation_contract.md §3.2.9)', () {
     _redGreen(
       17,
-      '§3.2.9',
+      '§3.2.9', // codespecs_derivation_contract.md
       says: contains('which the catalogue'),
       red: _input(
         server: {
@@ -1438,10 +1484,10 @@ class Digests {
     });
   });
 
-  group('18 — report drill-through route (§3.3.9)', () {
+  group('18 — report drill-through route (codespecs_derivation_contract.md §3.3.9)', () {
     _redGreen(
       18,
-      '§3.3.9',
+      '§3.3.9', // codespecs_derivation_contract.md
       says: contains('which the client project does not declare'),
       red: _input(
         server: {
@@ -1507,10 +1553,10 @@ class SalesReport {
     });
   });
 
-  group('19 — a secret is only ever declared (§3.3.6)', () {
+  group('19 — a secret is only ever declared (codespecs_derivation_contract.md §3.3.6)', () {
     _redGreen(
       19,
-      '§3.3.6',
+      '§3.3.6', // codespecs_derivation_contract.md
       says: contains('matches no declared'),
       red: _input(
         server: {
@@ -1578,10 +1624,10 @@ class ServerConfig {
     });
   });
 
-  group('20 — setting keys share one namespace (§2.1 N10)', () {
+  group('20 — setting keys share one namespace (codespecs_derivation_contract.md §2.1 N10)', () {
     _redGreen(
       20,
-      '§2.1 N10',
+      '§2.1 N10', // codespecs_derivation_contract.md
       says: contains('claimed twice'),
       red: _input(
         server: {
@@ -1664,10 +1710,10 @@ class ServerConfig {
     });
   });
 
-  group('21 — the graded depth is exactly one level (§3.4.3)', () {
+  group('21 — the graded depth is exactly one level (codespecs_derivation_contract.md §3.4.3)', () {
     _redGreen(
       21,
-      '§3.4.3',
+      '§3.4.3', // codespecs_derivation_contract.md
       says: contains('graded depth is exactly one level'),
       red: _input(
         server: {
@@ -1795,10 +1841,10 @@ class customerSave {}
     });
   });
 
-  group('22 — a persisted column is never an observable (§3.3.2)', () {
+  group('22 — a persisted column is never an observable (codespecs_derivation_contract.md §3.3.2)', () {
     _redGreen(
       22,
-      '§3.3.2',
+      '§3.3.2', // codespecs_derivation_contract.md
       says: contains('plain Dart field'),
       red: _input(
         server: {
@@ -1893,10 +1939,10 @@ class CustomerState {
     });
   });
 
-  group('23 — every collaborator call resolves (§2.4, §3.0.1)', () {
+  group('23 — every collaborator call resolves (codespecs_derivation_contract.md §2.4, §3.0.1)', () {
     _redGreen(
       23,
-      '§2.4, §3.0.1',
+      '§2.4, §3.0.1', // codespecs_derivation_contract.md
       says: contains('does not declare'),
       red: _input(
         client: {
@@ -2049,16 +2095,14 @@ class CustomerActionController {
     });
   });
 
-  group(
-    '24 — a collaborator holds abstract methods and nothing else (§3.0.1)',
-    () {
-      _redGreen(
-        24,
-        '§3.0.1',
-        says: contains('a field on a @CsCollaborator class'),
-        red: _input(
-          client: {
-            'lib/a.dart': '''
+  group('24 — a collaborator holds abstract methods and nothing else (codespecs_derivation_contract.md §3.0.1)', () {
+    _redGreen(
+      24,
+      '§3.0.1', // codespecs_derivation_contract.md
+      says: contains('a field on a @CsCollaborator class'),
+      red: _input(
+        client: {
+          'lib/a.dart': '''
 @CsCollaborator()
 abstract class CustomerActionControllerCollaborator {
   final Object cache = Object();
@@ -2066,58 +2110,58 @@ abstract class CustomerActionControllerCollaborator {
   Future<void> saveCustomerStoreTheRecord(Object context);
 }
 ''',
-          },
-        ),
-        green: _input(
-          client: {
-            'lib/a.dart': '''
+        },
+      ),
+      green: _input(
+        client: {
+          'lib/a.dart': '''
 @CsCollaborator()
 abstract class CustomerActionControllerCollaborator {
   Future<void> saveCustomerStoreTheRecord(Object context);
 }
 ''',
-          },
-        ),
-      );
+        },
+      ),
+    );
 
-      test('a non-abstract collaborator class', () {
-        final input = _input(
-          client: {
-            'lib/a.dart': '''
+    test('a non-abstract collaborator class', () {
+      final input = _input(
+        client: {
+          'lib/a.dart': '''
 @CsCollaborator()
 class CustomerActionControllerCollaborator {
   Future<void> saveCustomerStoreTheRecord(Object context) async {}
 }
 ''',
-          },
-        );
-        expect(
-          _forCheck(24, input).map((v) => v.message).join('\n'),
-          contains('is not declared abstract'),
-        );
-      });
+        },
+      );
+      expect(
+        _forCheck(24, input).map((v) => v.message).join('\n'),
+        contains('is not declared abstract'),
+      );
+    });
 
-      test('an implemented method pre-empts the Phase-6 implementation', () {
-        final input = _input(
-          client: {
-            'lib/a.dart': '''
+    test('an implemented method pre-empts the Phase-6 implementation', () {
+      final input = _input(
+        client: {
+          'lib/a.dart': '''
 @CsCollaborator()
 abstract class CustomerActionControllerCollaborator {
   Future<void> saveCustomerStoreTheRecord(Object context) async {}
 }
 ''',
-          },
-        );
-        expect(
-          _forCheck(24, input).single.message,
-          contains('an implemented method'),
-        );
-      });
+        },
+      );
+      expect(
+        _forCheck(24, input).single.message,
+        contains('an implemented method'),
+      );
+    });
 
-      test('a constructor makes the seam constructible', () {
-        final input = _input(
-          client: {
-            'lib/a.dart': '''
+    test('a constructor makes the seam constructible', () {
+      final input = _input(
+        client: {
+          'lib/a.dart': '''
 @CsCollaborator()
 abstract class CustomerActionControllerCollaborator {
   CustomerActionControllerCollaborator();
@@ -2125,15 +2169,15 @@ abstract class CustomerActionControllerCollaborator {
   Future<void> saveCustomerStoreTheRecord(Object context);
 }
 ''',
-          },
-        );
-        expect(_forCheck(24, input).single.message, contains('a constructor'));
-      });
+        },
+      );
+      expect(_forCheck(24, input).single.message, contains('a constructor'));
+    });
 
-      test('a static member hides logic no step maps to', () {
-        final input = _input(
-          client: {
-            'lib/a.dart': '''
+    test('a static member hides logic no step maps to', () {
+      final input = _input(
+        client: {
+          'lib/a.dart': '''
 @CsCollaborator()
 abstract class CustomerActionControllerCollaborator {
   static Object build() => Object();
@@ -2141,36 +2185,29 @@ abstract class CustomerActionControllerCollaborator {
   Future<void> saveCustomerStoreTheRecord(Object context);
 }
 ''',
-          },
-        );
-        expect(
-          _forCheck(24, input).single.message,
-          contains('a static member'),
-        );
-      });
+        },
+      );
+      expect(_forCheck(24, input).single.message, contains('a static member'));
+    });
 
-      test(
-        'an ordinary abstract class without the marker is not this check',
-        () {
-          final input = _input(
-            client: {
-              'lib/a.dart': '''
+    test('an ordinary abstract class without the marker is not this check', () {
+      final input = _input(
+        client: {
+          'lib/a.dart': '''
 abstract class Something {
   final Object cache = Object();
 }
 ''',
-            },
-          );
-          expect(_forCheck(24, input), isEmpty);
         },
       );
-    },
-  );
+      expect(_forCheck(24, input), isEmpty);
+    });
+  });
 
-  group('25 — every form-3 method carries a doc comment (§2.8 C2 P3)', () {
+  group('25 — every form-3 method carries a doc comment (codespecs_derivation_contract.md §2.8 C2 P3)', () {
     _redGreen(
       25,
-      '§2.8 C2 P3, §3.0.1',
+      '§2.8 C2 P3, §3.0.1', // codespecs_derivation_contract.md
       says: contains('carries no doc comment'),
       red: _input(
         server: {
@@ -2269,14 +2306,16 @@ class OrderService {
     });
   });
 
-  group('26 — no in-body comment (§2.8 C6, §2.7)', () {
-    _redGreen(
-      26,
-      '§2.8 C6, §2.7',
-      says: contains('the value nothing'),
-      red: _input(
-        server: {
-          'lib/a.dart': '''
+  group(
+    '26 — no in-body comment (codespecs_derivation_contract.md §2.8 C6, §2.7)',
+    () {
+      _redGreen(
+        26,
+        '§2.8 C6, §2.7', // codespecs_derivation_contract.md
+        says: contains('the value nothing'),
+        red: _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   /// Places the order.
   void place() {
@@ -2285,11 +2324,11 @@ class OrderService {
   }
 }
 ''',
-        },
-      ),
-      green: _input(
-        server: {
-          'lib/a.dart': '''
+          },
+        ),
+        green: _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   /// Places the order.
   void place() {
@@ -2297,29 +2336,31 @@ class OrderService {
   }
 }
 ''',
-        },
-      ),
-    );
+          },
+        ),
+      );
 
-    test('§2.7\'s three-line banner is the one permitted //', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('codespecs_derivation_contract.md §2.7\'s three-line banner is the one permitted //', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 // Generated by the CodeSpecs generator.
 // codespecs_derivation_contract.md §2.7
 // Do not edit; regenerate.
 
 class Order {}
 ''',
-        },
-      );
-      expect(_forCheck(26, input), isEmpty);
-    });
+          },
+        );
+        expect(_forCheck(26, input), isEmpty);
+      });
 
-    test('a fourth line above the imports is a comment beside the banner', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test(
+        'a fourth line above the imports is a comment beside the banner',
+        () {
+          final input = _input(
+            server: {
+              'lib/a.dart': '''
 // Generated by the CodeSpecs generator.
 // codespecs_derivation_contract.md §2.7
 // Do not edit; regenerate.
@@ -2327,92 +2368,96 @@ class Order {}
 
 class Order {}
 ''',
+            },
+          );
+          expect(_forCheck(26, input), hasLength(1));
         },
       );
-      expect(_forCheck(26, input), hasLength(1));
-    });
 
-    test('a doc comment is not a comment this rule forbids', () {
-      final input = _input(
-        server: {'lib/a.dart': '/// The order.\nclass Order {}\n'},
-      );
-      expect(_forCheck(26, input), isEmpty);
-    });
-  });
+      test('a doc comment is not a comment this rule forbids', () {
+        final input = _input(
+          server: {'lib/a.dart': '/// The order.\nclass Order {}\n'},
+        );
+        expect(_forCheck(26, input), isEmpty);
+      });
+    },
+  );
 
-  group('27 — doc comment shape (§2.8 C4)', () {
-    _redGreen(
-      27,
-      '§2.8 C4',
-      says: contains('unescaped'),
-      red: _input(
-        server: {
-          'lib/a.dart': '''
+  group(
+    '27 — doc comment shape (codespecs_derivation_contract.md §2.8 C4)',
+    () {
+      _redGreen(
+        27,
+        '§2.8 C4', // codespecs_derivation_contract.md
+        says: contains('unescaped'),
+        red: _input(
+          server: {
+            'lib/a.dart': '''
 /// Places an [Order] and returns its confirmation.
 @CsTable('orders')
 class Order {}
 ''',
-        },
-      ),
-      green: _input(
-        server: {
-          'lib/a.dart': r'''
+          },
+        ),
+        green: _input(
+          server: {
+            'lib/a.dart': r'''
 /// Places an \[Order\] and returns its confirmation.
 @CsTable('orders')
 class Order {}
 ''',
-        },
-      ),
-    );
-
-    test('a trailing space is whitespace a second run may not reproduce', () {
-      final input = _input(
-        server: {'lib/a.dart': '/// The order. \nclass Order {}\n'},
+          },
+        ),
       );
-      expect(_forCheck(27, input), isNotEmpty);
-      expect(_forCheck(27, input).first.message, contains('trailing'));
-    });
 
-    test('a blank line between the block and the first annotation', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a trailing space is whitespace a second run may not reproduce', () {
+        final input = _input(
+          server: {'lib/a.dart': '/// The order. \nclass Order {}\n'},
+        );
+        expect(_forCheck(27, input), isNotEmpty);
+        expect(_forCheck(27, input).first.message, contains('trailing'));
+      });
+
+      test('a blank line between the block and the first annotation', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 /// The order.
 
 @CsTable('orders')
 class Order {}
 ''',
-        },
-      );
-      expect(_forCheck(27, input), isNotEmpty);
-      expect(_forCheck(27, input).first.message, contains('blank line'));
-    });
+          },
+        );
+        expect(_forCheck(27, input), isNotEmpty);
+        expect(_forCheck(27, input).first.message, contains('blank line'));
+      });
 
-    test(
-      'the block sits above the *first* annotation, not the declaration',
-      () {
-        final input = _input(
-          server: {
-            'lib/a.dart': '''
+      test(
+        'the block sits above the *first* annotation, not the declaration',
+        () {
+          final input = _input(
+            server: {
+              'lib/a.dart': '''
 /// The order.
 @CodeSpec('ce-db.Order', source: ['SBP.3.1'])
 @DocSpec([DocRef('SBP.3.1', 'the order table')])
 @CsTable('orders')
 class Order {}
 ''',
-          },
-        );
-        expect(_forCheck(27, input), isEmpty);
-      },
-    );
+            },
+          );
+          expect(_forCheck(27, input), isEmpty);
+        },
+      );
 
-    test('a leading @DocSpec is the first annotation, not blank lines', () {
-      // `codespecs_derivation_contract.md` §2.9 step 4's member shape: doc comment, then @DocSpec (a member
-      // carries no @CodeSpec), then the Cs* marker. The @DocSpec lines are
-      // annotation, not whitespace — C4.3 holds the block against them.
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a leading @DocSpec is the first annotation, not blank lines', () {
+        // `codespecs_derivation_contract.md` §2.9 step 4's member shape: doc comment, then @DocSpec (a member
+        // carries no @CodeSpec), then the Cs* marker. The @DocSpec lines are
+        // annotation, not whitespace — C4.3 holds the block against them.
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 @CsTable('orders')
 class Order {
   /// Stable order identifier.
@@ -2423,39 +2468,39 @@ class Order {
   late String orderId;
 }
 ''',
-        },
-      );
-      expect(_forCheck(27, input), isEmpty);
-    });
+          },
+        );
+        expect(_forCheck(27, input), isEmpty);
+      });
 
-    test('an angle bracket is written &lt;, so dartdoc does not eat it', () {
-      final input = _input(
-        server: {'lib/a.dart': '/// Holds a <name>.\nclass Order {}\n'},
-      );
-      expect(_forCheck(27, input), isNotEmpty);
-    });
+      test('an angle bracket is written &lt;, so dartdoc does not eat it', () {
+        final input = _input(
+          server: {'lib/a.dart': '/// Holds a <name>.\nclass Order {}\n'},
+        );
+        expect(_forCheck(27, input), isNotEmpty);
+      });
 
-    test('an enum constant\'s comment is a comment C4 constrains too', () {
-      // `codespecs_derivation_contract.md` §3.1.1 makes a domain enum's constant the one member whose comment is
-      // its own trace, so the shape rules have to reach it like any other.
-      final input = _input(
-        shared: {
-          'lib/a.dart': '''
+      test('an enum constant\'s comment is a comment C4 constrains too', () {
+        // `codespecs_derivation_contract.md` §3.1.1 makes a domain enum's constant the one member whose comment is
+        // its own trace, so the shape rules have to reach it like any other.
+        final input = _input(
+          shared: {
+            'lib/a.dart': '''
 @CsDomainEnum()
 enum CustomerState {
   /// The state a <new> customer starts in.
   active,
 }
 ''',
-        },
-      );
-      expect(_forCheck(27, input), isNotEmpty);
-    });
+          },
+        );
+        expect(_forCheck(27, input), isNotEmpty);
+      });
 
-    test('a fenced code block is left exactly as the source wrote it', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a fenced code block is left exactly as the source wrote it', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 /// The order.
 ///
 /// ```
@@ -2463,20 +2508,23 @@ enum CustomerState {
 /// ```
 class Order {}
 ''',
-        },
-      );
-      expect(_forCheck(27, input), isEmpty);
-    });
-  });
+          },
+        );
+        expect(_forCheck(27, input), isEmpty);
+      });
+    },
+  );
 
-  group('28 — the form-3b statement kinds (§2.4)', () {
-    _redGreen(
-      28,
-      '§2.4, §2.4 B3',
-      says: contains('none of the five'),
-      red: _input(
-        server: {
-          'lib/a.dart': '''
+  group(
+    '28 — the form-3b statement kinds (codespecs_derivation_contract.md §2.4)',
+    () {
+      _redGreen(
+        28,
+        '§2.4, §2.4 B3', // codespecs_derivation_contract.md
+        says: contains('none of the five'),
+        red: _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   /// Places the order.
   Future<void> place(String orderId) async {
@@ -2485,11 +2533,11 @@ class OrderService {
   }
 }
 ''',
-        },
-      ),
-      green: _input(
-        server: {
-          'lib/a.dart': '''
+          },
+        ),
+        green: _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   /// Places the order.
   Future<void> place(String orderId) async {
@@ -2498,14 +2546,14 @@ class OrderService {
   }
 }
 ''',
-        },
-      ),
-    );
+          },
+        ),
+      );
 
-    test('a non-final local is a body that can reassign, so it computes', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a non-final local is a body that can reassign, so it computes', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   /// Totals the order.
   int total(String orderId) {
@@ -2514,16 +2562,16 @@ class OrderService {
   }
 }
 ''',
-        },
-      );
-      expect(_forCheck(28, input), isNotEmpty);
-      expect(_forCheck(28, input).first.message, contains('final'));
-    });
+          },
+        );
+        expect(_forCheck(28, input), isNotEmpty);
+        expect(_forCheck(28, input).first.message, contains('final'));
+      });
 
-    test('a final local bound from something that is not a call', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a final local bound from something that is not a call', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   /// Totals the order.
   int total(String orderId) {
@@ -2532,16 +2580,18 @@ class OrderService {
   }
 }
 ''',
-        },
-      );
-      expect(_forCheck(28, input), isNotEmpty);
-      expect(_forCheck(28, input).first.message, contains('not a call'));
-    });
+          },
+        );
+        expect(_forCheck(28, input), isNotEmpty);
+        expect(_forCheck(28, input).first.message, contains('not a call'));
+      });
 
-    test('binding a collaborator result is a B3 breach, not a kind-3 use', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test(
+        'binding a collaborator result is a B3 breach, not a kind-3 use',
+        () {
+          final input = _input(
+            server: {
+              'lib/a.dart': '''
 class OrderService {
   /// Places the order.
   Future<void> place(String orderId) async {
@@ -2550,16 +2600,17 @@ class OrderService {
   }
 }
 ''',
+            },
+          );
+          expect(_forCheck(28, input), isNotEmpty);
+          expect(_forCheck(28, input).first.message, contains('B3'));
         },
       );
-      expect(_forCheck(28, input), isNotEmpty);
-      expect(_forCheck(28, input).first.message, contains('B3'));
-    });
 
-    test('a throw inside a 3b body is a 3a body in the wrong place', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a throw inside a 3b body is a 3a body in the wrong place', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   /// Places the order.
   Future<void> place(String orderId) async {
@@ -2568,15 +2619,17 @@ class OrderService {
   }
 }
 ''',
-        },
-      );
-      expect(_forCheck(28, input), isNotEmpty);
-    });
+          },
+        );
+        expect(_forCheck(28, input), isNotEmpty);
+      });
 
-    test('a form-3a body is the throw, so this rule has nothing to judge', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test(
+        'a form-3a body is the throw, so this rule has nothing to judge',
+        () {
+          final input = _input(
+            server: {
+              'lib/a.dart': '''
 class OrderService {
   /// Places the order.
   void place() {
@@ -2584,15 +2637,16 @@ class OrderService {
   }
 }
 ''',
+            },
+          );
+          expect(_forCheck(28, input), isEmpty);
         },
       );
-      expect(_forCheck(28, input), isEmpty);
-    });
 
-    test('a statement nested in a branch is judged like any other', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a statement nested in a branch is judged like any other', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 class OrderService {
   /// Places the order.
   Future<void> place(String orderId) async {
@@ -2603,16 +2657,17 @@ class OrderService {
   }
 }
 ''',
-        },
-      );
-      expect(_forCheck(28, input), isNotEmpty);
-    });
-  });
+          },
+        );
+        expect(_forCheck(28, input), isNotEmpty);
+      });
+    },
+  );
 
-  group('29 — branch conditions and B7 (§2.4 B4, §2.4 B7)', () {
+  group('29 — branch conditions and B7 (codespecs_derivation_contract.md §2.4 B4, §2.4 B7)', () {
     _redGreen(
       29,
-      '§2.4 B4, §2.4 B7',
+      '§2.4 B4, §2.4 B7', // codespecs_derivation_contract.md
       says: contains('not a collaborator guard call'),
       red: _input(
         server: {
@@ -2726,10 +2781,10 @@ class OrderService {
     });
   });
 
-  group('30 — the collaborator signature follows its caller (§3.0.1)', () {
+  group('30 — the collaborator signature follows its caller (codespecs_derivation_contract.md §3.0.1)', () {
     _redGreen(
       30,
-      '§3.0.1, §2.4 B3, §2.4 B4',
+      '§3.0.1, §2.4 B3, §2.4 B4', // codespecs_derivation_contract.md
       says: contains('name-for-name'),
       red: _input(
         server: {
@@ -2890,60 +2945,69 @@ class OrderService {
     });
   });
 
-  group('31 — determinism (§2.8 C5, §2.1 N1)', () {
-    _redGreen(
-      31,
-      '§2.8 C5, §2.1 N1',
-      says: contains('differs between the two runs'),
-      red: _input(
-        server: {'lib/a.dart': "@CsTable('orders')\nclass Order {}\n"},
-        againServer: {'lib/a.dart': "@CsTable('order')\nclass Order {}\n"},
-      ),
-      green: _input(
-        server: {'lib/a.dart': "@CsTable('orders')\nclass Order {}\n"},
-        againServer: {'lib/a.dart': "@CsTable('orders')\nclass Order {}\n"},
-      ),
-    );
-
-    test('with one run there is nothing to compare, so it raises nothing', () {
-      final input = _input(
-        server: {'lib/a.dart': "@CsTable('orders')\nclass Order {}\n"},
+  group(
+    '31 — determinism (codespecs_derivation_contract.md §2.8 C5, §2.1 N1)',
+    () {
+      _redGreen(
+        31,
+        '§2.8 C5, §2.1 N1', // codespecs_derivation_contract.md
+        says: contains('differs between the two runs'),
+        red: _input(
+          server: {'lib/a.dart': "@CsTable('orders')\nclass Order {}\n"},
+          againServer: {'lib/a.dart': "@CsTable('order')\nclass Order {}\n"},
+        ),
+        green: _input(
+          server: {'lib/a.dart': "@CsTable('orders')\nclass Order {}\n"},
+          againServer: {'lib/a.dart': "@CsTable('orders')\nclass Order {}\n"},
+        ),
       );
-      expect(_forCheck(31, input), isEmpty);
-    });
 
-    test('a file name that changed is a naming derivation that is not one', () {
-      final input = _input(
-        server: {'lib/order.dart': 'class Order {}\n'},
-        againServer: {'lib/order_1.dart': 'class Order {}\n'},
+      test(
+        'with one run there is nothing to compare, so it raises nothing',
+        () {
+          final input = _input(
+            server: {'lib/a.dart': "@CsTable('orders')\nclass Order {}\n"},
+          );
+          expect(_forCheck(31, input), isEmpty);
+        },
       );
-      final raised = _forCheck(31, input);
-      expect(raised, hasLength(2));
-      expect(raised.first.message, contains('lib/order.dart'));
-      expect(raised.last.message, contains('lib/order_1.dart'));
-    });
 
-    test('whitespace counts, because C5 promises bytes and not a model', () {
-      final input = _input(
-        server: {'lib/a.dart': 'class Order {}\n'},
-        againServer: {'lib/a.dart': 'class  Order {}\n'},
+      test(
+        'a file name that changed is a naming derivation that is not one',
+        () {
+          final input = _input(
+            server: {'lib/order.dart': 'class Order {}\n'},
+            againServer: {'lib/order_1.dart': 'class Order {}\n'},
+          );
+          final raised = _forCheck(31, input);
+          expect(raised, hasLength(2));
+          expect(raised.first.message, contains('lib/order.dart'));
+          expect(raised.last.message, contains('lib/order_1.dart'));
+        },
       );
-      expect(_forCheck(31, input), isNotEmpty);
-    }, skip: _skipThroughIr());
 
-    test('the message names the line the two runs first disagreed on', () {
-      final input = _input(
-        server: {'lib/a.dart': 'class Order {}\nclass Line {}\n'},
-        againServer: {'lib/a.dart': 'class Order {}\nclass Item {}\n'},
-      );
-      expect(_forCheck(31, input).single.message, contains('line 2'));
-    }, skip: _skipThroughIr());
-  });
+      test('whitespace counts, because C5 promises bytes and not a model', () {
+        final input = _input(
+          server: {'lib/a.dart': 'class Order {}\n'},
+          againServer: {'lib/a.dart': 'class  Order {}\n'},
+        );
+        expect(_forCheck(31, input), isNotEmpty);
+      }, skip: _skipThroughIr());
 
-  group('32 — comment source (§2.8 C1)', () {
+      test('the message names the line the two runs first disagreed on', () {
+        final input = _input(
+          server: {'lib/a.dart': 'class Order {}\nclass Line {}\n'},
+          againServer: {'lib/a.dart': 'class Order {}\nclass Item {}\n'},
+        );
+        expect(_forCheck(31, input).single.message, contains('line 2'));
+      }, skip: _skipThroughIr());
+    },
+  );
+
+  group('32 — comment source (codespecs_derivation_contract.md §2.8 C1)', () {
     _redGreen(
       32,
-      '§2.8 C1',
+      '§2.8 C1', // codespecs_derivation_contract.md
       says: contains('no extract holds'),
       red: _input(
         server: {
@@ -3066,158 +3130,171 @@ enum CustomerState {
     );
   });
 
-  group('33 — grouped holder template (§2.8 C3)', () {
-    _redGreen(
-      33,
-      '§2.8 C3',
-      says: contains('is not C3\'s template'),
-      red: _input(
-        shared: {
-          'lib/keys.dart': '''
+  group(
+    '33 — grouped holder template (codespecs_derivation_contract.md §2.8 C3)',
+    () {
+      _redGreen(
+        33,
+        '§2.8 C3', // codespecs_derivation_contract.md
+        says: contains('is not C3\'s template'),
+        red: _input(
+          shared: {
+            'lib/keys.dart': '''
 /// Holds every resource key the application authorizes against.
 class ResourceKeys {}
 ''',
-        },
-        extracts: _extract(_customerEntries),
-      ),
-      green: _input(
-        shared: {
-          'lib/keys.dart': '''
+          },
+          extracts: _extract(_customerEntries),
+        ),
+        green: _input(
+          shared: {
+            'lib/keys.dart': '''
 /// Resource keys for Ordering.
 class ResourceKeys {}
 ''',
-        },
-        extracts: _extract(_customerEntries),
-      ),
-    );
+          },
+          extracts: _extract(_customerEntries),
+        ),
+      );
 
-    test('a second sentence is the one C3 says exists nowhere', () {
-      final input = _input(
-        shared: {
-          'lib/keys.dart': '''
+      test('a second sentence is the one C3 says exists nowhere', () {
+        final input = _input(
+          shared: {
+            'lib/keys.dart': '''
 /// Resource keys for Ordering.
 ///
 /// Grouped by the module that owns them.
 class ResourceKeys {}
 ''',
-        },
-        extracts: _extract(_customerEntries),
-      );
-      expect(_forCheck(33, input), isNotEmpty);
-      expect(_forCheck(33, input).single.message, contains('2 lines of prose'));
-    });
+          },
+          extracts: _extract(_customerEntries),
+        );
+        expect(_forCheck(33, input), isNotEmpty);
+        expect(
+          _forCheck(33, input).single.message,
+          contains('2 lines of prose'),
+        );
+      });
 
-    test('a declaration that traces to a section is not a grouped holder', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test(
+        'a declaration that traces to a section is not a grouped holder',
+        () {
+          final input = _input(
+            server: {
+              'lib/a.dart': '''
 /// A person or organisation that places orders.
 @DocSpec([DocRef('IMO-014', 'supplies the entity')])
 class Customer {}
 ''',
+            },
+            extracts: _extract(_customerEntries),
+          );
+          expect(_forCheck(33, input), isEmpty);
         },
-        extracts: _extract(_customerEntries),
       );
-      expect(_forCheck(33, input), isEmpty);
-    });
 
-    test('a member is not a grouped holder — C3 grants the holder, not its '
-        'contents', () {
-      final input = _input(
-        shared: {
-          'lib/keys.dart': '''
+      test('a member is not a grouped holder — C3 grants the holder, not its '
+          'contents', () {
+        final input = _input(
+          shared: {
+            'lib/keys.dart': '''
 /// Resource keys for Ordering.
 class ResourceKeys {
   /// The name the customer trades under.
   static const customerPii = CsResourceKeyRef('customer.pii');
 }
 ''',
-        },
-        extracts: _extract(_customerEntries),
-      );
-      expect(_forCheck(33, input), isEmpty);
-    });
-  });
+          },
+          extracts: _extract(_customerEntries),
+        );
+        expect(_forCheck(33, input), isEmpty);
+      });
+    },
+  );
 
-  group('34 — comment fidelity (§2.8 C4.2)', () {
-    _redGreen(
-      34,
-      '§2.8 C4.2',
-      says: contains('part of the source line'),
-      red: _input(
-        server: {
-          'lib/a.dart': '''
+  group(
+    '34 — comment fidelity (codespecs_derivation_contract.md §2.8 C4.2)',
+    () {
+      _redGreen(
+        34,
+        '§2.8 C4.2', // codespecs_derivation_contract.md
+        says: contains('part of the source line'),
+        red: _input(
+          server: {
+            'lib/a.dart': '''
 /// Customers are never deleted — a closed
 /// account keeps its orders.
 @DocSpec([DocRef('IMO-014', 'supplies the entity')])
 class Customer {}
 ''',
-        },
-        extracts: _extract(_customerEntries),
-      ),
-      green: _input(
-        server: {
-          'lib/a.dart':
-              '''
+          },
+          extracts: _extract(_customerEntries),
+        ),
+        green: _input(
+          server: {
+            'lib/a.dart':
+                '''
 /// $_customerContent
 @DocSpec([DocRef('IMO-014', 'supplies the entity')])
 class Customer {}
 ''',
-        },
-        extracts: _extract(_customerEntries),
-      ),
-    );
+          },
+          extracts: _extract(_customerEntries),
+        ),
+      );
 
-    test('a value the comment stopped rendering part-way', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a value the comment stopped rendering part-way', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 /// - the order is placed
 /// - the customer is billed
 @DocSpec([DocRef('IMO-014', 'supplies the entity')])
 class Customer {}
 ''',
-        },
-        extracts: _extract([
-          (
-            'IMO-014',
-            'content',
-            '- the order is placed\n'
-                '- the customer is billed\n'
-                '- the warehouse is notified',
-          ),
-        ]),
-      );
-      final raised = _forCheck(34, input);
-      expect(raised, hasLength(1));
-      expect(raised.single.message, contains('renders 2 of the 3 lines'));
-    });
+          },
+          extracts: _extract([
+            (
+              'IMO-014',
+              'content',
+              '- the order is placed\n'
+                  '- the customer is billed\n'
+                  '- the warehouse is notified',
+            ),
+          ]),
+        );
+        final raised = _forCheck(34, input);
+        expect(raised, hasLength(1));
+        expect(raised.single.message, contains('renders 2 of the 3 lines'));
+      });
 
-    test('a multi-line value rendered whole is not a truncation', () {
-      final input = _input(
-        server: {
-          'lib/a.dart': '''
+      test('a multi-line value rendered whole is not a truncation', () {
+        final input = _input(
+          server: {
+            'lib/a.dart': '''
 /// - the order is placed
 /// - the customer is billed
 @DocSpec([DocRef('IMO-014', 'supplies the entity')])
 class Customer {}
 ''',
-        },
-        extracts: _extract([
-          (
-            'IMO-014',
-            'content',
-            '- the order is placed\n- the customer is billed',
-          ),
-        ]),
-      );
-      expect(_forCheck(34, input), isEmpty);
-    });
+          },
+          extracts: _extract([
+            (
+              'IMO-014',
+              'content',
+              '- the order is placed\n- the customer is billed',
+            ),
+          ]),
+        );
+        expect(_forCheck(34, input), isEmpty);
+      });
 
-    test('the untraced tier has no value boundaries, so it is left alone', () {
-      final input = _input(
-        shared: {
-          'lib/a.dart': '''
+      test(
+        'the untraced tier has no value boundaries, so it is left alone',
+        () {
+          final input = _input(
+            shared: {
+              'lib/a.dart': '''
 @DocSpec([DocRef('IMO-014', 'supplies the domain')])
 @CsDomainEnum()
 enum CustomerState {
@@ -3225,12 +3302,14 @@ enum CustomerState {
   active,
 }
 ''',
+            },
+            extracts: _extract(_customerEntries),
+          );
+          expect(_forCheck(34, input), isEmpty);
         },
-        extracts: _extract(_customerEntries),
       );
-      expect(_forCheck(34, input), isEmpty);
-    });
-  });
+    },
+  );
 
   group('35 — extract coverage (§9.6 of codespecs_mapping.md)', () {
     _redGreen(
@@ -3500,7 +3579,7 @@ class Customer {}
       expect(set.excluded.map((e) => e.areaCode), contains('CE-JB'));
     });
 
-    test('a not-applicable area with routed entries contradicts §6.4', () {
+    test('a not-applicable area with routed entries contradicts codespecs_derivation_contract.md §6.4', () {
       expect(
         () => _scopedExtracts(
           gate: [
@@ -3608,10 +3687,10 @@ class Customer {}
     });
   });
 
-  group('37 — a member reflection writes is never final (§2.4)', () {
+  group('37 — a member reflection writes is never final (codespecs_derivation_contract.md §2.4)', () {
     _redGreen(
       37,
-      '§2.4',
+      '§2.4', // codespecs_derivation_contract.md
       says: contains('never `late final`'),
       red: _input(
         server: {
@@ -3787,7 +3866,7 @@ class CustomerSaveResponse {
       expect(_forCheck(37, input), hasLength(1));
     });
 
-    test('§3.3.6\'s secret holder is static, so it is untouched', () {
+    test('codespecs_derivation_contract.md §3.3.6\'s secret holder is static, so it is untouched', () {
       // The shape check 16 and check 19 are about: `static late final` with no
       // initialiser. It is read through its resource provider, never through a
       // field walk.
@@ -3805,10 +3884,10 @@ class OrderingConfig {
     });
   });
 
-  group('38 — a binding names a declared operation (§3.4.5)', () {
+  group('38 — a binding names a declared operation (codespecs_derivation_contract.md §3.4.5)', () {
     _redGreen(
       38,
-      '§3.4.5',
+      '§3.4.5', // codespecs_derivation_contract.md
       says: contains('which no shared @CsEndpoint declares'),
       red: _input(
         shared: _userOperations,
@@ -3889,10 +3968,10 @@ const userSavePutBinding = 'PUT /users';
     });
   });
 
-  group('39 — a binding route is well formed and unique (§3.4.5)', () {
+  group('39 — a binding route is well formed and unique (codespecs_derivation_contract.md §3.4.5)', () {
     _redGreen(
       39,
-      '§3.4.5',
+      '§3.4.5', // codespecs_derivation_contract.md
       says: contains('which is not one of GET, POST, PUT, PATCH, DELETE'),
       red: _input(
         shared: _userOperations,
@@ -3990,99 +4069,104 @@ const userSavePutBinding = 'PUT /users';
     });
   });
 
-  group('40 — feature hooks are complete (§3.4.6)', () {
-    _redGreen(
-      40,
-      '§3.4.6',
-      says: contains(
-        "names hook 'scimUserStore', which scim2Server does not "
-        'have in csFeatureHooks',
-      ),
-      red: _input(
-        server: {'lib/h.dart': _hook('scimUserStore')},
-        features: _features,
-      ),
-      green: _input(
-        server: {'lib/h.dart': _hook('scimStore')},
-        features: _features,
-      ),
-    );
+  group(
+    '40 — feature hooks are complete (codespecs_derivation_contract.md §3.4.6)',
+    () {
+      _redGreen(
+        40,
+        '§3.4.6', // codespecs_derivation_contract.md
+        says: contains(
+          "names hook 'scimUserStore', which scim2Server does not "
+          'have in csFeatureHooks',
+        ),
+        red: _input(
+          server: {'lib/h.dart': _hook('scimUserStore')},
+          features: _features,
+        ),
+        green: _input(
+          server: {'lib/h.dart': _hook('scimStore')},
+          features: _features,
+        ),
+      );
 
-    test('an unknown feature is reported', () {
-      final input = _input(
-        server: {
-          'lib/h.dart': _hook('scimStore', feature: 'samlIdentityProvider'),
-        },
-        features: _features,
-      );
-      expect(
-        _forCheck(40, input).single.message,
-        contains("names feature 'samlIdentityProvider'"),
-      );
-    });
+      test('an unknown feature is reported', () {
+        final input = _input(
+          server: {
+            'lib/h.dart': _hook('scimStore', feature: 'samlIdentityProvider'),
+          },
+          features: _features,
+        );
+        expect(
+          _forCheck(40, input).single.message,
+          contains("names feature 'samlIdentityProvider'"),
+        );
+      });
 
-    test('a feature with one hook implemented owes its required hooks', () {
-      final input = _input(
-        server: {'lib/h.dart': _hook('scimIdentityDirectory')},
-        features: _features,
-      );
-      expect(
-        _forCheck(40, input).single.message,
-        contains("not its required hook 'scimStore' (TomScimStore)"),
-      );
-    });
+      test('a feature with one hook implemented owes its required hooks', () {
+        final input = _input(
+          server: {'lib/h.dart': _hook('scimIdentityDirectory')},
+          features: _features,
+        );
+        expect(
+          _forCheck(40, input).single.message,
+          contains("not its required hook 'scimStore' (TomScimStore)"),
+        );
+      });
 
-    test('a hook implemented twice is reported', () {
-      final input = _input(
-        server: {
-          'lib/h.dart': _hook('scimStore'),
-          'lib/i.dart': _hook('scimStore', className: 'UamScimStore2'),
-        },
-        features: _features,
-      );
-      expect(
-        _forCheck(40, input).single.message,
-        contains("implements scim2Server's hook 'scimStore' a second time"),
-      );
-    });
+      test('a hook implemented twice is reported', () {
+        final input = _input(
+          server: {
+            'lib/h.dart': _hook('scimStore'),
+            'lib/i.dart': _hook('scimStore', className: 'UamScimStore2'),
+          },
+          features: _features,
+        );
+        expect(
+          _forCheck(40, input).single.message,
+          contains("implements scim2Server's hook 'scimStore' a second time"),
+        );
+      });
 
-    test('a hook whose contract tom_core does not ship is reported', () {
-      final input = _input(
-        server: {
-          'lib/h.dart': _hook(
-            'clientRegistry',
-            feature: 'oidcAuthorizationServer',
-            className: 'UamOidcClientRegistry',
+      test('a hook whose contract tom_core does not ship is reported', () {
+        final input = _input(
+          server: {
+            'lib/h.dart': _hook(
+              'clientRegistry',
+              feature: 'oidcAuthorizationServer',
+              className: 'UamOidcClientRegistry',
+            ),
+          },
+          features: _features,
+        );
+        final messages = _forCheck(40, input).map((v) => v.message).toList();
+        expect(
+          messages,
+          contains(
+            contains('TomOidcClientRegistry tom_core does not ship yet'),
           ),
-        },
-        features: _features,
-      );
-      final messages = _forCheck(40, input).map((v) => v.message).toList();
-      expect(
-        messages,
-        contains(contains('TomOidcClientRegistry tom_core does not ship yet')),
-      );
-      // The feature is enabled, so its other required hook is owed as well.
-      expect(
-        messages,
-        contains(contains("not its required hook 'subjectAuthentication'")),
-      );
-    });
+        );
+        // The feature is enabled, so its other required hook is owed as well.
+        expect(
+          messages,
+          contains(contains("not its required hook 'subjectAuthentication'")),
+        );
+      });
 
-    test('a trio implementing no hook owes none', () {
-      expect(_forCheck(40, _input(features: _features)), isEmpty);
-    });
+      test('a trio implementing no hook owes none', () {
+        expect(_forCheck(40, _input(features: _features)), isEmpty);
+      });
 
-    test('without the catalogue the check reports nothing', () {
-      final input = _input(server: {'lib/h.dart': _hook('scimUserStore')});
-      expect(_forCheck(40, input), isEmpty);
-    });
-  });
+      test('without the catalogue the check reports nothing', () {
+        final input = _input(server: {'lib/h.dart': _hook('scimUserStore')});
+        expect(_forCheck(40, input), isEmpty);
+      });
+    },
+  );
 
-  group('41 — no binding under a reserved protocol path (§3.4.5)', () {
+  group('41 — no binding under a reserved protocol path (codespecs_derivation_contract.md §3.4.5)', () {
     _redGreen(
       41,
-      '§3.4.5',
+      '§3.4.5', // codespecs_derivation_contract.md
       says: contains('which lies under /scim/v2'),
       red: _input(
         shared: _userOperations,
@@ -4440,7 +4524,7 @@ const csFeatureReservedPaths = {};
     });
   });
 
-  group('the §4 worked example', () {
+  group('the codespecs_derivation_contract.md §4 worked example', () {
     // The example is the contract's own demonstration that the rules compose,
     // so it is the fixture that has to pass every comment check: a rule the
     // worked example breaks is a rule stated against the contract's own output.
@@ -4565,10 +4649,10 @@ class Customer {
     });
   });
 
-  group('42 — key and index columns are columns of the table (§3.3.11)', () {
+  group('42 — key and index columns are columns of the table (codespecs_derivation_contract.md §3.3.11)', () {
     _redGreen(
       42,
-      '§3.3.11',
+      '§3.3.11', // codespecs_derivation_contract.md
       says: allOf(
         contains("names column 'order_ref'"),
         contains('belongs to a foreign key only'),
@@ -4622,7 +4706,7 @@ class Order {
     );
   });
 
-  group('43 — a foreign key points at a table and its columns (§3.3.11)', () {
+  group('43 — a foreign key points at a table and its columns (codespecs_derivation_contract.md §3.3.11)', () {
     const target = '''
 @CsTable('orders')
 @CsTableKey('pk_orders', kind: CsKeyKind.primary, columns: ['order_id'])
@@ -4633,7 +4717,7 @@ class Order {
 ''';
     _redGreen(
       43,
-      '§3.3.11',
+      '§3.3.11', // codespecs_derivation_contract.md
       says: allOf(
         contains('references Invoice, which is no @CsTable class'),
         contains("references column 'id' of Order"),
@@ -4703,10 +4787,10 @@ class OrderLine {
     );
   });
 
-  group('44 — every table has exactly one primary key (§3.3.11)', () {
+  group('44 — every table has exactly one primary key (codespecs_derivation_contract.md §3.3.11)', () {
     _redGreen(
       44,
-      '§3.3.11',
+      '§3.3.11', // codespecs_derivation_contract.md
       says: allOf(contains('has no primary key'), contains('2 primary keys')),
       red: _input(
         server: {
@@ -4747,10 +4831,10 @@ class Order {
     );
   });
 
-  group('45 — an entity carries the framework binding (§3.3.1)', () {
+  group('45 — an entity carries the framework binding (codespecs_derivation_contract.md §3.3.1)', () {
     _redGreen(
       45,
-      '§3.3.1',
+      '§3.3.1', // codespecs_derivation_contract.md
       says: allOf(
         contains('carries no @tomReflector'),
         contains('states no datasource'),
@@ -4818,7 +4902,7 @@ class Order {
     );
   });
 
-  group('45 — a tenant table carries @TomTenantTable (§3.3.1)', () {
+  group('45 — a tenant table carries @TomTenantTable (codespecs_derivation_contract.md §3.3.1)', () {
     String table(String name, String tenancy, String extra, String body) =>
         '''
 @CsTable('$name', datasource: 'main'$tenancy)
@@ -4972,7 +5056,7 @@ $body
     });
   });
 
-  group('46 — a repository is keyed by its entity primary key (§3.3.4)', () {
+  group('46 — a repository is keyed by its entity primary key (codespecs_derivation_contract.md §3.3.4)', () {
     const entities = '''
 @CsTable('orders', datasource: 'main')
 @CsTableKey('pk_orders', kind: CsKeyKind.primary, columns: ['order_id'])
@@ -5001,7 +5085,7 @@ class Line {
 ''';
     _redGreen(
       46,
-      '§3.3.4',
+      '§3.3.4', // codespecs_derivation_contract.md
       says: allOf(
         contains('but the primary key of Order is String'),
         contains('but the primary key of Line is TomCompositeKey'),
@@ -5043,7 +5127,7 @@ abstract class LineRepository extends TomRepository<Line, TomCompositeKey> {}
     );
   });
 
-  group('47 — an authored completion follows its rule (§2.10)', () {
+  group('47 — an authored completion follows its rule (codespecs_derivation_contract.md §2.10)', () {
     String entity(String datasource, String completion) =>
         '''
 @CsTable('orders', datasource: '$datasource')
@@ -5058,7 +5142,7 @@ class Order {
 ''';
     _redGreen(
       47,
-      '§2.10',
+      '§2.10', // codespecs_derivation_contract.md
       says: allOf(
         contains('names no rule of the register (AC-1, AC-3, AC-4, AC-5)'),
         contains("completes 'schema', and AC-1 completes 'datasource'"),
@@ -5237,10 +5321,12 @@ class Order {
         containsAll([4, 6, 44, 45]),
       );
       expect(report.summary, contains('across 4 of 47 checks'));
-      expect(report.lines.join('\n'), contains('codespecs check 4 [§2.1 N5]'));
+      expect(report.lines.join('\n'), contains('codespecs check 4 [$_n5]'));
       expect(
         report.lines.join('\n'),
-        contains('codespecs check 6 [§2.4 invariant 2]'),
+        contains(
+          'codespecs check 6 [§2.4 invariant 2]', // codespecs_derivation_contract.md
+        ),
       );
     });
 

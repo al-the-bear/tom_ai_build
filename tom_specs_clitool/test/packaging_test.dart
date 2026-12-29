@@ -254,7 +254,7 @@ void main() {
       surface: _sampleSurface(),
     );
 
-    test('emits the §2.1 sections in order, and no others', () {
+    test('emits the tom_specs_documentation_standard.md §2.1 sections in order, and no others', () {
       final headings = [
         for (final line in render().split('\n'))
           if (line.startsWith('## ')) line.substring(3),
@@ -274,7 +274,7 @@ void main() {
       ]);
     });
 
-    test('title, banner and the §2.2 cross-references blockquote lead', () {
+    test('title, banner and the tom_specs_documentation_standard.md §2.2 cross-references blockquote lead', () {
       final md = render();
       expect(md, startsWith('# tom_som_dart_v0 — typed TomSpecs object model'));
       expect(md, contains('do not edit by hand'));
@@ -309,14 +309,11 @@ void main() {
       expect(md, isNot(contains('generated types')));
     });
 
-    test(
-      'the §4.2 tutorial link is emitted with its per-language sentence',
-      () {
-        final md = render();
-        expect(md, contains('[doc/tutorial.md](doc/tutorial.md)'));
-        expect(md, contains('A Dart walkthrough end to end.'));
-      },
-    );
+    test('the tom_specs_documentation_standard.md §4.2 tutorial link is emitted with its per-language sentence', () {
+      final md = render();
+      expect(md, contains('[doc/tutorial.md](doc/tutorial.md)'));
+      expect(md, contains('A Dart walkthrough end to end.'));
+    });
 
     test(
       'the §2.4 cross-link block has all three parts and links index.md',
@@ -386,7 +383,7 @@ void main() {
     });
   });
 
-  group('every registered descriptor carries the §2 template inputs', () {
+  group('every registered descriptor carries the tom_specs_documentation_standard.md §2 template inputs', () {
     for (final lang in SomLanguage.values) {
       final d = packagingDescriptorFor(lang);
       if (d == null) continue;

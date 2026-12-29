@@ -19,7 +19,7 @@ import 'package:tom_specs_clitool/tom_specs_clitool.dart';
 /// allocated (or has been retired) fails here rather than pointing at whatever
 /// now occupies that list position.
 void main() {
-  group('§10.2 ↔ validator.dart correspondence', () {
+  group('tom_specs_model_rules.md §10.2 ↔ validator.dart correspondence', () {
     test('the real list and the real checks name the same invariants', () {
       final report = checkInvariantCorrespondence(Directory.current.path);
 
@@ -27,13 +27,13 @@ void main() {
         report.entries,
         isNotEmpty,
         reason:
-            '§10.2 numbered list was not found — the parser is looking '
+            'tom_specs_model_rules.md §10.2 numbered list was not found — the parser is looking '
             'for the block under the "### 10.2 " heading',
       );
       expect(report.problems, isEmpty, reason: report.problems.join('\n'));
     });
 
-    test('the corpus reaches the documents and packages that cite §10.2', () {
+    test('the corpus reaches the documents and packages that cite tom_specs_model_rules.md §10.2', () {
       // Without this the gate could pass vacuously: a mistyped path in
       // [defaultCitingPaths] silently scans nothing, and "no undefined
       // citation" then means "no citation was looked at". The named sources are
@@ -69,23 +69,26 @@ void main() {
       final report = compareInvariants(
         rulesMarkdown: _rulesWith(['ALPHA-ONE', 'BETA-TWO']),
         validatorSource: '''
-  // --- Step 1 — §10.2 invariant ALPHA-ONE: first ---
-  // --- Step 2 — §10.2 invariant BETA-TWO: second ---
-  // --- Step 3 — §10.2 invariant GAMMA-THREE: third ---
+  // --- Step 1 — `tom_specs_model_rules.md` §10.2 invariant ALPHA-ONE: first ---
+  // --- Step 2 — `tom_specs_model_rules.md` §10.2 invariant BETA-TWO: second ---
+  // --- Step 3 — `tom_specs_model_rules.md` §10.2 invariant GAMMA-THREE: third ---
 ''',
       );
 
       expect(report.isConsistent, isFalse);
       expect(report.undocumented.single.id, 'GAMMA-THREE');
-      expect(report.problems.single, contains('which §10.2 does not define'));
+      expect(
+        report.problems.single,
+        contains('which §10.2 does not define'), // tom_specs_model_rules.md
+      );
     });
 
     test('a documented rule with no check is reported as unimplemented', () {
       final report = compareInvariants(
         rulesMarkdown: _rulesWith(['ALPHA-ONE', 'BETA-TWO', 'GAMMA-THREE']),
         validatorSource: '''
-  // --- Step 1 — §10.2 invariant ALPHA-ONE: first ---
-  // --- Step 2 — §10.2 invariant BETA-TWO: second ---
+  // --- Step 1 — `tom_specs_model_rules.md` §10.2 invariant ALPHA-ONE: first ---
+  // --- Step 2 — `tom_specs_model_rules.md` §10.2 invariant BETA-TWO: second ---
 ''',
       );
 
@@ -97,7 +100,7 @@ void main() {
     test('one comment may cite several invariants', () {
       final report = compareInvariants(
         rulesMarkdown: _rulesWith(['ALPHA-ONE', 'BETA-TWO']),
-        validatorSource: '  // --- Step 1 — §10.2 invariants ALPHA-ONE + BETA-TWO: pair ---\n',
+        validatorSource: '  // --- Step 1 — tom_specs_model_rules.md §10.2 invariants ALPHA-ONE + BETA-TWO: pair ---\n',
       );
 
       expect(report.tags.map((t) => t.id), ['ALPHA-ONE', 'BETA-TWO']);
@@ -112,8 +115,7 @@ void main() {
 1. **`ALPHA-ONE`** — a rule.
 2. **Second** — a rule that never allocated an id.
 ''',
-        validatorSource:
-            '  // --- Step 1 — §10.2 invariant ALPHA-ONE: first ---\n',
+        validatorSource: '  // --- Step 1 — tom_specs_model_rules.md §10.2 invariant ALPHA-ONE: first ---\n',
       );
 
       expect(report.isConsistent, isFalse);
@@ -126,8 +128,7 @@ void main() {
     test('an id defined twice is rejected', () {
       final report = compareInvariants(
         rulesMarkdown: _rulesWith(['ALPHA-ONE', 'ALPHA-ONE']),
-        validatorSource:
-            '  // --- Step 1 — §10.2 invariant ALPHA-ONE: first ---\n',
+        validatorSource: '  // --- Step 1 — tom_specs_model_rules.md §10.2 invariant ALPHA-ONE: first ---\n',
       );
 
       expect(report.isConsistent, isFalse);
@@ -152,12 +153,11 @@ void main() {
     });
   });
 
-  group('§10.2 citation resolution', () {
+  group('tom_specs_model_rules.md §10.2 citation resolution', () {
     test('a corpus citation of an undefined id fails', () {
       final report = compareInvariants(
         rulesMarkdown: _rulesWith(['ALPHA-ONE']),
-        validatorSource:
-            '  // --- Step 1 — §10.2 invariant ALPHA-ONE: first ---\n',
+        validatorSource: '  // --- Step 1 — tom_specs_model_rules.md §10.2 invariant ALPHA-ONE: first ---\n',
         corpus: {
           'doc/some_document.md':
               'The rule (`tom_specs_model_rules.md` §10.2, invariant\n'
@@ -183,8 +183,8 @@ void main() {
       // The tail after the id is a colon and a lowercase sentence; neither is a
       // joiner, so nothing beyond the id is read as a second citation.
       final citations = parseInvariantCitations(
-        '// --- Step 4 — §10.2 invariant DETAIL-PRESENT: per-@Document ---\n'
-        'The §10.2 rule enforced here rather than in the structural pass.\n',
+        '// --- Step 4 — tom_specs_model_rules.md §10.2 invariant DETAIL-PRESENT: per-@Document ---\n'
+        'The tom_specs_model_rules.md §10.2 rule enforced here rather than in the structural pass.\n',
       );
 
       expect(citations.map((c) => c.id), ['DETAIL-PRESENT']);
@@ -196,8 +196,7 @@ void main() {
       // not a typo, it is the habit `tom_specs_model_rules.md` §10.2's third meta-rule retired.
       final report = compareInvariants(
         rulesMarkdown: _rulesWith(['ALPHA-ONE']),
-        validatorSource:
-            '  // --- Step 1 — §10.2 invariant ALPHA-ONE: first ---\n',
+        validatorSource: '  // --- Step 1 — tom_specs_model_rules.md §10.2 invariant ALPHA-ONE: first ---\n',
         corpus: {'doc/legacy.md': 'see `…` §10.2 invariant 6 for the rule.\n'},
       );
 
@@ -212,8 +211,8 @@ void main() {
       // citations; with ids, the surviving citation still resolves and the only
       // failure reported is the one that is actually true — the deleted rule.
       const validator = '''
-  // --- Step 1 — §10.2 invariant ALPHA-ONE: first ---
-  // --- Step 2 — §10.2 invariant BETA-TWO: second ---
+  // --- Step 1 — `tom_specs_model_rules.md` §10.2 invariant ALPHA-ONE: first ---
+  // --- Step 2 — `tom_specs_model_rules.md` §10.2 invariant BETA-TWO: second ---
 ''';
       const corpus = {'doc/cite.md': 'per §10.2 invariant `BETA-TWO`.\n'};
 
