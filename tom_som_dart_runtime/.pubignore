@@ -36,6 +36,11 @@
 # spec_planning_writes_test.dart reads the round-end tier's case
 # `planning-writes-only` (round_end_cases.json) and feeds its report to the
 # release report: its subject is that corpus case, so it stays behind.
+#
+# release_derive_validation_test.dart derives and validates the corpus's derive
+# case `step 2: a copy, collected rows, a lookup` (derive_cases.json) with the
+# corpus's link model (links.meta.json): its subject is that case, so it stays
+# behind too.
 test/conformance_test.dart
 test/enum_coverage_test.dart
 test/strip_case_runner.dart
@@ -43,3 +48,4 @@ test/spec_document_merge_test.dart
 test/section_link_conformance_test.dart
 test/spec_change_marks_test.dart
 test/spec_planning_writes_test.dart
+test/release_derive_validation_test.dart

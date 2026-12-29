@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.37.1
+
+- No code change. `test/release_derive_validation_test.dart` stays out of the
+  archive with the other tests whose subject is the unpublished conformance
+  corpus: it reads the corpus's derive case and link model, which a hosted
+  install does not have.
+
 ## 1.37.0
 
 - `checkDataModel`'s `uuidNotForeignKey`: a relationship whose foreign-key
