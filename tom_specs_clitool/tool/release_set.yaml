@@ -155,4 +155,4 @@ published_from:
   tom_som_dart_scripting: {version: '0.1.1', commit: 'becaec52'}
   tom_code_specs: {version: '0.20.1', commit: 'becaec52'}
   tom_core_codespecs: {version: '0.14.5', commit: 'becaec52'}
-  tom_specs_clitool: {version: '0.41.0', commit: 'becaec52'}
+  tom_specs_clitool: {version: '0.41.1', commit: '88f7d313'}
