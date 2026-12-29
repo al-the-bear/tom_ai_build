@@ -143,31 +143,16 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift:
-  tom_specs_model: >-
-    1.29.0: a server operation's item error codes (SVOIE, tom_specs spchk4b).
-    Published with this change.
-  tom_som_dart_v0: >-
-    1.29.0 regenerated from model 1.29.0 on runtime ^1.38.0 (tom_specs
-    spchk4b). Published with this change.
-  tom_som_dart_runtime: >-
-    1.38.0: :spec-operations reads an item error code as listed (tom_specs
-    spchk4b). Published with this change.
-  tom_core_codespecs: >-
-    0.14.6: the CodeSpecs documents name the item error codes (tom_specs
-    spchk4b). Published with this change.
-  tom_specs_clitool: >-
-    0.42.0 on model 1.29.0 and runtime 1.38.0 (tom_specs spchk4b). Published
-    with this change.
+unpublished_drift: {}
 
 published_from:
   tom_specs_core: {version: '0.5.10', commit: 'becaec52'}
   tom_doc_scanner: {version: '0.3.3', commit: 'becaec52'}
   tom_doc_specs: {version: '0.5.5', commit: 'becaec52'}
-  tom_specs_model: {version: '1.28.0', commit: 'becaec52'}
-  tom_som_dart_runtime: {version: '1.37.1', commit: 'becaec52'}
-  tom_som_dart_v0: {version: '1.28.0', commit: 'becaec52'}
+  tom_specs_model: {version: '1.29.0', commit: 'c5299859'}
+  tom_som_dart_runtime: {version: '1.38.0', commit: 'c5299859'}
+  tom_som_dart_v0: {version: '1.29.0', commit: 'c5299859'}
   tom_som_dart_scripting: {version: '0.1.1', commit: 'becaec52'}
   tom_code_specs: {version: '0.20.1', commit: 'becaec52'}
-  tom_core_codespecs: {version: '0.14.5', commit: 'becaec52'}
-  tom_specs_clitool: {version: '0.41.1', commit: '88f7d313'}
+  tom_core_codespecs: {version: '0.14.6', commit: 'c5299859'}
+  tom_specs_clitool: {version: '0.42.0', commit: 'c5299859'}
