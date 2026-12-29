@@ -1,0 +1,97 @@
+# tom_aiom_conformance
+
+The conformance suite of the Tom AI Object Models: the shared fixtures, their expected results, the case tables, and one driver per language that runs every case. The fixtures lead: their expected results are the specification, written first from today's behaviour (`tom_todo_model`, the extension). The Dart side and the TypeScript API each pass every case; a language that joins later passes the same cases.
+
+## Layout
+
+| Folder | Holds |
+| --- | --- |
+| `fixtures/<model>/<concept>/` | Input files: copies of real files, scrubbed (host names, user names and absolute paths as placeholders, free text replaced by text of the same shape, ids and YAML structure kept), and hand-written edge cases. Stored with their original line endings (`.gitattributes`: `fixtures/** -text`). |
+| `expected/<model>/<concept>/<fixture>.json` | The canonical JSON a reader produces: the record in the definition's JSON form, keys sorted, every unknown field kept under its name. Also the expected files of round-trip and edit cases. |
+| `cases/<concept>_cases.json` | The case table of one concept (format below). |
+| `drivers/dart/` | The Dart driver: a test package that reads every case table and reports (`testkit :test`). |
+| `drivers/ts/` | The TypeScript driver: an npm package whose `npm test` reads every case table and reports. |
+| `drivers/selftest/` | The drivers' own test data: case tables, valid and invalid, with the validation errors each must produce, and a small fixture set. Both drivers run it, so they agree on the format. |
+
+`<model>` is `bkom`, `wsom`, `fom` or `pom`; `<concept>` is the concept's name in the definition, in `snake_case`.
+
+## The case-table format
+
+A case table is a JSON file `cases/<concept>_cases.json`, one per concept:
+
+```json
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "todo",
+  "cases": [
+    { "id": "todo-read-1", "op": "read", "fixture": "pom/todo/plain.todo.yaml", "expected": "pom/todo/plain.todo.yaml.json" },
+    { "id": "todo-round-trip-1", "op": "roundTrip", "fixture": "pom/todo/comments.todo.yaml" },
+    { "id": "todo-edit-status", "op": "edit", "fixture": "pom/todo/plain.todo.yaml",
+      "edits": [{ "op": "set", "path": "/todos/0/status", "value": "completed" }],
+      "expected": "pom/todo/plain.status-completed.todo.yaml" },
+    { "id": "todo-reject-bad-status", "op": "reject", "fixture": "pom/todo/bad-status.todo.yaml",
+      "error": { "code": "enumValue", "path": "/todos/0/status" } }
+  ]
+}
+```
+
+### The table
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `formatVersion` | integer | `1`. A driver refuses a version it does not know. |
+| `model` | string | `bkom`, `wsom`, `fom` or `pom`. |
+| `concept` | string | The concept; the same as the `<concept>` of the file name. |
+| `cases` | array | The cases, run in order; may be empty. |
+
+### A case
+
+Every case has `id` (unique in the table), `op`, `fixture` (a path relative to `fixtures/`, using `/`) and optionally `description`. The other fields depend on `op`:
+
+| `op` | What the driver does | Fields | Passes when |
+| --- | --- | --- | --- |
+| `read` | reads the fixture with the concept's reader | `expected` (required): a JSON file relative to `expected/` | the reader's JSON form equals the expected JSON |
+| `roundTrip` | reads the fixture and writes it back unchanged | `expected` (optional): a file relative to `expected/` | without `expected`, the written file is byte-identical to the fixture (concepts written by document edit); with it, the written file equals the expected canonical form (plain-rewrite concepts: queue entries, settings, chat variables) |
+| `edit` | reads the fixture, applies `edits` in order, writes | `edits` (required, non-empty), `expected` (required): a file relative to `expected/` | the written file is byte-identical to the expected file: comments, key order and unknown fields kept |
+| `reject` | reads the fixture, which is invalid | `error` (required): `{code, path}`; no `expected` | the reader refuses it with that error code at that field path, the same in every language |
+
+An **edit** is `{op, path, value?}`: `op` is `set` (`value` required), `remove`, `append` (`value` required, `path` names a list), or an operation the concept defines (for todos: `addNote`, `addBlockedBy`, `moveProcess`, `archive`, `delete`); `path` is a JSON Pointer (RFC 6901) into the record's JSON form (`""` the whole record, otherwise starting with `/`). A **reject** error's `path` is a JSON Pointer in the same form.
+
+### Validation
+
+Before running, a driver validates every table. The error codes are the same in every driver (the self-test holds them to it):
+
+| Code | When |
+| --- | --- |
+| `tableNotObject` | the file is no JSON object (or no JSON) |
+| `formatVersion` | `formatVersion` is missing or not `1` |
+| `modelUnknown` | `model` is not one of the four models |
+| `conceptMismatch` | `concept` is missing or differs from the file name's `<concept>` |
+| `casesMissing` | `cases` is missing or not a list |
+| `caseNotObject` | a case is not an object |
+| `caseIdMissing` | a case has no `id` string |
+| `caseIdDuplicate` | two cases share an `id` |
+| `opUnknown` | `op` is not `read`, `roundTrip`, `edit` or `reject` |
+| `fixtureMissing` | `fixture` is missing or not a relative `/` path |
+| `expectedMissing` | `read` or `edit` without `expected` |
+| `expectedForbidden` | `reject` with `expected` |
+| `editsMissing` | `edit` without a non-empty `edits` list |
+| `editInvalid` | an edit without `op`, or `set` / `append` without `value` |
+| `errorMissing` | `reject` without `error.code` |
+| `pathInvalid` | an edit's or an error's `path` is no JSON Pointer |
+| `fixtureNotFound` | the fixture file does not exist |
+| `expectedNotFound` | the expected file does not exist |
+
+### The report
+
+Each driver runs every case of every valid table and reports one line per case: `{table, case, op, result, detail}`, `result` being `pass`, `fail` or `skipped`. A case is `skipped` (`detail`: `noImplementation`) while its concept has no reader in that language yet. A run fails when a table is invalid or a case fails; skipped cases do not fail it.
+
+## Running
+
+| Driver | Command (in the driver's folder) |
+| --- | --- |
+| Dart | `dart pub get`, then `testkit :test` |
+| TypeScript | `npm install`, then `npm test` |
+
+The fixtures are copied from the real `_ai` and scrubbed by a script in this package, and refreshed at every per-phase merge from `main`; the expected files are then regenerated from the reference (for todos: `tom_todo_model`) and their diff reviewed like code.

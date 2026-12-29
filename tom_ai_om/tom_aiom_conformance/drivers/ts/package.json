@@ -1,0 +1,21 @@
+{
+  "name": "tom_aiom_conformance_driver",
+  "version": "0.1.0",
+  "private": true,
+  "license": "BSD-3-Clause",
+  "description": "The TypeScript driver of the Tom AI Object Models' conformance suite: reads the case tables, validates them and runs every case against the TypeScript side.",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test dist/tests/*.test.js"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "@types/node": "^22"
+  }
+}

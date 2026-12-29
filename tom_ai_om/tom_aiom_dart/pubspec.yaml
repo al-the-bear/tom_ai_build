@@ -1,0 +1,15 @@
+name: tom_aiom_dart
+description: >-
+  The generated Dart model of the Tom AI Object Models (BKOM, WSOM, FOM, POM):
+  typed classes, validation, JSON form and metadata. Written by aiomgen.
+version: 0.1.0
+# Not published while the branch ai_build_api_migration runs; consumers reach
+# it through a path dependency (recorded in MIGRATION_PATH_DEPS.md).
+publish_to: none
+
+environment:
+  sdk: ^3.11.4
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

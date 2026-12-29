@@ -1,0 +1,7 @@
+include: package:lints/recommended.yaml
+
+linter:
+  rules:
+    # A definition class's doc comment becomes the generated schema's
+    # description and the generated classes' doc comments in every language.
+    public_member_api_docs: true

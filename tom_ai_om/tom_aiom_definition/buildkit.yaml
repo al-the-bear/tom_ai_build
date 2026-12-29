@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# The model definition of the Tom AI Object Models (read by tom_aiom_generator).
+project_id: AIOMDEF
+natures: [tom-framework]

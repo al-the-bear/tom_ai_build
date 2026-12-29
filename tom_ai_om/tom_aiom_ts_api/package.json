@@ -1,0 +1,35 @@
+{
+  "name": "tom_aiom_ts_api",
+  "version": "0.1.0",
+  "private": true,
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/al-the-bear/tom_ai_build.git",
+    "directory": "tom_ai_om/tom_aiom_ts_api"
+  },
+  "description": "The TypeScript API of the Tom AI Object Models: the hand-written readers and writers on tom_aiom_ts that the extension and the Tom AI Runtime use.",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "type": "commonjs",
+  "files": [
+    "dist/src/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "prebuild": "npm --prefix ../tom_aiom_ts run build",
+    "build": "tsc",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "tom_aiom_ts": "file:../tom_aiom_ts"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "@types/node": "^22"
+  }
+}

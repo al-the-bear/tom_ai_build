@@ -1,0 +1,6 @@
+# The fixtures and expected files keep their original line endings (CRLF
+# included): the round-trip cases compare them byte for byte.
+fixtures/** -text
+expected/** -text
+drivers/selftest/fixtures/** -text
+drivers/selftest/expected/** -text

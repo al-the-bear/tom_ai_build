@@ -1,0 +1,27 @@
+{
+  "array_cases.json": [{ "case": null, "code": "tableNotObject" }],
+  "cases_cases.json": [
+    { "case": null, "code": "caseNotObject" },
+    { "case": null, "code": "caseIdMissing" },
+    { "case": "a", "code": "caseIdDuplicate" },
+    { "case": "b", "code": "opUnknown" },
+    { "case": "b", "code": "fixtureMissing" },
+    { "case": "c", "code": "expectedMissing" },
+    { "case": "d", "code": "expectedForbidden" },
+    { "case": "d", "code": "pathInvalid" },
+    { "case": "e", "code": "editsMissing" },
+    { "case": "f", "code": "editInvalid" },
+    { "case": "f", "code": "editInvalid" },
+    { "case": "f", "code": "pathInvalid" },
+    { "case": "g", "code": "fixtureNotFound" },
+    { "case": "g", "code": "errorMissing" },
+    { "case": "h", "code": "expectedNotFound" }
+  ],
+  "header_cases.json": [
+    { "case": null, "code": "formatVersion" },
+    { "case": null, "code": "modelUnknown" },
+    { "case": null, "code": "conceptMismatch" },
+    { "case": null, "code": "casesMissing" }
+  ],
+  "not_json_cases.json": [{ "case": null, "code": "tableNotObject" }]
+}

@@ -1,0 +1,20 @@
+name: tom_aiom_generator
+description: >-
+  The generator of the Tom AI Object Models (aiomgen): writes the Dart and
+  TypeScript models and the JSON schemas from tom_aiom_definition.
+version: 0.1.0
+publish_to: none
+
+executables:
+  aiomgen: aiomgen
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  # The command-line framework every Tom tool is built on.
+  tom_build_base: ^2.82.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

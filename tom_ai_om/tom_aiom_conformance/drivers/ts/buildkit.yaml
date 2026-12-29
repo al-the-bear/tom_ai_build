@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# The TypeScript driver of the Tom AI Object Models' conformance suite.
+project_id: AIOMCDRT
+natures: [tom-framework]
+
+# testkit :test: npm test compiles the driver and its tests and runs them.
+testkit:
+  build: (test -d node_modules || npm install) && rm -rf dist && npm run --silent build
+  each:
+    - files: dist/tests/*.test.js
+      command: node --test {file}
+      name: tests/{file-name}.ts

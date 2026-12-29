@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../../../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# The Dart driver of the Tom AI Object Models' conformance suite.
+project_id: AIOMCDRD
+natures: [tom-framework]

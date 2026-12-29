@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# The generator of the Tom AI Object Models (aiomgen).
+project_id: AIOMGEN
+natures: [tom-framework]

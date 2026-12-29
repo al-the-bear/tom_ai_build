@@ -1,0 +1,16 @@
+name: tom_aiom_conformance_driver
+description: >-
+  The Dart driver of the Tom AI Object Models' conformance suite: reads the
+  case tables, validates them and runs every case against the Dart side.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  path: ^1.9.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

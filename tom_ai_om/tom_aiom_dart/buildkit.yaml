@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# The generated Dart model of the Tom AI Object Models (written by aiomgen).
+project_id: AIOMDART
+natures: [tom-framework]

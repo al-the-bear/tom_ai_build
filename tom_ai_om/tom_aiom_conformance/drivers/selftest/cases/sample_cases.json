@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "sample",
+  "cases": [
+    { "id": "sample-read", "op": "read", "fixture": "pom/sample/record.json", "expected": "pom/sample/record.json.json",
+      "description": "a record read into its JSON form" },
+    { "id": "sample-round-trip", "op": "roundTrip", "fixture": "pom/sample/record.json",
+      "description": "written back byte for byte" },
+    { "id": "sample-round-trip-canonical", "op": "roundTrip", "fixture": "pom/sample/unsorted-crlf.json",
+      "expected": "pom/sample/unsorted-crlf.canonical.json",
+      "description": "a CRLF file with unsorted keys written in its canonical form" },
+    { "id": "sample-edit-status", "op": "edit", "fixture": "pom/sample/record.json",
+      "edits": [{ "op": "set", "path": "/status", "value": "done" }],
+      "expected": "pom/sample/record.status-done.json" },
+    { "id": "sample-reject-status", "op": "reject", "fixture": "pom/sample/bad-status.json",
+      "error": { "code": "enumValue", "path": "/status" } }
+  ]
+}

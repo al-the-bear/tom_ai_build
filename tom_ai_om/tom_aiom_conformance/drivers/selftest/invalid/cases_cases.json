@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "cases",
+  "cases": [
+    5,
+    { "op": "read" },
+    { "id": "a", "op": "read", "fixture": "pom/sample/record.json", "expected": "pom/sample/record.json.json" },
+    { "id": "a", "op": "read", "fixture": "pom/sample/record.json", "expected": "pom/sample/record.json.json" },
+    { "id": "b", "op": "write", "fixture": "/abs/record.json" },
+    { "id": "c", "op": "read", "fixture": "pom/sample/record.json" },
+    { "id": "d", "op": "reject", "fixture": "pom/sample/record.json", "expected": "x.json", "error": { "code": "x", "path": "nope" } },
+    { "id": "e", "op": "edit", "fixture": "pom/sample/record.json", "expected": "pom/sample/record.json.json" },
+    { "id": "f", "op": "edit", "fixture": "pom/sample/record.json", "expected": "pom/sample/record.json.json",
+      "edits": [{ "op": "set", "path": "/a" }, { "path": "/a" }, { "op": "remove", "path": "a" }] },
+    { "id": "g", "op": "reject", "fixture": "pom/sample/missing.json", "error": { "path": "/a" } },
+    { "id": "h", "op": "read", "fixture": "pom/sample/record.json", "expected": "pom/sample/missing.json" }
+  ]
+}
