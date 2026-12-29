@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.5
+
+- No code change. The CodeSpecs documents in `doc/` formatted and
+  markdownlint-clean; the README and `codespecs_mapping.md` name only API
+  that exists (`TomDbMigrations.migrateAll`).
+
 ## 0.14.4
 
 - Documentation: `codespecs_mapping.md` §5.30 and the derivation contract
@@ -173,7 +179,6 @@
   Every case is pinned against a `StreamController` rather than
   `Stream.fromIterable`, with a control asserting the fixture really is
   single-subscription; the easy fixture is what hid the defect.
-
 
 - **`reconcileWarnings()` checks the node KIND, not only that the id resolves
   (tcopen357).** The delta grammar's documentation states which kind each

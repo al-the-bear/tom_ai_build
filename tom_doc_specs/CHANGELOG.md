@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.5
+
+- No code change. A comment and the README reworded to state the current
+  state.
+
 ## 0.5.4
 
 - Bundles the todo schema 1.2 beside 1.0 and 1.1: its prose fields

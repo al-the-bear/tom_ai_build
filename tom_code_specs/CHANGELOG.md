@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.1
+
+- No code change. The README, `doc/` and the API summaries formatted and
+  markdownlint-clean; the library comment and the README name the current
+  owner of the framework.
+
 ## 0.20.0
 
 - `CsProtocolFeature` gains three features: `saml2ServiceProvider` (the SAML

@@ -1,9 +1,42 @@
 # Changelog
 
-## Unreleased
+## 0.41.0
+
+### Added
+
+- Specification checks: `:spec-text-references` (identifiers a text names),
+  `:spec-operations` (the operation registry), `:spec-data-model` (entities,
+  attributes, keys and relationships), `:spec-message-keys` (the key
+  registry), `:spec-usage` (registry entries nothing reaches),
+  `:spec-inventory` (the consistency round's inventory); `:spec-authorization`
+  checks G (role lists), H (entitlements) and I (process roles); `:spec-lint`
+  reports placeholders left in values.
+- `:spec-check`: a project's scripted checks (`checks/scripted_checks.yaml`),
+  D4rt scripts run on tom_aibuild_base's warm engine with the check API of
+  `tom_som_dart_scripting`, and the rule sets bundled from `rule_sets/`,
+  extended, overridden and disabled per project. The commands of one call
+  share what they load.
+- `:spec-regression` compares a run with the base release's frozen baseline
+  and freezes the release's own; `:spec-derivation-check` reports a test
+  mapped to no section; `:spec-impact-set` reports the size measure and keeps
+  the analyst's part of `impact/evaluation.md`.
+
+### Changed
+
+- On model 1.28.0, runtime 1.37.0 and the facade 1.28.0 (reference fields,
+  the actor inverse, the API style, reference aliases; a lookup's newest).
+- `:spec-release-create` copies the base's test mapping and back-link index
+  and dates the release document's first revision entry (`--date`,
+  `--author`); the release tools read the release document with the
+  release's documents; renditions declare their YAML's stamp.
+- The slow commands are faster, their outputs unchanged.
+- SDK minimum `^3.13.0`; `tom_aibuild_base: ^0.46.0`.
 
 ### Fixed
 
+- `:spec-merge-driver`: the text fallback honours `git merge-file`'s result
+  (exit 0 on a clean merge, 1 on conflicts, 2 when it could not run);
+  `--check` reads the repository's local config only.
 - `tomspecs :spec-data-model`: `uuidNotForeignKey` resolves a relationship's
   foreign-key attribute in the entity on the side its location names, so a
   uuid attribute sharing its id with another entity's foreign key is
@@ -18,8 +51,7 @@
   (tom_aibuild_base 0.45.0), over every package with summaries.
 - `tool/standards/validate_standard.py`: `test/irspecs_emit_test.dart` checks
   the documents `:ir-emit` writes against the vendored meta-schemas with
-  tom_aibuild_base's JSON Schema validator, without Python; the constraint is
-  `tom_aibuild_base: ^0.45.0`.
+  tom_aibuild_base's JSON Schema validator, without Python.
 - `tomspecs :gate-dartdoc`, with `tool/dartdoc_build_set.yaml` and the exports
   `buildDartdoc`, `strayDoclinks`, `allowedDoclinkPackages`, `DartdocBuildSet`,
   `DartdocBuildReport` and `dartdocBuildSetPath`. The `dart doc` build of each

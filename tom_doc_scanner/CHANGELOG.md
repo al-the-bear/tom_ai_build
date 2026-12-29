@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- No code change. The README states the current state and links the
+  tom_doc_specs README; a comment reworded; the SDK minimum is `^3.11.0`.
+
 ## 0.3.2
 
 - No code change. `buildkit.yaml` records the project's identity
