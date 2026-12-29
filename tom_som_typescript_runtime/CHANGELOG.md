@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- A place's positions (`spec_place.ts`) are walked once per model and scope
+  and kept: `validateLinks` resolves a place per link, and every validation
+  made the walk again for each, under a reflection of its own. Positions are
+  indexed by section id as well. No output changes.
+
 ## 1.27.0
 
 - `DerivedFrom.lookup` takes `newest`, a row field (`RVENT.version`):

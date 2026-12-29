@@ -155,8 +155,9 @@ unpublished_drift:
     secrefs1). Published with the clitool's next release.
   tom_som_dart_runtime: >-
     Since 1.38.0: test names and comments, and one validation message's
-    comment, name the document a § cites (tom_specs secrefs1); no API or
-    behaviour change. Published with the runtime's next release.
+    comment, name the document a § cites (tom_specs secrefs1); a place's
+    positions are kept per model, not per reflection (tom_specs sompos1); no
+    API or output change. Published with the runtime's next release.
   tom_specs_model: >-
     Since 1.29.0: line comments in the model source name the document a §
     of an annotation note cites (no token of the model changed, so no

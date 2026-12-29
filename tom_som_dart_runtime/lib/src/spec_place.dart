@@ -723,11 +723,12 @@ _Scope _scopeOf(
   );
 }
 
-/// The positions of each scope a reflection was asked for, with their index
-/// by section id. The walk reads only the model, which a reflection never
-/// changes, so a scope's positions are computed once per reflection: a
-/// document resolves a place per reference, most of them under the same few
-/// scopes.
+/// The positions of each scope of a model, with their index by section id.
+/// The walk reads only the model, which nothing changes once it is loaded, so
+/// a scope's positions are computed once per model: a document resolves a
+/// place per reference, most of them under the same few scopes, and every
+/// validation makes a reflection of its own. A model loaded again is a new
+/// key.
 final _positionCache = Expando<Map<String, _Positions>>('spec place positions');
 
 class _Positions {
@@ -741,7 +742,7 @@ class _Positions {
 }
 
 _Positions _cachedPositions(SpecReflection refl, _Scope scope) =>
-    (_positionCache[refl] ??= {}).putIfAbsent(
+    (_positionCache[refl.model] ??= {}).putIfAbsent(
       '${scope.path}\u0000${scope.cls.name}\u0000${scope.isListElement}',
       () => _Positions(List.unmodifiable(_walkPositions(refl, scope))),
     );
