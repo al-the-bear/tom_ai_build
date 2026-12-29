@@ -10454,7 +10454,7 @@ class D00SolutionBlueprint(SomNode):
     per the public-standards order of the `@StandardReferences` below.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SBP")
@@ -10581,7 +10581,7 @@ class D01CurrentLandscapeAssessment(SomNode):
     and the inventory / migration plan for the systems being replaced.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CLA")
@@ -10695,7 +10695,7 @@ class D02TargetOperatingModel(SomNode):
     cross-process analysis, exception handling, and KPIs.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TOM")
@@ -10820,7 +10820,7 @@ class D03InformationModel(SomNode):
     integrity constraints.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IFM")
@@ -11005,7 +11005,7 @@ class D04RequirementsSpecification(SomNode):
     and coverage analysis.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "RSP")
@@ -11122,7 +11122,7 @@ class D05InteractionScenarios(SomNode):
     and traceability.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ISC")
@@ -11232,7 +11232,7 @@ class D06ArchitectureTechnologySpecification(SomNode):
     and translation handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ATS")
@@ -11366,7 +11366,7 @@ class D07IntegrationInterfaceSpecification(SomNode):
     migration, operational concerns, and cross-boundary error handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IIS")
@@ -11496,7 +11496,7 @@ class D08SecurityAccessSpecification(SomNode):
     compliance framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SAS")
@@ -11623,7 +11623,7 @@ class D09ExperienceDesignSpecification(SomNode):
     mockups.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "XDS")
@@ -11762,7 +11762,7 @@ class D10QualityAcceptancePlan(SomNode):
     Full quality plan combining quality goals and the acceptance plan.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "QAP")
@@ -11932,7 +11932,7 @@ class D11DeliveryRoadmap(SomNode):
     framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "DRM")
@@ -12052,7 +12052,7 @@ class D12TransitionRolloutPlan(SomNode):
     transfer, and warranty/support.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TRP")
@@ -12197,7 +12197,7 @@ class D13CodeSpecsProjection(SomNode):
     models, the process-step interactions, and the client-side experience seed.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CGP")
@@ -12441,7 +12441,7 @@ class D14ProductReleaseManagement(SomNode):
     delivery record.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.28'
+    model_version = '1.29'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "PRM")
@@ -27627,6 +27627,26 @@ class OperationBindingEntry(SomNode):
     def parameters(self):
         return SomList(self.doc, f"{self.path}/SVOBP-PARA-LST", lambda d, p: BindingParameterEntry(d, p), pattern="SVOBP-PARA-xxx")
 
+class OperationItemErrorEntry(SomNode):
+    """An error code a server operation reports for a single item (form).
+    
+    The operation acts on several items and leaves this one undone — protected
+    by a rule, over a quota, refused by a later dispatch — while the call
+    itself succeeds; the code is reported for the item inside the answer or the
+    task report. One entry per code: which items it applies to, where it is
+    reported, what it means and what happens to the item. A code the whole
+    call is refused with belongs in the operation's `errorCodes` instead.
+    """
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return OperationItemErrorEntryContentForm(self.doc, f"{self.path}/content")
+
 class OperationalMonitoring(SomNode):
     """11.4.3. Monitoring quality."""
     def __init__(self, doc, path):
@@ -37443,8 +37463,9 @@ class ServerOperationEntry(SomNode):
     
     One entry in the [ServerOperationRegistry]: the operation name that
     identifies it, its purpose, the data entity it primarily writes, its
-    authorization requirement, the error codes it may return, and the members
-    that make up its request and response shapes.
+    authorization requirement, the error codes it may return, the error codes
+    it reports per item, and the members that make up its request and response
+    shapes.
     
     The operation name is the join token the rest of the model references: the
     ISC step entries cite it as the target of a client call (CE-SC), and the
@@ -37485,6 +37506,18 @@ class ServerOperationEntry(SomNode):
     @property
     def responseMembers(self):
         return SomList(self.doc, f"{self.path}/SVOPM-RESM-LST", lambda d, p: ServerOperationMemberEntry(d, p), pattern="SVOPM-RESM-xxx")
+
+    # 7.9.x. Item Error Codes — the codes the operation reports per item
+    # inside a successful answer or a task report.
+    #
+    # An operation that acts on many items (a bulk action, a review decision
+    # over several items, a synchronization) may leave some of them undone and
+    # report each with a code, while the call itself succeeds. Those codes are
+    # not refusals of the call: they never reach the error arm of the Result
+    # envelope, so they are not in `errorCodes`.
+    @property
+    def itemErrorCodes(self):
+        return SomList(self.doc, f"{self.path}/SVOIE-CODE-LST", lambda d, p: OperationItemErrorEntry(d, p), pattern="SVOIE-CODE-xxx")
 
     # 7.9.x. Protocol Bindings — the standard-protocol shapes this operation is
     # also served under, for third-party callers.
@@ -127947,6 +127980,63 @@ class OperationBindingEntryContentForm(SomNode):
     @servedInterface.setter
     def servedInterface(self, value):
         self.doc.set_form_field(self.path, "servedInterface", value)
+
+class OperationItemErrorEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def code(self) -> str:
+        return self.doc.form_field(self.path, "code") or ""
+
+    @code.setter
+    def code(self, value):
+        self.doc.set_form_field(self.path, "code", value)
+
+    @property
+    def itemTypes(self) -> str:
+        return self.doc.form_field(self.path, "itemTypes") or ""
+
+    @itemTypes.setter
+    def itemTypes(self, value):
+        self.doc.set_form_field(self.path, "itemTypes", value)
+
+    @property
+    def reportedIn(self) -> str:
+        return self.doc.form_field(self.path, "reportedIn") or ""
+
+    @reportedIn.setter
+    def reportedIn(self, value):
+        self.doc.set_form_field(self.path, "reportedIn", value)
+
+    @property
+    def meaning(self) -> str:
+        return self.doc.form_field(self.path, "meaning") or ""
+
+    @meaning.setter
+    def meaning(self, value):
+        self.doc.set_form_field(self.path, "meaning", value)
+
+    @property
+    def itemOutcome(self) -> str:
+        return self.doc.form_field(self.path, "itemOutcome") or ""
+
+    @itemOutcome.setter
+    def itemOutcome(self, value):
+        self.doc.set_form_field(self.path, "itemOutcome", value)
 
 class OperationalMonitoringAlertingForm(SomNode):
     """Generated section facade for the `alerting` @Form section: its own content text followed by one typed member per form field."""

@@ -6363,7 +6363,9 @@ operation; each one declares:
 - the **primary data entity** it writes (this determines which service unit
   owns it — never list ownership by hand),
 - its **authorization requirement**,
-- the **error codes** it may return, from the error-code registry (ERCRG).
+- the **error codes** it may return, from the error-code registry (ERCRG),
+- the **item error codes** it reports per item when it leaves an item undone
+  while the call succeeds, each with the items it applies to and its meaning.
 
 Do **not** author a transport method, a path or response status codes on the
 operation: the operation name carries the intent, and every outcome — success
@@ -6476,8 +6478,9 @@ class RateLimitClassEntry extends DocSpecsSection {
 ///
 /// One entry in the [ServerOperationRegistry]: the operation name that
 /// identifies it, its purpose, the data entity it primarily writes, its
-/// authorization requirement, the error codes it may return, and the members
-/// that make up its request and response shapes.
+/// authorization requirement, the error codes it may return, the error codes
+/// it reports per item, and the members that make up its request and response
+/// shapes.
 ///
 /// The operation name is the join token the rest of the model references: the
 /// ISC step entries cite it as the target of a client call (CE-SC), and the
@@ -6594,6 +6597,29 @@ class ServerOperationEntry extends DocSpecsSection {
   @SerializationOrder(3)
   List<ServerOperationMemberEntry> responseMembers = [];
 
+  /// 7.9.x. Item Error Codes — the codes the operation reports per item
+  /// inside a successful answer or a task report.
+  ///
+  /// An operation that acts on many items (a bulk action, a review decision
+  /// over several items, a synchronization) may leave some of them undone and
+  /// report each with a code, while the call itself succeeds. Those codes are
+  /// not refusals of the call: they never reach the error arm of the Result
+  /// envelope, so they are not in `errorCodes`.
+  @StandardReferences(
+    ['ISO/IEC/IEEE 42010 — architecture description (interface contracts)'],
+    'The error codes this operation reports per item in a successful answer '
+    'or a task report, each with the items it applies to and what it means.',
+  )
+  @SectionId('SVOIE-CODE-LST')
+  @SectionIdPattern('SVOIE-CODE-xxx')
+  @ContentHelp(
+    'Add one entry per error code the operation reports for a single item '
+    'it leaves undone while the call succeeds. Leave empty when the '
+    'operation reports no code per item.',
+  )
+  @SerializationOrder(4)
+  List<OperationItemErrorEntry> itemErrorCodes = [];
+
   /// 7.9.x. Protocol Bindings — the standard-protocol shapes this operation is
   /// also served under, for third-party callers.
   ///
@@ -6612,7 +6638,7 @@ class ServerOperationEntry extends DocSpecsSection {
     'third-party callers (a REST administration API, for example). Leave '
     "empty when only the application's own client calls it.",
   )
-  @SerializationOrder(4)
+  @SerializationOrder(5)
   List<OperationBindingEntry> bindings = [];
 
   /// Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.
@@ -6681,7 +6707,7 @@ class ServerOperationEntry extends DocSpecsSection {
           '(a field changed, a value granted, a secret issued)',
     ),
   ])
-  @SerializationOrder(5)
+  @SerializationOrder(6)
   DocSpecsSection? controls;
 
   /// What must hold before the operation is called: the caller's state, the
@@ -6691,7 +6717,7 @@ class ServerOperationEntry extends DocSpecsSection {
     'State what must hold before the operation is called: the caller\'s '
     'state, the data that must exist, the conditions on the request.',
   )
-  @SerializationOrder(6)
+  @SerializationOrder(7)
   DocSpecsSection? preconditions;
 
   /// What holds after the operation succeeded: the data changed, the state
@@ -6701,12 +6727,12 @@ class ServerOperationEntry extends DocSpecsSection {
     'State what holds after the operation succeeded: the data changed, the '
     'state reached, what the caller may rely on.',
   )
-  @SerializationOrder(7)
+  @SerializationOrder(8)
   DocSpecsSection? postconditions;
 
   /// The examples and criteria that state this item's behaviour precisely
   /// enough to derive its tests.
-  @SerializationOrder(8)
+  @SerializationOrder(9)
   ExamplesAndCriteria examplesAndCriteria = ExamplesAndCriteria();
 }
 
@@ -7103,6 +7129,82 @@ class ServerOperationMemberEntry extends DocSpecsSection {
       String,
       'Description',
       hint: 'What the member means and any authoring guidance',
+    ),
+  ])
+  @override
+  @SerializationOrder(0)
+  String? content;
+}
+
+/// An error code a server operation reports for a single item (form).
+///
+/// The operation acts on several items and leaves this one undone — protected
+/// by a rule, over a quota, refused by a later dispatch — while the call
+/// itself succeeds; the code is reported for the item inside the answer or the
+/// task report. One entry per code: which items it applies to, where it is
+/// reported, what it means and what happens to the item. A code the whole
+/// call is refused with belongs in the operation's `errorCodes` instead.
+@StandardReferences(
+  ['ISO/IEC/IEEE 42010 — architecture description (interface contracts)'],
+  'An error code a server operation reports per item: the code, the items it '
+  'applies to, where it is reported, what it means and what happens to the '
+  'item.',
+)
+@SectionId('SVOIE')
+@CodeSpecKind(
+  [CodeSpecPart.serverApi],
+  note:
+      'CE-API — a per-item error code of an operation. It types the shared '
+      'response shape that carries it (a CsErrorCode on the response DTO, '
+      'its entry type or the task report), never the handler\'s error arm: '
+      'the call succeeds (codespecs_derivation_contract.md §3.2.1).',
+)
+class OperationItemErrorEntry extends DocSpecsSection {
+  @Form([
+    Field(
+      'code',
+      String,
+      'Code',
+      required: true,
+      hint:
+          'ErrorCodeEntry.code from the error-code registry (ERCRG) the '
+          'operation reports for an item it leaves undone',
+      refersTo: ['ERCEN.code'],
+    ),
+    Field(
+      'itemTypes',
+      String,
+      'Item Types',
+      hint:
+          'Comma-separated DataEntityEntry.entityName values of the items the '
+          'code is reported for; leave empty when it applies to every item '
+          'the operation acts on',
+      refersTo: ['DAENT.entityName'],
+      multiple: true,
+    ),
+    Field(
+      'reportedIn',
+      String,
+      'Reported In',
+      hint:
+          'Where the code is reported: the response member that carries it '
+          'per item, or the task report the operation writes',
+    ),
+    Field(
+      'meaning',
+      String,
+      'Meaning',
+      required: true,
+      hint: 'What the code says about the item: why it is left undone',
+      multiParagraph: true,
+    ),
+    Field(
+      'itemOutcome',
+      String,
+      'Item Outcome',
+      hint:
+          'What happens to the item: left as it is, skipped, partly done, '
+          'retried later',
     ),
   ])
   @override

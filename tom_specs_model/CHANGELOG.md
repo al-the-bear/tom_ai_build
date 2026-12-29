@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.29.0
+
+- A server operation's item error codes (`ServerOperationEntry.itemErrorCodes`,
+  `SVOIE-CODE-LST`): one `OperationItemErrorEntry` (`SVOIE`) per error code the
+  operation reports for a single item it leaves undone while the call
+  succeeds — its `code` (an error-code registry entry), the `itemTypes` it
+  applies to (data entities; empty for every item), where it is
+  `reportedIn`, its `meaning` and the `itemOutcome`. Routed to CE-API: the
+  code types the shared response shape that carries it, never the error arm.
+
 ## 1.28.0
 
 - Fields the model held as text are references (`refersTo`): a screen's

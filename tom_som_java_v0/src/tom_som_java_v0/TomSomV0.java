@@ -12039,7 +12039,7 @@ public final class TomSomV0 {
   // per the public-standards order of the `@StandardReferences` below.
   public static final class D00SolutionBlueprint extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12177,7 +12177,7 @@ public final class TomSomV0 {
   // and the inventory / migration plan for the systems being replaced.
   public static final class D01CurrentLandscapeAssessment extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12302,7 +12302,7 @@ public final class TomSomV0 {
   // cross-process analysis, exception handling, and KPIs.
   public static final class D02TargetOperatingModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12438,7 +12438,7 @@ public final class TomSomV0 {
   // integrity constraints.
   public static final class D03InformationModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12630,7 +12630,7 @@ public final class TomSomV0 {
   // and coverage analysis.
   public static final class D04RequirementsSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12759,7 +12759,7 @@ public final class TomSomV0 {
   // and traceability.
   public static final class D05InteractionScenarios extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12880,7 +12880,7 @@ public final class TomSomV0 {
   // and translation handling.
   public static final class D06ArchitectureTechnologySpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13025,7 +13025,7 @@ public final class TomSomV0 {
   // migration, operational concerns, and cross-boundary error handling.
   public static final class D07IntegrationInterfaceSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13166,7 +13166,7 @@ public final class TomSomV0 {
   // compliance framework.
   public static final class D08SecurityAccessSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13304,7 +13304,7 @@ public final class TomSomV0 {
   // mockups.
   public static final class D09ExperienceDesignSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13454,7 +13454,7 @@ public final class TomSomV0 {
   // Full quality plan combining quality goals and the acceptance plan.
   public static final class D10QualityAcceptancePlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13635,7 +13635,7 @@ public final class TomSomV0 {
   // framework.
   public static final class D11DeliveryRoadmap extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13766,7 +13766,7 @@ public final class TomSomV0 {
   // transfer, and warranty/support.
   public static final class D12TransitionRolloutPlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13922,7 +13922,7 @@ public final class TomSomV0 {
   // models, the process-step interactions, and the client-side experience seed.
   public static final class D13CodeSpecsProjection extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -14177,7 +14177,7 @@ public final class TomSomV0 {
   // delivery record.
   public static final class D14ProductReleaseManagement extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.28";
+    public static final String MODEL_VERSION = "1.29";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -30110,6 +30110,27 @@ public final class TomSomV0 {
     }
   }
 
+  // An error code a server operation reports for a single item (form).
+  //
+  // The operation acts on several items and leaves this one undone — protected
+  // by a rule, over a quota, refused by a later dispatch — while the call
+  // itself succeeds; the code is reported for the item inside the answer or the
+  // task report. One entry per code: which items it applies to, where it is
+  // reported, what it means and what happens to the item. A code the whole
+  // call is refused with belongs in the operation's `errorCodes` instead.
+  public static final class OperationItemErrorEntry extends SomNode {
+    public OperationItemErrorEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public OperationItemErrorEntryContentForm content() {
+      return new OperationItemErrorEntryContentForm(doc, path + "/content");
+    }
+  }
+
   // 11.4.3. Monitoring quality.
   public static final class OperationalMonitoring extends SomNode {
     public OperationalMonitoring(SpecDocument doc, String path) {
@@ -40487,8 +40508,9 @@ public final class TomSomV0 {
   //
   // One entry in the [ServerOperationRegistry]: the operation name that
   // identifies it, its purpose, the data entity it primarily writes, its
-  // authorization requirement, the error codes it may return, and the members
-  // that make up its request and response shapes.
+  // authorization requirement, the error codes it may return, the error codes
+  // it reports per item, and the members that make up its request and response
+  // shapes.
   //
   // The operation name is the join token the rest of the model references: the
   // ISC step entries cite it as the target of a client call (CE-SC), and the
@@ -40529,6 +40551,18 @@ public final class TomSomV0 {
     // authored per operation.
     public SomList<ServerOperationMemberEntry> responseMembers() {
       return new SomList<>(doc, path + "/SVOPM-RESM-LST", (d, p) -> new ServerOperationMemberEntry(d, p), "SVOPM-RESM-xxx");
+    }
+
+    // 7.9.x. Item Error Codes — the codes the operation reports per item
+    // inside a successful answer or a task report.
+    //
+    // An operation that acts on many items (a bulk action, a review decision
+    // over several items, a synchronization) may leave some of them undone and
+    // report each with a code, while the call itself succeeds. Those codes are
+    // not refusals of the call: they never reach the error arm of the Result
+    // envelope, so they are not in `errorCodes`.
+    public SomList<OperationItemErrorEntry> itemErrorCodes() {
+      return new SomList<>(doc, path + "/SVOIE-CODE-LST", (d, p) -> new OperationItemErrorEntry(d, p), "SVOIE-CODE-xxx");
     }
 
     // 7.9.x. Protocol Bindings — the standard-protocol shapes this operation is
@@ -145367,6 +145401,73 @@ public final class TomSomV0 {
 
     public void servedInterface(String value) {
       doc.setFormField(path, "servedInterface", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class OperationItemErrorEntryContentForm extends SomNode {
+    public OperationItemErrorEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String code() {
+      String v = doc.formField(path, "code");
+      return v == null ? "" : v;
+    }
+
+    public void code(String value) {
+      doc.setFormField(path, "code", value);
+    }
+
+    public String itemTypes() {
+      String v = doc.formField(path, "itemTypes");
+      return v == null ? "" : v;
+    }
+
+    public void itemTypes(String value) {
+      doc.setFormField(path, "itemTypes", value);
+    }
+
+    public String reportedIn() {
+      String v = doc.formField(path, "reportedIn");
+      return v == null ? "" : v;
+    }
+
+    public void reportedIn(String value) {
+      doc.setFormField(path, "reportedIn", value);
+    }
+
+    public String meaning() {
+      String v = doc.formField(path, "meaning");
+      return v == null ? "" : v;
+    }
+
+    public void meaning(String value) {
+      doc.setFormField(path, "meaning", value);
+    }
+
+    public String itemOutcome() {
+      String v = doc.formField(path, "itemOutcome");
+      return v == null ? "" : v;
+    }
+
+    public void itemOutcome(String value) {
+      doc.setFormField(path, "itemOutcome", value);
     }
   }
 

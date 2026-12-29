@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, unused_import, document_ignores
 
 /// The generated typed object model for the TomSpecs specification documents
-/// (`v0`), model version `1.28`.
+/// (`v0`), model version `1.29`.
 ///
 /// **Generated — do not edit.** Regenerate with `tomspecs :som-generate`; a hand
 /// edit is overwritten by the next run. The generator is
@@ -10811,7 +10811,7 @@ class CutoverProcedure extends SomNode {
 /// per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10904,7 +10904,7 @@ class D00SolutionBlueprint extends SomNode {
 /// and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10994,7 +10994,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 /// cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11091,7 +11091,7 @@ class D02TargetOperatingModel extends SomNode {
 /// integrity constraints.
 class D03InformationModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11232,7 +11232,7 @@ class D03InformationModel extends SomNode {
 /// and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11324,7 +11324,7 @@ class D04RequirementsSpecification extends SomNode {
 /// and traceability.
 class D05InteractionScenarios extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11412,7 +11412,7 @@ class D05InteractionScenarios extends SomNode {
 /// and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11514,7 +11514,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 /// migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11614,7 +11614,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 /// compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11715,7 +11715,7 @@ class D08SecurityAccessSpecification extends SomNode {
 /// mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11820,7 +11820,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 /// Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11944,7 +11944,7 @@ class D10QualityAcceptancePlan extends SomNode {
 /// framework.
 class D11DeliveryRoadmap extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12038,7 +12038,7 @@ class D11DeliveryRoadmap extends SomNode {
 /// transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12149,7 +12149,7 @@ class D12TransitionRolloutPlan extends SomNode {
 /// models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12355,7 +12355,7 @@ class D13CodeSpecsProjection extends SomNode {
 /// delivery record.
 class D14ProductReleaseManagement extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.28';
+  static const String modelVersion = '1.29';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -27454,6 +27454,28 @@ class OperationBindingEntry extends SomNode {
   SomList<BindingParameterEntry> get parameters => SomList<BindingParameterEntry>(doc, '$path/SVOBP-PARA-LST', (d, p) => BindingParameterEntry(d, p), pattern: 'SVOBP-PARA-xxx');
 }
 
+/// An error code a server operation reports for a single item (form).
+/// 
+/// The operation acts on several items and leaves this one undone — protected
+/// by a rule, over a quota, refused by a later dispatch — while the call
+/// itself succeeds; the code is reported for the item inside the answer or the
+/// task report. One entry per code: which items it applies to, where it is
+/// reported, what it means and what happens to the item. A code the whole
+/// call is refused with belongs in the operation's `errorCodes` instead.
+class OperationItemErrorEntry extends SomNode {
+  /// Names the `OperationItemErrorEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  OperationItemErrorEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  OperationItemErrorEntryContentForm get content => OperationItemErrorEntryContentForm(doc, '$path/content');
+}
+
 /// 11.4.3. Monitoring quality.
 class OperationalMonitoring extends SomNode {
   /// Names the `OperationalMonitoring` section at [path] inside [doc].
@@ -37397,8 +37419,9 @@ class ServerEnvironmentEntry extends SomNode {
 /// 
 /// One entry in the [ServerOperationRegistry]: the operation name that
 /// identifies it, its purpose, the data entity it primarily writes, its
-/// authorization requirement, the error codes it may return, and the members
-/// that make up its request and response shapes.
+/// authorization requirement, the error codes it may return, the error codes
+/// it reports per item, and the members that make up its request and response
+/// shapes.
 /// 
 /// The operation name is the join token the rest of the model references: the
 /// ISC step entries cite it as the target of a client call (CE-SC), and the
@@ -37439,6 +37462,18 @@ class ServerOperationEntry extends SomNode {
   ///
   /// **Authoring guidance.** Add one entry per member of the success payload. Leave empty for an operation that returns nothing but success or error.
   SomList<ServerOperationMemberEntry> get responseMembers => SomList<ServerOperationMemberEntry>(doc, '$path/SVOPM-RESM-LST', (d, p) => ServerOperationMemberEntry(d, p), pattern: 'SVOPM-RESM-xxx');
+
+  /// 7.9.x. Item Error Codes — the codes the operation reports per item
+  /// inside a successful answer or a task report.
+  /// 
+  /// An operation that acts on many items (a bulk action, a review decision
+  /// over several items, a synchronization) may leave some of them undone and
+  /// report each with a code, while the call itself succeeds. Those codes are
+  /// not refusals of the call: they never reach the error arm of the Result
+  /// envelope, so they are not in `errorCodes`.
+  ///
+  /// **Authoring guidance.** Add one entry per error code the operation reports for a single item it leaves undone while the call succeeds. Leave empty when the operation reports no code per item.
+  SomList<OperationItemErrorEntry> get itemErrorCodes => SomList<OperationItemErrorEntry>(doc, '$path/SVOIE-CODE-LST', (d, p) => OperationItemErrorEntry(d, p), pattern: 'SVOIE-CODE-xxx');
 
   /// 7.9.x. Protocol Bindings — the standard-protocol shapes this operation is
   /// also served under, for third-party callers.
@@ -37548,7 +37583,9 @@ class ServerOperationRegistry extends SomNode {
   /// - the **primary data entity** it writes (this determines which service unit
   ///   owns it — never list ownership by hand),
   /// - its **authorization requirement**,
-  /// - the **error codes** it may return, from the error-code registry (ERCRG).
+  /// - the **error codes** it may return, from the error-code registry (ERCRG),
+  /// - the **item error codes** it reports per item when it leaves an item undone
+  ///   while the call succeeds, each with the items it applies to and its meaning.
   ///
   /// Do **not** author a transport method, a path or response status codes on the
   /// operation: the operation name carries the intent, and every outcome — success
@@ -109070,6 +109107,54 @@ class OperationBindingEntryContentForm extends SomNode {
   /// The external interface (EIE) this binding belongs to, by its external system name
   String get servedInterface => doc.formField(path, 'servedInterface') ?? '';
   set servedInterface(String value) => doc.setFormField(path, 'servedInterface', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class OperationItemErrorEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  OperationItemErrorEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Code.
+  ///
+  /// ErrorCodeEntry.code from the error-code registry (ERCRG) the operation reports for an item it leaves undone
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get code => doc.formField(path, 'code') ?? '';
+  set code(String value) => doc.setFormField(path, 'code', value);
+
+  /// Item Types.
+  ///
+  /// Comma-separated DataEntityEntry.entityName values of the items the code is reported for; leave empty when it applies to every item the operation acts on
+  String get itemTypes => doc.formField(path, 'itemTypes') ?? '';
+  set itemTypes(String value) => doc.setFormField(path, 'itemTypes', value);
+
+  /// Reported In.
+  ///
+  /// Where the code is reported: the response member that carries it per item, or the task report the operation writes
+  String get reportedIn => doc.formField(path, 'reportedIn') ?? '';
+  set reportedIn(String value) => doc.setFormField(path, 'reportedIn', value);
+
+  /// Meaning.
+  ///
+  /// What the code says about the item: why it is left undone
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get meaning => doc.formField(path, 'meaning') ?? '';
+  set meaning(String value) => doc.setFormField(path, 'meaning', value);
+
+  /// Item Outcome.
+  ///
+  /// What happens to the item: left as it is, skipped, partly done, retried later
+  String get itemOutcome => doc.formField(path, 'itemOutcome') ?? '';
+  set itemOutcome(String value) => doc.setFormField(path, 'itemOutcome', value);
 }
 
 /// Generated section facade for the `alerting` `@Form` section:

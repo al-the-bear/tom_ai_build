@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.42.0
+
+### Changed
+
+- On model and facade 1.29.0 and runtime 1.38.0: a server operation's item
+  error codes (`SVOIE-CODE-LST`, one `OperationItemErrorEntry` per code it
+  reports for an item it leaves undone while the call succeeds).
+- `:spec-operations`: a code an operation's text names counts as listed when
+  it is in the operation's `errorCodes` or among its item error codes.
+
 ## 0.41.1
 
 - No code change. On `tom_aibuild_base: ^0.49.0` (fixes in buildkit's checks

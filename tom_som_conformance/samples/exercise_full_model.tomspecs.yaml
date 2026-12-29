@@ -3912,6 +3912,12 @@ document:
                 content:
                   content: Exercise form preamble.
                   memberType: "Exercise value."
+            SVOIE-CODE-LST itemErrorCodes:
+              SVOIE-CODE-1:
+                content:
+                  content: Exercise form preamble.
+                  code: "exercise-ercen-code"
+                  meaning: "Exercise value."
             SVOBI-BIND-LST bindings:
               SVOBI-BIND-1:
                 content:

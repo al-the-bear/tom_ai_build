@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.38.0
+
+- `checkOperations`' `errorCodeNotListed`: a code an operation's text names
+  counts as listed when it is in the operation's `errorCodes` or among the
+  codes it reports per item (`SVOIE`, model 1.29.0).
+
 ## 1.37.1
 
 - No code change. `test/release_derive_validation_test.dart` stays out of the

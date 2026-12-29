@@ -13014,6 +13014,12 @@ som::SomList OperationBindingEntry::parameters() const {
   return som::SomList(doc(), som::joinPath(path(), "SVOBP-PARA-LST"), "SVOBP-PARA-xxx");
 }
 
+OperationItemErrorEntry::OperationItemErrorEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+OperationItemErrorEntryContentForm OperationItemErrorEntry::content() const {
+  return OperationItemErrorEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+
 OperationalMonitoring::OperationalMonitoring(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 OperationalMonitoringContentForm OperationalMonitoring::content() const {
@@ -17485,6 +17491,9 @@ som::SomList ServerOperationEntry::requestMembers() const {
 }
 som::SomList ServerOperationEntry::responseMembers() const {
   return som::SomList(doc(), som::joinPath(path(), "SVOPM-RESM-LST"), "SVOPM-RESM-xxx");
+}
+som::SomList ServerOperationEntry::itemErrorCodes() const {
+  return som::SomList(doc(), som::joinPath(path(), "SVOIE-CODE-LST"), "SVOIE-CODE-xxx");
 }
 som::SomList ServerOperationEntry::bindings() const {
   return som::SomList(doc(), som::joinPath(path(), "SVOBI-BIND-LST"), "SVOBI-BIND-xxx");
@@ -76923,6 +76932,45 @@ std::string OperationBindingEntryContentForm::servedInterface() const {
 }
 void OperationBindingEntryContentForm::setServedInterface(const std::string& value) {
   doc().setFormField(path(), "servedInterface", value);
+}
+
+OperationItemErrorEntryContentForm::OperationItemErrorEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string OperationItemErrorEntryContentForm::content() const {
+  return doc().content(path());
+}
+void OperationItemErrorEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string OperationItemErrorEntryContentForm::code() const {
+  return doc().formField(path(), "code");
+}
+void OperationItemErrorEntryContentForm::setCode(const std::string& value) {
+  doc().setFormField(path(), "code", value);
+}
+std::string OperationItemErrorEntryContentForm::itemTypes() const {
+  return doc().formField(path(), "itemTypes");
+}
+void OperationItemErrorEntryContentForm::setItemTypes(const std::string& value) {
+  doc().setFormField(path(), "itemTypes", value);
+}
+std::string OperationItemErrorEntryContentForm::reportedIn() const {
+  return doc().formField(path(), "reportedIn");
+}
+void OperationItemErrorEntryContentForm::setReportedIn(const std::string& value) {
+  doc().setFormField(path(), "reportedIn", value);
+}
+std::string OperationItemErrorEntryContentForm::meaning() const {
+  return doc().formField(path(), "meaning");
+}
+void OperationItemErrorEntryContentForm::setMeaning(const std::string& value) {
+  doc().setFormField(path(), "meaning", value);
+}
+std::string OperationItemErrorEntryContentForm::itemOutcome() const {
+  return doc().formField(path(), "itemOutcome");
+}
+void OperationItemErrorEntryContentForm::setItemOutcome(const std::string& value) {
+  doc().setFormField(path(), "itemOutcome", value);
 }
 
 OperationalMonitoringAlertingForm::OperationalMonitoringAlertingForm(som::SpecDocument& doc, std::string path)

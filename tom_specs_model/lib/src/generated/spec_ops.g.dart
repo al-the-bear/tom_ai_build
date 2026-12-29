@@ -27323,6 +27323,17 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    OperationItemErrorEntry,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as OperationItemErrorEntry;
+        return OperationItemErrorEntry()..content = n.content;
+      },
+      yamlScalar: (o) => (o as OperationItemErrorEntry).content,
+    ),
+  );
+  SpecRegistry.register(
     OperationalMonitoring,
     SpecClassOps(
       slots: (o) {
@@ -37506,6 +37517,12 @@ void registerSpecOps() {
             sectionId: 'SVOPM-RESM-LST',
           ),
           SpecSlot.list(
+            () => n.itemErrorCodes,
+            (v) => n.itemErrorCodes = v.cast<OperationItemErrorEntry>(),
+            label: 'itemErrorCodes',
+            sectionId: 'SVOIE-CODE-LST',
+          ),
+          SpecSlot.list(
             () => n.bindings,
             (v) => n.bindings = v.cast<OperationBindingEntry>(),
             label: 'bindings',
@@ -37544,6 +37561,7 @@ void registerSpecOps() {
           ..authorization = n.authorization
           ..requestMembers = n.requestMembers
           ..responseMembers = n.responseMembers
+          ..itemErrorCodes = n.itemErrorCodes
           ..bindings = n.bindings
           ..controls = n.controls
           ..preconditions = n.preconditions

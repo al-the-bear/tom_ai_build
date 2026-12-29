@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: solution-blueprint/1.28
+# Schema: solution-blueprint/1.29
 
 title-format: "# <!--[SBP]--> Solution Blueprint"
 section-types:
@@ -2973,6 +2973,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: "Add one entry per request member the binding reads from the path, the query, the body or a header, headed by its name on the wire. Every {name} in the path template needs one."
+  svoie-code-lst:
+    prefix: SVOIE_CODE_LST
+    subsection-types:
+      svoie-code:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one entry per error code the operation reports for a single item it leaves undone while the call succeeds. Leave empty when the operation reports no code per item.
   svope-oper-lst:
     prefix: SVOPE_OPER_LST
     subsection-types:
@@ -8553,6 +8561,12 @@ section-types:
       pattern: ^SVOBP-PARA-.+$
       error-message: IDs of this section must match SVOBP-PARA-xxx
     description: "Add one entry per request member the binding reads from the path, the query, the body or a header, headed by its name on the wire. Every {name} in the path template needs one."
+  svoie-code:
+    prefix: SVOIE_CODE_
+    pattern-check-id:
+      pattern: ^SVOIE-CODE-.+$
+      error-message: IDs of this section must match SVOIE-CODE-xxx
+    description: Add one entry per error code the operation reports for a single item it leaves undone while the call succeeds. Leave empty when the operation reports no code per item.
   svope-oper:
     prefix: SVOPE_OPER_
     subsection-types:
@@ -8561,6 +8575,8 @@ section-types:
       svopm-reqm-lst:
         max-count: 1
       svopm-resm-lst:
+        max-count: 1
+      svoie-code-lst:
         max-count: 1
       svobi-bind-lst:
         max-count: 1

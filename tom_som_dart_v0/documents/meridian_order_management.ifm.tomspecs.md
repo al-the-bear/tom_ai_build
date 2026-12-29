@@ -1,4 +1,4 @@
-<!-- docspec: information-model/1.28 -->
+<!-- docspec: information-model/1.29 -->
 <!-- markdownlint-disable MD024 -->
 # <!--[IFM]--> <a id="IFM"></a> Information Model
 

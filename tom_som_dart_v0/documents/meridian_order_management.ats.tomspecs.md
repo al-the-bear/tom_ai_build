@@ -1,4 +1,4 @@
-<!-- docspec: architecture-technology-specification/1.28 -->
+<!-- docspec: architecture-technology-specification/1.29 -->
 <!-- markdownlint-disable MD024 -->
 # <!--[ATS]--> <a id="ATS"></a> Architecture & Technology Specification
 

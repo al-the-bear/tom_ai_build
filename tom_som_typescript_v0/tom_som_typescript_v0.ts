@@ -11052,7 +11052,7 @@ export class CutoverProcedure extends SomNode {
 // per the public-standards order of the `@StandardReferences` below.
 export class D00SolutionBlueprint extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11182,7 +11182,7 @@ export class D00SolutionBlueprint extends SomNode {
 // and the inventory / migration plan for the systems being replaced.
 export class D01CurrentLandscapeAssessment extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11299,7 +11299,7 @@ export class D01CurrentLandscapeAssessment extends SomNode {
 // cross-process analysis, exception handling, and KPIs.
 export class D02TargetOperatingModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11427,7 +11427,7 @@ export class D02TargetOperatingModel extends SomNode {
 // integrity constraints.
 export class D03InformationModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11611,7 +11611,7 @@ export class D03InformationModel extends SomNode {
 // and coverage analysis.
 export class D04RequirementsSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11731,7 +11731,7 @@ export class D04RequirementsSpecification extends SomNode {
 // and traceability.
 export class D05InteractionScenarios extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11844,7 +11844,7 @@ export class D05InteractionScenarios extends SomNode {
 // and translation handling.
 export class D06ArchitectureTechnologySpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11981,7 +11981,7 @@ export class D06ArchitectureTechnologySpecification extends SomNode {
 // migration, operational concerns, and cross-boundary error handling.
 export class D07IntegrationInterfaceSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12114,7 +12114,7 @@ export class D07IntegrationInterfaceSpecification extends SomNode {
 // compliance framework.
 export class D08SecurityAccessSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12244,7 +12244,7 @@ export class D08SecurityAccessSpecification extends SomNode {
 // mockups.
 export class D09ExperienceDesignSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12386,7 +12386,7 @@ export class D09ExperienceDesignSpecification extends SomNode {
 // Full quality plan combining quality goals and the acceptance plan.
 export class D10QualityAcceptancePlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12559,7 +12559,7 @@ export class D10QualityAcceptancePlan extends SomNode {
 // framework.
 export class D11DeliveryRoadmap extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12682,7 +12682,7 @@ export class D11DeliveryRoadmap extends SomNode {
 // transfer, and warranty/support.
 export class D12TransitionRolloutPlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12830,7 +12830,7 @@ export class D12TransitionRolloutPlan extends SomNode {
 // models, the process-step interactions, and the client-side experience seed.
 export class D13CodeSpecsProjection extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -13077,7 +13077,7 @@ export class D13CodeSpecsProjection extends SomNode {
 // delivery record.
 export class D14ProductReleaseManagement extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.28";
+  static readonly MODEL_VERSION: string = "1.29";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -28709,6 +28709,27 @@ export class OperationBindingEntry extends SomNode {
   }
 }
 
+// An error code a server operation reports for a single item (form).
+//
+// The operation acts on several items and leaves this one undone — protected
+// by a rule, over a quota, refused by a later dispatch — while the call
+// itself succeeds; the code is reported for the item inside the answer or the
+// task report. One entry per code: which items it applies to, where it is
+// reported, what it means and what happens to the item. A code the whole
+// call is refused with belongs in the operation's `errorCodes` instead.
+export class OperationItemErrorEntry extends SomNode {
+  constructor(doc: SpecDocument, path: string) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content(): OperationItemErrorEntryContentForm {
+    return new OperationItemErrorEntryContentForm(this.doc, this.path + "/content");
+  }
+}
+
 // 11.4.3. Monitoring quality.
 export class OperationalMonitoring extends SomNode {
   constructor(doc: SpecDocument, path: string) {
@@ -38860,8 +38881,9 @@ export class ServerEnvironmentEntry extends SomNode {
 //
 // One entry in the [ServerOperationRegistry]: the operation name that
 // identifies it, its purpose, the data entity it primarily writes, its
-// authorization requirement, the error codes it may return, and the members
-// that make up its request and response shapes.
+// authorization requirement, the error codes it may return, the error codes
+// it reports per item, and the members that make up its request and response
+// shapes.
 //
 // The operation name is the join token the rest of the model references: the
 // ISC step entries cite it as the target of a client call (CE-SC), and the
@@ -38902,6 +38924,18 @@ export class ServerOperationEntry extends SomNode {
   // authored per operation.
   get responseMembers(): SomList<ServerOperationMemberEntry> {
     return new SomList(this.doc, this.path + "/SVOPM-RESM-LST", (d: SpecDocument, p: string) => new ServerOperationMemberEntry(d, p), "SVOPM-RESM-xxx");
+  }
+
+  // 7.9.x. Item Error Codes — the codes the operation reports per item
+  // inside a successful answer or a task report.
+  //
+  // An operation that acts on many items (a bulk action, a review decision
+  // over several items, a synchronization) may leave some of them undone and
+  // report each with a code, while the call itself succeeds. Those codes are
+  // not refusals of the call: they never reach the error arm of the Result
+  // envelope, so they are not in `errorCodes`.
+  get itemErrorCodes(): SomList<OperationItemErrorEntry> {
+    return new SomList(this.doc, this.path + "/SVOIE-CODE-LST", (d: SpecDocument, p: string) => new OperationItemErrorEntry(d, p), "SVOIE-CODE-xxx");
   }
 
   // 7.9.x. Protocol Bindings — the standard-protocol shapes this operation is
@@ -132234,6 +132268,65 @@ export class OperationBindingEntryContentForm extends SomNode {
 
   set servedInterface(value: string) {
     this.doc.setFormField(this.path, "servedInterface", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+export class OperationItemErrorEntryContentForm extends SomNode {
+  constructor(doc: SpecDocument, path: string) {
+    super(doc, path);
+  }
+
+  get canHaveContent(): boolean {
+    return true;
+  }
+
+  get content(): string {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value: string) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get code(): string {
+    return this.doc.formField(this.path, "code") || '';
+  }
+
+  set code(value: string) {
+    this.doc.setFormField(this.path, "code", value);
+  }
+
+  get itemTypes(): string {
+    return this.doc.formField(this.path, "itemTypes") || '';
+  }
+
+  set itemTypes(value: string) {
+    this.doc.setFormField(this.path, "itemTypes", value);
+  }
+
+  get reportedIn(): string {
+    return this.doc.formField(this.path, "reportedIn") || '';
+  }
+
+  set reportedIn(value: string) {
+    this.doc.setFormField(this.path, "reportedIn", value);
+  }
+
+  get meaning(): string {
+    return this.doc.formField(this.path, "meaning") || '';
+  }
+
+  set meaning(value: string) {
+    this.doc.setFormField(this.path, "meaning", value);
+  }
+
+  get itemOutcome(): string {
+    return this.doc.formField(this.path, "itemOutcome") || '';
+  }
+
+  set itemOutcome(value: string) {
+    this.doc.setFormField(this.path, "itemOutcome", value);
   }
 }
 

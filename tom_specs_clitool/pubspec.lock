@@ -679,7 +679,7 @@ packages:
       path: "../tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.37.1"
+    version: "1.38.0"
   tom_som_dart_scripting:
     dependency: "direct main"
     description:
@@ -693,7 +693,7 @@ packages:
       path: "../tom_som_dart_v0"
       relative: true
     source: path
-    version: "1.28.0"
+    version: "1.29.0"
   tom_specs_core:
     dependency: "direct main"
     description:
@@ -707,7 +707,7 @@ packages:
       path: "../tom_specs_model"
       relative: true
     source: path
-    version: "1.28.0"
+    version: "1.29.0"
   tom_todo_model:
     dependency: "direct main"
     description:

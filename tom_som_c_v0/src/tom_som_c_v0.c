@@ -30094,6 +30094,24 @@ SomList operation_binding_entry_parameters(const OperationBindingEntry *self) {
   return out;
 }
 
+void operation_item_error_entry_init(OperationItemErrorEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void operation_item_error_entry_free(OperationItemErrorEntry *self) {
+  som_node_free(&self->node);
+}
+int operation_item_error_entry_can_have_content(const OperationItemErrorEntry *self) {
+  (void)self;
+  return 0;
+}
+OperationItemErrorEntryContentForm operation_item_error_entry_content(const OperationItemErrorEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  OperationItemErrorEntryContentForm out;
+  operation_item_error_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
 void operational_monitoring_init(OperationalMonitoring *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -41541,6 +41559,13 @@ SomList server_operation_entry_response_members(const ServerOperationEntry *self
   char *path = spec_path_join(self->node.path, "SVOPM-RESM-LST");
   SomList out;
   som_list_init_pattern(&out, self->node.doc, path, "SVOPM-RESM-xxx");
+  free(path);
+  return out;
+}
+SomList server_operation_entry_item_error_codes(const ServerOperationEntry *self) {
+  char *path = spec_path_join(self->node.path, "SVOIE-CODE-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "SVOIE-CODE-xxx");
   free(path);
   return out;
 }
@@ -121318,6 +121343,55 @@ char *operation_binding_entry_content_form_served_interface(const OperationBindi
 }
 void operation_binding_entry_content_form_set_served_interface(OperationBindingEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "servedInterface", value);
+}
+
+void operation_item_error_entry_content_form_init(OperationItemErrorEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void operation_item_error_entry_content_form_free(OperationItemErrorEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *operation_item_error_entry_content_form_content(const OperationItemErrorEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void operation_item_error_entry_content_form_set_content(OperationItemErrorEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *operation_item_error_entry_content_form_code(const OperationItemErrorEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "code");
+  return som_strdup(v != NULL ? v : "");
+}
+void operation_item_error_entry_content_form_set_code(OperationItemErrorEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "code", value);
+}
+char *operation_item_error_entry_content_form_item_types(const OperationItemErrorEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "itemTypes");
+  return som_strdup(v != NULL ? v : "");
+}
+void operation_item_error_entry_content_form_set_item_types(OperationItemErrorEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "itemTypes", value);
+}
+char *operation_item_error_entry_content_form_reported_in(const OperationItemErrorEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "reportedIn");
+  return som_strdup(v != NULL ? v : "");
+}
+void operation_item_error_entry_content_form_set_reported_in(OperationItemErrorEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "reportedIn", value);
+}
+char *operation_item_error_entry_content_form_meaning(const OperationItemErrorEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "meaning");
+  return som_strdup(v != NULL ? v : "");
+}
+void operation_item_error_entry_content_form_set_meaning(OperationItemErrorEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "meaning", value);
+}
+char *operation_item_error_entry_content_form_item_outcome(const OperationItemErrorEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "itemOutcome");
+  return som_strdup(v != NULL ? v : "");
+}
+void operation_item_error_entry_content_form_set_item_outcome(OperationItemErrorEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "itemOutcome", value);
 }
 
 void operational_monitoring_alerting_form_init(OperationalMonitoringAlertingForm *self, SpecDocument *doc, const char *path) {

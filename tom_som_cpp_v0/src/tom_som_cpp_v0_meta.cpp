@@ -748,6 +748,7 @@ void buildOnboardingHelpChildren(som::SomMetaNode& parent, std::vector<std::stri
 void buildOngoingTrainingEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildOperatingEnvironmentChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildOperationBindingEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildOperationItemErrorEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildOperationalMonitoringChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildOperationalPainPointsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildOperationsRequirementsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -56101,6 +56102,27 @@ void buildOperationBindingEntryChildren(som::SomMetaNode& parent, std::vector<st
   }
 }
 
+void buildOperationItemErrorEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "OperationItemErrorEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"code", "String", "Code", true, "ErrorCodeEntry.code from the error-code registry (ERCRG) the operation reports for an item it leaves undone", 0, std::vector<std::string>{}, std::vector<std::string>{"ERCEN.code"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"itemTypes", "String", "Item Types", false, "Comma-separated DataEntityEntry.entityName values of the items the code is reported for; leave empty when it applies to every item the operation acts on", 1, std::vector<std::string>{}, std::vector<std::string>{"DAENT.entityName"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"reportedIn", "String", "Reported In", false, "Where the code is reported: the response member that carries it per item, or the task report the operation writes", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"meaning", "String", "Meaning", true, "What the code says about the item: why it is left undone", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, true, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"itemOutcome", "String", "Item Outcome", false, "What happens to the item: left as it is, skipped, partly done, retried later", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    parent.addChild(std::move(n));
+  }
+}
+
 void buildOperationalMonitoringChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   (void)stack;
   {
@@ -77025,13 +77047,38 @@ void buildServerOperationEntryChildren(som::SomMetaNode& parent, std::vector<std
   {
     auto ln = std::make_unique<som::SomMetaNode>();
     (*ln).className = "ServerOperationEntry";
+    (*ln).memberName = "itemErrorCodes";
+    (*ln).sectionId = "SVOIE-CODE-LST";
+    (*ln).sectionIdPattern = "SVOIE-CODE-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "OperationItemErrorEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 4;
+    (*ln).contentHelp = "Add one entry per error code the operation reports for a single item it leaves undone while the call succeeds. Leave empty when the operation reports no code per item.";
+    (*ln).docComment = "7.9.x. Item Error Codes — the codes the operation reports per item\ninside a successful answer or a task report.\n\nAn operation that acts on many items (a bulk action, a review decision\nover several items, a synchronization) may leave some of them undone and\nreport each with a code, while the call itself succeeds. Those codes are\nnot refusals of the call: they never reach the error arm of the Result\nenvelope, so they are not in `errorCodes`.";
+    (*ln).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO/IEC/IEEE 42010 — architecture description (interface contracts)\"],\"connotation\":\"The error codes this operation reports per item in a successful answer or a task report, each with the items it applies to and what it means.\"}", nullptr)});
+    ln->elementNode = metaCx("OperationItemErrorEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "OperationItemErrorEntry";
+        n.classSectionId = "SVOIE";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "OperationItemErrorEntry";
+        n.docComment = "An error code a server operation reports for a single item (form).\n\nThe operation acts on several items and leaves this one undone — protected\nby a rule, over a quota, refused by a later dispatch — while the call\nitself succeeds; the code is reported for the item inside the answer or the\ntask report. One entry per code: which items it applies to, where it is\nreported, what it means and what happens to the item. A code the whole\ncall is refused with belongs in the operation's `errorCodes` instead.";
+        n.classDocComment = "An error code a server operation reports for a single item (form).\n\nThe operation acts on several items and leaves this one undone — protected\nby a rule, over a quota, refused by a later dispatch — while the call\nitself succeeds; the code is reported for the item inside the answer or the\ntask report. One entry per code: which items it applies to, where it is\nreported, what it means and what happens to the item. A code the whole\ncall is refused with belongs in the operation's `errorCodes` instead.";
+      },
+      buildOperationItemErrorEntryChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "ServerOperationEntry";
     (*ln).memberName = "bindings";
     (*ln).sectionId = "SVOBI-BIND-LST";
     (*ln).sectionIdPattern = "SVOBI-BIND-xxx";
     (*ln).kind = som::kSomMetaKindList;
     (*ln).typeName = "OperationBindingEntry";
     (*ln).hasSerializationOrder = true;
-    (*ln).serializationOrder = 4;
+    (*ln).serializationOrder = 5;
     (*ln).contentHelp = "Add one entry per HTTP shape the operation is served under for third-party callers (a REST administration API, for example). Leave empty when only the application's own client calls it.";
     (*ln).docComment = "7.9.x. Protocol Bindings — the standard-protocol shapes this operation is\nalso served under, for third-party callers.\n\nThe operation itself keeps the `codespecs_mapping.md` §7 contract: the\napplication's own client calls it by name. A binding is a second shape of\nthe same operation — an HTTP method, a path, where each request member is\nfound, the success status and headers — and an operation may have several.";
     (*ln).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"RFC 9110 — HTTP semantics (methods, status codes, header fields)\",\"RFC 6570 — URI templates\"],\"connotation\":\"The HTTP shapes this operation is served under for third-party callers.\"}", nullptr)});
@@ -77055,7 +77102,7 @@ void buildServerOperationEntryChildren(som::SomMetaNode& parent, std::vector<std
     (*n).kind = som::kSomMetaKindForm;
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
-    (*n).serializationOrder = 5;
+    (*n).serializationOrder = 6;
     (*n).docComment = "Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"idempotency", "OperationIdempotency", "Idempotency", false, "Whether repeating the call repeats its effect", 0, std::vector<std::string>{"idempotent", "idempotentWithKey", "notIdempotent"}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -77076,7 +77123,7 @@ void buildServerOperationEntryChildren(som::SomMetaNode& parent, std::vector<std
     (*n).kind = som::kSomMetaKindContent;
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
-    (*n).serializationOrder = 6;
+    (*n).serializationOrder = 7;
     (*n).contentType = som::SomContentTypeMeta{"text", ""};
     (*n).contentHelp = "State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request.";
     (*n).docComment = "What must hold before the operation is called: the caller's state, the\ndata that must exist, the conditions on the request.";
@@ -77090,7 +77137,7 @@ void buildServerOperationEntryChildren(som::SomMetaNode& parent, std::vector<std
     (*n).kind = som::kSomMetaKindContent;
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
-    (*n).serializationOrder = 7;
+    (*n).serializationOrder = 8;
     (*n).contentType = som::SomContentTypeMeta{"text", ""};
     (*n).contentHelp = "State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on.";
     (*n).docComment = "What holds after the operation succeeded: the data changed, the state\nreached, what the caller may rely on.";
@@ -77105,7 +77152,7 @@ void buildServerOperationEntryChildren(som::SomMetaNode& parent, std::vector<std
         n.kind = som::kSomMetaKindComplex;
         n.typeName = "ExamplesAndCriteria";
         n.hasSerializationOrder = true;
-        n.serializationOrder = 8;
+        n.serializationOrder = 9;
         n.docComment = "The examples and criteria that state this item's behaviour precisely\nenough to derive its tests.";
         n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
       },
@@ -77146,7 +77193,7 @@ void buildServerOperationRegistryChildren(som::SomMetaNode& parent, std::vector<
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 0;
     (*n).contentType = som::SomContentTypeMeta{"text", ""};
-    (*n).contentHelp = "Catalogue the operations the system itself answers. Add one entry per\noperation; each one declares:\n- the **operation name** — the single identifier callers use,\n- the **request members** and **response members** that make up its shapes,\n- the **primary data entity** it writes (this determines which service unit\n  owns it — never list ownership by hand),\n- its **authorization requirement**,\n- the **error codes** it may return, from the error-code registry (ERCRG).\n\nDo **not** author a transport method, a path or response status codes on the\noperation: the operation name carries the intent, and every outcome — success\nor structured error — is returned in the Result envelope (RSLTE). When third\nparties call an operation in a standard HTTP shape, add a **protocol binding**\nto the operation instead; when the system enables a standard protocol server\nthe framework provides (OIDC, SCIM, SAML, Shared Signals, OpenID4VP), list it under **protocol features** with\nthe hooks the system implements.\n\nThis registry is for the system's **own** operations. Interfaces to third-party\nsystems are inventoried under External Interfaces (EXIN) instead.\n";
+    (*n).contentHelp = "Catalogue the operations the system itself answers. Add one entry per\noperation; each one declares:\n- the **operation name** — the single identifier callers use,\n- the **request members** and **response members** that make up its shapes,\n- the **primary data entity** it writes (this determines which service unit\n  owns it — never list ownership by hand),\n- its **authorization requirement**,\n- the **error codes** it may return, from the error-code registry (ERCRG),\n- the **item error codes** it reports per item when it leaves an item undone\n  while the call succeeds, each with the items it applies to and its meaning.\n\nDo **not** author a transport method, a path or response status codes on the\noperation: the operation name carries the intent, and every outcome — success\nor structured error — is returned in the Result envelope (RSLTE). When third\nparties call an operation in a standard HTTP shape, add a **protocol binding**\nto the operation instead; when the system enables a standard protocol server\nthe framework provides (OIDC, SCIM, SAML, Shared Signals, OpenID4VP), list it under **protocol features** with\nthe hooks the system implements.\n\nThis registry is for the system's **own** operations. Interfaces to third-party\nsystems are inventoried under External Interfaces (EXIN) instead.\n";
     (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
     parent.addChild(std::move(n));
   }
@@ -77169,8 +77216,8 @@ void buildServerOperationRegistryChildren(som::SomMetaNode& parent, std::vector<
         n.classSectionId = "SVOPE";
         n.kind = som::kSomMetaKindComplex;
         n.typeName = "ServerOperationEntry";
-        n.docComment = "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, and the members\nthat make up its request and response shapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).";
-        n.classDocComment = "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, and the members\nthat make up its request and response shapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).";
+        n.docComment = "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, the error codes\nit reports per item, and the members that make up its request and response\nshapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).";
+        n.classDocComment = "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, the error codes\nit reports per item, and the members that make up its request and response\nshapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).";
       },
       buildServerOperationEntryChildren);
     parent.addChild(std::move(ln));
@@ -98920,6 +98967,9 @@ void* metaNavFactoryOngoingTrainingEntry(const som::SomMetaTree* tree, const std
 void* metaNavFactoryOperationBindingEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavOperationBindingEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryOperationItemErrorEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavOperationItemErrorEntry{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactoryOrgChangeRisks(const som::SomMetaTree* tree, const std::string& path) {
   return new NavOrgChangeRisks{som::SomMetaRef(tree, path)};
 }
@@ -100536,6 +100586,9 @@ void* metaIdFactoryOngoingTrainingEntry(const som::SomMetaTree* tree, const std:
 }
 void* metaIdFactoryOperationBindingEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdOperationBindingEntry{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryOperationItemErrorEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdOperationItemErrorEntry{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactoryOrgChangeRisks(const som::SomMetaTree* tree, const std::string& path) {
   return new IdOrgChangeRisks{som::SomMetaRef(tree, path)};
@@ -110753,6 +110806,9 @@ som::SomMetaRef navOperationBindingEntry_content(NavOperationBindingEntry x) {
 som::SomListMetaRef navOperationBindingEntry_parameters(NavOperationBindingEntry x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOBP-PARA-LST"), metaNavFactoryBindingParameterEntry);
 }
+som::SomMetaRef navOperationItemErrorEntry_content(NavOperationItemErrorEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navOperationalMonitoring_content(NavOperationalMonitoring x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -114121,6 +114177,9 @@ som::SomListMetaRef navServerOperationEntry_requestMembers(NavServerOperationEnt
 }
 som::SomListMetaRef navServerOperationEntry_responseMembers(NavServerOperationEntry x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOPM-RESM-LST"), metaNavFactoryServerOperationMemberEntry);
+}
+som::SomListMetaRef navServerOperationEntry_itemErrorCodes(NavServerOperationEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOIE-CODE-LST"), metaNavFactoryOperationItemErrorEntry);
 }
 som::SomListMetaRef navServerOperationEntry_bindings(NavServerOperationEntry x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOBI-BIND-LST"), metaNavFactoryOperationBindingEntry);
@@ -130709,6 +130768,9 @@ som::SomListMetaRef idServerOperationEntry_SVOPM_REQM_LST(IdServerOperationEntry
 }
 som::SomListMetaRef idServerOperationEntry_SVOPM_RESM_LST(IdServerOperationEntry x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOPM-RESM-LST"), metaIdFactoryServerOperationMemberEntry);
+}
+som::SomListMetaRef idServerOperationEntry_SVOIE_CODE_LST(IdServerOperationEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOIE-CODE-LST"), metaIdFactoryOperationItemErrorEntry);
 }
 som::SomListMetaRef idServerOperationEntry_SVOBI_BIND_LST(IdServerOperationEntry x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOBI-BIND-LST"), metaIdFactoryOperationBindingEntry);

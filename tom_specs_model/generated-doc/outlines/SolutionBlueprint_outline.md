@@ -1326,6 +1326,8 @@
         - content @Form(memberType, multiValued, required, dataEntity, domainEnum, description)
       - responseMembers: `ServerOperationMemberEntry`[]
         - content @Form(memberType, multiValued, required, dataEntity, domainEnum, description)
+      - itemErrorCodes: `OperationItemErrorEntry`[]
+        - content @Form(code, itemTypes, reportedIn, meaning, itemOutcome)
       - bindings: `OperationBindingEntry`[]
         - content @Form(httpMethod, pathTemplate, versionPrefix, successStatus, responseHeaders, consumes, produces, errorFormat, servedInterface)
         - parameters: `BindingParameterEntry`[]

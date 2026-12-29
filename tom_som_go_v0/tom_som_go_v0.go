@@ -20,7 +20,7 @@ import (
 // Version is the semantic version of this generated facade module, matching the
 // object-model version it was generated against (vMAJOR.MINOR.PATCH). It is the
 // in-source counterpart of the VCS tag used to pin the module (SOM §4.2).
-const Version = "v1.28.0"
+const Version = "v1.29.0"
 
 // ActionTriggerKind is the generated named type for `ActionTriggerKind` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
@@ -12176,7 +12176,7 @@ type D00SolutionBlueprint struct {
 
 // D00SolutionBlueprintModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D00SolutionBlueprintModelVersion = "1.28"
+const D00SolutionBlueprintModelVersion = "1.29"
 
 // NewD00SolutionBlueprint creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12326,7 +12326,7 @@ type D01CurrentLandscapeAssessment struct {
 
 // D01CurrentLandscapeAssessmentModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D01CurrentLandscapeAssessmentModelVersion = "1.28"
+const D01CurrentLandscapeAssessmentModelVersion = "1.29"
 
 // NewD01CurrentLandscapeAssessment creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12467,7 +12467,7 @@ type D02TargetOperatingModel struct {
 
 // D02TargetOperatingModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D02TargetOperatingModelModelVersion = "1.28"
+const D02TargetOperatingModelModelVersion = "1.29"
 
 // NewD02TargetOperatingModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12621,7 +12621,7 @@ type D03InformationModel struct {
 
 // D03InformationModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D03InformationModelModelVersion = "1.28"
+const D03InformationModelModelVersion = "1.29"
 
 // NewD03InformationModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12837,7 +12837,7 @@ type D04RequirementsSpecification struct {
 
 // D04RequirementsSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D04RequirementsSpecificationModelVersion = "1.28"
+const D04RequirementsSpecificationModelVersion = "1.29"
 
 // NewD04RequirementsSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12981,7 +12981,7 @@ type D05InteractionScenarios struct {
 
 // D05InteractionScenariosModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D05InteractionScenariosModelVersion = "1.28"
+const D05InteractionScenariosModelVersion = "1.29"
 
 // NewD05InteractionScenarios creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13118,7 +13118,7 @@ type D06ArchitectureTechnologySpecification struct {
 
 // D06ArchitectureTechnologySpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D06ArchitectureTechnologySpecificationModelVersion = "1.28"
+const D06ArchitectureTechnologySpecificationModelVersion = "1.29"
 
 // NewD06ArchitectureTechnologySpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13277,7 +13277,7 @@ type D07IntegrationInterfaceSpecification struct {
 
 // D07IntegrationInterfaceSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D07IntegrationInterfaceSpecificationModelVersion = "1.28"
+const D07IntegrationInterfaceSpecificationModelVersion = "1.29"
 
 // NewD07IntegrationInterfaceSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13440,7 +13440,7 @@ type D08SecurityAccessSpecification struct {
 
 // D08SecurityAccessSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D08SecurityAccessSpecificationModelVersion = "1.28"
+const D08SecurityAccessSpecificationModelVersion = "1.29"
 
 // NewD08SecurityAccessSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13592,7 +13592,7 @@ type D09ExperienceDesignSpecification struct {
 
 // D09ExperienceDesignSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D09ExperienceDesignSpecificationModelVersion = "1.28"
+const D09ExperienceDesignSpecificationModelVersion = "1.29"
 
 // NewD09ExperienceDesignSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13756,7 +13756,7 @@ type D10QualityAcceptancePlan struct {
 
 // D10QualityAcceptancePlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D10QualityAcceptancePlanModelVersion = "1.28"
+const D10QualityAcceptancePlanModelVersion = "1.29"
 
 // NewD10QualityAcceptancePlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13951,7 +13951,7 @@ type D11DeliveryRoadmap struct {
 
 // D11DeliveryRoadmapModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D11DeliveryRoadmapModelVersion = "1.28"
+const D11DeliveryRoadmapModelVersion = "1.29"
 
 // NewD11DeliveryRoadmap creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14098,7 +14098,7 @@ type D12TransitionRolloutPlan struct {
 
 // D12TransitionRolloutPlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D12TransitionRolloutPlanModelVersion = "1.28"
+const D12TransitionRolloutPlanModelVersion = "1.29"
 
 // NewD12TransitionRolloutPlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14268,7 +14268,7 @@ type D13CodeSpecsProjection struct {
 
 // D13CodeSpecsProjectionModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D13CodeSpecsProjectionModelVersion = "1.28"
+const D13CodeSpecsProjectionModelVersion = "1.29"
 
 // NewD13CodeSpecsProjection creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14535,7 +14535,7 @@ type D14ProductReleaseManagement struct {
 
 // D14ProductReleaseManagementModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D14ProductReleaseManagementModelVersion = "1.28"
+const D14ProductReleaseManagementModelVersion = "1.29"
 
 // NewD14ProductReleaseManagement creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -32210,6 +32210,30 @@ func (x *OperationBindingEntry) Parameters() *som.SomList[*BindingParameterEntry
 	}, "SVOBP-PARA-xxx")
 }
 
+// An error code a server operation reports for a single item (form).
+//
+// The operation acts on several items and leaves this one undone — protected
+// by a rule, over a quota, refused by a later dispatch — while the call
+// itself succeeds; the code is reported for the item inside the answer or the
+// task report. One entry per code: which items it applies to, where it is
+// reported, what it means and what happens to the item. A code the whole
+// call is refused with belongs in the operation's `errorCodes` instead.
+type OperationItemErrorEntry struct {
+	som.SomNode
+}
+
+// NewOperationItemErrorEntry binds a OperationItemErrorEntry facade to a document and a path.
+func NewOperationItemErrorEntry(doc *som.SpecDocument, path string) *OperationItemErrorEntry {
+	return &OperationItemErrorEntry{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *OperationItemErrorEntry) Content() *OperationItemErrorEntryContentForm {
+	return NewOperationItemErrorEntryContentForm(x.Doc(), x.Path()+"/content")
+}
+
 // 11.4.3. Monitoring quality.
 type OperationalMonitoring struct {
 	som.SomNode
@@ -43811,8 +43835,9 @@ func (x *ServerEnvironmentEntry) Lifecycle() *ServerEnvironmentEntryLifecycleFor
 //
 // One entry in the [ServerOperationRegistry]: the operation name that
 // identifies it, its purpose, the data entity it primarily writes, its
-// authorization requirement, the error codes it may return, and the members
-// that make up its request and response shapes.
+// authorization requirement, the error codes it may return, the error codes
+// it reports per item, and the members that make up its request and response
+// shapes.
 //
 // The operation name is the join token the rest of the model references: the
 // ISC step entries cite it as the target of a client call (CE-SC), and the
@@ -43861,6 +43886,20 @@ func (x *ServerOperationEntry) ResponseMembers() *som.SomList[*ServerOperationMe
 	return som.NewSomList(x.Doc(), x.Path()+"/SVOPM-RESM-LST", func(d *som.SpecDocument, p string) *ServerOperationMemberEntry {
 		return NewServerOperationMemberEntry(d, p)
 	}, "SVOPM-RESM-xxx")
+}
+
+// 7.9.x. Item Error Codes — the codes the operation reports per item
+// inside a successful answer or a task report.
+//
+// An operation that acts on many items (a bulk action, a review decision
+// over several items, a synchronization) may leave some of them undone and
+// report each with a code, while the call itself succeeds. Those codes are
+// not refusals of the call: they never reach the error arm of the Result
+// envelope, so they are not in `errorCodes`.
+func (x *ServerOperationEntry) ItemErrorCodes() *som.SomList[*OperationItemErrorEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/SVOIE-CODE-LST", func(d *som.SpecDocument, p string) *OperationItemErrorEntry {
+		return NewOperationItemErrorEntry(d, p)
+	}, "SVOIE-CODE-xxx")
 }
 
 // 7.9.x. Protocol Bindings — the standard-protocol shapes this operation is
@@ -156450,6 +156489,72 @@ func (x *OperationBindingEntryContentForm) ServedInterface() string {
 
 func (x *OperationBindingEntryContentForm) SetServedInterface(value string) {
 	x.Doc().SetFormField(x.Path(), "servedInterface", value)
+}
+
+// OperationItemErrorEntryContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type OperationItemErrorEntryContentForm struct {
+	som.SomNode
+}
+
+// NewOperationItemErrorEntryContentForm binds a OperationItemErrorEntryContentForm facade to a document and a path.
+func NewOperationItemErrorEntryContentForm(doc *som.SpecDocument, path string) *OperationItemErrorEntryContentForm {
+	return &OperationItemErrorEntryContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *OperationItemErrorEntryContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *OperationItemErrorEntryContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *OperationItemErrorEntryContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *OperationItemErrorEntryContentForm) Code() string {
+	return x.Doc().FormFieldOr(x.Path(), "code")
+}
+
+func (x *OperationItemErrorEntryContentForm) SetCode(value string) {
+	x.Doc().SetFormField(x.Path(), "code", value)
+}
+
+func (x *OperationItemErrorEntryContentForm) ItemTypes() string {
+	return x.Doc().FormFieldOr(x.Path(), "itemTypes")
+}
+
+func (x *OperationItemErrorEntryContentForm) SetItemTypes(value string) {
+	x.Doc().SetFormField(x.Path(), "itemTypes", value)
+}
+
+func (x *OperationItemErrorEntryContentForm) ReportedIn() string {
+	return x.Doc().FormFieldOr(x.Path(), "reportedIn")
+}
+
+func (x *OperationItemErrorEntryContentForm) SetReportedIn(value string) {
+	x.Doc().SetFormField(x.Path(), "reportedIn", value)
+}
+
+func (x *OperationItemErrorEntryContentForm) Meaning() string {
+	return x.Doc().FormFieldOr(x.Path(), "meaning")
+}
+
+func (x *OperationItemErrorEntryContentForm) SetMeaning(value string) {
+	x.Doc().SetFormField(x.Path(), "meaning", value)
+}
+
+func (x *OperationItemErrorEntryContentForm) ItemOutcome() string {
+	return x.Doc().FormFieldOr(x.Path(), "itemOutcome")
+}
+
+func (x *OperationItemErrorEntryContentForm) SetItemOutcome(value string) {
+	x.Doc().SetFormField(x.Path(), "itemOutcome", value)
 }
 
 // OperationalMonitoringAlertingForm is the generated section facade for the `alerting` @Form section: its own

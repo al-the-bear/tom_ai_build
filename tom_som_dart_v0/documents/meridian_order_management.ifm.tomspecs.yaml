@@ -1,6 +1,6 @@
 # TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
 version: 2
-modelVersion: "1.28"
+modelVersion: "1.29"
 document:
   IFM D03InformationModel:
     DAENT-ENTI-LST entities:

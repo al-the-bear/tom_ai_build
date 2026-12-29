@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-27T09:07:21.220146 by tom_d4rt_generator 1.85.0
+// Generated: 2026-12-29T15:34:26.250883 by tom_d4rt_generator 1.86.4
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -735,6 +735,7 @@ class SomV0Bridge {
       _createOngoingTrainingEntryBridge(),
       _createOperatingEnvironmentBridge(),
       _createOperationBindingEntryBridge(),
+      _createOperationItemErrorEntryBridge(),
       _createOperationalMonitoringBridge(),
       _createOperationalPainPointsBridge(),
       _createOperationsRequirementsBridge(),
@@ -2923,6 +2924,7 @@ class SomV0Bridge {
       _createOngoingTrainingEntryContentManagementFormBridge(),
       _createOngoingTrainingEntryScheduleFormBridge(),
       _createOperationBindingEntryContentFormBridge(),
+      _createOperationItemErrorEntryContentFormBridge(),
       _createOperationalMonitoringAlertingFormBridge(),
       _createOperationalMonitoringAutomationFormBridge(),
       _createOperationalMonitoringContentFormBridge(),
@@ -4906,6 +4908,7 @@ class SomV0Bridge {
       _createOngoingTrainingEntry$NavBridge(),
       _createOperatingEnvironment$NavBridge(),
       _createOperationBindingEntry$NavBridge(),
+      _createOperationItemErrorEntry$NavBridge(),
       _createOperationalMonitoring$NavBridge(),
       _createOperationalPainPoints$NavBridge(),
       _createOperationsRequirements$NavBridge(),
@@ -5789,6 +5792,7 @@ class SomV0Bridge {
       _createObjectStateEntry$IdBridge(),
       _createOngoingTrainingEntry$IdBridge(),
       _createOperationBindingEntry$IdBridge(),
+      _createOperationItemErrorEntry$IdBridge(),
       _createOrgChangeRisks$IdBridge(),
       _createOrgImplementationActivity$IdBridge(),
       _createOrganizationalChangeEntry$IdBridge(),
@@ -6767,6 +6771,7 @@ class SomV0Bridge {
       'OngoingTrainingEntry': _createOngoingTrainingEntryBridge,
       'OperatingEnvironment': _createOperatingEnvironmentBridge,
       'OperationBindingEntry': _createOperationBindingEntryBridge,
+      'OperationItemErrorEntry': _createOperationItemErrorEntryBridge,
       'OperationalMonitoring': _createOperationalMonitoringBridge,
       'OperationalPainPoints': _createOperationalPainPointsBridge,
       'OperationsRequirements': _createOperationsRequirementsBridge,
@@ -8955,6 +8960,7 @@ class SomV0Bridge {
       'OngoingTrainingEntryContentManagementForm': _createOngoingTrainingEntryContentManagementFormBridge,
       'OngoingTrainingEntryScheduleForm': _createOngoingTrainingEntryScheduleFormBridge,
       'OperationBindingEntryContentForm': _createOperationBindingEntryContentFormBridge,
+      'OperationItemErrorEntryContentForm': _createOperationItemErrorEntryContentFormBridge,
       'OperationalMonitoringAlertingForm': _createOperationalMonitoringAlertingFormBridge,
       'OperationalMonitoringAutomationForm': _createOperationalMonitoringAutomationFormBridge,
       'OperationalMonitoringContentForm': _createOperationalMonitoringContentFormBridge,
@@ -10938,6 +10944,7 @@ class SomV0Bridge {
       'OngoingTrainingEntry\$Nav': _createOngoingTrainingEntry$NavBridge,
       'OperatingEnvironment\$Nav': _createOperatingEnvironment$NavBridge,
       'OperationBindingEntry\$Nav': _createOperationBindingEntry$NavBridge,
+      'OperationItemErrorEntry\$Nav': _createOperationItemErrorEntry$NavBridge,
       'OperationalMonitoring\$Nav': _createOperationalMonitoring$NavBridge,
       'OperationalPainPoints\$Nav': _createOperationalPainPoints$NavBridge,
       'OperationsRequirements\$Nav': _createOperationsRequirements$NavBridge,
@@ -11821,6 +11828,7 @@ class SomV0Bridge {
       'ObjectStateEntry\$Id': _createObjectStateEntry$IdBridge,
       'OngoingTrainingEntry\$Id': _createOngoingTrainingEntry$IdBridge,
       'OperationBindingEntry\$Id': _createOperationBindingEntry$IdBridge,
+      'OperationItemErrorEntry\$Id': _createOperationItemErrorEntry$IdBridge,
       'OrgChangeRisks\$Id': _createOrgChangeRisks$IdBridge,
       'OrgImplementationActivity\$Id': _createOrgImplementationActivity$IdBridge,
       'OrganizationalChangeEntry\$Id': _createOrganizationalChangeEntry$IdBridge,
@@ -12798,6 +12806,7 @@ class SomV0Bridge {
       'OngoingTrainingEntry': $tom_som_dart_v0_1.OngoingTrainingEntry,
       'OperatingEnvironment': $tom_som_dart_v0_1.OperatingEnvironment,
       'OperationBindingEntry': $tom_som_dart_v0_1.OperationBindingEntry,
+      'OperationItemErrorEntry': $tom_som_dart_v0_1.OperationItemErrorEntry,
       'OperationalMonitoring': $tom_som_dart_v0_1.OperationalMonitoring,
       'OperationalPainPoints': $tom_som_dart_v0_1.OperationalPainPoints,
       'OperationsRequirements': $tom_som_dart_v0_1.OperationsRequirements,
@@ -14986,6 +14995,7 @@ class SomV0Bridge {
       'OngoingTrainingEntryContentManagementForm': $tom_som_dart_v0_1.OngoingTrainingEntryContentManagementForm,
       'OngoingTrainingEntryScheduleForm': $tom_som_dart_v0_1.OngoingTrainingEntryScheduleForm,
       'OperationBindingEntryContentForm': $tom_som_dart_v0_1.OperationBindingEntryContentForm,
+      'OperationItemErrorEntryContentForm': $tom_som_dart_v0_1.OperationItemErrorEntryContentForm,
       'OperationalMonitoringAlertingForm': $tom_som_dart_v0_1.OperationalMonitoringAlertingForm,
       'OperationalMonitoringAutomationForm': $tom_som_dart_v0_1.OperationalMonitoringAutomationForm,
       'OperationalMonitoringContentForm': $tom_som_dart_v0_1.OperationalMonitoringContentForm,
@@ -16969,6 +16979,7 @@ class SomV0Bridge {
       'OngoingTrainingEntry\$Nav': $tom_som_dart_v0_2.OngoingTrainingEntry$Nav,
       'OperatingEnvironment\$Nav': $tom_som_dart_v0_2.OperatingEnvironment$Nav,
       'OperationBindingEntry\$Nav': $tom_som_dart_v0_2.OperationBindingEntry$Nav,
+      'OperationItemErrorEntry\$Nav': $tom_som_dart_v0_2.OperationItemErrorEntry$Nav,
       'OperationalMonitoring\$Nav': $tom_som_dart_v0_2.OperationalMonitoring$Nav,
       'OperationalPainPoints\$Nav': $tom_som_dart_v0_2.OperationalPainPoints$Nav,
       'OperationsRequirements\$Nav': $tom_som_dart_v0_2.OperationsRequirements$Nav,
@@ -17852,6 +17863,7 @@ class SomV0Bridge {
       'ObjectStateEntry\$Id': $tom_som_dart_v0_2.ObjectStateEntry$Id,
       'OngoingTrainingEntry\$Id': $tom_som_dart_v0_2.OngoingTrainingEntry$Id,
       'OperationBindingEntry\$Id': $tom_som_dart_v0_2.OperationBindingEntry$Id,
+      'OperationItemErrorEntry\$Id': $tom_som_dart_v0_2.OperationItemErrorEntry$Id,
       'OrgChangeRisks\$Id': $tom_som_dart_v0_2.OrgChangeRisks$Id,
       'OrgImplementationActivity\$Id': $tom_som_dart_v0_2.OrgImplementationActivity$Id,
       'OrganizationalChangeEntry\$Id': $tom_som_dart_v0_2.OrganizationalChangeEntry$Id,
@@ -18830,6 +18842,7 @@ class SomV0Bridge {
       'OngoingTrainingEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OperatingEnvironment': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OperationBindingEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'OperationItemErrorEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OperationalMonitoring': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OperationalPainPoints': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OperationsRequirements': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -21018,6 +21031,7 @@ class SomV0Bridge {
       'OngoingTrainingEntryContentManagementForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OngoingTrainingEntryScheduleForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OperationBindingEntryContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'OperationItemErrorEntryContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OperationalMonitoringAlertingForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OperationalMonitoringAutomationForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OperationalMonitoringContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -23001,6 +23015,7 @@ class SomV0Bridge {
       'OngoingTrainingEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OperatingEnvironment\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OperationBindingEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'OperationItemErrorEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OperationalMonitoring\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OperationalPainPoints\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OperationsRequirements\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -23884,6 +23899,7 @@ class SomV0Bridge {
       'ObjectStateEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OngoingTrainingEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OperationBindingEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'OperationItemErrorEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OrgChangeRisks\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OrgImplementationActivity\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OrganizationalChangeEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -24865,6 +24881,7 @@ class SomV0Bridge {
       'OngoingTrainingEntry': ['SomNode'],
       'OperatingEnvironment': ['SomNode'],
       'OperationBindingEntry': ['SomNode'],
+      'OperationItemErrorEntry': ['SomNode'],
       'OperationalMonitoring': ['SomNode'],
       'OperationalPainPoints': ['SomNode'],
       'OperationsRequirements': ['SomNode'],
@@ -27053,6 +27070,7 @@ class SomV0Bridge {
       'OngoingTrainingEntryContentManagementForm': ['SomNode'],
       'OngoingTrainingEntryScheduleForm': ['SomNode'],
       'OperationBindingEntryContentForm': ['SomNode'],
+      'OperationItemErrorEntryContentForm': ['SomNode'],
       'OperationalMonitoringAlertingForm': ['SomNode'],
       'OperationalMonitoringAutomationForm': ['SomNode'],
       'OperationalMonitoringContentForm': ['SomNode'],
@@ -29035,6 +29053,7 @@ class SomV0Bridge {
       'OngoingTrainingEntry\$Nav': ['SomMetaRef'],
       'OperatingEnvironment\$Nav': ['SomMetaRef'],
       'OperationBindingEntry\$Nav': ['SomMetaRef'],
+      'OperationItemErrorEntry\$Nav': ['SomMetaRef'],
       'OperationalMonitoring\$Nav': ['SomMetaRef'],
       'OperationalPainPoints\$Nav': ['SomMetaRef'],
       'OperationsRequirements\$Nav': ['SomMetaRef'],
@@ -29918,6 +29937,7 @@ class SomV0Bridge {
       'ObjectStateEntry\$Id': ['SomMetaRef'],
       'OngoingTrainingEntry\$Id': ['SomMetaRef'],
       'OperationBindingEntry\$Id': ['SomMetaRef'],
+      'OperationItemErrorEntry\$Id': ['SomMetaRef'],
       'OrgChangeRisks\$Id': ['SomMetaRef'],
       'OrgImplementationActivity\$Id': ['SomMetaRef'],
       'OrganizationalChangeEntry\$Id': ['SomMetaRef'],
@@ -80636,6 +80656,68 @@ BridgedClass _createOperationBindingEntryBridge() {
 }
 
 // =============================================================================
+// OperationItemErrorEntry Bridge
+// =============================================================================
+
+BridgedClass _createOperationItemErrorEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.OperationItemErrorEntry,
+    name: 'OperationItemErrorEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.OperationItemErrorEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'OperationItemErrorEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(positional, 0, 'doc', 'OperationItemErrorEntry');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'OperationItemErrorEntry');
+        return $tom_som_dart_v0_1.OperationItemErrorEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').content,
+      'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').doc,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').path,
+      'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').isEmpty,
+      'canHaveContent': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').canHaveContent,
+      '\$sectionId': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').$sectionId,
+      '\$headline': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').$headline,
+      '\$codeSpec': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').$codeSpec,
+      '\$units': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
+      '\$headline': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').$headline = D4.extractBridgedArgOrNull<String>(value, '\\\$headline'),
+      '\$codeSpec': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').$codeSpec = D4.extractBridgedArgOrNull<String>(value, '\\\$codeSpec'),
+      '\$units': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntry>(target, 'OperationItemErrorEntry').$units = D4.extractBridgedArgOrNull<String>(value, '\\\$units'),
+    },
+    constructorSignatures: {
+      '': 'OperationItemErrorEntry(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'OperationItemErrorEntryContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // OperationalMonitoring Bridge
 // =============================================================================
 
@@ -101845,6 +101927,7 @@ BridgedClass _createServerOperationEntryBridge() {
       'authorization': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(target, 'ServerOperationEntry').authorization,
       'requestMembers': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(target, 'ServerOperationEntry').requestMembers,
       'responseMembers': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(target, 'ServerOperationEntry').responseMembers,
+      'itemErrorCodes': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(target, 'ServerOperationEntry').itemErrorCodes,
       'bindings': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(target, 'ServerOperationEntry').bindings,
       'controls': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(target, 'ServerOperationEntry').controls,
       'preconditions': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(target, 'ServerOperationEntry').preconditions,
@@ -101881,6 +101964,7 @@ BridgedClass _createServerOperationEntryBridge() {
       'authorization': 'AuthorizationRequirementSpec get authorization',
       'requestMembers': 'SomList<ServerOperationMemberEntry> get requestMembers',
       'responseMembers': 'SomList<ServerOperationMemberEntry> get responseMembers',
+      'itemErrorCodes': 'SomList<OperationItemErrorEntry> get itemErrorCodes',
       'bindings': 'SomList<OperationBindingEntry> get bindings',
       'controls': 'ServerOperationEntryControlsForm get controls',
       'preconditions': 'String get preconditions',
@@ -257806,6 +257890,96 @@ BridgedClass _createOperationBindingEntryContentFormBridge() {
 }
 
 // =============================================================================
+// OperationItemErrorEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createOperationItemErrorEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.OperationItemErrorEntryContentForm,
+    name: 'OperationItemErrorEntryContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.OperationItemErrorEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'OperationItemErrorEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(positional, 0, 'doc', 'OperationItemErrorEntryContentForm');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'OperationItemErrorEntryContentForm');
+        return $tom_som_dart_v0_1.OperationItemErrorEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').canHaveContent,
+      'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').content,
+      'code': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').code,
+      'itemTypes': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').itemTypes,
+      'reportedIn': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').reportedIn,
+      'meaning': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').meaning,
+      'itemOutcome': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').itemOutcome,
+      'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').doc,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').path,
+      'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').isEmpty,
+      '\$sectionId': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').$sectionId,
+      '\$headline': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').$headline,
+      '\$codeSpec': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').$codeSpec,
+      '\$units': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').$units,
+    },
+    setters: {
+      'content': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').content = D4.extractBridgedArg<String>(value, 'content'),
+      'code': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').code = D4.extractBridgedArg<String>(value, 'code'),
+      'itemTypes': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').itemTypes = D4.extractBridgedArg<String>(value, 'itemTypes'),
+      'reportedIn': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').reportedIn = D4.extractBridgedArg<String>(value, 'reportedIn'),
+      'meaning': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').meaning = D4.extractBridgedArg<String>(value, 'meaning'),
+      'itemOutcome': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').itemOutcome = D4.extractBridgedArg<String>(value, 'itemOutcome'),
+      '\$sectionId': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
+      '\$headline': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').$headline = D4.extractBridgedArgOrNull<String>(value, '\\\$headline'),
+      '\$codeSpec': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').$codeSpec = D4.extractBridgedArgOrNull<String>(value, '\\\$codeSpec'),
+      '\$units': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.OperationItemErrorEntryContentForm>(target, 'OperationItemErrorEntryContentForm').$units = D4.extractBridgedArgOrNull<String>(value, '\\\$units'),
+    },
+    constructorSignatures: {
+      '': 'OperationItemErrorEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'code': 'String get code',
+      'itemTypes': 'String get itemTypes',
+      'reportedIn': 'String get reportedIn',
+      'meaning': 'String get meaning',
+      'itemOutcome': 'String get itemOutcome',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'code': 'set code(String value)',
+      'itemTypes': 'set itemTypes(String value)',
+      'reportedIn': 'set reportedIn(String value)',
+      'meaning': 'set meaning(String value)',
+      'itemOutcome': 'set itemOutcome(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // OperationalMonitoringAlertingForm Bridge
 // =============================================================================
 
@@ -398234,6 +398408,42 @@ BridgedClass _createOperationBindingEntry$NavBridge() {
 }
 
 // =============================================================================
+// OperationItemErrorEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createOperationItemErrorEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.OperationItemErrorEntry$Nav,
+    name: 'OperationItemErrorEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.OperationItemErrorEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'OperationItemErrorEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(positional, 0, 'tree', 'OperationItemErrorEntry\$Nav');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'OperationItemErrorEntry\$Nav');
+        return $tom_som_dart_v0_2.OperationItemErrorEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.OperationItemErrorEntry$Nav>(target, 'OperationItemErrorEntry\$Nav').content,
+      'tree': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.OperationItemErrorEntry$Nav>(target, 'OperationItemErrorEntry\$Nav').tree,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.OperationItemErrorEntry$Nav>(target, 'OperationItemErrorEntry\$Nav').path,
+      'meta': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.OperationItemErrorEntry$Nav>(target, 'OperationItemErrorEntry\$Nav').meta,
+    },
+    constructorSignatures: {
+      '': 'OperationItemErrorEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // OperationalMonitoring$Nav Bridge
 // =============================================================================
 
@@ -411102,6 +411312,7 @@ BridgedClass _createServerOperationEntry$NavBridge() {
       'authorization': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(target, 'ServerOperationEntry\$Nav').authorization,
       'requestMembers': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(target, 'ServerOperationEntry\$Nav').requestMembers,
       'responseMembers': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(target, 'ServerOperationEntry\$Nav').responseMembers,
+      'itemErrorCodes': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(target, 'ServerOperationEntry\$Nav').itemErrorCodes,
       'bindings': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(target, 'ServerOperationEntry\$Nav').bindings,
       'controls': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(target, 'ServerOperationEntry\$Nav').controls,
       'preconditions': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(target, 'ServerOperationEntry\$Nav').preconditions,
@@ -411119,6 +411330,7 @@ BridgedClass _createServerOperationEntry$NavBridge() {
       'authorization': 'AuthorizationRequirementSpec\$Nav get authorization',
       'requestMembers': 'SomListMetaRef<ServerOperationMemberEntry\$Nav> get requestMembers',
       'responseMembers': 'SomListMetaRef<ServerOperationMemberEntry\$Nav> get responseMembers',
+      'itemErrorCodes': 'SomListMetaRef<OperationItemErrorEntry\$Nav> get itemErrorCodes',
       'bindings': 'SomListMetaRef<OperationBindingEntry\$Nav> get bindings',
       'controls': 'SomMetaRef get controls',
       'preconditions': 'SomMetaRef get preconditions',
@@ -440900,6 +441112,40 @@ BridgedClass _createOperationBindingEntry$IdBridge() {
 }
 
 // =============================================================================
+// OperationItemErrorEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createOperationItemErrorEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.OperationItemErrorEntry$Id,
+    name: 'OperationItemErrorEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.OperationItemErrorEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'OperationItemErrorEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(positional, 0, 'tree', 'OperationItemErrorEntry\$Id');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'OperationItemErrorEntry\$Id');
+        return $tom_som_dart_v0_2.OperationItemErrorEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.OperationItemErrorEntry$Id>(target, 'OperationItemErrorEntry\$Id').tree,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.OperationItemErrorEntry$Id>(target, 'OperationItemErrorEntry\$Id').path,
+      'meta': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.OperationItemErrorEntry$Id>(target, 'OperationItemErrorEntry\$Id').meta,
+    },
+    constructorSignatures: {
+      '': 'OperationItemErrorEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // OrgChangeRisks$Id Bridge
 // =============================================================================
 
@@ -446466,6 +446712,7 @@ BridgedClass _createServerOperationEntry$IdBridge() {
       'AZLVL_LEVE_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(target, 'ServerOperationEntry\$Id').AZLVL_LEVE_LST,
       'SVOPM_REQM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(target, 'ServerOperationEntry\$Id').SVOPM_REQM_LST,
       'SVOPM_RESM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(target, 'ServerOperationEntry\$Id').SVOPM_RESM_LST,
+      'SVOIE_CODE_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(target, 'ServerOperationEntry\$Id').SVOIE_CODE_LST,
       'SVOBI_BIND_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(target, 'ServerOperationEntry\$Id').SVOBI_BIND_LST,
       'SVOCT': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(target, 'ServerOperationEntry\$Id').SVOCT,
       'SVOPRE': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(target, 'ServerOperationEntry\$Id').SVOPRE,
@@ -446488,6 +446735,7 @@ BridgedClass _createServerOperationEntry$IdBridge() {
       'AZLVL_LEVE_LST': 'SomListMetaRef<GradedAccessLevelEntry\$Id> get AZLVL_LEVE_LST',
       'SVOPM_REQM_LST': 'SomListMetaRef<ServerOperationMemberEntry\$Id> get SVOPM_REQM_LST',
       'SVOPM_RESM_LST': 'SomListMetaRef<ServerOperationMemberEntry\$Id> get SVOPM_RESM_LST',
+      'SVOIE_CODE_LST': 'SomListMetaRef<OperationItemErrorEntry\$Id> get SVOIE_CODE_LST',
       'SVOBI_BIND_LST': 'SomListMetaRef<OperationBindingEntry\$Id> get SVOBI_BIND_LST',
       'SVOCT': 'SomMetaRef get SVOCT',
       'SVOPRE': 'SomMetaRef get SVOPRE',

@@ -1576,35 +1576,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.28"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.29"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.28"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.29"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.28"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.29"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.28"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.29"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.28"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.29"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.28"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.29"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.28"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.29"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.28"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.29"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.28"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.29"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.28"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.29"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.28"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.29"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.28"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.29"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.28"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.29"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.28"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.29"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.28"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.29"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -2319,6 +2319,7 @@ typedef struct { SomNode node; } OnboardingHelp;
 typedef struct { SomNode node; } OngoingTrainingEntry;
 typedef struct { SomNode node; } OperatingEnvironment;
 typedef struct { SomNode node; } OperationBindingEntry;
+typedef struct { SomNode node; } OperationItemErrorEntry;
 typedef struct { SomNode node; } OperationalMonitoring;
 typedef struct { SomNode node; } OperationalPainPoints;
 typedef struct { SomNode node; } OperationsRequirements;
@@ -4507,6 +4508,7 @@ typedef struct { SomNode node; } OngoingTrainingEntryContentForm;
 typedef struct { SomNode node; } OngoingTrainingEntryContentManagementForm;
 typedef struct { SomNode node; } OngoingTrainingEntryScheduleForm;
 typedef struct { SomNode node; } OperationBindingEntryContentForm;
+typedef struct { SomNode node; } OperationItemErrorEntryContentForm;
 typedef struct { SomNode node; } OperationalMonitoringAlertingForm;
 typedef struct { SomNode node; } OperationalMonitoringAutomationForm;
 typedef struct { SomNode node; } OperationalMonitoringContentForm;
@@ -21805,6 +21807,24 @@ OperationBindingEntryContentForm operation_binding_entry_content(const Operation
 // Returns the list view; element type: BindingParameterEntry (construct from item paths).
 SomList operation_binding_entry_parameters(const OperationBindingEntry *self);
 
+// An error code a server operation reports for a single item (form).
+//
+// The operation acts on several items and leaves this one undone — protected
+// by a rule, over a quota, refused by a later dispatch — while the call
+// itself succeeds; the code is reported for the item inside the answer or the
+// task report. One entry per code: which items it applies to, where it is
+// reported, what it means and what happens to the item. A code the whole
+// call is refused with belongs in the operation's `errorCodes` instead.
+// Binds a OperationItemErrorEntry facade to a document and a path (path copied).
+void operation_item_error_entry_init(OperationItemErrorEntry *self, SpecDocument *doc, const char *path);
+void operation_item_error_entry_free(OperationItemErrorEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int operation_item_error_entry_can_have_content(const OperationItemErrorEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+OperationItemErrorEntryContentForm operation_item_error_entry_content(const OperationItemErrorEntry *self);
+
 // 11.4.3. Monitoring quality.
 // Binds a OperationalMonitoring facade to a document and a path (path copied).
 void operational_monitoring_init(OperationalMonitoring *self, SpecDocument *doc, const char *path);
@@ -28092,8 +28112,9 @@ ServerEnvironmentEntryLifecycleForm server_environment_entry_lifecycle(const Ser
 //
 // One entry in the [ServerOperationRegistry]: the operation name that
 // identifies it, its purpose, the data entity it primarily writes, its
-// authorization requirement, the error codes it may return, and the members
-// that make up its request and response shapes.
+// authorization requirement, the error codes it may return, the error codes
+// it reports per item, and the members that make up its request and response
+// shapes.
 //
 // The operation name is the join token the rest of the model references: the
 // ISC step entries cite it as the target of a client call (CE-SC), and the
@@ -28126,6 +28147,16 @@ SomList server_operation_entry_request_members(const ServerOperationEntry *self)
 // authored per operation.
 // Returns the list view; element type: ServerOperationMemberEntry (construct from item paths).
 SomList server_operation_entry_response_members(const ServerOperationEntry *self);
+// 7.9.x. Item Error Codes — the codes the operation reports per item
+// inside a successful answer or a task report.
+//
+// An operation that acts on many items (a bulk action, a review decision
+// over several items, a synchronization) may leave some of them undone and
+// report each with a code, while the call itself succeeds. Those codes are
+// not refusals of the call: they never reach the error arm of the Result
+// envelope, so they are not in `errorCodes`.
+// Returns the list view; element type: OperationItemErrorEntry (construct from item paths).
+SomList server_operation_entry_item_error_codes(const ServerOperationEntry *self);
 // 7.9.x. Protocol Bindings — the standard-protocol shapes this operation is
 // also served under, for third-party callers.
 //
@@ -58285,6 +58316,23 @@ char *operation_binding_entry_content_form_error_format(const OperationBindingEn
 void operation_binding_entry_content_form_set_error_format(OperationBindingEntryContentForm *self, const char *value);
 char *operation_binding_entry_content_form_served_interface(const OperationBindingEntryContentForm *self);
 void operation_binding_entry_content_form_set_served_interface(OperationBindingEntryContentForm *self, const char *value);
+
+// OperationItemErrorEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void operation_item_error_entry_content_form_init(OperationItemErrorEntryContentForm *self, SpecDocument *doc, const char *path);
+void operation_item_error_entry_content_form_free(OperationItemErrorEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *operation_item_error_entry_content_form_content(const OperationItemErrorEntryContentForm *self);
+void operation_item_error_entry_content_form_set_content(OperationItemErrorEntryContentForm *self, const char *value);
+char *operation_item_error_entry_content_form_code(const OperationItemErrorEntryContentForm *self);
+void operation_item_error_entry_content_form_set_code(OperationItemErrorEntryContentForm *self, const char *value);
+char *operation_item_error_entry_content_form_item_types(const OperationItemErrorEntryContentForm *self);
+void operation_item_error_entry_content_form_set_item_types(OperationItemErrorEntryContentForm *self, const char *value);
+char *operation_item_error_entry_content_form_reported_in(const OperationItemErrorEntryContentForm *self);
+void operation_item_error_entry_content_form_set_reported_in(OperationItemErrorEntryContentForm *self, const char *value);
+char *operation_item_error_entry_content_form_meaning(const OperationItemErrorEntryContentForm *self);
+void operation_item_error_entry_content_form_set_meaning(OperationItemErrorEntryContentForm *self, const char *value);
+char *operation_item_error_entry_content_form_item_outcome(const OperationItemErrorEntryContentForm *self);
+void operation_item_error_entry_content_form_set_item_outcome(OperationItemErrorEntryContentForm *self, const char *value);
 
 // OperationalMonitoringAlertingForm is the generated section facade for the `alerting` @Form section: its own `content` text followed by one typed member per form field.
 void operational_monitoring_alerting_form_init(OperationalMonitoringAlertingForm *self, SpecDocument *doc, const char *path);

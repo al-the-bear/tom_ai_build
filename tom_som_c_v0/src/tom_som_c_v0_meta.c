@@ -770,6 +770,7 @@ static SomMetaNode **meta_children_onboarding_help(SomStrList *stack, size_t *le
 static SomMetaNode **meta_children_ongoing_training_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_operating_environment(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_operation_binding_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_operation_item_error_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_operational_monitoring(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_operational_pain_points(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_operations_requirements(SomStrList *stack, size_t *len);
@@ -4685,6 +4686,7 @@ static void meta_build_operating_environment_constraints_and_dependencies(SomMet
 static void meta_build_operation_binding_entry_content(SomMetaNode *n);
 static void meta_build_operation_binding_entry_parameters(SomMetaNode *n);
 static void meta_build_operation_binding_entry_parameters_elem(SomMetaNode *n);
+static void meta_build_operation_item_error_entry_content(SomMetaNode *n);
 static void meta_build_operational_monitoring_content(SomMetaNode *n);
 static void meta_build_operational_monitoring_coverage(SomMetaNode *n);
 static void meta_build_operational_monitoring_automation(SomMetaNode *n);
@@ -5954,6 +5956,8 @@ static void meta_build_server_operation_entry_request_members(SomMetaNode *n);
 static void meta_build_server_operation_entry_request_members_elem(SomMetaNode *n);
 static void meta_build_server_operation_entry_response_members(SomMetaNode *n);
 static void meta_build_server_operation_entry_response_members_elem(SomMetaNode *n);
+static void meta_build_server_operation_entry_item_error_codes(SomMetaNode *n);
+static void meta_build_server_operation_entry_item_error_codes_elem(SomMetaNode *n);
 static void meta_build_server_operation_entry_bindings(SomMetaNode *n);
 static void meta_build_server_operation_entry_bindings_elem(SomMetaNode *n);
 static void meta_build_server_operation_entry_controls(SomMetaNode *n);
@@ -8651,6 +8655,11 @@ static void *meta_nav_factory_operation_binding_entry(const SomMetaTree *tree, c
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_operation_item_error_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_operation_item_error_entry *r = (som_nav_operation_item_error_entry *)malloc(sizeof(som_nav_operation_item_error_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_org_change_risks(const SomMetaTree *tree, const char *path) {
   som_nav_org_change_risks *r = (som_nav_org_change_risks *)malloc(sizeof(som_nav_org_change_risks));
   som_meta_ref_init(&r->ref, tree, path);
@@ -11343,6 +11352,11 @@ static void *meta_id_factory_ongoing_training_entry(const SomMetaTree *tree, con
 }
 static void *meta_id_factory_operation_binding_entry(const SomMetaTree *tree, const char *path) {
   som_id_operation_binding_entry *r = (som_id_operation_binding_entry *)malloc(sizeof(som_id_operation_binding_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_operation_item_error_entry(const SomMetaTree *tree, const char *path) {
+  som_id_operation_item_error_entry *r = (som_id_operation_item_error_entry *)malloc(sizeof(som_id_operation_item_error_entry));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -98650,6 +98664,55 @@ static void meta_build_operation_binding_entry_parameters_elem(SomMetaNode *n) {
   meta_set(&n->doc_comment, "Where a protocol binding finds one request member (form).\n\nThe entry's headline is the parameter's name on the wire — the `{name}`\ncapture, the query parameter, the body member or the header — and the form\nsays where it is found and which request member it supplies.");
   meta_set(&n->class_doc_comment, "Where a protocol binding finds one request member (form).\n\nThe entry's headline is the parameter's name on the wire — the `{name}`\ncapture, the query parameter, the body member or the header — and the form\nsays where it is found and which request member it supplies.");
 }
+static void meta_build_operation_item_error_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "OperationItemErrorEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 5;
+  n->form->fields = (SomFormFieldMeta *)calloc(5, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("code");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Code");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("ErrorCodeEntry.code from the error-code registry (ERCRG) the operation reports for an item it leaves undone");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("ERCEN.code");
+  n->form->fields[1].name = som_strdup("itemTypes");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Item Types");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("Comma-separated DataEntityEntry.entityName values of the items the code is reported for; leave empty when it applies to every item the operation acts on");
+  n->form->fields[1].order = 1;
+  n->form->fields[1].refers_to_len = 1;
+  n->form->fields[1].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[1].refers_to[0] = som_strdup("DAENT.entityName");
+  n->form->fields[2].name = som_strdup("reportedIn");
+  n->form->fields[2].type_name = som_strdup("String");
+  n->form->fields[2].description = som_strdup("Reported In");
+  n->form->fields[2].required = 0;
+  n->form->fields[2].hint = som_strdup("Where the code is reported: the response member that carries it per item, or the task report the operation writes");
+  n->form->fields[2].order = 2;
+  n->form->fields[3].name = som_strdup("meaning");
+  n->form->fields[3].type_name = som_strdup("String");
+  n->form->fields[3].description = som_strdup("Meaning");
+  n->form->fields[3].required = 1;
+  n->form->fields[3].hint = som_strdup("What the code says about the item: why it is left undone");
+  n->form->fields[3].order = 3;
+  n->form->fields[3].multi_paragraph = 1;
+  n->form->fields[4].name = som_strdup("itemOutcome");
+  n->form->fields[4].type_name = som_strdup("String");
+  n->form->fields[4].description = som_strdup("Item Outcome");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("What happens to the item: left as it is, skipped, partly done, retried later");
+  n->form->fields[4].order = 4;
+}
 static void meta_build_operational_monitoring_content(SomMetaNode *n) {
   meta_set(&n->class_name, "OperationalMonitoring");
   meta_set(&n->member_name, "content");
@@ -133397,6 +133460,30 @@ static void meta_build_server_operation_entry_response_members_elem(SomMetaNode 
   meta_set(&n->doc_comment, "A single member of an operation's request or response shape (form).\n\nOne named, typed member: its name, its type, whether it must be present, and\n— when the type is a domain concept rather than a primitive — the data\nentity or domain enum it draws from. The same shape serves both the request\nand the response side of a [ServerOperationEntry], so a member reads the\nsame way whichever direction it travels.");
   meta_set(&n->class_doc_comment, "A single member of an operation's request or response shape (form).\n\nOne named, typed member: its name, its type, whether it must be present, and\n— when the type is a domain concept rather than a primitive — the data\nentity or domain enum it draws from. The same shape serves both the request\nand the response side of a [ServerOperationEntry], so a member reads the\nsame way whichever direction it travels.");
 }
+static void meta_build_server_operation_entry_item_error_codes(SomMetaNode *n) {
+  meta_set(&n->class_name, "ServerOperationEntry");
+  meta_set(&n->member_name, "itemErrorCodes");
+  meta_set(&n->section_id, "SVOIE-CODE-LST");
+  meta_set(&n->section_id_pattern, "SVOIE-CODE-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "OperationItemErrorEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 4;
+  meta_set(&n->content_help, "Add one entry per error code the operation reports for a single item it leaves undone while the call succeeds. Leave empty when the operation reports no code per item.");
+  meta_set(&n->doc_comment, "7.9.x. Item Error Codes — the codes the operation reports per item\ninside a successful answer or a task report.\n\nAn operation that acts on many items (a bulk action, a review decision\nover several items, a synchronization) may leave some of them undone and\nreport each with a code, while the call itself succeeds. Those codes are\nnot refusals of the call: they never reach the error arm of the Result\nenvelope, so they are not in `errorCodes`.");
+  n->extra_len = 1;
+  n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
+  n->extra[0].annotation = som_strdup("StandardReferences");
+  n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC/IEEE 42010 — architecture description (interface contracts)\"],\"connotation\":\"The error codes this operation reports per item in a successful answer or a task report, each with the items it applies to and what it means.\"}", NULL);
+}
+static void meta_build_server_operation_entry_item_error_codes_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "OperationItemErrorEntry");
+  meta_set(&n->class_section_id, "SVOIE");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "OperationItemErrorEntry");
+  meta_set(&n->doc_comment, "An error code a server operation reports for a single item (form).\n\nThe operation acts on several items and leaves this one undone — protected\nby a rule, over a quota, refused by a later dispatch — while the call\nitself succeeds; the code is reported for the item inside the answer or the\ntask report. One entry per code: which items it applies to, where it is\nreported, what it means and what happens to the item. A code the whole\ncall is refused with belongs in the operation's `errorCodes` instead.");
+  meta_set(&n->class_doc_comment, "An error code a server operation reports for a single item (form).\n\nThe operation acts on several items and leaves this one undone — protected\nby a rule, over a quota, refused by a later dispatch — while the call\nitself succeeds; the code is reported for the item inside the answer or the\ntask report. One entry per code: which items it applies to, where it is\nreported, what it means and what happens to the item. A code the whole\ncall is refused with belongs in the operation's `errorCodes` instead.");
+}
 static void meta_build_server_operation_entry_bindings(SomMetaNode *n) {
   meta_set(&n->class_name, "ServerOperationEntry");
   meta_set(&n->member_name, "bindings");
@@ -133405,7 +133492,7 @@ static void meta_build_server_operation_entry_bindings(SomMetaNode *n) {
   n->kind = SOM_META_KIND_LIST;
   meta_set(&n->type_name, "OperationBindingEntry");
   n->has_serialization_order = 1;
-  n->serialization_order = 4;
+  n->serialization_order = 5;
   meta_set(&n->content_help, "Add one entry per HTTP shape the operation is served under for third-party callers (a REST administration API, for example). Leave empty when only the application's own client calls it.");
   meta_set(&n->doc_comment, "7.9.x. Protocol Bindings — the standard-protocol shapes this operation is\nalso served under, for third-party callers.\n\nThe operation itself keeps the `codespecs_mapping.md` §7 contract: the\napplication's own client calls it by name. A binding is a second shape of\nthe same operation — an HTTP method, a path, where each request member is\nfound, the success status and headers — and an operation may have several.");
   n->extra_len = 1;
@@ -133428,7 +133515,7 @@ static void meta_build_server_operation_entry_controls(SomMetaNode *n) {
   n->kind = SOM_META_KIND_FORM;
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
-  n->serialization_order = 5;
+  n->serialization_order = 6;
   meta_set(&n->doc_comment, "Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 8;
@@ -133512,7 +133599,7 @@ static void meta_build_server_operation_entry_preconditions(SomMetaNode *n) {
   n->kind = SOM_META_KIND_CONTENT;
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
-  n->serialization_order = 6;
+  n->serialization_order = 7;
   n->content_type = (SomContentTypeMeta *)calloc(1, sizeof(SomContentTypeMeta));
   n->content_type->type = som_strdup("text");
   n->content_type->description = som_strdup("");
@@ -133526,7 +133613,7 @@ static void meta_build_server_operation_entry_postconditions(SomMetaNode *n) {
   n->kind = SOM_META_KIND_CONTENT;
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
-  n->serialization_order = 7;
+  n->serialization_order = 8;
   n->content_type = (SomContentTypeMeta *)calloc(1, sizeof(SomContentTypeMeta));
   n->content_type->type = som_strdup("text");
   n->content_type->description = som_strdup("");
@@ -133540,7 +133627,7 @@ static void meta_build_server_operation_entry_examples_and_criteria(SomMetaNode 
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "ExamplesAndCriteria");
   n->has_serialization_order = 1;
-  n->serialization_order = 8;
+  n->serialization_order = 9;
   meta_set(&n->doc_comment, "The examples and criteria that state this item's behaviour precisely\nenough to derive its tests.");
   meta_set(&n->class_doc_comment, "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.");
 }
@@ -133608,7 +133695,7 @@ static void meta_build_server_operation_registry_content(SomMetaNode *n) {
   n->content_type = (SomContentTypeMeta *)calloc(1, sizeof(SomContentTypeMeta));
   n->content_type->type = som_strdup("text");
   n->content_type->description = som_strdup("");
-  meta_set(&n->content_help, "Catalogue the operations the system itself answers. Add one entry per\noperation; each one declares:\n- the **operation name** — the single identifier callers use,\n- the **request members** and **response members** that make up its shapes,\n- the **primary data entity** it writes (this determines which service unit\n  owns it — never list ownership by hand),\n- its **authorization requirement**,\n- the **error codes** it may return, from the error-code registry (ERCRG).\n\nDo **not** author a transport method, a path or response status codes on the\noperation: the operation name carries the intent, and every outcome — success\nor structured error — is returned in the Result envelope (RSLTE). When third\nparties call an operation in a standard HTTP shape, add a **protocol binding**\nto the operation instead; when the system enables a standard protocol server\nthe framework provides (OIDC, SCIM, SAML, Shared Signals, OpenID4VP), list it under **protocol features** with\nthe hooks the system implements.\n\nThis registry is for the system's **own** operations. Interfaces to third-party\nsystems are inventoried under External Interfaces (EXIN) instead.\n");
+  meta_set(&n->content_help, "Catalogue the operations the system itself answers. Add one entry per\noperation; each one declares:\n- the **operation name** — the single identifier callers use,\n- the **request members** and **response members** that make up its shapes,\n- the **primary data entity** it writes (this determines which service unit\n  owns it — never list ownership by hand),\n- its **authorization requirement**,\n- the **error codes** it may return, from the error-code registry (ERCRG),\n- the **item error codes** it reports per item when it leaves an item undone\n  while the call succeeds, each with the items it applies to and its meaning.\n\nDo **not** author a transport method, a path or response status codes on the\noperation: the operation name carries the intent, and every outcome — success\nor structured error — is returned in the Result envelope (RSLTE). When third\nparties call an operation in a standard HTTP shape, add a **protocol binding**\nto the operation instead; when the system enables a standard protocol server\nthe framework provides (OIDC, SCIM, SAML, Shared Signals, OpenID4VP), list it under **protocol features** with\nthe hooks the system implements.\n\nThis registry is for the system's **own** operations. Interfaces to third-party\nsystems are inventoried under External Interfaces (EXIN) instead.\n");
   meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
 }
 static void meta_build_server_operation_registry_operations(SomMetaNode *n) {
@@ -133632,8 +133719,8 @@ static void meta_build_server_operation_registry_operations_elem(SomMetaNode *n)
   meta_set(&n->class_section_id, "SVOPE");
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "ServerOperationEntry");
-  meta_set(&n->doc_comment, "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, and the members\nthat make up its request and response shapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).");
-  meta_set(&n->class_doc_comment, "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, and the members\nthat make up its request and response shapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).");
+  meta_set(&n->doc_comment, "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, the error codes\nit reports per item, and the members that make up its request and response\nshapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).");
+  meta_set(&n->class_doc_comment, "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, the error codes\nit reports per item, and the members that make up its request and response\nshapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).");
 }
 static void meta_build_server_operation_registry_protocol_features(SomMetaNode *n) {
   meta_set(&n->class_name, "ServerOperationRegistry");
@@ -186323,6 +186410,19 @@ static SomMetaNode **meta_children_operation_binding_entry(SomStrList *stack, si
   return arr;
 }
 
+static SomMetaNode **meta_children_operation_item_error_entry(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_operation_item_error_entry_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_operational_monitoring(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -193884,6 +193984,12 @@ static SomMetaNode **meta_children_server_operation_entry(SomStrList *stack, siz
     SomMetaNode *ln = som_meta_node_new();
     meta_build_server_operation_entry_response_members(ln);
     ln->element_node = meta_cx("ServerOperationMemberEntry", stack, meta_children_server_operation_member_entry, meta_build_server_operation_entry_response_members_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_server_operation_entry_item_error_codes(ln);
+    ln->element_node = meta_cx("OperationItemErrorEntry", stack, meta_children_operation_item_error_entry, meta_build_server_operation_entry_item_error_codes_elem);
     meta_push(&arr, len, &cap, ln);
   }
   {
@@ -222835,6 +222941,13 @@ SomListMetaRef operation_binding_entry_nav_parameters(som_nav_operation_binding_
   free(path);
   return out;
 }
+SomMetaRef operation_item_error_entry_nav_content(som_nav_operation_item_error_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef operational_monitoring_nav_content(som_nav_operational_monitoring x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -230693,6 +230806,13 @@ SomListMetaRef server_operation_entry_nav_response_members(som_nav_server_operat
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "SVOPM-RESM-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_server_operation_member_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef server_operation_entry_nav_item_error_codes(som_nav_server_operation_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SVOIE-CODE-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_operation_item_error_entry);
   free(path);
   return out;
 }
@@ -269397,6 +269517,13 @@ SomListMetaRef server_operation_entry_id_svopm_resm_lst(som_id_server_operation_
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "SVOPM-RESM-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_server_operation_member_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef server_operation_entry_id_svoie_code_lst(som_id_server_operation_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SVOIE-CODE-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_operation_item_error_entry);
   free(path);
   return out;
 }

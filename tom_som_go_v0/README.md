@@ -32,25 +32,25 @@ Everything generated here is derived from the `tom_specs_model` Dart model and r
 Fetch the facade at a version tag (it pulls in `tom_som_go_runtime`):
 
 ```bash
-go get github.com/al-the-bear/tom_ai_build/tom_som_go_v0@v1.28.0
+go get github.com/al-the-bear/tom_ai_build/tom_som_go_v0@v1.29.0
 ```
 
 or pin it in your `go.mod`:
 
 ```go
-require github.com/al-the-bear/tom_ai_build/tom_som_go_v0 v1.28.0
+require github.com/al-the-bear/tom_ai_build/tom_som_go_v0 v1.29.0
 ```
 
-`tom_som_go_v0` and `tom_som_go_runtime` both carry version `1.28.0`, taken from the TomSpecs model version — pin them together. Every other dependency route (git, path, vendored, build-from-source) is in [readme_howtointegrate.md](readme_howtointegrate.md).
+`tom_som_go_v0` and `tom_som_go_runtime` both carry version `1.29.0`, taken from the TomSpecs model version — pin them together. Every other dependency route (git, path, vendored, build-from-source) is in [readme_howtointegrate.md](readme_howtointegrate.md).
 
 ## Features
 
 ### Document roots
 
-Each root is a whole TomSpecs document, and the first segment of every path beneath it is its section id. Construct the root you need over a `SpecDocument`; the 1298 model classes are reached through it.
+Each root is a whole TomSpecs document, and the first segment of every path beneath it is its section id. Construct the root you need over a `SpecDocument`; the 1299 model classes are reached through it.
 
 | Section id | Document | Generated root type |
-| --- | --- | --- |
+| ---------- | -------- | ------------------- |
 | `SBP` | Solution Blueprint | `D00SolutionBlueprint` |
 | `CLA` | Current Landscape Assessment | `D01CurrentLandscapeAssessment` |
 | `TOM` | Target Operating Model | `D02TargetOperatingModel` |
@@ -69,7 +69,7 @@ Each root is a whole TomSpecs document, and the first segment of every path bene
 
 ## Quick start
 
-Add `tom_som_go_v0` to your module (`go get github.com/al-the-bear/tom_ai_build/tom_som_go_v0@v1.28.0`), then:
+Add `tom_som_go_v0` to your module (`go get github.com/al-the-bear/tom_ai_build/tom_som_go_v0@v1.29.0`), then:
 
 ```go
 import (
@@ -97,7 +97,7 @@ Prints `A platform that unifies our fragmented order systems.` — the value jus
 ## Examples
 
 | Sample | Demonstrates |
-| --- | --- |
+| ------ | ------------ |
 | [`a_typed_access`](examples/a_typed_access) | The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection. |
 | [`b_generic_document`](examples/b_generic_document) | The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization. |
 | [`c_reflection_metadata`](examples/c_reflection_metadata) | The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on. |
@@ -188,7 +188,7 @@ dart run tom_specs_clitool/bin/tomspecs.dart :som-generate
 ```
 
 | Type | Responsibility |
-| --- | --- |
+| ---- | -------------- |
 | `D00SolutionBlueprint` … | The generated document roots — one per row of the table above, each the typed entry point to a whole document. |
 | `SomNode` | The base every generated section type extends: a document plus the path prefix this section is rooted at. |
 | `SomScalar` | One item of a scalar list: its string value, read and written at the item's own path. |
@@ -246,7 +246,7 @@ The same shape repeats for all nine languages; the corpus at the bottom is share
 
 ## Status
 
-Version **1.28.0**, tracking the TomSpecs model version and matching `tom_som_go_runtime`. Generated surface: 15 document roots, 1298 model classes. Verify the package with:
+Version **1.29.0**, tracking the TomSpecs model version and matching `tom_som_go_runtime`. Generated surface: 15 document roots, 1299 model classes. Verify the package with:
 
 ```bash
 go build ./...

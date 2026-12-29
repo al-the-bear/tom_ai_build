@@ -63604,6 +63604,40 @@ public final class TomSomV0Meta {
     }
   }
 
+  // OperationItemErrorEntryNav holds the dot-notation accessors of `OperationItemErrorEntry` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class OperationItemErrorEntryNav extends SomMetaRef {
+    public OperationItemErrorEntryNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `OperationItemErrorEntry` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("OperationItemErrorEntry", SomMetaKind.FORM, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        n.form = new SomFormMeta(Arrays.asList(
+            new SomFormFieldMeta("code", "String", "Code", true, "ErrorCodeEntry.code from the error-code registry (ERCRG) the operation reports for an item it leaves undone", 0, java.util.List.of(), java.util.List.of("ERCEN.code")),
+            new SomFormFieldMeta("itemTypes", "String", "Item Types", false, "Comma-separated DataEntityEntry.entityName values of the items the code is reported for; leave empty when it applies to every item the operation acts on", 1, java.util.List.of(), java.util.List.of("DAENT.entityName")),
+            new SomFormFieldMeta("reportedIn", "String", "Reported In", false, "Where the code is reported: the response member that carries it per item, or the task report the operation writes", 2),
+            new SomFormFieldMeta("meaning", "String", "Meaning", true, "What the code says about the item: why it is left undone", 3, java.util.List.of(), java.util.List.of(), false, true),
+            new SomFormFieldMeta("itemOutcome", "String", "Item Outcome", false, "What happens to the item: left as it is, skipped, partly done, retried later", 4)));
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
+    }
+  }
+
   // OperationalMonitoringNav holds the dot-notation accessors of `OperationalMonitoring` (SOM §8).
   // Every method is one navigable position: `.path` is the absolute document
   // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
@@ -88339,11 +88373,31 @@ public final class TomSomV0Meta {
         out.add(n);
       }
       {
+        SomMetaNode n = new SomMetaNode("ServerOperationEntry", SomMetaKind.LIST, "OperationItemErrorEntry");
+        n.memberName = "itemErrorCodes";
+        n.sectionId = "SVOIE-CODE-LST";
+        n.sectionIdPattern = "SVOIE-CODE-xxx";
+        n.serializationOrder = 4;
+        n.contentHelp = "Add one entry per error code the operation reports for a single item it leaves undone while the call succeeds. Leave empty when the operation reports no code per item.";
+        n.docComment = "7.9.x. Item Error Codes — the codes the operation reports per item\ninside a successful answer or a task report.\n\nAn operation that acts on many items (a bulk action, a review decision\nover several items, a synchronization) may leave some of them undone and\nreport each with a code, while the call itself succeeds. Those codes are\nnot refusals of the call: they never reach the error arm of the Result\nenvelope, so they are not in `errorCodes`.";
+        n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("ISO/IEC/IEEE 42010 — architecture description (interface contracts)"), "connotation", "The error codes this operation reports per item in a successful answer or a task report, each with the items it applies to and what it means.")));
+        n.elementNode = metaCx("OperationItemErrorEntry", s, OperationItemErrorEntryNav::metaChildren, (r, c) -> {
+          SomMetaNode e = new SomMetaNode("OperationItemErrorEntry", SomMetaKind.COMPLEX, "OperationItemErrorEntry");
+          e.classSectionId = "SVOIE";
+          e.docComment = "An error code a server operation reports for a single item (form).\n\nThe operation acts on several items and leaves this one undone — protected\nby a rule, over a quota, refused by a later dispatch — while the call\nitself succeeds; the code is reported for the item inside the answer or the\ntask report. One entry per code: which items it applies to, where it is\nreported, what it means and what happens to the item. A code the whole\ncall is refused with belongs in the operation's `errorCodes` instead.";
+          e.classDocComment = "An error code a server operation reports for a single item (form).\n\nThe operation acts on several items and leaves this one undone — protected\nby a rule, over a quota, refused by a later dispatch — while the call\nitself succeeds; the code is reported for the item inside the answer or the\ntask report. One entry per code: which items it applies to, where it is\nreported, what it means and what happens to the item. A code the whole\ncall is refused with belongs in the operation's `errorCodes` instead.";
+          e.recursive = r;
+          e.children = c;
+          return e;
+        });
+        out.add(n);
+      }
+      {
         SomMetaNode n = new SomMetaNode("ServerOperationEntry", SomMetaKind.LIST, "OperationBindingEntry");
         n.memberName = "bindings";
         n.sectionId = "SVOBI-BIND-LST";
         n.sectionIdPattern = "SVOBI-BIND-xxx";
-        n.serializationOrder = 4;
+        n.serializationOrder = 5;
         n.contentHelp = "Add one entry per HTTP shape the operation is served under for third-party callers (a REST administration API, for example). Leave empty when only the application's own client calls it.";
         n.docComment = "7.9.x. Protocol Bindings — the standard-protocol shapes this operation is\nalso served under, for third-party callers.\n\nThe operation itself keeps the `codespecs_mapping.md` §7 contract: the\napplication's own client calls it by name. A binding is a second shape of\nthe same operation — an HTTP method, a path, where each request member is\nfound, the success status and headers — and an operation may have several.";
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("RFC 9110 — HTTP semantics (methods, status codes, header fields)", "RFC 6570 — URI templates"), "connotation", "The HTTP shapes this operation is served under for third-party callers.")));
@@ -88362,7 +88416,7 @@ public final class TomSomV0Meta {
         SomMetaNode n = new SomMetaNode("ServerOperationEntry", SomMetaKind.FORM, "String");
         n.memberName = "controls";
         n.sectionId = "SVOCT";
-        n.serializationOrder = 5;
+        n.serializationOrder = 6;
         n.docComment = "Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("idempotency", "OperationIdempotency", "Idempotency", false, "Whether repeating the call repeats its effect", 0, java.util.List.of("idempotent", "idempotentWithKey", "notIdempotent")),
@@ -88379,7 +88433,7 @@ public final class TomSomV0Meta {
         SomMetaNode n = new SomMetaNode("ServerOperationEntry", SomMetaKind.CONTENT, "String");
         n.memberName = "preconditions";
         n.sectionId = "SVOPRE";
-        n.serializationOrder = 6;
+        n.serializationOrder = 7;
         n.contentType = new SomContentTypeMeta("text", "");
         n.contentHelp = "State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request.";
         n.docComment = "What must hold before the operation is called: the caller's state, the\ndata that must exist, the conditions on the request.";
@@ -88389,7 +88443,7 @@ public final class TomSomV0Meta {
         SomMetaNode n = new SomMetaNode("ServerOperationEntry", SomMetaKind.CONTENT, "String");
         n.memberName = "postconditions";
         n.sectionId = "SVOPOS";
-        n.serializationOrder = 7;
+        n.serializationOrder = 8;
         n.contentType = new SomContentTypeMeta("text", "");
         n.contentHelp = "State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on.";
         n.docComment = "What holds after the operation succeeded: the data changed, the state\nreached, what the caller may rely on.";
@@ -88399,7 +88453,7 @@ public final class TomSomV0Meta {
         SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.COMPLEX, "ExamplesAndCriteria");
         n.memberName = "examplesAndCriteria";
         n.classSectionId = "EXACR";
-        n.serializationOrder = 8;
+        n.serializationOrder = 9;
         n.docComment = "The examples and criteria that state this item's behaviour precisely\nenough to derive its tests.";
         n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
         n.recursive = r;
@@ -88423,6 +88477,10 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<ServerOperationMemberEntryNav> responseMembers() {
       return new SomListMetaRef<>(tree, path + "/SVOPM-RESM-LST", (t, p) -> new ServerOperationMemberEntryNav(t, p));
+    }
+
+    public SomListMetaRef<OperationItemErrorEntryNav> itemErrorCodes() {
+      return new SomListMetaRef<>(tree, path + "/SVOIE-CODE-LST", (t, p) -> new OperationItemErrorEntryNav(t, p));
     }
 
     public SomListMetaRef<OperationBindingEntryNav> bindings() {
@@ -88499,7 +88557,7 @@ public final class TomSomV0Meta {
         n.memberName = "content";
         n.serializationOrder = 0;
         n.contentType = new SomContentTypeMeta("text", "");
-        n.contentHelp = "Catalogue the operations the system itself answers. Add one entry per\noperation; each one declares:\n- the **operation name** — the single identifier callers use,\n- the **request members** and **response members** that make up its shapes,\n- the **primary data entity** it writes (this determines which service unit\n  owns it — never list ownership by hand),\n- its **authorization requirement**,\n- the **error codes** it may return, from the error-code registry (ERCRG).\n\nDo **not** author a transport method, a path or response status codes on the\noperation: the operation name carries the intent, and every outcome — success\nor structured error — is returned in the Result envelope (RSLTE). When third\nparties call an operation in a standard HTTP shape, add a **protocol binding**\nto the operation instead; when the system enables a standard protocol server\nthe framework provides (OIDC, SCIM, SAML, Shared Signals, OpenID4VP), list it under **protocol features** with\nthe hooks the system implements.\n\nThis registry is for the system's **own** operations. Interfaces to third-party\nsystems are inventoried under External Interfaces (EXIN) instead.\n";
+        n.contentHelp = "Catalogue the operations the system itself answers. Add one entry per\noperation; each one declares:\n- the **operation name** — the single identifier callers use,\n- the **request members** and **response members** that make up its shapes,\n- the **primary data entity** it writes (this determines which service unit\n  owns it — never list ownership by hand),\n- its **authorization requirement**,\n- the **error codes** it may return, from the error-code registry (ERCRG),\n- the **item error codes** it reports per item when it leaves an item undone\n  while the call succeeds, each with the items it applies to and its meaning.\n\nDo **not** author a transport method, a path or response status codes on the\noperation: the operation name carries the intent, and every outcome — success\nor structured error — is returned in the Result envelope (RSLTE). When third\nparties call an operation in a standard HTTP shape, add a **protocol binding**\nto the operation instead; when the system enables a standard protocol server\nthe framework provides (OIDC, SCIM, SAML, Shared Signals, OpenID4VP), list it under **protocol features** with\nthe hooks the system implements.\n\nThis registry is for the system's **own** operations. Interfaces to third-party\nsystems are inventoried under External Interfaces (EXIN) instead.\n";
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         out.add(n);
       }
@@ -88515,8 +88573,8 @@ public final class TomSomV0Meta {
         n.elementNode = metaCx("ServerOperationEntry", s, ServerOperationEntryNav::metaChildren, (r, c) -> {
           SomMetaNode e = new SomMetaNode("ServerOperationEntry", SomMetaKind.COMPLEX, "ServerOperationEntry");
           e.classSectionId = "SVOPE";
-          e.docComment = "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, and the members\nthat make up its request and response shapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).";
-          e.classDocComment = "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, and the members\nthat make up its request and response shapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).";
+          e.docComment = "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, the error codes\nit reports per item, and the members that make up its request and response\nshapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).";
+          e.classDocComment = "A single server operation (form + request/response members).\n\nOne entry in the [ServerOperationRegistry]: the operation name that\nidentifies it, its purpose, the data entity it primarily writes, its\nauthorization requirement, the error codes it may return, the error codes\nit reports per item, and the members that make up its request and response\nshapes.\n\nThe operation name is the join token the rest of the model references: the\nISC step entries cite it as the target of a client call (CE-SC), and the\nservice unit that owns the operation follows from\n`ServerOperationEntry.primaryDataEntity` rather than from a hand-written\nlist (`codespecs_mapping.md` §5.17).";
           e.recursive = r;
           e.children = c;
           return e;
@@ -131901,6 +131959,16 @@ public final class TomSomV0Meta {
     }
   }
 
+  // OperationItemErrorEntryId holds the ID-tree accessors of `OperationItemErrorEntry` (SOM §8): methods
+  // named by section id (`-` → `_`), hoisted through id-less members so every
+  // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
+  // surface.
+  public static final class OperationItemErrorEntryId extends SomMetaRef {
+    public OperationItemErrorEntryId(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+  }
+
   // OrgChangeRisksId holds the ID-tree accessors of `OrgChangeRisks` (SOM §8): methods
   // named by section id (`-` → `_`), hoisted through id-less members so every
   // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
@@ -134668,6 +134736,10 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<ServerOperationMemberEntryId> SVOPM_RESM_LST() {
       return new SomListMetaRef<>(tree, path + "/SVOPM-RESM-LST", (t, p) -> new ServerOperationMemberEntryId(t, p));
+    }
+
+    public SomListMetaRef<OperationItemErrorEntryId> SVOIE_CODE_LST() {
+      return new SomListMetaRef<>(tree, path + "/SVOIE-CODE-LST", (t, p) -> new OperationItemErrorEntryId(t, p));
     }
 
     public SomListMetaRef<OperationBindingEntryId> SVOBI_BIND_LST() {

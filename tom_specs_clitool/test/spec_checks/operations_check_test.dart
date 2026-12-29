@@ -109,6 +109,44 @@ void main() {
     expect(_report(doc), ['errorCodeNotListed $_workList/content purpose']);
   });
 
+  test('OPS-6b: a code the operation reports per item counts as listed, in '
+      'its text and in the item entry', () {
+    final doc = _load()
+      ..setFormField(
+        '$_workList/content',
+        'purpose',
+        'Lists each order it could not load with ORDER_ALREADY_DISPATCHED, '
+            'VALIDATION_FAILED for a bad filter.',
+      );
+    expect(_report(doc), ['errorCodeNotListed $_workList/content purpose']);
+    final item = doc.addListItem('$_workList/SVOIE-CODE-LST');
+    doc
+      ..setFormField('$item/content', 'code', 'ORDER_ALREADY_DISPATCHED')
+      ..setFormField('$item/content', 'itemTypes', 'Order')
+      ..setFormField(
+        '$item/content',
+        'meaning',
+        'The order was dispatched; ORDER_ALREADY_DISPATCHED says it is left '
+            'out of the list.',
+      );
+    expect(_report(doc), isEmpty);
+    // The code counts for its own operation only.
+    doc
+      ..setFormField(
+        '$_amend/content',
+        'errorCodes',
+        'VALIDATION_FAILED, ORDER_VERSION_CONFLICT',
+      )
+      ..setFormField(
+        '$_amend/content',
+        'purpose',
+        'Refuses with ORDER_ALREADY_DISPATCHED.',
+      );
+    expect(_report(doc).where((f) => f.startsWith('errorCodeNotListed')), [
+      'errorCodeNotListed $_amend/content purpose',
+    ]);
+  });
+
   test('OPS-7: a business-object operation agrees with its server '
       'operation', () {
     final doc = _load()

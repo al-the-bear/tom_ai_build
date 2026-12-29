@@ -267,11 +267,15 @@ OperationsReport checkOperations(
         );
       }
 
-      // 4. An error code the operation's text names is in its error codes.
+      // 4. An error code the operation's text names is in its error codes or
+      // among the codes it reports per item (SVOIE).
       if (codePattern != null) {
         final listed = {
           for (final c in (_read(doc, content, 'errorCodes') ?? '').split(','))
             if (c.trim().isNotEmpty) c.trim(),
+          for (final e in its['SVOIE'] ?? const <CheckItem>[])
+            if (e.path.startsWith('${op.path}/'))
+              ?_read(doc, '${e.path}/content', 'code')?.trim(),
         };
         final seen = <String>{};
         for (final (path, field, text) in texts.below(op.path)) {
