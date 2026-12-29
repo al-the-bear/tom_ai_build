@@ -14,7 +14,7 @@ is and when it appears.
 that briefs the in-editor LLM agent. It tells the model two things: *what it is*
 (a TomSpecs editor agent) and, above all, *how to create D4rt scripts that
 process the document*. It is loaded per-application as part of the AgentContext
-(§11 of [`llm_and_d4rt_tools.md`](llm_and_d4rt_tools.md)); selecting a different
+([`llm_and_d4rt_tools.md`](llm_and_d4rt_tools.md) §11); selecting a different
 Forge application swaps in a different guidelines document, tool set, and scope
 profile.
 

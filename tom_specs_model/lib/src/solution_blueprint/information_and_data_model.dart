@@ -4890,7 +4890,7 @@ class IntegrationPointEntry extends DocSpecsSection {
       'Attribute-level constraint → CE-VA field rule (required, range, '
       'pattern, type). The storage facts (nullable, length, format) feed the '
       'CE-DB column (codespecs_derivation_contract.md §3.3.2) and the CE-API '
-      'entity wire DTO (§3.2.11), so both extracts carry them.',
+      'entity wire DTO (§3.2.11), so both extracts carry them.', // codespecs_derivation_contract.md
 )
 class DataAttributeConstraintEntry extends DocSpecsSection {
   @Form([
@@ -6504,7 +6504,7 @@ class RateLimitClassEntry extends DocSpecsSection {
       'Result envelope, so only the name, the two typed shapes, the primary '
       'written entity, the CE-AZ requirement and the returnable error codes '
       'are authored. The request/response member shapes generate into the '
-      'shared project; the operation itself into the server project (§4.2).',
+      'shared project; the operation itself into the server project (§4.2).', // codespecs_mapping.md
 )
 @TestBasis()
 class ServerOperationEntry extends DocSpecsSection {
@@ -6756,7 +6756,7 @@ class ServerOperationEntry extends DocSpecsSection {
   note:
       'CE-API — a protocol binding of an operation, realised as an '
       '@CsOperationBinding over a TomOperationBinding in the server project. '
-      'It names the operation by reference and leaves the §7 operation '
+      'It names the operation by reference and leaves the §7 operation ' // codespecs_mapping.md
       'contract intact (codespecs_mapping.md §5.30).',
 )
 class OperationBindingEntry extends DocSpecsSection {
@@ -7074,7 +7074,7 @@ class HookMethodEntry extends DocSpecsSection {
   note:
       'CE-API — one member of an operation request or response shape. The '
       'members of a shape become the shared request/response type both sides '
-      'depend on (§4.2 shared locus); a member typed by a domain enum reuses '
+      'depend on (§4.2 shared locus); a member typed by a domain enum reuses ' // codespecs_mapping.md
       'that declaration by plain type, and a member typed by a data entity is '
       'typed by that entity\'s shared wire DTO '
       '(codespecs_derivation_contract.md §3.2.11), never the server-only '

@@ -245,7 +245,9 @@ void _stage3(List<CodeSpecsExtract> extracts) {
   );
   print('   the entity-name field and `customers` is the table field verbatim');
   print('   (codespecs_derivation_contract.md §3.3.1 points 3 and 4); every');
-  print('   doc comment is the specification\'s own text (§2.8 C1). Chosen by');
+  print(
+    '   doc comment is the specification\'s own text (§2.8 C1). Chosen by', // codespecs_derivation_contract.md
+  );
   print('   the agent: that the entity is coding form 1, that the file sits');
   print('   under src/data_access/, and that `late String` — not `String?` —');
   print('   is right where the document authored no storage nullability.');
@@ -258,7 +260,9 @@ void _stage3(List<CodeSpecsExtract> extracts) {
 
 void _stage4() {
   print('4. Validating the emitted trio                [MECHANICAL]');
-  print('   `tomspecs :codespecs-validate` runs the derivation contract\'s §6');
+  print(
+    '   `tomspecs :codespecs-validate` runs the derivation contract\'s §6', // codespecs_derivation_contract.md
+  );
   print('   checks over the shared / client / server trio. It reads emitted');
   print(
     '   Dart with the analyzer\'s parser and never resolves it, so it runs',

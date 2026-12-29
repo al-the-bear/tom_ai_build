@@ -88,7 +88,7 @@ CsCheckTableCorrespondence compareCsCheckTable({
 
   if (rows.isEmpty) {
     problems.add(
-      '§6 declared no check rows — the parser looks for a `| <n> | … |` table '
+      'codespecs_derivation_contract.md §6 declared no check rows — the parser looks for a `| <n> | … |` table '
       'under the "## 6. " heading',
     );
     return CsCheckTableCorrespondence(rows: rows, problems: problems);
@@ -99,14 +99,14 @@ CsCheckTableCorrespondence compareCsCheckTable({
   for (var i = 0; i < rows.length; i++) {
     if (rows[i].number != i + 1) {
       problems.add(
-        '§6 row ${i + 1} is numbered ${rows[i].number} — the table must run '
+        'codespecs_derivation_contract.md §6 row ${i + 1} is numbered ${rows[i].number} — the table must run '
         '1..n so a citation of a check number is unambiguous',
       );
     }
     final check = byNumber[rows[i].number];
     if (check == null) {
       problems.add(
-        '§6 numbers check ${rows[i].number} (${rows[i].implementedBy}) but '
+        'codespecs_derivation_contract.md §6 numbers check ${rows[i].number} (${rows[i].implementedBy}) but '
         'codeSpecsChecks has no check with that number — a documented rule '
         'nothing runs is a rule the generator can quietly break',
       );
@@ -115,7 +115,7 @@ CsCheckTableCorrespondence compareCsCheckTable({
     final actual = check.runtimeType.toString();
     if (rows[i].implementedBy != actual) {
       problems.add(
-        '§6 names $actual as check ${rows[i].number} in the registry but '
+        'codespecs_derivation_contract.md §6 names $actual as check ${rows[i].number} in the registry but '
         '${rows[i].implementedBy} in the table',
       );
     }
@@ -125,7 +125,7 @@ CsCheckTableCorrespondence compareCsCheckTable({
   for (final check in checks) {
     if (documented.contains(check.number)) continue;
     problems.add(
-      'check ${check.number} (${check.runtimeType}) runs but §6 has no row for '
+      'check ${check.number} (${check.runtimeType}) runs but codespecs_derivation_contract.md §6 has no row for '
       'it — a check with no write-up is a constraint authors meet by accident',
     );
   }

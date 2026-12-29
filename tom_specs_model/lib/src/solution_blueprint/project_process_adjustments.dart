@@ -18,7 +18,7 @@ import '../common/enums.dart';
     'ISO 21500 — project management (process tailoring)',
     'ISO/IEC/IEEE 12207 — software life-cycle processes (process adaptation)',
   ],
-  'The root of §2: captures every project-specific deviation from the standard '
+  'The root of §2: captures every project-specific deviation from the standard ' // D00 (the Solution Blueprint's own section numbering)
   'TomSpecs methodology — roles, quality gates, process steps, and tooling — so '
   'governance can see and approve how this project tailors the standard.',
 )

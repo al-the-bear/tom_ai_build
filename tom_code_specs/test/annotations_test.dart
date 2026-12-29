@@ -741,14 +741,17 @@ void main() {
     // a composition of variable arity, which a fixed parameter list cannot
     // express, and the `codespecs_mapping.md` §5.19 grammar is specified and parsed rather than
     // free-form.
-    test('CsValidation carries the §5.19 rule declaration string', () {
-      const validation = CsValidation(
-        rules: 'required, minLength:8, pattern:^[A-Z]',
-        note: 'password policy',
-      );
-      expect(validation.rules, 'required, minLength:8, pattern:^[A-Z]');
-      expect(validation.note, 'password policy');
-    });
+    test(
+      'CsValidation carries the codespecs_mapping.md §5.19 rule declaration string',
+      () {
+        const validation = CsValidation(
+          rules: 'required, minLength:8, pattern:^[A-Z]',
+          note: 'password policy',
+        );
+        expect(validation.rules, 'required, minLength:8, pattern:^[A-Z]');
+        expect(validation.note, 'password policy');
+      },
+    );
 
     // `codespecs_derivation_contract.md` §5.1 specifies `rules` as an optional POSITIONAL argument, but Dart
     // forbids one signature carrying both optional-positional and named
@@ -909,16 +912,19 @@ void main() {
       expect(CustomerScimStore(), isA<CustomerScimStore>());
     });
 
-    test('CsServiceUnit requires both halves of the §5.1 boundary', () {
-      const unit = CsServiceUnit(
-        rootAggregate: Customer,
-        boundedContext: 'Sales',
-        note: 'owns customer and contact',
-      );
-      expect(unit.rootAggregate, Customer);
-      expect(unit.boundedContext, 'Sales');
-      expect(unit.note, 'owns customer and contact');
-    });
+    test(
+      'CsServiceUnit requires both halves of the codespecs_mapping.md §5.1 boundary',
+      () {
+        const unit = CsServiceUnit(
+          rootAggregate: Customer,
+          boundedContext: 'Sales',
+          note: 'owns customer and contact',
+        );
+        expect(unit.rootAggregate, Customer);
+        expect(unit.boundedContext, 'Sales');
+        expect(unit.note, 'owns customer and contact');
+      },
+    );
 
     test('CsTable takes the physical table name plus its placement', () {
       const table = CsTable(
@@ -1045,7 +1051,7 @@ void main() {
       expect(migration.kind, CsMigrationKind.iteration);
     });
 
-    test('CsMigrationKind is the closed §5.27 three', () {
+    test('CsMigrationKind is the closed codespecs_mapping.md §5.27 three', () {
       expect(CsMigrationKind.values, [
         CsMigrationKind.initialDdl,
         CsMigrationKind.baseData,
@@ -1374,19 +1380,22 @@ void main() {
       );
     });
 
-    test('CsIdentityAttribute carries the full §5.24 surface', () {
-      const attribute = CsIdentityAttribute(
-        placement: CsIdentityAttributePlacement.encrypted,
-        accessKey: ResourceKeys.costCentre,
-        systemOfRecord: 'hr',
-        required: true,
-        note: 'sourced nightly',
-      );
-      expect(attribute.placement, CsIdentityAttributePlacement.encrypted);
-      expect(attribute.accessKey, ResourceKeys.costCentre);
-      expect(attribute.systemOfRecord, 'hr');
-      expect(attribute.required, isTrue);
-    });
+    test(
+      'CsIdentityAttribute carries the full codespecs_mapping.md §5.24 surface',
+      () {
+        const attribute = CsIdentityAttribute(
+          placement: CsIdentityAttributePlacement.encrypted,
+          accessKey: ResourceKeys.costCentre,
+          systemOfRecord: 'hr',
+          required: true,
+          note: 'sourced nightly',
+        );
+        expect(attribute.placement, CsIdentityAttributePlacement.encrypted);
+        expect(attribute.accessKey, ResourceKeys.costCentre);
+        expect(attribute.systemOfRecord, 'hr');
+        expect(attribute.required, isTrue);
+      },
+    );
 
     // An identity extension is additive, so demanding an attribute is the
     // deliberate act; `null` systemOfRecord means this application owns it.

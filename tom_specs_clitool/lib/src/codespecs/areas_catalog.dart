@@ -67,9 +67,9 @@ const Map<String, dynamic> kMemberKindArea = {
   'annotations': ['CsEnum'],
   'builtOn':
       'Plain Dart `enum` — a member kind, not a part: no `tom_core` basis and '
-      'no gap class (§4.1 member-kind rule; '
+      'no gap class (§4.1 member-kind rule; ' // codespecs_mapping.md
       '`codespecs_derivation_contract.md` §3.1.1)',
-  'attributeSurface': '§4.1',
+  'attributeSurface': '§4.1', // codespecs_mapping.md
   'slices': [1],
   'authoringSteps': [1],
   'active': true,
@@ -184,7 +184,7 @@ AreasCatalog buildAreasCatalog(
     if (part.code == kMemberKindArea['code'] ||
         part.kind == kMemberKindArea['part']) {
       throw AreasCatalogException(
-        '§4.1 row ${part.code} collides with the member-kind extract home '
+        'codespecs_mapping.md §4.1 row ${part.code} collides with the member-kind extract home '
         '${kMemberKindArea['code']} — the registry key and kind value must '
         'stay unique.',
       );
@@ -193,7 +193,7 @@ AreasCatalog buildAreasCatalog(
     final steps = areaSteps[code];
     if (steps == null || steps.isEmpty) {
       throw AreasCatalogException(
-        '§4.4.6 coverage names no authoring step for $code.',
+        '§4.4.6 coverage names no authoring step for $code.', // codespecs_mapping.md
       );
     }
     final slices = <int>[];
@@ -201,7 +201,7 @@ AreasCatalog buildAreasCatalog(
       final slice = stepSlices[step];
       if (slice == null) {
         throw AreasCatalogException(
-          '§4.4.6 coverage cites step $step for $code, but the step table '
+          'codespecs_mapping.md §4.4.6 coverage cites step $step for $code, but the step table '
           'has no such row.',
         );
       }
@@ -237,7 +237,7 @@ AreasCatalog buildAreasCatalog(
     ];
     if (codes.isEmpty) {
       throw AreasCatalogException(
-        '§4.4.6 step $number is authored by no area.',
+        '§4.4.6 step $number is authored by no area.', // codespecs_mapping.md
       );
     }
     steps.add({
@@ -252,7 +252,7 @@ AreasCatalog buildAreasCatalog(
   return AreasCatalog(
     source:
         'codespecs_mapping.md §4.1 (parts catalogue) + §4.4.3 (emission '
-        'slices) + §4.4.6 (authoring order)',
+        'slices) + §4.4.6 (authoring order)', // codespecs_mapping.md
     slices: [
       for (final number in sliceRows.keys.toList()..sort())
         {
@@ -345,7 +345,9 @@ String areasAccessorLibrary(String json) {
   b.writeln('/// The CodeSpecs area catalogue this package ships.');
   b.writeln('///');
   b.writeln('/// The 27 areas transcribed from `codespecs_mapping.md` §4.1 +');
-  b.writeln('/// §4.4.3 + §4.4.6 — the input every runtime\'s');
+  b.writeln(
+    '/// §4.4.3 + §4.4.6 — the input every runtime\'s', // codespecs_mapping.md
+  );
   b.writeln('/// `spec_codespecs_extract` surface reads.');
   b.writeln('///');
   b.writeln('/// Parsed on first use and cached, so importing this library');
@@ -415,15 +417,19 @@ class _PartRow {
 }
 
 List<_PartRow> _parsePartsCatalogue(List<String> lines) {
-  final body = _tableAfter(lines, '### 4.1 ', '§4.1');
+  final body = _tableAfter(lines, '### 4.1 ', 'codespecs_mapping.md §4.1');
   final rows = <_PartRow>[];
   for (final cells in body) {
     if (cells.length < 5) {
-      throw AreasCatalogException('§4.1 row has ${cells.length} cells: $cells');
+      throw AreasCatalogException(
+        'codespecs_mapping.md §4.1 row has ${cells.length} cells: $cells',
+      );
     }
     final code = cells[0];
     if (!RegExp(r'^CE-[A-Z]+$').hasMatch(code)) {
-      throw AreasCatalogException('§4.1 row key is not a CE code: $code');
+      throw AreasCatalogException(
+        'codespecs_mapping.md §4.1 row key is not a CE code: $code',
+      );
     }
     rows.add(
       _PartRow(code, cells[1], _unbacktick(cells[2]), [
@@ -433,7 +439,7 @@ List<_PartRow> _parsePartsCatalogue(List<String> lines) {
   }
   if (rows.length != 26) {
     throw AreasCatalogException(
-      '§4.1 declares 26 active parts; parsed ${rows.length}.',
+      '§4.1 declares 26 active parts; parsed ${rows.length}.', // codespecs_mapping.md
     );
   }
   return rows;
@@ -450,21 +456,25 @@ class _SliceRow {
 }
 
 Map<int, _SliceRow> _parseSliceTable(List<String> lines) {
-  final body = _tableAfter(lines, '#### 4.4.3 ', '§4.4.3');
+  final body = _tableAfter(lines, '#### 4.4.3 ', 'codespecs_mapping.md §4.4.3');
   final rows = <int, _SliceRow>{};
   for (final cells in body) {
     if (cells.length < 4) {
-      throw AreasCatalogException('§4.4.3 row has ${cells.length} cells.');
+      throw AreasCatalogException(
+        'codespecs_mapping.md §4.4.3 row has ${cells.length} cells.',
+      );
     }
     final number = int.tryParse(_unbold(cells[0]));
     if (number == null) {
-      throw AreasCatalogException('§4.4.3 row number unreadable: ${cells[0]}');
+      throw AreasCatalogException(
+        'codespecs_mapping.md §4.4.3 row number unreadable: ${cells[0]}',
+      );
     }
     rows[number] = _SliceRow(_unbold(cells[1]), _unbacktick(cells[3]));
   }
   if (rows.length != 7) {
     throw AreasCatalogException(
-      '§4.4.3 declares seven slices; parsed ${rows.length}.',
+      '§4.4.3 declares seven slices; parsed ${rows.length}.', // codespecs_mapping.md
     );
   }
   return rows;
@@ -485,19 +495,25 @@ class _StepRow {
 /// cells verbatim — markup included — so the catalogue says exactly what the
 /// document says.
 Map<int, _StepRow> _parseStepTable(List<String> lines) {
-  final body = _tableAfter(lines, '#### 4.4.6 ', '§4.4.6');
+  final body = _tableAfter(lines, '#### 4.4.6 ', 'codespecs_mapping.md §4.4.6');
   final steps = <int, _StepRow>{};
   for (final cells in body) {
     if (cells.length < 4) {
-      throw AreasCatalogException('§4.4.6 row has ${cells.length} cells.');
+      throw AreasCatalogException(
+        'codespecs_mapping.md §4.4.6 row has ${cells.length} cells.',
+      );
     }
     final step = int.tryParse(_unbold(cells[0]));
     final slice = int.tryParse(_unbold(cells[2]));
     if (step == null || slice == null) {
-      throw AreasCatalogException('§4.4.6 row unreadable: $cells');
+      throw AreasCatalogException(
+        'codespecs_mapping.md §4.4.6 row unreadable: $cells',
+      );
     }
     if (steps.containsKey(step)) {
-      throw AreasCatalogException('§4.4.6 numbers step $step twice.');
+      throw AreasCatalogException(
+        'codespecs_mapping.md §4.4.6 numbers step $step twice.',
+      );
     }
     steps[step] = _StepRow(cells[1], slice, cells[3]);
   }
@@ -505,14 +521,14 @@ Map<int, _StepRow> _parseStepTable(List<String> lines) {
   for (var i = 0; i < numbers.length; i++) {
     if (numbers[i] != i + 1) {
       throw AreasCatalogException(
-        '§4.4.6 steps must be numbered 1..${numbers.length} without gaps; '
+        'codespecs_mapping.md §4.4.6 steps must be numbered 1..${numbers.length} without gaps; '
         'found ${numbers.join(", ")}.',
       );
     }
   }
   if (steps.length != 31) {
     throw AreasCatalogException(
-      '§4.4.6 declares 31 authoring steps; parsed ${steps.length}.',
+      '§4.4.6 declares 31 authoring steps; parsed ${steps.length}.', // codespecs_mapping.md
     );
   }
   return steps;
@@ -531,7 +547,7 @@ Map<String, List<int>> _parseCoverage(List<String> lines) {
     lines,
     '#### 4.4.6 ',
     'Coverage — all twenty-six active parts',
-    '§4.4.6',
+    '§4.4.6', // codespecs_mapping.md
   );
   final pattern = RegExp(
     r'(CE-[A-Z]+(?:\s*/\s*CE-[A-Z]+)*)\s*\((\d+(?:,\s*\d+)*)\)',
@@ -548,7 +564,7 @@ Map<String, List<int>> _parseCoverage(List<String> lines) {
     for (final code in codes) {
       if (out.containsKey(code)) {
         throw AreasCatalogException(
-          '§4.4.6 coverage names $code twice — the paragraph is a partition.',
+          '§4.4.6 coverage names $code twice — the paragraph is a partition.', // codespecs_mapping.md
         );
       }
       out[code] = steps;
@@ -556,7 +572,7 @@ Map<String, List<int>> _parseCoverage(List<String> lines) {
   }
   if (out.length != 26) {
     throw AreasCatalogException(
-      '§4.4.6 coverage should place 26 parts; parsed ${out.length}.',
+      '§4.4.6 coverage should place 26 parts; parsed ${out.length}.', // codespecs_mapping.md
     );
   }
   return out;
@@ -603,7 +619,7 @@ String _attributeSurface(_PartRow part, List<String>? headings) {
     final s = m.group(0)!;
     if (!cited.contains(s)) cited.add(s);
   }
-  return cited.isEmpty ? '§5' : cited.join(', ');
+  return cited.isEmpty ? '§5' : cited.join(', '); // codespecs_mapping.md
 }
 
 // ---------------------------------------------------------------------------
@@ -626,7 +642,7 @@ void _checkCites(List<int> declaredSlices) {
     for (final cited in cites) {
       if (cited >= slice) {
         throw AreasCatalogException(
-          'slice $slice cites $cited — §4.4.2 forbids forward references.',
+          'slice $slice cites $cited — codespecs_mapping.md §4.4.2 forbids forward references.',
         );
       }
     }
@@ -636,7 +652,7 @@ void _checkCites(List<int> declaredSlices) {
     for (final cited in kSliceCites[slice] ?? const <int>[]) {
       if (!authored.contains(cited)) {
         throw AreasCatalogException(
-          'the §4.4.6 serialisation ${kAuthoringSliceOrder.join(", ")} '
+          'the codespecs_mapping.md §4.4.6 serialisation ${kAuthoringSliceOrder.join(", ")} '
           'authors slice $slice before slice $cited, which it cites.',
         );
       }
@@ -674,7 +690,7 @@ void _checkStepCoverage(
   if (unclaimed.toString() != memberKindSteps.toString()) {
     throw AreasCatalogException(
       'the member-kind extract home ${kMemberKindArea['code']} claims steps '
-      '${memberKindSteps.join(", ")}, but the §4.4.6 coverage partition '
+      '${memberKindSteps.join(", ")}, but the codespecs_mapping.md §4.4.6 coverage partition '
       'leaves ${unclaimed.isEmpty ? "none" : unclaimed.join(", ")} '
       'unclaimed — the two must be the same set.',
     );
@@ -687,7 +703,7 @@ void _checkStepCoverage(
     throw AreasCatalogException(
       'the member-kind extract home ${kMemberKindArea['code']} declares '
       'slices ${declaredSlices.join(", ")}, but its steps sit in slices '
-      '${memberKindSlices.join(", ")} per the §4.4.6 step table.',
+      '${memberKindSlices.join(", ")} per the codespecs_mapping.md §4.4.6 step table.',
     );
   }
 }
@@ -743,7 +759,9 @@ Map<String, dynamic> _parseGateTables(
     'codespecs_prompt.md §4.4.2',
   )) {
     if (cells.length < 6) {
-      throw AreasCatalogException('§4.4 row has ${cells.length} cells.');
+      throw AreasCatalogException(
+        'codespecs_prompt.md §4.4 row has ${cells.length} cells.',
+      );
     }
     final area = _unbacktick(cells[0]);
     if (!areaCodes.contains(area)) {
@@ -769,7 +787,9 @@ Map<String, dynamic> _parseGateTables(
     'codespecs_prompt.md §4.5',
   )) {
     if (cells.length < 2) {
-      throw AreasCatalogException('§4.5 row has ${cells.length} cells.');
+      throw AreasCatalogException(
+        'codespecs_prompt.md §4.5 row has ${cells.length} cells.',
+      );
     }
     carriers.add({
       ..._fieldRef(cells[0], 'codespecs_prompt.md §4.5 row ${cells[0]}'),

@@ -44,14 +44,18 @@ void main() {
       );
     }, timeout: const Timeout(Duration(minutes: 3)));
 
-    test('the manifest carries the §5 target beside every floor', () {
+    test('the manifest carries the tom_specs_documentation_standard.md §5 target beside every floor', () {
       for (final e in manifest.entries) {
-        expect(e.target, greaterThan(0), reason: '${e.path} has no §5 target');
+        expect(
+          e.target,
+          greaterThan(0),
+          reason: '${e.path} has no §5 target', // tom_specs_documentation_standard.md
+        );
         expect(e.floor, greaterThanOrEqualTo(0));
       }
     });
 
-    test('every §5 bar is one of the two the standard states', () {
+    test('every tom_specs_documentation_standard.md §5 bar is one of the two the standard states', () {
       // `tom_specs_documentation_standard.md` §5: 95% for libraries, tools and SOM runtimes; 90% for the reviewer.
       // A third number would mean the manifest had invented a bar rather than
       // transcribing one.
@@ -106,7 +110,7 @@ void main() {
         contains(manifest.excluded.first),
         reason:
             'an excluded package present at 0% reads as a standing debt, '
-            'which is exactly what §6 decided it is not',
+            'which is exactly what tom_specs_documentation_standard.md §6 decided it is not',
       );
     }, timeout: const Timeout(Duration(minutes: 3)));
 

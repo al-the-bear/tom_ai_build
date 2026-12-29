@@ -49,7 +49,7 @@ sample's:
   `TomSomV0Meta.D00SolutionBlueprintMetaTree.byId`, and `byPath` with a Java
   string literal);
 - of the two closed verdict sets, the validation codes are a Java enum
-  (`SpecValidationCode`) and the §14 rules a list of string constants
+  (`SpecValidationCode`) and the SOM §14 rules a list of string constants
   (`DocSpecsViolation.ALL_RULES`).
 
 `generatedAt` is printed as the snapshot writes it. The facade jar ships the model as a file in the checkout, not inside the jar:

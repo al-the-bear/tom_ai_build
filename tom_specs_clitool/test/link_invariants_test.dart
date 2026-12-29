@@ -281,7 +281,7 @@ List<String> _findings(Map<String, ModelClass> classes, String id) {
   final result = validateStructuralInvariants(classes);
   return [
     for (final f in [...result.errors, ...result.warnings])
-      if (f.contains('§10.2 $id:')) f,
+      if (f.contains('§10.2 $id:')) f, // tom_specs_model_rules.md
   ];
 }
 
@@ -290,8 +290,9 @@ void main() {
     final result = validateStructuralInvariants(_model());
     final link = [
       for (final e in result.errors)
-        if (RegExp(r'§10\.2 (SYNC|SHARED|SUMMARY|DERIVE|INVERSE|EXTRACT|SAME)-')
-            .hasMatch(e))
+        if (RegExp(
+          r'§10\.2 (SYNC|SHARED|SUMMARY|DERIVE|INVERSE|EXTRACT|SAME)-', // tom_specs_model_rules.md
+        ).hasMatch(e))
           e,
     ];
     expect(link, isEmpty, reason: link.join('\n'));
@@ -392,7 +393,10 @@ void main() {
     test('a @DetailedIn without @SyncedWith is a warning, not an error', () {
       final result = validateStructuralInvariants(_model());
       final warnings = result.warnings
-          .where((w) => w.contains('§10.2 SHARED-COVER:'))
+          .where(
+            (w) =>
+                w.contains('§10.2 SHARED-COVER:'), // tom_specs_model_rules.md
+          )
           .toList();
       expect(warnings, hasLength(2));
       expect(warnings.first, contains('FunctionalRequirements'));

@@ -5,7 +5,8 @@
 // a question in an id-less text section written under its member name
 // (BQ-904, `strategyNarrative`), and a question in the preamble of a
 // class-level form with its `…Details` text section beside it (BQ-905,
-// `ROHIPO`), in the shapes of SOM_Phase2_Iteration_Split.md § 3.1.
+// `ROHIPO`), in the shapes the split of the Blueprint's Phase 2 iterations
+// gave them.
 //
 // It decodes against the D00SolutionBlueprint model; it is not complete
 // enough to pass the schema and instance tiers, which the tests do not run.

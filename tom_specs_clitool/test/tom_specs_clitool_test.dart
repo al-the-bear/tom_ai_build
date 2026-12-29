@@ -61,6 +61,12 @@ Set<String> _reachableFrom(Map<String, ModelClass> classes, String root) {
 // End-to-end tests against the real tom_specs_model package
 // ---------------------------------------------------------------------------
 
+/// The validator's message heads, as tom_specs_model_rules.md numbers them.
+const _invariants = '§10.2'; // tom_specs_model_rules.md
+const _fieldShape = '§5.1 field-shape'; // tom_specs_model_rules.md
+const _collapsibleWrapper =
+    '§5.8 collapsible-wrapper'; // tom_specs_model_rules.md
+
 void main() {
   // tom_specs_model lives next to tom_specs_clitool in the same parent folder.
   // Directory.current == package root when running `dart test`.
@@ -120,7 +126,7 @@ void main() {
       final result = validateStructuralInvariants(classes);
       final linkErrors = [
         for (final e in result.errors)
-          if (ids.any((id) => e.contains('§10.2 $id:'))) e,
+          if (ids.any((id) => e.contains('$_invariants $id:'))) e,
       ];
       expect(linkErrors, isEmpty, reason: linkErrors.join('\n'));
 
@@ -137,7 +143,10 @@ void main() {
         ],
       ].length;
       final cover = result.warnings
-          .where((w) => w.contains('§10.2 SHARED-COVER:'))
+          .where(
+            (w) =>
+                w.contains('§10.2 SHARED-COVER:'), // tom_specs_model_rules.md
+          )
           .toList();
       expect(cover, hasLength(detailed));
       bool pair(List<AnnotationData> annotations) =>
@@ -313,14 +322,16 @@ void main() {
         'D07IntegrationInterfaceSpecification',
       );
       final otherErrors = result.errors
-          .where((e) => !e.contains('§5.1 field-shape'))
+          .where(
+            (e) => !e.contains('§5.1 field-shape'), // tom_specs_model_rules.md
+          )
           .toList();
       expect(otherErrors, isEmpty, reason: otherErrors.join('\n'));
     });
 
     test('CS-03 (dsa6): validateModel yields ZERO errors from every one of the '
         '14 roots + the container — @ContentType / tom_specs_model_rules.md '
-        '§5.1 field-shape clean', () {
+        'tom_specs_model_rules.md §5.1 field-shape clean', () {
       // This is exactly the gate `tomspecs :model-outline` applies (it exit(1)s on
       // any validateModel error). Asserting zero errors from every root —
       // including D00SolutionBlueprint, which historically errored out on the
@@ -382,7 +393,7 @@ void main() {
       final missingId = result.errors
           .where(
             (e) =>
-                e.contains('§5.1 field-shape') &&
+                e.contains('§5.1 field-shape') && // tom_specs_model_rules.md
                 e.contains('must carry a field-level @SectionId'),
           )
           .toList();
@@ -408,7 +419,7 @@ void main() {
       final reserved = result.errors
           .where(
             (e) =>
-                e.contains('§5.1 field-shape') &&
+                e.contains('§5.1 field-shape') && // tom_specs_model_rules.md
                 e.contains('reserved field name'),
           )
           .toList();
@@ -672,7 +683,7 @@ void main() {
     });
   });
 
-  group('unit: @SectionId length cap (§7.1)', () {
+  group('unit: @SectionId length cap (tom_specs_model_rules.md §7.1)', () {
     test('rejects a class-level id longer than six letters', () {
       final classes = {
         'D00SolutionBlueprint': _cls(
@@ -1718,7 +1729,7 @@ void main() {
   });
 
   group('unit: routing totality — the walk, not type reachability '
-      '(§10.2 invariant ROUTE-TOTAL)', () {
+      '(tom_specs_model_rules.md §10.2 invariant ROUTE-TOTAL)', () {
     // The static tier and the runtime extractor must agree about which classes
     // a Phase-4 run reaches. They disagreed while this tier read *type*
     // reachability from a follow-up root and the runtime read the *path* it
@@ -1874,7 +1885,7 @@ void main() {
         validateModel(
           classes,
           root,
-        ).errors.where((e) => e.contains('§5.1 field-shape')).toList();
+        ).errors.where((e) => e.contains(_fieldShape)).toList();
 
     ModelField idField(
       String name,
@@ -2771,7 +2782,7 @@ void main() {
     // one subsection + bare content.
     List<String> collapsibleWarnings(Map<String, ModelClass> classes) =>
         validateStructuralInvariants(classes).warnings
-            .where((w) => w.contains('§5.8 collapsible-wrapper'))
+            .where((w) => w.contains(_collapsibleWrapper))
             .toList();
 
     // A leaf section the wrapper's single subsection points at.
@@ -2991,7 +3002,7 @@ void main() {
         await reader.analyzePackage(p.join(modelPath, 'lib'));
         final result = validateStructuralInvariants(reader.classes);
         final collapsible = result.warnings
-            .where((w) => w.contains('§5.8 collapsible-wrapper'))
+            .where((w) => w.contains(_collapsibleWrapper))
             .toList();
         // TSMA4 collapsed every meaning-free wrapper. TSMA5's kept wrappers
         // (form-bearing / meaningful-content / shared) are exempt, so the
@@ -3101,7 +3112,9 @@ void main() {
       final result = validateModel(classes, 'Doc');
       expect(
         result.errors.any(
-          (e) => e.contains('§5.1 field-shape') && e.contains('Doc.summary'),
+          (e) =>
+              e.contains('§5.1 field-shape') && // tom_specs_model_rules.md
+              e.contains('Doc.summary'),
         ),
         isTrue,
         reason: result.errors.join('\n'),
@@ -3194,58 +3207,54 @@ void main() {
       },
     );
 
-    test(
-      'tom_specs_model_rules.md §5.6: `content` must carry one of the four '
-      'documenting annotations, and a class-level @Form is not one of them',
-      () {
-        ModelClass docWith(
-          List<AnnotationData> contentAnnotations, {
-          List<AnnotationData> classAnnotations = const [],
-        }) => _cls(
-          'Doc',
-          [
-            AnnotationData('SectionId', {'id': 'DC00'}),
-            ...classAnnotations,
-          ],
-          [
-            ModelField(
-              name: 'content',
-              typeName: 'String?',
-              isNullable: true,
-              annotations: contentAnnotations,
-            ),
-          ],
-        );
+    test('tom_specs_model_rules.md §5.6: `content` must carry one of the four '
+        'documenting annotations, and a class-level @Form is not one of them', () {
+      ModelClass docWith(
+        List<AnnotationData> contentAnnotations, {
+        List<AnnotationData> classAnnotations = const [],
+      }) => _cls(
+        'Doc',
+        [
+          AnnotationData('SectionId', {'id': 'DC00'}),
+          ...classAnnotations,
+        ],
+        [
+          ModelField(
+            name: 'content',
+            typeName: 'String?',
+            isNullable: true,
+            annotations: contentAnnotations,
+          ),
+        ],
+      );
 
-        bool flags(ModelClass cls) =>
-            validateModel({'Doc': cls}, 'Doc').errors.any(
-              (e) => e.contains('Doc.content') && e.contains('undocumented'),
-            );
+      bool flags(ModelClass cls) => validateModel({'Doc': cls}, 'Doc').errors
+          .any((e) => e.contains('Doc.content') && e.contains('undocumented'));
 
+      expect(
+        flags(docWith(const [])),
+        isTrue,
+        reason: 'a bare `content` is undocumented',
+      );
+
+      // A class-level @Form documents the form fields, not the prose that
+      // wraps them — it must not silence the check (the security-and-access
+      // sections are all form-bearing and all needed their own help).
+      expect(
+        flags(docWith(const [], classAnnotations: [AnnotationData('Form')])),
+        isTrue,
+        reason: 'a class-level @Form does not document the content field',
+      );
+
+      for (final ann in ['ContentHelp', 'ContentType', 'Form', 'Unused']) {
         expect(
-          flags(docWith(const [])),
-          isTrue,
-          reason: 'a bare `content` is undocumented',
+          flags(docWith([AnnotationData(ann)])),
+          isFalse,
+          reason:
+              '@$ann on the content field discharges tom_specs_model_rules.md §5.6',
         );
-
-        // A class-level @Form documents the form fields, not the prose that
-        // wraps them — it must not silence the check (the security-and-access
-        // sections are all form-bearing and all needed their own help).
-        expect(
-          flags(docWith(const [], classAnnotations: [AnnotationData('Form')])),
-          isTrue,
-          reason: 'a class-level @Form does not document the content field',
-        );
-
-        for (final ann in ['ContentHelp', 'ContentType', 'Form', 'Unused']) {
-          expect(
-            flags(docWith([AnnotationData(ann)])),
-            isFalse,
-            reason: '@$ann on the content field discharges §5.6',
-          );
-        }
-      },
-    );
+      }
+    });
 
     test('SpecOpsGenerator slots DocSpecsSection members as child nodes', () {
       final classes = <String, ModelClass>{
@@ -4124,7 +4133,7 @@ void main() {
     });
   });
 
-  group('unit: a list entry may not restate its heading (§8 rule 4, csre3)', () {
+  group('unit: a list entry may not restate its heading (tom_specs_model_rules.md §8 rule 4, csre3)', () {
     // A list-entry section's headline is per-instance free text, so it *is*
     // the entry's name; a form field holding that same name is a second slot
     // for one value. Both exemptions are read off the field, never declared.
@@ -4311,7 +4320,7 @@ void main() {
       expect(nameErrors(classes), isEmpty);
     });
 
-    group('the id half of rule 4 is author-enforced (§8.2)', () {
+    group('the id half of rule 4 is author-enforced (tom_specs_model_rules.md §8.2)', () {
       // Rule 4 covers a section's id in the same breath as its headline, but
       // only the name half is mechanical. An id-shaped field beneath a list
       // entry has a second honest reading a name never has — the identifier the

@@ -337,7 +337,7 @@ tom_code_specs                       (depends only on tom_specs_core)
                                     shared / client / server project trio
                                                         │
                                                         ▼
-                                      validator checks (derivation contract §6)
+                                      validator checks (codespecs_derivation_contract.md §6)
 ```
 
 | Type | Responsibility |

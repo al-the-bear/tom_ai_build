@@ -1061,7 +1061,7 @@ String _schemaSql(
     '-- The CE-DB tables, one CREATE TABLE each with its primary and',
     '-- alternate keys, then the foreign keys and the indexes: the schema the',
     '-- cumulative CE-MG migrations converge on (codespecs_derivation_contract.md',
-    '-- §6, check 13; the keys and indexes §3.3.11).',
+    '-- §6, check 13; the keys and indexes §3.3.11).', // codespecs_derivation_contract.md
   ],
 );
 

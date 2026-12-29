@@ -213,7 +213,7 @@ void main() {
     });
   });
 
-  group('csEscapedLines (§2.8 C4.4)', () {
+  group('csEscapedLines (codespecs_derivation_contract.md §2.8 C4.4)', () {
     test('escapes the three characters dartdoc would otherwise eat', () {
       // `>` is deliberately not among them: it closes nothing dartdoc opened, so
       // escaping it would show the escape.

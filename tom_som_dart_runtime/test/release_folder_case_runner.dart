@@ -48,8 +48,8 @@ const _prm = 'release.prm.tomspecs.yaml';
 /// The description of `release_folder_cases.json`.
 const releaseFolderCasesDescription =
     'A release folder created from its base (tom_specs_release_cycles.md '
-    '§RCY-FLD-CRE, §RCY-FLD-INI, §RCY-PAR-ONE; tom_specs_model_rules.md '
-    '§2.7): createReleaseFolder — the base documents with their heading '
+    '§RCY-FLD-CRE, §RCY-FLD-INI, §RCY-PAR-ONE; '
+    'tom_specs_model_rules.md §2.7): createReleaseFolder — the base documents with their heading '
     'change ids stripped, the new PRM with its release part and the open '
     'state of the base PRM, and the refusals. Model: release.meta.json; '
     'document files are relative to this folder. Replayed by the Dart and '

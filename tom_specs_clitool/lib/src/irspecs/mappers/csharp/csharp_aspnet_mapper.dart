@@ -1426,7 +1426,7 @@ String _migration(
     '/// <summary>The CE-DB tables, one CREATE TABLE each with its primary and',
     '/// alternate keys, then the foreign keys and the indexes: the schema the',
     '/// cumulative CE-MG migrations converge on (codespecs_derivation_contract.md',
-    '/// §6, check 13; the keys and indexes §3.3.11), as the first',
+    '/// §6, check 13; the keys and indexes §3.3.11), as the first', // codespecs_derivation_contract.md
     '/// migration.</summary>',
     '[DbContext(typeof($context))]',
     '[Migration("00000000000000_CeDbTables")]',

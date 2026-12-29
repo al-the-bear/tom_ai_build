@@ -387,7 +387,7 @@ class SystemSummary extends DocSpecsSection {
     'ISO/IEC/IEEE 29148 §6 — system overview',
     'ISO/IEC/IEEE 29148 §9 — stakeholder needs & requirements',
   ],
-  'The root of §4.1: captures what the system is, its primary purpose, and the '
+  'The root of §4.1: captures what the system is, its primary purpose, and the ' // D00 (the Solution Blueprint's own section numbering)
   'business domain it serves, establishing a shared mental model for all '
   'stakeholders.',
 )
@@ -6941,7 +6941,7 @@ class ResourceAllocationEntry extends DocSpecsSection {
     'ISO/IEC 25010 — product quality goals',
     'ISO/IEC/IEEE 42010 — architecture goals',
   ],
-  'The root of §4.2.2: captures the non-functional, quality-attribute goals '
+  'The root of §4.2.2: captures the non-functional, quality-attribute goals ' // D00 (the Solution Blueprint's own section numbering)
   'the system must achieve (performance, scalability, reliability, security) '
   'with measurable criteria and verification methods.',
 )
@@ -7596,7 +7596,7 @@ class TechnicalConstraintEntry extends DocSpecsSection {
     'ISO/IEC/IEEE 29148 §9 — acceptance & verification criteria',
     'BABOK v3 — solution evaluation',
   ],
-  'The root of §4.2.3: captures the objectively verifiable, measurable, '
+  'The root of §4.2.3: captures the objectively verifiable, measurable, ' // D00 (the Solution Blueprint's own section numbering)
   'time-bound criteria that collectively determine whether the project has '
   'achieved its objectives at acceptance and closure.',
 )
@@ -8251,7 +8251,7 @@ class SuccessCriterionRelationships extends DocSpecsSection {
     'ISO/IEC/IEEE 29148 §8/§9 — requirements specification (SRS overview)',
     'BABOK v3 §7 — requirements analysis & design definition',
   ],
-  'The root of §4.3: captures the initial requirements overview organized by '
+  'The root of §4.3: captures the initial requirements overview organized by ' // D00 (the Solution Blueprint's own section numbering)
   'category, with each requirement uniquely identified and traceable into the '
   'full RSP for management across the project lifecycle.',
 )
@@ -10638,7 +10638,7 @@ class RequirementTestCaseEntry extends DocSpecsSection {
     'ISO/IEC/IEEE 29148 §9.6 — performance & quality requirements',
     'ISO/IEC 25010 — product quality',
   ],
-  'The root of §4.3.2: captures the technical, non-functional constraints on '
+  'The root of §4.3.2: captures the technical, non-functional constraints on ' // D00 (the Solution Blueprint's own section numbering)
   'how the system is built — platform, performance, scalability, reliability, '
   'and standards compliance.',
 )
@@ -11035,7 +11035,7 @@ class TechnicalRequirementEntry extends DocSpecsSection {
     'ISO/IEC 27001 Annex A — security controls',
     'ISO/IEC/IEEE 29148 §9 — security requirements',
   ],
-  'The root of §4.3.3: captures information-protection, access-control, '
+  'The root of §4.3.3: captures information-protection, access-control, ' // D00 (the Solution Blueprint's own section numbering)
   'authentication, authorization, audit, and compliance needs for the system.',
 )
 @DetailedIn(D04RequirementsSpecification)
@@ -11390,7 +11390,7 @@ class SecurityRequirementEntry extends DocSpecsSection {
     'OWASP ASVS — security verification',
     'NIST SP 800-53 — security controls',
   ],
-  'The root of §4.3.3.n.2: captures the security controls that implement or '
+  'The root of §4.3.3.n.2: captures the security controls that implement or ' // D00 (the Solution Blueprint's own section numbering)
   'support a security requirement.',
 )
 @SectionId('SECO')
@@ -11555,7 +11555,7 @@ class SecurityControlEntry extends DocSpecsSection {
     'BABOK v3 §10 — organizational readiness',
     'ISO/IEC/IEEE 29148 §9 — organizational requirements',
   ],
-  'The root of §4.3.4: captures the non-technical changes to organization, '
+  'The root of §4.3.4: captures the non-technical changes to organization, ' // D00 (the Solution Blueprint's own section numbering)
   'processes, training, or support needed for the system to succeed.',
 )
 @DetailedIn(D04RequirementsSpecification)
@@ -11894,7 +11894,7 @@ class OrganizationalRequirementEntry extends DocSpecsSection {
     'ISO 21500 — implementation activities',
     'PMBOK — change/implementation management',
   ],
-  'The root of §4.3.4.n.2: captures the implementation approach for an '
+  'The root of §4.3.4.n.2: captures the implementation approach for an ' // D00 (the Solution Blueprint's own section numbering)
   'organizational change requirement.',
 )
 @ContentHelp(
@@ -17445,7 +17445,7 @@ class OperatingEnvironment extends DocSpecsSection {
       'ISO/IEC/IEEE 29148 §6 — operating environment & constraints',
       'PMBOK — constraints, assumptions & dependency management',
     ],
-    'Frames how the operating-environment conditions in §4.6 give rise to constraints and dependencies, pointing to the canonical SBP.6 register.',
+    'Frames how the operating-environment conditions in §4.6 give rise to constraints and dependencies, pointing to the canonical SBP.6 register.', // D00 (the Solution Blueprint's own section numbering)
   )
   @ContentType(
     'description',

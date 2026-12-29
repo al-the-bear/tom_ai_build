@@ -120,7 +120,7 @@ void main() {
     }
   });
 
-  group('notation the model does not exercise (rules §11.2)', () {
+  group('notation the model does not exercise (tom_specs_model_rules.md §11.2)', () {
     /// Renders [cls] as the whole outline and returns the body under the title.
     String render(
       String root,
@@ -149,7 +149,7 @@ void main() {
       expect(body, '- content, summary');
     });
 
-    test('an enum member renders `name: Type (values)` inline (§11.2.5)', () {
+    test('an enum member renders `name: Type (values)` inline (tom_specs_model_rules.md §11.2.5)', () {
       final body = render('Root', {
         'Root': ModelClass(
           name: 'Root',
@@ -167,7 +167,7 @@ void main() {
       expect(body, '- content, priority: Priority (must, should, could)');
     });
 
-    test('@TextRequired marks the content member `content!` (§11.2.13)', () {
+    test('@TextRequired marks the content member `content!` (tom_specs_model_rules.md §11.2.13)', () {
       final body = render('Root', {
         'Root': ModelClass(
           name: 'Root',
@@ -178,7 +178,7 @@ void main() {
       expect(body, '- content!');
     });
 
-    test('@Min/@Max render as a `[min,max]` tag before the name (§11.2.3)', () {
+    test('@Min/@Max render as a `[min,max]` tag before the name (tom_specs_model_rules.md §11.2.3)', () {
       ModelField list(String name, List<AnnotationData> annotations) =>
           ModelField(
             name: name,
@@ -215,7 +215,7 @@ void main() {
       ]);
     });
 
-    test('@Position shows only non-default values (§11.2.11)', () {
+    test('@Position shows only non-default values (tom_specs_model_rules.md §11.2.11)', () {
       ModelField positioned(String name, String position) => ModelField(
         name: name,
         typeName: 'List<Item>',
@@ -244,7 +244,7 @@ void main() {
       ]);
     });
 
-    test('@ForEach renders the registry key with ⟷ (§11.2.12)', () {
+    test('@ForEach renders the registry key with ⟷ (tom_specs_model_rules.md §11.2.12)', () {
       final body = render('Root', {
         'Root': ModelClass(
           name: 'Root',
@@ -267,7 +267,7 @@ void main() {
       expect(body, '- implementations: `Item`[] ⟷ PRIDN.processId');
     });
 
-    test('@Comment appends `← (text)` with no column padding (§11.2.10)', () {
+    test('@Comment appends `← (text)` with no column padding (tom_specs_model_rules.md §11.2.10)', () {
       final body = render('Root', {
         'Root': ModelClass(
           name: 'Root',
@@ -287,7 +287,7 @@ void main() {
       expect(body, '- systems: `Item`[] ← (seeded)');
     });
 
-    test('@Reference shows both names, is not followed (§11.2.9)', () {
+    test('@Reference shows both names, is not followed (tom_specs_model_rules.md §11.2.9)', () {
       final body = render('Root', {
         'Root': ModelClass(
           name: 'Root',
@@ -311,7 +311,7 @@ void main() {
     });
 
     test('schema-only annotations are HTML comments, between the class line '
-        'and its members, at the class line indent (§11.2.14)', () {
+        'and its members, at the class line indent (tom_specs_model_rules.md §11.2.14)', () {
       final body = render('Root', {
         'Root': ModelClass(
           name: 'Root',
@@ -341,7 +341,7 @@ void main() {
     });
 
     test('member-level schema annotations name their target, at the leaf '
-        'bullet indent (§11.2.14)', () {
+        'bullet indent (tom_specs_model_rules.md §11.2.14)', () {
       final body = render('Root', {
         'Root': ModelClass(
           name: 'Root',
@@ -379,7 +379,7 @@ void main() {
     });
 
     test('a list is marked `[]`, so it cannot be read as a singular member '
-        '(§11.2.3)', () {
+        '(tom_specs_model_rules.md §11.2.3)', () {
       // The case the notation used to lose. A singular member whose name does
       // not match its type, and an unconstrained list of that same type, both
       // rendered as ``- name: `Entry` `` -- only a plural name hinted at the
@@ -413,7 +413,7 @@ void main() {
       ]);
     });
 
-    test('a list of a leaf type is marked `[]` as well (§11.2.3)', () {
+    test('a list of a leaf type is marked `[]` as well (tom_specs_model_rules.md §11.2.3)', () {
       // `List<String>` is still a list, and the `[]` is what says so. It is
       // not followed, so without the marker the line is a bare backticked
       // type with nothing under it -- readable as a singular member of an
@@ -440,7 +440,7 @@ void main() {
     });
 
     test('`[]` marks list-ness, `[min,max]` bounds it -- the two are '
-        'independent (§11.2.3)', () {
+        'independent (tom_specs_model_rules.md §11.2.3)', () {
       // The `[]` suffix is unconditional, so it does not compete with the
       // bounds tag for the job of announcing a list. A reader scans for `[]`
       // to find every list; the bracket tag then says how many, when the
@@ -475,7 +475,7 @@ void main() {
     });
 
     test('`[]` sits on the type, ahead of every trailing annotation '
-        '(§11.2.3)', () {
+        '(tom_specs_model_rules.md §11.2.3)', () {
       // The marker belongs to the type -- the member is "many Item" -- so it
       // binds tighter than @Comment/@Position/@ForEach, which describe the
       // member. Placing it outside the backticks keeps the backticked span
@@ -506,7 +506,7 @@ void main() {
       expect(body, '- systems: `Item`[] ← (seeded) [last] ⟷ PRIDN.processId');
     });
 
-    test('the name-match rule drops a redundant member name (§11.2.2)', () {
+    test('the name-match rule drops a redundant member name (tom_specs_model_rules.md §11.2.2)', () {
       final body = render('Root', {
         'Root': ModelClass(
           name: 'Root',
@@ -533,31 +533,34 @@ void main() {
       ]);
     });
 
-    test('nullability is stripped, not shown (§11.2.7)', () {
-      // `tom_specs_model_rules.md` §11.2.7 long claimed the opposite -- that `Type?` renders with its
-      // question mark. It does not, and never could distinguish the two: the
-      // writer strips `?` from the type name, and a leaf renders as its bare
-      // field name. Pinned so the claim cannot be reinstated unnoticed.
-      final body = render('Root', {
-        'Root': ModelClass(
-          name: 'Root',
-          fields: [
-            ModelField(name: 'required', typeName: 'String'),
-            ModelField(name: 'optional', typeName: 'String?'),
-            ModelField(name: 'maybeChild', typeName: 'Child?'),
-          ],
-        ),
-        'Child': ModelClass(name: 'Child', fields: [leaf('content')]),
-      });
+    test(
+      'nullability is stripped, not shown (tom_specs_model_rules.md §11.2.7)',
+      () {
+        // `tom_specs_model_rules.md` §11.2.7 long claimed the opposite -- that `Type?` renders with its
+        // question mark. It does not, and never could distinguish the two: the
+        // writer strips `?` from the type name, and a leaf renders as its bare
+        // field name. Pinned so the claim cannot be reinstated unnoticed.
+        final body = render('Root', {
+          'Root': ModelClass(
+            name: 'Root',
+            fields: [
+              ModelField(name: 'required', typeName: 'String'),
+              ModelField(name: 'optional', typeName: 'String?'),
+              ModelField(name: 'maybeChild', typeName: 'Child?'),
+            ],
+          ),
+          'Child': ModelClass(name: 'Child', fields: [leaf('content')]),
+        });
 
-      expect(body.split('\n'), [
-        '- required, optional',
-        '- maybeChild: `Child`',
-        '  - content',
-      ]);
-    });
+        expect(body.split('\n'), [
+          '- required, optional',
+          '- maybeChild: `Child`',
+          '  - content',
+        ]);
+      },
+    );
 
-    test('@Unused and @SectionId are not rendered at all (§11.2.13)', () {
+    test('@Unused and @SectionId are not rendered at all (tom_specs_model_rules.md §11.2.13)', () {
       final body = render('Root', {
         'Root': ModelClass(
           name: 'Root',
@@ -572,7 +575,7 @@ void main() {
     });
 
     test('a long leaf line wraps one level deeper, commas kept at line end '
-        '(§11.2.4)', () {
+        '(tom_specs_model_rules.md §11.2.4)', () {
       final body = render('Root', {
         'Root': ModelClass(
           name: 'Root',

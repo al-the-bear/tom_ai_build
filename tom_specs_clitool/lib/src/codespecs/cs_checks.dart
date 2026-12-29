@@ -308,7 +308,7 @@ class CsIdentifierCollisionCheck extends CodeSpecsCheck {
   int get number => 1;
 
   @override
-  String get definedIn => '§2.1 N4';
+  String get definedIn => '§2.1 N4'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -361,7 +361,7 @@ class CsReferenceResolutionCheck extends CodeSpecsCheck {
   int get number => 2;
 
   @override
-  String get definedIn => '§2.1 N9';
+  String get definedIn => '§2.1 N9'; // codespecs_derivation_contract.md
 
   @override
   String get title => 'Every Cs*Ref string resolves to a generated declaration';
@@ -413,7 +413,7 @@ class CsMissingNameCheck extends CodeSpecsCheck {
   int get number => 3;
 
   @override
-  String get definedIn => '§2.1 N1';
+  String get definedIn => '§2.1 N1'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -455,7 +455,7 @@ class CsMissingAuthoredKeyCheck extends CodeSpecsCheck {
   int get number => 4;
 
   @override
-  String get definedIn => '§2.1 N5';
+  String get definedIn => '§2.1 N5'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -561,7 +561,7 @@ class CsEmptyExplicationCheck extends CodeSpecsCheck {
   int get number => 5;
 
   @override
-  String get definedIn => '§2.4';
+  String get definedIn => '§2.4'; // codespecs_derivation_contract.md
 
   @override
   String get title => 'A form-3 body with an empty SOM description fails';
@@ -613,7 +613,7 @@ class CsFabricatedValueCheck extends CodeSpecsCheck {
   int get number => 6;
 
   @override
-  String get definedIn => '§2.4 invariant 2';
+  String get definedIn => '§2.4 invariant 2'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -640,7 +640,7 @@ class CsFabricatedValueCheck extends CodeSpecsCheck {
         out.add(
           fail(
             '${csBodyPath(declaration, body)} returns `$value`, which no '
-            'collaborator or substrate call produced — §2.4 invariant 2 asks '
+            'collaborator or substrate call produced — codespecs_derivation_contract.md §2.4 invariant 2 asks '
             'could the generator have made this value up, and of this value it '
             'could',
             statement.location,
@@ -684,7 +684,7 @@ class CsBackLinkAgreementCheck extends CodeSpecsCheck {
   int get number => 7;
 
   @override
-  String get definedIn => '§2.5 rules 4–5';
+  String get definedIn => '§2.5 rules 4–5'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -793,7 +793,7 @@ class CsSlotExclusivityCheck extends CodeSpecsCheck {
   int get number => 8;
 
   @override
-  String get definedIn => '§2.3';
+  String get definedIn => '§2.3'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -866,7 +866,7 @@ class CsMirroredCatalogueCheck extends CodeSpecsCheck {
   int get number => 9;
 
   @override
-  String get definedIn => '§5.3';
+  String get definedIn => '§5.3'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -910,7 +910,7 @@ class CsErrorCopyCategoryCheck extends CodeSpecsCheck {
   int get number => 10;
 
   @override
-  String get definedIn => '§3.1.3';
+  String get definedIn => '§3.1.3'; // codespecs_derivation_contract.md
 
   @override
   String get title => '@CsText with role == error has category == errorCopy';
@@ -950,7 +950,7 @@ class CsLocusArrowCheck extends CodeSpecsCheck {
   int get number => 11;
 
   @override
-  String get definedIn => '§2.2';
+  String get definedIn => '§2.2'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1009,7 +1009,7 @@ class CsOperationAgreementCheck extends CodeSpecsCheck {
   int get number => 12;
 
   @override
-  String get definedIn => '§3.4.2';
+  String get definedIn => '§3.4.2'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1068,7 +1068,7 @@ class CsMigrationConvergenceCheck extends CodeSpecsCheck {
   int get number => 13;
 
   @override
-  String get definedIn => '§3.3.5';
+  String get definedIn => '§3.3.5'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1316,7 +1316,7 @@ class CsComposeTokenCheck extends CodeSpecsCheck {
   int get number => 14;
 
   @override
-  String get definedIn => '§3.2.2';
+  String get definedIn => '§3.2.2'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1359,7 +1359,7 @@ class CsOverridableScopeCheck extends CodeSpecsCheck {
   int get number => 15;
 
   @override
-  String get definedIn => '§3.3.6, §5.3';
+  String get definedIn => '§3.3.6, §5.3'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1401,7 +1401,7 @@ class CsSecretInitialiserCheck extends CodeSpecsCheck {
   int get number => 16;
 
   @override
-  String get definedIn => '§3.3.6';
+  String get definedIn => '§3.3.6'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1445,7 +1445,7 @@ class CsFallbackChannelCheck extends CodeSpecsCheck {
   int get number => 17;
 
   @override
-  String get definedIn => '§3.2.9';
+  String get definedIn => '§3.2.9'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1512,7 +1512,7 @@ class CsDrillThroughRouteCheck extends CodeSpecsCheck {
   int get number => 18;
 
   @override
-  String get definedIn => '§3.3.9';
+  String get definedIn => '§3.3.9'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1587,7 +1587,7 @@ class CsSecretIsDeclaredCheck extends CodeSpecsCheck {
   int get number => 19;
 
   @override
-  String get definedIn => '§3.3.6';
+  String get definedIn => '§3.3.6'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1651,7 +1651,7 @@ class CsSettingKeyCollisionCheck extends CodeSpecsCheck {
   int get number => 20;
 
   @override
-  String get definedIn => '§2.1 N10';
+  String get definedIn => '§2.1 N10'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1718,7 +1718,7 @@ class CsGradedDepthCheck extends CodeSpecsCheck {
   int get number => 21;
 
   @override
-  String get definedIn => '§3.4.3';
+  String get definedIn => '§3.4.3'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1840,7 +1840,7 @@ class CsColumnNotObservableCheck extends CodeSpecsCheck {
   int get number => 22;
 
   @override
-  String get definedIn => '§3.3.2';
+  String get definedIn => '§3.3.2'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -1876,7 +1876,7 @@ class CsColumnNotObservableCheck extends CodeSpecsCheck {
             'persisted attribute is a plain Dart field (`T?` when optional), '
             'because the repository binds a column from invokeGetter and would '
             'hand the driver the $offender object rather than its value — the '
-            'observable family is CE-ST (§3.5.1), not CE-DB',
+            'observable family is CE-ST (codespecs_derivation_contract.md §3.5.1), not CE-DB',
             declaration.location,
           ),
         );
@@ -1963,7 +1963,7 @@ class CsCollaboratorCallResolutionCheck extends CodeSpecsCheck {
   int get number => 23;
 
   @override
-  String get definedIn => '§2.4, §3.0.1';
+  String get definedIn => '§2.4, §3.0.1'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -2094,7 +2094,7 @@ class CsCollaboratorShapeCheck extends CodeSpecsCheck {
   int get number => 24;
 
   @override
-  String get definedIn => '§3.0.1';
+  String get definedIn => '§3.0.1'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -2201,7 +2201,7 @@ class CsMethodCommentCheck extends CodeSpecsCheck {
   int get number => 25;
 
   @override
-  String get definedIn => '§2.8 C2 P3, §3.0.1';
+  String get definedIn => '§2.8 C2 P3, §3.0.1'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -2271,11 +2271,11 @@ class CsNoInBodyCommentCheck extends CodeSpecsCheck {
   int get number => 26;
 
   @override
-  String get definedIn => '§2.8 C6, §2.7';
+  String get definedIn => '§2.8 C6, §2.7'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
-      'No generated file holds a non-documentation comment other than §2.7\'s '
+      'No generated file holds a non-documentation comment other than §2.7\'s ' // codespecs_derivation_contract.md
       'three-line banner';
 
   @override
@@ -2293,7 +2293,7 @@ class CsNoInBodyCommentCheck extends CodeSpecsCheck {
           out.add(
             fail(
               '${file.path} holds the comment `${comment.text.trim()}`; the only '
-              '`//` an emitted file carries is §2.7\'s $_csBannerLines-line '
+              '`//` an emitted file carries is codespecs_derivation_contract.md §2.7\'s $_csBannerLines-line '
               'banner, and C6 gives every other position the value nothing',
               comment.location,
             ),
@@ -2326,7 +2326,7 @@ class CsDocCommentShapeCheck extends CodeSpecsCheck {
   int get number => 27;
 
   @override
-  String get definedIn => '§2.8 C4';
+  String get definedIn => '§2.8 C4'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -2431,11 +2431,11 @@ class CsBodyStatementShapeCheck extends CodeSpecsCheck {
   int get number => 28;
 
   @override
-  String get definedIn => '§2.4, §2.4 B3';
+  String get definedIn => '§2.4, §2.4 B3'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
-      'A form-3b body contains only the five §2.4 statement kinds, its local '
+      'A form-3b body contains only the five §2.4 statement kinds, its local ' // codespecs_derivation_contract.md
       'bindings are final and initialised from a call, and it binds no '
       'collaborator result';
 
@@ -2451,7 +2451,7 @@ class CsBodyStatementShapeCheck extends CodeSpecsCheck {
             out.add(
               fail(
                 '$where contains `${statement.source}`, which is none of the '
-                'five §2.4 statement kinds — a form-3b body obtains values, '
+                'five codespecs_derivation_contract.md §2.4 statement kinds — a form-3b body obtains values, '
                 'it does not compute them',
                 statement.location,
               ),
@@ -2469,7 +2469,7 @@ class CsBodyStatementShapeCheck extends CodeSpecsCheck {
               out.add(
                 fail(
                   '$where binds `${statement.boundName}` without `final` — a '
-                  'reassignable local is a body that computes, and §2.4 kind '
+                  'reassignable local is a body that computes, and codespecs_derivation_contract.md §2.4 kind '
                   '3 binds a call result once',
                   statement.location,
                 ),
@@ -2478,7 +2478,7 @@ class CsBodyStatementShapeCheck extends CodeSpecsCheck {
               out.add(
                 fail(
                   '$where binds `${statement.boundName}` from '
-                  '`${statement.valueSource}`, which is not a call — §2.4 '
+                  '`${statement.valueSource}`, which is not a call — codespecs_derivation_contract.md §2.4 '
                   'kind 3 binds the result of kind 1 or kind 2 and of nothing '
                   'else',
                   statement.location,
@@ -2488,7 +2488,7 @@ class CsBodyStatementShapeCheck extends CodeSpecsCheck {
               out.add(
                 fail(
                   '$where binds the result of '
-                  'collaborator.${statement.call!.method} — §2.4 B3 emits '
+                  'collaborator.${statement.call!.method} — codespecs_derivation_contract.md §2.4 B3 emits '
                   '`await collaborator.<m>(…);` on every step but the last '
                   'and `return collaborator.<m>(…)` on it, and no local '
                   'binding at all',
@@ -2533,7 +2533,7 @@ class CsBranchConditionCheck extends CodeSpecsCheck {
   int get number => 29;
 
   @override
-  String get definedIn => '§2.4 B4, §2.4 B7';
+  String get definedIn => '§2.4 B4, §2.4 B7'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -2556,8 +2556,8 @@ class CsBranchConditionCheck extends CodeSpecsCheck {
           case 'while':
             out.add(
               fail(
-                '$where repeats (`${statement.source}`) — §2.4 B7 states that '
-                'no §3 entry names a structured surface stating repetition, '
+                '$where repeats (`${statement.source}`) — codespecs_derivation_contract.md §2.4 B7 states that '
+                'no codespecs_derivation_contract.md §3 entry names a structured surface stating repetition, '
                 'so this derivation produces none',
                 statement.location,
               ),
@@ -2565,8 +2565,8 @@ class CsBranchConditionCheck extends CodeSpecsCheck {
           case 'switch':
             out.add(
               fail(
-                '$where selects multi-way (`${statement.source}`) — §2.4 B7 '
-                'states that no §3 entry names a structured surface stating a '
+                '$where selects multi-way (`${statement.source}`) — codespecs_derivation_contract.md §2.4 B7 '
+                'states that no codespecs_derivation_contract.md §3 entry names a structured surface stating a '
                 'multi-way choice, so this derivation produces none',
                 statement.location,
               ),
@@ -2581,7 +2581,7 @@ class CsBranchConditionCheck extends CodeSpecsCheck {
             out.add(
               fail(
                 '$where branches on `${statement.valueSource}`, which is not a '
-                'collaborator guard call — §2.4 B4 makes a stated condition a '
+                'collaborator guard call — codespecs_derivation_contract.md §2.4 B4 makes a stated condition a '
                 '`…$csGuardSuffix` method on the collaborator rather than an '
                 'expression the generator parsed out of prose',
                 statement.location,
@@ -2709,7 +2709,7 @@ class CsCollaboratorSignatureCheck extends CodeSpecsCheck {
   int get number => 30;
 
   @override
-  String get definedIn => '§3.0.1, §2.4 B3, §2.4 B4';
+  String get definedIn => '§3.0.1, §2.4 B3, §2.4 B4'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -2739,7 +2739,7 @@ class CsCollaboratorSignatureCheck extends CodeSpecsCheck {
           fail(
             '$where declares ($declared) but '
             '${call.caller.name}.${call.body.name} passes ($expected) — '
-            '§3.0.1 point 2 repeats the calling body\'s list name-for-name and '
+            'codespecs_derivation_contract.md §3.0.1 point 2 repeats the calling body\'s list name-for-name and '
             'type-for-type, because a step that moved out of a body must not '
             'change on the way',
             method.location,
@@ -2757,14 +2757,13 @@ class CsCollaboratorSignatureCheck extends CodeSpecsCheck {
       if (wanted.isEmpty || wanted.contains(returned)) continue;
       final why = switch (call.position) {
         CsCallPosition.returned =>
-          'the call is the body\'s return, so §2.4 B3 makes it the last '
-              'contributing step and §3.0.1 gives it the calling body\'s return '
+          'the call is the body\'s return, so codespecs_derivation_contract.md §2.4 B3 makes it the last '
+              'contributing step and codespecs_derivation_contract.md §3.0.1 gives it the calling body\'s return '
               'type',
         CsCallPosition.statement =>
-          'the call is a statement, so §2.4 B3 makes it an earlier contributing '
+          'the call is a statement, so codespecs_derivation_contract.md §2.4 B3 makes it an earlier contributing '
               'step, which produces no value',
-        CsCallPosition.guard =>
-          'the call is a branch condition, so §2.4 B4 makes it a guard',
+        CsCallPosition.guard => 'the call is a branch condition, so codespecs_derivation_contract.md §2.4 B4 makes it a guard',
         CsCallPosition.binding => '',
       };
       out.add(
@@ -2833,7 +2832,7 @@ class CsDeterminismCheck extends CodeSpecsCheck {
   int get number => 31;
 
   @override
-  String get definedIn => '§2.8 C5, §2.1 N1';
+  String get definedIn => '§2.8 C5, §2.1 N1'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -2877,7 +2876,7 @@ class CsDeterminismCheck extends CodeSpecsCheck {
         out.add(
           fail(
             '${project.locus.label}: $path differs between the two runs '
-            '(${_firstDifference(before!, after)}) — §2.8 C5 reproduces every '
+            '(${_firstDifference(before!, after)}) — codespecs_derivation_contract.md §2.8 C5 reproduces every '
             'byte, and a difference here is an ordering or a stamp that is not '
             'derived from the model',
           ),
@@ -2992,7 +2991,7 @@ class CsCommentSourceCheck extends CodeSpecsCheck {
   int get number => 32;
 
   @override
-  String get definedIn => '§2.8 C1';
+  String get definedIn => '§2.8 C1'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -3058,7 +3057,7 @@ class CsGroupedHolderCommentCheck extends CodeSpecsCheck {
   int get number => 33;
 
   @override
-  String get definedIn => '§2.8 C3';
+  String get definedIn => '§2.8 C3'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -3131,7 +3130,7 @@ class CsCommentFidelityCheck extends CodeSpecsCheck {
   int get number => 34;
 
   @override
-  String get definedIn => '§2.8 C4.2';
+  String get definedIn => '§2.8 C4.2'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -3417,7 +3416,7 @@ class CsBackLinkExtractedCheck extends CodeSpecsCheck {
           fail(
             '${declaration.path} traces to $sectionId, which no extract holds '
             '— a back-link to a token no area routed is either a stale id or '
-            'one written to satisfy §2.5, and neither states where the code '
+            'one written to satisfy codespecs_derivation_contract.md §2.5, and neither states where the code '
             'came from',
             declaration.location,
             sectionId,
@@ -3472,7 +3471,7 @@ class CsReflectionWrittenNotFinalCheck extends CodeSpecsCheck {
   int get number => 37;
 
   @override
-  String get definedIn => '§2.4';
+  String get definedIn => '§2.4'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -3526,7 +3525,7 @@ class CsReflectionWrittenNotFinalCheck extends CodeSpecsCheck {
           final spelling = member.isLate ? '`late final`' : '`final`';
           out.add(
             fail(
-              '${member.path} is declared $spelling, and it is $written — §2.4 '
+              '${member.path} is declared $spelling, and it is $written — codespecs_derivation_contract.md §2.4 '
               'writes such a member `late` and never `late final`, because '
               'reflection assigns it through a setter a final field does not '
               'have, so the shape fails at the first reflective write rather '
@@ -3650,7 +3649,7 @@ class CsBindingOperationCheck extends CodeSpecsCheck {
   int get number => 38;
 
   @override
-  String get definedIn => '§3.4.5';
+  String get definedIn => '§3.4.5'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -3712,7 +3711,7 @@ class CsBindingOperationCheck extends CodeSpecsCheck {
             out.add(
               fail(
                 '$site marks a declaration that is not a const '
-                'TomOperationBinding — §3.4.5 emits the binding as the '
+                'TomOperationBinding — codespecs_derivation_contract.md §3.4.5 emits the binding as the '
                 'constructor call itself',
                 declaration.location,
               ),
@@ -3788,7 +3787,7 @@ class CsBindingRouteCheck extends CodeSpecsCheck {
   int get number => 39;
 
   @override
-  String get definedIn => '§3.4.5';
+  String get definedIn => '§3.4.5'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -3820,7 +3819,7 @@ class CsBindingRouteCheck extends CodeSpecsCheck {
         out.add(
           fail(
             '${binding.holder} writes its path or version prefix as something '
-            'other than a string literal — §3.4.5 copies both verbatim, and a '
+            'other than a string literal — codespecs_derivation_contract.md §3.4.5 copies both verbatim, and a '
             'route nothing can read is a route nothing can check',
             binding.location,
           ),
@@ -3900,7 +3899,7 @@ class CsFeatureHookCompletenessCheck extends CodeSpecsCheck {
   int get number => 40;
 
   @override
-  String get definedIn => '§3.4.6';
+  String get definedIn => '§3.4.6'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -3950,7 +3949,7 @@ class CsFeatureHookCompletenessCheck extends CodeSpecsCheck {
           fail(
             "$site implements $feature's hook '$hook', whose contract "
             '${entry.contract} tom_core does not ship yet (available: false) '
-            '— the class cannot compile against the framework, and §3.4.6 '
+            '— the class cannot compile against the framework, and codespecs_derivation_contract.md §3.4.6 '
             'emits no class for it',
             marker.location,
           ),
@@ -4009,7 +4008,7 @@ class CsReservedProtocolPathCheck extends CodeSpecsCheck {
   int get number => 41;
 
   @override
-  String get definedIn => '§3.4.5';
+  String get definedIn => '§3.4.5'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -4163,7 +4162,7 @@ class CsTableKeyColumnsCheck extends CodeSpecsCheck {
   int get number => 42;
 
   @override
-  String get definedIn => '§3.3.11';
+  String get definedIn => '§3.3.11'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -4293,7 +4292,7 @@ class CsForeignKeyTargetCheck extends CodeSpecsCheck {
   int get number => 43;
 
   @override
-  String get definedIn => '§3.3.11';
+  String get definedIn => '§3.3.11'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -4380,7 +4379,7 @@ class CsPrimaryKeyCheck extends CodeSpecsCheck {
   int get number => 44;
 
   @override
-  String get definedIn => '§3.3.11';
+  String get definedIn => '§3.3.11'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -4488,7 +4487,7 @@ class CsTomDbTableCheck extends CodeSpecsCheck {
   int get number => 45;
 
   @override
-  String get definedIn => '§3.3.1';
+  String get definedIn => '§3.3.1'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -4642,7 +4641,7 @@ class CsRepositoryKeyTypeCheck extends CodeSpecsCheck {
   int get number => 46;
 
   @override
-  String get definedIn => '§3.3.4';
+  String get definedIn => '§3.3.4'; // codespecs_derivation_contract.md
 
   @override
   String get title =>
@@ -4766,7 +4765,7 @@ class CsCompletionCheck extends CodeSpecsCheck {
   int get number => 47;
 
   @override
-  String get definedIn => '§2.10';
+  String get definedIn => '§2.10'; // codespecs_derivation_contract.md
 
   @override
   String get title =>

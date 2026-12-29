@@ -634,7 +634,7 @@ void _validateStructuralInvariants(
         errors.add(
           '$_invariants @SectionId length: $className carries id "$id" '
           '(${id.length} letters) — a class-level @SectionId is capped at '
-          '$_maxClassSectionIdLength letters (§7.1)',
+          '$_maxClassSectionIdLength letters (tom_specs_model_rules.md §7.1)',
         );
       }
       if (id.isNotEmpty) {
@@ -1576,7 +1576,7 @@ void _validateEntryNameFields(
         '$_invariants entry name: $className.${formField.name} restates the '
         'headline of list entry ${(entries.toList()..sort()).join('/')} — a '
         "list entry's name is stored in its per-instance headline and nowhere "
-        'else (§8 rule 4); drop the field, or make it name something else',
+        'else (tom_specs_model_rules.md §8 rule 4); drop the field, or make it name something else',
       );
     }
   }

@@ -255,7 +255,7 @@ void main() {
     }
   });
 
-  group('editability_cases.json (the §4.2/§21 version contract)', () {
+  group('editability_cases.json (the SOM §4.2/§21 version contract)', () {
     final onDisk = File('${corpusDir.path}/editability_cases.json');
     final table = update && !onDisk.existsSync()
         ? editabilityCases
@@ -305,7 +305,7 @@ void main() {
   // SOM §11.7: a Markdown import never silently drops a block. Every case
   // asserts the rejection report *and* what still landed — see
   // `_markdownImportCases` for why neither half is sufficient alone.
-  group('markdown_import_cases.json (the §11.7 rejection protocol)', () {
+  group('markdown_import_cases.json (the SOM §11.7 rejection protocol)', () {
     final onDisk = File('${corpusDir.path}/markdown_import_cases.json');
     final table = update && !onDisk.existsSync()
         ? markdownImportCases
@@ -334,7 +334,7 @@ void main() {
         expect(
           got,
           c['rejections'],
-          reason: 'rejection report must match §11.7 exactly, in order',
+          reason: 'rejection report must match SOM §11.7 exactly, in order',
         );
         if (c.containsKey('readableHeader')) {
           expect(parsed.readableHeader, c['readableHeader']);
@@ -669,7 +669,10 @@ void main() {
         'Reference to the Spec',
         reason: 'a stored item headline round-trips through md (YRD3)',
       );
-      expect(reDoc.content('DEMO/REF-LST-1'), 'spec §1.2');
+      expect(
+        reDoc.content('DEMO/REF-LST-1'),
+        'spec §1.2', // a corpus value, not a citation: corpus/expected.tomspecs.md holds it
+      );
       expect(reDoc.content('DEMO/REF-LST-2'), 'ADR7');
       expect(
         reDoc.content('DEMO/REF-LST'),
@@ -5896,7 +5899,9 @@ SpecDocument _buildDocument() {
   d.setContent('$i2/STS', 'done');
   // A genuine `*-LST` list (id `REF-LST`, pattern `REF-xxx`): its container
   // heads under `<!--[REF-LST]-->` with `<!--[REF-1]-->` items one level below.
-  for (final ref in ['spec §1.2', 'ADR7']) {
+  // A corpus value, not a citation: corpus/expected.tomspecs.md holds it.
+  const specRef = 'spec §1.2'; // corpus/expected.tomspecs.md
+  for (final ref in [specRef, 'ADR7']) {
     final r = d.addListItem('DEMO/REF-LST');
     d.setContent(r, ref);
   }
@@ -7119,8 +7124,18 @@ List<Map<String, dynamic>> _editorScript() => [
     'expectId': 'REF-CD1',
   },
   {'op': 'itemSectionId', 'itemPath': 'DEMO/REF-LST-1', 'expect': 'REF-CD1'},
-  {'op': 'setValue', 'path': 'DEMO/REF-LST-1', 'value': 'spec §1.2'},
-  {'op': 'value', 'path': 'DEMO/REF-LST-1', 'expect': 'spec §1.2'},
+  {
+    'op': 'setValue',
+    'path': 'DEMO/REF-LST-1',
+    'value':
+        'spec §1.2', // a corpus value, not a citation: corpus/expected.tomspecs.md holds it
+  },
+  {
+    'op': 'value',
+    'path': 'DEMO/REF-LST-1',
+    'expect':
+        'spec §1.2', // a corpus value, not a citation: corpus/expected.tomspecs.md holds it
+  },
   {'op': 'addListItemThrows', 'listPath': 'DEMO/CNT', 'month': 3, 'day': 4},
   {
     'op': 'addListItem',
@@ -9600,7 +9615,8 @@ Map<String, dynamic> _codeSpecsCatalogJson() => {
   'steps': [
     {
       'number': 2,
-      'title': '**SCC-A** — CE-ER codes + CE-TX message keys (§4.4.7)',
+      'title':
+          '**SCC-A** — CE-ER codes + CE-TX message keys (§4.4.7)', // codespecs_mapping.md
       'slice': 1,
       'placedBy': 'CE-TX (4)',
       'areaCodes': ['CE-TX', 'CE-ER'],
@@ -9615,7 +9631,7 @@ Map<String, dynamic> _codeSpecsCatalogJson() => {
     {
       'number': 23,
       'title':
-          '**SCC-B** — CE-ST + CE-EL + CE-FM + CE-AC + CE-SC + CE-NV (§4.4.7)',
+          '**SCC-B** — CE-ST + CE-EL + CE-FM + CE-AC + CE-SC + CE-NV (§4.4.7)', // codespecs_mapping.md
       'slice': 5,
       'placedBy': 'CE-EL (1)',
       'areaCodes': ['CE-FM', 'CE-ST', 'CE-NV'],
@@ -11144,7 +11160,7 @@ Map<String, dynamic> _codeSpecsRecordCases(Map<String, dynamic> extractTable) {
       'name': 'a note with escapes',
       'yaml': gate(
         '    - area: CE-DB\n      verdict: sufficient\n'
-        '      note: "tables \\"orders\\" and line items\\n— see §5.13"\n',
+        '      note: "tables \\"orders\\" and line items\\n— see §5.13"\n', // codespecs_mapping.md
       ),
     },
     {

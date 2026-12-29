@@ -310,7 +310,9 @@ void _validation(SpecModel model, DocSpecsSchema schema, SpecDocument doc) {
   print('');
   print('  STATIC tier   — checks the MODEL\'S OWN ANNOTATIONS: field-type');
   print('                  rules, @ContentType compatibility, cycles, the');
-  print('                  §10.2 structural invariants. Runs ONCE at');
+  print(
+    '                  §10.2 structural invariants. Runs ONCE at', // tom_specs_model_rules.md
+  );
   print('                  generation time, in');
   print('                  `tom_specs_clitool/lib/src/validator.dart`, and is');
   print('                  deliberately NOT part of the nine-language runtime');
