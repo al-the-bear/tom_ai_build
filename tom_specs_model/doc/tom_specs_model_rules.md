@@ -3339,7 +3339,7 @@ listed in §11.2.15.
    docs` there), one `:model-outline` run each.
 2. **Analyzer setup:** `SummaryBasedDartSdk` with an embedded SDK summary bundle
    (no installed SDK required). The `sdk_summary.sum` file (~3 MB) is split into
-   69 base64-encoded Dart source files in `lib/src/sdk_summary/`, reassembled at
+   69 base64-encoded Dart source files in `tom_specs_clitool/lib/src/sdk_summary/`, reassembled at
    runtime. Model source files are analyzed directly from disk. See
    `som_toolchains.md` "Dart host" for full details.
 3. **Annotation reading:** read `@Reference`, `@SectionId`, `@SectionIdPattern`,

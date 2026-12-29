@@ -23,8 +23,9 @@ For the rules that place these members, see
   - [GradedAccessLevelEntry](#gradedaccesslevelentry)
 - [Enums](#enums)
   - [AuthorizationRequirementKind](#authorizationrequirementkind)
-  - [GradedAccessLevel](#gradedaccesslevel)
   - [BasicAuthorizationRequirementKind](#basicauthorizationrequirementkind)
+  - [GradedAccessLevel](#gradedaccesslevel)
+  - [Iso25010Characteristic](#iso25010characteristic)
   - [Priority](#priority)
   - [Status](#status)
   - [Probability](#probability)
@@ -42,7 +43,6 @@ For the rules that place these members, see
   - [StepUpRequirement](#stepuprequirement)
   - [ContextRelationshipType](#contextrelationshiptype)
   - [TranslationReviewStatus](#translationreviewstatus)
-  - [Iso25010Characteristic](#iso25010characteristic)
   - [SpecDocumentType](#specdocumenttype)
 - [Global Functions and Constants](#global-functions-and-constants)
 

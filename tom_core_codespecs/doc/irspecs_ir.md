@@ -1,7 +1,7 @@
 # IR Specs — the Intermediate Representation
 
 **Quest:** tom_specs · **Status:** normative for format `irspecs-ir`,
-formatVersion 1; implemented by `tom_specs_clitool` (`lib/src/irspecs/`,
+formatVersion 1; implemented by `tom_specs_clitool` (`tom_specs_clitool/lib/src/irspecs/`,
 the `tomspecs :ir-*` commands)
 
 **Authority for: what the IR holds and how it is written.** The IR is the
@@ -71,7 +71,7 @@ these rules that applies decides which:
 1. **The folder.** [`codespecs_derivation_contract.md`](codespecs_derivation_contract.md)
    §2.1 rule N7 writes a part's files under
    `lib/src/<canonical id, snake_case>/`, so a file there belongs to that
-   canonical id's area (`lib/src/data_access/` → `CE-DB`).
+   canonical id's area (`lib/src/data_access` → `CE-DB`).
 2. **The back-links.** Otherwise the first `@CodeSpec` id written in the file
    names its part before the dot (`serverApi.OrderDto` → `CE-API`).
 3. **The markers.** Otherwise the first part marker written in the file names

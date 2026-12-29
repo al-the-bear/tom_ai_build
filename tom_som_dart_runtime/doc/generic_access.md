@@ -19,6 +19,7 @@ this guide cites it and never restates it. The typed half is
 - [The model as data](#the-model-as-data)
 - [The links of the model](#the-links-of-the-model)
 - [A project's documents side by side](#a-projects-documents-side-by-side)
+- [The links in the rendition](#the-links-in-the-rendition)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)

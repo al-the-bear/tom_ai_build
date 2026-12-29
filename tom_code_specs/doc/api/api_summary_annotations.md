@@ -76,6 +76,7 @@ catalogues in [api_summary_vocabulary.md](api_summary_vocabulary.md).
   - [Back-trace](#back-trace)
     - [DocSpec](#docspec)
     - [DocRef](#docref)
+- [Global Functions and Constants](#global-functions-and-constants)
 
 ## Overview
 

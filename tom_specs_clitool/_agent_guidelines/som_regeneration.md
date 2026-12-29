@@ -73,7 +73,7 @@ committed artefacts were generated:
 One stamp covers the registry as well as the nine packages, with no second
 mechanism: the fingerprint is taken over the model source, which is the
 registry's input too, and one command now produces both. The registry's own file
-is **not** in the fingerprinted set — `lib/src/generated/` is one of
+is **not** in the fingerprinted set — `tom_specs_model/lib/src/generated/` is one of
 `ModelReader.excludedSrcDirs` — which is what makes it an output the stamp
 certifies rather than an input that would certify itself.
 

@@ -397,7 +397,7 @@ useful, still exact).
   exposes an embedding API + **profiles / named sessions / named memory**, so the
   store runs in-process with no server-only packaging and no separate `vec0`
   provisioning.
-- **Engine plane (`tom_spec_engine`, §10):** `lib/src/memory/` (`MemoryScope` +
+- **Engine plane (`tom_spec_engine`, §10):** `tom_spec_engine/lib/src/memory/` (`MemoryScope` +
   `SpecMemory` / `SpecDocumentMemory`) wraps the embeddable, **profile-isolated**
   `SqliteTomBrainMemory` with the bundled `vec0`. The memory partition is the
   **document** (→ a Tom Brain profile); `application` / `session` are carried as
