@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.41.1
+
+- No code change. On `tom_aibuild_base: ^0.49.0` (fixes in buildkit's checks
+  and lock assessment); the release set's frozen-lock guard holds the lock to
+  the newest compatible release.
+
 ## 0.41.0
 
 ### Added
