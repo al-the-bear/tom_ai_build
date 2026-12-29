@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" font-family="Helvetica, Arial, sans-serif">
+  <desc>A quest holds products; the product tom_uam has its folder and its projects. The quest's runs are lanes: the standard lanes default, planning, quest-keeper and quest-master, and one release lane per release in work, rel-tom_uam-1_2_0, whose message and event items run as release_master. The release has one release todo; the release's tom_specs process runs on it and keeps its position in the todo's process entry, and its queue items go to the release lane. The release todo holds release phase todos, which hold the groups and todos of their phase: a group of another quest, tom_core, by a reference todo, and a member placed with a partner quest, webwork, which runs it in a lane of its own and writes back. The side bars show it: @TOM's PROCESS view follows the window's lane, and the views of @TOM PRODUCT and @TOM RELEASE follow the window's selected product and release.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  subgraph Q["Quest tom_uam"]
+    P["product tom_uam<br/>folder, projects"]
+    RT["release todo tom_uam@1.2.0<br/>process entry: tom_specs, Phase 3"]
+    PH3["release phase todo: phase 3"]
+    PH6["release phase todo: phase 6"]
+    G1["group of this quest"]
+    subgraph L["lanes"]
+      STD["default, planning,<br/>quest-keeper, quest-master"]
+      REL["rel-tom_uam-1_2_0<br/>release_master"]
+    end
+  end
+  P --> RT
+  RT --> PH3
+  RT --> PH6
+  PH3 --> G1
+  RT -- "queue items" --> REL
+  PH3 -- "reference todo" --> CORE["Quest tom_core<br/>the group's record"]
+  PH6 -- "placed member" --> WW["Quest webwork<br/>a partner lane"]
+  WW -. "status, notes, position" .-> PH6
+  subgraph S["side bars"]
+    PROC["@TOM: PROCESS<br/>follows the window's lane"]
+    PR["@TOM PRODUCT, @TOM RELEASE<br/>follow the selected product and release"]
+  end
+  REL -.-> PROC
+  RT -.-> PR
+]]></tom:source>
+  </metadata>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c06a12"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="600" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">A quest, its products and lanes, and the release todo</text>
+
+  <!-- quest -->
+  <rect x="20" y="50" width="640" height="420" rx="14" fill="#fafafa" stroke="#666" stroke-width="2"/>
+  <text x="36" y="74" font-size="15" font-weight="bold" fill="#222">Quest tom_uam</text>
+
+  <!-- product -->
+  <rect x="36" y="88" width="250" height="58" rx="8" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="48" y="110" font-size="13" font-weight="bold" fill="#1e6b40">product tom_uam</text>
+  <text x="48" y="130" font-size="11" fill="#222">folder tom_uam/tom_specs · projects</text>
+  <line x1="161" y1="148" x2="161" y2="170" stroke="#555" stroke-width="2" marker-end="url(#arrowg)"/>
+
+  <!-- release todo -->
+  <rect x="36" y="172" width="300" height="70" rx="8" fill="#fdf0e1" stroke="#c06a12" stroke-width="2"/>
+  <text x="48" y="194" font-size="13" font-weight="bold" fill="#7a3d00">release todo tom_uam@1.2.0</text>
+  <text x="48" y="212" font-size="11" fill="#222">process entry: tom_specs · Phase 3</text>
+  <text x="48" y="228" font-size="11" fill="#555">position, stack, variables, lane</text>
+
+  <!-- release phase todos -->
+  <rect x="36" y="268" width="140" height="50" rx="8" fill="#ffffff" stroke="#c06a12"/>
+  <text x="48" y="288" font-size="12" font-weight="bold" fill="#222">release phase todo</text>
+  <text x="48" y="305" font-size="11" fill="#555">phase 3</text>
+  <rect x="196" y="268" width="140" height="50" rx="8" fill="#ffffff" stroke="#c06a12"/>
+  <text x="208" y="288" font-size="12" font-weight="bold" fill="#222">release phase todo</text>
+  <text x="208" y="305" font-size="11" fill="#555">phase 6</text>
+  <line x1="120" y1="244" x2="106" y2="266" stroke="#c06a12" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="250" y1="244" x2="264" y2="266" stroke="#c06a12" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- group of this quest -->
+  <rect x="36" y="344" width="140" height="40" rx="8" fill="#ffffff" stroke="#888"/>
+  <text x="48" y="368" font-size="11" fill="#222">group of this quest</text>
+  <line x1="106" y1="320" x2="106" y2="342" stroke="#555" stroke-width="2" marker-end="url(#arrowg)"/>
+  <text x="36" y="412" font-size="11" fill="#555">groups and todos in the phases;</text>
+  <text x="36" y="428" font-size="11" fill="#555">members of other quests by reference</text>
+
+  <!-- lanes -->
+  <rect x="370" y="88" width="276" height="370" rx="10" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="384" y="110" font-size="13" font-weight="bold" fill="#1d4f8f">lanes (runs)</text>
+  <text x="384" y="128" font-size="11" fill="#555">queue, settings, sessions, role; no position</text>
+  <g font-size="12" fill="#222">
+    <rect x="384" y="140" width="248" height="30" rx="6" fill="#ffffff" stroke="#2f6db5"/>
+    <text x="396" y="160">default · prompts and chat</text>
+    <rect x="384" y="176" width="248" height="30" rx="6" fill="#ffffff" stroke="#2f6db5"/>
+    <text x="396" y="196">planning · todos and change sets</text>
+    <rect x="384" y="212" width="248" height="30" rx="6" fill="#ffffff" stroke="#2f6db5"/>
+    <text x="396" y="232">quest-keeper · what changed</text>
+    <rect x="384" y="248" width="248" height="30" rx="6" fill="#ffffff" stroke="#2f6db5"/>
+    <text x="396" y="268">quest-master · partners, requests</text>
+    <rect x="384" y="296" width="248" height="52" rx="6" fill="#fff6ec" stroke="#c06a12" stroke-width="2"/>
+    <text x="396" y="317" font-weight="bold">rel-tom_uam-1_2_0</text>
+    <text x="396" y="335" fill="#555">release lane · release_master</text>
+  </g>
+  <path d="M 338 210 C 360 240, 360 300, 382 318" fill="none" stroke="#c06a12" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="300" y="258" font-size="11" fill="#7a3d00">queue items</text>
+  <text x="384" y="380" font-size="11" fill="#555">one release lane per release in work,</text>
+  <text x="384" y="396" font-size="11" fill="#555">made by the release start with the</text>
+  <text x="384" y="412" font-size="11" fill="#555">release folder, the release todo</text>
+  <text x="384" y="428" font-size="11" fill="#555">and the release lease</text>
+
+  <!-- other quests -->
+  <rect x="700" y="88" width="280" height="72" rx="12" fill="#fdf0e1" stroke="#c06a12" stroke-width="2"/>
+  <text x="714" y="112" font-size="13" font-weight="bold" fill="#7a3d00">Quest tom_core</text>
+  <text x="714" y="132" font-size="11" fill="#222">the record of a group the release</text>
+  <text x="714" y="148" font-size="11" fill="#222">phase todo names by reference</text>
+  <path d="M 178 286 C 260 200, 560 70, 698 112" fill="none" stroke="#c06a12" stroke-width="2" stroke-dasharray="2 0" marker-end="url(#arrow)"/>
+
+  <rect x="700" y="190" width="280" height="80" rx="12" fill="#eef6e4" stroke="#6b9e2f" stroke-width="2"/>
+  <text x="714" y="214" font-size="13" font-weight="bold" fill="#3f6b12">Quest webwork (partner)</text>
+  <text x="714" y="234" font-size="11" fill="#222">a placed member, run in one of its</text>
+  <text x="714" y="250" font-size="11" fill="#222">lanes; status, notes and position</text>
+  <text x="714" y="266" font-size="11" fill="#222">written back to the owner's record</text>
+  <line x1="338" y1="300" x2="696" y2="236" stroke="#6b9e2f" stroke-width="2" marker-end="url(#arrowg)"/>
+
+  <!-- side bars -->
+  <rect x="20" y="490" width="960" height="96" rx="12" fill="#f4f4f4" stroke="#888" stroke-width="2"/>
+  <text x="36" y="514" font-size="13" font-weight="bold" fill="#222">side bars</text>
+  <g font-size="12" fill="#222">
+    <rect x="36" y="526" width="300" height="48" rx="6" fill="#ffffff" stroke="#2f6db5"/>
+    <text x="48" y="546" font-weight="bold">@TOM: PROCESS</text>
+    <text x="48" y="563" fill="#555">the focus process, following the lane</text>
+    <rect x="352" y="526" width="300" height="48" rx="6" fill="#ffffff" stroke="#2e8b57"/>
+    <text x="364" y="546" font-weight="bold">@TOM PRODUCT</text>
+    <text x="364" y="563" fill="#555">the selected product</text>
+    <rect x="668" y="526" width="300" height="48" rx="6" fill="#ffffff" stroke="#c06a12"/>
+    <text x="680" y="546" font-weight="bold">@TOM RELEASE</text>
+    <text x="680" y="563" fill="#555">the selected release, its todos</text>
+  </g>
+  <line x1="508" y1="460" x2="200" y2="522" stroke="#2f6db5" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrowb)"/>
+</svg>

@@ -24,7 +24,10 @@ life is organised: **releases**. It is the authority for
 - releases in work at the same time;
 - the changes a product needs from other products, their timing, and the
   sections two products share;
-- who owns a change, and how issues enter a release.
+- who owns a change, and how issues enter a release;
+- where each part of the release model lives in the extension that carries the
+  process: products, processes on todos, lanes, the release todo, the views and
+  the agents' tools.
 
 ### RCY-DOC-AUD Audience
 
@@ -59,8 +62,10 @@ side by side. [RCY-DEP](#rcy-dep-changes-we-need-from-other-products) to
 [RCY-OWN](#rcy-own-ownership-and-issues) cover other products.
 [RCY-PTH](#rcy-pth-the-release-paths-of-tom_specs) puts it all into the
 process, [RCY-MAJ](#rcy-maj-a-major-release-starts-clean) and
-[RCY-AUT](#rcy-aut-what-runs-on-its-own) close it, and
-[RCY-GLO](#rcy-glo-glossary) gives every term in one sentence.
+[RCY-AUT](#rcy-aut-what-runs-on-its-own) close it,
+[RCY-EXT](#rcy-ext-releases-in-the-extension) shows where each part lives in
+the extension, and [RCY-GLO](#rcy-glo-glossary) gives every term in one
+sentence.
 
 Examples use Tom UAM, a product specified with TomSpecs, and the products it
 depends on.
@@ -248,6 +253,13 @@ A release folder is created from its **base release's** folder:
 
 Creating a folder is not a change of the release and is never marked.
 
+`tomspecs :spec-release-create` creates the folder (`tom_specs_clitool`'s
+`doc/release_tools.md`, creating a release folder). The **release start** runs
+it as its first step and goes on to create the release todo, the release's lane
+and its lease, all or nothing: *Start release…* (`tomAi.startRelease`) or the
+agents' `tomAi_startRelease`
+([RCY-EXT-RTD](#rcy-ext-rtd-the-release-todo)).
+
 ### RCY-FLD-REC A Released Folder Is the Record
 
 A released folder is the record of its release. It is not written again, it
@@ -390,7 +402,9 @@ requester hears back through that process. Agents may accept a request for
 consideration and recommend; what goes into a release is always decided by a
 person.
 
-The synced open scope is one way, from the specification to the todos: a feature
+The synced open scope (`tomspecs :spec-candidates-sync`, `tom_specs_clitool`'s
+`doc/release_tools.md`; the agents' `tomAi_syncSpecTodos`) is one way, from
+the specification to the todos: a feature
 removed from the specification, or delivered, cancels its candidate with a
 note; it is never deleted. A blocked feature's candidate names the todos that
 block it in `blocked_by` and returns to `not-started` by itself when they are
@@ -415,6 +429,16 @@ sides while the item is `proposed` or `taken`. From `specified` on, the item has
 changed sections, so taking it out is a **drop** or a **move** to a later
 release, with its reason, and a person decides it. When the release is
 released, its change-set group and its members are completed and archived.
+
+The planning tools do each step and leave the decisions to a person:
+`tomAi_planReleaseCandidates` lists what a release can take and why not,
+`tomAi_planChangeSet` adds, removes, moves and confirms (an agent's add is only
+proposed, and its confirm asks you), `tomAi_proposeChangeItem` files a request
+and `tomAi_decideCandidate` accepts it or recommends a refusal. The page
+**RELEASE PLANNING** (`@T: Release Planning`) shows the candidates beside the
+change sets of the coming releases; the view **CANDIDATES** in @TOM PRODUCT
+lists the product's candidates group (`tom_ai/vscode/tom_vscode_extension/doc/releases_and_collaboration.md`,
+candidates and release planning; `doc/llm_tools.md` § 4.23e).
 
 ### RCY-CAN-LEV Change Items Kept Level With Their Todos
 
@@ -494,6 +518,11 @@ and how a change is found and attributed — is
 [tom_specs_change_report.md](tom_specs_change_report.md); the release change
 report uses the same format.
 
+`tomspecs :spec-round-end` ends a round: it writes the round report and then
+removes the marks (`tom_specs_clitool`'s `doc/release_tools.md`, ending a review
+round; the agents' `tomAi_specRoundEnd`). The first step after every review
+runs it ([RCY-PTH-RUL](#rcy-pth-rul-the-release-rules)).
+
 ### RCY-MRK-WHO Which Changes Are Marked
 
 Every writer of specification text marks in a release that is in work: the
@@ -545,6 +574,11 @@ round, each with its round, step and change items. It is generated, not kept:
 `tomspecs :spec-section-history` writes it (`tom_specs_clitool`'s
 `doc/release_tools.md`), following the section by its section-id chain, which
 a move keeps, and through the renames the reports record.
+
+In the MD Browser each heading of a release's document carries the
+**section-history badge**, the change items that changed the section; a click
+opens the section's history in a new panel (`tomAi_sectionHistory`;
+`tom_ai/vscode/tom_vscode_extension/doc/quick_reference.md`).
 
 ### RCY-MRK-BND Bounds
 
@@ -657,6 +691,15 @@ regression run still runs each test mapped to a clarification; a clarification
 that a later change removes takes its tests with it, and says so. The escape
 notes are reviewed with each release's test planning, so a pattern of escapes
 improves the derivation rules rather than only adding clarifications.
+
+The defect tools check each part: `tomspecs :spec-red-green` runs an item's
+regression tests on the base and on the release and records the evidence,
+`tomspecs :spec-derivation-check` checks that every criterion, example and
+clarification has a mapped test, `tomspecs :spec-suite-check` that the tests
+mapped to clarifications are in the suite and pass, and
+`tomspecs :spec-regression` compares a run with the base release's frozen
+baseline (`tom_specs_clitool`'s `doc/process_checks.md`, the defect tools; the
+agents' `tomAi_defectRedGreen` and `tomAi_defectCheck`).
 
 ### RCY-DEF-MRG The Clarification Merge at a Major
 
@@ -772,6 +815,13 @@ Phase 4 on, the code of each release in work is on a branch of its own
 branch at the release. When a product is worked in `main` mode, without
 branches, there is no parallel development of its code: releases of its code
 follow one another.
+
+When git merges two branches of an application repository, the specification
+documents in them are merged as documents, not as lines: the merge driver
+`tomspecs :spec-merge-driver` runs the three-way merge of `:spec-merge` on the
+three versions git passes it, and a value changed differently on both sides
+becomes a conflict block decided later. It is registered per clone by hand
+(`tom_specs_tooling.md` §4.4).
 
 ---
 
@@ -903,7 +953,11 @@ negotiation, a pull request, a candidate's acceptance. Such work is a
 entry per process started on it. A process with prompts keeps its position, its
 variables and its lane; a **state-only process**, such as the negotiation, keeps
 its status and history only, and its states, transitions and end mapping are
-the flow facet of its process definition.
+the flow facet of its process definition. The state-only processes of the
+release model are `negotiation`, `pull-request`, `candidate` and `tracking`
+(the requester's view of a request), each a flow facet in
+`_ai/processes/<id>/<id>.flow.yaml`; a move is made with `tomAi_setFlowStatus`,
+and `tomAi_getTodoProcesses` reads the processes a todo carries.
 
 While a process runs, the core status is `in-progress`. When it ends, its end
 mapping sets the core status: a negotiation that is agreed completes its todo, a
@@ -977,6 +1031,13 @@ and then:
 
 It never refiles what a provider deleted, never overwrites a provider's edit,
 and never cancels a candidate the provider has not taken: those need a person.
+
+`tomspecs :spec-dep-update` computes the update and `tomspecs :spec-dep-check`
+the double check (`tom_specs_clitool`'s `doc/release_tools.md` and
+`doc/process_checks.md`); the agents run the whole update with
+`tomAi_syncDependencies`, file single entries with `tomAi_addDependencyChange`
+and `tomAi_fileDependencyChanges`, and run the double check alone with
+`tomAi_checkDependencies`.
 
 ---
 
@@ -1228,7 +1289,9 @@ application's life**, and each run follows one of four paths:
 - the **emergency path**: Phase E.
 
 Every run starts in Phase 0 and ends in the **release phase R**, which every path
-shares. The phases and gates themselves are described in
+shares. The process runs on the release's **release todo**: its position, its
+variables and its lane are that todo's `processes` entry
+([RCY-EXT-PRC](#rcy-ext-prc-process-state-lives-in-todos)). The phases and gates themselves are described in
 `tom_specs_project_flow.md` §PF-PHA and `tom_specs_project_flow.md` §PF-GAT; this chapter states how a release
 runs through them.
 
@@ -1236,13 +1299,15 @@ runs through them.
 
 | Step | What it does |
 | --- | --- |
-| **00 Start** | Asks what the run is: the initial development, or a release of a kind. Proposes the version, the line and the base (the newest released version of the line; for an emergency the production release) and checks the start conditions. Creates the release folder. The initial development goes on to Phase 1, an emergency to Phase E. |
+| **00 Start** | Asks what the run is: the initial development, or a release of a kind. Proposes the version, the line and the base (the newest released version of the line; for an emergency the production release) and checks the start conditions. Creates the release folder. |
+| *Kind decision* | The initial development goes on to Phase 1, an emergency to Phase E; a patch, minor or major goes on in Phase 0. |
 | **01 Baseline** (major only) | The major starts clean ([RCY-MAJ](#rcy-maj-a-major-release-starts-clean)). |
 | **02 Stage Plan Across Lines** (major only) | Over the previous major's released folders: each stage the production line does not deliver is taken over, moved or dropped with its reason; a person decides. |
 | **03 Planning**, then its review | Finalises the change set: the candidates the release takes, the categories its kind accepts, the features no longer blocked, the dependency update and its check. The change set is usually prepared before the run starts, so this step mostly confirms it and passes quickly. A person reviews it: take, drop or move items. |
 | **04 Intent Rounds** (repeatable) | Per change item: its intended effect, exclusions and user-visible outcome, written into the item. An item that is already clear passes without a round. |
 | **05 Impact Walk** | Over the whole change set: every section, CodeSpecs and IR area, test and code unit is *affected*, *needed* or *unaffected*, with verdicts per subtree. It walks the base release's code and tests with the documents, and writes the impact set (sections written, sections relied on, their areas, the tests from the test mapping and the code from the back-link index the folder carries from the base, and the size measure: the subtrees written, one per `affected` verdict, the sections and documents written, the new documents) and its evaluation, one file `impact/evaluation.md`: the generated part, then reductions, completions, level, principles kept or broken and effort. |
 | **06 Impact Result and Path Proposal**, then its review | Proposes the path with its reasons, citing the computed measure: short when the change set is small (at most 12 subtrees written, no new document, no new entity or interface operation, no assumption broken), otherwise full; a major is always full. Lists the synchronization points the change set touches. A person accepts the impact set and confirms or changes the path; the path decision writes the `PRM` completions accepted, before G0. |
+| *Path decision* | Records the path confirmed at 06 and writes the `PRM` completions accepted there; after G0 the full path goes to Phase 1, the short path to Phase S. |
 | **Gate G0 — Release Planned** | The `PRM`'s checks pass; the change set is non-empty and accepted; the impact set is written and accepted; the path is decided; the dependency update ran without unhandled findings; the synchronization points are listed. |
 
 ### RCY-PTH-FUL The Full Path
@@ -1266,9 +1331,13 @@ on, the code is worked as [RCY-PAR-COD](#rcy-par-cod-the-code) says.
 
 ### RCY-PTH-EMG The Emergency Path — Phase E
 
-E1 Contain, E2 Fix, the order decision, E3 Specify with its review, gate GE, E4
-Release and E5 Propagate, as [RCY-EMG](#rcy-emg-the-emergency-release) describes.
-E3 is the short path's update for the emergency's items.
+E1 Contain, E2 Fix, the order decision, E3 Specify with its review when the
+order is *specify first*, and gate GE, as [RCY-EMG](#rcy-emg-the-emergency-release)
+describes. E4 Release is the release phase R, with the rollback ready. With
+*release first*, E3 and its review run after the release, in **Phase E.2**,
+within the product's deadline, followed by **E5 Propagate**, which sets the
+release `released` and raises its tag event. E3 is the short path's update for
+the emergency's items.
 
 ### RCY-PTH-INI The Initial Development
 
@@ -1403,6 +1472,16 @@ reading the todo system back, comparing, updating planning status, running
 checks, setting up a take-in or a replay for a person to start. **Nothing that
 changes what the specification says about the system runs without a person.**
 
+**What always needs a person**, however a tool is called:
+
+- what goes into a **change set**: an agent's add is only proposed, and
+  confirming it asks a person;
+- a **changed interface**, and a todo a provider added: the dependency update
+  asks and never applies them;
+- a **drop or a move** of a change item that is already specified;
+- an **emergency or a major** release an agent starts: the release start asks a
+  person first, and so does a start an agent makes outside the `planning` lane.
+
 **What starts it** are events the tools themselves raise: a todo's status or a
 process status on it changes, a member is added to a group, a release is tagged,
 an issue arrives. Nothing is scheduled: a check that must be repeated is started
@@ -1411,10 +1490,199 @@ run are described in `tom_specs_tooling.md` §5.
 
 ---
 
+## RCY-EXT Releases in the Extension
+
+![A quest, its products and lanes, the release todo and the side bars](images/quest_runs.svg)
+
+The release model is carried by the VS Code extension. This chapter says where
+each part of it lives there; how each view, page and tool behaves is the
+extension's own documentation, cited here and not restated:
+`tom_ai/vscode/tom_vscode_extension/doc/releases_and_collaboration.md` (the
+mechanisms, each by hand and with a process), `doc/quick_reference.md` (the
+views, pages and status bar items) and `doc/llm_tools.md` (the agents' tools by
+family), all in that folder.
+
+### RCY-EXT-PRD Products
+
+A **quest holds products**, each an entry of the quest's record `quest.yaml`
+under `products`: its `id`, `name`, `description`, `folder` (the product folder,
+with `releases/<version>/`) and `projects` (the code packages, as the build
+tools name them). A project is one code package; a product may share projects
+with another. A product is addressed `<product>@<quest>`, a release of it
+`<product>@<version>`. A quest may hold several products or none, and there is
+no default product: a todo's `product` key names the product it belongs to, and
+a todo without it belongs to the quest itself.
+
+The todo panel's **quest/product picker** shows the whole quest, the quest's own
+todos, or one product's; its move button offers *Move to product…* and *Move to
+quest (no product)*. **PRODUCT MANAGEMENT** in @TOM MANAGEMENT creates, edits,
+moves and removes products, edits their projects, and starts their releases and
+release planning. The agents' product tools are `tomAi_listProducts`,
+`tomAi_createProduct`, `tomAi_updateProduct`, `tomAi_moveProduct` and
+`tomAi_moveToProduct` (`doc/releases_and_collaboration.md`, products).
+
+### RCY-EXT-PRC Process State Lives in Todos
+
+**Every process runs on a todo.** Its position, its whole process stack, its
+variables and the lane its queue items go to are the todo's **process entry**,
+an item of its `processes` list, the same in every window and on every machine.
+A state-only process ([RCY-DEP-PRC](#rcy-dep-prc-processes-on-todos)) keeps its
+status and history there instead.
+
+- *Start process…* on a todo in the todo panel, or the agents'
+  `tomAi_startProcess`, puts a process on the todo at its first position, in a
+  lane, with the variables it declares; nothing is queued.
+- **Proceed** in the PROCESS view queues the current step; queuing the todo
+  with that process leads to the same queue items, and a process item runs the
+  whole process step after step.
+- Queuing a todo, a group or a walk into a lane asks which process runs it (the
+  work type preselected), and the choice can be remembered as the todo's
+  `work_type` (*remembers it as the todo's work type*).
+- The process tools are addressed by quest and todo: `tomAi_getProcessState`,
+  `tomAi_getProcessStack`, `tomAi_setProcessState`, `tomAi_resetProcess`, and for
+  a state-only process `tomAi_setFlowStatus` and `tomAi_getTodoProcesses`.
+- Process state written by earlier versions of the extension into run state
+  files is moved into todos by the automatic `_ai` format migration
+  (`@T: Migrate _ai Formats`).
+
+(`doc/releases_and_collaboration.md`, processes on todos and the work type;
+`doc/user_guide.md`, the process picker when queuing a todo, a group or a
+walk.)
+
+### RCY-EXT-LAN Runs Are Lanes
+
+A quest's **runs are lanes** of the prompt queue: a queue with its settings, its
+sessions (`<session>@<run>`), its chat variables and its default role. A lane has
+no position of its own; one lane can carry several todos' processes, each with
+its own position, and lanes send in parallel.
+
+- The **standard lanes** of every quest: `default` (prompts and chat, never a
+  process), `planning` (turning ideas, issues and requests into todos and
+  change sets), `quest-keeper` (what changed, and the heartbeat) and
+  `quest-master` (coordinating the quest and its partners).
+- Every release in work has its **release lane**
+  `rel-<product>-<x>_<y>_<z>` in the quest that holds the product, made only by
+  the release start. Its message, event and check items run as
+  `release_master`, which hears the release's events and answers, acts or
+  escalates; its work type is locked to the release.
+
+(`doc/releases_and_collaboration.md`, runs as lanes, the standard runs, a
+release's lane and the release master.)
+
+### RCY-EXT-RTD The Release Todo
+
+A release has exactly **one release todo** (`group_kind: release`) in the quest
+that holds the product, and the release's `tom_specs` process runs on it: its
+process entry holds the release's position. Its members are **release phase
+todos** (`group_kind: release_phase`), one per release phase that needs work,
+ordered by the release todo's `phases`; each holds the groups and todos of its
+phase.
+
+- The **release start** creates the release folder, the release todo, the
+  release lane and the release lease together.
+- A release phase todo is queued with its **work type**: a release-todo
+  process (one process item walking its groups phase by phase) or none (group
+  walks and notifications); the phase hold makes each phase wait for the
+  earlier ones in every quest.
+- Members live where they live: a group of another quest is named by a
+  **reference todo** (`{id, ref: <quest>/<id>}`), and a member can be placed
+  with a todo-based partner quest, whose quest master queues it in one of its
+  **partner lanes** and whose walk writes back to the owner's record.
+
+(`doc/releases_and_collaboration.md`, release todos and release phase todos,
+reference todos and partner lanes; `doc/llm_tools.md`, the release model in the
+todo tools.)
+
+### RCY-EXT-PRV The PROCESS View
+
+The PROCESS view (@TOM) shows one todo's process, the **focus process**:
+
+- it follows the lane the window has selected: the process whose item is
+  sending, else the next, else the one shown last; picking a todo pins the view
+  to it, and the pin button releases it again;
+- the **header** names the todo, its quest, product, process and lane, its
+  light (needs you, error, running, waiting, idle) and the pin, with the
+  **todo picker**: the todo processes in progress, grouped by lane;
+- the **body** shows the process with its position, *Proceed* and the user's
+  own moves;
+- the **lane part** lists the focus process's items in its lane, with their
+  stage and how many items are ahead.
+
+Every queue item of a todo process shows the process and its position with
+*Open process*, the todo panel shows a process badge on every todo with a
+process, and the status bar item `tomAi.processFocus` names the focus process
+and its light (`doc/quick_reference.md`, sidebar views).
+
+### RCY-EXT-RTE The RELEASE TODOS Editor
+
+**RELEASE TODOS** (`@T: Release Todos`) is a page per release. On top it names
+the release, its kind, line, light and position; below it shows the tree
+release todo → release phase todos → groups → todos, each with its status, work
+type and process badge, a member of another quest marked read-only. It adds and
+removes release phase todos, adds, moves, reorders and removes members, sets
+work types and queues a release phase todo. In the todo panel the release todo
+is **one row**; a click on it opens this page (`doc/quick_reference.md`, RELEASE
+TODOS; `doc/user_guide.md`, release todos).
+
+### RCY-EXT-BAR The Side Bars
+
+| Side bar | Views | What they are for |
+| --- | --- | --- |
+| @TOM | PROCESS, QUEST TODOS, SESSIONS, SESSION TODOS, RUNS | the quest: the focus process, its todos, sessions and runs |
+| @TOM TODO | TODO, QUEST TODOS, PRODUCT TODOS | the todo panel on its own, the window quest's todos, the selected product's |
+| @TOM PRODUCT | PRODUCT, PRODUCT TODOS, CANDIDATES, INCOMING REQUESTS, INCOMING ISSUES, ACCEPTED ISSUES | the selected product: its releases, todos, candidates, requests from other quests and issues |
+| @TOM RELEASE | RELEASES, RELEASE, CHANGE SET, DEPENDENCIES, RELEASE TODOS, ISSUE VERIFICATION | every release of the workspace, and the selected release with its change set, providers, release todos and issue tests |
+| @TOM COLLAB | AGENT COLLABORATION, RESOURCE LEASES, BRANCHES, BRANCH LOG | agent groups and exchanges, leases (the release leases among them), release branches |
+| @TOM MANAGEMENT | QUEST MANAGEMENT, PRODUCT MANAGEMENT, WORKSPACES | managing quests, products and workspaces |
+| @TOM QUEST | DEFAULT RESOURCES | the window quest's default resources |
+| @TOM WS | VS CODE NOTES, WORKSPACE NOTES, WORKSPACE TODOS, QUEST NOTES, WORKSPACE REPOS | the workspace |
+| @TOM VSC | RESOURCES, PREREQUISITES, TOOL USE | this window and this machine |
+| @TOM INFO | USER NOTIFICATIONS, NOTIFICATIONS | what is directed at you, and the events |
+
+Each window has a **selected product and release** (`@T: Select Product`,
+`@T: Select Release`; kept per window, the quest's only product by default). The
+product and release views follow it, and the status bar item
+`tomAi.releaseSelection` names it (`doc/quick_reference.md`, sidebar views).
+
+### RCY-EXT-PAG The Editor Pages, Events and Tools
+
+| Page | What it shows |
+| --- | --- |
+| **RELEASE EXPLORER** (`@T: Release Explorer`) | one release: its state, path and gates, change set, documents, release todos and dependencies, with the buttons that run the release's tools |
+| **RELEASE TODOS** (`@T: Release Todos`) | the release todo's tree ([RCY-EXT-RTE](#rcy-ext-rte-the-release-todos-editor)) |
+| **RELEASE PLANNING** (`@T: Release Planning`) | a product's candidates beside the change sets of its coming releases |
+| **RELEASE LINES** (`@T: Release Lines`) | a product's lines over time, with every take-in and replay |
+| **WORKSPACE RELEASE MAP** (`@T: Release Map`) | the releases in work of every quest of the workspace, with the dependency changes, synchronization points and partner placements between them |
+
+**Release events** (a dependency gate waiting for a decision, a flow changed, a
+take-in or replay owed, a request received, a release run at its end) go to
+USER NOTIFICATIONS in @TOM INFO, and the status bar item
+`tomAi.releasesNeedYou` counts the releases of the workspace that need you. In
+the MD Browser every heading of a release's document carries the
+**section-history badge** ([RCY-MRK-HIS](#rcy-mrk-his-the-section-history))
+(`doc/releases_and_collaboration.md`, the side bars and the release views).
+
+The agents' **release tools**, by family (`doc/llm_tools.md`, tools by family):
+
+| Family | Tools |
+| --- | --- |
+| Start and lease | `tomAi_startRelease`, `tomAi_createReleaseFolder`, `tomAi_claimReleaseLease` |
+| Release todo | `tomAi_createReleaseTodo`, `tomAi_updateReleaseTodo`, `tomAi_queueReleaseTodo`, `tomAi_releaseTodoAction`, `tomAi_getReleaseState` |
+| Planning | `tomAi_planReleaseCandidates`, `tomAi_planChangeSet`, `tomAi_proposeChangeItem`, `tomAi_decideCandidate`, `tomAi_listIncomingRequests`, `tomAi_syncSpecTodos` |
+| Dependencies | `tomAi_addDependencyChange`, `tomAi_fileDependencyChanges`, `tomAi_syncDependencies`, `tomAi_checkDependencies` |
+| Release-wide | `tomAi_listReleases`, `tomAi_getReleaseMap`, `tomAi_checkSyncPoints`, `tomAi_consolidate`, `tomAi_majorBaseline`, `tomAi_defectCheck`, `tomAi_defectRedGreen`, `tomAi_specTrace`, `tomAi_releaseView`, `tomAi_releaseNotes`, `tomAi_migrateSpecRoot` |
+| Release documents | `tomAi_releaseImpact`, `tomAi_releaseReport`, `tomAi_specRoundEnd`, `tomAi_sectionHistory`, `tomAi_takeIn`, `tomAi_replay`, `tomAi_specDiff` |
+| Issues | `tomAi_acceptIssue`, `tomAi_reviseIssueCandidate`, `tomAi_issueClosingSteps`, `tomAi_issueConfirmation` |
+
+---
+
 ## RCY-GLO Glossary
 
 | Term | Meaning |
 | --- | --- |
+| **Product** | What has a specification and releases: an entry of its quest's `quest.yaml` with its folder and projects, addressed `<product>@<quest>`. |
+| **Project** | One code package, as the build tools name it; a product names its projects, and two products may share one. |
+| **Product folder** | The folder a product's specification lives in, holding one release folder per release under `releases/<version>/`. |
 | **Release** | One change set of a product run once through `tom_specs` on one path, from its Phase 0 to its tag. |
 | **Line** | A major version with its patch, minor and emergency releases, such as `1.x`. |
 | **Base** | The released release a release starts from; its folder is copied to create the new one. |
@@ -1433,4 +1701,12 @@ run are described in `tom_specs_tooling.md` §5.
 | **Synchronization point** | A position before Phase 4 or before the release at which two products' copies of a shared section must agree. |
 | **Reference todo** | An entry in one quest's todo file that points to a todo recorded in another quest, so both quests see and run the one record. |
 | **Release todo** | The group todo of a release, holding the release's process and its release phase todos, which hold the work of every quest involved. |
+| **Release phase todo** | A member of a release todo, one per release phase that needs work, holding that phase's groups and todos of every quest involved. |
+| **Lane** | A run of a quest's prompt queue: a queue with its settings, sessions and role, carrying the queue items of the processes that name it; it has no position of its own. |
+| **Process entry** | An item of a todo's `processes` list: one process on that todo with its position, stack, variables and lane, or a state-only process's status and history. |
+| **Focus process** | The todo process the PROCESS view shows: the one of the window's lane that is running or next, or the one picked and pinned. |
+| **Release view** | What a release's documents say for that release, with the items of features it does not deliver marked or left out (`tomspecs :spec-release-view`). |
+| **Release map** | The page that shows the releases in work of every quest of a workspace and the dependencies, synchronization points and placements between them. |
+| **Section history** | One section's changes through a release, generated from the round reports: the section at the base with every change marked, then round by round. |
+| **Impact set** | The sections, CodeSpecs and IR areas, tests and code units a release's change set affects or relies on, written in Phase 0 and accepted before gate G0. |
 | **Work type** | The process that runs a group todo when it is queued, set on the group or by the run that queues it. |
