@@ -11,6 +11,7 @@ The conformance suite of the Tom AI Object Models: the shared fixtures, their ex
 | `cases/<concept>_cases.json` | The case table of one concept (format below). |
 | `drivers/dart/` | The Dart driver: a test package that reads every case table and reports (`testkit :test`). |
 | `drivers/ts/` | The TypeScript driver: an npm package whose `npm test` reads every case table and reports. |
+| `tool/` | The fixture snapshot ([`aiomscrub`](tool/README.md)): copies the files its selection names from the real `_ai` and the workspace into `fixtures/`, scrubbed, and writes the manifest `fixtures/snapshot.json`. |
 | `drivers/selftest/` | The drivers' own test data: case tables, valid and invalid, with the validation errors each must produce, and a small fixture set. Both drivers run it, so they agree on the format. |
 
 `<model>` is `bkom`, `wsom`, `fom` or `pom`; `<concept>` is the concept's name in the definition, in `snake_case`.
@@ -94,4 +95,4 @@ Each driver runs every case of every valid table and reports one line per case: 
 | Dart | `dart pub get`, then `testkit :test` |
 | TypeScript | `npm install`, then `npm test` |
 
-The fixtures are copied from the real `_ai` and scrubbed by a script in this package, and refreshed at every per-phase merge from `main`; the expected files are then regenerated from the reference (for todos: `tom_todo_model`) and their diff reviewed like code.
+The fixtures are copied from the real `_ai` and scrubbed by [`aiomscrub`](tool/README.md), and refreshed at every per-phase merge from `main`; the expected files are then regenerated from the reference (for todos: `tom_todo_model`) and their diff reviewed like code.

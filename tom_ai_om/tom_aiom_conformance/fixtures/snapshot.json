@@ -1,0 +1,185 @@
+{
+  "$comment": "Written by aiomscrub snapshot (tom_aiom_conformance/tool) from fixture_selection.yaml. Do not edit.",
+  "files": [
+    {
+      "target": "pom/todo/own.todo.yaml",
+      "source": "_ai/quests/tom_telegram/todos.tom_telegram.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/todo/largest.todo.yaml",
+      "source": "_ai/quests/vscode_extension/todos.vscode_extension.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/todo/topic.todo.yaml",
+      "source": "_ai/quests/tom_flow/20260421_0942_win-1776764542458-td7uig.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/todo/archived.todo.yaml",
+      "source": "_ai/quests/work_tracker/todos-archived.work_tracker.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/todo/deleted.todo.yaml",
+      "source": "_ai/quests/ai_runtime/todos-deleted.ai_runtime.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/todo/suggested.todo.yaml",
+      "source": "_ai/quests/build_tom/todos-suggested.build_tom.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/todo/suggested-archived.todo.yaml",
+      "source": "_ai/quests/tom_agent_container/todos-suggested-archived.tom_agent_container.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/todo/suggested-deleted.todo.yaml",
+      "source": "_ai/quests/ai_runtime/todos-suggested-deleted.ai_runtime.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/todo/session.todo.yaml",
+      "source": "_ai/quests/tom_core/history/{host}/sessions/default@default/session-todos.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/todo/candidates.todo.yaml",
+      "source": "_ai/quests/tom_specs/candidates.tom_specs.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/todo/candidates-archived.todo.yaml",
+      "source": "_ai/quests/tom_specs/candidates-archived.tom_specs.todo.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/quest_record/products.quest.yaml",
+      "source": "_ai/quests/ai_runtime/quest.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/quest_record/release.quest.yaml",
+      "source": "_ai/quests/tom_specs/quest.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/quest_record/stub.quest.yaml",
+      "source": "_ai/quest_repos/tom_cli.quest.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/process/idea_to_todos.process.yaml",
+      "source": "_ai/processes/idea_to_todos/idea_to_todos.process.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/process/tom_specs.process.yaml",
+      "source": "_ai/processes/tom_specs/tom_specs.process.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/flow_facet/tracking.flow.yaml",
+      "source": "_ai/processes/tracking/tracking.flow.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/role/role-config.yaml",
+      "source": "_ai/roles/ts_developer/role-config.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/aspect_guideline/aspect.yaml",
+      "source": "_ai/aspect_guidelines/commit/aspect.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/quest_config/extension_config.quest.yaml",
+      "source": "_ai/quests/ai_runtime/config/extension_config.ai_runtime.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/quest_config/extension_config.host.yaml",
+      "source": "_ai/quests/ai_runtime/config/extension_config.{host}.ai_runtime.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/quest_config/process-state.migrated.yaml",
+      "source": "_ai/quests/al_the_bear/config/migrated/process-state.al_the_bear.another.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/queue_entry/sent.entry.queue.yaml",
+      "source": "_ai/queue/{host}_local_cli_tools_260622_145239_cli_tools.normal.entry.queue.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/queue_entry/follow-ups.entry.queue.yaml",
+      "source": "_ai/queue/{host}_local_ai_runtime_261125_165511-037427b4_ai_runtime.normal.entry.queue.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/session/based.session.json",
+      "source": "_ai/quests/webwork/history/{host}/user@example.com",
+      "format": "json"
+    },
+    {
+      "target": "pom/session/chat.session.json",
+      "source": "_ai/quests/webwork/history/{host}/chat.session.json",
+      "format": "json"
+    },
+    {
+      "target": "pom/chat_variables/run.chatvariable.yaml",
+      "source": "_ai/chat_variables/ai_runtime.{host}.ak_a.chatvariable.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/qa_trail/question.qa.yaml",
+      "source": "_ai/quests/reflection/question_and_answers/20261216_141634_rfxseg1-complete-now-or-wait-for-the-Windows-binary.qa.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/qa_trail/questions.qa.yaml",
+      "source": "_ai/quests/vscode_extension/question_and_answers/20261202_170614_Q-A-page-fixes-two-things-I-cannot-settle-from-the-code.qa.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "wsom/tom_root/tom_root.yaml",
+      "source": ".tom/tom_root.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "wsom/repos/root.repos.yaml",
+      "source": "repos.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "wsom/repos/workspace.repos.yaml",
+      "source": "inhouse/second_wind/enterprise_flutter/tom_agent_container/repos.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "fom/fleet/fleet.yaml",
+      "source": ".tom/fleet.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "fom/build_artefacts/build_artefacts.yaml",
+      "source": ".tom/build_artefacts.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "bkom/buildkit/project.buildkit.yaml",
+      "source": "inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/ai_build/tom_specs_clitool/buildkit.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "bkom/buildkit_master/buildkit_master.yaml",
+      "source": "inhouse/second_wind/enterprise_flutter/tom_agent_container/buildkit_master.yaml",
+      "format": "yaml"
+    }
+  ]
+}

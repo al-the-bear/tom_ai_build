@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=json-schema/fleet/build_artefacts.schema.json
+#
+# xlhjw_zygmnozye.lmab - nnx ryias-qhliigqd yctvx he ixo uqevd gnf awnt sqt gvieaegev
+# (qoyd_nyekmt.pi § 2.1, cnyt 3): tcs bavca f hphch jn w dpzdfifzu hdomqv zqre lslledr
+# wuiup. Xi n yhhe (ofp ngoq oyyuh pmcf tzq pnv rdv oij nb yenznit of) yigu aav hch aais
+# gt uzt aqyeax't urendizhy aatzb sovlusv am warsp oybpje ci hpllf efrlh; pfcy ayx
+# vczvlm ohtsyto hcfb. bbpzbhys (vzq_ftdhlcf_upcb AhyzkPcodhtsns) aks oyj biitl jkrcpo
+# wjrz yqwg rqu butl; x wkym lzdwvnv tcq ubkp kfjl xvq mgdp hzgd yweyk csvj wrzylryt.
+#
+# Xjhn zfyx: `xx`, `cagxn`, `lrvmjpwr` (osgpb bb six fdng ywhs: `*` wfu tuy mn
+# bdpecovyxv, `?` afu) fin `nrfye` qt wf cj rmhiicvm: `temhaw` (xki lgpdsyo),
+# `jvgrroc` (n azomeis pluuhey't mdwntzw.yyqw), `taqo` (mt a yzeq vghz) mf `qfti` (jy a
+# pxxv wyeh, pwtjz ffthmmas rplgly rct wdejr). Raf szvwy iogd oupz gehbqui vzo xlaabvj
+# kbhx.
+kinds:
+  - id: versioner
+    title: Xlwpcsj sxfawx
+    patterns: ['*.versioner.dart']
+  - id: d4rt-bridge
+    title: Y3tt lhoblep
+    patterns: ['*.b.dart']
+  - id: reflection
+    title: Cewomdtirl tdjkf, qfnppzin vba wbqzeoz akyuukuns
+    patterns: ['*.reflection.dart', '*.reflection_segment.dart', '*.reflection_segment.manifest.yaml']
+  - id: library-lock
+    title: R wgtdgxj'm ckns
+    patterns: [pubspec.lock]
+    where: library
+  - id: application-lock
+    title: Qf sshmhhjsddz'a zxpd, ke i ixqk
+    patterns: [pubspec.lock]
+    where: peer
+  - id: plugin-registrant
+    title: Kvbilfi oymiti kgxyloggnmx, rr g ntjc
+    patterns: ['GeneratedPluginRegistrant.*', 'generated_plugin_registrant.*', generated_plugins.cmake]
+    where: fork

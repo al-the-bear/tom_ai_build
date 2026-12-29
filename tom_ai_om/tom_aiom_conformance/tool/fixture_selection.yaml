@@ -1,0 +1,89 @@
+# The real files the fixture snapshot copies (aiomscrub snapshot), scrubbed,
+# into ../fixtures/<model>/<concept>/<name>. `source` is relative to the Tom
+# root, `{host}` standing for this machine's host name (the machine-local
+# files carry it in their names); `target` names the fixture, never a host or
+# a person. Nothing identifying is written here: host names, users, owners,
+# addresses and roots are read at run time (.tom/fleet.yaml, repos.yaml, the
+# git identity, the environment).
+
+# Keys whose values are free text: they become text of the same shape (length,
+# line breaks, punctuation kept; letters and digits replaced). Every other
+# value — ids, statuses, dates, enum values, paths — is kept, with its
+# identities replaced.
+freeTextKeys:
+  - title
+  - description
+  - notes
+  - summary
+  - decision_needed
+  - decision
+  - last_answer
+  - text
+  - prompt
+  - prompt-text
+  - expanded-text
+  - answer-text
+  - answeredText
+  - answer
+  - question
+  - questions
+  - reason
+  - details
+  - message
+  - comment
+  - body
+  - short_description
+  - label
+  - choices
+  - process-subject
+
+files:
+  # POM — todos: every todo file kind, the largest live todo file included.
+  - {source: _ai/quests/tom_telegram/todos.tom_telegram.todo.yaml, target: pom/todo/own.todo.yaml}
+  - {source: _ai/quests/vscode_extension/todos.vscode_extension.todo.yaml, target: pom/todo/largest.todo.yaml}
+  - {source: _ai/quests/tom_flow/20260421_0942_win-1776764542458-td7uig.todo.yaml, target: pom/todo/topic.todo.yaml}
+  - {source: _ai/quests/work_tracker/todos-archived.work_tracker.todo.yaml, target: pom/todo/archived.todo.yaml}
+  - {source: _ai/quests/ai_runtime/todos-deleted.ai_runtime.todo.yaml, target: pom/todo/deleted.todo.yaml}
+  - {source: _ai/quests/build_tom/todos-suggested.build_tom.todo.yaml, target: pom/todo/suggested.todo.yaml}
+  - {source: _ai/quests/tom_agent_container/todos-suggested-archived.tom_agent_container.todo.yaml, target: pom/todo/suggested-archived.todo.yaml}
+  - {source: _ai/quests/ai_runtime/todos-suggested-deleted.ai_runtime.todo.yaml, target: pom/todo/suggested-deleted.todo.yaml}
+  - {source: "_ai/quests/tom_core/history/{host}/sessions/default@default/session-todos.todo.yaml", target: pom/todo/session.todo.yaml}
+  - {source: _ai/quests/tom_specs/candidates.tom_specs.todo.yaml, target: pom/todo/candidates.todo.yaml}
+  - {source: _ai/quests/tom_specs/candidates-archived.tom_specs.todo.yaml, target: pom/todo/candidates-archived.todo.yaml}
+
+  # POM — records: quest records, process definitions and flow facets, roles, aspect guidelines.
+  - {source: _ai/quests/ai_runtime/quest.yaml, target: pom/quest_record/products.quest.yaml}
+  - {source: _ai/quests/tom_specs/quest.yaml, target: pom/quest_record/release.quest.yaml}
+  - {source: _ai/quest_repos/tom_cli.quest.yaml, target: pom/quest_record/stub.quest.yaml}
+  - {source: _ai/processes/idea_to_todos/idea_to_todos.process.yaml, target: pom/process/idea_to_todos.process.yaml}
+  - {source: _ai/processes/tom_specs/tom_specs.process.yaml, target: pom/process/tom_specs.process.yaml}
+  - {source: _ai/processes/tracking/tracking.flow.yaml, target: pom/flow_facet/tracking.flow.yaml}
+  - {source: _ai/roles/ts_developer/role-config.yaml, target: pom/role/role-config.yaml}
+  - {source: _ai/aspect_guidelines/commit/aspect.yaml, target: pom/aspect_guideline/aspect.yaml}
+
+  # POM — runtime state: configuration layers, queue entries, sessions, chat variables.
+  - {source: _ai/quests/ai_runtime/config/extension_config.ai_runtime.yaml, target: pom/quest_config/extension_config.quest.yaml}
+  - {source: "_ai/quests/ai_runtime/config/extension_config.{host}.ai_runtime.yaml", target: pom/quest_config/extension_config.host.yaml}
+  - {source: _ai/quests/al_the_bear/config/migrated/process-state.al_the_bear.another.yaml, target: pom/quest_config/process-state.migrated.yaml}
+  - {source: "_ai/queue/{host}_local_cli_tools_260622_145239_cli_tools.normal.entry.queue.yaml", target: pom/queue_entry/sent.entry.queue.yaml}
+  - {source: "_ai/queue/{host}_local_ai_runtime_261125_165511-037427b4_ai_runtime.normal.entry.queue.yaml", target: pom/queue_entry/follow-ups.entry.queue.yaml}
+  - {source: "_ai/quests/webwork/history/{host}/default@planning.session.json", target: pom/session/based.session.json}
+  - {source: "_ai/quests/webwork/history/{host}/chat.session.json", target: pom/session/chat.session.json}
+  - {source: "_ai/chat_variables/ai_runtime.{host}.ak_a.chatvariable.yaml", target: pom/chat_variables/run.chatvariable.yaml}
+
+  # POM — journals: Q&A trail files.
+  - {source: _ai/quests/reflection/question_and_answers/20261216_141634_rfxseg1-complete-now-or-wait-for-the-Windows-binary.qa.yaml, target: pom/qa_trail/question.qa.yaml}
+  - {source: _ai/quests/vscode_extension/question_and_answers/20261202_170614_Q-A-page-fixes-two-things-I-cannot-settle-from-the-code.qa.yaml, target: pom/qa_trail/questions.qa.yaml}
+
+  # WSOM: the Tom root, repositories, AI workspaces.
+  - {source: .tom/tom_root.yaml, target: wsom/tom_root/tom_root.yaml}
+  - {source: repos.yaml, target: wsom/repos/root.repos.yaml}
+  - {source: inhouse/second_wind/enterprise_flutter/tom_agent_container/repos.yaml, target: wsom/repos/workspace.repos.yaml}
+
+  # FOM: the fleet and its build artefacts.
+  - {source: .tom/fleet.yaml, target: fom/fleet/fleet.yaml}
+  - {source: .tom/build_artefacts.yaml, target: fom/build_artefacts/build_artefacts.yaml}
+
+  # BKOM: a project's and a workspace's buildkit configuration.
+  - {source: inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/ai_build/tom_specs_clitool/buildkit.yaml, target: bkom/buildkit/project.buildkit.yaml}
+  - {source: inhouse/second_wind/enterprise_flutter/tom_agent_container/buildkit_master.yaml, target: bkom/buildkit_master/buildkit_master.yaml}

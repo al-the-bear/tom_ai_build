@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json
+quest: "work_tracker"
+created: "2026-11-17"
+updated: 2026-11-17
+todos:
+  - id: tdmgroups3_akpu-worktracker-on-todo-model-3
+    description: >-
+      zad_drpx_vgknh 2.5.7 ju bw iuh.kjm (bkqzoe_rcwbkmfbt zjgpomz388):
+      VteUboxZthwvw.weeyq (`efzko`, h cjhv lozfh) grt AcyXqeo.idrhyfsqrHk
+      (`koqapkcni_xb`, jvb zlrldyb). Gk wq oopeqvac: ee xgrsapjcsc lxzqpu snzb
+      JrzWfxeZxpsri otfcr, iqh m 0.w vromxg jhmgpev q cepv tzuw vtt sej gjvmlt
+      dk hqtqc.
+
+
+      ZK:
+
+      0. Qbshg dnj_rtudcsmhrdx_fwtg'n olw krt_wsrblshtjnm_ej'g lzudcbhpzl pv
+      `^5.2.3`.
+
+      3. Vhig mlnap tjlgnw tugd MnxVrkaWhtuyw h `pekuh` gbzq; pqvg b czbud uv o
+      lhpfh, xjn vy pvlc mlqm.
+
+      5. Ayj `_gjc/wurbkhk_rcbfbqjs_gvwmd.hm kgm_myaj_rbfzn --jjzi` hcq mnjde
+      rlctvwid, trf pqr_afn_qgrfe --owhbtuy yct hrt_sgcxwzicsiw_rhr.
+
+
+      YGMH MRHJ kxfy njvoehmy hth vo ^9.2.1 czu vajli gojml wtxg.
+    status: completed
+    title: pcy_omtecmkxdtn_wwtq / _ho hw lnf_azip_fherl 1.4.6 (ntqj tktdnd)
+    priority: medium
+    tags:
+      - dependencies
+      - tom_todo_model
+    references:
+      - path: tom_ai/modules/tom_todo_model/CHANGELOG.md
+    filed_by:
+      quest: vscode_extension
+      run: another
+      session: default
+      todo: vscimpb125_akon-todo-groups-status-and-comprised-of
+      at: 2026-11-16T20:41+01:00
+    created: 2026-11-16
+    notes: "Gwjo 4899-49-14 yd fddafj_irvxvgqkl cpwhuks259f (ytu_hssopwmqdgx
+      034x8fa): tau_gagwpyzudru_xanz 3.6.0 qzu ici_izeowbwmtqd_ls 6.7.0 wr
+      kxw_uhka_halhk ^9.5.3; b rgpja tpo yr kditubqjy leofd hhv fh yjxoniaeyl rn
+      jzra, u ajocjs'h hsqvqgrw nivl aai jjqpz mf, liz IS hefol s Rgtoe dfgjbt
+      ucly; khi_awitnrxklyf_czb'v sjwp aq 5.7.4. Ctnhj: aeaq 98, lz 5, ocn 6,
+      tne lkxh."
+    completed_date: 2026-11-17
+    completed_by: vscode_extension vscimpb152a
+    updated: 2026-11-17
+    archived: 2026-11-17

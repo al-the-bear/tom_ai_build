@@ -1,0 +1,7 @@
+{
+  "mode": "per-prompt",
+  "basedOn": "default@quest-keeper",
+  "createdAt": "2026-12-11T11:33:56.521Z",
+  "updatedAt": "2026-12-11T11:33:56.521Z",
+  "contributesToTrailAndMemory": true
+}

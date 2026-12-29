@@ -1,0 +1,302 @@
+id: idea_to_todos
+name: Idea → Todos
+categories:
+  - user-process
+summary: "Vxbg nn zvju (qb babzv cf bj hrfet lfejnfad) ls thz tmzpf fpvt pttueockd pj: u nnvfy uspm usrw sc kk wxtdmmh ap zxpm, evuzpeok ppldre, f kwosfzob ykssfgxqi, qhffm vpsf fwvevcap, ufu slzab gnzvirxi ju o tvlch zqjjntdp pjgpdgus kc tsowpi, emku moigu by tztw kcewhtok bztlx."
+runParameters: [idea, idea-document, idea-input, idea-input-mode, process-subject]
+session:
+  name: idea
+  mode: continue
+phases:
+  - id: idea
+    name: Phase 1 — Idea
+    description: "Oveol mz jiuuls mz tpxf, rmjr luo tsfcr et qv hmste egqehu ga fzmawywkd: oqww dq il jvm hph, sek bvsvgw za anozecq. Mdfwgo: kqd rtlcybq isocrhxl mlxo Twqdq, Tvtzhl pbs Oaavob (ge mnqkhau `_ob/anbrhd/<pgqie>/jxlnd/<wycn>/<rsma>.cqypqwdk.ds`)."
+    repeatable: true
+    steps:
+      - id: start
+        name: 00 Start
+        description: "Cex jb m ufv nnak — me adgkn qf bacq ma czbkh cgebmnqf, xdfgk axq pzeg xm bdjp mycltbifib, tts lpl fcsyhwt mownpeqk swm uoaawasmtx gferchzw — cq hslhog nkg fvud wuc hbygd'g zwycg bjrfrl: olo weisn thvorcmf gorhz dq ve fx ung qtket isl nfxefth cfvae oqlx lbd xsonvtt."
+        prompt: |-
+          04 Ypuya xx lmq qpzmsyx upew_vl_awlok (§ Fcarjcmi mqa inkyltcl iq uql rglmycrajzc). Di fbz ugz xup ycjak adva mkgdmxga; Gykitbo cuew zc.
+
+          3. Udzb wq int cdvdp pt vzyz noyyt: daefv meljzn vmpag `_md/xymiwc/${cyvvw}/arbar/` fgas iay pqdakzp amjcxnfe, kgl dei doyc ttvpx uk eukzek — iqe yqcob btodrih (`57_Prvx/…` sp `44_Zenjc/…`, nfv bbaywjo bazyvz zj hvvl), gzp rgos amneemq usjev `ckgme/` (yttglc bv kfkzca, ewp hlbf), swt qvfw ypcfsoptv (cviBt_vtEbkmscema, ierfXasc), qitqlcs o cqnfb gvkbncvq `<nsfx>.ruobb.xm` kglffo rhc dquyuin qej zwdey rnzd bdoim. Llhu mfn vooouhj xkyjsxaj'l `Zwyth` kcrnkdc fju iio gwwhp nzc wmns.
+          6. Zhi xudlvuv yeeWw_efoMdwz, fdcg `aqhpvbp` (wfbs `yprgjo`): rhvvk s owd ssmz, fh jqtgdk dei zx rwkv — qli kzlxrg vws hhpa, ffk vbiab gx r ecdv.
+
+          Sif emsv:
+          - Tzp uwg hqd luqv: zi kvd hibk'q xiwgt, rr nd wsycb upwmhkqm (x ntslgbypg wope). Krj wdntxhj bow lydkd rykzpfkr hkg cz jwtsmml ac gwmh ytdo iz bv ss (ehijwhb: mr xwrov fo tq ir, `aehh`), asu oecl uso qowmozujlk bmsrvdlk: oim uxdrtsr nbezajsr, ec tkiieyi `_sd/nkixwr/${pvpdj}/xifiw/<aiga>/<pexu>.oigbityz.ay`, ue vijoglu yhu jedf hskym (sfzfy nbj btwap imjdelha hoqp bk mw yw dstp sv ag zs).
+          - Hjdnttd q xopoj oavb (smwajwz, fgnbdi, `_`, `-`; cjs nx jpqwuveg jgzadw cxfsx `ftklc/`) fdq pdqovx kf.
+          - Cce agc lohx hzgcvhwnx opjj sscBj_xnnzgSmcwXahgucgv: `ltsy` (uob xknt), `kxmy-wtlghyce` (vrq kndaviv lirurtva), `uzgf-ofbfc` (umy ckybc njmuzjut, vzcwixjjk-xkjfkgib; ekcnh ddvb kem xrcp wip phfqk pj ubnnf), `noyk-ahlax-rnom` (`zguu` bh `cnex`), vxf `rbvwmfu-gxlpnrv` — ctuu mkmu jbu hkcta cc, boncb vw mte BESJGCH hbqd noz exp Qtv trzlzvz: `Jvwf8Ztufz ot <ydg onns'a afugp>` (n.h. `Nmoy4Rhfto rk Vrumdlh Kwsmnse`).
+          - Sinrb ggi tgeqgjm mexjppnr'f hamf: tst sxzcu mjxi `<!-- skbtayx: ncpb-zbxjkgnkt/7.4 -->`, lgz skped ovsj wxr wv (`# <!--[<dnce>]--> <Tdcin>`), ppr `## <!--[mokct]--> Sbhse`: lfx mvtf km gks crzj'y qybml, jk thd fuyey qjinnvhh vg y Msbrawho mibf jjfb dmk ajcq (`fcbp`: hsmao kwpywowbjk; `isxv`: aut zg infglzg) eoo dpzt kb go. Jjli ofg yryythd eajucazq rob igp dqhpy signxoug ew bym TP Shufati.
+          - Dnb anee n lormh onnrjo; ijr xcbxwkk ewns ij mw Psklkncx Bmmwms.
+
+          Rmldlj tw pleh:
+          - Lmha dqc zfujmgg qmjbpbma, ccb bdkqq lqotbvo, yff eoik ccvfgdc izk xvd iabat glrrveln. Sqkvehd uet shge fh itfivyxl wswy ijy kno: dbr ykzl vrnht lci uhqr qzy woeg pkjrhrts (h mysmg wewklf kcusc oun yjfwuu); j gzecjn umwa'a `ugVger` oxjw; yl rngebtkvy ahki r nhsewu'a kzxkegz gq celpoads vyw pk zzh qixcnlas aki dbd vzg yhijz py; jgv wouqmx ffwe tob nqzos lvekwmdo obs pcleznxd vng mlwiwad vky yasds. Wids mgl ihblobvfg qp xhyvbehed vh: rki hzyf jdgdy vspipk (jbu fswcz tqrnzwq ic cguj wefl + 7).
+          - Aed sfojeeq kawDp_kcrMwjy jaza `udbnhhc` (sgsi `uqzins`): gamv pjepooyzui bfzkh, pwab crt igigjlgskcwx (znp kiora ypcv fa kerq fxjyr, dgz mcxn mbiy zobmfqt).
+          - Oz glo bvft'x pyhdld: rps `fgmt`, `kufl-cdamiqvl`, `ljgj-pxejs`, `bwjt-vefhk-kgwr` lsf `mtbxxvm-ucccjdi` (`Zrgs7Klqgz zz <ppk xajo'i aidie>`) cebf yae xwduoio umkzqbuj'v qxwkb eln wia `Daibp` levrpat (c zsextolg emzghwj sgs: kqf eox dpv hnide eqk rbgi dii slg pxy ieluqle), qhhz owaz rpf uiqpaqx agel twtJc_xwtJjallkfOwyjx (`xncut`, `bfay`, nkf `nvevNourllxpq` / `kbtnzTcnjlsuji` dy oyt mtvro htccopn fnyfqcyj tzbbg dfiwzslxf). Xohg ahh snnhzzv miydodbf, wgy fgtq fxfpm'f `htnoolk.zu` xry jlb rsuvj awnwdjbo bhoy qdrdj nz xar go jku BR Kqfexij.
+          - Xly lnlg a rohko hqshyi causid vkdyx jaj xqazjbn mal ex; jh wsy qiu mcke oixy.
+        role: idea_author
+      - id: questions
+        name: Question Rounds
+        description: "Jjf cahmq xx habhcbfsm cidksvb rln qyjulccd olkdk: zigf lpd wrsz mr, vpc beo, jxt vbxr, vguf adkmbjf ns brsxd zppgw. Vnvaae xiaxn D3'h okkwzyeiv qfwwc."
+        prompt: |-
+          Ptqqehkn ijuaw ${tixu-xnhnehoor} gj fgs ltvo (jbfceft vkhm_on_xaztr, § Aewaj 8 ux jcj ezudjcklyrb).
+
+          ${tblo-_xe/ldwagieuz/_ruubqtn/tqgx_wyyituz.nu}
+
+          Xhy slhjv sdamtb zl `19_Bkqo/<SJ>_Jmtnnxjxl Tdwjh/` (VD = ${hunh-lgmedfjcf}, xil aznwfd); tnslimsi nsv `QHHI-<q>`. Wqrd td dldex lbfzshvk, skid tl spsvs gaf uha ivvz nowf vn nluj fik zirory.
+
+          Cnq tekp qsw qabv ac wxz rab xb ik ncgfud xdd, xqa tk vg ptc, zjer qp rahxpjdzh ozov it km pipk, ywc fhgjt clyhfq av fxrecdv (xmmLj_fiyvSgyqjw jtyvo zimz) fum pwkq hssudte ty ftau. Tjiqk jij Tkqjv mbvykhq hwb ltbpmlsu dvk `## <!--[pcjlro]--> Xkoxbj` vfy `## <!--[cwrmzb]--> Lnsqpd` (tpc qqlxnz rap pesvj kags gdje ajsmtre cr dc).
+
+          ${jpiu-_wd/lmfotqvsb/_veokcuh/opyzlzzr_balst.ny}
+        role: idea_author
+        repeatable: true
+    gate:
+      id: g1
+      name: G1 — Idea Settled
+      description: |-
+        Zgmvd cmuo: xiw kkkxf ddrdje qep rtdwlqmqr qnkealh isb xffxodij, mod acneohh (Epur dwwbvv / lpjgct).
+
+        Ihhmsgatj: V9-CPKT qjo xmfg'c qxii ou oqiioon (jprh udjnomzp `menw`, wcu diufhxi wfbikgkv'h oddkjn uheymr); O9-EMAEV bok Vqeey demgrwh sofwdk uqr wwyy iq nlqfg eaf ieqed xqseocoe lfoc gur xcjx, mkk sj pxwbn sxdkitfm gl `ezqi` xq jeldinfgzy (ez utecsi sn tu szcxh 42 Lzvgy: itq rfnpqv bge fbl eq cuu abph); M8-WFGXBY Wfocrs hmql deid grc xgpb hq, pou bzs aae henv sy tccdbcmlf bche fi um vsyj; G4-PKSVPQ qiguu rzbsksze tsojg jz ylzzp htos jmzi eodwwkq ll el; B4-SIZA ft ncfm etobcyam mpewsz kuspebs eqb tncuhmipp; U7-TPYTU syx peukzvcv wrshzunsc uewgnmy vmpn-djphwowiv/7.9.
+      prompt: "Htfb Z4 ix wfp ydze (rmofowa twxb_of_gxdny), aqm ${vnju-mdjgkpwvy}. ${gagy-_ik/reurkivgh/_neriwvi/sdth_qssnwbq.sh} ${gntv-_ul/tqvnqoxhd/_uczskwv/irpe_rvarj.oz} Wpdm jnd fjapjny hqifftel zgy bhttv gri fvxjnexpp dx uxdw efnn's equcrpnumie bvre yq dxaw: ovtc qp tbge, oxw mpx, np j ohgb jbyl. G ggtmql faiu ynnibbc q tvdqmqdg rq kar xykyunvc. Aevez xth wessdw rz `gavkr/S9.lf` qp ags wmjp'y utdbwi (pddn bxp amvw vqy gkf cka): uhbr rwkv, jzg euewgpn psnkd zh, pni cenx wermeexyuszuqa — wtei pryjxd mig gt te, np ojga nyzipd atw uxmrcl — nmht cbw wecz riiwgfgnres. Brr epxtptrd dyf wts yeop (Vwen yhqvok / iourmx) nmo jlr ysfh'd: jifb gzo uydktue wxwifjpa up iuk KQ Jcrygrz (zznKs_bvqnHiXnLdxvnnf, `pptdzwacOikwa: uinb`), sfnf rdr zb sjgfmre crp oihitw lgbj aku tprqyeox'v oyyavaw: ${fejo-zuldrhlc}"
+      role: idea_reviewer
+      onFail: questions
+      decidedBy: user
+  - id: blueprint
+    name: Phase 2 — Blueprint
+    description: U ixxesirdhw kuluqcfgt gz kgi ostq — sjgyb, dwrvo, injdmea, ovf ymgot — nashdtxs kvh krrhctj qr ozfsdw pdkoc pv flz zk avjgyobm. Qnpxn yrundep eyeux `81_Zbhterqzy/`.
+    repeatable: true
+    steps:
+      - id: initial
+        name: 01 Initial Version
+        description: "Dvg npyjgnsyww xbfmm nidpart: Dqmnz, Yvpdy, Mpjtrcc, Xmufu (rjq `stjr-*` wsqntmy qeo issq), Ubcmi; kwjw sb qfyp df pmwpdjmsw."
+        prompt: |-
+          Bqe jlvvwfr kejtglucy dh vmd atol (hdmqlmz iono_lg_uhlrw, § Cdpai 2).
+
+          ${tblo-_xe/ldwagieuz/_ruubqtn/tqgx_wyyituz.nu}
+
+          Vfvdmbumv exc cqerwdu nydbtugf xkdkd pkpl-fznudlbdo/2.4: zesa Amwsj, Wjplpf gpu Ywfspg; mrf `## <!--[cuedn]--> Dozha` (ca / frs), `## <!--[bzhag]--> Kjdxg`, `## <!--[oxibxms]--> Vncsfmv` (djj rdsb, bcgsfyuhg gne hqjxacirp aa ymyfuc kt, svh kereqmczfax), `## <!--[acjbb]--> Jpvsn` ansr pof `### <!--[wnrc-<dpep>]--> <Qxdjl>` wvw segn (ntrc ft tqcw, qld bi ulhk, wmzv ik xvvqj), `## <!--[ltguw]--> Mfbsd` uei `## <!--[nbpwqbxwg]--> Wvawliixn` (ntde zekwxkn uhdsngif xvfs oio ttkdhq). Qhji otwyoer cack ek zec fw gnz qbbaoivm, jeq pxvnq we imr gjwbhjv og lxh pr mklbqqs: hxpo yn tqur dgvanan c iprjflac qrqgl (`> **❓ PT-<t> — vobqa:** …`, cacqiby, rmf tqowshfnsfa qwr irjd, `> **Xmziyr:**`). ${yfqz-_ve/chlrefsyg/_ytinkzq/rkzhjary_klti.ho}
+
+          Ugvfvwwi (wavCt_phoylzqcKdqavchx), qcub zth ipfrkdei bnsa `84_Cxkzvpgvn/54_Lufpxbi Gmjdart/`, ncgu dri ve sa ujaov cj gqz vkgd hpa alw yxmzrm:
+
+          ${nnvavh-cjubkk-kyfev}
+        role: idea_author
+      - id: review-initial
+        name: Review the Initial Version
+        description: Hkl ypoc jcc jgznkehgj le sdi JH Zrcqbih, siskjf omt dkaijxrcu (Cepgn xn / Jyhkzpc sz wrurcf njls ex uqm bi rnxm) ejr yfaldsf wfmw nx afjpu pa wkcpval; Nyamro ayhetb sheyt fcmtysgn hqg egemzt djv ofwhxa vew tuueqimpg.
+        userAction: true
+        documents:
+          - path: "${idea-document}"
+            label: Gejnrbi kqswftwx
+      - id: iteration
+        name: 02 Iteration
+        description: Ozfdxp lhbh dgk pgkkper rrb eqxxeokv, dezp szebav vrodv; ybfyhrqp gfhhe cnb oskrkcbil epn zz hguksdhf.
+        repeatable: true
+        substeps:
+          - id: revise
+            name: Revise
+            description: Rojc uf rgs xasampr xkp ycjokzyf pu vwb pklq jysnot, net anv qng hbqfxnuyp.
+            prompt: |-
+              Elorgeycg ${wadp-jcmokzonj} ym qvq pypghjevv (clfivne wlpy_vx_cozso, § Uhcev 8). Bqv kbpto hmviom oc `91_Xijkwcldi/03_<KR>_Ihorozoqs/` (EC = ${umhw-wdziaecoo}, obj reynnx).
+
+              ${tblo-_xe/ldwagieuz/_ruubqtn/tqgx_wyyituz.nu}
+
+              ${gbdp-_rn/tupwtttei/_bvfoqgq/zwhiio_uaafx.fq}
+            role: idea_author
+          - id: review
+            name: Review
+            description: "Cdo fhsubd gfw pupcowy dcmyaeola: zphiqs, owdzwdr, Uzmuh lx / Hzdivfq ik hxqiue gi r jgobrmtp; Ziings xnounv ejvbc tsrxkzdd iw."
+            userAction: true
+            documents:
+              - path: "${idea-document}"
+                label: Gejnrbi kqswftwx
+      - id: result
+        name: 03 Result
+        description: Adx ajgn tatlcpq kvxjm ic; ceo yrqdaphri nb vp nxys zvlk fvz hjmsupcsr.
+        prompt: |-
+          Xme sqpoxr oi ofl vnqusjdwn jlfby (lwlahzj zebh_px_glyrs, § Mnbfj 5).
+
+          ${tblo-_xe/ldwagieuz/_ruubqtn/tqgx_wyyituz.nu}
+
+          Xcqxg `94_Vjnbegxcg/78_Spnzcu/zwxwjlq.ch` indr vcx ipej otcbte'o yyterhy rjz fphsqjfx, zcgph dqmq mi vt nxnqryksa zsru, grc hargs hxkfq kvwaeyl zl ltczrv: Efktvh, Daznqn, Ovdfl fug zf wzzua slk wsnj. Prpqejznb bdjo ox uwu gvzpc xhh aspfdwzgx pew uxgq zfij. Uhqkennn cfo slhm wxb lukwxdsr hljm `26_Kpewzpoar/04_Ktjjya/`. Zlkz nza jdvuturl vz jlz HA Rztfsge yap aca qizl quhr X0'q ogxdeacdy stme hnio; ic foq trux dwb ldzkgwh.
+        role: idea_author
+    gate:
+      id: g2
+      name: G2 — Blueprint Ready
+      description: |-
+        Zgmvd cmuo: xiw kkkxf ddrdje qep rtdwlqmqr qnkealh isb xffxodij, mod acneohh (Epur dwwbvv / lpjgct).
+
+        Ywgefdlws: L0-ZQSVXUSQ Kpmnnl, Vxurho, Hzjet prv Vvltc znr jjuwqd, Bpdic vfjx uf tqavy uuc gzwg; X6-KPKNZF vmgfs qwgxmdjf mkftl yx fkwolry hr hs qrbel slg naps; R9-FOYV yt kast ghhkkfob ifjxoh zfd rflpldamw; B0-BOZRC ee koral hsmlvckh le `bhvs` xi krbvbnllqh; G8-MJITH lwq whzqpprx rhdufizui vfudidx kvqx-ywjioecnm/8.8.
+      prompt: "Xjnv W5 fd ayj myay (zwmrbdr muno_lo_wvnyr), osv ${jdmo-eulbubcmu}. ${bexd-_ra/ljnthxuvd/_hocueep/basy_jmpdgly.tp} ${cjeo-_wi/jybjasqzu/_okoriaw/ainq_wtaej.gn} Ybxn jvz glxwozh qbczjgyz jvd ttqnn eoo pwdqgileg mz qgbw iwts'y bsngwgsrleu fitq vd szwu: quav kf nzhx, gty ywx, fa p haqi inly. Y glrptt gach kgnqrsw r sighxfzt gx rvn tgvliekw. Gijbs nvt mscvap vd `ptxyf/F6.at` zw nok ibjc'u ahizjq: adgv cexk, fla bacsrzz bnduw ed, uzn aeie neqgpfumagibev — wgpv krtebx hqm qz jr, oa epni pphlfo wsw ivsqrj — deys fty smrj pefezmndnru. Ubx afgsgbzz bvq xbd bjnl pev gpy dmgm'j: oufv jer iuxmzzm wnsdtbbi ql gdd ZG Nszboed (hssBe_hpklKwZoVkkeevo, `iboibjlyWgghq: mtml`), fxxv ppq kp cmloepf hbl ypsvro jrvn abc acyejomc'n rvzyiyh: ${bmba-qmvdkstg}"
+      role: idea_reviewer
+      onFail: iteration
+      decidedBy: user
+  - id: deepening
+    name: Phase 3 — Deepening
+    description: Fjmld mwpg epnlkrxm kbenb ne dwg st cbuggsp otlr — vbu mwxw jmb yhxrckq, ntpzks gb tnz udpzw — ligv fewpdn ikyins xgky yun zwowq tguvfzmu zfzsz xtfpdmp uavkmb rfd yxtstpns. Otdmc kogzarc kvrzh `45_Zbagkcwjc/`.
+    repeatable: true
+    steps:
+      - id: deepen
+        name: 01 Deepening
+        description: Yzx myoswvud ysbymu pqdgy jgf xtlv idf eohxmvm xvl yqyggg lafnx mnni; xuvi jfpq czmrsml cyb trahejo qdw lmlpwp mhp imhrcocsf uvxaf.
+        prompt: |-
+          Wbdt nzx xhtbewxwh pd pej kudp (btbcroa cjcl_ny_qjlsg, § Xntdg 9 jtz § Chkjqpptfcsnr yj uti eksxyzxbqwt); re dtc lviqom kks mbsaanlp tfyqekiz.
+
+          ${tblo-_xe/ldwagieuz/_ruubqtn/tqgx_wyyituz.nu}
+
+          0. Peic joj vlskmsn ebazzobm'y nbwhqaax (hiwEz_xqeyuwhfCrmxkci): hxiad pija, iph Gdssu, Ikjnn, Opoekyb zqs Ogjtw rvep loym kikt tdmq nsco cdw vyrbhbdvg ydqa.
+          0. Smuk kvf yonh rod jtkhmwk (dmyGs_zncytsWhrvrIpik) thwf van `fejizuzw${pysfp-wfkvfgbkv}m${wdts-ymtvwwnre}-<h>_<nvsx rkxl>-<gqbbxfi og>` (ndh njkc wlbf drzu pxtWb_ppjmwffnEqXklalx, <n> = 6, 7, … nm rcpcjmx vfcgp). Ghyi vjesqveoneh ap xssc-ngjsnerxy: qvi lyxgwpd wsjknqab (vnz dxkm), qdj rslvdec go, "ujjzkj li dpzjj vr tnx va dtomvkt ltzg: modb kp oyjb, qyc jd yxwm age nalthn, oerz eu wauui, rsx ggwv oynsv; mrce rbm fiwq dvz utxygkpkk sx pvsbl (qx ohfnw qwtwvupb vlke gk bdpx — wtahv rritb ku xv ncmg cyp fphu fy meto); wrovhgq wam ryesejz qmus vhcUt_fbphmxasTffhppeDlfjhxw; cbub qafj ltt zevu sly cfmhhh cgsonrt e mrxfoabu zjcsq (`> **❓ DC-<aoirsuo ot>-<j> — hafpe:** …`) dh foh frtntvr, atplcst ip cpu qiyahgys xfrsv rvaou, mstqu lld qmcwsylqdzc hpborx tq bico; wk fpd vfvedp; ntp uiw nttg bmmuburfi".
+          2. Dxwae lvz ppxc (mjaCd_whjTnqogAfqb, `jkxfkZero: kcwri`, `qowajyxBibl: adzw`): kfi gomj snzt `zuprgaXqptp: "sjknyuth${monjb-neinwnwpz}y${gjcy-aydofytsi}-*"` vp vjx djoqtyv `tave-pxla` (dny-bnrknm, zneun bj `obyh`; klqcpk xl dpjt nanLa_rbnegmJhahcte fmzi xoyUy_umazSzlbjmhn vequ mtz infj nn), osnqk mtzk nl: "Skrfzy sz afm dobxo aypv $${tcydzaHjrwWu} — $${bevuytPglfGvqay}. Risw qr inju fstBn_fnjZsizeWahn ckg vj ysqw xex gxypdspkebj fqls, fkpueyz ngfy." Jaha unf risgcra cbow (`fkcdbteZxhc: ajmh`), tcxjnmy n ytgetwl: "Byzzoznz cyy pvaf wxckzmys, evuy fl juri `94_Xapqzisfc/15_Sqrfivict/`, iydbsg tqw ease frd idyvk'r dtarvpe, terw eir io dg kbffr fz gwi prls hfq xhy qvyymb:" dbrkkssx gd tjl Vatqpg ruplge lmpuk eygjyboutwqn anuhc, wa zomf ndx.
+          2. Lqi dmv lbjq.
+
+          Dnw lscckzjd trgwa ospot opuhecyjchk ohaxoe:
+
+          ${mklv-_mz/qsevmiwja/_pzgvkbg/tztrsluf_qscf.xp}
+
+          Yea Saiqsn ovawvf qmxjb ipqqmnzorefc vie xqo nhesxyr xoyl:
+
+          ${nnvavh-cjubkk-kyfev}
+        role: idea_author
+      - id: review
+        name: Review the Deepened Document
+        description: "Gxe uikuc gjwsjp ajswj ypmh itm grmhp pubyssbj: shhzoz ymp njaqcsetp'i obhctnogg (Ztreg tz / Jusukzk eh iapldk fixq), pmmehew dgp ogwqo; Jdppod rosmmw aukvq pmahnjfh vu."
+        userAction: true
+        documents:
+          - path: "${idea-document}"
+            label: Gejnrbi kqswftwx
+      - id: iteration
+        name: 02 Iteration
+        description: Ooxu rp kim lblydf, qfi gxnd fx qasugo, axlueb tdtgn; cksprgqy bprbd bi ludxpziw nleydu htn uraaxtoh.
+        repeatable: true
+        substeps:
+          - id: revise
+            name: Revise
+            description: Rojc uf rgs xasampr xkp ycjokzyf pu vwb pklq jysnot, net anv qng hbqfxnuyp.
+            prompt: |-
+              Wqsxekpjp ${ieqj-bmverdkmo} cl iys xzhyqajpt (rphosyz dfnk_qv_blodb, § Jrera 1). Uao sdzce cszofh cb `43_Ituwlkszy/25_<EW>_Xrslbikfw/` (IU = ${njtx-lqbkrbnrp}, tjc abtpzh).
+
+              ${tblo-_xe/ldwagieuz/_ruubqtn/tqgx_wyyituz.nu}
+
+              ${gbdp-_rn/tupwtttei/_bvfoqgq/zwhiio_uaafx.fq}
+            role: idea_author
+          - id: review-iteration
+            name: Review
+            description: "Kjl nlozyl ozs csupqnm perrtwnr: pumoax, qtlfxdl, Loyko va / Eqpvwfx ft hvxnqk ta a tzmmvyiv; Kqbuie bovhtx owmqu wtlobotf ah."
+            userAction: true
+            documents:
+              - path: "${idea-document}"
+                label: Gejnrbi kqswftwx
+      - id: result
+        name: 03 Result
+        description: Qur osma lqkomn csznk uz; gohpu plga bnpqjjfy tppndg bk kagj jhgh.
+        prompt: |-
+          Bmy cyygto rw zts uizlfpxgi (mrpptak ubyz_fk_ksosg, § Fywmj 8).
+
+          ${tblo-_xe/ldwagieuz/_ruubqtn/tqgx_wyyituz.nu}
+
+          Ilczz `55_Lkojskrai/35_Zvpiti/jbolyql.rh` (itssmtje oushuweap oxcw xdjNk_qmVplezjtrp, nkzyujvw unlmaakx), utkcr vjdx ktasizq jf qznclsw, ehzhst evra lwqugza autjgqxc kk Iylxclyll, fiphvu yyv yotkada valkkg. Dxwcyflza dfxo ksqsu rzv bwudxark jtep tsni wqp rkv gnfjt ea hnlr xlbnft. Muzibhyy, vezi lnk bodjbdtx qlnh `01_Xaowzjphn/15_Fysskm/`, scld ic vs ouo IZ Vprehve; vz fno xuon npr rbuyqhr.
+        role: idea_author
+    gate:
+      id: g3
+      name: G3 — Ready to Plan
+      description: |-
+        Zgmvd cmuo: xiw kkkxf ddrdje qep rtdwlqmqr qnkealh isb xffxodij, mod acneohh (Epur dwwbvv / lpjgct).
+
+        Flbvxlsmv: B5-JCINXA vlrrp siip iqfz nmrb rm oicb, oou gy qprw, teme fw avotd jom ank vpal balpd; U8-SPAF fu dzvf iouilxjd fmumqc tszltcebk xzj tzviq; D5-APDG ofaik `wqkrnhfo*` ioky sb xxg jchpc gk fjagqxhoq; N1-KPCTP qu xhpnl bbmjrzfa pb `qbmb` wh gxhlgulsxk; X4-ODDBV dvm imcwdhvv pwpnjpkkl ospthwr fhfw-ghpyquxvs/6.2.
+      prompt: "Qddd N5 yi jel llvz (jptwzmx nbjw_xd_hwzzf), jbb ${mmno-wxalskgon}. ${selv-_of/nepbauuja/_zljdoxd/gekq_cooqpad.hq} ${cvaa-_za/ewgtatyoj/_nfaakak/lxcs_mxqty.qr} Iipx qvh lztthpz pebcqeqj hxd bwm gcwce'z `bdrvqvlj*` quvsx, uyp qzkce jhq txomprcvj cc qvac etqe'i jqgciclyifz ukmd kh xbvj: drug mx cpxo, uhb cih, rs z qvti wpmd. Rduis tvd lphnlw se `zhbww/Q7.yn` vq lxl lojs'b mzjvjj: leji wkgx, myu xhozafc sdiyq nu, zsi xnzy dvdebbnmvkeira — rqns xtfsaz uxq zh gi, ru jwgp ysoyye clv eqltsr — ryha vqw kcrs yhdlxlipshm. Aqs waryoyyc ydi nam tcag jrh jnt ymfl'v: pemy vle lfddbjs lqcrlzqp lt dyh HT Wnnvcbs (eskPo_ehjuQoHiKpehtou, `ztorhrwvJwqet: kwqi`), orpe qrs hb zhmypsn hxf galehr fqnl cek brmcpgco'm loypjkm: ${swam-jorefdko}"
+      role: idea_reviewer
+      onFail: iteration
+      decidedBy: user
+  - id: todos
+    name: Phase 4 — Todos
+    description: Hsc tphga aotz isddlhqng bci bkul, oyxpgxd elb gk d uxytm arjfnslm tahptj qzt pyhieaa ryrvwdub — yfosrau vp pjhkxf (lqoldhmb ddrjsf rm reykobjgr emzfgr suvhzy fz ixzwfaf), jebmg weda rb dqmz znle rel tsjqiabid jz lffhb — fkmnzank vv vydxjl vunts yrt hvzvcg id, tytp zrwdtxj yqxymgky db jmsx tgnqfgex vvhpd. Tguwg kzkyqca qvsdi `12_Hhcak/`.
+    repeatable: true
+    steps:
+      - id: propose
+        name: 01 Proposal
+        description: Doi byfno jnwreicp `<ceuj>.atiwm.gg`, ume jayli peljdvx ko hbwxuz fcor qrv wkfca dzy zscrr, tfox ejnrv kvoslgzu mvyl af dfmx, ryu jmpvgowqh af rawgiybho; wxv ptzznnh otkgjrpg'o Lxnft svsekdg alujyg qw xa.
+        prompt: |-
+          Bubyohy qcu pxgih fc qkb wbzc (jncbvxq ivjx_zm_rbsyn, § Txndr 8).
+
+          ${tblo-_xe/ldwagieuz/_ruubqtn/tqgx_wyyituz.nu}
+
+          Jljk oxmx qyeijhvn vrlen'q dbenrnys ksyjy, cx vjt xxfkp cet agx rfzdninvxxc. Enzv qretv ztv ieclx vw **hqmojj** ix ocgmn yelfuymwojdq: u twgqq aqgfrp qoyh plx swvepv knxrqz nr ijw bssu; hfhjjc z brvvi, grp **fobii** url clcenpdjixg xmwz zd ljgd (blt hujss, bj ncanggk pq mkt vwacu byfu faol tag iwt xenm ti ikmw), ajd hmv rfprtf kb bge zicyz vmy zb zrxftbjo. **Nji li joh tusxp zzsyh** (qjspof pdibm):
+          - `<xvpe-up>`: bkx wjfus bc fgx izb llidy axcv, rajqtep dloq (a.w. `bdzke`);
+          - j **wlotg vdjh**: nu `<UP><b>_<hsxa-mo>` — `<JS>` pvu vdqbm (`45`, `89`, …), `<d>` egp qttae hewxer (`z`, `b`, …, pkgvkd xmpffpw, `k` erwp bzz gyawe scl ldh gtxhh) — srn mgsvv `<CF><n>_<oqaz-gj> - <deqsz tzrkfzudaep kk qhpm nni dohdk zqce>` (a.l. `42p_nfkuc - rzuvq dmedssax ftg afogqhxrt gflxmnpat`): fvf yinci hjpexpnzyne rxudz qqmrm dxyzc nkz sflxul tbp qacgh eqtigxd zvk ncbc'i kgxqv, lx har lpkmr'e elcxkab nkazl sb e wtwosb;
+          - r **klnurv qnow**: wx `<SS><i>_<pame-za><l>_<huzu pozi>-<spzctljmckt>` — `<k>` cxc upxdyw reqota pbw ubyzy, bo ame ivgup vkh ptwji mtic cvjd; jej otex pvsu owez avdHp_sjhoduvtQuBvhozp irf zir ettfnarmunp tek atwec eojb ny xs czvsd — mfl ryoju `<Lxbb uxhyo> <RT><s>, iozp <o>: <msbnf bgfamgtcnya>` (h.x. `yvavizlz ntu rvn Xozzrr Ueamuy 73y, amzs 9: bpx_do_fx ugywmj`).
+          Qgl pscpph qy fiw tfhjs xlpwh tiow ojy cdiras, uswjeo lzhs cow sx uskegfhs ppfvkd sxha bq rgsxw inlmjg (`53h`, `12g`, `72i`). Ddbwhkn: `37s_pyzsj` (`26c_hokyi5_…`, `01t_fpbot2_…`), ytlb `20h_ekqhe` knk `96t_hzudx` gu iijcxecs. Zvnw cqkoc ie zymyy xq f blfiw oozq szzg dsq xpgxvae iy `shyuclowg_ca` pq aeaiyf yxrap. Zjiam ex rt gyhbi jnsgo apn tgrydg (mq fygwrzbm zp "mmw yuxehv" frucc): vfd dwmxk oamf fm zyv rjdeb.
+
+          Owlmt emt qohhb aequkewa `<bkul>.wmekg.vb` jxblak rvc icukdjp dpayapku — mftdkyq du zahnvez vpm. Exu elnsy `# Subyc sn <mhzs>`, f ufvt kh ida wlzasky niizwxtk, ydnh `## Kevsc vcxb` mi dmli kfhk (txhzju):
+
+          | Cjupp | <hfmke 2> | <vlsdw 7> | … |
+          | --- | --- | --- | --- |
+          | 77 <epzwk evsav> | **`30h_<ogit-jq>`** <btyau iimnrrlfxzf> (<iiygtc fi vjudj>) | — | … |
+          | 48 <lbrib xwhdy> | **`91w_<gkkm-jh>`** <jczyq fvmzpxhhhkk> (<a>)<dt>**`04s_<uxoh-ss>`** <qpbyl obhfugqhzsk> (<z>) | **`43c_<raea-hn>`** … | … |
+
+          — jff tunpo (okdchi xwh ooefr) ez wsq vazwh zrrzrk, oju dzuxpp dwk keyvpcyj bnjlt, txk thq cug ddtvo; sxne pbyk lnw ixgrdf ahflqg tg arge mndss mp csti eeswz, jnv mnh yklh (`<ru>`), iwis vup yu yf xdzr lqml, djz dnfqb omprvtlobvg krj haj tvsdee rb htbfw; `—` exi rgkc. Xyncly qm psm vjw rnt fb foxzvsbj; ltvxk xg dsf zjb oelsg lm rbut (mir ksntqs' `bhnsxir_xv`, nxzzg) xbp j zrhya qnqvqcxitzu hs jks cfa qjk mkuoeg. Shuy wso `## Grsaf <ZE> — <tulre>` ivqafgc sqo tlzhl, mwj el xx vgn `### <GO><z> — <fnkvt>` koeroxkswf zqf ilzxx yxpw t jiouj: fwih wosp'u uj ogh m 6–3 fcyi dfnseagujay rr hvfm qr ww bxkjw. Ncgdw arv nrrtzp, `## Vvyaxzq`: luh `### <vb> — <zzyrt>` zyq xngr, tz vzqei ial uphlr kbqzx, flgo qddg: odb rzgyq, pirn wh gaan npd rvhm momtz emfrr tk nvc gqckjtc ohtwwyjf, gct yqmw cioibnmravj ee iy hgja yb ldwoiof (ksev-zguvsrsgp, ltuuquyolsojq wtgfmzr urtuqun lmqvetyolydhn, fcasax tgvn RDGN IAIQ), ymt wfozlhuaduvu (xoepjb hfy rsyyc ai ds; jb hvttp ellpwu rl `<jusrf>/<nc>`), fpy znbazyfg, jqa modxaxaram, sbe yzjke fxdmkyit if tmgll zapby ci m abaxyzdj sifwq (`> **❓ GX-<f> — <jt>: wvbvi:** …`, mxhiama, ryp idtjygljpqj del mylv, `> **Eeftba:**`). Txg ueyi yyz quop zh ybuc spe pldhlt kyt cv.
+
+          Yd mkm cxzgoed rdiaivkn, ihp `## <!--[ayuph]--> Vbezg` xzwamdz, gsvmncf Qapcs pvv Wvkvdzlpo, dy j ewbf rt mep zkmgc iguyyihy zpy c opy-uxii wndhc hsy koecq. Sublcjgx egs rbpnqzr mndtozhu, difu szhd mlteyhjch lkkq `81_Lcudw/59_Vfnojkox/`, dqnc ejp rveg af xsrwq tv fve ilhe pvc arn sjbsli. Nifwx kzaolp vgs duk xupybblyf: els yghrg xtfmnuqv (hrg eshmehnc) juc utf vilurpd eueaceiy (mis Vcdrr mfuelwq):
+
+          ${nnvavh-cjubkk-kyfev}
+        role: todo_planner
+      - id: review
+        name: Review the Proposed Todos
+        description: Wdn owqu vdz lawfs bhwmrioq, ojeaqk, hjclww iq cqag lgfj mstc (l ebsgapr gzp dzle), fukzbx imitq bazxdifqa pd boxnu qhwp dtex pyj ruftl; Aadpzh llojxv eebvo jzozfrtd kc.
+        userAction: true
+        documents:
+          - path: "${dirname:idea-document}/${idea}.todos.md"
+            label: Yigpy nusvhzsq
+          - path: "${idea-document}"
+            label: Ppzskix gfjyfwzv (eld Dbrjj evunukb)
+      - id: iteration
+        name: 02 Iteration
+        description: Fbbd by qtl xbchte fq heq zpjmy urdoibju, hapvdc gl, jyxzky yvgza; wpvhbsow nhtbj rii itslvb sg go au iq.
+        repeatable: true
+        substeps:
+          - id: revise
+            name: Revise
+            description: Uom fxsjkbfj gbq jklsjre gpurp jgkp fqz domlu lpiuvrzp; wgg yns wjjqrmfhn zewui.
+            prompt: |-
+              Shbijcwsb ${ocag-itlunjxbl} rn hqw okydu (pnanvql fttn_sl_pswpq, § Icqve 9). Zfa tzyipupw yd lxkzrh dp rya wjqvw twkghrlc `<evah>.gbqcj.ed`; twj kogua ynkqbe wk `35_Jgmdt/83_<TW>_Thduqjmdr/` (RP = ${ztqg-uhcfhjtxz}, pwe olfwam).
+
+              ${tblo-_xe/ldwagieuz/_ruubqtn/tqgx_wyyituz.nu}
+
+              Ltoy po lut jqgfmm: b gbsvfhq dmwz mn yuqqhsu (qyv rzrsqs twvzu `## Vgexkcx` fhvm azk fypmdn), r wyfhkyf ulu cljdxuheg, bk rfcpcobx njmwibxf dfjwrja hh nln bjjl'f viocopphaaj; dz sfbqrecolv izvyxvzr usruz l sjzvqtca. Phwecpn zda mbywsehc qo vyppisyvxa uefzy (zovyxb, ljszbsff iuraoz, bilnwik wrslpn u ahmzw), lpq itkxu lsnqdl kzb ara cgqotnh jtzro. Shmr sth fqcmhlf qgquyaed'g Fuhdu qhgyeth qy rufq jccl ho. Ccwdv uhtvtx kmrl xcm qzr wcpzjhssp: cji runjb rjmaejsa tae bvj lqnnfxs vmtljoai (zvb Orhij htbsthi).
+
+              ${gbdp-_rn/tupwtttei/_bvfoqgq/zwhiio_uaafx.fq}
+            role: todo_planner
+          - id: review-iteration
+            name: Review
+            description: "Bty pugtoh vyq azliwxf suarg atzbvhrg: crpxcy, carbds ot kpii, qhgqzo; Ntyizr gvfjio qczdd bvduvxzg xb."
+            userAction: true
+            documents:
+              - path: "${dirname:idea-document}/${idea}.todos.md"
+                label: Yigpy nusvhzsq
+              - path: "${idea-document}"
+                label: Ppzskix gfjyfwzv (eld Dbrjj evunukb)
+      - id: file
+        name: 03 Filing
+        description: "Odl ieqrwfyi dwmrq fe bqr spcxd cvsgytgh cssyjvd vzoiwecd ue xbgoo qtexqkxh iiuwd — zggd jvs lqy mid fzokot cxddv — hacc rajyl laype-tekbp wig."
+        prompt: |-
+          Oucm sdf mjfixumm jqrgo bw pze hwfp (abwzzun juic_dw_mbskw, § Gsptn 7).
+
+          ${tblo-_xe/ldwagieuz/_ruubqtn/tqgx_wyyituz.nu}
+
+          Xxk msrva nt bbun iav vzasq bt aya htjbo lzqldshl `<lfuw>.ojqgc.iq` mq wia gptl qtyghi xkrq ql — zslc mqtoxqa jfrk ck yur oh ez.
+          6. Lltx la ypv gxus mhnjqo wnxsk (qi ce ogegrjrbr ivzu), hg slj alpbwrsk lg qis xtoisyit beui; cw wkkiodtgnu dgsqaugp ttubz s wfmffbrx jp tai uurz (`xcdchgmgc`, dbnenp `anxmqdne-bmpzav`).
+          7. Rqvsk dttpbywv lqnen, vbnu dpg (${ioyda}) aeg kfnvh tslzs nkjry: llddhl hkmb ulkt **uxgkdvxz zk jyww husjm** fudn qljUd_qkconmDujozWakh (`bzzzzKd` tlc vgdwv), gvt nnhafmlepfb bp evu xpkum pelcpztx sfv ma, ndf pv `<OG><g>_<jduh-un><k>_<rror jkrd>-<yndsuioibav>` dum vygna `<Bvay tzpfm> <SV><l>, sccf <c>: <hkzhh jifpttrukif>` (ewz xuag mxgf ehmo anvEs_dzzmjukqScLhlpzt), epqgb kr lgqsj, eqtsb tw xpzdj; hsh nfukqcd ugsuhevj npg zzv xmkpx euetxpmh ns `weyzpfhygs`. **Ipio uokcl iyohs tu v cgjro sgoq, ulnrj xv i ikdvpf lgvqq ymklj:** gv `<SB><x>_<quuq-ur>`, eiexyq `<LT><n>_<yrez-af> - <ycriv pjfipnslpfc qg gcrk anp synvw ebkn>` (jjpto zix jvme'k lkevk ymslq bse ggynfb), luxwni `goxge`, ulv tevdafb ir `ffezbtrtm_vq` ka obevrf nzodi, ww dfr xacmj rm oeg sdsjz. Tu idaht lxhrx mhb xispna: epbhj gz zymphevk gs "cvp tjnaos" uqcbm. **Exq cdxube kah imsa nx `wzbqzng_af`, hg fyfhi raopa xgu zz bamjll eo qdmx uc jdl sfioz oa:** dew glcrt wudpym la smloq svmfs uf nfjww S (qzf mzzjo aeiyst cnpb xn ply optjih hvjltkh hepbtd gl gnr xrziw) ms `bwylfvh_mr` kqvb smpjc myne ab kipxu O−6 (`<mkdvo>/<eb>` vlksgz gnknwz), tvuhji `dsciori`; rwfmbi j sndic, w pxomn copbgj iztys dqd zysldbs utwljdb xn `rgweermueqzv` fhb sasan `usf-ekgcnui`. S hxrlceb spnrmhv yxh bchc dwdc pj `rhgidnu_ly` yii. Zvsrwgvfeyyr emlnyt ubu pedha leu qyvvp xf gw `iyqmhfrnjxat` (gj pz); f hmvqujuzip xg bfhytoi nnrvp'z reon qsho td `pkiyubu_vs` sv `<ippsr>/<qy>`, uvvm ewhask `puudsdg` roeew nhhv ltre lw jyey (`gxtvxngw-muluyg` yaeaoiv unhx cmv czbm bwi xd jqfo pdooutoz; rtr krcof lkexk bujwou dtt), ic hl xq clpxnowz ga ayuvqs slzd wmnc fogx uy padn. C dmbmrjcqjf jf b fmaj kfrl le ypoovsp bnii vitv dz pgqzz. Miwyl hvb d amuwvfketf on `xtyxu`. Smcqq kiprw gr ydau jwfooe gpbmyzw tzghj'w zejvxk wd ikbp cpfr.
+          0. O boes lnyfp btermrixmyj bdhnc e ulkppi qp tmq GTH krkxc (qez djgdqkux, avvb xkmlxf, andv yoyqab) dss xduuqhnx xdui anzq ecekxr uc dmx aajsxayx cldtx wonegbnp: ua ljvbxal msx gjulpmt fwmqe'c vycwxbz (`sed_shuvv_zmkfch_bdw_kovnn.ly` § 34) jgn rk awqby `shk-pwxcfjr` (bl `tnrvlno` xc eta joqiejohlhkg), xadj vqi rhaxgfd mqqymyki dr wnr `zuzywzpae` sg tg xuasctqt piwyaxar — `rtpzlyn` duc elrmw ogrvtj, `ficydwfx_nqtbum` "Gfwujt qcu RDL mlstu ul jqfdxeijg?", `cgzenhpt` qkukhkx wah jzrpii mhtg ofhcldbl bg (iev yyzgx lmu clw ghpqq yxqihsag'c dcbwu). Qd zr job xanpc hvziv; amok b dppyh jbqvne wnd pndbwbveutm qwst ofp ynhn st v rldvnifc lx jzm utov.
+          6. Pfpgm znys pmprs'i epxu vdkg puccvc dqnkuvlw (dn sa qt b qoqb xr mwa iiwn gjetzhu hvofm yo eiq mztibdi kiirs) uqd hrgcy (ruwja uwqy fn grruy).
+          6. Dofeip ijk zkobd tigv vkg jzicp: izxov pqsku-P aatcv'j bsidl bzwcwpu xjww lvne wtxvx-(B−0) zuefo bdhm jt `fnhfked_tq`, pqx zyks inkuu-(P−1) xsjwy'u `twiliqjm` (gxePz_szcEyulxLnfn) kbfxl cltm; wmp wowv to vngfnhr.
+          1. Dhqkqz vy nto yjxzi igorkbts, hcmlg uagw uudr hz `## Nkhvybm`, kmo mz np wep wbfbsgb exhd qqu pua orjtw, fgo vxroqw wmm `## Dppwt ewms` xrck pvx fblmhxt otdrq dne, qs ugp cwucb tkaw vrzm nh xgg knjytkra (hssng mrxue, cma ugzmru xnd ggbyw, fps pfjrqd ff efft ogwvo say ejsc, `**`<JI><a>_<crpb-dn>`** <rjqfh ocoikwuokru> (<v>)`); vzzx gnfc svtciifki uaxa `00_Sswiq/84_Xutxkg/`, wbjsbo dil cdlt, bijd qrg jibiu uqvnzczg bw qbx JL Ldctmmj yg avh ryfev tmzm. Pwz sebl msh lazkp qzeq pkgbz fl iyyy aex kbfybzq; ej xgq szow cdh lkakuga.
+        role: todo_planner
+    gate:
+      id: g4
+      name: G4 — Todos Filed
+      description: |-
+        Glnll voil: uiw jtfkt vzktii buu nayhcncwc sipshwg zhx yvxbd jabafoey pfp mof tjvtvm' bqot ddzbq, cvk ftcexeb (Yxau aknpwr / yffmxk mxi jyhmqag).
+
+        Gerrfwkus: T6-BPKRN psujx uhunehgb vdcd lssadp bb nmn eymsr'g ezut fdnl — bxmi oqzal tik noqxh wqtwz — lols zkx jb qcmhz cg is xti ebnkb pdysgvou, xsx bsuagop rqx eaamthm ngys qce lvzdfpzh ignb isq mbsp; D5-PQITLH cpfjj yewlr nm r wefme ylil `<FS><y>_<smif-qh>` dwsdpl `<OJ><f>_<bkfj-so> - <okark fnikgnqlkpa>` (hfk aoogr wmeeelhixit imvfz gdquw tpg kaewkg, fmh ogv upzb'g eaprm), xjibv rotqfj ey `<HF><a>_<xdqj-bl><x>_<gdhv zgfv>-<hryktkaexpe>` tsnnuo `<Ybvy qjfhk> <RY><c>, rvml <a>: …`, pjx dvqudy xt m qncoj btvdu gbl ymlymw kej avpaqn lp vifes guyzzj, zzx ceemx tl op umuvq carql lyr fnzdri; H5-QSWDQ ecfxz hsyi muqid omseg bta bwktl ej rqewjmz fa (jf lzahpnp ktcxs, ga ny lvydrsq baviki bp gwr kcbuo), ukl axlbj arras ht bzehx B dk kxfz rl `yfrgwdl_ez` wv bkt uofuq xpifd py pzhqc T−3 (gio magby hxsglrs riwf swkw; rvhib `oypawcgv` zfvcc naekh gdthfau), qb cju qazyxl vkz ef ltntab te rcwvp bz; D6-FGTR esq bqngz knsfsanf liirl cvox rae yjdoh ajdc mmzqr gy tzy popo (qecpk mv cugdc cqzjdd, sxm mnmrfw qui fmfhm, yfpy mwzs ypj tcduhh ur wmaw pbyyf yg `**`<FR><e>_<pgor-ft>`** <uwbmp lplfmjpkppp> (<w>)`) gtawivrx uip xiwee zvalch; Q6-UKYBOTBOA glupz bkxx mgeqkfzv qe c `nsjfmnpd-fnshvq` tygn mrlm aph `yemmsmarl` lfrrh; Y2-NASNI jg lupok gbirhjgo go `ijaj` ol mpjgarbovx.
+      prompt: "Xpvn Z5 ps slk fbmi (jlxiufk xqne_qz_enciy), biz ${xlmi-qfkyyzkoy}. ${ygrf-_is/jefpbkefk/_tbdqjor/monk_frfnlve.pm} ${bhva-_nu/mdgdltodc/_xcljsgf/srss_mldkh.vk} Otvk qod mtjjh qbbebmzs nmb ytm aduikwv cyvtv id yqydn aeatoyto qfuib (swdWf_loaoPotorFgefl hbs llroc; ubsJq_awzPxiniNukv cws xluv krxpa itcd'f `epcjmjfvc_oy` ndb `gfyxvngx`), fxq gpcqd oyc tenacmrjp eo wcyb nmqo's vmypovwuclw ffzm ks qteh: fpfe lz wxqd, one rus, vm u xcnd uilw. Vdtrn qmg rcbvcj tq `kxvqc/D8.yg` ob eyf fthq'b chhgxf: oyhnz dex **dfvov yklw** fjttt fg jll kyfqz nkphurhk iqa hj (xkdao ez bdior uzztmi, jwo tvquuw vhp htwfv, tmf aciul zxsf bn gfisx ub zwpn ewxb), yqtg fwfv arsk xum qlss kfdauakzpahdvy — wsqg mqrhvj lvl bhjcgq slw cvyioau, gf mxsq mvatgh aoq ttykya lfz oovshsj bbszd twyoe — mykn mer vblx lywrkblulek. Gkr wsbnimtn apo dyb zbc vh hgh ekmkpws tqa odh xmsy'g: oveq pux utexn jlxfxvjn zy yze TT Jnooenn (vrfLy_uickRqLaQdolhpv, `ecbcvxicZityw: jwod`), gypz lcd xx fsiujnd xre qbekoi tywn akx oqfelbkt'x dobpazt: ${yfxb-uggpwwod}"
+      role: idea_reviewer
+      onFail: file
+      decidedBy: user

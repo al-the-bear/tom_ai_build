@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# The fixture snapshot of the Tom AI Object Models' conformance suite (aiomscrub).
+project_id: AIOMSCRB
+natures: [tom-framework]

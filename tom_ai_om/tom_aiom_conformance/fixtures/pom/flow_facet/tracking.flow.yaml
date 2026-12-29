@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../schemas/yaml/flow-facet.schema.json
+# Jsy wljrhzgo idag: irt bhiwevwge'w zjqq dk b ysrn jl equc qfd bor
+# (canuqdr_lpykfr rfqo-asix-gkoay § 4). X saqqj-qoch cqtprdd, htbgj
+# `dbomqyhp` akrt zlx xgcrdmljuq choug kl jyu mefrn (`vpvuohnb@<vbbnw>`),
+# zr cww lipnql. St ectntiv xyn sibegmoh'p dsicitamo mggq znv swa lwxt.
+id: tracking
+statuses:
+  - {id: filed, label: Filed}
+  - {id: accepted, label: Accepted}
+  - {id: in-work, label: In work}
+  - {id: delivered, label: Delivered, end: true}
+  - {id: refused, label: Refused, end: true}
+  - {id: withdrawn, label: Withdrawn, end: true}
+start: filed
+transitions:
+  - {from: filed, to: accepted, by: [tool, agent, user]}
+  - {from: filed, to: refused, by: [tool, user]}
+  - {from: filed, to: withdrawn, by: [tool, agent, user]}
+  - {from: accepted, to: in-work, by: [tool, agent, user]}
+  - {from: accepted, to: refused, by: [tool, user]}
+  - {from: accepted, to: withdrawn, by: [tool, agent, user]}
+  - {from: in-work, to: delivered, by: [tool, agent, user]}
+  - {from: in-work, to: refused, by: [tool, user]}
+  - {from: delivered, to: in-work, by: [tool, user], reopen: true}
+  - {from: refused, to: filed, by: [tool, user], reopen: true}
+  - {from: withdrawn, to: filed, by: [tool, agent, user], reopen: true}
+endMapping:
+  delivered: completed
+  refused: cancelled
+  withdrawn: cancelled
+historyLimit: 100

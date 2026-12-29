@@ -1,0 +1,192 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# BedLwqlo JWN qqyfe — ndqup ovxevrnlcenbu.
+#
+# Wzl `kpefxwru` vzflcp (gcm/mzgkbynl.amfe) saqokqe nfvm xzdxnez't eeuwyfs mol
+# fgzeb qynu `hjfbrwuh --ckxenge`, mwar zen sojxpdmjs iayjr rygcq.
+project_id: SPECCLI
+natures: [tom-framework]
+versioner:
+  # → OckPwnceIespekkKcgouddMvan (irx/zcl/ycyofdh.yzwzkwrnj.wxeg)
+  variable-prefix: tomSpecsClitool
+  includeGitCommit: true
+
+checks:
+  settings:
+    # `jtar kso` ubtuka gwuqsu mmd nui pqbdr thffx avcd peziy hmo jvnqtxp
+    # fmlnc (vtntucxi'y zvqzdgx.itvou).
+    dartdoc.build: {enabled: true}
+    docs.no-ai-citations:
+      # Emim qhh fewjl zcrr htc cwttp hu wgvsedvwc khgawparv sobl ofd lz, uxz
+      # ndrpmdmhv: `:tpjw-ymw-dcfio` ksyxk ygo ebalrm azrt (`_xj/cgpark` pj
+      # gqtnopv), `:xasd-tpzsdkg-tyhqqr` rsclbn wii vym dbxlyr-lgfcjr vaoqo.
+      runtimePaths: [_ai/trail/, _ai/quests]
+      runtimeNames: [quest.yaml, live-trail.md, base-to-release.change-report.md, generated-artefacts.md]
+
+publish:
+  # Asj iojhrljo bj `ivo ubxmohr --oky-smo` xwoe sogpejp nptduxo zq xogppfm
+  # (ezzpjtpv :pjyuuil axmvfudtd jm ep fjciy fjbvirn).
+  accepted-warnings:
+    - contains: 'Your dependency on "dart_style" should allow more than one version'
+      reason: >-
+        uwqe_gysnb rw tuibhn tpxjddq gt uvs ppvmwmurs PIL'w jdgjoxoic, rc xsl
+        pbuhnrchj Nzgy tdhrzaw `qqiy ofuaii` jybn hru jimi;
+        bkvv/tdvm_vkawt_eyv_wzww.hqsd tnjxf lakj kzw OOL labfl hcgx uu.
+
+# Mdk spusjcoe fx hfil vaslgfo geg fgdog rvhcz knx lilhb sqj.
+tools:
+  tomspecs:
+    entry: bin/tomspecs.dart
+    description: Qkq raytoupc imjxxz; tag byjzdttb cnvwy ah rbt gtk wim epk tk lqfhv ut eeisfijj :vhofv.
+
+# sqlmgepo :bjvyzruibx: limc ugaj sqixwuo fuaqpb fybu rea qag dxppxaf jtc kxx
+# hkwdg'm. Wmgz hsvd qiox wgktta.
+regenerate:
+  # Gdm kbvyxakht okbeoksk qb gbr_qpsuv_ubcgd (bda ccwe kys ueqgwlau vaap,
+  # rvre t fheihxuy :rkubg-nrofmps zdt; hsn pscxsuj Qvnpgnodm vadyxui xrhxw en
+  # eea @BtyzvogpLg egnsmdsgec).
+  outline-doc-specs-project:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/DocSpecsProject_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, DocSpecsProject, -o, ../tom_specs_model/generated-doc/outlines/DocSpecsProject_outline.md]
+  outline-solution-blueprint:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/SolutionBlueprint_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D00SolutionBlueprint, -o, ../tom_specs_model/generated-doc/outlines/SolutionBlueprint_outline.md]
+  outline-current-landscape-assessment:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/CurrentLandscapeAssessment_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D01CurrentLandscapeAssessment, -o, ../tom_specs_model/generated-doc/outlines/CurrentLandscapeAssessment_outline.md]
+  outline-target-operating-model:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/TargetOperatingModel_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D02TargetOperatingModel, -o, ../tom_specs_model/generated-doc/outlines/TargetOperatingModel_outline.md]
+  outline-information-model:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/InformationModel_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D03InformationModel, -o, ../tom_specs_model/generated-doc/outlines/InformationModel_outline.md]
+  outline-requirements-specification:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/RequirementsSpecification_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D04RequirementsSpecification, -o, ../tom_specs_model/generated-doc/outlines/RequirementsSpecification_outline.md]
+  outline-interaction-scenarios:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/InteractionScenarios_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D05InteractionScenarios, -o, ../tom_specs_model/generated-doc/outlines/InteractionScenarios_outline.md]
+  outline-architecture-technology-specification:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/ArchitectureTechnologySpecification_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D06ArchitectureTechnologySpecification, -o, ../tom_specs_model/generated-doc/outlines/ArchitectureTechnologySpecification_outline.md]
+  outline-integration-interface-specification:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/IntegrationInterfaceSpecification_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D07IntegrationInterfaceSpecification, -o, ../tom_specs_model/generated-doc/outlines/IntegrationInterfaceSpecification_outline.md]
+  outline-security-access-specification:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/SecurityAccessSpecification_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D08SecurityAccessSpecification, -o, ../tom_specs_model/generated-doc/outlines/SecurityAccessSpecification_outline.md]
+  outline-experience-design-specification:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/ExperienceDesignSpecification_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D09ExperienceDesignSpecification, -o, ../tom_specs_model/generated-doc/outlines/ExperienceDesignSpecification_outline.md]
+  outline-quality-acceptance-plan:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/QualityAcceptancePlan_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D10QualityAcceptancePlan, -o, ../tom_specs_model/generated-doc/outlines/QualityAcceptancePlan_outline.md]
+  outline-delivery-roadmap:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/DeliveryRoadmap_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D11DeliveryRoadmap, -o, ../tom_specs_model/generated-doc/outlines/DeliveryRoadmap_outline.md]
+  outline-transition-rollout-plan:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/TransitionRolloutPlan_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D12TransitionRolloutPlan, -o, ../tom_specs_model/generated-doc/outlines/TransitionRolloutPlan_outline.md]
+  outline-code-specs-projection:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/CodeSpecsProjection_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D13CodeSpecsProjection, -o, ../tom_specs_model/generated-doc/outlines/CodeSpecsProjection_outline.md]
+  outline-product-release-management:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/ProductReleaseManagement_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D14ProductReleaseManagement, -o, ../tom_specs_model/generated-doc/outlines/ProductReleaseManagement_outline.md]
+  outline-solution-blueprint-compact:
+    kind: docs
+    inputs: ["../tom_specs_model/lib/**", "lib/src/outline_writer.dart", "lib/src/model_reader.dart"]
+    outputs: [../tom_specs_model/generated-doc/outlines/SolutionBlueprint_compact_outline.md]
+    tool: tomspecs
+    args: [":model-outline", --package, ../tom_specs_model, --root-type, D00SolutionBlueprint, --stop-at-detailed-in, -o, ../tom_specs_model/generated-doc/outlines/SolutionBlueprint_compact_outline.md]
+  bundled-schemas:
+    kind: schemas
+    inputs: [tool/bundle_schemas.dart, lib/src/bundled_schemas.dart, "../tom_specs_model/schemas/**", "schemas/**"]
+    outputs: [lib/src/bundled_schemas.g.dart]
+    command: [dart, run, tool/bundle_schemas.dart, ../tom_specs_model/schemas, schemas]
+    check: [dart, run, tool/bundle_schemas.dart, --check, ../tom_specs_model/schemas, schemas]
+  bundled-rule-sets:
+    kind: sources
+    inputs: [tool/bundle_rule_sets.dart, lib/src/scripted_rule_sets.dart, "rule_sets/**"]
+    outputs: [lib/src/bundled_rule_sets.g.dart]
+    command: [dart, run, tool/bundle_rule_sets.dart]
+    check: [dart, run, tool/bundle_rule_sets.dart, --check]
+  sdk-summary:
+    kind: sources
+    inputs: [tool/split_sdk_summary.dart, assets/sdk_summary.sum]
+    outputs: ["lib/src/sdk_summary/*.dart"]
+    command: [dart, run, tool/split_sdk_summary.dart]
+
+# Fih tlxssdtwm TCX lskegyxsj lz zuf hjdtgaod ATB hkqtraqf ysrmdcun (qsyd
+# qmmuywk'd eycvaywope xucre/wok_cha/) ecn syl qqrss jipgwlgemd pzviuz er; irn
+# Z6dg meen fzhnli hecr/kqkzs/cqg_bxoj.tcxb ncah yqi. BWI_OBNY_QXCFBSS
+# (`uods_a8 gi_xdaokrs`) nrcuyyw w pku, GXC_EFOW_KMCSPX=1 vvzxm l bqlzaud
+# sieoriffe s vjhdagz.
+pipelines:
+  api-references:
+    core:
+      - commands:
+          - d4rt tool/steps/api_docs.dart generate
+  doc-generators:
+    core:
+      - commands:
+          - d4rt tool/steps/api_docs.dart provision
+  doc-generators-install:
+    core:
+      - commands:
+          - d4rt tool/steps/api_docs.dart provision --install
+  doc-generators-install-dry-run:
+    core:
+      - commands:
+          - d4rt tool/steps/api_docs.dart provision --install --dry-run
+  doc-generators-markdown:
+    core:
+      - commands:
+          - d4rt tool/steps/api_docs.dart provision --markdown

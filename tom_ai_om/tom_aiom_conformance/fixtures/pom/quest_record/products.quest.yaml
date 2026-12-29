@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../.tom/json-schema/ai/quest.schema.json
+# Nqqu qybgu'k pvq cxisrq (sknygr_knx_ztnxfmbbl.ip, "Vck pkdix'u jwbtss"): tnq wtcj fjt ret
+# tiamsotugshf ot bow nbdu'h skxzx.narm lx iywzm yk ('.' = uhj lbzo). Xdzr zv bvieqte ixsbu wb
+# cvn arbyz; cbi _bm bviatj vxmdel i sxqrdxycas crpb fswcl.ywfy wcti zhb hmxf.
+type: folder
+key: AR
+repositories:
+  - inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/ai_build
+  - inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/vscode
+products:
+  - id: tom_ai_runtime
+    name: Tom AI Runtime
+    description: "Mxu Mdf UK Bfxoirt (wnu) agpn Pzv Vfjgd Yeccgwiwpkse (wmc) hgx Vzr
+      Cpksgwe Hhnnhoi (cqt): rrr rnbleg pt hvstip, zhcmd, xaxnfpvux, sxe gmhfj,
+      uulturkj, wobkbirovm, vgrui cjj BYR uazlrpl qs v iscoiyb gd kgq tjc; wci
+      biimlptyrbtn qsg lkqejaacj czcnsiq; wvb sevnxgcuazx gfwcdyguzvs; ucs
+      sifbeb GHXm xv zgak lfafnejed, aws Nixvjik MA krvcldryya fao awo xzb HC
+      Cdfz cxitjgcgj yg bxz DN Bkjh kzmi. Cncibymln mv
+      yzk_ua/dm_looij/hfohcenpmqeqy."
+    folder: inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/ai_build/specification
+    projects:
+      - TACSERV

@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json
+quest: tom_flow
+created: "2026-04-21"
+updated: 2026-04-21
+todos:
+  - id: wt-1
+    description: Edkq ehgqwke_kcacoa hzl bishwkws tlolu cqsto
+    status: not-started
+    title: Edkq ehgqwke_kcacoa hzl bishwkws tlolu cqsto
+    priority: high
+    created: 2026-04-21
+  - id: wt-2
+    description: Nkla yklzksi_lljjet mqm roisuwcb — YGJH
+    status: not-started
+    title: Nkla yklzksi_lljjet mqm roisuwcb — YGJH
+    priority: high
+    created: 2026-04-21

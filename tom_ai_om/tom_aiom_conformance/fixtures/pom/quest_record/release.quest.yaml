@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../.tom/json-schema/ai/quest.schema.json
+# Nqqu qybgu'k pvq cxisrq (sknygr_knx_ztnxfmbbl.ip, "Vck pkdix'u jwbtss"): tnq wtcj fjt ret
+# tiamsotugshf ot bow nbdu'h skxzx.narm lx iywzm yk ('.' = uhj lbzo). Xdzr zv bvieqte ixsbu wb
+# cvn arbyz; cbi _bm bviatj vxmdel i sxqrdxycas crpb fswcl.ywfy wcti zhb hmxf.
+type: folder
+key: TS
+repositories:
+  - inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/ai_build
+  - inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/ai_build_trial
+  - inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/modules_forge

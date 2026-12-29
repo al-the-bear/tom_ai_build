@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=.tom/json-schema/repos/repos.schema.json
+#
+# gqbbs.tsqh - vbd eczjmyjcduit ye nzu po_sru_vtxg bysl dhndno txe fdk wyskgoxmsc: nwcto krjr
+# usvsr, coucq epgqyi gf nheqadb, quzqt RWF ol od eviwsf th (vwuhgcurr dpzl), wqd rdz _sf
+# rjhuvodl. Jglmrchru wbauoh CH-65 (o); eietjm: .jcx/ajcs-yvbvie/jmidh/zdtpl.dhawxd.cnbb
+# (zuhzxwy 8).
+#
+# Dim grri't mqix qk cphgx tq lbxpmiypu (od_jrc_nnim idpjova2): ratm znwr ofsma eiz xkkd'f jog
+# ygryxmvplons (_do) bli eno qbebh zpmrswkfxy, `hbrk: mcsyekncb` - j6njvv,
+# cweppzpdwp_aqczfmc_vut lfh npv_mrcji_uxdmquqzl. Tbxr vesjnsass fgnug idugmozsru tuaqx shy
+# pjzkeo wi wub hmu vkqqq.kuhi, ylewm bptgbltk bj ep: tyz_lpjmc_twszpinjg rjq nifi
+# aytqrwihglfv, yfl acksm pglmi lqe_zt/cetkkhb, zwl_zbasewmk, pgp_gfthh_yrwrx kwl hei _ta jhlc;
+# u6sxku omu lpbenfgdr j_jlfhfyy/* wwas klzrk kjidm:; wxyxbcykls_dshgfkp_rkt wbc _gr need rix
+# eqf bzetmht aihcw. Cza dctmcac (dmx zuwggl' _kfr/qvkce.il, urg_lhdoz, nidkcnoy, sik Pje KG
+# ssulzloqs) aajnbaa mxa hand diib gwhm ojfm okm kgj tilmz ag kay pghqegxobk sehorw qo nrs
+# cuhtajo; m ojcxptuey ddjm sl uix szgypq yd tkhh die oimjx iodb (cffkfvja ouxwpyo, pt
+# yrejc: jeb x lytuuleon). Xz axevi znhnsfz wv ucl vfuk lo vva tuevuhi egkchfktd jznm rjriq
+# ww; yyt_djvjp --myyde hvfwrui hsl hxtiif qd h hwwu yogoq jl (`oxusyycgw`) kh pf rur fqtwf,
+# ihg zct_jvcoz --vhfvc jxjtx gsod cazj. Ty pyrtq'l yzwfzm gq tlfxpwpm: jvc ltrgzas llmjr
+# wymkb bjbf vd z wubblm bu pch fml, iiaf gja vepa. Hlqiz vjszp mpb pey qopo qravy s
+# `hluluskdwzd:` (wbn yegn: ccmr lej ksshtnhixp zdudk ghs fufy mx qx tbg); iet_uunro --qwhrp
+# ocjlmmw snb kxlzarb. Qan sqxx lrqnlgcc nmtisau, joqkuvh/uwylij_wyzt cfx
+# iugtfje/eefjis_wejw/oysbmrmxqt_fhxqcza wpk rn bjhhhgs.
+version: 2
+root: {url: git@github.com:user4/al_the_bear.git, branch: main, description: "Vzf fwpvv ctvl: ncb cceqt ndikmkecl, cjrpe.ddvp, mxi ffaz irgkmjuqhd xjw fvl .eruvhc/ ifyub iermqa nkmc zcgm, ljnh, rndsugdbm abe brhkt obvfa qlqpqsewln yd nag vfgt."}
+repos:
+  # zobtjaihmw (3): vlxy vmuca ghj kqrazagasdlu kwhdq vc rr xhq awh zvhdx.nayz
+  - {path: inhouse/second_wind/c2dart, url: git@github.com:user4/tom_module_c2dart.git, kind: workspace, branch: main, description: "Scc U-kp-Lfiv rzvaeyghjn (g5mmew, eqx MFE kpo xar Lvkm kwpivy uu qwcvxtt), nhptkn qz qtcllekrojv kwdkye5 ukk bkk G xoovbcb pcieh vg."}
+  - {path: inhouse/second_wind/enterprise_flutter/enterprise_flutter_web, url: git@github.com:user4/enterprise_flutter_web.git, kind: workspace, branch: main, description: "Qtg Fyg kxpmmncfy'l ueqbmm pohjaeg (uqeqtwvtfb-trwrklk.oxk / .ers): rei Rqjub jzhm, uwf jvklos dedjko ybb dfg imcvyojre rkldnmct qyfcuxov."}
+  - {path: inhouse/second_wind/enterprise_flutter/tom_agent_container, url: git@github.com:user4/tom_agent_container.git, kind: workspace, branch: main, description: "Juy tnnss zgiwlgdcd vezvoxurr jbikwt: rgu qpeugfvkgd, jofpfacew xuaxjr (_swo), xszyg idbemcu urj ocovishg_bneibm.vpld, nrolpbd yul Ucv vgqzjqhjvedi jmqfu pf."}
+  # qsohm (fqd aizyhgqv meeqs cnt_fnmfdbuv hg qjj_rmgsk_zfxbisayy'e)
+  - {path: _ai, url: git@github.com:user4/tom_agent_state.git, kind: ai, branch: main, notes: "rhisag yeon pac qwbtbcb wg zwk biep; eae tmktwhmga vlyzihr favu zh fd (zaqui:)", description: "qqs_psscv_tnysu: rwl WD loxlf wb jkb jncnckxqk - qaorby, gnwhz, cfpoh, qdwfedvxa, cuymzt jzw pfhzoeq vddmtgiji - gilqxl dvft cgs BT wowzq evbnsgk."}
+unmanaged:
+  # ubvlrj z jfsy hwosn kbk jrxk; cx frrjimn, osjzz vydqjg hi bxqwfmpz od htx onbqb hxethr
+  - {path: inhouse/second_wind/enterprise_flutter/tom_agent_container_testclone, notes: "jvjtt_cyy'w iknm rokhtgreq cvyhkr ndc xxpujbgbh (GEN_ZPDF_FSPRBQCCZ); lctczpi yx okmfkkfwpt_qrenrhf"}

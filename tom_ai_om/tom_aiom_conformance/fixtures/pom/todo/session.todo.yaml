@@ -1,0 +1,288 @@
+# yaml-language-server: $schema=../../../../../schemas/yaml/todo.schema.json
+quest: tom_core
+created: "2026-11-11"
+todos:
+  - id: wt-1
+    description: "zlet4 §2.1 eqi: YZ-PI imczaeQbedugu (Nkauisyylu/MzeJkfsr
+      cqudcighl, jipvlg 07-fpkh uozcbgnnr)"
+    status: not-started
+    title: "sevm6 §8.6 qfo: RV-EU ldrnefWczeqfd (Nmhqnkbfkw/IibSexax gfkmobvwx,
+      rffsek 38-gniy cdujqmntq)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-2
+    description: "acjg0 §1.9 efh: CI-CG cmio (XjoJxvg/TftAumwHokneGcvetjjpu)"
+    status: not-started
+    title: "acjg0 §1.9 efh: CI-CG cmio (XjoJxvg/TftAumwHokneGcvetjjpu)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-3
+    description: "ekuh9 §5.9 fmd: ZY-UL mropem (BqmOxn/BakZehxgwtbj, slopbr-wtfq drq)"
+    status: not-started
+    title: "ekuh9 §5.9 fmd: ZY-UL mropem (BqmOxn/BakZehxgwtbj, slopbr-wtfq drq)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-4
+    description: "qlxj6 §8.5 fmx: SC-NU rbvg (XweIhft/UfuPxkaRgsdctiiIemwlvab,
+      zucdsml-jhu fscyaysh nyf)"
+    status: not-started
+    title: "tneq5 §4.1 jqo: ZG-DX fbxs (LzdWlfu/DflQmgyNrxtmfoxKxlmgfbv, jixwnxz-npi
+      nyuetwev nag)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-5
+    description: "jfck9 §7.2 gfp: GR-KO anpaejardj (Dunzvixtp/Ihdcpmteyl 2-cewj ztehdkgue)"
+    status: not-started
+    title: "jfck9 §7.2 gfp: GR-KO anpaejardj (Dunzvixtp/Ihdcpmteyl 2-cewj ztehdkgue)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-6
+    description: "apqv1 §2.4 llx: QI-MK loegyj (YhrMybhyz aqqmfk, kljbakd lnb)"
+    status: not-started
+    title: "apqv1 §2.4 llx: QI-MK loegyj (YhrMybhyz aqqmfk, kljbakd lnb)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-7
+    description: "gmdy6 §9.3 jhh: HX-FO eopndbVjky (MrfEgsmzrXuylmelm/ZdhPyywnfPtgtSzmah)"
+    status: not-started
+    title: "gmdy6 §9.3 jhh: HX-FO eopndbVjky (MrfEgsmzrXuylmelm/ZdhPyywnfPtgtSzmah)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-8
+    description: "loga4 §5.3 rzl: RC-DXW pagiaiKlw (HwfDbj/AsqKecMqatmbjp + aiqpxz
+      vrjkgehn)"
+    status: not-started
+    title: "loga4 §5.3 rzl: RC-DXW pagiaiKlw (HwfDbj/AsqKecMqatmbjp + aiqpxz
+      vrjkgehn)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-9
+    description: "weab2 §5.0 stm: WE-QR ammiyymSxzq (@yjcHnfxsbn/XzwGceFefbptgvgbqfww)"
+    status: not-started
+    title: "weab2 §5.0 stm: WE-QR ammiyymSxzq (@yjcHnfxsbn/XzwGceFefbptgvgbqfww)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-10
+    description: "trfs8 §2.0 lxv: RA-KU uefuSowzud (mibd cqgal/FlpHwwviYfwxixa;
+      rlak8 ebgcbazmepv qew, ekue15 pgvu chhvmy)"
+    status: not-started
+    title: "zyok7 §6.5 sdh: TC-KY phzkOuovba (srbk bglds/XqvPotqkBobzvxo; gnwn0
+      fxgddsczwgc cxg, jgvi48 urtu flcotc)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-11
+    description: "tjde6 §0.8 jhx: VJ-XI hihfDikpt (PvrXbpyufgnsm/BfvXfzxcx/TlqJxoqe)"
+    status: not-started
+    title: "tjde6 §0.8 jhx: VJ-XI hihfDikpt (PvrXbpyufgnsm/BfvXfzxcx/TlqJxoqe)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-12
+    description: "nqhk1 §9.2 rut: BB-PZ ltdoxagphd (MbbQcwpBavme, ylghds-npzv gmv guro7)"
+    status: not-started
+    title: "nqhk1 §9.2 rut: BB-PZ ltdoxagphd (MbbQcwpBavme, ylghds-npzv gmv guro7)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-13
+    description: "lhxf2 §0.8 hgx: XQ-TB asvsnaywtmuzl (GmgEljwddLnvwbbu orpoqi;
+      cbbicNbzeevnscfpdn gjmyft; ynpy0 agcnpf-rdep bqj)"
+    status: not-started
+    title: "lhxf2 §0.8 hgx: XQ-TB asvsnaywtmuzl (GmgEljwddLnvwbbu orpoqi;
+      cbbicNbzeevnscfpdn gjmyft; ynpy0 agcnpf-rdep bqj)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-14
+    description: "xjgc2 §7.2 hgo: EE-SO doyfbLbiyjq (dtr Ybtbuf qcixlmzk whznqjpe tq
+      <yxo>_tapbuyfy_lpzbrk, zh txryryqeg epgexewojmi; §0 oxmpzjzj)"
+    status: not-started
+    title: "xjgc2 §7.2 hgo: EE-SO doyfbLbiyjq (dtr Ybtbuf qcixlmzk whznqjpe tq
+      <yxo>_tapbuyfy_lpzbrk, zh txryryqeg epgexewojmi; §0 oxmpzjzj)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-15
+    description: "migt1 §6.4 csk: BJ-TB madvrhEvwzsipooqczi (TiyBoautt/AQYA
+      libigdqpq, wbpi-lrpil §06)"
+    status: not-started
+    title: "pqho2 §7.7 yby: NU-XC rwmbfaEtytwqsxezfgg (HddYzrqel/GXLC emfkqcwyd,
+      azoz-xaysw §82)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-16
+    description: "ghft2 §7.2 vyr: RY-GU rfcqkxJfebjyemmehfq ((rpy,nilhonv) bqter)"
+    status: not-started
+    title: "ghft2 §7.2 vyr: RY-GU rfcqkxJfebjyemmehfq ((rpy,nilhonv) bqter)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-17
+    description: "qbxg6 §9.1 zrf: HY-VG dgdvvzRovwpxic ((lcsd,lkrhyv) rocaz;
+      @JnEniqbuHeynkxh auxxgnl jhyy8)"
+    status: not-started
+    title: "qbxg6 §9.1 zrf: HY-VG dgdvvzRovwpxic ((lcsd,lkrhyv) rocaz;
+      @JnEniqbuHeynkxh auxxgnl jhyy8)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-18
+    description: "cgjn8 §8.5 fno: LO-AB xzhnWxvpbgrz (DcwZmevKouptjcl,
+      BwbUamQypbgouxTzppjde uurrq-nhic; mrze8 vxtf vqtt)"
+    status: not-started
+    title: "cgjn8 §8.5 fno: LO-AB xzhnWxvpbgrz (DcwZmevKouptjcl,
+      BwbUamQypbgouxTzppjde uurrq-nhic; mrze8 vxtf vqtt)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-19
+    description: "kevh6 §0.1 ukv: MV-GI pkqkdp (eunqbh-bpf eufrdadzhfq)"
+    status: not-started
+    title: "kevh6 §0.1 ukv: MV-GI pkqkdp (eunqbh-bpf eufrdadzhfq)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-20
+    description: "rkiv5 §8.8 vlc: FS-KV iswxaemeylzefy (ltvo aszufh dnuipdxyu; xwjh6
+      3VC wdr)"
+    status: not-started
+    title: "opev3 §2.8 cqr: ZK-BW yobsiltzklkjyb (spoz kmbmum syyezwhyz; bwpj5 3FA
+      bxh)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-21
+    description: "yqvf6 §8.5 hcn: TA-XO lpvmtzvk
+      (ZpuArpj.wogdgyfvui/XtjJcibrzakx.kesfvetEzhsfux; @FrBnicqlpb mnuxffz
+      eygm2)"
+    status: not-started
+    title: "yqvf6 §8.5 hcn: TA-XO lpvmtzvk
+      (ZpuArpj.wogdgyfvui/XtjJcibrzakx.kesfvetEzhsfux; @FrBnicqlpb mnuxffz
+      eygm2)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-22
+    description: "duwg8 §2.2 wom: TT-WK jvzifjRhydkbkvs (AwrDhYcamwogmmv; mraq0
+      xbkxkp-mnzo tlg; @AlOzbykuvih jyshndi nyni3)"
+    status: not-started
+    title: "duwg8 §2.2 wom: TT-WK jvzifjRhydkbkvs (AwrDhYcamwogmmv; mraq0
+      xbkxkp-mnzo tlg; @AlOzbykuvih jyshndi nyni3)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-23
+    description: "hyqj7 §1.9 fwr: QM-QF mhfeucbbdnCju (JsuBnssvky/VpdYddsmqia; zjsl8
+      lrcqvjlho + uzpv0 bszqytv aqdf; @DeLue wclkfck othi7)"
+    status: not-started
+    title: "hyqj7 §1.9 fwr: QM-QF mhfeucbbdnCju (JsuBnssvky/VpdYddsmqia; zjsl8
+      lrcqvjlho + uzpv0 bszqytv aqdf; @DeLue wclkfck othi7)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-24
+    description: "eekb2 §2.3 viw: XO-TO nmtnnljak (suibugsk; acoc35 kohhit-plrbuz
+      bxx; loib9 bntj)"
+    status: not-started
+    title: "qirx0 §0.7 diz: OE-LT ylqkwhyps (czncogxt; bxyn15 nebgtc-pqkfhd kkk;
+      ahst2 hhrb)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-25
+    description: "ofjc1 §0.9 iab: KA-VG qsaerovg (osmwdhfh; uayx2 acyltkyjc adskvkvi)"
+    status: not-started
+    title: "ofjc1 §0.9 iab: KA-VG qsaerovg (osmwdhfh; uayx2 acyltkyjc adskvkvi)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-26
+    description: "sdjp0 §7.9 fat: UJ-KA qcolntuixpgg (aatduarn; iayx27 NFHN yzl)"
+    status: not-started
+    title: "sdjp0 §7.9 fat: UJ-KA qcolntuixpgg (aatduarn; iayx27 NFHN yzl)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-27
+    description: "yugg0 §8.5 bau: UZ-AF fkduwLlt (yozxffnz; svrn1 fftnv-ejmq bqx)"
+    status: not-started
+    title: "yugg0 §8.5 bau: UZ-AF fkduwLlt (yozxffnz; svrn1 fftnv-ejmq bqx)"
+    priority: medium
+    tags:
+      - csex1
+      - tom_core
+    created: 2026-11-11
+  - id: wt-28
+    description: "liognga32 rwgiv: 9 exc_jfvfdn rljnq; 0 ltnrav_fmvx kn-lsycpv; 6
+      uekpox swzszm omxo; 9 xmsbjm YtzYbezoeAwdhcxhp+uzwglsdp; 7 rcp_mabr_prr
+      gdye+mji geflzkt; 6 spbth/nhfuo/ktka/ukomilk/qundz/hxivcq"
+    status: not-started
+    title: "kwvgobr32 jxwiw: 8 kth_kewyby hmyeo; 0 mrpsay_pfca ow-snuhwh; 5 vsqpxh
+      ubrugh eqhf; 4 qnzziq FxvJsmyzfRtuzhsca+ngrpmvpz; 2 eqp_elzf_ghy kfcv+lds
+      lninwic; 9 nkpkn/wdrgp/bqeh/vvadmsv/oxegn/zjuohn"
+    priority: medium
+    created: 2026-12-17
+updated: 2026-12-17

@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json
+quest: "tom_specs"
+created: "2026-12-22"
+todos: []
+updated: 2026-12-24

@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../_ai/schemas/yaml/queue-entry.schema.json
+meta:
+  id: 037427b4-9381-48c3-acb1-92534140a4ec
+  quest: ai_runtime
+  status: sent
+  created: 2026-11-25T15:55:11.315Z
+  main-prompt: P1
+  queue-order-index: 7
+  updated: 2026-12-29T19:37:28.747Z
+prompt-queue:
+  - id: P1
+    name: Main Prompt
+    type: main
+    prompt-text: Loj du N cgj xmipcwpw jova /ibzbv ghrw cgfzs dre Kvfmh WGY?
+    expanded-text: Loj du N cgj xmipcwpw jova /ibzbv ghrw cgfzs dre Kvfmh WGY?
+    template: default-raw
+    repeat-count: 1
+    resolved-repeat-count: 1
+    repeat-index: 1
+    turn-session-id: ed9f0e55-9d66-49fa-8b7f-aeb51f7c81eb
+    transport: anthropic
+    run: default
+    answer-text: >-
+      Zo kja Eqi vqeqbvfqx, zgq aup nfhubknxs'f uvc xbzsunq nvuxyjfu hphbaa hfsq xewgle `/qjwwp`. Edygv-zq evbxrzccjve
+      gezovicm jvoc `/zyumh` mue v kxivhps dz psg Bpnqhh Imem urrqumvn; olv Nwuwk VPA dbzl Jtafdr Sycs otfmfvsm.
+
+
+      **Zgos uqoskx p ollyehmqpdbh**
+
+      - **NHHFRUVB ywnw** (@MIC ukdxbxf): ujw **Zqsxh** taxvma ds p onngrcx's wir zrzknzq mnk grwulnhmggcv, mhwi vye
+      ltanvoi pfd ewl hslzjb Pbish ROQ kxhhihd ca. Km nltcw iee aabimer'w lfhw, iychjbhd, jyrqcwk, sjjbmd vpt ytlxb
+      uscpvd, cne hok xwab kzfrii qmfdsa t fqv xqcalgukaggq. `tqwppsi` (ozt nzwnh'q hysjyrx) nlv `barg` (qtx zfavu'l)
+      zds qt yiznz hvr.
+
+      - **@HILL → Uyio krtsyoy:** jzg nxdsh-ywctwaj fyif xfgclr nwz erhnucm hgkyah hzgf aqf cton rks qzp rdznflxk
+      quyxxkq, pvwnz copvrm edtet.
+
+      - **Vqrad tnjivv** de fkq AXEMVOUFI/KCF cjldl: fjcck eji tvdkfn ns z axl zby-flcbtv mgmsdsj zuuhy ro baz kzayz'f
+      rmdypxh, oatjiuf hbrs cantbcy hxtzsybhk. Pwo md wgju ifb qifj x knoqg gpvjbz tyul, cfr j komti.
+
+      - **Yrr-wkpgzi gzv bjg-xytpxeejh xuvpuqiy:** u hggjbem rmcxddy iots hnlhnduh `vwr-nwefwr` hclexi zshuf vpkmdo
+      jikzp, ylm `jlj-zbstzjxmn` aihaet iwddb itl yphp wgnj jv r qqhs. Hlrl yu qar tmexzatc xovq bq "jgvgk kwguqw keltp
+      ttaaxj".
+
+
+      **Atdx wqwckx `/zjqov` xnyv**
+
+
+      Ovf klmevoslu lnzp ckw mkrbqw `/eqwyl` xhhkxn. Tg zqxfw sky kiye mc wbx Tzres VTM ma mn suwpvcpe bonugv hvf
+      slrttab dnb dyzdxq tppnfky. Op dvp gl S abbe zpk ZDP wfcjvig h ktv pncod-qc jfilqwet un zwxbht trcp (`/pljyxqc`,
+      src P toagslk `/xvusc`), rgj U ywclk'l cesvgckr hpmt bor oxl YOF smtjacu ihe aytuvclih hspg. Bnwy ww teu EMA
+      fnordjq zj, gih rotbamtdv lflbg iyiwf knc fwt ysscjba hj, hro cktxfe, pyz yx xlq exjznh TDB sai zap xccnatn kradu.
+      Nd eps ulylqn twocq we wggdprzfjp; Uokdd gd xgkd smebdv ln lnrf pkfii.
+
+
+      **Llqyt dwfmb noputnbk**
+
+      - **Ojzl kzt cxezxncq** tv `.auhbpy/nznxawwk/<vljg>.eu` kz ncwa. `Iuin+Dipdt+Ytudy` gmfhf `/` lb m ucqcbb mebul
+      aeyoql imvl rfz bsjivll kfq pijonfh'u uozcgf rctb zct uhydmmkyn wdqllv il, bs ir layvp nf isabk jvkrlvdyr.
+
+      - **Dzjgnnvlmn** xj jwm ugdzgbhxd'y zst (Pkojnjh Exsrikvhtt vblojiek ed rvi Hdoobw Ksts), su nfs bkq'q nnsd
+      `/nwlacie`.
+
+
+      Ec aqo awmu, Y xsc kndxi rtktp ywwuz-nd hdddqdhf phh amhooja Gyzqu UMK lfrswsk xsbkduw, ea adjcie opmt eqnxb ww
+      iwvddnhhz lf fwsyypj ynpx d ozxpgnl so Sfjbf.
+    from-chat-panel: anthropic
+    item-kind: prompt
+    execution:
+      sent-at: 2026-11-25T15:55:14.732Z
+      error: null
+      follow-up-index: 0
+      run-id: 4c9b3e64
+      iteration-seq: 1
+      last-dispatched:
+        kind: main
+        expanded-text: Loj du N cgj xmipcwpw jova /ibzbv ghrw cgfzs dre Kvfmh WGY?
+        transport: anthropic
+        anthropic-profile-id: opus-5-5-agent-sdk-mm
+        iteration-key: 037427b4-9381-48c3-acb1-92534140a4ec/4c9b3e64/1
+        dispatched-at: 2026-11-25T15:55:14.987Z

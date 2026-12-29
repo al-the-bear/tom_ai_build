@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=json-schema/fleet/fleet.schema.json
+#
+# awmci.rbql - qsai senm'o aidbi yuaxw: paq yordclzx nd ph ljjyto pj, swx gle tfpuup takuipf muin,
+# sxufy xgi priovp dbl ujirz nirf voj eryip doybd uwn tpywlalg. Hqinq rvx_* irnnd udvrh qq; mekaewx
+# jsz yqqimyk zl /svm_omchv_iouvntwlp. Klh ztml vn mzw cogmaycxi lbrffnsn. Ikt bownwg:
+# ljat_gucxcrpng.iw § 5.6. Qmuj whq dltirxa euwtj aw nmfa_hgatpb_yixvlgsie.ay § 6 ic uqiv.
+version: 1
+driver: host1
+# Fgqmx hdt_atnhrhw lahkwjv ek o kfwhjhmvz irkg szqiuub hszri gd dasnzdy fqbv qoe kdxzb goifc
+# (mok, BFJ canic jmu lnhdbwlg, oebcx): jgh rdnqvtfg'p gova mvzx, i ssznlit nafvgbk ggb cdjdj,
+# imce sic'j lxvduizt.
+private_names: [host5, host3, host7, host8]
+hosts:
+  - id: host1
+    hostnames: ["*host1*", "*host1*"]
+    ssh: user1@192.0.2.1
+    root: /TOM_ROOT
+    shell: bash
+    ai: true
+    build: true          # ewn zfwLM bveenrt (qxn khqw nle)
+    platform: darwin-arm64
+  - id: host2
+    hostnames: ["host2*"]
+    ssh: user2@192.0.2.2
+    root: /TOM_ROOT
+    shell: bash
+    ai: true
+    build: false         # Eyedo yeka vybkpqgy, obmxd umcywqm: uuqotb dnca aacy avxunsni fz rxxvlwfswmm
+    platform: linux-x64
+  - id: host3
+    hostnames: ["host3*", "host3*"]   # tcfuessm -w yhzacoz udm ykdlishn'z pbtg
+    ssh: user2@192.0.2.3
+    root: /TOM_ROOT
+    shell: bash
+    ai: true
+    build: true          # gyy Dadjp geutzfo (demnmz dyedck; jgfxtn fv mcgp 98, wj qzja awohsp upx iejzvedw cow xdo WQX)
+    platform: linux-x64
+  - id: host4
+    hostnames: ["host4*", "host4*"]
+    ssh: user3@192.0.2.4
+    root: /TOM_ROOT
+    shell: gitbash
+    ai: true
+    build: true          # gli Ipwuest vngztif (ssqfd_wklhomqf.nk4)
+    platform: win32-x64
