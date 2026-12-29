@@ -696,19 +696,21 @@ question the next one depends on:
    `tom_specs_model`, then `tomspecs :som-generate`), so the generated packages
    carry the new version.
 3. **Preflight.** `buildkit :publish --verify --preflight` over the members
-   (from the container root, each member `-p <member>`) runs every member's own
+   (run inside `tom_ai/ai_build`, each member `-p <member>`; the agent
+   container's navigation leaves ai_build out, so a selection from the
+   container root reaches no member) runs every member's own
    `dart test` on the local tree, with the eighteen SOM suites (`testkit -p
    'tom_som_*_runtime' -p 'tom_som_*_v0' :test` in `tom_ai/ai_build`) and this
    package's `dart test` beside it. A member whose own suite fails is not published: its tests
    ship in the archive, and nothing else runs them before a consumer does.
-4. **Publish.** From the container root, `buildkit :publish` with each
+4. **Publish.** Inside `tom_ai/ai_build`, `buildkit :publish` with each
    member selected (`-p <member>`): it publishes the members in build order,
    each from a staged copy of its committed state, after pub's dry run and the
    check of the published packages that depend on it, and moves the
    consumers' locks after each upload. A dry-run warning stops it, except one
-   the member carries on purpose and lists in its `buildkit.yaml`
-   (`publish: accepted-warnings`) with its reason — for this package the exact
-   `dart_style` pin.
+   the member carries on purpose and lists in its own `buildkit.yaml` under
+   `publish: accepted-warnings: [{contains, reason}]` — for this package the
+   exact `dart_style` pin.
 5. **Record.** Remove the published members from `unpublished_drift:`, and
    record a `published_from:` commit when the publish was made from a later
    commit than the bump, so the drift gate is green again.
@@ -725,10 +727,12 @@ question the next one depends on:
    them, `schemas/<id>/<version>/<id>.<version>.docspecs-schema.yaml`) into
    the binary (the `bundled-schemas` step of `regenerate:`), and the
    `embedded-schemas` step of `tom_som_dart_runtime` (`buildkit -p
-   tom_som_dart_runtime :regenerate --only embedded-schemas --force`) bundles
+   tom_som_dart_runtime :regenerate --only embedded-schemas --force`, inside
+   `tom_ai/ai_build`) bundles
    the published copies into the runtimes.
 7. **Verify.** Once pub.dev serves the new versions,
-   `buildkit :publish --verify --strict` over the members runs each archive's
+   `buildkit :publish --verify --strict` over the members (inside
+   `tom_ai/ai_build`, as above) runs each archive's
    shipped tests against hosted dependencies; it refuses a member that is not
    what pub.dev carries (`--allow-drift` overrides).
 8. **Rebuild the extension's bundles.** `dart run bin/tomspecs.dart

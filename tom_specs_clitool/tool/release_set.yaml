@@ -143,7 +143,12 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift: {}
+unpublished_drift:
+  tom_specs_clitool: >-
+    Since 0.42.0: documentation only, the README's release procedure runs
+    buildkit :publish inside tom_ai/ai_build and accepts a warning in the
+    package's own buildkit.yaml (tom_specs binref1). Published with the
+    clitool's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.10', commit: 'becaec52'}
