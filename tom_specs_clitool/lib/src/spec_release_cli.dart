@@ -41,6 +41,7 @@ import 'bundled_schemas.dart';
 import 'dep_check_todos.dart';
 import 'md_links_cli.dart'
     show MdRelinkMapping, MdRelinked, readMdLinks, relinkMarkdown;
+import 'rendition_guard.dart';
 import 'spec_checks_cli.dart' show specDocumentRevision;
 import 'spec_prm_migrate.dart' show kPrmReleaseForm, migrateReleaseFields;
 import 'spec_sync_cli.dart' show runSpecSyncReport;
@@ -169,6 +170,7 @@ Future<int> runSpecReleaseCreate(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -682,6 +684,14 @@ void _write(
 /// `[--round] [--step] [--prm <file>] [--report-only] [--stage-folder <dir>]`
 /// `[--expected-revision <file>=<revision>]... [--dry-run] [--json]`.
 ArgParser specRoundEndParser() => ArgParser()
+  ..addFlag(
+    'force',
+    help:
+        'Overwrite a rendition that holds answers, comments or replies its '
+        'YAML lacks (they are lost); without it such a write is refused '
+        '(renditionHoldsReview): import them first with :spec-import-answers.',
+    negatable: false,
+  )
   ..addOption(
     'release',
     help:
@@ -776,6 +786,7 @@ Future<int> runSpecRoundEnd(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -1113,6 +1124,10 @@ int _roundEnd(ArgResults r, StringSink o, SpecReleaseStageHook? onStaged) {
         }, '${d.path} moved since it was read; nothing is written');
       }
     }
+    // Every rendition first: one refused leaves everything as it was.
+    for (final name in files.keys) {
+      _guardRendition(now[name]!.path);
+    }
     Directory(outDir).createSync(recursive: true);
     _writeAtomic(reportPath, result.report);
     written.add(reportPath);
@@ -1281,6 +1296,35 @@ String _renditionOf(String yamlPath) =>
 /// Writes [yaml] and [markdown] over [record] and its rendition in stages:
 /// staged in [stageFolder] (kept, its rendition relinked to the documents of
 /// record) or beside the record (removed), then copied over the record.
+/// Takes `--force` of [parser]'s commands ([renditionGuardForce]).
+void _takeForce(ArgParser parser, ArgResults r) {
+  renditionGuardForce = parser.options.containsKey('force') && r.flag('force');
+}
+
+/// Refuses (`renditionHoldsReview`) when the rendition beside [record] holds
+/// review annotations the YAML of record, as it stands on disk, lacks:
+/// writing it would lose them (rendition_guard.dart). [rendition] defaults
+/// to the record's own.
+void _guardRendition(String record, {String? rendition}) {
+  final md = rendition ?? _renditionOf(record);
+  final yamlFile = File(record);
+  if (!yamlFile.existsSync() || !File(md).existsSync()) return;
+  final text = yamlFile.readAsStringSync();
+  final root = _yamlRoot(text);
+  if (root == null) return;
+  final old = SpecDocumentYaml.decode(text, _tree(root.type)).document;
+  final losses = renditionWriteLosses(md, old);
+  if (losses.isEmpty) return;
+  throw _Refused({
+    'refused': {
+      'code': 'renditionHoldsReview',
+      'file': md,
+      'record': record,
+      'losses': [for (final l in losses) l.toJson()],
+    },
+  }, renditionGuardMessage(md, record, losses));
+}
+
 void _stageAndWrite(
   String record,
   String yaml,
@@ -1289,6 +1333,7 @@ void _stageAndWrite(
   SpecReleaseStageHook? onStaged,
   Set<String> renditions,
 ) {
+  _guardRendition(record);
   final fileName = p.basename(record);
   final mdName = p.basename(_renditionOf(record));
   final recordDir = p.dirname(record);
@@ -1406,6 +1451,7 @@ Future<int> runSpecSectionHistory(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -1718,6 +1764,7 @@ Future<int> runSpecDiff(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -2002,6 +2049,14 @@ int _diff(ArgResults r, StringSink o) {
 /// `[--tests-map <file>] [--prm <file>] [--evaluation <file.md>]`
 /// `[--stage-folder <dir>] [--dry-run] [--json]`.
 ArgParser specImpactSetParser() => ArgParser()
+  ..addFlag(
+    'force',
+    help:
+        'Overwrite a rendition that holds answers, comments or replies its '
+        'YAML lacks (they are lost); without it such a write is refused '
+        '(renditionHoldsReview): import them first with :spec-import-answers.',
+    negatable: false,
+  )
   ..addOption(
     'walk',
     help: "The impact walk's rows: its --json output (:spec-impact-walk).",
@@ -2099,6 +2154,7 @@ Future<int> runSpecImpactSet(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -2447,6 +2503,14 @@ void _stageFile(String path, String text, String? stageFolder) {
 /// `[--max-diff-lines <n>] [--overwrite] [--stage-folder <dir>]`
 /// `[--dry-run] [--json]`.
 ArgParser specReleaseReportParser() => ArgParser()
+  ..addFlag(
+    'force',
+    help:
+        'Overwrite a rendition that holds answers, comments or replies its '
+        'YAML lacks (they are lost); without it such a write is refused '
+        '(renditionHoldsReview): import them first with :spec-import-answers.',
+    negatable: false,
+  )
   ..addOption(
     'release',
     help:
@@ -2582,6 +2646,7 @@ Future<int> runSpecReleaseReport(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -3252,6 +3317,14 @@ String _extractComparison(
 /// `(--ops <file> | <shorthand>) [--stage-folder <dir>]`
 /// `[--expected-revision <rev>] [--dry-run] [--json]`.
 ArgParser specChangeSetParser() => ArgParser()
+  ..addFlag(
+    'force',
+    help:
+        'Overwrite a rendition that holds answers, comments or replies its '
+        'YAML lacks (they are lost); without it such a write is refused '
+        '(renditionHoldsReview): import them first with :spec-import-answers.',
+    negatable: false,
+  )
   ..addOption(
     'prm',
     help: "The release's release document (*.prm.tomspecs.yaml).",
@@ -3366,6 +3439,7 @@ Future<int> runSpecChangeSet(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -3549,7 +3623,15 @@ int _changeSet(ArgResults r, StringSink o) {
 /// `[--path <document path>] [--report <file>] [--stage-folder <dir>]`
 /// `[--expected-revision <file>=<rev>]... [--dry-run] [--json]`.
 ArgParser specMergeParser() {
-  final p = ArgParser();
+  final p = ArgParser()
+    ..addFlag(
+      'force',
+      help:
+          'Overwrite a rendition that holds answers, comments or replies its '
+          'YAML lacks (they are lost); without it such a write is refused '
+          '(renditionHoldsReview): import them first with :spec-import-answers.',
+      negatable: false,
+    );
   for (final (side, what) in [
     ('base', 'The common base'),
     ('ours', 'Our version, written in place unless --out'),
@@ -3647,6 +3729,7 @@ Future<int> runSpecMerge(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -3999,6 +4082,10 @@ List<String> _writeSpecDocuments(
       }
     }
   }
+  // Every rendition first: one refused leaves everything as it was.
+  for (final (path, _, _, _) in ready) {
+    _guardRendition(path);
+  }
   final written = <String>[];
   for (final (path, yaml, markdown, _) in ready) {
     if (outDir == null) {
@@ -4087,6 +4174,14 @@ String _mergeReport(Map<String, (String, SpecThreeWayResult)> results) {
 /// `[--date <date>] [--author <id>] [--stage-folder <dir>]`
 /// `[--expected-revision <file>=<rev>]... [--dry-run] [--json]`.
 ArgParser specTakeInParser() => ArgParser()
+  ..addFlag(
+    'force',
+    help:
+        'Overwrite a rendition that holds answers, comments or replies its '
+        'YAML lacks (they are lost); without it such a write is refused '
+        '(renditionHoldsReview): import them first with :spec-import-answers.',
+    negatable: false,
+  )
   ..addOption(
     'release',
     help:
@@ -4186,6 +4281,7 @@ Future<int> runSpecTakeIn(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -4518,6 +4614,14 @@ String _takeInReport(SpecTakeInResult r) {
 /// `[--stage-folder <dir>] [--dry-run] [--json]`, or
 /// `--owe --release <folder> --items <folder> [--date]`.
 ArgParser specReplayParser() => ArgParser()
+  ..addFlag(
+    'force',
+    help:
+        'Overwrite a rendition that holds answers, comments or replies its '
+        'YAML lacks (they are lost); without it such a write is refused '
+        '(renditionHoldsReview): import them first with :spec-import-answers.',
+    negatable: false,
+  )
   ..addOption(
     'items',
     help:
@@ -4621,6 +4725,7 @@ Future<int> runSpecReplay(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -5216,6 +5321,7 @@ Future<int> _runRelease(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -5615,6 +5721,14 @@ String _syncReport(SpecSyncResult r, String checkedAt, String? partnerError) {
 
 /// `:spec-sync-agree` options.
 ArgParser specSyncAgreeParser() => ArgParser()
+  ..addFlag(
+    'force',
+    help:
+        'Overwrite a rendition that holds answers, comments or replies its '
+        'YAML lacks (they are lost); without it such a write is refused '
+        '(renditionHoldsReview): import them first with :spec-import-answers.',
+    negatable: false,
+  )
   ..addOption(
     'release',
     help: 'Our release folder: its PRM and documents/ (written).',
@@ -6406,6 +6520,14 @@ const kClarificationWorklistDocSpec = 'clarification-worklist/1.0';
 
 /// `:spec-major-baseline` options.
 ArgParser specMajorBaselineParser() => ArgParser()
+  ..addFlag(
+    'force',
+    help:
+        'Overwrite a rendition that holds answers, comments or replies its '
+        'YAML lacks (they are lost); without it such a write is refused '
+        '(renditionHoldsReview): import them first with :spec-import-answers.',
+    negatable: false,
+  )
   ..addOption(
     'release',
     help:
@@ -6775,6 +6897,11 @@ int _majorBaseline(ArgResults r, StringSink o) {
         }, '${d.path} moved since it was read; nothing is written');
       }
     }
+    // Every rendition first: one refused leaves everything as it was.
+    for (final name in files.keys) {
+      _guardRendition(docs[name]!.path);
+    }
+    if (result.written.containsKey(prmName)) _guardRendition(prmPath);
     for (final MapEntry(key: name, value: texts) in files.entries) {
       final record = docs[name]!.path;
       _stageAndWrite(record, texts.$1, texts.$2, stageFolder, null, {
@@ -7808,6 +7935,7 @@ Future<int> runSpecMergeDriver(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -9488,6 +9616,14 @@ const kRedGreenTestkitCommand =
 
 /// `:spec-red-green` options.
 ArgParser specRedGreenParser() => ArgParser()
+  ..addFlag(
+    'force',
+    help:
+        'Overwrite a rendition that holds answers, comments or replies its '
+        'YAML lacks (they are lost); without it such a write is refused '
+        '(renditionHoldsReview): import them first with :spec-import-answers.',
+    negatable: false,
+  )
   ..addOption(
     'release',
     help: 'The release folder: its *.prm.tomspecs.yaml and documents/.',
@@ -10150,6 +10286,7 @@ Future<int> runSpecRootMigrate(
   try {
     try {
       r = parser.parse(arguments);
+      _takeForce(parser, r);
     } on FormatException catch (x) {
       throw _UsageError(x.message);
     }
@@ -11367,6 +11504,14 @@ int _depCheck(ArgResults r, StringSink o) {
 
 /// `:spec-dep-update` options.
 ArgParser specDepUpdateParser() => ArgParser()
+  ..addFlag(
+    'force',
+    help:
+        'Overwrite a rendition that holds answers, comments or replies its '
+        'YAML lacks (they are lost); without it such a write is refused '
+        '(renditionHoldsReview): import them first with :spec-import-answers.',
+    negatable: false,
+  )
   ..addOption(
     'prm',
     help:

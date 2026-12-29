@@ -22,6 +22,7 @@ import 'spec_release_options.dart';
 import 'validate_spec_cli.dart' show resolveSpecDocumentRoot, specSchemaIdFor;
 import 'yaml_layout_merge.dart' show keepYamlLayout;
 import 'spec_rendition_set.dart';
+import 'rendition_guard.dart';
 
 /// The `tomspecs` command each check id runs as.
 const Map<String, String> specCheckCommandNames = {
@@ -57,22 +58,28 @@ String specCheckUsage(String check) {
 /// The checks by id, each with its usage line.
 const Map<String, String> specChecksCommands = {
   'validate':
-      'validate <doc.tomspecs.yaml> [<rendition.tomspecs.md>] — decode, schema and '
-      'instance tiers; writes the markdown rendition when a path is given',
+      'validate <doc.tomspecs.yaml> [<rendition.tomspecs.md>] [--force] — decode, '
+      'schema and instance tiers; writes the markdown rendition when a path is '
+      'given, refused while that rendition holds an answer, comment or reply '
+      'its YAML lacks (import it first, or --force to discard it)',
   'render':
       'render <doc.tomspecs.yaml> [<out.readable.md>] [-drop:<names>] '
       '[-unmark:<names>] [-appendix:<names>] [--appendix-references] '
       '[--heading-divs] | --merge-onto <doc.tomspecs.yaml> '
-      '<edited.readable.md> [--base <file>] [switches] [--write] — a readable '
-      'rendition (to the path or stdout), or the merge of an edited one back '
-      'onto the document (a dry run without --write)',
+      '<edited.readable.md> [--base <file>] [switches] [--write] [--force] — a '
+      'readable rendition (to the path or stdout), or the merge of an edited '
+      'one back onto the document (a dry run without --write; its rendition '
+      'is not rewritten while it holds review annotations the YAML lacks, '
+      'unless --force)',
   'import-answers':
       'import-answers [--dry-run] [--allow-other-edits] [--section <path|anchor>] '
       '[--prm <prm.tomspecs.yaml> --change-items <ids>] [--allow-released] '
-      '<doc.tomspecs.yaml> <rendition.tomspecs.md> — the answers typed into the '
-      'rendition, into the YAML; with --section every edit inside that one '
-      'section (form fields, list items, headlines, text) and none outside; '
-      'in a release in work (--prm) the edits as release change marks',
+      '[--force] <doc.tomspecs.yaml> <rendition.tomspecs.md> — the answers typed '
+      'into the rendition, into the YAML; with --section every edit inside '
+      'that one section (form fields, list items, headlines, text) and none '
+      'outside; in a release in work (--prm) the edits as release change '
+      'marks. A rendition holding an annotation the import leaves out is not '
+      'rewritten, unless --force',
   'accept-marks':
       'accept-marks <doc.tomspecs.yaml> [--under <ID>/<ID>] [--write] — every '
       'inline change mark accepted in place',
@@ -110,8 +117,10 @@ const Map<String, String> specChecksCommands = {
       '(checks/coverage_rows.yaml, checks/coverage_reasons.yaml)',
   'fill-frem':
       'fill-frem <doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>] '
-      "— every functional requirement's FREM (version, date, author) from the "
-      'document revision of the git revision that last changed it',
+      "[--force] — every functional requirement's FREM (version, date, author) "
+      'from the document revision of the git revision that last changed it; '
+      'the rendition is not rewritten while it holds review annotations the '
+      'YAML lacks, unless --force',
   'text-references':
       'text-references <doc.tomspecs.yaml>... [--json] — the identifiers '
       "the documents' texts name (code spans, use-case extensions) against "
@@ -247,6 +256,29 @@ String? _option(List<String> args, String name) {
 /// Removes the flag [name] from [args] and says whether it was there.
 bool _flag(List<String> args, String name) => args.remove(name);
 
+/// Whether the rendition at [renditionPath] may be written from the YAML of
+/// [yamlPath]: no review annotation it holds is missing from [record] (the
+/// YAML of record the rendition was made from), or `--force` was given.
+/// Otherwise each loss and the refusal are reported to [e]
+/// (rendition_guard.dart).
+bool _renditionMayBeWritten(
+  String renditionPath,
+  String yamlPath,
+  SpecDocument record,
+  IOSink e,
+) {
+  final losses = renditionWriteLosses(renditionPath, record);
+  if (losses.isEmpty) return true;
+  for (final l in losses) {
+    e.writeln('LOST      ${l.line}');
+  }
+  e.writeln(
+    'REFUSED   renditionHoldsReview: '
+    '${renditionGuardMessage(renditionPath, yamlPath, losses)}',
+  );
+  return false;
+}
+
 String _read(String path) {
   final f = File(path);
   if (!f.existsSync()) throw _Usage('no such file: $path');
@@ -304,6 +336,7 @@ void _report(SbpValidation v, IOSink o, IOSink e) {
 }
 
 int _validate(List<String> args, IOSink o, IOSink e) {
+  renditionGuardForce = _flag(args, '--force');
   if (args.isEmpty || args.length > 2) throw _Usage();
   final text = _read(args[0]);
   final SpecRootDefinition type;
@@ -327,6 +360,7 @@ int _validate(List<String> args, IOSink o, IOSink e) {
     return 1;
   }
   if (args.length == 2) {
+    if (!_renditionMayBeWritten(args[1], args[0], doc, e)) return 2;
     try {
       File(
         args[1],
@@ -376,6 +410,7 @@ String? _yamlStamp(String text) => RegExp(
 /// The `render` check: the readable rendition of a document, or, with
 /// `--merge-onto`, the merge of an edited one back onto it (SOM §11.10).
 int _render(List<String> args, IOSink o, IOSink e) {
+  renditionGuardForce = _flag(args, '--force');
   final mergeOnto = _option(args, '--merge-onto');
   final base = _option(args, '--base');
   final write = _flag(args, '--write');
@@ -679,6 +714,11 @@ int _renderMerge(
     o.writeln('dry run   nothing written');
     return 0;
   }
+  final own = _ownRendition(yamlPath);
+  if (own != null &&
+      !_renditionMayBeWritten(own, yamlPath, decoded.document, e)) {
+    return 2;
+  }
   // The staged write: a sibling file, read back, then renamed over the
   // document, so the document is never half written.
   final stage = File('$yamlPath.render.stage')..writeAsStringSync(newYaml.text);
@@ -803,6 +843,7 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
   final prm = _option(args, '--prm');
   final changeItems = _option(args, '--change-items');
   final allowReleased = _flag(args, '--allow-released');
+  renditionGuardForce = _flag(args, '--force');
   if (args.length != 2 || args.any((a) => a.startsWith('-'))) throw _Usage();
   final yamlPath = args[0], markdownPath = args[1];
   final SpecChangeContext? changes;
@@ -886,6 +927,11 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
     );
   }
   final doc = plan.newDocument ?? importer.document;
+  // What the import leaves out (a section import, a rejected block) is still
+  // in the rendition only: compared with the document as imported.
+  if (!dryRun && !_renditionMayBeWritten(markdownPath, yamlPath, doc, e)) {
+    return 2;
+  }
   final validation = importer.type.validate(
     doc,
     markdown: plan.hasChanges ? null : importer.rendition,
@@ -1355,6 +1401,7 @@ List<FremHistoryVersion>? fremGitHistory(String path) {
 
 int _fillFrem(List<String> args, IOSink o, IOSink e) {
   final dryRun = _flag(args, '--dry-run');
+  renditionGuardForce = _flag(args, '--force');
   final rendition = _option(args, '--rendition');
   if (args.length != 1 || args.first.startsWith('-')) throw _Usage();
   final path = args.first;
@@ -1399,6 +1446,10 @@ int _fillFrem(List<String> args, IOSink o, IOSink e) {
     if (dryRun) {
       o.writeln('dry run   nothing written');
     } else {
+      if (rendition != null &&
+          !_renditionMayBeWritten(rendition, path, type.decode(text), e)) {
+        return 2;
+      }
       // The staged write: a sibling file, read back, then renamed over the
       // document, so the document is never half written.
       final stage = File('$path.fill-frem.stage')..writeAsStringSync(newText);

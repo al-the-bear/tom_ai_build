@@ -46,6 +46,7 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
 import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
+import 'rendition_guard.dart';
 import 'spec_checks_cli.dart' show specDocumentRevision, specRootOf;
 import 'spec_normalize.dart';
 import 'spec_lint.dart';
@@ -105,16 +106,29 @@ void _common(ArgParser p, {bool pairs = true, bool dryRun = true}) {
     );
 }
 
-void _stage(ArgParser p) => p.addOption(
-  'stage-folder',
+/// `--force`: write a rendition although it holds review annotations its
+/// YAML lacks (rendition_guard.dart).
+void _force(ArgParser p) => p.addFlag(
+  'force',
   help:
-      'Stage the new document and its rendition in this folder before it '
-      'is copied over the document of record, and keep that copy there (its '
-      'rendition relinked to the documents of record). Without it the stage '
-      'lies beside the document of record and is removed; no step folder '
-      'gets a copy.',
-  valueHelp: 'dir',
+      'Overwrite a rendition that holds answers, comments or replies its '
+      'YAML lacks (they are lost); without it such a write is refused '
+      '(renditionHoldsReview): import them first with :spec-import-answers.',
+  negatable: false,
 );
+
+void _stage(ArgParser p) => p
+  ..also(_force)
+  ..addOption(
+    'stage-folder',
+    help:
+        'Stage the new document and its rendition in this folder before it '
+        'is copied over the document of record, and keep that copy there (its '
+        'rendition relinked to the documents of record). Without it the stage '
+        'lies beside the document of record and is removed; no step folder '
+        'gets a copy.',
+    valueHelp: 'dir',
+  );
 
 /// `:spec-sync-report` `<file>… [--pairs] [--at-gate] [--json]`.
 ArgParser specSyncReportParser() => ArgParser()
@@ -245,6 +259,7 @@ ArgParser specRenameIdParser() => ArgParser()
     valueHelp: 'id',
   )
   ..also(addReleaseOptions)
+  ..also(_force)
   ..also((p) => _common(p, pairs: false));
 
 /// `:spec-prm-migrate`: `--blueprint`, `--detail` (repeatable), `--prm`,
@@ -600,6 +615,7 @@ Future<int> runSpecNormalize(
     final dryRun = r.flag('dry-run');
     final reports = <Map<String, Object?>>[];
     final worklists = <String, List<SpecNormalizeWork>>{};
+    final refused = <String>[];
     var changed = false;
     for (final path in r.rest) {
       if (!path.endsWith('.tomspecs.yaml')) {
@@ -637,14 +653,24 @@ Future<int> runSpecNormalize(
       final counts = {...result.counts, 'provenance': provenance.length};
       final any = provenance.isNotEmpty || result.changes.isNotEmpty;
       changed = changed || any;
-      final write = any && !dryRun;
+      var write = any && !dryRun;
+      Map<String, Object?>? refusal;
       if (write) {
-        set.write(name, result.document, r.option('stage-folder'), onStaged);
+        // A batch pass: a refused document is reported, the others go on.
+        try {
+          set.write(name, result.document, r.option('stage-folder'), onStaged);
+        } on _Refused catch (x) {
+          write = false;
+          refusal = x.json['refused'] as Map<String, Object?>?;
+          refused.add(path);
+          if (!r.flag('json')) o.writeln('REFUSED  ${x.message}');
+        }
       }
       worklists[path] = result.worklist;
       reports.add({
         'file': path,
         'written': write,
+        'refused': ?refusal,
         'counts': counts,
         'provenance': [
           for (final c in provenance) {'value': c.value, 'line': c.line},
@@ -689,6 +715,15 @@ Future<int> runSpecNormalize(
     }
     if (r.flag('json')) {
       o.writeln(jsonEncode({'documents': reports}));
+    }
+    if (refused.isNotEmpty) {
+      if (!r.flag('json')) {
+        o.writeln(
+          'REFUSED  ${refused.length} document(s) not written, their '
+          'renditions hold review annotations: ${refused.join(', ')}',
+        );
+      }
+      return 2;
     }
     final left = worklists.values.any((w) => w.isNotEmpty);
     return left || (dryRun && changed) ? 1 : 0;
@@ -931,6 +966,10 @@ Future<int> runSpecRenameId(
     }
     final dryRun = r.flag('dry-run');
     if (!dryRun) {
+      // Every rendition first: one refused leaves the set as it was.
+      for (final name in set.set.names) {
+        if (changed.contains(name)) set.guardRendition(name);
+      }
       for (final name in set.set.names) {
         if (changed.contains(name)) {
           set.write(name, set.set[name]!, null, null);
@@ -1049,6 +1088,13 @@ Future<int> runSpecPrmMigrate(
     final written = <String>[];
     if (!dryRun) {
       final stage = r.option('stage-folder');
+      // Every rendition first: one refused leaves the set as it was.
+      if (result.prmChanged && set.files.containsKey(prmName)) {
+        set.guardRendition(prmName, rootType: prmRoot);
+      }
+      for (final name in result.changedSources) {
+        if (sources.containsKey(name)) set.guardRendition(name);
+      }
       // The release document first: a value is in its new home before it
       // leaves the old one.
       if (result.prmChanged) {
@@ -1147,6 +1193,8 @@ Future<int> _run(
         ..writeln(parser.usage);
       return 0;
     }
+    renditionGuardForce =
+        parser.options.containsKey('force') && results.flag('force');
     return body(results, o);
   } on _UsageError catch (x) {
     e
@@ -1316,6 +1364,33 @@ class _Set {
   /// The file document [name] is written to.
   String? fileOf(String name) => files[name]?.firstOrNull;
 
+  /// Refuses (`renditionHoldsReview`) when the rendition beside document
+  /// [name]'s YAML of record holds review annotations that YAML, as it
+  /// stands on disk, lacks: writing would lose them (rendition_guard.dart).
+  void guardRendition(String name, {String? rootType}) {
+    final record = fileOf(name) ?? name;
+    if (!record.endsWith('.tomspecs.yaml')) return;
+    final yamlFile = File(record);
+    final md = record.replaceFirst(RegExp(r'\.yaml$'), '.md');
+    if (!yamlFile.existsSync() || !File(md).existsSync()) return;
+    final type = rootType ?? set.rootOf(name);
+    if (type == null) return;
+    final old = SpecDocumentYaml.decode(
+      yamlFile.readAsStringSync(),
+      _tree(type),
+    ).document;
+    final losses = renditionWriteLosses(md, old);
+    if (losses.isEmpty) return;
+    throw _Refused({
+      'refused': {
+        'code': 'renditionHoldsReview',
+        'file': md,
+        'record': record,
+        'losses': [for (final l in losses) l.toJson()],
+      },
+    }, renditionGuardMessage(md, record, losses));
+  }
+
   /// Writes [doc] as document [name] in stages: the YAML and its rendition
   /// staged in [stageFolder] (else beside the document of record), then
   /// copied over the document of record and its rendition. A document read
@@ -1415,6 +1490,7 @@ class _Set {
     final mdName = fileName.replaceFirst(RegExp(r'\.yaml$'), '.md');
     final recordDir = File(record).parent.path;
     final recordMd = '$recordDir/$mdName';
+    guardRendition(name, rootType: type);
 
     // 1. The stage, complete before anything of record moves.
     final stageDir = Directory(stageFolder ?? File(record).parent.path)

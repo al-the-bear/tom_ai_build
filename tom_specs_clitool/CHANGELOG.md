@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- A rendition holding review annotations its YAML lacks (an answer, a comment,
+  a comment-thread reply) is not overwritten: `:spec-render` and every
+  command that writes a rendition refuse with `renditionHoldsReview`, naming
+  each annotation and the remedy (`:spec-import-answers`, or `--force` to
+  discard them). `:spec-normalize` reports the refused documents and writes
+  the others.
+
 ## 0.42.0
 
 ### Changed

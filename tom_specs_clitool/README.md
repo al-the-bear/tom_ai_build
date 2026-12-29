@@ -359,9 +359,9 @@ inputs fewer than they take.
 | --- | --- | --- |
 | `:spec-validate` | Validate a specification document on its three tiers | `--root` `--assembled-out` `--markdown-out` `--json` |
 | `:spec-impact-walk` | Walk every root and section of a specification for a change's impact | `--spec-root` `--documents` `--file` `--root` `--tests` `--code` `--out` `--json` |
-| `:spec-render` | Validate a document and write its Markdown rendition | — |
-| `:spec-readable` | Write a readable rendition, or merge an edited one back | `--drop` `--unmark` `--appendix` `--appendix-references` `--heading-divs` `--merge-onto` `--base` `--write` |
-| `:spec-import-answers` | Import the answers typed into a rendition into the document's YAML, or the edits of one section of it | `--dry-run` `--allow-other-edits` `--section` `--prm` `--change-items` `--allow-released` |
+| `:spec-render` | Validate a document and write its Markdown rendition | `--force` |
+| `:spec-readable` | Write a readable rendition, or merge an edited one back | `--drop` `--unmark` `--appendix` `--appendix-references` `--heading-divs` `--merge-onto` `--base` `--write` `--force` |
+| `:spec-import-answers` | Import the answers typed into a rendition into the document's YAML, or the edits of one section of it | `--dry-run` `--allow-other-edits` `--section` `--prm` `--change-items` `--allow-released` `--force` |
 | `:spec-accept-marks` | Accept every inline change mark of a document in place | `--under` `--write` |
 | `:spec-mark-secondary` | Write the secondary prose of a document in the reading notation | `--under` `--kinds` `--reflow` `--all` `--write` |
 | `:spec-required-fields` | Check required form fields and typed values | — |
@@ -378,33 +378,33 @@ inputs fewer than they take.
 | `:spec-usage` | List the registry entries nothing reaches, as warnings | `--json` |
 | `:spec-inventory` | Write the inventory a consistency round works from | `--out`, `--json` |
 | `:spec-check` | Run the project's scripted checks (D4rt) in one process | `--spec-root`, `--config`, `--rounds`, `--strict`, `--json` |
-| `:spec-fill-frem` | Fill each functional requirement's FREM from the document's git history | `--dry-run` `--rendition` |
+| `:spec-fill-frem` | Fill each functional requirement's FREM from the document's git history | `--dry-run` `--rendition` `--force` |
 | `:spec-sync-report` | Validate a set of documents against each other, a release document `PRM` with its Blueprint included; writes nothing | `--pairs` `--at-gate` `--json` |
-| `:spec-backfill` | Carry the Phase 3 documents' values into the Blueprint | `--path` `--stage-folder` `--prm` `--change-items` `--allow-released` `--pairs` `--dry-run` `--json` |
-| `:spec-prefill` | Start a Phase 3 document from the Blueprint | `--root` `--target` `--stage-folder` `--prm` `--change-items` `--allow-released` `--pairs` `--dry-run` `--json` |
-| `:spec-normalize` | Write every value of the documents in its canonical form (one-time pass) | `--worklist` `--stage-folder` `--dry-run` `--json` |
+| `:spec-backfill` | Carry the Phase 3 documents' values into the Blueprint | `--path` `--stage-folder` `--prm` `--change-items` `--allow-released` `--pairs` `--dry-run` `--json` `--force` |
+| `:spec-prefill` | Start a Phase 3 document from the Blueprint | `--root` `--target` `--stage-folder` `--prm` `--change-items` `--allow-released` `--pairs` `--dry-run` `--json` `--force` |
+| `:spec-normalize` | Write every value of the documents in its canonical form (one-time pass) | `--worklist` `--stage-folder` `--dry-run` `--json` `--force` |
 | `:spec-lint` | Check a document's values against the shared Markdown lint rules, and warn about placeholders left in them | `--config` `--markdownlint` `--spec-root` `--strict` `--json` |
-| `:spec-derive-fields` | Derive the derived places of one document | `--unmarked` `--author` `--at` `--stage-folder` `--prm` `--change-items` `--allow-released` `--dry-run` `--json` |
-| `:spec-rename-id` | Rename a section id in every document of a set | `--from` `--to` `--shared-ok` `--product` `--prm` `--change-items` `--allow-released` `--dry-run` `--json` |
-| `:spec-prm-migrate` | Move the Blueprint's deprecated release fields into a release document | `--blueprint` `--detail` `--prm` `--expected-revision` `--stage-folder` `--dry-run` `--json` |
+| `:spec-derive-fields` | Derive the derived places of one document | `--unmarked` `--author` `--at` `--stage-folder` `--prm` `--change-items` `--allow-released` `--dry-run` `--json` `--force` |
+| `:spec-rename-id` | Rename a section id in every document of a set | `--from` `--to` `--shared-ok` `--product` `--prm` `--change-items` `--allow-released` `--dry-run` `--json` `--force` |
+| `:spec-prm-migrate` | Move the Blueprint's deprecated release fields into a release document | `--blueprint` `--detail` `--prm` `--expected-revision` `--stage-folder` `--dry-run` `--json` `--force` |
 | `:spec-status` | Write the specification status matrix (quality/status.md) | `--output` `--summary` `--dry-run` |
 | `:spec-release-create` | Create a release folder from its base release's folder | `--to` `--version` `--kind` `--line` `--product` `--from` `--releases` `--stage-folder` `--date` `--author` `--dry-run` `--json` |
-| `:spec-round-end` | End a review round: the round change report, then the release's change marks removed | `--release` `--from-commit` `--out` `--round` `--step` `--prm` `--report-only` `--stage-folder` `--expected-revision` `--dry-run` `--json` |
+| `:spec-round-end` | End a review round: the round change report, then the release's change marks removed | `--release` `--from-commit` `--out` `--round` `--step` `--prm` `--report-only` `--stage-folder` `--expected-revision` `--dry-run` `--json` `--force` |
 | `:spec-section-history` | Write one section's history through a release from its round reports | `--release` `--section` `--out` `--reports` `--document` `--if-stale` `--json` |
 | `:spec-diff` | Compare two specification versions: every change added, removed, moved or changed | `--from` `--to` `--from-ref` `--to-ref` `--repo` `--from-empty` `--path` `--marks` `--json` `--out` |
-| `:spec-impact-set` | Write a release's impact set from the impact walk and the verdicts | `--walk` `--verdicts` `--documents` `--out` `--extracts` `--backlinks` `--tests-map` `--prm` `--evaluation` `--stage-folder` `--dry-run` `--json` |
-| `:spec-release-report` | Write a release's change report: its rounds, base to release, the completeness check and the generated artefacts | `--release` `--base` `--from-empty` `--out` `--reports` `--prm` `--base-ref` `--release-ref` `--extracts` `--ir` `--code` `--tests` `--max-diff-lines` `--overwrite` `--stage-folder` `--dry-run` `--json` |
-| `:spec-change-set` | Write a release's change set: change items added, taken, removed, dropped and moved in its PRM | `--prm` `--blueprint` `--ops` `--add` `--category` `--title` `--source` `--link` `--status` `--take` `--remove` `--drop` `--move` `--to` `--reason` `--stage-folder` `--expected-revision` `--dry-run` `--json` |
-| `:spec-merge` | Merge two versions of a specification against their common base | `--base` `--ours` `--theirs` `--base-ref` `--ours-ref` `--theirs-ref` `--repo` `--out` `--path` `--report` `--stage-folder` `--expected-revision` `--dry-run` `--json` |
-| `:spec-take-in` | Take another line's released release into a release in work | `--release` `--from` `--base` `--impact` `--phase` `--releases` `--report` `--date` `--author` `--stage-folder` `--expected-revision` `--dry-run` `--json` |
-| `:spec-replay` | Set up another line's released release as a new patch release | `--items` `--onto` `--to` `--version` `--line` `--select` `--releases` `--owe` `--release` `--date` `--stage-folder` `--dry-run` `--json` |
+| `:spec-impact-set` | Write a release's impact set from the impact walk and the verdicts | `--walk` `--verdicts` `--documents` `--out` `--extracts` `--backlinks` `--tests-map` `--prm` `--evaluation` `--stage-folder` `--dry-run` `--json` `--force` |
+| `:spec-release-report` | Write a release's change report: its rounds, base to release, the completeness check and the generated artefacts | `--release` `--base` `--from-empty` `--out` `--reports` `--prm` `--base-ref` `--release-ref` `--extracts` `--ir` `--code` `--tests` `--max-diff-lines` `--overwrite` `--stage-folder` `--dry-run` `--json` `--force` |
+| `:spec-change-set` | Write a release's change set: change items added, taken, removed, dropped and moved in its PRM | `--prm` `--blueprint` `--ops` `--add` `--category` `--title` `--source` `--link` `--status` `--take` `--remove` `--drop` `--move` `--to` `--reason` `--stage-folder` `--expected-revision` `--dry-run` `--json` `--force` |
+| `:spec-merge` | Merge two versions of a specification against their common base | `--base` `--ours` `--theirs` `--base-ref` `--ours-ref` `--theirs-ref` `--repo` `--out` `--path` `--report` `--stage-folder` `--expected-revision` `--dry-run` `--json` `--force` |
+| `:spec-take-in` | Take another line's released release into a release in work | `--release` `--from` `--base` `--impact` `--phase` `--releases` `--report` `--date` `--author` `--stage-folder` `--expected-revision` `--dry-run` `--json` `--force` |
+| `:spec-replay` | Set up another line's released release as a new patch release | `--items` `--onto` `--to` `--version` `--line` `--select` `--releases` `--owe` `--release` `--date` `--stage-folder` `--dry-run` `--json` `--force` |
 | `:spec-sync-check` | Check the shared sections against a partner product | `--release` `--files` `--product` `--partner` `--partner-product` `--agreed` `--point` `--out` `--result` `--plan-out` `--filed` `--quest` `--partner-quest` `--json` |
 | `:spec-consolidate` | Consolidate what a major's released releases delivered | `--releases` `--tag` `--repo` `--major` `--out` `--json` |
 | `:spec-dep-check` | Check a release's dependency changes and change items against the todos | `--prm` `--quests-root` `--blueprint` `--integration` `--prm-set` `--since` `--gate` `--json` |
-| `:spec-dep-update` | Run a release's dependency update: file, back-sync, check, write, propose | `--prm` `--quests-root` `--owner-quest` `--blueprint` `--integration` `--prm-set` `--provider-prm` `--root` `--prm-source` `--phase-date` `--gate` `--plan-out` `--applied` `--stage-folder` `--expected-revision` `--dry-run` `--json` |
+| `:spec-dep-update` | Run a release's dependency update: file, back-sync, check, write, propose | `--prm` `--quests-root` `--owner-quest` `--blueprint` `--integration` `--prm-set` `--provider-prm` `--root` `--prm-source` `--phase-date` `--gate` `--plan-out` `--applied` `--stage-folder` `--expected-revision` `--dry-run` `--json` `--force` |
 | `:spec-candidates-sync` | Plan the sync of a product's candidates group with the open scope | `--blueprint` `--quests-root` `--quest` `--product` `--prm` `--root` `--blueprint-source` `--plan-out` `--json` |
 | `:spec-derivation-check` | Check the derivation of tests from criteria, examples and clarifications | `--release` `--files` `--backlinks` `--tests-map` `--out` `--result` `--json` |
-| `:spec-red-green` | Run a defect item's regression tests on the base and on the release | `--release` `--item` `--repo` `--base-ref` `--release-ref` `--worktrees` `--package` `--repeat` `--runner` `--test-command` `--tests` `--backlinks` `--tests-map` `--expected-revision` `--stage-folder` `--dry-run` `--json` |
+| `:spec-red-green` | Run a defect item's regression tests on the base and on the release | `--release` `--item` `--repo` `--base-ref` `--release-ref` `--worktrees` `--package` `--repeat` `--runner` `--test-command` `--tests` `--backlinks` `--tests-map` `--expected-revision` `--stage-folder` `--dry-run` `--json` `--force` |
 | `:spec-suite-check` | Check that the tests mapped to clarifications are in the suite and pass | `--release` `--files` `--backlinks` `--tests-map` `--suite` `--result` `--json` |
 | `:spec-regression` | Compare today's test run with the base release's frozen baseline | `--baseline` `--run` `--inverted` `--release` `--final` `--freeze` `--out` `--result` `--json` |
 | `:spec-root-migrate` | Move a spec root in today's layout into its first release folder | `--spec-root` `--version` `--product` `--refs` `--providers` `--commit` `--dry-run` `--json` `--progress` |
@@ -412,8 +412,8 @@ inputs fewer than they take.
 | `:spec-release-view` | Render a release's documents filtered by the features it delivers | `--release` `--later` `--path` `--out` `--json` |
 | `:spec-release-notes` | Write the notes of a release: change set, delivery, diff summary | `--release` `--base` `--out` `--json` |
 | `:spec-trace` | Trace a change item to its sections, areas, code and tests | `--release` `--item` `--section` `--extracts` `--backlinks` `--tests-map` `--evidence` `--phase` `--out` `--json` |
-| `:spec-major-baseline` | Reset the history at a major; the clarification merge worklist and check | `--release` `--previous` `--repo` `--consolidation` `--date` `--author` `--expected-revision` `--stage-folder` `--clarifications` `--check-clarifications` `--backlinks` `--tests-map` `--change-item` `--dry-run` `--json` |
-| `:spec-sync-agree` | Record a passed synchronization point and its agreed versions | `--release` `--partner` `--partner-product` `--point` `--decision` `--date` `--expected-revision` `--stage-folder` `--force-released` `--dry-run` `--json` |
+| `:spec-major-baseline` | Reset the history at a major; the clarification merge worklist and check | `--release` `--previous` `--repo` `--consolidation` `--date` `--author` `--expected-revision` `--stage-folder` `--clarifications` `--check-clarifications` `--backlinks` `--tests-map` `--change-item` `--dry-run` `--json` `--force` |
+| `:spec-sync-agree` | Record a passed synchronization point and its agreed versions | `--release` `--partner` `--partner-product` `--point` `--decision` `--date` `--expected-revision` `--stage-folder` `--force-released` `--dry-run` `--json` `--force` |
 | `:md-links` | List the links of Markdown files, the ones that do not resolve marked | `--dead` `--json` |
 | `:md-relink` | Rewrite links to a moved document by a mapping | `--map` `--dry-run` |
 | `:spec-answers` | Extract a review round's answers, comments, comment threads and marks (answers.md) | `--output` `--path` `--title` `--open` `--threads` `--marks` `--counts` |

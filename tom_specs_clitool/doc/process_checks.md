@@ -18,7 +18,7 @@ package folder does the same.
 
 | Check | Arguments | What it answers |
 | --- | --- | --- |
-| `:spec-render` | `<doc.tomspecs.yaml> [<rendition.md>]` | Decode, DocSpecs schema and instance tiers; with a second path also writes the markdown rendition. Findings go to stderr, the summaries to stdout. |
+| `:spec-render` | `<doc.tomspecs.yaml> [<rendition.md>] [--force]` | Decode, DocSpecs schema and instance tiers; with a second path also writes the markdown rendition, unless that rendition holds review annotations the YAML lacks ([A rendition holding review annotations](#a-rendition-holding-review-annotations)). Findings go to stderr, the summaries to stdout. |
 | `:spec-readable` | `<doc.tomspecs.yaml> [<out.readable.md>] [-drop:<names>] [-unmark:<names>] [-appendix:<names>] [--appendix-references] [--heading-divs]` or `--merge-onto <doc.tomspecs.yaml> <edited.readable.md> [--base <file>] [switches] [--write]` | Writes a readable rendition with the chosen kinds dropped, unmarked or moved to an appendix, or merges an edited one back onto the document; see [Readable renditions and the merge back](#readable-renditions-and-the-merge-back); `tom_md_export` turns it into a PDF or an HTML page ([Exporting it as PDF or HTML](#exporting-it-as-pdf-or-html)). |
 | `:spec-import-answers` | `[--dry-run] [--allow-other-edits] [--section <path\|anchor>] [--prm <prm.tomspecs.yaml> --change-items <ids>] [--allow-released] <doc.tomspecs.yaml> <rendition.md>` | Imports the answers typed into the rendition into the YAML, in place and verified, then validates and regenerates the rendition. A rendition that differs in more than answers is refused (exit 2). An answer keeps the label it was written with: `**Answer:**`, or the owner's `**Answer (<time>):**`. With `--section` (a document path, or the anchor of a heading of the rendition) it imports the edits of that section instead: its text, its form fields (typed per the model), list items added, removed or reordered, and headlines, each listed as `EDIT <store> <path>` (an item named `<list>@<section id>`, since items are matched by their id, not their position). An edit anywhere else is refused (exit 2); the YAML keeps its layout wherever its values did not change. The MD Browser's *Edit with the holder* imports this way. |
 | `:spec-accept-marks` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--write]` | Accepts every inline change mark in place, keeping the file's layout, and checks every value against the runtime's `acceptAllMarks` before `--write` writes. `--under` limits it to one section (the section ids of the YAML keys). A release change mark (a mark followed by a change-item token, SOM §11.9.3) is left as written and counted. For a document too large for a whole-file re-encode. |
@@ -60,6 +60,43 @@ package folder does the same.
 Exit codes: `0` clean, `1` findings, `2` usage error (or a refused import).
 The model is the one the installed `tom_som_dart_v0` embeds; the document's
 root is read from the document.
+
+## A rendition holding review annotations
+
+A reviewer answers questions and writes comments in a document's rendition
+(`*.tomspecs.md`); they reach the YAML only through `:spec-import-answers`.
+So no command overwrites a rendition that holds review annotations its YAML
+lacks. Before it writes a rendition, a command compares it with the YAML of
+record as it stands on disk, read as `:spec-import-answers` reads them:
+
+- an answer to a question (the team answer, or a member's individual answer)
+  the YAML does not hold, or holds differently;
+- a comment block the YAML does not hold;
+- an inline comment, a reply in a comment thread, the YAML does not hold.
+
+When it finds one, it writes nothing for that document and refuses with
+`renditionHoldsReview` (exit `2`), naming each annotation (its kind, the
+question or comment id, the section it stands in) and the remedy. Import them first with
+`tomspecs :spec-import-answers <doc.tomspecs.yaml> <rendition.md>`, or pass
+`--force` to discard them on purpose. With `--json` the refusal lists them
+under `losses`.
+
+The guard holds for every command that writes a rendition: `:spec-render`,
+`:spec-readable --merge-onto --write`, `:spec-fill-frem`,
+`:spec-import-answers` (against the document it is about to write), the
+document-set writers (`:spec-backfill`, `:spec-prefill`,
+`:spec-derive-fields`, `:spec-normalize`, `:spec-rename-id`,
+`:spec-prm-migrate`) and the release tools that write documents or their
+`PRM` (`:spec-round-end`, `:spec-impact-set`, `:spec-release-report`,
+`:spec-change-set`, `:spec-merge`, `:spec-take-in`, `:spec-replay`,
+`:spec-sync-agree`, `:spec-major-baseline`, `:spec-red-green`,
+`:spec-dep-update`); each takes `--force`. A command writing several
+documents checks every rendition before it writes any. `:spec-normalize`, a
+batch pass, reports each refused document and writes the others, then exits
+`2`.
+
+What a command removes on purpose, such as a resolved comment, is never a
+loss: the YAML of record still held it when the rendition was made.
 
 ## References written in a text
 

@@ -145,10 +145,12 @@ workspace_prefixes:
 # no longer drifts the package that holds it.
 unpublished_drift:
   tom_specs_clitool: >-
-    Since 0.42.0: documentation only, the README's release procedure runs
-    buildkit :publish inside tom_ai/ai_build and accepts a warning in the
-    package's own buildkit.yaml (tom_specs binref1). Published with the
-    clitool's next release.
+    Since 0.42.0: the README's release procedure runs buildkit :publish
+    inside tom_ai/ai_build and accepts a warning in the package's own
+    buildkit.yaml (tom_specs binref1); a rendition holding review
+    annotations its YAML lacks is not overwritten (renditionHoldsReview,
+    --force; tom_specs rendguard1). Published with the clitool's next
+    release.
 
 published_from:
   tom_specs_core: {version: '0.5.10', commit: 'becaec52'}

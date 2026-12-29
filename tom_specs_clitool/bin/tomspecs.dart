@@ -281,6 +281,14 @@ final List<TomspecsCommand> tomspecsCommands = [
     'spec-render',
     'validate',
     'Validate a document and write its Markdown rendition',
+    options: const [
+      OptionDefinition.flag(
+        name: 'force',
+        description:
+            'Overwrite a rendition that holds answers, comments or replies '
+            'its YAML lacks (they are lost).',
+      ),
+    ],
   ),
   _check(
     'spec-readable',
@@ -331,6 +339,12 @@ final List<TomspecsCommand> tomspecsCommands = [
         description:
             'Write the merged document and its rendition (else a dry run).',
       ),
+      OptionDefinition.flag(
+        name: 'force',
+        description:
+            'Overwrite a rendition that holds answers, comments or replies '
+            'its YAML lacks (they are lost).',
+      ),
     ],
   ),
   _check(
@@ -372,6 +386,12 @@ final List<TomspecsCommand> tomspecsCommands = [
       OptionDefinition.flag(
         name: 'allow-released',
         description: "Write a released or withdrawn release's document anyway.",
+      ),
+      OptionDefinition.flag(
+        name: 'force',
+        description:
+            'Overwrite a rendition that holds answers, comments or replies '
+            'its YAML lacks (they are lost).',
       ),
     ],
   ),
@@ -574,6 +594,12 @@ final List<TomspecsCommand> tomspecsCommands = [
         name: 'rendition',
         description: 'Also write the markdown rendition to this file.',
         valueName: 'doc.tomspecs.md',
+      ),
+      OptionDefinition.flag(
+        name: 'force',
+        description:
+            'Overwrite a rendition that holds answers, comments or replies '
+            'its YAML lacks (they are lost).',
       ),
     ],
   ),
