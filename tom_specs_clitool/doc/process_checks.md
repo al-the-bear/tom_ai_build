@@ -162,7 +162,7 @@ without declaring it.
 | `enumerationWithoutEnum` | finding | An attribute of data type `enumeration` names no domain enum (`DAATT-DTEN.domainEnum`). |
 | `keyStateUnknown` | finding | A business object's key state (`BJOEN-LIFE.keyStates`, comma-separated) is no value (`DMEVA.valueId`) of its entity's state enum: the entity of the object's name, its enumeration attribute `state` (else `status`), that attribute's domain enum. Without them nothing is checked. |
 | `relationshipSummaryMismatch` | warning | An entity's relationship summary (`DAENT-RELA`: parent, child and referenced entities, prose) names an entity — its name as a whole word — that no relationship links it to, or a relationship links an entity the summary does not name. |
-| `uuidNotForeignKey` | warning | An attribute of data type `uuid` that is not its entity's own key (`id`, or a column one of its keys names) is the foreign-key attribute of no relationship. |
+| `uuidNotForeignKey` | warning | An attribute of data type `uuid` that is not its entity's own key (`id`, or a column one of its keys names) is the foreign-key attribute of no relationship. A relationship whose foreign-key location is its source or target counts only that entity's attribute (attribute ids are unique per entity); a junction table counts the attribute wherever it lies. |
 
 `--json` prints `spec-data-model`: `entities`, `relationships`,
 `businessObjects`, `counts` and the `findings`, each with its code,

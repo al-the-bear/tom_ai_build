@@ -138,6 +138,33 @@ void main() {
     expect(_report(doc, warnings: true), expected);
   });
 
+  test('DM-7b: a foreign key counts only on the side its location names, '
+      'not in another entity whose attribute has the same id', () {
+    // Attribute ids are unique per entity: give OrderLine's product_id the
+    // id of Order's customer_id (the foreign key of relationship 2, located
+    // at its source, Order) and take relationship 3's foreign key away, so
+    // no relationship uses OrderLine's product_id any more.
+    final doc = _load();
+    final productData = doc.formPaths.firstWhere(
+      (p) =>
+          p.endsWith('/DAATT-DATA') &&
+          doc.formField(
+                p.replaceFirst('/DAATT-DATA', '/DAATT-IDEN'),
+                'columnName',
+              ) ==
+              'product_id',
+    );
+    final product = productData.replaceFirst(RegExp(r'/DAATT-DATA$'), '');
+    expect(product, isNot(startsWith('$_order/')));
+    doc
+      ..setItemSectionId(product, 'DAATT-ATTR-ORDER-CUSTOMER-ID')
+      ..setFormField('$_rels-3/ENRLE-NAVI', 'foreignKeyAttribute', '');
+    expect(_report(doc), isEmpty);
+    expect(_report(doc, warnings: true), [
+      'uuidNotForeignKey $productData dataType',
+    ]);
+  });
+
   test('DM-8: the command exits 0 on a clean model and prints JSON', () {
     final out = _Sink();
     expect(runSpecChecks(['data-model', '--json', _meridian], out: out), 0);

@@ -266,18 +266,28 @@ DataModelReport checkDataModel(
       final location = _read(doc, navigation, 'foreignKeyLocation');
       final attribute = _read(doc, navigation, 'foreignKeyAttribute');
       if (attribute == null) continue;
-      // The attribute is an attribute of the set's entities: remember it,
-      // wherever it lies, for the uuid lead.
-      for (final e in entities) {
-        final a = e.attribute(attribute);
-        if (a != null) foreignKeys.add(a);
-      }
       final side = switch (location) {
         'source' => source,
         'target' => target,
         _ => null,
       };
-      if (side == null || side.attribute(attribute) != null) continue;
+      // Remember the foreign key for the uuid lead. Attribute ids are unique
+      // per entity, not per document, so a location on a side counts only
+      // that side's attribute; any other location (a junction table) names
+      // no participant, and the attribute counts wherever it lies.
+      if (side != null) {
+        final a = side.attribute(attribute);
+        if (a != null) {
+          foreignKeys.add(a);
+          continue;
+        }
+      } else {
+        for (final e in entities) {
+          final a = e.attribute(attribute);
+          if (a != null) foreignKeys.add(a);
+        }
+      }
+      if (side == null) continue;
       add(
         'foreignKeyAttributeMisplaced',
         navigation,

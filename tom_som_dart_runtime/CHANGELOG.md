@@ -2,6 +2,10 @@
 
 ## 1.37.0
 
+- `checkDataModel`'s `uuidNotForeignKey`: a relationship whose foreign-key
+  location is its source or target counts only that entity's attribute as a
+  foreign key. Attribute ids are unique per entity, so another entity's
+  uuid attribute of the same id is no longer silenced.
 - `SpecDocumentYaml.decodeParsed`: `decode` of a text already parsed, for a
   caller that parsed it to tell its root.
 - The set and document checks are faster on a large document set, their

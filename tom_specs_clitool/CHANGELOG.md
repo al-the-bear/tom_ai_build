@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+
+- `tomspecs :spec-data-model`: `uuidNotForeignKey` resolves a relationship's
+  foreign-key attribute in the entity on the side its location names, so a
+  uuid attribute sharing its id with another entity's foreign key is
+  reported (runtime 1.37.0).
+
 ### Removed
 
 - `tomspecs :gate-api-signatures`, with `tool/api_signature_set.yaml` and the
