@@ -17,6 +17,10 @@ import { PomContext } from './context';
 import { readQuestTodos, todoFileNameOf } from './todoRead';
 import { plainEquals, TodoText, TodoTextFormatError, todoItemMap } from './todoText';
 import { yamlScalar } from './yamlLines';
+import { BlockingCache, BlockingChange, sharedBlockingCache, syncBlockingAfterWrite } from './todoBlocking';
+import { writeFileAtomic } from './files';
+
+export { writeFileAtomic } from './files';
 
 /** The id pattern of a todo (tom_todo_model `tomTodoIdPattern`). */
 export const TODO_ID_PATTERN = /^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$/u;
@@ -191,12 +195,14 @@ export interface TodoWriteResult {
     readonly before: Readonly<Record<string, unknown>> | null;
     readonly after: Readonly<Record<string, unknown>> | null;
     readonly files: readonly TodoFileChange[];
+    /** The todos whose `blocking` the write's sync rewrote (in [files] too). */
+    readonly blocking?: readonly BlockingChange[];
 }
 
 /** The host's listener: called with every write that changed something (DP-part-ts-api-2). */
 export type TodoWriteListener = (result: TodoWriteResult) => void;
 
-const refused = (code: string, error: string, before: Readonly<Record<string, unknown>> | null = null): TodoWriteResult => ({
+export const refused = (code: string, error: string, before: Readonly<Record<string, unknown>> | null = null): TodoWriteResult => ({
     ok: false,
     code,
     error,
@@ -205,29 +211,7 @@ const refused = (code: string, error: string, before: Readonly<Record<string, un
     files: [],
 });
 
-/**
- * Writes [text] to [filePath] atomically: a temporary file beside it renamed over it (a link is written at its real
- * path, so the rename replaces the file, not the link).
- */
-export function writeFileAtomic(filePath: string, text: string): void {
-    let real = filePath;
-    try {
-        real = fs.realpathSync(filePath);
-    } catch {
-        // A new file: written where it is named.
-    }
-    fs.mkdirSync(path.dirname(real), { recursive: true });
-    const temp = path.join(path.dirname(real), `.${path.basename(real)}.${process.pid}.${Date.now()}.tmp`);
-    fs.writeFileSync(temp, text);
-    try {
-        fs.renameSync(temp, real);
-    } catch (e) {
-        fs.rmSync(temp, { force: true });
-        throw e;
-    }
-}
-
-function readTextOrNull(filePath: string): string | null {
+export function readTextOrNull(filePath: string): string | null {
     try {
         return fs.readFileSync(filePath, 'utf8');
     } catch {
@@ -235,7 +219,7 @@ function readTextOrNull(filePath: string): string | null {
     }
 }
 
-function absolute(context: PomContext, filePath: string): string {
+export function absoluteTodoPath(context: PomContext, filePath: string): string {
     return path.isAbsolute(filePath) ? filePath : path.join(context.aiFolder, filePath);
 }
 
@@ -267,6 +251,48 @@ function writeChecked(filePath: string, before: string | null, after: string, ho
 export interface TodoWriteOptions {
     /** Called with the result of a write that changed something. */
     readonly listener?: TodoWriteListener;
+    /** The stat cache of the `blocking` sync; default the one the writes share. */
+    readonly blockingCache?: BlockingCache;
+    /** Recompute `blocking` after the write (default true). */
+    readonly syncBlocking?: boolean;
+}
+
+/** What a committed write did: its error, or the files it changed (the `blocking` sync's included). */
+export interface CommittedWrite {
+    readonly error: string | null;
+    readonly files: TodoFileChange[];
+    readonly blocking: BlockingChange[];
+}
+
+/**
+ * Writes [after] over [filePath] (whose text was [before]), reads it back ([holds] checks it; a failed check puts the
+ * old text back), then keeps `blocking` in step across every quest. The write stands when the sync fails: the
+ * failure is reported in `error` with the files changed so far.
+ */
+export function commitTodoText(
+    context: PomContext,
+    filePath: string,
+    before: string | null,
+    after: string,
+    holds: (text: TodoText) => boolean,
+    options: TodoWriteOptions = {},
+): CommittedWrite {
+    const failed = writeChecked(filePath, before, after, holds);
+    if (failed !== null) return { error: failed, files: [], blocking: [] };
+    const files: TodoFileChange[] = [{ path: filePath, before, after }];
+    if (options.syncBlocking === false) return { error: null, files, blocking: [] };
+    try {
+        const blocking = syncBlockingAfterWrite(context, filePath, before, after, options.blockingCache ?? sharedBlockingCache);
+        // The written file and every file the sync rewrote, once each: the text before the write, the text after all.
+        for (const b of blocking) {
+            const known = files.findIndex((f) => path.resolve(f.path) === path.resolve(b.file));
+            if (known >= 0) files[known] = { ...files[known], after: b.after };
+            else files.push({ path: b.file, before: b.before, after: b.after });
+        }
+        return { error: null, files, blocking };
+    } catch (e) {
+        return { error: `${filePath} is written; keeping blocking in step failed: ${(e as Error).message}`, files, blocking: [] };
+    }
 }
 
 /**
@@ -281,7 +307,7 @@ export function updateTodo(
     changes: Readonly<Record<string, unknown>>,
     options: TodoWriteOptions & { readonly expected?: Readonly<Record<string, unknown>> } = {},
 ): TodoWriteResult {
-    const file = absolute(context, filePath);
+    const file = absoluteTodoPath(context, filePath);
     const text = readTextOrNull(file);
     if (text === null) return refused('notFound', `${file} cannot be read`);
     let parsed: TodoText;
@@ -305,18 +331,33 @@ export function updateTodo(
     if (invalid !== null) return refused('invalid', invalid, before);
     const after = parsed.withItem(entry.index, edited);
     if (after === text) return { ok: true, before, after: before, files: [] };
-    const failed = writeChecked(file, text, after, (back) => {
+    const done = commitTodoText(context, file, text, after, (back) => {
         const e = back.entryFor(id);
         return e !== null && plainEquals(todoItemMap(e.raw), todoItemMap(edited));
-    });
-    if (failed !== null) return refused('check', failed, before);
-    const result: TodoWriteResult = { ok: true, before, after: todoItemMap(edited), files: [{ path: file, before: text, after }] };
+    }, options);
+    return finish(done, before, todoItemMap(edited), options);
+}
+
+/**
+ * The result of [done]: refused (`check` before anything was written, else `blocking` when the write stands and the
+ * sync failed) or done; a write that changed files is reported to the listener.
+ */
+export function finish(
+    done: CommittedWrite,
+    before: Readonly<Record<string, unknown>> | null,
+    after: Readonly<Record<string, unknown>> | null,
+    options: TodoWriteOptions,
+): TodoWriteResult {
+    if (done.files.length === 0) return refused('check', done.error ?? 'nothing written', before);
+    const result: TodoWriteResult = done.error === null
+        ? { ok: true, before, after, files: done.files, blocking: done.blocking }
+        : { ok: false, code: 'blocking', error: done.error, before, after, files: done.files, blocking: done.blocking };
     options.listener?.(result);
     return result;
 }
 
 /** A problem of the todo [map] the generated record refuses (a wrong type, an unknown status), or null. */
-function recordProblem(map: Readonly<Record<string, unknown>>, keys: readonly string[]): string | null {
+export function recordProblem(map: Readonly<Record<string, unknown>>, keys: readonly string[]): string | null {
     const known: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(map)) if (TodoRecord.jsonKeys.includes(k) && v !== null) known[k] = v;
     try {
@@ -332,6 +373,7 @@ function recordProblem(map: Readonly<Record<string, unknown>>, keys: readonly st
  * Creates the todo [item] (its item map, `id` included) in the file [filePath] (created when missing, with [quest]),
  * at [at] (the end by default). The id must match the schema's pattern (an issue id for an issue item) and be used by
  * no todo of the quest — live, archived or deleted — nor be among [committedIds] (the ids the host found committed).
+ * [filedBy] is written as the todo's `filed_by`, as the host passes it.
  */
 export function createTodo(
     context: PomContext,
@@ -341,9 +383,11 @@ export function createTodo(
         readonly at?: number;
         readonly quest?: string;
         readonly committedIds?: Iterable<string>;
+        /** Who filed the todo (quest, run, session, todo, item, at): passed in by the host, written as `filed_by`. */
+        readonly filedBy?: Readonly<Record<string, unknown>>;
     } = {},
 ): TodoWriteResult {
-    const file = absolute(context, filePath);
+    const file = absoluteTodoPath(context, filePath);
     const id = typeof item.id === 'string' ? item.id : '';
     const types = Array.isArray(item.item_types) ? item.item_types : [];
     const pattern = types.includes('issue') ? ISSUE_ID_PATTERN : TODO_ID_PATTERN;
@@ -364,15 +408,12 @@ export function createTodo(
     }
     for (const e of parsed.entries) taken.add(e.id);
     if (taken.has(id)) return refused('idTaken', `the id ${id} is used already (an id is never reused)`);
-    const map = todoItemMap(item);
+    const map = todoItemMap(options.filedBy === undefined ? item : { ...item, filed_by: { ...options.filedBy } });
     const invalid = recordProblem(map, Object.keys(map));
     if (invalid !== null) return refused('invalid', invalid);
     const after = parsed.withInserted(map, options.at);
-    const failed = writeChecked(file, text, after, (back) => back.entryFor(id) !== null);
-    if (failed !== null) return refused('check', failed);
-    const result: TodoWriteResult = { ok: true, before: null, after: map, files: [{ path: file, before: text, after }] };
-    options.listener?.(result);
-    return result;
+    const done = commitTodoText(context, file, text, after, (back) => back.entryFor(id) !== null, options);
+    return finish(done, null, map, options);
 }
 
 function questOfPath(context: PomContext, file: string): string | null {
@@ -412,7 +453,7 @@ export function relocateTodo(
     kind: TodoRelocationKind,
     options: TodoWriteOptions & { readonly now?: Date; readonly date?: string } = {},
 ): TodoWriteResult {
-    const file = absolute(context, filePath);
+    const file = absoluteTodoPath(context, filePath);
     const text = readTextOrNull(file);
     if (text === null) return refused('notFound', `${file} cannot be read`);
     let source: TodoText;
@@ -448,10 +489,12 @@ export function relocateTodo(
     } catch (e) {
         return refused(e instanceof TodoTextFormatError ? 'invalid' : 'refused', (e as Error).message, before);
     }
-    const files: TodoFileChange[] = [];
-    const failedTarget = writeChecked(targetFile, targetBefore, plan.targetText, (back) => back.entryFor(id) !== null);
-    if (failedTarget !== null) return refused('check', failedTarget, before);
-    files.push({ path: targetFile, before: targetBefore, after: plan.targetText });
+    const moved = TodoText.parse(plan.targetText).entryFor(id);
+    const after = moved === null ? null : todoItemMap(moved.raw);
+    const target = commitTodoText(context, targetFile, targetBefore, plan.targetText, (back) => back.entryFor(id) !== null, options);
+    if (target.files.length === 0) return refused('check', target.error ?? 'not written', before);
+    const files = [...target.files];
+    const blocking = [...target.blocking];
     if (plan.journalText !== null && journalFile !== null) {
         try {
             writeFileAtomic(journalFile, plan.journalText);
@@ -460,11 +503,11 @@ export function relocateTodo(
         }
         files.push({ path: journalFile, before: journalBefore, after: plan.journalText });
     }
-    const failedSource = writeChecked(file, text, plan.sourceText, (back) => back.entryFor(id) === null);
-    if (failedSource !== null) return { ...refused('check', failedSource, before), files };
-    files.push({ path: file, before: text, after: plan.sourceText });
-    const moved = TodoText.parse(plan.targetText).entryFor(id);
-    const result: TodoWriteResult = { ok: true, before, after: moved === null ? null : todoItemMap(moved.raw), files };
-    options.listener?.(result);
-    return result;
+    const source2 = commitTodoText(context, file, text, plan.sourceText, (back) => back.entryFor(id) === null, options);
+    return finish(
+        { error: target.error ?? source2.error, files: [...files, ...source2.files], blocking: [...blocking, ...source2.blocking] },
+        before,
+        after,
+        options,
+    );
 }

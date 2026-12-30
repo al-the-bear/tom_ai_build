@@ -227,7 +227,12 @@ export class TodoText {
      * whose value differs are rewritten; a key the model does not know keeps its text. When the item changes at all,
      * keys the file holds with no value that [edited] does not hold are dropped with the change.
      */
-    withItem(index: number, edited: Readonly<Record<string, unknown>>): string {
+    withItem(
+        index: number,
+        edited: Readonly<Record<string, unknown>>,
+        /** For a key the todo does not hold yet: the keys it goes after, the first the todo holds; else the last key. */
+        anchors: Readonly<Record<string, readonly string[]>> = {},
+    ): string {
         const entry = this.entries[index];
         const oldMap = todoItemMap(entry.raw);
         const newMap = todoItemMap(edited);
@@ -242,7 +247,7 @@ export class TodoText {
         for (const [k, v] of Object.entries(entry.raw)) {
             if (TODO_FIELD_ORDER.includes(k) && !(k in newMap) && isEmptyValue(v)) remove.add(k);
         }
-        return this.rewriteItem(entry, set, remove, TODO_FIELD_ORDER);
+        return this.rewriteItem(entry, set, remove, TODO_FIELD_ORDER, anchors);
     }
 
     /** The text with file-level [key] set to [value], or removed when [value] is null. */
@@ -345,6 +350,7 @@ export class TodoText {
         set: Readonly<Record<string, unknown>>,
         remove: ReadonlySet<string>,
         order: readonly string[],
+        anchors: Readonly<Record<string, readonly string[]>> = {},
     ): string {
         const text = this.text;
         const nl = this.newline;
@@ -363,11 +369,12 @@ export class TodoText {
         for (const key of added) {
             const at = order.indexOf(key);
             let anchor: string | null = null;
-            for (let i = at - 1; i >= 0; i--) {
-                if (present.has(order[i]) && !remove.has(order[i])) {
-                    anchor = order[i];
-                    break;
-                }
+            const named = anchors[key];
+            if (named !== undefined) {
+                anchor = named.find((k) => present.has(k) && !remove.has(k)) ?? entry.keys[entry.keys.length - 1].key;
+            }
+            for (let i = at - 1; anchor === null && i >= 0; i--) {
+                if (present.has(order[i]) && !remove.has(order[i])) anchor = order[i];
             }
             anchor ??= entry.keys[entry.keys.length - 1].key;
             insertAfter.set(anchor, [...(insertAfter.get(anchor) ?? []), key]);
