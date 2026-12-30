@@ -117,6 +117,9 @@ regenerate:
 
 checks:
   settings:
+    # Every path literal of a shipped script resolves inside this package
+    # (buildkit's dart.shipped-paths).
+    dart.shipped-paths: {enabled: true}
     # The conformance scripts this package runs as its programs (and
     # tom_som_dart_runtime's schema bundler beside them) are held to
     # `dart format`; the facade itself is generator output and is not

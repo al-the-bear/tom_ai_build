@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+
+- The shipped-script path gate `:gate-shipped-paths`
+  (`lib/src/shipped_script_paths.dart`, `test/shipped_script_paths_test.dart`):
+  whether a published package's shipped scripts read only what it ships is now
+  buildkit's rule `dart.shipped-paths`, switched on in each release member's
+  `buildkit.yaml` (`buildkit :check --rule dart.shipped-paths`). The last
+  state is in tom_archived
+  (`code/261230_checksplit3-gate-shipped-paths-tom_specs_clitool`).
+
+### Dependencies
+
+- `tom_aibuild_base` ^0.51.0 (was ^0.50.1).
+
 ## 0.43.0
 
 ### Fixed

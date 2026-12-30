@@ -6,13 +6,13 @@
 # reads `tom_ai/ai_build/tom_core_codespecs/doc/codespecs_mapping.md` to prove
 # the 27-area catalogue is a transcription of it, `invariant_correspondence_test.dart`
 # reads that document and the model's own annotations to hold §10.2's invariant
-# list against the validator, and `shipped_script_paths_test.dart` carries
-# fixture paths that escape a package on purpose — that is what it is testing.
+# list against the validator, and the citation-gate tests exhibit bare
+# citations as fixtures.
 #
 # None of these can be made self-contained: copying the corpus in would make
 # the test assert against a copy, which is the opposite of what it is for. The
-# rule this package's own `check_shipped_paths` gate enforces is that a SHIPPED
-# file must resolve inside its package; the honest answer for a suite that
+# rule buildkit's `dart.shipped-paths` enforces is that a SHIPPED file must
+# resolve inside its package; the honest answer for a suite that
 # cannot is to stop shipping it, which is what this line does. `bin/` and
 # `tool/` stay: those are the tool a consumer installs.
 test/

@@ -128,7 +128,6 @@ const _tsb7 = [
   'gate-release-closure',
   'gate-release-drift',
   'gate-extension-bundles',
-  'gate-shipped-paths',
   'gate-spec-tree-duplication',
 ];
 

@@ -12,6 +12,9 @@ versioner:
 
 checks:
   settings:
+    # Every path literal of a shipped script resolves inside this package
+    # (buildkit's dart.shipped-paths).
+    dart.shipped-paths: {enabled: true}
     # Formatted once: the formatter owns every Dart file's diffs here
     # (buildkit's dart.format-package); D4rt bridges keep their generator's
     # layout.

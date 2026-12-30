@@ -144,6 +144,11 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
+  tom_specs_clitool: >-
+    Since 0.43.0: the shipped-script path gate :gate-shipped-paths is
+    retired, buildkit's dart.shipped-paths governs the release members, and
+    the clitool resolves tom_aibuild_base ^0.51.0 (tom_specs checksplit3).
+    Published with the clitool's next release.
   tom_som_dart_v0: >-
     Since 1.29.0: its buildkit.yaml switches on buildkit's dart.format-package
     for the conformance scripts it runs (tom_specs checksplit2); no code or
