@@ -143,7 +143,9 @@ class AiomFormatException implements Exception {
   /// Creates the exception.
   const AiomFormatException(this.code, this.path, [this.message = '']);
 
-  /// `typeMismatch`, `required`, `enumValue` or `unknownField`.
+  /// `typeMismatch`, `required`, `enumValue`, `unknownField` or
+  /// `alternative` (an alternative's own `range`, `pattern` or `const` while
+  /// it is tried).
   final String code;
 
   /// The JSON Pointer of the field.
@@ -162,7 +164,9 @@ class AiomIssue {
   /// Creates an issue.
   const AiomIssue(this.code, this.path, [this.message = '']);
 
-  /// `pattern` or `enumValue`.
+  /// `pattern`, `enumValue`, `keyPattern`, `const` or a rule's
+  /// (`ruleRequired`, `ruleAbsent`, `rulePattern`, `ruleAlternative`,
+  /// `ruleRefused`).
   final String code;
 
   /// The JSON Pointer of the field.
@@ -278,4 +282,235 @@ List<AiomIssue> aiomValues(String? value, List<String> values, String path) =>
     value == null || values.contains(value)
     ? const []
     : [AiomIssue('enumValue', path, '\$value is none of \${values.join(', ')}')];
+
+/// A location of a concept's file among several: its [name] beside the
+/// storage.
+class AiomLocation extends AiomStorage {
+  /// Creates a location.
+  const AiomLocation({
+    required this.name,
+    required super.path,
+    required super.base,
+    required super.format,
+    required super.tracked,
+  });
+
+  /// The location's name (`own`, `archived`); null for a concept with one
+  /// unnamed location.
+  final String? name;
+}
+
+/// The location of [locations] named [name]; an [ArgumentError] naming the
+/// known ones when none is.
+AiomLocation aiomLocation(List<AiomLocation> locations, String name) {
+  for (final l in locations) {
+    if (l.name == name) {
+      return l;
+    }
+  }
+  throw ArgumentError.value(name, 'location', 'no location named \$name (\${locations.map((l) => l.name).join(', ')})');
+}
+
+/// The value the first of [readers] reads from [value]; an `alternative`
+/// error naming the alternatives [names] when none does.
+T aiomFirst<T>(Object? value, String path, List<T Function(Object? value, String path)> readers, String names) {
+  for (final read in readers) {
+    try {
+      return read(value, path);
+    } on AiomFormatException {
+      continue;
+    }
+  }
+  throw AiomFormatException('alternative', path, 'none of \$names fits');
+}
+
+/// Whether the condition [test] (`present`, `equals`, `contains`) on [key]
+/// holds for [value], a JSON object, with [values].
+bool aiomHolds(Object? value, String test, String key, List<Object?> values) {
+  final v = value is Map ? value[key] : null;
+  return switch (test) {
+    'present' => v != null,
+    'equals' => v != null && values.contains(v),
+    _ => v is List && v.any(values.contains),
+  };
+}
+
+/// [value] when it lies from [minimum] to [maximum], else a `range` error.
+T aiomRange<T extends num>(T value, String path, num? minimum, num? maximum) =>
+    (minimum != null && value < minimum) || (maximum != null && value > maximum)
+    ? throw AiomFormatException('range', path, '\$value is outside \${minimum ?? ''}..\${maximum ?? ''}')
+    : value;
+
+/// [value] when it matches [pattern] and has [minLength] to [maxLength]
+/// characters, else a `pattern` error.
+String aiomMatching(String value, String path, {String? pattern, int? minLength, int? maxLength}) {
+  if ((pattern != null && !RegExp(pattern).hasMatch(value)) ||
+      (minLength != null && value.length < minLength) ||
+      (maxLength != null && value.length > maxLength)) {
+    throw AiomFormatException('pattern', path, '\$value does not fit');
+  }
+  return value;
+}
+
+/// [value] when it is [constant], else a `const` error.
+T aiomExactly<T>(Object? value, String path, T constant) =>
+    value == constant ? constant : throw AiomFormatException('const', path, '\$value is not \$constant');
+
+/// [value] as a JSON object whose values are read with [read], else a
+/// `typeMismatch`.
+Map<String, T> aiomStringMap<T>(Object? value, String path, T Function(Object? value, String path) read) {
+  final map = aiomMap(value, path);
+  return {for (final e in map.entries) e.key: read(e.value, aiomPointer(path, e.key))};
+}
+
+/// [value] when its JSON type is one of [types] (`object`, `array`,
+/// `string`, `integer`, `number`, `boolean`), else a `typeMismatch`.
+Object aiomUnion(Object? value, String path, List<String> types) {
+  final fits = types.any(
+    (t) => switch (t) {
+      'object' => value is Map,
+      'array' => value is List,
+      'string' => value is String,
+      'integer' => value is int,
+      'number' => value is num,
+      'boolean' => value is bool,
+      _ => false,
+    },
+  );
+  if (value == null || !fits) {
+    throw AiomFormatException('typeMismatch', path, 'expected \${types.join(' or ')}');
+  }
+  return value;
+}
+
+/// A `keyPattern` issue for each key of [map] that does not match [pattern].
+List<AiomIssue> aiomKeyPattern(Map<String, Object?>? map, String pattern, String path) => [
+  for (final key in map?.keys ?? const <String>[])
+    if (!RegExp(pattern).hasMatch(key)) AiomIssue('keyPattern', aiomPointer(path, key), '\$key does not match \$pattern'),
+];
+
+/// A `const` issue when [value] is set and not [constant].
+List<AiomIssue> aiomConstIssue(Object? value, Object constant, String path) =>
+    value == null || value == constant ? const [] : [AiomIssue('const', path, '\$value is not \$constant')];
+
+/// Whether [read] reads [value]: a conditional rule's alternative.
+bool aiomFits(Object? value, Object? Function(Object? value, String path) read) {
+  try {
+    read(value, '');
+    return true;
+  } on AiomFormatException {
+    return false;
+  }
+}
+
+/// One consequence of a conditional rule ([AiomRule]) on the field [key].
+class AiomRequire {
+  /// [key] must be present.
+  const AiomRequire.present(this.key) : kind = 'present', pattern = null, alternatives = const [], exclusive = false;
+
+  /// [key] must be absent.
+  const AiomRequire.absent(this.key) : kind = 'absent', pattern = null, alternatives = const [], exclusive = false;
+
+  /// [key], when set, matches [pattern].
+  const AiomRequire.pattern(this.key, String this.pattern) : kind = 'pattern', alternatives = const [], exclusive = false;
+
+  /// [key], when set, is one of [alternatives] (exactly one when
+  /// [exclusive]).
+  const AiomRequire.alternatives(this.key, this.alternatives, {required this.exclusive})
+    : kind = 'alternatives',
+      pattern = null;
+
+  /// `present`, `absent`, `pattern` or `alternatives`.
+  final String kind;
+
+  /// The field's key.
+  final String key;
+
+  /// The pattern of a `pattern` consequence.
+  final String? pattern;
+
+  /// The tests of an `alternatives` consequence, one per alternative.
+  final List<bool Function(Object? value)> alternatives;
+
+  /// Whether exactly one alternative must fit (else at least one).
+  final bool exclusive;
+}
+
+/// A conditional rule of a concept: when the condition [test] on [key]
+/// (with [values]) holds, [then] applies (or the record is refused, with
+/// [refuse]), else [otherwise]; [label] names it in the issues.
+class AiomRule {
+  /// Creates a rule.
+  const AiomRule({
+    required this.label,
+    required this.test,
+    required this.key,
+    this.values = const [],
+    this.then = const [],
+    this.otherwise = const [],
+    this.refuse = false,
+  });
+
+  /// The rule as the issues name it (`item_types contains issue`).
+  final String label;
+
+  /// `present`, `equals` or `contains`.
+  final String test;
+
+  /// The tested field's key.
+  final String key;
+
+  /// The values an `equals` or `contains` condition tests for.
+  final List<Object?> values;
+
+  /// What applies when the condition holds.
+  final List<AiomRequire> then;
+
+  /// What applies when it does not.
+  final List<AiomRequire> otherwise;
+
+  /// Whether a record the condition holds for is refused.
+  final bool refuse;
+}
+
+/// The problems of [json], a record's JSON form, against its conditional
+/// [rules], each at its field's JSON Pointer under [path] (`ruleRequired`,
+/// `ruleAbsent`, `rulePattern`, `ruleAlternative`; `ruleRefused` at [path]),
+/// the message naming the rule.
+List<AiomIssue> aiomRules(Map<String, Object?> json, String path, List<AiomRule> rules) {
+  final out = <AiomIssue>[];
+  for (final r in rules) {
+    final holds = aiomHolds(json, r.test, r.key, r.values);
+    if (holds && r.refuse) {
+      out.add(AiomIssue('ruleRefused', path, 'when \${r.label}: refused'));
+      continue;
+    }
+    for (final q in holds ? r.then : r.otherwise) {
+      final v = json[q.key];
+      final at = aiomPointer(path, q.key);
+      switch (q.kind) {
+        case 'present':
+          if (v == null) {
+            out.add(AiomIssue('ruleRequired', at, 'when \${r.label}: \${q.key} is required'));
+          }
+        case 'absent':
+          if (v != null) {
+            out.add(AiomIssue('ruleAbsent', at, 'when \${r.label}: \${q.key} is not allowed'));
+          }
+        case 'pattern':
+          if (v is String && !RegExp(q.pattern!).hasMatch(v)) {
+            out.add(AiomIssue('rulePattern', at, 'when \${r.label}: \$v does not match \${q.pattern}'));
+          }
+        default:
+          if (v != null) {
+            final fits = q.alternatives.where((m) => m(v)).length;
+            if (q.exclusive ? fits != 1 : fits == 0) {
+              out.add(AiomIssue('ruleAlternative', at, 'when \${r.label}: \${q.key} fits \$fits of its alternatives'));
+            }
+          }
+      }
+    }
+  }
+  return out;
+}
 ''';

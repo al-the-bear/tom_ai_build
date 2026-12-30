@@ -4,9 +4,9 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 
 | Output | What |
 | --- | --- |
-| `tom_aiom_dart/lib/<model>.dart` | one library per model: the classes of the concepts that target Dart and of the records inside them, with `fromJson` / `toJson`, `validate()`, the file location (`storage`, `locate`), the write discipline, the relations and the derived fields as constants; no file I/O. A concept whose targets leave Dart out gets no class: the todo record (decision BP-16) |
+| `tom_aiom_dart/lib/<model>.dart` | one library per model: the classes of the concepts that target Dart and of the records inside them, with `fromJson` / `toJson`, `validate()`, the file location (`storage`, `locations`, `locate`), the write discipline, the relations and the derived fields as constants; no file I/O. A concept whose targets leave Dart out gets no class: the todo record (decision BP-16) |
 | `tom_aiom_dart/lib/src/aiom_support.dart`, `lib/tom_aiom_dart.dart` | the types and readers every model library shares, and the package's barrel |
-| `tom_aiom_ts/src/<model>.ts` | the same per model for every concept targeting TypeScript, the todo record included: classes with `fromJson` / `toJson`, `validate()`, the storage, write discipline, relations and derived fields as statics; enums as string unions with their values; no file I/O. `tsc` writes the declarations (`dist/src/*.d.ts`) |
+| `tom_aiom_ts/src/<model>.ts` | the same per model for every concept targeting TypeScript, the todo record included: classes with `fromJson` / `toJson`, `validate()`, the storage and locations, write discipline, relations and derived fields as statics; enums as string unions with their values; no file I/O. `tsc` writes the declarations (`dist/src/*.d.ts`) |
 | `tom_aiom_ts/src/aiom_support.ts`, `src/index.ts` | the shared types and readers (the same error codes and JSON Pointers as the Dart side) and the barrel |
 | `tom_aiom_ts/tests/generated/<model>.test.ts` | per class the JSON round trip of a full and a minimal sample, unknown fields (kept or refused), each required field, a type mismatch, the value domains and patterns; run by `npm test` |
 | `schemas/<model>/<concept>.schema.json` | the JSON schema of every stored concept that targets `schema` and has a YAML or JSON file, written with the base's `JsonSchemaWriter` |
@@ -18,6 +18,20 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 | `dart run bin/aiomgen.dart generate --check` | writes nothing; fails when a committed output differs from a fresh run (stale, edited by hand, missing, or no longer written) |
 
 `--root` names the `tom_ai_om` folder (default: the folder above the generator). The definition is read with the analyzer: run `dart pub get` in `tom_aiom_definition` first; the TypeScript output is formatted with `tom_aiom_ts`'s prettier: run `npm install` there first (without it the run writes nothing and says so).
+
+**The vocabulary is typed alike in both languages.** Beside the plain fields the emitters type every construct of `tom_om_generator_base`'s vocabulary the same way in Dart and TypeScript:
+
+| Construct | Dart | TypeScript |
+| --- | --- | --- |
+| alternatives (`@OneOf`, `@AnyOf`) and a field's conditional choice (`@When` with `thenIs` / `elseIs`) | a sealed class family `<Owner><Field>` with one final class per alternative (`value`, `alternative`); `<Family>.fromJson` tries the alternatives in order (the choice: by its condition) and throws `alternative` when none fits | a tagged union `{ alternative, value }` and an object of the same name with `fromJson`, `toJson`, `validate` |
+| union types (`@UnionOf`) | `Object`, its JSON type checked on read (`typeMismatch`) | the union of the JSON types |
+| maps (`Map<String, T>`) | `Map<String, T>`, the key pattern checked by `validate()` (`keyPattern`) | `Record<string, T>` |
+| constants (`@Field(constValue:)`) | `validate()` reports `const` | the same |
+| media types (`@Field(mediaType:)`) | `mediaTypes`, by key | the same, as a static |
+| conditional rules (`@When` on a concept) | `validate()` reports `ruleRequired`, `ruleAbsent`, `rulePattern`, `ruleAlternative`, `ruleRefused`, the message naming the rule | the same |
+| several locations (`@StoredIn` repeated) | `locations` (name, path, base, format, tracked) beside `storage`, and `locate(name, values)` | the same, as statics |
+
+The fixture definition's `Item` and `ItemList` carry each construct; the generated code is compiled and run in both languages, and the two probes print the same lines.
 
 **Generated outputs are never edited by hand:** a change goes into the definition or this generator, and `aiomgen generate` writes the outputs again.
 

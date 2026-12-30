@@ -91,7 +91,7 @@ export interface AiomDerivedField {
 /** A record that cannot be read: the shared error code and the JSON Pointer of the field, the same in every language. */
 export class AiomFormatError extends Error {
   /**
-   * @param code `typeMismatch`, `required`, `enumValue` or `unknownField`.
+   * @param code `typeMismatch`, `required`, `enumValue`, `unknownField` or `alternative`.
    * @param path The JSON Pointer of the field.
    * @param detail What is wrong, for a person.
    */
@@ -104,7 +104,10 @@ export class AiomFormatError extends Error {
   }
 }
 
-/** A problem of a read record: the shared code (`pattern` or `enumValue`) and the JSON Pointer of the field. */
+/**
+ * A problem of a read record: the shared code (`pattern`, `enumValue`, `keyPattern`, `const` or a rule's `rule...`)
+ * and the JSON Pointer of the field.
+ */
 export interface AiomIssue {
   readonly code: string;
   readonly path: string;
@@ -242,5 +245,215 @@ export function aiomValues(value: string | undefined, values: readonly string[],
   return value === undefined || values.includes(value)
     ? []
     : [{ code: 'enumValue', path, message: `\${value} is none of \${values.join(', ')}` }];
+}
+
+/** A location of a concept's file among several: its name beside the storage. */
+export interface AiomLocation extends AiomStorage {
+  /** The location's name (`own`, `archived`); null for a concept with one unnamed location. */
+  readonly name: string | null;
+}
+
+/** The location of `locations` named `name`; throws naming the known ones when none is. */
+export function aiomLocation(locations: readonly AiomLocation[], name: string): AiomLocation {
+  const found = locations.find((l) => l.name === name);
+  if (found === undefined) {
+    throw new Error(`no location named \${name} (\${locations.map((l) => l.name).join(', ')})`);
+  }
+  return found;
+}
+
+/**
+ * The value the first of `readers` reads from `value`; an `alternative` error naming the alternatives `names` when
+ * none does.
+ */
+export function aiomFirst<T>(value: unknown, path: string, readers: readonly AiomReader<T>[], names: string): T {
+  for (const read of readers) {
+    try {
+      return read(value, path);
+    } catch (e) {
+      if (!(e instanceof AiomFormatError)) {
+        throw e;
+      }
+    }
+  }
+  throw new AiomFormatError('alternative', path, `none of \${names} fits`);
+}
+
+/** Whether the condition `test` (`present`, `equals`, `contains`) on `key` holds for the JSON object `value`. */
+export function aiomHolds(value: unknown, test: string, key: string, values: readonly unknown[]): boolean {
+  const v =
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+      ? (value as Record<string, unknown>)[key]
+      : undefined;
+  if (test === 'present') {
+    return v !== undefined && v !== null;
+  }
+  if (test === 'equals') {
+    return v !== undefined && v !== null && values.includes(v);
+  }
+  return Array.isArray(v) && v.some((e) => values.includes(e));
+}
+
+/** `value` when it lies from `minimum` to `maximum`, else a `range` error. */
+export function aiomRange(value: number, path: string, minimum: number | null, maximum: number | null): number {
+  if ((minimum !== null && value < minimum) || (maximum !== null && value > maximum)) {
+    throw new AiomFormatError('range', path, `\${value} is outside \${minimum ?? ''}..\${maximum ?? ''}`);
+  }
+  return value;
+}
+
+/** `value` when it matches `pattern` and has `minLength` to `maxLength` characters, else a `pattern` error. */
+export function aiomMatching(
+  value: string,
+  path: string,
+  options: { readonly pattern?: string; readonly minLength?: number; readonly maxLength?: number },
+): string {
+  if (
+    (options.pattern !== undefined && !new RegExp(options.pattern).test(value)) ||
+    (options.minLength !== undefined && value.length < options.minLength) ||
+    (options.maxLength !== undefined && value.length > options.maxLength)
+  ) {
+    throw new AiomFormatError('pattern', path, `\${value} does not fit`);
+  }
+  return value;
+}
+
+/** `value` when it is `constant`, else a `const` error. */
+export function aiomExactly<T>(value: unknown, path: string, constant: T): T {
+  if (value !== constant) {
+    throw new AiomFormatError('const', path, `\${String(value)} is not \${String(constant)}`);
+  }
+  return constant;
+}
+
+/** `value` as a JSON object whose values are read with `read`, else a `typeMismatch`. */
+export function aiomStringMap<T>(value: unknown, path: string, read: AiomReader<T>): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const [key, v] of Object.entries(aiomObject(value, path))) {
+    out[key] = read(v, aiomPointer(path, key));
+  }
+  return out;
+}
+
+/**
+ * `value` when its JSON type is one of `types` (`object`, `array`, `string`, `integer`, `number`, `boolean`), else a
+ * `typeMismatch`.
+ */
+export function aiomUnion(value: unknown, path: string, types: readonly string[]): unknown {
+  const fits = types.some((t) => {
+    switch (t) {
+      case 'object':
+        return typeof value === 'object' && value !== null && !Array.isArray(value);
+      case 'array':
+        return Array.isArray(value);
+      case 'string':
+        return typeof value === 'string';
+      case 'integer':
+        return typeof value === 'number' && Number.isInteger(value);
+      case 'number':
+        return typeof value === 'number';
+      case 'boolean':
+        return typeof value === 'boolean';
+      default:
+        return false;
+    }
+  });
+  if (value === undefined || value === null || !fits) {
+    throw new AiomFormatError('typeMismatch', path, `expected \${types.join(' or ')}`);
+  }
+  return value;
+}
+
+/** A `keyPattern` issue for each key of `map` that does not match `pattern`. */
+export function aiomKeyPattern(map: Readonly<Record<string, unknown>> | undefined, pattern: string, path: string): AiomIssue[] {
+  return Object.keys(map ?? {})
+    .filter((key) => !new RegExp(pattern).test(key))
+    .map((key) => ({ code: 'keyPattern', path: aiomPointer(path, key), message: `\${key} does not match \${pattern}` }));
+}
+
+/** A `const` issue when `value` is set and not `constant`. */
+export function aiomConstIssue(value: unknown, constant: unknown, path: string): AiomIssue[] {
+  return value === undefined || value === constant
+    ? []
+    : [{ code: 'const', path, message: `\${String(value)} is not \${String(constant)}` }];
+}
+
+/** Whether `read` reads `value`: a conditional rule's alternative. */
+export function aiomFits(value: unknown, read: AiomReader<unknown>): boolean {
+  try {
+    read(value, '');
+    return true;
+  } catch (e) {
+    if (e instanceof AiomFormatError) {
+      return false;
+    }
+    throw e;
+  }
+}
+
+/** One consequence of a conditional rule on the field `key`. */
+export interface AiomRequire {
+  /** `present`, `absent`, `pattern` or `alternatives`. */
+  readonly kind: 'present' | 'absent' | 'pattern' | 'alternatives';
+  /** The field's key. */
+  readonly key: string;
+  /** The pattern of a `pattern` consequence. */
+  readonly pattern?: string;
+  /** The tests of an `alternatives` consequence, one per alternative. */
+  readonly alternatives?: readonly ((value: unknown) => boolean)[];
+  /** Whether exactly one alternative must fit (else at least one). */
+  readonly exclusive?: boolean;
+}
+
+/** A conditional rule of a concept. */
+export interface AiomRule {
+  /** The rule as the issues name it (`item_types contains issue`). */
+  readonly label: string;
+  /** `present`, `equals` or `contains`. */
+  readonly test: string;
+  /** The tested field's key. */
+  readonly key: string;
+  /** The values an `equals` or `contains` condition tests for. */
+  readonly values?: readonly unknown[];
+  /** What applies when the condition holds. */
+  readonly then?: readonly AiomRequire[];
+  /** What applies when it does not. */
+  readonly otherwise?: readonly AiomRequire[];
+  /** Whether a record the condition holds for is refused. */
+  readonly refuse?: boolean;
+}
+
+/**
+ * The problems of `json`, a record's JSON form, against its conditional `rules`, each at its field's JSON Pointer under
+ * `path` (`ruleRequired`, `ruleAbsent`, `rulePattern`, `ruleAlternative`; `ruleRefused` at `path`), the message naming
+ * the rule.
+ */
+export function aiomRules(json: Readonly<Record<string, unknown>>, path: string, rules: readonly AiomRule[]): AiomIssue[] {
+  const out: AiomIssue[] = [];
+  for (const r of rules) {
+    const holds = aiomHolds(json, r.test, r.key, r.values ?? []);
+    if (holds && r.refuse) {
+      out.push({ code: 'ruleRefused', path, message: `when \${r.label}: refused` });
+      continue;
+    }
+    for (const q of (holds ? r.then : r.otherwise) ?? []) {
+      const v = json[q.key];
+      const at = aiomPointer(path, q.key);
+      const set = v !== undefined && v !== null;
+      if (q.kind === 'present' && !set) {
+        out.push({ code: 'ruleRequired', path: at, message: `when \${r.label}: \${q.key} is required` });
+      } else if (q.kind === 'absent' && set) {
+        out.push({ code: 'ruleAbsent', path: at, message: `when \${r.label}: \${q.key} is not allowed` });
+      } else if (q.kind === 'pattern' && typeof v === 'string' && !new RegExp(q.pattern ?? '').test(v)) {
+        out.push({ code: 'rulePattern', path: at, message: `when \${r.label}: \${v} does not match \${q.pattern}` });
+      } else if (q.kind === 'alternatives' && set) {
+        const fits = (q.alternatives ?? []).filter((m) => m(v)).length;
+        if (q.exclusive ? fits !== 1 : fits === 0) {
+          out.push({ code: 'ruleAlternative', path: at, message: `when \${r.label}: \${q.key} fits \${fits} of its alternatives` });
+        }
+      }
+    }
+  }
+  return out;
 }
 ''';

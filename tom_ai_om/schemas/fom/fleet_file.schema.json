@@ -120,6 +120,7 @@
       "additionalProperties": true
     },
     "FleetShell": {
+      "description": "How a bash command is started on a host.",
       "type": "string",
       "enum": [
         "bash",

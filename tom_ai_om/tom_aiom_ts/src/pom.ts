@@ -8,6 +8,7 @@
 import {
   AiomDerivedField,
   AiomIssue,
+  AiomLocation,
   AiomRelation,
   AiomStorage,
   AiomWriteMode,
@@ -17,6 +18,8 @@ import {
   aiomExtra,
   aiomInt,
   aiomList,
+  aiomLocate,
+  aiomLocation,
   aiomObject,
   aiomOptional,
   aiomPattern,
@@ -76,7 +79,10 @@ export class TodoAddress {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     void path;
     return [];
@@ -117,7 +123,10 @@ export class TodoChatVariables {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     void path;
     return [];
@@ -189,7 +198,10 @@ export class TodoDecision {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [...(this.actions ?? []).flatMap((e, i) => e.validate(aiomPointer(aiomPointer(path, 'actions'), i)))];
   }
@@ -323,7 +335,10 @@ export class TodoDecisionAction {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomPattern(this.id, '^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$', aiomPointer(path, 'id')),
@@ -371,6 +386,17 @@ export class TodoFile {
     format: 'yaml',
     tracked: true,
   };
+  /** Every location of the file, in declaration order; `storage` is the first. */
+  static readonly locations: readonly AiomLocation[] = [
+    { name: null, path: 'quests/{quest}/todos.{quest}.todo.yaml', base: 'ai', format: 'yaml', tracked: true },
+  ];
+  /**
+   * The path of the location named `location` with its placeholders filled from `values`;
+   * throws for an unknown location or a placeholder `values` does not give.
+   */
+  static locate(location: string, values: Readonly<Record<string, string>>): string {
+    return aiomLocate(aiomLocation(TodoFile.locations, location), values);
+  }
   /** How a writer changes the file. */
   static readonly writeMode: AiomWriteMode = 'documentEdit';
   /** The fields that refer to records of a concept. */
@@ -441,7 +467,10 @@ export class TodoFile {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...(this.scope?.validate(aiomPointer(path, 'scope')) ?? []),
@@ -523,7 +552,10 @@ export class TodoFiledBy {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomPattern(
@@ -678,7 +710,10 @@ export class TodoIssue {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomValues(this.severity, ['critical', 'high', 'normal', 'low'], aiomPointer(path, 'severity')),
@@ -744,7 +779,10 @@ export class TodoIssueMigratedFrom {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [...aiomPattern(this.repo, '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$', aiomPointer(path, 'repo'))];
   }
@@ -790,7 +828,10 @@ export class TodoIssueMirror {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomPattern(
@@ -848,7 +889,10 @@ export class TodoIssueReport {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [...aiomPattern(this.repo, '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$', aiomPointer(path, 'repo'))];
   }
@@ -917,7 +961,10 @@ export class TodoIssueTests {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomPattern(this.project, '^[A-Za-z0-9][A-Za-z0-9_.-]*$', aiomPointer(path, 'project')),
@@ -1029,7 +1076,10 @@ export class TodoMail {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     void path;
     return [];
@@ -1076,7 +1126,10 @@ export class TodoMembership {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     void path;
     return [];
@@ -1197,7 +1250,10 @@ export class TodoOnDone {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...(this.action ?? []).flatMap((e, i) =>
@@ -1283,7 +1339,10 @@ export class TodoOnEvent {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomValues(this.when, ['status', 'flow', 'member_added'], aiomPointer(path, 'when')),
@@ -1355,7 +1414,10 @@ export class TodoPeople {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...(this.from?.validate(aiomPointer(path, 'from')) ?? []),
@@ -1428,7 +1490,10 @@ export class TodoProcessEntry {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomPattern(this.process, '^[A-Za-z0-9][A-Za-z0-9_-]*$', aiomPointer(path, 'process')),
@@ -2409,7 +2474,10 @@ export class TodoRecord {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomPattern(this.ref, '^[A-Za-z0-9][A-Za-z0-9_-]*/[^/\\s]+$', aiomPointer(path, 'ref')),
@@ -2575,7 +2643,10 @@ export class TodoReference {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     void path;
     return [];
@@ -2621,7 +2692,10 @@ export class TodoRelated {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     void path;
     return [];
@@ -2748,7 +2822,10 @@ export class TodoRemind {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomValues(this.rule, ['after', 'daily', 'weekly', 'monthly', 'yearly'], aiomPointer(path, 'rule')),
@@ -2832,7 +2909,10 @@ export class TodoReminder {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [...aiomPattern(this.time, '^\\d{2}:\\d{2}$', aiomPointer(path, 'time'))];
   }
@@ -2958,7 +3038,10 @@ export class TodoRepeat {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomValues(this.rule, ['manual', 'after', 'daily', 'weekly', 'monthly', 'yearly'], aiomPointer(path, 'rule')),
@@ -3043,7 +3126,10 @@ export class TodoScope {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     void path;
     return [];
@@ -3134,7 +3220,10 @@ export class TodoSpec {
     return { ...out, ...this.extraFields };
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomValues(this.form, ['change', 'candidate', 'negotiation', 'fork', 'product'], aiomPointer(path, 'form')),
@@ -3208,7 +3297,10 @@ export class TodoSpecGenerated {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     void path;
     return [];
@@ -3293,7 +3385,10 @@ export class TodoSpecNeededBy {
     return out;
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     void path;
     return [];

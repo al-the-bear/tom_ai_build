@@ -11,7 +11,7 @@ import 'src/aiom_support.dart';
 /// The FOM's format major version.
 const int fomFormatMajor = 16;
 
-/// The values of FleetShell.
+/// How a bash command is started on a host.
 enum FleetShell {
   /// Plain bash (macOS, Linux).
   bash,
@@ -82,6 +82,24 @@ class FleetFile {
     tracked: true,
   );
 
+  /// Every location of the file, in declaration order; [storage] is the
+  /// first.
+  static const List<AiomLocation> locations = [
+    AiomLocation(
+      name: null,
+      path: '.tom/fleet.yaml',
+      base: AiomPathBase.tomRoot,
+      format: AiomFileFormat.yaml,
+      tracked: true,
+    ),
+  ];
+
+  /// The path of the location named [location] with its placeholders filled
+  /// from [values]; an [ArgumentError] for an unknown location or a
+  /// placeholder [values] does not give.
+  static String locate(String location, Map<String, String> values) =>
+      aiomLocation(locations, location).locate(values);
+
   /// How a writer changes the file.
   static const AiomWriteMode writeMode = AiomWriteMode.documentEdit;
 
@@ -127,8 +145,9 @@ class FleetFile {
     ...extraFields,
   };
 
-  /// The record's problems (`pattern`, `enumValue`), each at its field's
-  /// JSON Pointer under [path]; empty when it is valid.
+  /// The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`,
+  /// the conditional rules' `rule...` codes), each at its field's JSON
+  /// Pointer under [path]; empty when it is valid.
   List<AiomIssue> validate([String path = '']) => [
     ...aiomPattern(
       driver,
@@ -254,8 +273,9 @@ class FleetHost {
     ...extraFields,
   };
 
-  /// The record's problems (`pattern`, `enumValue`), each at its field's
-  /// JSON Pointer under [path]; empty when it is valid.
+  /// The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`,
+  /// the conditional rules' `rule...` codes), each at its field's JSON
+  /// Pointer under [path]; empty when it is valid.
   List<AiomIssue> validate([String path = '']) => [
     ...aiomPattern(id, r'^[a-z0-9][a-z0-9_-]*$', aiomPointer(path, 'id')),
     ...aiomPattern(ssh, r'^[^@\s]+@[^@\s]+$', aiomPointer(path, 'ssh')),

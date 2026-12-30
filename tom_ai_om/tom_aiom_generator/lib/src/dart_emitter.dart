@@ -9,6 +9,7 @@ library;
 
 import 'package:tom_om_generator_base/tom_om_generator_base.dart';
 
+import 'alternatives.dart';
 import 'dart_support.dart';
 import 'definition.dart';
 
@@ -16,6 +17,9 @@ import 'definition.dart';
 /// not have one of them.
 const Set<String> reservedFieldNames = {
   'storage',
+  'locations',
+  'locate',
+  'mediaTypes',
   'writeMode',
   'relations',
   'derivedFields',
@@ -100,6 +104,204 @@ String _dartString(String s) =>
 
 String _rawPattern(String s) => s.contains("'") ? _dartString(s) : "r'$s'";
 
+/// [v] (a string, number or boolean) as a Dart literal.
+String _literal(Object? v) => v is String ? _dartString(v) : '$v';
+
+/// The Dart type of a value of [s].
+String dartShapeType(AiomDefinition definition, ShapeSpec s) => switch (s.kind) {
+  ShapeKind.type => s.target!,
+  ShapeKind.list => 'List<${s.element == null ? 'Object?' : dartShapeType(definition, s.element!)}>',
+  ShapeKind.string => 'String',
+  ShapeKind.integer => 'int',
+  ShapeKind.number => 'num',
+  ShapeKind.boolean => 'bool',
+  ShapeKind.constant => switch (s.value) {
+    String() => 'String',
+    int() => 'int',
+    num() => 'double',
+    _ => 'bool',
+  },
+};
+
+/// The expression reading a value of [s] from [v] at the JSON Pointer [p]:
+/// it throws an `AiomFormatException` when the value does not fit.
+String dartShapeRead(AiomDefinition definition, ShapeSpec s, String v, String p, [int depth = 0]) {
+  String bounded(String read) => s.minimum == null && s.maximum == null
+      ? read
+      : 'aiomRange($read, $p, ${s.minimum ?? 'null'}, ${s.maximum ?? 'null'})';
+  switch (s.kind) {
+    case ShapeKind.type:
+      final t = s.target!;
+      return definition.enums.containsKey(t) ? 'aiomEnum($v, $p, $t.values)' : '$t.fromJson(aiomMap($v, $p), $p)';
+    case ShapeKind.list:
+      final e = 'e$depth';
+      final q = 'q$depth';
+      final element = s.element == null ? e : dartShapeRead(definition, s.element!, e, q, depth + 1);
+      return 'aiomList($v, $p, ($e, $q) => $element)';
+    case ShapeKind.string:
+      final named = [
+        if (s.pattern != null) 'pattern: ${_rawPattern(s.pattern!)}',
+        if (s.minLength != null) 'minLength: ${s.minLength}',
+        if (s.maxLength != null) 'maxLength: ${s.maxLength}',
+      ];
+      return named.isEmpty ? 'aiomString($v, $p)' : 'aiomMatching(aiomString($v, $p), $p, ${named.join(', ')})';
+    case ShapeKind.integer:
+      return bounded('aiomInt($v, $p)');
+    case ShapeKind.number:
+      return bounded('aiomNum($v, $p)');
+    case ShapeKind.boolean:
+      return 'aiomBool($v, $p)';
+    case ShapeKind.constant:
+      return 'aiomExactly($v, $p, ${_literal(s.value)})';
+  }
+}
+
+/// The JSON form of [expr], a value of [s].
+String dartShapeWrite(AiomDefinition definition, ShapeSpec s, String expr) {
+  switch (s.kind) {
+    case ShapeKind.type:
+      return definition.enums.containsKey(s.target) ? '$expr.name' : '$expr.toJson()';
+    case ShapeKind.list:
+      final inner = s.element == null ? 'e' : dartShapeWrite(definition, s.element!, 'e');
+      return inner == 'e' ? expr : '[for (final e in $expr) $inner]';
+    default:
+      return expr;
+  }
+}
+
+/// A sealed class family: the base with `fromJson`, `alternative`, `toJson`
+/// and `validate`, and one final class per alternative.
+class _FamilyEmitter {
+  _FamilyEmitter(this.definition, this.family);
+
+  final AiomDefinition definition;
+  final AltFamily family;
+
+  String source() {
+    final f = family.field;
+    final name = family.name;
+    final doc = f.spec.doc ?? f.docComment;
+    final what = family.picker == null
+        ? 'one of its alternatives (${family.cases.map((c) => '`${c.name}`').join(', ')})'
+        : 'a ${family.picker!.thenIs ?? '(none)'} record when ${_condition(family.picker!)}, else a ${family.picker!.elseIs ?? '(none)'} record';
+    final b = StringBuffer()
+      ..write(
+        _docComment(
+          'A value of ${family.owner.name}.${f.name}: $what.${doc.trim().isEmpty ? '' : '\n\n${doc.trim()}'}',
+        ),
+      )
+      ..writeln('sealed class $name {')
+      ..writeln('  /// The alternative.')
+      ..writeln('  const $name();')
+      ..writeln()
+      ..write(_fromJson())
+      ..writeln()
+      ..writeln('  /// The alternative\'s name.')
+      ..writeln('  String get alternative;')
+      ..writeln()
+      ..writeln('  /// The value\'s JSON form.')
+      ..writeln('  Object? toJson();')
+      ..writeln()
+      ..writeln('  /// The value\'s problems, at its JSON Pointer [path].')
+      ..writeln("  List<AiomIssue> validate([String path = '']) => const [];")
+      ..writeln('}');
+    for (final c in family.cases) {
+      b
+        ..writeln()
+        ..write(_case(c));
+    }
+    return b.toString();
+  }
+
+  String _condition(WhenSpec w) {
+    final key = _keyIn(w.field);
+    return switch (w.test) {
+      ConditionTest.present => '`$key` is present',
+      ConditionTest.equals => '`$key` equals ${w.values.join(' or ')}',
+      ConditionTest.contains => '`$key` contains ${w.values.join(' or ')}',
+    };
+  }
+
+  /// The key of [field] in the classes a conditional choice chooses.
+  String _keyIn(String field) {
+    final w = family.picker!;
+    for (final c in [w.thenIs, w.elseIs].whereType<String>()) {
+      for (final f in definition.classes[c]?.fields ?? const <ModelField>[]) {
+        if (f.name == field) return f.spec.key;
+      }
+    }
+    return field;
+  }
+
+  String _fromJson() {
+    final name = family.name;
+    final b = StringBuffer();
+    final picker = family.picker;
+    if (picker == null) {
+      b
+        ..writeln('  /// Reads the value: the first alternative that fits, in declaration')
+        ..writeln('  /// order; an `alternative` error when none does.')
+        ..writeln("  factory $name.fromJson(Object? value, [String path = '']) => aiomFirst<$name>(value, path, [");
+      for (final c in family.cases) {
+        b.writeln('    (v, p) => ${c.dartClass(name)}(${dartShapeRead(definition, c.shape, 'v', 'p')}),');
+      }
+      b.writeln('  ], ${_dartString(family.names)});');
+      return b.toString();
+    }
+    String branch(AltCase? c) => c == null
+        ? "throw AiomFormatException('alternative', path, 'no record for this value')"
+        : '${c.dartClass(name)}(${dartShapeRead(definition, c.shape, 'value', 'path')})';
+    b
+      ..writeln('  /// Reads the value: a ${picker.thenIs ?? '(none)'} record when ${_condition(picker)}, else a')
+      ..writeln('  /// ${picker.elseIs ?? '(none)'} record; an `alternative` error when that side has none.')
+      ..writeln("  factory $name.fromJson(Object? value, [String path = '']) =>")
+      ..writeln(
+        '      aiomHolds(value, ${_dartString(picker.test.name)}, ${_dartString(_keyIn(picker.field))}, const [${picker.values.map(_literal).join(', ')}])',
+      )
+      ..writeln('      ? ${branch(family.pickerCases.first)}')
+      ..writeln('      : ${branch(family.pickerCases.last)};');
+    return b.toString();
+  }
+
+  String _case(AltCase c) {
+    final type = dartShapeType(definition, c.shape);
+    final validates = _validates(c.shape);
+    final b = StringBuffer()
+      ..writeln('/// ${family.name}\'s `${c.name}` alternative.')
+      ..writeln('final class ${c.dartClass(family.name)} extends ${family.name} {')
+      ..writeln('  /// The alternative holding [value].')
+      ..writeln('  const ${c.dartClass(family.name)}(this.value);')
+      ..writeln()
+      ..writeln('  /// The value.')
+      ..writeln('  final $type value;')
+      ..writeln()
+      ..writeln('  @override')
+      ..writeln("  String get alternative => '${c.name}';")
+      ..writeln()
+      ..writeln('  @override')
+      ..writeln('  Object? toJson() => ${dartShapeWrite(definition, c.shape, 'value')};');
+    if (validates != null) {
+      b
+        ..writeln()
+        ..writeln('  @override')
+        ..writeln("  List<AiomIssue> validate([String path = '']) => $validates;");
+    }
+    b.writeln('}');
+    return b.toString();
+  }
+
+  /// The validation of a value of [s], or null when it has none.
+  String? _validates(ShapeSpec s) {
+    if (s.kind == ShapeKind.type && definition.classes.containsKey(s.target)) return 'value.validate(path)';
+    if (s.kind == ShapeKind.list &&
+        s.element?.kind == ShapeKind.type &&
+        definition.classes.containsKey(s.element!.target)) {
+      return '[for (final (i, e) in value.indexed) ...e.validate(aiomPointer(path, i))]';
+    }
+    return null;
+  }
+}
+
 class _ModelLibrary {
   _ModelLibrary(this.definition, this.model, this.emitted);
 
@@ -134,6 +336,13 @@ class _ModelLibrary {
       b
         ..writeln()
         ..write(_ClassEmitter(definition, c).source());
+      for (final f in c.fields) {
+        if (altFamilyOf(c, f) case final family?) {
+          b
+            ..writeln()
+            ..write(_FamilyEmitter(definition, family).source());
+        }
+      }
     }
     return b.toString();
   }
@@ -142,9 +351,10 @@ class _ModelLibrary {
     final out = <String>{};
     for (final c in classes) {
       for (final f in c.fields) {
-        final t = stripNullable((f.isList ? f.listElementTypeName : f.typeName) ?? '');
-        final m = definition.modelOf(t);
-        if (m != null && m != model.name) out.add(m);
+        for (final t in fieldTypeNames(f)) {
+          final m = definition.modelOf(t);
+          if (m != null && m != model.name) out.add(m);
+        }
       }
     }
     return out.toList()..sort();
@@ -152,7 +362,7 @@ class _ModelLibrary {
 
   String _enum(ModelEnum e) {
     final b = StringBuffer()
-      ..write(_docComment('The values of ${e.name}.'))
+      ..write(_docComment(e.docComment.isEmpty ? 'The values of ${e.name}.' : e.docComment))
       ..writeln('enum ${e.name} {');
     for (final v in e.values) {
       b
@@ -230,11 +440,23 @@ class _ClassEmitter {
         'Refers to ${r.target}${r.crossQuest ? ' (`<quest>/<id>` across quests)' : ''}.',
       if (f.spec.inverse case final i?)
         'Derived: the inverse of ${i.concept}.${i.field}, kept in step by every writer.',
+      if (f.spec.mediaType case final m?) 'Content: `$m`.',
+      if (f.spec.constName case final c?) 'Always `$c`.',
     ];
     return [if (doc.trim().isNotEmpty) doc.trim(), ...notes].join('\n\n');
   }
 
   String _dartType(ModelField f) {
+    final family = altFamilyOf(cls, f);
+    if (family != null) {
+      return f.isList
+          ? 'List<${family.name}>'
+          : f.isMap
+          ? 'Map<String, ${family.name}>'
+          : family.name;
+    }
+    if (f.spec.unionTypes != null) return f.isMap ? 'Map<String, Object>' : 'Object';
+    if (f.isMap) return 'Map<String, ${_elementType(stripNullable(f.mapValueTypeName ?? 'Object?'))}>';
     if (f.isList) return 'List<${_elementType(stripNullable(f.listElementTypeName ?? 'Object?'))}>';
     if (f.isOpaque) return 'Object';
     return stripNullable(f.typeName);
@@ -261,6 +483,41 @@ class _ClassEmitter {
         ..writeln('    format: AiomFileFormat.${storage.format.name},')
         ..writeln('    tracked: ${storage.tracked},')
         ..writeln('  );');
+    }
+    if (concept.locations.isNotEmpty) {
+      b
+        ..writeln()
+        ..writeln('  /// Every location of the file, in declaration order; [storage] is the')
+        ..writeln('  /// first.')
+        ..writeln('  static const List<AiomLocation> locations = [');
+      for (final l in concept.locations) {
+        b
+          ..writeln('    AiomLocation(')
+          ..writeln('      name: ${l.name == null ? 'null' : _dartString(l.name!)},')
+          ..writeln('      path: ${_dartString(l.path)},')
+          ..writeln('      base: AiomPathBase.${l.base.name},')
+          ..writeln('      format: AiomFileFormat.${l.format.name},')
+          ..writeln('      tracked: ${l.tracked},')
+          ..writeln('    ),');
+      }
+      b
+        ..writeln('  ];')
+        ..writeln()
+        ..writeln('  /// The path of the location named [location] with its placeholders filled')
+        ..writeln('  /// from [values]; an [ArgumentError] for an unknown location or a')
+        ..writeln('  /// placeholder [values] does not give.')
+        ..writeln('  static String locate(String location, Map<String, String> values) =>')
+        ..writeln('      aiomLocation(locations, location).locate(values);');
+    }
+    final media = [
+      for (final f in cls.fields)
+        if (f.spec.mediaType case final m?) '${_dartString(f.spec.key)}: ${_dartString(m)}',
+    ];
+    if (media.isNotEmpty) {
+      b
+        ..writeln()
+        ..writeln('  /// The media type of each text field\'s content, by key.')
+        ..writeln('  static const Map<String, String> mediaTypes = {${media.join(', ')}};');
     }
     if (concept.writeMode case final mode?) {
       b
@@ -308,15 +565,38 @@ class _ClassEmitter {
     b.writeln('    return ${cls.name}(');
     for (final f in cls.fields) {
       final fn = _required(f) ? 'aiomRequired' : 'aiomOptional';
-      b.writeln(
-        '      ${f.name}: $fn(json, ${_dartString(f.spec.key)}, path, ${_reader(f.isList, f.isList ? f.listElementTypeName : f.typeName, f.isOpaque)}),',
-      );
+      b.writeln('      ${f.name}: $fn(json, ${_dartString(f.spec.key)}, path, ${_fieldReader(f)}),');
     }
     if (open) b.writeln('      extraFields: aiomExtra(json, jsonKeys),');
     b
       ..writeln('    );')
       ..writeln('  }');
     return b.toString();
+  }
+
+  /// The reader closure of the field [f]: its family's, its union's, a map
+  /// of its value's, else its type's.
+  String _fieldReader(ModelField f) {
+    final family = altFamilyOf(cls, f);
+    final String one;
+    if (family != null) {
+      one = '(v, p) => ${family.name}.fromJson(v, p)';
+    } else if (f.spec.unionTypes case final types?) {
+      one = '(v, p) => aiomUnion(v, p, const [${types.map((t) => _dartString(t.name)).join(', ')}])';
+    } else if (f.isMap) {
+      one = _reader(false, f.mapValueTypeName, false);
+    } else if (!f.isList && _dartType(f) == 'Object') {
+      // A value of any JSON type (an untyped field): the reader is called for
+      // a present value only.
+      return '(v, p) => v!';
+    } else {
+      return _reader(f.isList, f.isList ? f.listElementTypeName : f.typeName, f.isOpaque);
+    }
+    return f.isList
+        ? '(v, p) => aiomList(v, p, $one)'
+        : f.isMap
+        ? '(v, p) => aiomStringMap(v, p, $one)'
+        : one;
   }
 
   /// The reader closure of a value of type [type] (a list of [type] when
@@ -367,6 +647,15 @@ class _ClassEmitter {
   }
 
   String _writer(ModelField f, String expr) {
+    final family = altFamilyOf(cls, f) != null;
+    final valueType = stripNullable(f.mapValueTypeName ?? '');
+    String inner(String e) => family ? '$e.toJson()' : _valueWriter(valueType, e);
+    if (f.isMap && f.spec.unionTypes == null) {
+      final w = inner('e.value');
+      return w == 'e.value' ? expr : '{for (final e in $expr.entries) e.key: $w}';
+    }
+    if (family) return f.isList ? '[for (final e in $expr) e.toJson()]' : '$expr.toJson()';
+    if (f.spec.unionTypes != null) return expr;
     if (f.isList) {
       final inner = _valueWriter(stripNullable(f.listElementTypeName ?? ''), 'e');
       return inner == 'e' ? expr : '[for (final e in $expr) $inner]';
@@ -380,6 +669,46 @@ class _ClassEmitter {
     if (definition.enums.containsKey(type)) return '$expr.name';
     if (definition.classes.containsKey(type)) return '$expr.toJson()';
     return expr;
+  }
+
+  /// Whether a value of [s] has its own problems (a record, or a list of
+  /// records).
+  bool _hasValidate(ShapeSpec s) => switch (s.kind) {
+    ShapeKind.type => definition.classes.containsKey(s.target),
+    ShapeKind.list => s.element != null && _hasValidate(s.element!),
+    _ => false,
+  };
+
+  String _keyOfField(String name) =>
+      [
+        for (final f in cls.fields)
+          if (f.name == name) f.spec.key,
+      ].firstOrNull ??
+      name;
+
+  /// A conditional rule as an `AiomRule`.
+  String _rule(WhenSpec r) {
+    final key = _keyOfField(r.field);
+    final label = [key, r.test.name, ...r.values.map((v) => '$v')].join(' ');
+    String require(RequireSpec q) {
+      final k = _dartString(_keyOfField(q.field));
+      return switch (q.kind) {
+        RequireKind.present => 'AiomRequire.present($k)',
+        RequireKind.absent => 'AiomRequire.absent($k)',
+        RequireKind.pattern => 'AiomRequire.pattern($k, ${_rawPattern(q.pattern!)})',
+        RequireKind.oneOf || RequireKind.anyOf =>
+          'AiomRequire.alternatives($k, [${q.alternatives!.shapes.map((s) => '(v) => aiomFits(v, (v, p) => ${dartShapeRead(definition, s, 'v', 'p')})').join(', ')}], exclusive: ${q.kind == RequireKind.oneOf})',
+      };
+    }
+
+    final args = [
+      'label: ${_dartString(label)}, test: ${_dartString(r.test.name)}, key: ${_dartString(key)}',
+      if (r.values.isNotEmpty) 'values: [${r.values.map(_literal).join(', ')}]',
+      if (r.then.isNotEmpty) 'then: [${r.then.map(require).join(', ')}]',
+      if (r.otherwise.isNotEmpty) 'otherwise: [${r.otherwise.map(require).join(', ')}]',
+      if (r.refuse) 'refuse: true',
+    ];
+    return 'AiomRule(${args.join(', ')})';
   }
 
   String _validate() {
@@ -416,10 +745,45 @@ class _ClassEmitter {
         }
       }
     }
+    for (final f in cls.fields) {
+      final at = 'aiomPointer(path, ${_dartString(f.spec.key)})';
+      final v = f.name;
+      final family = altFamilyOf(cls, f);
+      if (family != null && family.cases.any((c) => _hasValidate(c.shape))) {
+        if (f.isList) {
+          checks.add(
+            'for (final (i, e) in (${_required(f) ? v : '$v ?? const []'}).indexed) ...e.validate(aiomPointer($at, i))',
+          );
+        } else if (f.isMap) {
+          checks.add(
+            'for (final e in (${_required(f) ? v : '$v ?? const {}'}).entries) ...e.value.validate(aiomPointer($at, e.key))',
+          );
+        } else {
+          checks.add(_required(f) ? '...$v.validate($at)' : '...?$v?.validate($at)');
+        }
+      }
+      if (f.isMap) {
+        if (f.spec.keyPattern case final kp?) checks.add('...aiomKeyPattern($v, ${_rawPattern(kp)}, $at)');
+        final valueType = stripNullable(f.mapValueTypeName ?? '');
+        if (family == null && definition.classes.containsKey(valueType)) {
+          checks.add(
+            'for (final e in (${_required(f) ? v : '$v ?? const {}'}).entries) ...e.value.validate(aiomPointer($at, e.key))',
+          );
+        }
+      }
+      if (f.spec.constName case final c?) {
+        final value = f.isEnum ? (_required(f) ? '$v.name' : '$v?.name') : v;
+        checks.add('...aiomConstIssue($value, ${_literal(c)}, $at)');
+      }
+    }
+    if (concept.rules.isNotEmpty) {
+      checks.add('...aiomRules(toJson(), path, [${concept.rules.map(_rule).join(', ')}])');
+    }
     final b = StringBuffer()
       ..writeln()
-      ..writeln('  /// The record\'s problems (`pattern`, `enumValue`), each at its field\'s')
-      ..writeln('  /// JSON Pointer under [path]; empty when it is valid.');
+      ..writeln('  /// The record\'s problems (`pattern`, `enumValue`, `keyPattern`, `const`,')
+      ..writeln('  /// the conditional rules\' `rule...` codes), each at its field\'s JSON')
+      ..writeln('  /// Pointer under [path]; empty when it is valid.');
     if (checks.isEmpty) {
       b.writeln("  List<AiomIssue> validate([String path = '']) => const [];");
     } else {

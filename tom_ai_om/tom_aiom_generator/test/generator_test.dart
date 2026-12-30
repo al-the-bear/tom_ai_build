@@ -1,6 +1,9 @@
 // The generator on the fixture definition: the definition read into models,
 // the Dart model emitted (and compiled and run), no Dart todo classes
-// (BP-16), the schemas, determinism, --check, the content hash, refusals.
+// (BP-16), the new vocabulary typed alike in both languages (alternatives,
+// unions, conditional rules, maps, constants, media types, locations; the
+// probe pair prints the same lines), the schemas, determinism, --check, the
+// content hash, refusals.
 import 'dart:convert';
 import 'dart:io';
 
@@ -21,7 +24,17 @@ void main() {
     expect(d.models.map((m) => (m.name, m.formatMajor)), [('bkom', 16), ('wsom', 16), ('fom', 16), ('pom', 16)]);
     expect(d.models[2].classes.map((c) => c.name), ['FleetFile', 'FleetHost']);
     expect(d.models[2].enums.map((e) => e.name), ['ShellKind']);
-    expect(d.models[3].classes.map((c) => c.name), ['TodoDecision', 'TodoRecord', 'TrailEntry']);
+    expect(d.models[3].classes.map((c) => c.name), [
+      'Item',
+      'ItemList',
+      'ItemPointer',
+      'PathRef',
+      'TodoDecision',
+      'TodoRecord',
+      'TrailEntry',
+      'UrlRef',
+    ]);
+    expect(d.models[3].enums.map((e) => e.name), ['ItemKind']);
     expect(d.hash, matches(RegExp(r'^[0-9a-f]{64}$')));
     expect(d.hash, contentHash(om.definition));
   });
@@ -167,17 +180,78 @@ void main() {
     expect(check.stale, ['tom_aiom_ts/src/fom.ts']);
   });
 
+  test('AIOMGEN-NEW-1: the new vocabulary is typed alike in Dart and TypeScript', () async {
+    final d = await AiomDefinition.read(om.definition);
+    final dart = emitDart(d).files['lib/pom.dart']!;
+    final ts = emitTypeScript(d).files['src/pom.ts']!;
+    for (final expected in [
+      // Alternatives and the conditional choice: a sealed family per field.
+      'sealed class ItemDay {',
+      'final class ItemDayInteger extends ItemDay {',
+      'final class ItemDayLast extends ItemDay {',
+      "factory ItemDay.fromJson(Object? value, [String path = '']) => aiomFirst<ItemDay>(",
+      'final ItemDay? day;',
+      'final Map<String, ItemGuidelines>? guidelines;',
+      'final List<ItemListItems>? items;',
+      "aiomHolds(value, 'present', 'ref', const [])",
+      // Unions, maps, constants, media types, rules, locations.
+      'final Object? body;',
+      'final Map<String, Object>? values;',
+      'final Map<String, int>? counts;',
+      r"aiomKeyPattern(guidelines, r'^[a-z][a-z_]*$'",
+      "aiomConstIssue(settled, 'yes'",
+      "static const Map<String, String> mediaTypes = {'notes': 'text/markdown'};",
+      'aiomRules(toJson(), path, [',
+      "AiomRule(label: 'kinds contains issue'",
+      'static const List<AiomLocation> locations = [',
+      'static String locate(String location, Map<String, String> values)',
+    ]) {
+      expect(dart, contains(expected), reason: 'Dart: $expected');
+    }
+    for (final expected in [
+      'export type ItemDay =',
+      "| { readonly alternative: 'last'; readonly value: \"last\" }",
+      'export const ItemDay = {',
+      'readonly day?: ItemDay;',
+      'readonly guidelines?: Record<string, ItemGuidelines>;',
+      'readonly items?: ItemListItems[];',
+      'readonly body?: Record<string, unknown> | string;',
+      'readonly values?: Record<string, string | number | boolean>;',
+      'readonly counts?: Record<string, number>;',
+      'aiomKeyPattern(this.guidelines',
+      'aiomConstIssue(this.settled, "yes"',
+      'static readonly mediaTypes: Readonly<Record<string, string>> = { "notes": "text/markdown" };',
+      'aiomRules(this.toJson(), path, [',
+      "{ label: \"kinds contains issue\"",
+      'static readonly locations: readonly AiomLocation[] = [',
+      'static locate(location: string, values: Readonly<Record<string, string>>): string {',
+    ]) {
+      expect(ts, contains(expected), reason: 'TypeScript: $expected');
+    }
+  });
+
   test('AIOMGEN-SCH-1: a schema per stored concept targeting schema with a schema file, and the manifest', () async {
     final d = await AiomDefinition.read(om.definition);
     final schemas = emitSchemas(d);
-    expect(schemas.keys.toSet(), {'fom/fleet_file.schema.json', 'pom/todo_record.schema.json', schemaManifestName});
+    expect(schemas.keys.toSet(), {
+      'fom/fleet_file.schema.json',
+      'pom/item.schema.json',
+      'pom/item_list.schema.json',
+      'pom/todo_record.schema.json',
+      schemaManifestName,
+    });
     final fleet = jsonDecode(schemas['fom/fleet_file.schema.json']!) as Map<String, Object?>;
     expect(fleet[r'$id'], 'https://example.com/fleet.schema.json');
     expect((fleet['properties'] as Map).keys, ['version', 'driver', 'private_names', 'hosts']);
     expect(fleet['additionalProperties'], true);
     final manifest = jsonDecode(schemas[schemaManifestName]!) as Map<String, Object?>;
     expect(manifest['definitionHash'], d.hash);
-    expect(manifest['schemas'], ['fom/fleet_file.schema.json', 'pom/todo_record.schema.json']);
+    expect(manifest['schemas'], [
+      'fom/fleet_file.schema.json',
+      'pom/item.schema.json',
+      'pom/item_list.schema.json',
+      'pom/todo_record.schema.json',
+    ]);
   });
 
   test(
@@ -303,10 +377,31 @@ const _probeOutput = [
   'peers->FleetHost',
   'quests/q1/history/trail.h1.md',
   'missing',
+  '{"id":"TC-abc","kinds":["issue","mail"],"state":"closed","day":"last","reference":{"url":"https://x"},"sets":["note","issue"],"body":{"a":1},"guidelines":{"dart":"packages","Style":["+short"]},"values":{"n":1,"f":true},"counts":{"a":2},"places":{"home":{"path":"/h"}},"notes":"# N","settled":"no"}',
+  'last urlRef itemKindList',
+  'keyPattern at "/guidelines/Style"',
+  'const at "/settled"',
+  'ruleRequired at "/mail_to"',
+  'ruleRequired at "/closed_on"',
+  'alternative /day',
+  'alternative /reference',
+  'typeMismatch /body',
+  'typeMismatch /counts/x',
+  'typeMismatch /values/x',
+  'integer pathRef itemKind',
+  'ruleRefused at ""',
+  'rulePattern at "/id"',
+  'ruleAbsent at "/closed_on"',
+  'ruleAlternative at "/link"',
+  '{"items":[{"id":"p1","ref":"o.yaml"},{"id":"n1"}]}',
+  'itemPointer item',
+  'unknownField /items/0/extra',
+  'own,archived quests/q1/items-archived.q1.yaml text/markdown',
+  'no location',
 ];
 
 const _tsProbe = r'''
-import { AiomFormatError, aiomLocate, FleetFile, FleetHost, TrailEntry } from '../src/index';
+import { AiomFormatError, aiomLocate, FleetFile, FleetHost, Item, ItemList, TrailEntry } from '../src/index';
 
 const fleet = FleetFile.fromJson({
   version: 1,
@@ -339,6 +434,65 @@ try {
   aiomLocate(TrailEntry.storage, { quest: 'q1' });
 } catch {
   console.log('missing');
+}
+const item = Item.fromJson({
+  id: 'TC-abc',
+  kinds: ['issue', 'mail'],
+  state: 'closed',
+  day: 'last',
+  reference: { url: 'https://x' },
+  sets: ['note', 'issue'],
+  body: { a: 1 },
+  guidelines: { dart: 'packages', Style: ['+short'] },
+  values: { n: 1, f: true },
+  counts: { a: 2 },
+  places: { home: { path: '/h' } },
+  notes: '# N',
+  settled: 'no',
+});
+console.log(JSON.stringify(item.toJson()));
+console.log(`${item.day!.alternative} ${item.reference!.alternative} ${item.sets!.alternative}`);
+for (const issue of item.validate()) {
+  console.log(`${issue.code} at "${issue.path}"`);
+}
+for (const bad of [
+  { id: 'a', day: 32 },
+  { id: 'a', reference: { path: 'p', url: 'u' } },
+  { id: 'a', body: 3 },
+  { id: 'a', counts: { x: 'one' } },
+  { id: 'a', values: { x: [1] } },
+]) {
+  try {
+    Item.fromJson(bad);
+  } catch (e) {
+    if (e instanceof AiomFormatError) console.log(`${e.code} ${e.path}`);
+  }
+}
+const other = Item.fromJson({ id: 'b', day: 3, reference: { path: 'p' }, sets: 'mail' });
+console.log(`${other.day!.alternative} ${other.reference!.alternative} ${other.sets!.alternative}`);
+for (const json of [
+  { id: 'x', ref: 'y' },
+  { id: 'TC-abc', kinds: ['note'] },
+  { id: 'x', state: 'open', closed_on: '2026-12-30' },
+  { id: 'x', state: 'linked', link: { path: 'p', url: 'u' } },
+]) {
+  for (const issue of Item.fromJson(json).validate()) {
+    console.log(`${issue.code} at "${issue.path}"`);
+  }
+}
+const list = ItemList.fromJson({ items: [{ id: 'p1', ref: 'o.yaml' }, { id: 'n1' }] });
+console.log(JSON.stringify(list.toJson()));
+console.log(list.items!.map((e) => e.alternative).join(' '));
+try {
+  ItemList.fromJson({ items: [{ id: 'p1', ref: 'o', extra: 1 }] });
+} catch (e) {
+  if (e instanceof AiomFormatError) console.log(`${e.code} ${e.path}`);
+}
+console.log(`${Item.locations.map((l) => l.name).join(',')} ${Item.locate('archived', { quest: 'q1' })} ${Item.mediaTypes.notes}`);
+try {
+  Item.locate('elsewhere', { quest: 'q1' });
+} catch {
+  console.log('no location');
 }
 ''';
 
@@ -381,6 +535,74 @@ void main() {
     TrailEntry.storage.locate({'quest': 'q1'});
   } on ArgumentError {
     print('missing');
+  }
+  final item = Item.fromJson({
+    'id': 'TC-abc',
+    'kinds': ['issue', 'mail'],
+    'state': 'closed',
+    'day': 'last',
+    'reference': {'url': 'https://x'},
+    'sets': ['note', 'issue'],
+    'body': {'a': 1},
+    'guidelines': {'dart': 'packages', 'Style': ['+short']},
+    'values': {'n': 1, 'f': true},
+    'counts': {'a': 2},
+    'places': {'home': {'path': '/h'}},
+    'notes': '# N',
+    'settled': 'no',
+  });
+  print(jsonEncode(item.toJson()));
+  print('${item.day!.alternative} ${item.reference!.alternative} ${item.sets!.alternative}');
+  for (final issue in item.validate()) {
+    print('${issue.code} at "${issue.path}"');
+  }
+  for (final bad in [
+    {'id': 'a', 'day': 32},
+    {'id': 'a', 'reference': {'path': 'p', 'url': 'u'}},
+    {'id': 'a', 'body': 3},
+    {'id': 'a', 'counts': {'x': 'one'}},
+    {'id': 'a', 'values': {'x': [1]}},
+  ]) {
+    try {
+      Item.fromJson(bad);
+    } on AiomFormatException catch (e) {
+      print('${e.code} ${e.path}');
+    }
+  }
+  final other = Item.fromJson({'id': 'b', 'day': 3, 'reference': {'path': 'p'}, 'sets': 'mail'});
+  print('${other.day!.alternative} ${other.reference!.alternative} ${other.sets!.alternative}');
+  for (final json in [
+    {'id': 'x', 'ref': 'y'},
+    {'id': 'TC-abc', 'kinds': ['note']},
+    {'id': 'x', 'state': 'open', 'closed_on': '2026-12-30'},
+    {'id': 'x', 'state': 'linked', 'link': {'path': 'p', 'url': 'u'}},
+  ]) {
+    for (final issue in Item.fromJson(json).validate()) {
+      print('${issue.code} at "${issue.path}"');
+    }
+  }
+  final list = ItemList.fromJson({
+    'items': [
+      {'id': 'p1', 'ref': 'o.yaml'},
+      {'id': 'n1'},
+    ],
+  });
+  print(jsonEncode(list.toJson()));
+  print(list.items!.map((e) => e.alternative).join(' '));
+  try {
+    ItemList.fromJson({
+      'items': [
+        {'id': 'p1', 'ref': 'o', 'extra': 1},
+      ],
+    });
+  } on AiomFormatException catch (e) {
+    print('${e.code} ${e.path}');
+  }
+  print('${Item.locations.map((l) => l.name).join(',')} ${Item.locate('archived', {'quest': 'q1'})} ${Item.mediaTypes['notes']}');
+  try {
+    Item.locate('elsewhere', {'quest': 'q1'});
+  } on ArgumentError {
+    print('no location');
   }
 }
 ''';

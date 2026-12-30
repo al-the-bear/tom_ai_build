@@ -1,6 +1,6 @@
 # tom_aiom_ts
 
-The generated TypeScript model of the Tom AI Object Models: per model (BKOM, WSOM, FOM, POM, `src/<model>.ts`) the typed classes, their validation (`validate()`), their JSON form (`fromJson` / `toJson`, the same error codes and JSON Pointers as the Dart model) and their metadata (storage, write discipline, relations, derived fields), the todo record included; `src/aiom_support.ts` holds the shared types and readers. No file I/O: the readers and writers are in `tom_aiom_ts_api`. `tsc` writes the type declarations to `dist/src/*.d.ts`.
+The generated TypeScript model of the Tom AI Object Models: per model (BKOM, WSOM, FOM, POM, `src/<model>.ts`) the typed classes, their validation (`validate()`), their JSON form (`fromJson` / `toJson`, the same error codes and JSON Pointers as the Dart model) and their metadata (storage and locations, write discipline, relations, derived fields, media types); alternatives as tagged unions with a reader of the same name, maps as records, conditional rules and constants checked by `validate()`, the todo record included; `src/aiom_support.ts` holds the shared types and readers. No file I/O: the readers and writers are in `tom_aiom_ts_api`. `tsc` writes the type declarations to `dist/src/*.d.ts`.
 
 The generator also writes `tests/generated/`: per class the JSON round trip and the validation. `tests/index.test.ts` is hand-written. The formatter is pinned here (`prettier` in `devDependencies`, an exact version); the generator runs it.
 

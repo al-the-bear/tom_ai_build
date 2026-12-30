@@ -235,10 +235,8 @@ Set<String> typesFor(AiomDefinition definition, LanguageTarget target) {
     final cls = definition.classes[bare];
     if (cls == null) return;
     for (final f in cls.fields) {
-      final t = f.isList ? f.listElementTypeName : f.typeName;
-      if (t != null &&
-          (definition.classes.containsKey(stripNullable(t)) || definition.enums.containsKey(stripNullable(t)))) {
-        visit(t);
+      for (final t in fieldTypeNames(f)) {
+        if (definition.classes.containsKey(t) || definition.enums.containsKey(t)) visit(t);
       }
     }
   }
@@ -248,11 +246,36 @@ Set<String> typesFor(AiomDefinition definition, LanguageTarget target) {
   for (final m in definition.models) {
     for (final c in m.classes) {
       if (!c.concept.targets.contains(target)) continue;
-      final used = definition.classes.values.any(
-        (u) => u.fields.any((f) => stripNullable((f.isList ? f.listElementTypeName : f.typeName) ?? '') == c.name),
-      );
+      final used = definition.classes.values.any((u) => u.fields.any((f) => fieldTypeNames(f).contains(c.name)));
       if (c.concept.storage != null || !used) visit(c.name);
     }
+  }
+  return out;
+}
+
+/// The type names a field's values have, bare: the declared type, a list's
+/// element or a map's value, and the classes and enums its alternatives
+/// (`@OneOf`, `@AnyOf`, a list alternative's element) and its conditional
+/// choice (`@When` with `thenIs` / `elseIs`) name.
+Set<String> fieldTypeNames(ModelField f) {
+  final out = <String>{
+    stripNullable(
+      (f.isList
+              ? f.listElementTypeName
+              : f.isMap
+              ? f.mapValueTypeName
+              : f.typeName) ??
+          '',
+    ),
+  };
+  void shape(ShapeSpec s) {
+    if (s.target != null) out.add(s.target!);
+    if (s.element != null) shape(s.element!);
+  }
+
+  f.spec.alternatives?.shapes.forEach(shape);
+  if (f.spec.when case final w?) {
+    out.addAll([w.thenIs, w.elseIs].whereType<String>());
   }
   return out;
 }

@@ -8,6 +8,7 @@
 import {
   AiomDerivedField,
   AiomIssue,
+  AiomLocation,
   AiomRelation,
   AiomStorage,
   AiomWriteMode,
@@ -16,6 +17,8 @@ import {
   aiomExtra,
   aiomInt,
   aiomList,
+  aiomLocate,
+  aiomLocation,
   aiomObject,
   aiomOptional,
   aiomPattern,
@@ -28,7 +31,7 @@ import {
 /** The FOM's format major version. */
 export const fomFormatMajor = 16;
 
-/** The values of FleetShell. */
+/** How a bash command is started on a host. */
 export type FleetShell = 'bash' | 'gitbash';
 
 /** Every value of FleetShell, in declaration order. */
@@ -83,6 +86,17 @@ export class FleetFile {
     format: 'yaml',
     tracked: true,
   };
+  /** Every location of the file, in declaration order; `storage` is the first. */
+  static readonly locations: readonly AiomLocation[] = [
+    { name: null, path: '.tom/fleet.yaml', base: 'tomRoot', format: 'yaml', tracked: true },
+  ];
+  /**
+   * The path of the location named `location` with its placeholders filled from `values`;
+   * throws for an unknown location or a placeholder `values` does not give.
+   */
+  static locate(location: string, values: Readonly<Record<string, string>>): string {
+    return aiomLocate(aiomLocation(FleetFile.locations, location), values);
+  }
   /** How a writer changes the file. */
   static readonly writeMode: AiomWriteMode = 'documentEdit';
   /** The fields that refer to records of a concept. */
@@ -131,7 +145,10 @@ export class FleetFile {
     return { ...out, ...this.extraFields };
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomPattern(this.driver, '^[a-z0-9][a-z0-9_-]*$', aiomPointer(path, 'driver')),
@@ -259,7 +276,10 @@ export class FleetHost {
     return { ...out, ...this.extraFields };
   }
 
-  /** The record's problems (`pattern`, `enumValue`), each at its field's JSON Pointer under `path`. */
+  /**
+   * The record's problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule's `rule...`),
+   * each at its field's JSON Pointer under `path`.
+   */
   validate(path = ''): AiomIssue[] {
     return [
       ...aiomPattern(this.id, '^[a-z0-9][a-z0-9_-]*$', aiomPointer(path, 'id')),
