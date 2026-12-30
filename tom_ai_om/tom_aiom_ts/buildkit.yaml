@@ -10,3 +10,6 @@ testkit:
     - files: dist/tests/*.test.js
       command: node --test {file}
       name: tests/{file-name}.ts
+    - files: dist/tests/generated/*.test.js
+      command: node --test {file}
+      name: tests/generated/{file-name}.ts

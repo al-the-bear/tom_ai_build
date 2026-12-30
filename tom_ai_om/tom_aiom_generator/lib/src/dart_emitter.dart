@@ -56,7 +56,7 @@ class DartEmission {
 
 /// Emits `tom_aiom_dart` for [definition].
 DartEmission emitDart(AiomDefinition definition) {
-  final emitted = _dartTypes(definition);
+  final emitted = typesFor(definition, LanguageTarget.dart);
   final findings = <EmitFinding>[
     for (final name in emitted)
       if (definition.classes[name] case final cls?)
@@ -71,39 +71,6 @@ DartEmission emitDart(AiomDefinition definition) {
     for (final m in definition.models) 'lib/${m.name}.dart': _ModelLibrary(definition, m, emitted).source(),
   };
   return DartEmission(files, const []);
-}
-
-/// The classes and enums that get Dart: the concepts targeting Dart and
-/// every class and enum their fields reach.
-Set<String> _dartTypes(AiomDefinition definition) {
-  final out = <String>{};
-  void visit(String name) {
-    final bare = stripNullable(name);
-    if (!out.add(bare)) return;
-    final cls = definition.classes[bare];
-    if (cls == null) return;
-    for (final f in cls.fields) {
-      final t = f.isList ? f.listElementTypeName : f.typeName;
-      if (t != null &&
-          (definition.classes.containsKey(stripNullable(t)) || definition.enums.containsKey(stripNullable(t)))) {
-        visit(t);
-      }
-    }
-  }
-
-  // The roots: every stored concept targeting Dart, and every record class
-  // targeting Dart that no other class uses. A record inside a concept that
-  // leaves Dart out (the todo record, BP-16) is reached from nothing here.
-  for (final m in definition.models) {
-    for (final c in m.classes) {
-      if (!c.concept.targets.contains(LanguageTarget.dart)) continue;
-      final used = definition.classes.values.any(
-        (u) => u.fields.any((f) => stripNullable((f.isList ? f.listElementTypeName : f.typeName) ?? '') == c.name),
-      );
-      if (c.concept.storage != null || !used) visit(c.name);
-    }
-  }
-  return out;
 }
 
 String _barrel(AiomDefinition definition) {

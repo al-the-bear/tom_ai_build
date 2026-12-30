@@ -1,8 +1,31 @@
+/**
+ * The generated package as committed: the format major version, and the definition hash every output carries.
+ */
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as fs from 'fs';
+import * as path from 'path';
 
-import { AIOM_FORMAT_MAJOR } from '../src/index';
+import { AIOM_DEFINITION_HASH, AIOM_FORMAT_MAJOR, aiomLocate, bkomFormatMajor, fomFormatMajor, pomFormatMajor, wsomFormatMajor } from '../src/index';
 
-test("AIOMTS-1: the package reports the models' major version", () => {
-    assert.equal(AIOM_FORMAT_MAJOR, 0);
+const PACKAGE = path.resolve(__dirname, '..', '..');
+
+test('AIOMTS-1: every model reports format major 16', () => {
+  assert.deepEqual([AIOM_FORMAT_MAJOR, bkomFormatMajor, wsomFormatMajor, fomFormatMajor, pomFormatMajor], [16, 16, 16, 16, 16]);
+});
+
+test('AIOMTS-2: the outputs carry the same definition hash as the schemas manifest', () => {
+  assert.match(AIOM_DEFINITION_HASH, /^[0-9a-f]{64}$/);
+  const manifest = JSON.parse(fs.readFileSync(path.join(PACKAGE, '..', 'schemas', 'aiom_generated.json'), 'utf8')) as { definitionHash: string };
+  assert.equal(manifest.definitionHash, AIOM_DEFINITION_HASH);
+  for (const m of ['aiom_support', 'index', 'bkom', 'wsom', 'fom', 'pom']) {
+    assert.ok(fs.readFileSync(path.join(PACKAGE, 'src', `${m}.ts`), 'utf8').includes(`// Definition hash: ${AIOM_DEFINITION_HASH}\n`), m);
+  }
+});
+
+test('AIOMTS-3: a storage path is located from its placeholders', () => {
+  const storage = { path: 'quests/{quest}/todos.{quest}.todo.yaml', base: 'ai', format: 'yaml', tracked: true } as const;
+  assert.equal(aiomLocate(storage, { quest: 'q' }), 'quests/q/todos.q.todo.yaml');
+  assert.throws(() => aiomLocate(storage, {}), /no value for \{quest\}/);
 });

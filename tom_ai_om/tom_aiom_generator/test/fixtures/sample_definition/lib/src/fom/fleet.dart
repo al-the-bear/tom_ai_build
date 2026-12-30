@@ -15,7 +15,7 @@ enum ShellKind {
 @StoredIn('.tom/fleet.yaml', base: PathBase.tomRoot)
 @WriteDiscipline(WriteMode.documentEdit)
 @SchemaIdentity('https://example.com/fleet.schema.json', version: '1')
-@Targets([LanguageTarget.dart, LanguageTarget.schema])
+@Targets([LanguageTarget.dart, LanguageTarget.typescript, LanguageTarget.schema])
 @Open()
 class FleetFile {
   /// The format version.

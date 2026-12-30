@@ -11,6 +11,7 @@ import 'package:tom_om_generator_base/tom_om_generator_base.dart';
 
 import 'dart_emitter.dart';
 import 'definition.dart';
+import 'ts_emitter.dart';
 
 /// The manifest of the generated schemas (in `schemas/`): the definition
 /// hash and the schema files. The schemas themselves carry no stamp, so
@@ -60,33 +61,97 @@ class GenerationReport {
   bool get ok => problems.isEmpty && stale.isEmpty;
 }
 
-/// The outputs of [definition], the Dart sources formatted for the package
-/// at [dartPackage] (its pubspec gives the language version).
-GeneratorOutputs buildOutputs(AiomDefinition definition, String dartPackage, List<String> problems) {
+/// The options the TypeScript output is formatted with: given in full, and
+/// no configuration file read, so nothing outside the generator changes the
+/// bytes.
+const List<String> prettierOptions = [
+  '--no-config',
+  '--no-editorconfig',
+  '--print-width',
+  '120',
+  '--single-quote',
+  '--trailing-comma',
+  'all',
+  '--end-of-line',
+  'lf',
+];
+
+/// The pinned formatter of the TypeScript output: `tom_aiom_ts`'s own
+/// prettier (its `package.json` pins the version), run with node.
+String defaultPrettierScript(String omRoot) =>
+    p.join(omRoot, 'tom_aiom_ts', 'node_modules', 'prettier', 'bin', 'prettier.cjs');
+
+/// [source] formatted by the prettier at [script] as the file [path].
+Future<String> formatTypeScript(String source, String path, String script) async {
+  final process = await Process.start('node', [script, '--stdin-filepath', path, ...prettierOptions]);
+  process.stdin.write(source);
+  await process.stdin.close();
+  final out = process.stdout.transform(utf8.decoder).join();
+  final err = process.stderr.transform(utf8.decoder).join();
+  final code = await process.exitCode;
+  if (code != 0) throw FormatException('prettier failed on $path: ${await err}');
+  return out;
+}
+
+/// The outputs of [definition]: the Dart sources formatted for the package
+/// at [dartPackage] (its pubspec gives the language version), the
+/// TypeScript sources formatted by the prettier at [prettierScript].
+Future<GeneratorOutputs> buildOutputs(
+  AiomDefinition definition,
+  String dartPackage,
+  List<String> problems, {
+  required String prettierScript,
+}) async {
   problems.addAll(definition.findings.map((f) => 'definition: $f'));
   if (problems.isNotEmpty) return const {};
   final dart = emitDart(definition);
-  problems.addAll(dart.findings.map((f) => 'dart: $f'));
+  final ts = emitTypeScript(definition);
+  problems
+    ..addAll(dart.findings.map((f) => 'dart: $f'))
+    ..addAll(ts.findings.map((f) => 'typescript: $f'));
   if (problems.isNotEmpty) return const {};
+  if (!File(prettierScript).existsSync()) {
+    problems.add('typescript: no prettier at $prettierScript: run npm install in tom_aiom_ts');
+    return const {};
+  }
   final format = DartFormat();
-  final formatted = <String, String>{};
+  final dartFiles = <String, String>{};
   for (final e in dart.files.entries) {
     try {
-      formatted[e.key] = format.format(e.value, path: p.join(dartPackage, e.key));
+      dartFiles[e.key] = format.format(e.value, path: p.join(dartPackage, e.key));
     } on DartFormatFailure catch (x) {
       problems.add('dart: ${e.key} does not parse: $x');
     }
   }
-  return {'tom_aiom_dart': formatted, 'schemas': emitSchemas(definition)};
+  final tsFiles = <String, String>{};
+  for (final e in ts.files.entries) {
+    try {
+      tsFiles[e.key] = await formatTypeScript(e.value, e.key, prettierScript);
+    } on FormatException catch (x) {
+      problems.add('typescript: ${x.message}');
+    }
+  }
+  return {'tom_aiom_dart': dartFiles, 'tom_aiom_ts': tsFiles, 'schemas': emitSchemas(definition)};
 }
 
 /// Generates every output of the definition at [definitionPath] into
 /// [omRoot] (the `tom_ai_om` folder); with [check], writes nothing and
-/// reports the outputs that differ from a fresh run.
-Future<GenerationReport> generate({required String omRoot, required String definitionPath, bool check = false}) async {
+/// reports the outputs that differ from a fresh run. [prettierScript]
+/// defaults to `tom_aiom_ts`'s pinned prettier ([defaultPrettierScript]).
+Future<GenerationReport> generate({
+  required String omRoot,
+  required String definitionPath,
+  bool check = false,
+  String? prettierScript,
+}) async {
   final report = GenerationReport();
   final definition = await AiomDefinition.read(definitionPath);
-  final outputs = buildOutputs(definition, p.join(omRoot, 'tom_aiom_dart'), report.problems);
+  final outputs = await buildOutputs(
+    definition,
+    p.join(omRoot, 'tom_aiom_dart'),
+    report.problems,
+    prettierScript: prettierScript ?? defaultPrettierScript(omRoot),
+  );
   if (report.problems.isNotEmpty) return report;
   for (final MapEntry(key: root, value: files) in outputs.entries) {
     final dir = p.join(omRoot, root);

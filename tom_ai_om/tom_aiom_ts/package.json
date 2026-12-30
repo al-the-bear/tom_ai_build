@@ -8,7 +8,7 @@
     "url": "git+https://github.com/al-the-bear/tom_ai_build.git",
     "directory": "tom_ai_om/tom_aiom_ts"
   },
-  "description": "The generated TypeScript model of the Tom AI Object Models (BKOM, WSOM, FOM, POM), the todo record included: typed classes, validation, JSON form and metadata. Written by aiomgen; no file I/O.",
+  "description": "The generated TypeScript model of the Tom AI Object Models (BKOM, WSOM, FOM, POM), the todo record included: typed classes, validation, JSON form and metadata. Written by aiomgen (formatted with the pinned prettier); no file I/O.",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
   "type": "commonjs",
@@ -21,11 +21,12 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "npm run build && node --test dist/tests/*.test.js",
+    "test": "npm run build && node --test dist/tests/*.test.js dist/tests/generated/*.test.js",
     "prepack": "npm run build"
   },
   "devDependencies": {
     "typescript": "6.0.3",
-    "@types/node": "^22"
+    "@types/node": "^22",
+    "prettier": "3.10.3"
   }
 }

@@ -215,3 +215,36 @@ String contentHash(String root) {
   }
   return sha256.convert(utf8.encode(buffer.toString())).toString();
 }
+
+/// The classes and enums that get [target]'s output: the stored concepts
+/// targeting it, the record classes targeting it that no class uses, and
+/// every class and enum their fields reach.
+Set<String> typesFor(AiomDefinition definition, LanguageTarget target) {
+  final out = <String>{};
+  void visit(String name) {
+    final bare = stripNullable(name);
+    if (!out.add(bare)) return;
+    final cls = definition.classes[bare];
+    if (cls == null) return;
+    for (final f in cls.fields) {
+      final t = f.isList ? f.listElementTypeName : f.typeName;
+      if (t != null &&
+          (definition.classes.containsKey(stripNullable(t)) || definition.enums.containsKey(stripNullable(t)))) {
+        visit(t);
+      }
+    }
+  }
+
+  // A record inside a concept that leaves the target out (the todo record
+  // for Dart, BP-16) is reached from nothing here.
+  for (final m in definition.models) {
+    for (final c in m.classes) {
+      if (!c.concept.targets.contains(target)) continue;
+      final used = definition.classes.values.any(
+        (u) => u.fields.any((f) => stripNullable((f.isList ? f.listElementTypeName : f.typeName) ?? '') == c.name),
+      );
+      if (c.concept.storage != null || !used) visit(c.name);
+    }
+  }
+  return out;
+}

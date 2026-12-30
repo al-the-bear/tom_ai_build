@@ -6,6 +6,9 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 | --- | --- |
 | `tom_aiom_dart/lib/<model>.dart` | one library per model: the classes of the concepts that target Dart and of the records inside them, with `fromJson` / `toJson`, `validate()`, the file location (`storage`, `locate`), the write discipline, the relations and the derived fields as constants; no file I/O. A concept whose targets leave Dart out gets no class: the todo record (decision BP-16) |
 | `tom_aiom_dart/lib/src/aiom_support.dart`, `lib/tom_aiom_dart.dart` | the types and readers every model library shares, and the package's barrel |
+| `tom_aiom_ts/src/<model>.ts` | the same per model for every concept targeting TypeScript, the todo record included: classes with `fromJson` / `toJson`, `validate()`, the storage, write discipline, relations and derived fields as statics; enums as string unions with their values; no file I/O. `tsc` writes the declarations (`dist/src/*.d.ts`) |
+| `tom_aiom_ts/src/aiom_support.ts`, `src/index.ts` | the shared types and readers (the same error codes and JSON Pointers as the Dart side) and the barrel |
+| `tom_aiom_ts/tests/generated/<model>.test.ts` | per class the JSON round trip of a full and a minimal sample, unknown fields (kept or refused), each required field, a type mismatch, the value domains and patterns; run by `npm test` |
 | `schemas/<model>/<concept>.schema.json` | the JSON schema of every stored concept that targets `schema` and has a YAML or JSON file, written with the base's `JsonSchemaWriter` |
 | `schemas/aiom_generated.json` | the manifest: the definition hash and the schema files |
 
@@ -14,11 +17,11 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 | `dart run bin/aiomgen.dart generate` | writes every output; a file already holding its content is not touched, a file the last run wrote and this one does not is removed, every other file is left alone |
 | `dart run bin/aiomgen.dart generate --check` | writes nothing; fails when a committed output differs from a fresh run (stale, edited by hand, missing, or no longer written) |
 
-`--root` names the `tom_ai_om` folder (default: the folder above the generator). The definition is read with the analyzer: run `dart pub get` in `tom_aiom_definition` first.
+`--root` names the `tom_ai_om` folder (default: the folder above the generator). The definition is read with the analyzer: run `dart pub get` in `tom_aiom_definition` first; the TypeScript output is formatted with `tom_aiom_ts`'s prettier: run `npm install` there first (without it the run writes nothing and says so).
 
 **Generated outputs are never edited by hand:** a change goes into the definition or this generator, and `aiomgen generate` writes the outputs again.
 
-**Deterministic:** no timestamps, host names or absolute paths in any output; fields in declaration order, models and classes in a fixed order, schema keys as the base writes them; the Dart output formatted by the base's pinned formatter; every output stamped with the SHA-256 of the definition's sources (`// Definition hash:` in each Dart library and `aiomDefinitionHash`, `definitionHash` in the schemas manifest; the schemas themselves carry no stamp, so they stay comparable with the hand-kept schemas they replace). A test runs the generator twice into scratch folders and compares.
+**Deterministic:** no timestamps, host names or absolute paths in any output; fields in declaration order, models and classes in a fixed order, schema keys as the base writes them; the Dart output formatted by the base's pinned formatter, the TypeScript output by `tom_aiom_ts`'s pinned prettier (`devDependencies`, an exact version) with every option given and no configuration read; every output stamped with the SHA-256 of the definition's sources (`// Definition hash:` in each Dart library and `aiomDefinitionHash`, `definitionHash` in the schemas manifest; the schemas themselves carry no stamp, so they stay comparable with the hand-kept schemas they replace). A test runs the generator twice into scratch folders and compares.
 
 ## Checks
 

@@ -48,11 +48,19 @@ String copyDefinition(String name, String into) {
 }
 
 /// A scratch `tom_ai_om` folder holding a `tom_aiom_dart` package (its
-/// pubspec) and a copy of the definition [definition].
+/// pubspec), a `tom_aiom_ts` package (the real one's manifest and compiler
+/// settings, its `node_modules` linked: the pinned prettier and tsc) and a
+/// copy of the definition [definition].
 ({String omRoot, String definition}) scratchOm(String definition) {
   final root = Directory.systemTemp.createTempSync('aiomgen_om_').path;
   File(p.join(root, 'tom_aiom_dart', 'pubspec.yaml'))
     ..parent.createSync(recursive: true)
     ..writeAsStringSync('name: tom_aiom_dart\npublish_to: none\nenvironment:\n  sdk: ^3.11.4\n');
+  final realTs = p.join(p.dirname(Directory.current.path), 'tom_aiom_ts');
+  final ts = Directory(p.join(root, 'tom_aiom_ts'))..createSync();
+  Link(p.join(ts.path, 'node_modules')).createSync(p.join(realTs, 'node_modules'));
+  for (final f in ['package.json', 'tsconfig.json']) {
+    File(p.join(realTs, f)).copySync(p.join(ts.path, f));
+  }
   return (omRoot: root, definition: copyDefinition(definition, root));
 }

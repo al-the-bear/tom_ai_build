@@ -1,0 +1,12 @@
+# Written by PackageTreeWriter: the files the last generation wrote.
+# A file not listed here is never deleted by a regeneration.
+src/aiom_support.ts
+src/bkom.ts
+src/fom.ts
+src/index.ts
+src/pom.ts
+src/wsom.ts
+tests/generated/bkom.test.ts
+tests/generated/fom.test.ts
+tests/generated/pom.test.ts
+tests/generated/wsom.test.ts
