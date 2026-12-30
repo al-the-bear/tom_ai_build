@@ -5,7 +5,7 @@
 // of essentially every section through both the generic string-path API and the
 // typed facade, asserting typed == generic before writing.
 //
-// Build & run (from the project root): see run_tests.sh / examples/README.md.
+// Build & run (from the project root): see buildkit.yaml's testkit: / examples/README.md.
 //   g++ -std=c++17 -Iinclude -I../tom_som_cpp_runtime/include tool/golden_log.cpp
 //     build/libtom_som_cpp_v0.a ../tom_som_cpp_runtime/build/libtom_som_cpp_runtime.a
 //     -o build/golden_log
