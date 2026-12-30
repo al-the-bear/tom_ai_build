@@ -1,14 +1,8 @@
 /**
  * The TypeScript API of the Tom AI Object Models: the readers and writers of the workspace's files, on the generated
- * model tom_aiom_ts. Hand-written; no reader exists yet.
+ * model tom_aiom_ts. Hand-written. One module per concept, each exported here and from its own entry point
+ * (`tom_aiom_ts_api/context`, `tom_aiom_ts_api/todos`).
  */
 
-import { AIOM_FORMAT_MAJOR } from 'tom_aiom_ts';
-
-/** The major version of the object models this API works with: the generated model's. */
-export const SUPPORTED_FORMAT_MAJOR: number = AIOM_FORMAT_MAJOR;
-
-/** Whether this API can work with a workspace whose files are of the major version `found`. */
-export function canWorkWith(found: number): boolean {
-    return found === SUPPORTED_FORMAT_MAJOR;
-}
+export * from './context';
+export * from './todos';

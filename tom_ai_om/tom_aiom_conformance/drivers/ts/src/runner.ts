@@ -23,6 +23,12 @@ export interface ConceptDocument {
 /** What a language provides for one concept: its reader (`text` with its line endings kept). */
 export interface ConceptImplementation {
     read(text: string): ConceptDocument;
+    /**
+     * Whether the implementation runs cases of operation `op` (`read`, `roundTrip`, `edit`, `reject`); absent: every
+     * one. A case of an operation it does not run yet is reported skipped (`noImplementation`), like a concept without
+     * an implementation.
+     */
+    supports?(op: string): boolean;
 }
 
 /** The outcome of a case. */
@@ -96,7 +102,7 @@ export class ConformanceSuite {
         for (const table of tables.filter((t) => t.errors.length === 0)) {
             const impl = table.concept === null ? undefined : implementations.get(table.concept);
             for (const c of table.cases) {
-                lines.push(impl
+                lines.push(impl && (impl.supports === undefined || impl.supports(c.op))
                     ? this.runCase(table.file, c, impl)
                     : { table: table.file, case: c.id, op: c.op, result: 'skipped', detail: 'noImplementation' });
             }

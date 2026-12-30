@@ -60,7 +60,7 @@ Every case has `id` (unique in the table), `op`, `fixture` (a path relative to `
 
 An **edit** is `{op, path, value?}`: `op` is `set` (`value` required), `remove`, `append` (`value` required, `path` names a list), or an operation the concept defines (for todos: `addNote`, `addBlockedBy`, `moveProcess`, `archive`, `delete`); `path` is a JSON Pointer (RFC 6901) into the record's JSON form (`""` the whole record, otherwise starting with `/`). A **reject** error's `path` is a JSON Pointer in the same form.
 
-The **todo edits** (`cases/todo_cases.json`): `set`, `remove` and `append` on a todo's key (`/todos/<i>/<key>`) or a file key (`/<key>`); `addNote` at `/todos/<i>` with `value` `{date, text}` (a paragraph `<date>: <text>` appended to the notes); `addBlockedBy` with `value` an id (appended to `blocked_by` unless it is there); `moveProcess` with `value` `{process, position}` (that process entry's position replaced); `archive` and `delete` with `value` `{date, fileName, write}`: the todo moves to the `-archived` / `-deleted` sibling of `fileName` (new, dated `date` in UTC), and the case compares the file `write` names: `source` (default, the file afterwards), `sibling` or `journal` (the quest's decisions journal an archived todo with decisions is recorded in). The todo cases read the snapshot of every todo file kind and the hand-written edge and reject files; the TypeScript driver reports them skipped until the TypeScript todo API exists.
+The **todo edits** (`cases/todo_cases.json`): `set`, `remove` and `append` on a todo's key (`/todos/<i>/<key>`) or a file key (`/<key>`); `addNote` at `/todos/<i>` with `value` `{date, text}` (a paragraph `<date>: <text>` appended to the notes); `addBlockedBy` with `value` an id (appended to `blocked_by` unless it is there); `moveProcess` with `value` `{process, position}` (that process entry's position replaced); `archive` and `delete` with `value` `{date, fileName, write}`: the todo moves to the `-archived` / `-deleted` sibling of `fileName` (new, dated `date` in UTC), and the case compares the file `write` names: `source` (default, the file afterwards), `sibling` or `journal` (the quest's decisions journal an archived todo with decisions is recorded in). The todo cases read the snapshot of every todo file kind and the hand-written edge and reject files; the TypeScript driver runs the read, round-trip and reject cases through `tom_aiom_ts_api` and reports the edit cases skipped until its writer exists.
 
 ### Validation
 
@@ -89,7 +89,7 @@ Before running, a driver validates every table. The error codes are the same in 
 
 ### The report
 
-Each driver runs every case of every valid table and reports one line per case: `{table, case, op, result, detail}`, `result` being `pass`, `fail` or `skipped`. A case is `skipped` (`detail`: `noImplementation`) while its concept has no reader in that language yet. A run fails when a table is invalid or a case fails; skipped cases do not fail it.
+Each driver runs every case of every valid table and reports one line per case: `{table, case, op, result, detail}`, `result` being `pass`, `fail` or `skipped`. A case is `skipped` (`detail`: `noImplementation`) while its concept has no reader in that language yet, or its implementation does not run that operation yet. A run fails when a table is invalid or a case fails; skipped cases do not fail it.
 
 ## Running
 

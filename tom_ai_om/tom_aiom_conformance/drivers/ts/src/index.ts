@@ -4,16 +4,22 @@
  */
 
 import { FleetConcept } from './concepts/fleet';
+import { TodoConcept } from './concepts/todo';
 import { ConceptImplementation } from './runner';
 
 export * from './caseTable';
 export * from './concepts/fleet';
+export * from './concepts/todo';
 export * from './runner';
 
 /**
- * The concept implementations of the TypeScript side, by concept: the pilot `fleet` on the generated model; the
- * others come with tom_aiom_ts_api's readers. The cases of a concept missing here are reported skipped.
+ * The concept implementations of the TypeScript side, by concept: the pilot `fleet` on the generated model, `todo` on
+ * tom_aiom_ts_api's reader; the others come with the API's later modules. The cases of a concept missing here, or of
+ * an operation its implementation does not run yet, are reported skipped.
  */
 export function tsConceptImplementations(): ReadonlyMap<string, ConceptImplementation> {
-    return new Map<string, ConceptImplementation>([['fleet', new FleetConcept()]]);
+    return new Map<string, ConceptImplementation>([
+        ['fleet', new FleetConcept()],
+        ['todo', new TodoConcept()],
+    ]);
 }

@@ -4,6 +4,15 @@ The TypeScript driver of the conformance suite: reads every case table in [`../.
 
 Hand-written; it reads the fixtures and expected files, which are never edited by hand to make a driver pass.
 
+## Concepts
+
+| Concept | Implementation |
+| --- | --- |
+| `fleet` | read with the generated `FleetFile` of `tom_aiom_ts`; only read and reject cases run |
+| `todo` | `parseTodoFile` of `tom_aiom_ts_api` (`file:../../../tom_aiom_ts_api`): read, the round trip of an unchanged file and reject run; the edit cases are reported skipped until the API's writer exists |
+
+An implementation that does not run an operation yet says so (`supports(op)`); its cases of that operation are reported skipped (`noImplementation`), never failed.
+
 ## Running
 
 `npm install`, then `npm test` in this folder.

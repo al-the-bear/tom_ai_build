@@ -11,7 +11,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "prebuild": "npm --prefix ../../../tom_aiom_ts run build",
+    "prebuild": "npm --prefix ../../../tom_aiom_ts_api run build",
     "build": "tsc",
     "test": "npm run build && node --test dist/tests/*.test.js"
   },
@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "tom_aiom_ts": "file:../../../tom_aiom_ts",
+    "tom_aiom_ts_api": "file:../../../tom_aiom_ts_api",
     "yaml": "2.9.1"
   }
 }

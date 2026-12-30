@@ -11,6 +11,31 @@
   "description": "The TypeScript API of the Tom AI Object Models: the hand-written readers and writers on tom_aiom_ts that the extension and the Tom AI Runtime use.",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./context": {
+      "types": "./dist/src/context.d.ts",
+      "default": "./dist/src/context.js"
+    },
+    "./todos": {
+      "types": "./dist/src/todos.d.ts",
+      "default": "./dist/src/todos.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "context": [
+        "dist/src/context.d.ts"
+      ],
+      "todos": [
+        "dist/src/todos.d.ts"
+      ]
+    }
+  },
   "type": "commonjs",
   "files": [
     "dist/src/",
@@ -26,10 +51,11 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "tom_aiom_ts": "file:../tom_aiom_ts"
+    "tom_aiom_ts": "file:../tom_aiom_ts",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
-    "typescript": "6.0.3",
-    "@types/node": "^22"
+    "@types/node": "^22",
+    "typescript": "6.0.3"
   }
 }
