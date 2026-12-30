@@ -249,16 +249,69 @@ void main() {
     expect(release.release.status, 'inWork');
     expect(release.release.base, isNull);
     expect(release.changeItems, isEmpty);
+    // Numbered as the dependency-change schema requires of a provider
+    // (`^PRV-PROV-[1-9][0-9]*$`), whatever the --providers file calls them.
     expect(
       [for (final pr in release.providers) pr.id],
-      ['PRV-PROV-TOM-CORE', 'PRV-PROV-PAY'],
+      ['PRV-PROV-1', 'PRV-PROV-2'],
     );
     expect(release.providers.first.name, 'Tom Core');
     expect(release.providers.first.kind, 'internalTomSpecs');
     expect(release.providers.first.specRoot, 'tom_core/tom_specs');
     expect(release.providers.last.kind, 'externalProduct');
-    // The Blueprint's deprecated release values, taken over.
+    // The Blueprint's deprecated release values, taken over; the baseline as
+    // a revision entry with the fields the model requires.
     expect(prm.formField('PRM/release/content', 'plannedStart'), '2026-04-01');
+    for (final item in prm.listItems('PRM/RVENT-REVS-LST')) {
+      for (final f in ['version', 'date', 'author']) {
+        expect(prm.formField('$item/content', f), isNotEmpty, reason: f);
+      }
+    }
+
+    // It takes a dependency change on a provider as written, every tier
+    // valid; the same entry naming a provider by its quest is refused.
+    final tree = buildSomMetaTree(
+      somSpecModel,
+      rootType: 'D14ProductReleaseManagement',
+    );
+    Future<(int, String)> withDependency(String provider) async {
+      final d = SpecDocumentYaml.decode(
+        File(prmPath).readAsStringSync(),
+        tree,
+      ).document;
+      // The write checks the entry against the dependency-change schema, as
+      // tomAi_addDependencyChange's does.
+      try {
+        d.setEmbedded('PRM/dependencyChanges/content', [
+          {
+            'id': 'DEP-1',
+            'title': 'Tenant export in Tom Core',
+            'description': 'The tenant export the shop reads.',
+            'status': 'not-started',
+            'item_types': ['dependency-change'],
+            'spec': {
+              'provider': provider,
+              'form': 'candidate',
+              'interface': 'IIS/externalInterfaces/EIE-INTE-LST-1',
+              'neededBy': {'byContract': 'phase4'},
+            },
+          },
+        ], model: somSpecModel);
+      } on SpecEmbeddedException catch (x) {
+        return (2, '$x');
+      }
+      final file = p.join(tmp.path, 'with_dependency.prm.tomspecs.yaml');
+      File(file)
+          .writeAsStringSync(SpecDocumentYaml.encode(document: d, tree: tree));
+      final o = StringBuffer();
+      return (await runValidateSpec([file], out: o, err: o), '$o');
+    }
+
+    final (depCode, depOut) = await withDependency('PRV-PROV-1');
+    expect(depCode, 0, reason: depOut);
+    final (oldCode, oldOut) = await withDependency('PRV-PROV-TOM-CORE');
+    expect(oldCode, isNot(0), reason: 'the schema refuses a named provider');
+    expect(oldOut, contains(r'spec.provider: Text must match the pattern'));
     // The moved Blueprint itself is unchanged.
     expect(
       read('shop/tom_specs/releases/1.0.0/documents/shop.sbp.tomspecs.yaml'),

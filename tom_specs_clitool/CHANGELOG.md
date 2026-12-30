@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.43.0
+
+### Fixed
+
+- `:spec-root-migrate` numbers the providers of `--providers` `PRV-PROV-<n>`,
+  the pattern the dependency-change schema requires of a provider
+  (`spec.provider`); before, an id such as `tom_core` became
+  `PRV-PROV-TOM-CORE`, and the first dependency change on it was refused. An
+  id already of that form is kept; any other becomes the provider's headline
+  when it has no name.
+- `:spec-prm-migrate` and `:spec-root-migrate` write the stage overview's
+  baseline as a revision entry only with the version, date and author the
+  model requires; the date is the approval date, else the last plan
+  revision's. A baseline still missing one stays in the Blueprint and is
+  listed (`revisionsLeft`, `REVISION`), so the `PRM` validates.
 
 ### Changed
 

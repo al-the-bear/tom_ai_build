@@ -191,8 +191,9 @@ unpublished_drift:
     their document (tom_specs secrefs1); the generic G3.2–G6.2 checklists and
     the project flow's gates check dependency changes and the Phase N.2
     release phase todo (tom_specs rcystems7); the tooling document no longer
-    names the retired :gate-format (tom_specs checksplit2). Published with the
-    model's next release.
+    names the retired :gate-format (tom_specs checksplit2); the rules state
+    when a baseline becomes a revision entry (tom_specs checksplit2a).
+    Published with the model's next release.
   tom_code_specs: >-
     Since 0.20.1: the README's diagram and four test names name the
     document a § cites (tom_specs secrefs1). Published with the package's
