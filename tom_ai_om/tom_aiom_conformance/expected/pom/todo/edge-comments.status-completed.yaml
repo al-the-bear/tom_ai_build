@@ -9,7 +9,7 @@ todos:
   - id: first1_alöu-comments-kept
     title: Comments are kept
     # A comment between two keys.
-    status: completed
+    status: completed # an inline comment after a value
     description: The first todo.
 
   # A comment between two todos, after a blank line.
