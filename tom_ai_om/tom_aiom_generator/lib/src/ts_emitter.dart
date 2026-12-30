@@ -963,13 +963,19 @@ class _TsTests {
       // boolean for a date-time (any string may parse as one), else a string.
       final t = _elementName(f);
       final Object wrong = f.isList ? '1' : (t == 'String' ? 1 : (t == 'DateTime' ? true : '1'));
+      // A field read through alternatives refuses it as no alternative.
+      final codes = [
+        'typeMismatch',
+        'enumValue',
+        if (f.spec.alternatives != null || f.spec.unionTypes != null || f.spec.when != null) 'alternative',
+      ].join('|');
       b
         ..writeln()
         ..writeln("  test('a value of the wrong type is refused', () => {")
         ..writeln(
           "    const code = failure(() => ${c.name}.fromJson({ ...full, ${jsonEncode(f.spec.key)}: ${jsonEncode(wrong)} }));",
         )
-        ..writeln("    assert.match(code, /^(typeMismatch|enumValue) \\/${RegExp.escape(_escape(f.spec.key))}\$/);")
+        ..writeln("    assert.match(code, /^($codes) \\/${RegExp.escape(_escape(f.spec.key))}\$/);")
         ..writeln('  });');
     }
     final domains = <String>[];

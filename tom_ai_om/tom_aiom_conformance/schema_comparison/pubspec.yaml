@@ -12,8 +12,11 @@ environment:
 dependencies:
   path: ^1.9.0
   # The workspace's JSON Schema validator (Draft 7 and 2020-12, python-jsonschema's
-  # semantics), the one the hand-kept schemas are checked with.
-  tom_aibuild_base: ^0.49.4
+  # semantics), the one the hand-kept schemas are checked with, and the check
+  # rule todos.model-schema, which reads the generated todo schema only on the
+  # branch (MIGRATION_PATH_DEPS.md).
+  tom_aibuild_base:
+    path: ../../../../basics@api_migration/tom_aibuild_base
   yaml: ^3.1.2
 
 dev_dependencies:

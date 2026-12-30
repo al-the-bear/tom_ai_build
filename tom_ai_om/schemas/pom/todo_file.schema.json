@@ -61,7 +61,17 @@
       "description": "List of todo items; an entry with `ref` is a reference entry (`$defs/pointer`).",
       "type": "array",
       "items": {
-        "$ref": "#/$defs/TodoRecord"
+        "if": {
+          "required": [
+            "ref"
+          ]
+        },
+        "then": {
+          "$ref": "#/$defs/TodoPointer"
+        },
+        "else": {
+          "$ref": "#/$defs/TodoRecord"
+        }
       }
     }
   },
@@ -102,6 +112,29 @@
       "description": "Chat variables set in the todo's run while it runs: `values` maps a custom chat variable's name to its value; with `restore` (default true) each goes back to its previous value — or is removed when it had none — when the todo's iteration ends, `false` keeps them as set. The standard chat variable `todo` holds `<quest>/<id>` while the todo runs either way.",
       "type": "object",
       "properties": {
+        "values": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[^\\n\\r]*$"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[^.\\s](?:[^.\\n\\r]*[^.\\s])?$"
+          }
+        },
         "restore": {
           "type": [
             "boolean",
@@ -110,6 +143,12 @@
         }
       },
       "additionalProperties": false
+    },
+    "TodoChild": {
+      "description": "A child of a container item: a reference slot (`$ref`, `embedded`, `alias`) or an inline item, kept as written.",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
     },
     "TodoDecision": {
       "description": "A decision a todo still needs: the open question behind a `decision-needed` status.",
@@ -141,7 +180,8 @@
           ],
           "items": {
             "$ref": "#/$defs/TodoDecisionAction"
-          }
+          },
+          "maxItems": 8
         }
       },
       "required": [
@@ -158,7 +198,8 @@
           "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$"
         },
         "label": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "kind": {
           "type": "string",
@@ -171,6 +212,12 @@
             "answer",
             "run",
             "copy"
+          ]
+        },
+        "record": {
+          "type": [
+            "object",
+            "null"
           ]
         },
         "quest": {
@@ -247,6 +294,20 @@
       ],
       "additionalProperties": false
     },
+    "TodoEventAction": {
+      "description": "What happens when a todo meets an event: `on_done`'s actions and the dependency update.",
+      "type": "string",
+      "enum": [
+        "unblock",
+        "notify",
+        "dependency_update"
+      ],
+      "x-enum-descriptions": {
+        "unblock": "Sets the targets free.",
+        "notify": "Sends the done notification to the filed-by quest and run.",
+        "dependency_update": "Runs the release's dependency update."
+      }
+    },
     "TodoFiledBy": {
       "description": "Who filed this todo: the quest, process run, session and todo it was filed from, the queue item whose turn filed it (`item`, so a resend of that item lists what it filed already), and when (`yyyy-MM-ddTHH:MM` with `Z` or an offset). Every part is optional.",
       "type": "object",
@@ -308,6 +369,16 @@
             "normal",
             "low",
             null
+          ]
+        },
+        "reporter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoIssueReporter"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "report": {
@@ -372,9 +443,9 @@
             "null"
           ],
           "items": {
-            "type": "string"
-          },
-          "pattern": "^[a-z][a-z0-9_]*@v?\\d[A-Za-z0-9._+-]*#[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[1-9]\\d*$"
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*@v?\\d[A-Za-z0-9._+-]*#[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[1-9]\\d*$"
+          }
         },
         "tests": {
           "type": [
@@ -423,7 +494,8 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1
         },
         "ids": {
           "type": [
@@ -472,9 +544,29 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1
         },
         "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoIssueReporter": {
+      "description": "Who reported an issue: a login or a name.",
+      "type": "object",
+      "properties": {
+        "login": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
           "type": [
             "string",
             "null"
@@ -645,27 +737,28 @@
             "null"
           ],
           "items": {
-            "type": "string"
-          },
-          "enum": [
-            "unblock",
-            "notify",
-            null
-          ]
+            "type": "string",
+            "enum": [
+              "unblock",
+              "notify"
+            ]
+          }
         },
         "instructions": {
           "description": "Sent as a prompt to `quest` / `run` when the todo is completed, with a header naming the todo and its answer.",
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "contentMediaType": "text/markdown"
         },
         "finished_prompt": {
           "description": "Always queued in the same quest and run, directly after the todo; for a group it is the group-finished prompt.",
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "contentMediaType": "text/markdown"
         },
         "notify_prompt": {
           "description": "The done notification: sent to the run that queued the todo; with `notify` to the filed-by quest and run. Unset: the configured template when allowed, else none.",
@@ -713,6 +806,26 @@
           "type": [
             "string",
             "null"
+          ]
+        },
+        "action": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TodoEventAction"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/TodoEventAction"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "quest": {
@@ -783,6 +896,33 @@
       },
       "additionalProperties": false
     },
+    "TodoPointer": {
+      "description": "A reference entry: a todo kept in another quest, `<quest>/<id>`, under its record's id.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$"
+            }
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*/[^/\\s]+$"
+        }
+      },
+      "required": [
+        "id",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
     "TodoProcessEntry": {
       "description": "A process a todo carries: where it stands, its lane and its history.",
       "type": "object",
@@ -806,7 +946,52 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
         },
         "position": {},
+        "variables": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
         "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "history": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoProcessHistory"
+          }
+        }
+      },
+      "required": [
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "TodoProcessHistory": {
+      "description": "One move of a todo's process: its status (a state-only process) or its position, when, and by whom.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "position": {},
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$"
+        },
+        "by": {
           "type": [
             "string",
             "null"
@@ -814,9 +999,28 @@
         }
       },
       "required": [
-        "process"
+        "at"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "position": false
+            }
+          },
+          "else": {
+            "required": [
+              "position"
+            ]
+          }
+        }
+      ]
     },
     "TodoRecord": {
       "description": "A single todo item",
@@ -843,14 +1047,16 @@
         },
         "description": {
           "description": "Full description of what needs to be done, as Markdown: CommonMark with the GitHub extensions (tables, task lists, strikethrough, autolinks).",
-          "type": "string"
+          "type": "string",
+          "contentMediaType": "text/markdown"
         },
         "work_analysis": {
           "description": "How the todo is done (Markdown): the description says what (ending with DONE WHEN), the notes how it went.",
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "contentMediaType": "text/markdown"
         },
         "status": {
           "description": "Current status of the todo. `waiting-for-repeat`: a repeated todo (`repeat`) that was done and waits for its next repetition (`next_repeat`; a manual rule waits until it is repeated by hand); the repeated-todo controller moves it back to `not-started` when it is due. `decision-needed` means the `decisions` list holds at least one unanswered question: the todo cannot be started without guessing at it, and `prefix*` queue iteration refuses to run it. `group`: a todo group, not work itself — its members are listed in `comprised_of`; it becomes `completed` once every member is completed or cancelled, and `group` again when a member is reopened; `prefix*` queue iteration passes it. `none`: an item that is currently not treated as a todo (the item model's status for a section, a note or an idea); it stays out of the todo and reminder handling until it is given a todo status. `failed`: the todo's work did not succeed (typically set by a process's end, e.g. a negotiation refused); it is open and needs attention, a walk stops at it as at `decision-needed`, a todo it blocks stays blocked, and replanning sets it back to `not-started` or to `cancelled`.",
@@ -939,6 +1145,17 @@
           ],
           "pattern": "^[a-z][a-z0-9_]*@v?\\d[A-Za-z0-9._+-]*#[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[1-9]\\d*$"
         },
+        "scope": {
+          "description": "Todo-specific scope (overrides global)",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoScope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "decisions": {
           "description": "Open questions the user still has to answer before this todo can be started. An entry with no `decision` is unanswered; a todo holding one belongs in `status: decision-needed`. Archiving the todo copies this list into `decisions.<quest-id>.md` so the reasoning outlives the todo.",
           "type": [
@@ -1006,7 +1223,14 @@
             "null"
           ],
           "items": {
-            "$ref": "#/$defs/List"
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
           }
         },
         "generated": {
@@ -1045,9 +1269,9 @@
             "null"
           ],
           "items": {
-            "type": "string"
-          },
-          "pattern": "^\\s*[a-z0-9_]+\\s*(>=|>)\\s*\\d+\\.\\d+\\.\\d+\\s*$"
+            "type": "string",
+            "pattern": "^\\s*[a-z0-9_]+\\s*(>=|>)\\s*\\d+\\.\\d+\\.\\d+\\s*$"
+          }
         },
         "user_action": {
           "description": "The todo is the user's to do (looking at something, answering, deciding by hand): an agent only prepares and reports. A `<prefix>*` queue walk passes it by and goes on with the series; the todo panel marks it with a person icon. Absent or false: an agent's todo.",
@@ -1080,7 +1304,8 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 0
         },
         "remind": {
           "description": "A reminder schedule: while the todo is open it rings at each moment the rule names (the `repeat` rule forms but `manual`; `after` counts from the reminder before, the first from the moment the rule was set), independent of `repeat`. Completed, cancelled and `waiting-for-repeat` todos ring nothing; when `repeat` brings the todo back, `next_remind` is computed again from then. Missed moments ring once, then `next_remind` moves to the next moment to come. Ends after `count` reminders or once the next one would fall after `until`.",
@@ -1106,7 +1331,8 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 0
         },
         "remind_target": {
           "description": "A reminder is also delivered as `remind_prompt` to this quest and run.",
@@ -1135,7 +1361,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "contentMediaType": "text/markdown"
         },
         "created": {
           "description": "Date the todo was created (YYYY-MM-DD); an item written by the item model with a time of day carries a UTC timestamp instead (YYYY-MM-DDTHH:MM:SSZ).",
@@ -1234,6 +1461,38 @@
           ],
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
         },
+        "guidelines": {
+          "description": "The guideline aspects the todo chooses: an aspect section (a folder name under `_ai/aspect_guidelines/`) mapped to an option's short name, or to `remove` (nothing is sent for that section, whatever a higher level chose). A section the todo does not choose has no entry and inherits from the higher levels. Several choices are a list: it replaces the levels below's choices, or adds to them when every entry starts with `+` (`[+react]`); one list never mixes the two, and `remove` stands alone; a single choice stays a string.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\+[^/\\s+](?:[^/\\n\\r]*[^/\\s])?$"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[^/\\s+](?:[^/\\n\\r]*[^/\\s])?$"
+                }
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+          }
+        },
         "guidelines_text": {
           "description": "A free-text Markdown guideline, sent after the aspect guidelines (`guidelines`) and summed along group → todo.",
           "type": [
@@ -1291,14 +1550,16 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1
         },
         "rework_round": {
           "description": "Marks a rework todo: the review round whose findings it fixes.",
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1
         },
         "derived_from": {
           "description": "The todo this one was derived from (Worktracker)",
@@ -1402,7 +1663,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "contentMediaType": "text/markdown"
         },
         "flag": {
           "description": "Flagged by the user. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
@@ -1516,12 +1778,37 @@
             "null"
           ]
         },
+        "body": {
+          "description": "The content beyond the description, read according to `body_type`: a mapping for a Webwork type, a string for a text type, base64 text otherwise. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "object",
+            "string",
+            "null"
+          ]
+        },
+        "presentation": {
+          "description": "How the body is shown (slide and list presentation). Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "template": {
           "description": "The item is a template. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
           "type": [
             "boolean",
             "null"
           ]
+        },
+        "children": {
+          "description": "The container extension: ordered children, each a reference slot (`$ref`, `embedded`, `alias`) or an inline item (an item mapping starting with `id`). Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoChild"
+          }
         },
         "people": {
           "description": "The people extension. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
@@ -1562,7 +1849,102 @@
         "description",
         "status"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "item_types"
+            ],
+            "properties": {
+              "item_types": {
+                "type": "array",
+                "contains": {
+                  "enum": [
+                    "issue",
+                    "dependency-change"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^DEP-[1-9][0-9]*$"
+                  }
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "id": {
+                "pattern": "^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "item_types"
+            ],
+            "properties": {
+              "item_types": {
+                "type": "array",
+                "contains": {
+                  "const": "issue"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "item_types"
+            ],
+            "properties": {
+              "item_types": {
+                "type": "array",
+                "contains": {
+                  "const": "dependency-change"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^DEP-[1-9][0-9]*$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ref"
+            ]
+          },
+          "then": false
+        }
+      ]
     },
     "TodoReference": {
       "description": "Reference to a document or resource",
@@ -1646,7 +2028,8 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1
         },
         "unit": {
           "description": "For `after`.",
@@ -1669,17 +2052,57 @@
             "null"
           ],
           "items": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
           },
-          "enum": [
-            "mon",
-            "tue",
-            "wed",
-            "thu",
-            "fri",
-            "sat",
-            "sun",
-            null
+          "minItems": 1
+        },
+        "day": {
+          "description": "For `monthly` / `yearly`: the day of the month, or its last day.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                {
+                  "const": "last"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nth": {
+          "description": "For `monthly` / `yearly`, with `weekday`: the nth (or last) such weekday of the month.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                {
+                  "const": "last"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "weekday": {
@@ -1715,7 +2138,9 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1,
+          "maximum": 12
         },
         "time": {
           "description": "The time of day, local; absent: the start of the day.",
@@ -1738,7 +2163,8 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1
         }
       },
       "required": [
@@ -1785,7 +2211,26 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "at"
+            ]
+          },
+          "then": {
+            "properties": {
+              "before": false
+            }
+          },
+          "else": {
+            "required": [
+              "before"
+            ]
+          }
+        }
+      ]
     },
     "TodoRepeat": {
       "description": "A repeated todo's rule. Done, the todo does not become `completed`: it goes to `waiting-for-repeat` with `next_repeat` set from the rule (a calendar rule from its schedule, `after` from the moment it was done; `manual` sets none). `monthly` and `yearly` name exactly one day of the month: `day` (1-31, a shorter month takes its last day, or `last`), `nth` (1-5 or `last`) with `weekday`, or `working_day` (first / last, Monday to Friday). Ends after `count` repetitions or once the next one would fall after `until`.",
@@ -1807,7 +2252,8 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1
         },
         "unit": {
           "description": "For `after`.",
@@ -1830,17 +2276,57 @@
             "null"
           ],
           "items": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
           },
-          "enum": [
-            "mon",
-            "tue",
-            "wed",
-            "thu",
-            "fri",
-            "sat",
-            "sun",
-            null
+          "minItems": 1
+        },
+        "day": {
+          "description": "For `monthly` / `yearly`: the day of the month, or its last day.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                {
+                  "const": "last"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nth": {
+          "description": "For `monthly` / `yearly`, with `weekday`: the nth (or last) such weekday of the month.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                {
+                  "const": "last"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "weekday": {
@@ -1876,7 +2362,9 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1,
+          "maximum": 12
         },
         "time": {
           "description": "The time of day, local; absent: the start of the day.",
@@ -1899,7 +2387,8 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1
         }
       },
       "required": [
@@ -2001,9 +2490,9 @@
             "null"
           ],
           "items": {
-            "type": "string"
-          },
-          "pattern": "^[a-z][a-z0-9_]*@v?\\d[A-Za-z0-9._+-]*#[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[1-9]\\d*$"
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*@v?\\d[A-Za-z0-9._+-]*#[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[1-9]\\d*$"
+          }
         },
         "generated": {
           "type": [

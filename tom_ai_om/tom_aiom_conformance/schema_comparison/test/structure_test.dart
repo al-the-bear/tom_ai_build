@@ -100,6 +100,105 @@ void main() {
     expect(k.keywords['enum'], ['x']);
   });
 
+  group('composite keywords', () {
+    Map<String, Object?> schema({required String thenRef, String idPattern = '^[a-z]+\$'}) => {
+      'type': 'object',
+      'properties': {
+        'entries': {
+          'type': 'array',
+          'items': {
+            'if': {
+              'required': ['ref'],
+            },
+            'then': {r'$ref': '#/\$defs/$thenRef'},
+            'else': {r'$ref': r'#/$defs/Full'},
+          },
+        },
+        'names': {
+          'type': 'object',
+          'propertyNames': {'pattern': '^[a-z]+\$'},
+          'additionalProperties': <String, Object?>{},
+        },
+      },
+      'allOf': [
+        {
+          'if': {
+            'required': ['kinds'],
+            'properties': {
+              'kinds': {
+                'type': 'array',
+                'contains': {'const': 'issue'},
+              },
+            },
+          },
+          'then': {
+            'properties': {
+              'id': {'pattern': idPattern},
+            },
+          },
+        },
+        {
+          'if': {
+            'required': ['ref'],
+          },
+          'then': false,
+        },
+      ],
+      r'$defs': {
+        thenRef: {
+          'type': 'object',
+          'required': ['ref'],
+        },
+        'Full': {'type': 'object'},
+      },
+    };
+
+    test('AIOMSCMP-ST-4: references inside if / then / else and allOf are resolved; an empty schema for '
+        'additionalProperties is true', () {
+      final hand = schema(thenRef: 'pointer')
+        ..['properties'] = {
+          ...(schema(thenRef: 'pointer')['properties'] as Map<String, Object?>),
+          'names': {
+            'type': 'object',
+            'propertyNames': {'pattern': '^[a-z]+\$'},
+          },
+        };
+      expect(compareStructure(normalizeSchema(hand), normalizeSchema(schema(thenRef: 'Pointer'))), isEmpty);
+    });
+
+    test('AIOMSCMP-ST-5: a difference inside a branch, contains, propertyNames or a false schema is named by its '
+        'path', () {
+      final generated = schema(thenRef: 'Pointer', idPattern: '^[A-Z]+\$');
+      final names = (generated['properties'] as Map<String, Object?>)['names'] as Map<String, Object?>;
+      names['propertyNames'] = {'pattern': '^[A-Z]+\$'};
+      final rules = generated['allOf'] as List<Object?>;
+      ((rules[0] as Map<String, Object?>)['if'] as Map)['properties'] = {
+        'kinds': {
+          'type': 'array',
+          'contains': {'const': 'mail'},
+        },
+      };
+      (rules[1] as Map<String, Object?>)['then'] = true;
+      final diffs = compareStructure(
+        normalizeSchema(schema(thenRef: 'pointer')),
+        normalizeSchema(generated),
+      ).map((d) => '${d.path} ${d.keyword}').toList();
+      expect(diffs, [
+        '/allOf/0/if/properties/kinds/contains const',
+        '/allOf/0/then/properties/id pattern',
+        '/allOf/1/then schema',
+        '/properties/names/propertyNames pattern',
+      ]);
+    });
+
+    test('AIOMSCMP-ST-6: branch lists of different lengths are one difference', () {
+      final generated = schema(thenRef: 'pointer');
+      (generated['allOf'] as List).removeLast();
+      final diffs = compareStructure(normalizeSchema(schema(thenRef: 'pointer')), normalizeSchema(generated));
+      expect(diffs.map((d) => '${d.path} ${d.keyword} ${d.handKept} ${d.generated}'), [' allOf 2 1']);
+    });
+  });
+
   group('a pair', () {
     late Directory root;
     setUp(() {
@@ -158,6 +257,44 @@ void main() {
       );
       expect(report.unallowed.map((d) => '${d.path} ${d.keyword}'), ['/properties/id pattern']);
     });
+
+    test('AIOMSCMP-PAIR-3: an everywhere entry allows its keyword with exactly its two sides at any path, and fails '
+        'when stale', () {
+      final generated = jsonDecode(jsonEncode(_draft2020)) as Map<String, Object?>;
+      final props = generated['properties'] as Map;
+      props['tags'] = {
+        'type': ['array', 'null'],
+        'items': {
+          'type': ['string', 'null'],
+        },
+      };
+      // The other direction is a narrowing, which the entry does not allow.
+      props['kind'] = {
+        'type': 'string',
+        'enum': ['a', 'b'],
+      };
+      final hand = jsonDecode(jsonEncode(_draft7)) as Map<String, Object?>;
+      (hand['properties'] as Map)['kind'] = {
+        'enum': ['a', 'b', null],
+      };
+      File(p.join(root.path, 'hand', 'x.schema.json')).writeAsStringSync(jsonEncode(hand));
+      File(p.join(root.path, 'schemas', 'x.schema.json')).writeAsStringSync(jsonEncode(generated));
+      SchemaPair pair(List<EverywhereDifference> everywhere) => SchemaPair(
+        generated: 'x.schema.json',
+        handKept: 'hand/x.schema.json',
+        fixtures: const ['x'],
+        guardFiles: const [],
+        allowed: const [],
+        allowedEverywhere: everywhere,
+      );
+      const nullable = EverywhereDifference('nullable', false, true, 'optional means omitted or null');
+      final report = run(pair(const [nullable]));
+      expect(report.unallowed.map((d) => '${d.path} ${d.keyword}'), ['/properties/kind nullable']);
+      expect(report.staleEverywhere, isEmpty);
+      final stale = run(pair(const [nullable, EverywhereDifference('pattern', 'a', 'b', 'never differs')]));
+      expect(stale.staleEverywhere.single.keyword, 'pattern');
+      expect(stale.passed, isFalse);
+    });
   });
 
   test('AIOMSCMP-CFG-1: an allow-list entry without a reason is refused', () {
@@ -167,5 +304,17 @@ void main() {
       throwsFormatException,
     );
     expect(parsePairs('pairs:\n  - {generated: a, handKept: b}\n').single.fixtures, isEmpty);
+    expect(
+      () => parsePairs(
+        'pairs:\n  - {generated: a, handKept: b, allowedEverywhere: [{keyword: nullable, handKept: false, '
+        'generated: true}]}\n',
+      ),
+      throwsFormatException,
+    );
+    final everywhere = parsePairs(
+      'pairs:\n  - {generated: a, handKept: b, allowedEverywhere: [{keyword: nullable, handKept: false, '
+      'generated: true, reason: why}]}\n',
+    ).single.allowedEverywhere.single;
+    expect([everywhere.keyword, everywhere.handKept, everywhere.generated], ['nullable', false, true]);
   });
 }

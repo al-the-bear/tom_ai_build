@@ -37,6 +37,11 @@ void main() {
           isEmpty,
           reason: 'remove the allow-list entries that match nothing',
         );
+        expect(
+          report.staleEverywhere.map((a) => a.keyword),
+          isEmpty,
+          reason: 'remove the allowedEverywhere entries that match nothing',
+        );
       });
     }
   });

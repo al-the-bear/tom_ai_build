@@ -26,6 +26,7 @@ void main() {
     expect(d.models[2].enums.map((e) => e.name), ['ShellKind']);
     expect(d.models[3].classes.map((c) => c.name), [
       'Item',
+      'ItemAlias',
       'ItemList',
       'ItemPointer',
       'PathRef',

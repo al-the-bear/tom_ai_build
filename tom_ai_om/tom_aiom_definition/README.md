@@ -6,7 +6,7 @@ The model definition of the Tom AI Object Models: annotated Dart classes in the 
 - **This is where a model changes.** The outputs (`tom_aiom_dart`, `tom_aiom_ts`, `schemas/`) are generated from it and never edited by hand: change the definition and run `aiomgen generate`.
 - **The todo record** is described here for TypeScript and the schema only; no Dart todo classes are generated (the Dart side keeps `tom_todo_model`).
 
-Defined so far: the FOM's fleet file (`lib/src/fom/fleet.dart`, the pilot) and the POM's todo record with its file (`lib/src/pom/todo.dart`), the latter in part: the fields that need the vocabulary of decisions TR-1 / TR-2 (`_ai/quests/ai_runtime/ideas/agentkit_and_om/03a_agkit4_todo_record_questions.md`: alternatives, conditional rules, maps, union types, several locations) are listed at the top of the file and follow once the base has it. `lib/json_value.dart` holds `JsonValue`, the type of a field that takes any JSON value (opaque to the generator).
+Defined so far: the FOM's fleet file (`lib/src/fom/fleet.dart`, the pilot) and the POM's todo record with its file (`lib/src/pom/todo.dart`): every field of the hand-kept `_ai/schemas/yaml/todo.schema.json`, its rules (the id form by item type, `ref` refused on a record), the pointer entries beside the records, and the nine todo file kinds as named locations sharing the record — `own`, `topic`, `archived`, `deleted`, `suggested`, `session` (machine-local), `candidates`, `issueItems` and `workspace` (`workspace.todo.yaml` at a workspace folder's root). What the vocabulary cannot state yet is allowed in the schema comparison with its reason. `lib/json_value.dart` holds `JsonValue`, the type of a field that takes any JSON value (opaque to the generator).
 
 ## Checks
 

@@ -49,10 +49,28 @@ class SchemaNode {
   /// sorted (null left out of them: it is [nullable]).
   final Map<String, Object?> keywords = {};
 
-  /// Keywords the normaliser does not read (`anyOf` with several non-null
-  /// branches, `oneOf`, `allOf`, `not`, `if`, ...): compared as written.
+  /// The branches of `anyOf` (with several non-null branches), `oneOf` and
+  /// `allOf`, each normalised, in their order.
+  final Map<String, List<SchemaNode>> branches = {};
+
+  /// The subschemas of `if`, `then`, `else`, `not`, `contains` and
+  /// `propertyNames`, each normalised.
+  final Map<String, SchemaNode> subschemas = {};
+
+  /// A boolean schema (`true` admits everything, `false` nothing); null for
+  /// an object schema.
+  bool? constant;
+
+  /// Keywords the normaliser does not read (`patternProperties`,
+  /// `dependentRequired`, a reference cycle): compared as written.
   final Map<String, Object?> opaque = {};
 }
+
+/// The keywords whose branches are compared one by one.
+const List<String> branchKeywords = ['anyOf', 'oneOf', 'allOf'];
+
+/// The keywords holding one subschema.
+const List<String> subschemaKeywords = ['if', 'then', 'else', 'not', 'contains', 'propertyNames'];
 
 /// One difference between the hand-kept and the generated structure.
 class StructureDifference {
@@ -86,6 +104,7 @@ class _Normalizer {
 
   SchemaNode node(Object? schema, List<String> refs) {
     final out = SchemaNode();
+    if (schema is bool) return out..constant = schema;
     if (schema is! Map) return out;
     final s = schema.cast<String, Object?>();
     final ref = s[r'$ref'];
@@ -103,10 +122,16 @@ class _Normalizer {
       if (nonNull.length == 1) {
         _merge(out, node(nonNull.single, refs));
       } else {
-        out.opaque['anyOf'] = nonNull;
+        out.branches['anyOf'] = [for (final b in nonNull) node(b, refs)];
       }
     }
-    for (final k in ['oneOf', 'allOf', 'not', 'if', 'then', 'else', 'patternProperties', 'dependentRequired']) {
+    for (final k in ['oneOf', 'allOf']) {
+      if (s[k] case final List<Object?> list) out.branches[k] = [for (final b in list) node(b, refs)];
+    }
+    for (final k in subschemaKeywords) {
+      if (s.containsKey(k)) out.subschemas[k] = node(s[k], refs);
+    }
+    for (final k in ['patternProperties', 'dependentRequired']) {
       if (s.containsKey(k)) out.opaque[k] = s[k];
     }
     for (final k in valueKeywords) {
@@ -132,7 +157,8 @@ class _Normalizer {
     if (required is List) out.required.addAll(required.map((e) => '$e'));
     final additional = s['additionalProperties'];
     if (additional is bool) out.additional = additional;
-    if (additional is Map) out.additional = node(additional, refs);
+    // An empty schema admits every value, as `true` does.
+    if (additional is Map) out.additional = additional.isEmpty ? true : node(additional, refs);
     final items = s['items'];
     if (items is Map) out.items = node(items, refs);
     return out;
@@ -148,6 +174,9 @@ class _Normalizer {
     if (from.additional != true) into.additional = from.additional;
     into.items ??= from.items;
     into.keywords.addAll(from.keywords);
+    into.branches.addAll(from.branches);
+    into.subschemas.addAll(from.subschemas);
+    into.constant ??= from.constant;
     into.opaque.addAll(from.opaque);
   }
 
@@ -174,6 +203,13 @@ class _Normalizer {
 /// The differences between [handKept] and [generated], from [path] down.
 List<StructureDifference> compareStructure(SchemaNode handKept, SchemaNode generated, [String path = '']) {
   final out = <StructureDifference>[];
+  if (handKept.constant != null || generated.constant != null) {
+    if (handKept.constant != generated.constant) {
+      String side(SchemaNode n) => n.constant == null ? 'object schema' : '${n.constant}';
+      out.add(StructureDifference(path, 'schema', side(handKept), side(generated)));
+    }
+    return out;
+  }
   String sorted(Set<String> s) => (s.toList()..sort()).join(',');
   // `integer` is a kind of `number`: a schema admitting both is a `number`.
   Set<String> norm(Set<String> s) => s.contains('number') ? (s.toSet()..remove('integer')) : s;
@@ -189,6 +225,26 @@ List<StructureDifference> compareStructure(SchemaNode handKept, SchemaNode gener
   for (final k in {...handKept.opaque.keys, ...generated.opaque.keys}.toList()..sort()) {
     final a = handKept.opaque[k], b = generated.opaque[k];
     if ('$a' != '$b') out.add(StructureDifference(path, k, a, b));
+  }
+  for (final k in branchKeywords) {
+    final a = handKept.branches[k], b = generated.branches[k];
+    if (a == null && b == null) continue;
+    if (a == null || b == null || a.length != b.length) {
+      out.add(StructureDifference(path, k, a?.length, b?.length));
+      continue;
+    }
+    for (var i = 0; i < a.length; i++) {
+      out.addAll(compareStructure(a[i], b[i], '$path/$k/$i'));
+    }
+  }
+  for (final k in subschemaKeywords) {
+    final a = handKept.subschemas[k], b = generated.subschemas[k];
+    if (a == null && b == null) continue;
+    if (a == null || b == null) {
+      out.add(StructureDifference(path, k, a != null, b != null));
+    } else {
+      out.addAll(compareStructure(a, b, '$path/$k'));
+    }
   }
   if (sorted(handKept.required) != sorted(generated.required)) {
     out.add(StructureDifference(path, 'required', sorted(handKept.required), sorted(generated.required)));

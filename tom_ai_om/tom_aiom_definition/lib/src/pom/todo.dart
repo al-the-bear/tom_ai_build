@@ -1,45 +1,53 @@
-// The hand-kept todo schema documents only some of its fields; the others are
-// documented as the record is completed (03a_agkit4). Until then the
-// definition's own lint is off for this file.
+// The hand-kept todo schema documents only some of its fields; this file
+// documents the same fields, no more, so the generated schema says what the
+// hand-kept one says. The definition's own documentation lint is off here.
 // ignore_for_file: public_member_api_docs
 
 import 'package:tom_om_generator_base/annotations.dart';
 
 import '../../json_value.dart';
 
-// Pending the vocabulary of decision TR-1 (a) / TR-2 (a)
-// (03b_agkit6..9, 03a_agkit7; ideas/agentkit_and_om/03a_agkit4_todo_record_questions.md),
-// not described yet (03a_agkit4 finishes them):
-//   $defs/todo: allOf
-//   TodoRecord.scope: anyOf
-//   TodoDecisionAction.record: free object
-//   $defs/reference: anyOf
-//   TodoRepeat.day: oneOf
-//   TodoRepeat.nth: oneOf
-//   TodoRemind.day: oneOf
-//   TodoRemind.nth: oneOf
-//   TodoRecord.guidelines: propertyNames
-//   TodoChatVariables.values: propertyNames
-//   TodoOnEvent.action: anyOf
-//   TodoProcessEntry.variables: map
-//   TodoProcessEntry.history: oneOf
-//   $defs/reminder: oneOf
-//   TodoRecord.body: union type
-//   TodoRecord.presentation: free object
-//   TodoRecord.children: free object
-//   TodoIssue.reporter: anyOf
-//   TodoFile.todos: pointer entries (if/then/else): the records only for now
+/// A todo id (tom_todo_model `tomTodoIdPattern`).
+const todoIdPattern = r'^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$';
+
+/// An issue item's id (`$defs/issueId`, tom_todo_model `tomIssueIdPattern`).
+const issueIdPattern = r'^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$';
+
+/// A dependency change's id (`$defs/dependencyChangeId`).
+const dependencyChangeIdPattern = r'^DEP-[1-9][0-9]*$';
+
+/// An aspect section or choice name in `guidelines`.
+const guidelineNamePattern = r'^[^/\s](?:[^/\n\r]*[^/\s])?$';
+
+/// What happens when a todo meets an event: `on_done`'s actions and the dependency update.
+enum TodoEventAction {
+  /// Sets the targets free.
+  unblock,
+
+  /// Sends the done notification to the filed-by quest and run.
+  notify,
+
+  /// Runs the release's dependency update.
+  // ignore: constant_identifier_names
+  dependency_update,
+}
 
 /// A button a decision offers in the Q&A editor: what clicking it does.
 class TodoDecisionAction {
   @Field(required: true, pattern: r'^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$')
   String id = '';
 
-  @Field(required: true)
+  @Field(required: true, minLength: 1)
   String label = '';
 
-  @Field(required: true, values: ['suggestTodo', 'fileIntoGroup', 'queueTodo', 'sendPrompt', 'sendToQuestMaster', 'answer', 'run', 'copy'])
+  @Field(
+    required: true,
+    values: ['suggestTodo', 'fileIntoGroup', 'queueTodo', 'sendPrompt', 'sendToQuestMaster', 'answer', 'run', 'copy'],
+  )
   String kind = '';
+
+  @UnionOf([JsonType.object])
+  Object? record;
 
   String? quest;
 
@@ -77,6 +85,7 @@ class TodoDecision {
   String? decision;
 
   /// Buttons on the decision in the Q&A editor's Decisions tab (the editor's one action set): an `answer` action writes its label as the decision; `suggestTodo`, `fileIntoGroup`, `queueTodo`, `sendPrompt`, `sendToQuestMaster`, `run` and `copy` act as on every Q&A entry.
+  @Field(maxItems: 8)
   List<TodoDecisionAction>? actions;
 }
 
@@ -105,6 +114,7 @@ class TodoRepeat {
   String rule = '';
 
   /// Every N days / weeks / months / years (default 1); for `after`, N `unit`s after the todo was done.
+  @Field(minimum: 1)
   int? every;
 
   /// For `after`.
@@ -112,8 +122,16 @@ class TodoRepeat {
   String? unit;
 
   /// For `weekly`.
-  @Field(values: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
+  @Field(values: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], minItems: 1)
   List<String>? weekdays;
+
+  /// For `monthly` / `yearly`: the day of the month, or its last day.
+  @OneOf([Shape.integer(minimum: 1, maximum: 31), Shape.constant('last')])
+  Object? day;
+
+  /// For `monthly` / `yearly`, with `weekday`: the nth (or last) such weekday of the month.
+  @OneOf([Shape.integer(minimum: 1, maximum: 5), Shape.constant('last')])
+  Object? nth;
 
   @Field(values: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
   String? weekday;
@@ -123,6 +141,7 @@ class TodoRepeat {
   String? workingDay;
 
   /// For `yearly`.
+  @Field(minimum: 1, maximum: 12)
   int? month;
 
   /// The time of day, local; absent: the start of the day.
@@ -134,6 +153,7 @@ class TodoRepeat {
   String? until;
 
   /// The number of repetitions after which the todo is completed for good.
+  @Field(minimum: 1)
   int? count;
 }
 
@@ -143,6 +163,7 @@ class TodoRemind {
   String rule = '';
 
   /// Every N days / weeks / months / years (default 1); for `after`, N `unit`s after the reminder before.
+  @Field(minimum: 1)
   int? every;
 
   /// For `after`.
@@ -150,8 +171,16 @@ class TodoRemind {
   String? unit;
 
   /// For `weekly`.
-  @Field(values: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
+  @Field(values: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], minItems: 1)
   List<String>? weekdays;
+
+  /// For `monthly` / `yearly`: the day of the month, or its last day.
+  @OneOf([Shape.integer(minimum: 1, maximum: 31), Shape.constant('last')])
+  Object? day;
+
+  /// For `monthly` / `yearly`, with `weekday`: the nth (or last) such weekday of the month.
+  @OneOf([Shape.integer(minimum: 1, maximum: 5), Shape.constant('last')])
+  Object? nth;
 
   @Field(values: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
   String? weekday;
@@ -161,6 +190,7 @@ class TodoRemind {
   String? workingDay;
 
   /// For `yearly`.
+  @Field(minimum: 1, maximum: 12)
   int? month;
 
   /// The time of day, local; absent: the start of the day.
@@ -172,11 +202,16 @@ class TodoRemind {
   String? until;
 
   /// The number of reminders after which the schedule ends.
+  @Field(minimum: 1)
   int? count;
 }
 
 /// Chat variables set in the todo's run while it runs: `values` maps a custom chat variable's name to its value; with `restore` (default true) each goes back to its previous value — or is removed when it had none — when the todo's iteration ends, `false` keeps them as set. The standard chat variable `todo` holds `<quest>/<id>` while the todo runs either way.
 class TodoChatVariables {
+  @Field(keyPattern: r'^[^.\s](?:[^.\n\r]*[^.\s])?$')
+  @AnyOf([Shape.string(pattern: r'^[^\n\r]*$'), Shape.number(), Shape.boolean()])
+  Map<String, Object>? values;
+
   bool? restore;
 }
 
@@ -196,10 +231,11 @@ class TodoOnDone {
   List<String>? action;
 
   /// Sent as a prompt to `quest` / `run` when the todo is completed, with a header naming the todo and its answer.
+  @Field(mediaType: 'text/markdown')
   String? instructions;
 
   /// Always queued in the same quest and run, directly after the todo; for a group it is the group-finished prompt.
-  @Field(key: 'finished_prompt')
+  @Field(key: 'finished_prompt', mediaType: 'text/markdown')
   String? finishedPrompt;
 
   /// The done notification: sent to the run that queued the todo; with `notify` to the filed-by quest and run. Unset: the configured template when allowed, else none.
@@ -223,6 +259,9 @@ class TodoOnEvent {
 
   String? to;
 
+  @AnyOf([TodoEventAction, Shape.listOf(TodoEventAction)])
+  Object? action;
+
   String? quest;
 
   String? run;
@@ -243,7 +282,24 @@ class TodoProcessEntry {
 
   JsonValue? position;
 
+  Map<String, String>? variables;
+
   String? status;
+
+  List<TodoProcessHistory>? history;
+}
+
+/// One move of a todo's process: its status (a state-only process) or its position, when, and by whom.
+@When.present('status', then: [Require.absent('position')], otherwise: [Require.present('position')])
+class TodoProcessHistory {
+  String? status;
+
+  JsonValue? position;
+
+  @Field(required: true, pattern: r'^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$')
+  String at = '';
+
+  String? by;
 }
 
 /// Who filed this todo: the quest, process run, session and todo it was filed from, the queue item whose turn filed it (`item`, so a resend of that item lists what it filed already), and when (`yyyy-MM-ddTHH:MM` with `Z` or an offset). Every part is optional.
@@ -264,6 +320,7 @@ class TodoFiledBy {
 }
 
 /// A one-shot reminder of a todo.
+@When.present('at', then: [Require.absent('before')], otherwise: [Require.present('before')])
 class TodoReminder {
   /// An absolute instant with its offset.
   String? at;
@@ -392,11 +449,19 @@ class TodoMail {
   List<String>? mailFlags;
 }
 
+/// Who reported an issue: a login or a name.
+class TodoIssueReporter {
+  String? login;
+
+  String? name;
+}
+
 /// The external report an issue item mirrors.
 class TodoIssueReport {
   @Field(pattern: r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
   String? repo;
 
+  @Field(minimum: 1)
   int? number;
 
   String? url;
@@ -431,6 +496,7 @@ class TodoIssueMigratedFrom {
   @Field(pattern: r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
   String? repo;
 
+  @Field(minimum: 1)
   int? number;
 
   List<String>? ids;
@@ -441,6 +507,8 @@ class TodoIssue {
   /// Default `normal`.
   @Field(values: ['critical', 'high', 'normal', 'low'])
   String? severity;
+
+  TodoIssueReporter? reporter;
 
   TodoIssueReport? report;
 
@@ -473,6 +541,17 @@ class TodoIssue {
 }
 
 /// A single todo item
+@When.contains(
+  'itemTypes',
+  ['issue', 'dependency-change'],
+  then: [
+    Require.anyOf('id', [Shape.string(pattern: issueIdPattern), Shape.string(pattern: dependencyChangeIdPattern)]),
+  ],
+  otherwise: [Require.pattern('id', todoIdPattern)],
+)
+@When.contains('itemTypes', 'issue', then: [Require.pattern('id', issueIdPattern)])
+@When.contains('itemTypes', 'dependency-change', then: [Require.pattern('id', dependencyChangeIdPattern)])
+@When.present('ref', refuse: true)
 class TodoRecord {
   /// Unique text identifier for the todo (lowercase letters, digits, hyphens and underscores; starts with a letter or a digit and holds at least one letter). A leading number names the todo's group and sorts it: `001_cleanup1_akki-x` is todo 1 of group `001_cleanup` (tom_todo_model tomTodoGroupOf; this pattern is its tomTodoIdPattern, held equal by the buildkit :check rule todos.model-schema). The five accented letters are the day-of-month codes 27-31 emitted by the mandatory `tomAi_generateIdPrefix` tool (a=2026.., a=Jan.., a=1..z=26 then ä ñ ö ß ü, a=00h..x=23h), so ids of the form `<baseId>_<prefix>-<description>` validate as generated. An issue item (`item_types` holding `issue`) has an issue id instead: `<KEY>-<date code><two letters>[<letter>]` (`$defs/issueId`, tom_todo_model `tomIssueIdPattern`). The pattern applies by the item's type (`allOf` below): the todo id pattern, or the issue id.
   @Field(required: true)
@@ -486,15 +565,29 @@ class TodoRecord {
   String? title;
 
   /// Full description of what needs to be done, as Markdown: CommonMark with the GitHub extensions (tables, task lists, strikethrough, autolinks).
-  @Field(required: true)
+  @Field(required: true, mediaType: 'text/markdown')
   String description = '';
 
   /// How the todo is done (Markdown): the description says what (ending with DONE WHEN), the notes how it went.
-  @Field(key: 'work_analysis')
+  @Field(key: 'work_analysis', mediaType: 'text/markdown')
   String? workAnalysis;
 
   /// Current status of the todo. `waiting-for-repeat`: a repeated todo (`repeat`) that was done and waits for its next repetition (`next_repeat`; a manual rule waits until it is repeated by hand); the repeated-todo controller moves it back to `not-started` when it is due. `decision-needed` means the `decisions` list holds at least one unanswered question: the todo cannot be started without guessing at it, and `prefix*` queue iteration refuses to run it. `group`: a todo group, not work itself — its members are listed in `comprised_of`; it becomes `completed` once every member is completed or cancelled, and `group` again when a member is reopened; `prefix*` queue iteration passes it. `none`: an item that is currently not treated as a todo (the item model's status for a section, a note or an idea); it stays out of the todo and reminder handling until it is given a todo status. `failed`: the todo's work did not succeed (typically set by a process's end, e.g. a negotiation refused); it is open and needs attention, a walk stops at it as at `decision-needed`, a todo it blocks stays blocked, and replanning sets it back to `not-started` or to `cancelled`.
-  @Field(required: true, values: ['not-started', 'in-progress', 'blocked', 'completed', 'cancelled', 'decision-needed', 'failed', 'waiting-for-repeat', 'group', 'none'])
+  @Field(
+    required: true,
+    values: [
+      'not-started',
+      'in-progress',
+      'blocked',
+      'completed',
+      'cancelled',
+      'decision-needed',
+      'failed',
+      'waiting-for-repeat',
+      'group',
+      'none',
+    ],
+  )
   String status = '';
 
   /// Priority level
@@ -527,6 +620,9 @@ class TodoRecord {
   @Field(key: 'change_item', pattern: r'^[a-z][a-z0-9_]*@v?\d[A-Za-z0-9._+-]*#[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[1-9]\d*$')
   String? changeItem;
 
+  /// Todo-specific scope (overrides global)
+  TodoScope? scope;
+
   /// Open questions the user still has to answer before this todo can be started. An entry with no `decision` is unanswered; a todo holding one belongs in `status: decision-needed`. Archiving the todo copies this list into `decisions.<quest-id>.md` so the reasoning outlives the todo.
   List<TodoDecision>? decisions;
 
@@ -548,7 +644,8 @@ class TodoRecord {
   List<String>? comprisedOf;
 
   /// On a group: its phases, each a non-empty list of member ids (as in `comprised_of`, also `<quest>/<id>`); every member is in exactly one phase, and a member depends only on members of earlier phases. A group without phases is one phase.
-  List<List<String>>? phases;
+  @AnyOf([Shape.listOf(Shape.string())])
+  List<Object>? phases;
 
   /// A group a process item filed around a single todo it was queued for, because the item's process works on a group (a wrapper, `auto_<date code>-<todo id>`): it is the item's for its run, not reviewed by default, completed and archived with its member. The todo panel shows it with an *auto* badge and hides it by default.
   bool? generated;
@@ -577,7 +674,7 @@ class TodoRecord {
   String? nextRepeat;
 
   /// How many times the repeated todo has been done.
-  @Field(key: 'repeat_count')
+  @Field(key: 'repeat_count', minimum: 0)
   int? repeatCount;
 
   /// A reminder schedule: while the todo is open it rings at each moment the rule names (the `repeat` rule forms but `manual`; `after` counts from the reminder before, the first from the moment the rule was set), independent of `repeat`. Completed, cancelled and `waiting-for-repeat` todos ring nothing; when `repeat` brings the todo back, `next_remind` is computed again from then. Missed moments ring once, then `next_remind` moves to the next moment to come. Ends after `count` reminders or once the next one would fall after `until`.
@@ -588,7 +685,7 @@ class TodoRecord {
   String? nextRemind;
 
   /// How many reminders the `remind` schedule has sent.
-  @Field(key: 'remind_count')
+  @Field(key: 'remind_count', minimum: 0)
   int? remindCount;
 
   /// A reminder is also delivered as `remind_prompt` to this quest and run.
@@ -604,6 +701,7 @@ class TodoRecord {
   String? dueReminded;
 
   /// Additional context or notes
+  @Field(mediaType: 'text/markdown')
   String? notes;
 
   /// Date the todo was created (YYYY-MM-DD); an item written by the item model with a time of day carries a UTC timestamp instead (YYYY-MM-DDTHH:MM:SSZ).
@@ -657,6 +755,15 @@ class TodoRecord {
   @Field(pattern: r'^[A-Za-z0-9][A-Za-z0-9_-]*$')
   String? role;
 
+  /// The guideline aspects the todo chooses: an aspect section (a folder name under `_ai/aspect_guidelines/`) mapped to an option's short name, or to `remove` (nothing is sent for that section, whatever a higher level chose). A section the todo does not choose has no entry and inherits from the higher levels. Several choices are a list: it replaces the levels below's choices, or adds to them when every entry starts with `+` (`[+react]`); one list never mixes the two, and `remove` stands alone; a single choice stays a string.
+  @Field(keyPattern: guidelineNamePattern)
+  @AnyOf([
+    Shape.string(pattern: guidelineNamePattern),
+    Shape.listOf(Shape.string(pattern: r'^\+[^/\s+](?:[^/\n\r]*[^/\s])?$')),
+    Shape.listOf(Shape.string(pattern: r'^[^/\s+](?:[^/\n\r]*[^/\s])?$')),
+  ])
+  Map<String, Object>? guidelines;
+
   /// A free-text Markdown guideline, sent after the aspect guidelines (`guidelines`) and summed along group → todo.
   @Field(key: 'guidelines_text')
   String? guidelinesText;
@@ -678,11 +785,11 @@ class TodoRecord {
   String? review;
 
   /// Marks a review todo: the round it reviews (the extension appends it as a group's last member when the group's work starts and its review is on).
-  @Field(key: 'review_round')
+  @Field(key: 'review_round', minimum: 1)
   int? reviewRound;
 
   /// Marks a rework todo: the review round whose findings it fixes.
-  @Field(key: 'rework_round')
+  @Field(key: 'rework_round', minimum: 1)
   int? reworkRound;
 
   /// The todo this one was derived from (Worktracker)
@@ -728,6 +835,7 @@ class TodoRecord {
   List<String>? itemTypes;
 
   /// A one-line abstract. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.
+  @Field(mediaType: 'text/markdown')
   String? summary;
 
   /// Flagged by the user. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.
@@ -775,8 +883,19 @@ class TodoRecord {
   @Field(key: 'body_type')
   String? bodyType;
 
+  /// The content beyond the description, read according to `body_type`: a mapping for a Webwork type, a string for a text type, base64 text otherwise. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.
+  @UnionOf([JsonType.object, JsonType.string])
+  Object? body;
+
+  /// How the body is shown (slide and list presentation). Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.
+  @UnionOf([JsonType.object])
+  Object? presentation;
+
   /// The item is a template. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.
   bool? template;
+
+  /// The container extension: ordered children, each a reference slot (`$ref`, `embedded`, `alias`) or an inline item (an item mapping starting with `id`). Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.
+  List<TodoChild>? children;
 
   /// The people extension. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.
   TodoPeople? people;
@@ -806,8 +925,30 @@ class TodoScope {
   String? path;
 }
 
+/// A child of a container item: a reference slot (`$ref`, `embedded`, `alias`) or an inline item, kept as written.
+@Open()
+class TodoChild {}
+
+/// A reference entry: a todo kept in another quest, `<quest>/<id>`, under its record's id.
+class TodoPointer {
+  @Field(required: true)
+  @AnyOf([Shape.string(pattern: todoIdPattern), Shape.string(pattern: issueIdPattern)])
+  String id = '';
+
+  @Field(required: true, pattern: r'^[A-Za-z0-9][A-Za-z0-9_-]*/[^/\s]+$')
+  String ref = '';
+}
+
 /// Schema for YAML todo files used in the Tom workspace. OPTIONAL MEANS OMITTED-OR-NULL. Every optional field admits an explicit `null` alongside its own type, and the two say the same thing: this todo has no value for it. Only the three required keys on a todo (`id`, `description`, `status`) refuse null, because there a null is a real error rather than an absence. The reason is the writers: hand-authored and MCP-written todos omit what they do not set, but the VS Code todo panel serialises every field it knows about and fills the unset ones with null, so a UI edit to one todo would otherwise plant violations that block an unrelated commit -- the pre-commit guard validates the whole staged file. Modelling optionality as key-absence alone made that a recurring break, one field at a time (`completed_date`, `completed_by`, then `title`), so the tolerance is stated for the whole shape rather than for the fields that have failed so far. `reference` is the deliberate exception: its `path` / `url` / `description` are held by an `anyOf`, so a present-but-null key there would satisfy a constraint it does not actually meet.
-@StoredIn('quests/{quest}/todos.{quest}.todo.yaml')
+@StoredIn('quests/{quest}/todos.{quest}.todo.yaml', name: 'own')
+@StoredIn('quests/{quest}/{topic}.todo.yaml', name: 'topic')
+@StoredIn('quests/{quest}/todos-archived.{quest}.todo.yaml', name: 'archived')
+@StoredIn('quests/{quest}/todos-deleted.{quest}.todo.yaml', name: 'deleted')
+@StoredIn('quests/{quest}/todos-suggested.{quest}.todo.yaml', name: 'suggested')
+@StoredIn('quests/{quest}/history/{host}/sessions/{session}/session-todos.todo.yaml', name: 'session', tracked: false)
+@StoredIn('quests/{quest}/candidates.{quest}.todo.yaml', name: 'candidates')
+@StoredIn('quests/{quest}/issues.{quest}.todo.yaml', name: 'issueItems')
+@StoredIn('{workspaceFolder}/workspace.todo.yaml', base: PathBase.tomRoot, name: 'workspace')
 @WriteDiscipline(WriteMode.documentEdit)
 @SchemaIdentity(
   'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.3/todo.schema.json',
@@ -837,5 +978,6 @@ class TodoFile {
 
   /// List of todo items; an entry with `ref` is a reference entry (`$defs/pointer`).
   @Field(required: true)
-  List<TodoRecord> todos = [];
+  @When.present('ref', thenIs: TodoPointer, elseIs: TodoRecord)
+  List<Object> todos = [];
 }

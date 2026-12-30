@@ -34,6 +34,30 @@ class AllowedDifference {
   final String reason;
 }
 
+/// One kind of difference allowed at every path: [keyword] with exactly
+/// these two sides (`nullable` false in the hand-kept schema and true in the
+/// generated one), for a rule of the vocabulary that holds for every field.
+class EverywhereDifference {
+  /// Creates an entry.
+  const EverywhereDifference(this.keyword, this.handKept, this.generated, this.reason);
+
+  /// The keyword that differs.
+  final String keyword;
+
+  /// The hand-kept schema's side.
+  final Object? handKept;
+
+  /// The generated schema's side.
+  final Object? generated;
+
+  /// Why the difference is accepted wherever it occurs.
+  final String reason;
+
+  /// Whether [d] is this kind of difference.
+  bool matches(StructureDifference d) =>
+      d.keyword == keyword && '${d.handKept}' == '$handKept' && '${d.generated}' == '$generated';
+}
+
 /// One pair: a generated schema and the hand-kept schema it replaces.
 class SchemaPair {
   /// Creates a pair.
@@ -43,6 +67,7 @@ class SchemaPair {
     required this.fixtures,
     required this.guardFiles,
     required this.allowed,
+    this.allowedEverywhere = const [],
   });
 
   /// The generated schema, relative to `tom_ai_om/schemas/`.
@@ -60,6 +85,9 @@ class SchemaPair {
 
   /// The accepted structural differences.
   final List<AllowedDifference> allowed;
+
+  /// The differences accepted at every path.
+  final List<EverywhereDifference> allowedEverywhere;
 }
 
 /// The pairs of the comparison file [text]; throws [FormatException] when an
@@ -85,6 +113,20 @@ List<SchemaPair> parsePairs(String text) {
                 AllowedDifference(a['path'] as String, a['keyword'] as String, a['reason'] as String)
               else
                 throw FormatException('an allowed entry of ${e['generated']} needs path, keyword and a reason: $a'),
+          ],
+          allowedEverywhere: [
+            for (final a in (e['allowedEverywhere'] as List? ?? const []))
+              if (a is Map &&
+                  a['keyword'] is String &&
+                  a.containsKey('handKept') &&
+                  a.containsKey('generated') &&
+                  a['reason'] is String &&
+                  (a['reason'] as String).trim().isNotEmpty)
+                EverywhereDifference(a['keyword'] as String, a['handKept'], a['generated'], a['reason'] as String)
+              else
+                throw FormatException(
+                  'an allowedEverywhere entry of ${e['generated']} needs keyword, handKept, generated and a reason: $a',
+                ),
           ],
         )
       else
@@ -113,11 +155,14 @@ class PairReport {
   /// Allow-list entries that match no difference any more.
   final List<AllowedDifference> staleAllowed = [];
 
+  /// Everywhere entries that match no difference any more.
+  final List<EverywhereDifference> staleEverywhere = [];
+
   /// Every structural difference, allowed or not (the report).
   final List<StructureDifference> differences = [];
 
   /// Whether the pair passes.
-  bool get passed => verdictMismatches.isEmpty && unallowed.isEmpty && staleAllowed.isEmpty;
+  bool get passed => verdictMismatches.isEmpty && unallowed.isEmpty && staleAllowed.isEmpty && staleEverywhere.isEmpty;
 }
 
 /// A YAML or JSON file's content as plain JSON values.
@@ -190,15 +235,20 @@ PairReport comparePair(
   }
   report.differences.addAll(compareStructure(normalizeSchema(handKept), normalizeSchema(generated)));
   final used = <AllowedDifference>{};
+  final usedEverywhere = <EverywhereDifference>{};
   for (final d in report.differences) {
     final allow = pair.allowed.where((a) => a.path == d.path && a.keyword == d.keyword).firstOrNull;
-    if (allow == null) {
-      report.unallowed.add(d);
-    } else {
+    final everywhere = pair.allowedEverywhere.where((a) => a.matches(d)).firstOrNull;
+    if (allow != null) {
       used.add(allow);
+    } else if (everywhere != null) {
+      usedEverywhere.add(everywhere);
+    } else {
+      report.unallowed.add(d);
     }
   }
   report.staleAllowed.addAll(pair.allowed.where((a) => !used.contains(a)));
+  report.staleEverywhere.addAll(pair.allowedEverywhere.where((a) => !usedEverywhere.contains(a)));
   return report;
 }
 

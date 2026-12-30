@@ -64,3 +64,88 @@ pairs:
         keyword: minLength
         reason: >-
           the vocabulary has no minLength yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
+  - generated: pom/todo_file.schema.json
+    handKept: _ai/schemas/yaml/todo.schema.json
+    fixtures: [pom/todo]
+    # The _ai guard's todo examples are written inline by its tests
+    # (_ai/schemas/test_todo_schema_guard.py), no example files.
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept todo schema states the same rule in its description but leaves null out of its nested records, and no snapshot file holds a null there
+    allowed:
+      - path: /properties/references/items
+        keyword: anyOf
+        reason: >-
+          a reference needs `path`, `url` or `description`: the vocabulary cannot yet require one of several keys (03b_agkit11 adds it, 04a_agkit10 uses it and removes this entry); every snapshot entry has one of them, so no verdict changes
+      - path: /properties/todos/items/else/properties/references/items
+        keyword: anyOf
+        reason: >-
+          a reference needs `path`, `url` or `description`: the vocabulary cannot yet require one of several keys (03b_agkit11 adds it, 04a_agkit10 uses it and removes this entry); every snapshot entry has one of them, so no verdict changes
+      - path: /properties/todos/items/else/properties/issue/properties/reporter
+        keyword: anyOf
+        reason: >-
+          a reporter needs `login` or `name`: the vocabulary cannot yet require one of several keys (03b_agkit11 adds it, 04a_agkit10 uses it and removes this entry); every snapshot entry has one of them, so no verdict changes
+      - path: /properties/todos/items/then/properties/id
+        keyword: type
+        reason: >-
+          equivalent: the hand-kept pointer id states `type: string` beside its `anyOf` of the todo id and the issue id, the generated one in each branch of the same `anyOf`
+      - path: /properties/todos/items/then/properties/id/anyOf/0
+        keyword: type
+        reason: >-
+          equivalent: the type the hand-kept schema states once beside the `anyOf` (see the entry above) stands in each generated branch
+      - path: /properties/todos/items/else/allOf/1/then/properties/id
+        keyword: type
+        reason: >-
+          equivalent: the hand-kept rule refers to `$defs/issueId` (a string with the issue id pattern), the generated rule states the pattern; `id` is a string by its own property either way
+      - path: /properties/todos/items/else/allOf/2/then/properties/id
+        keyword: type
+        reason: >-
+          equivalent: the hand-kept rule refers to `$defs/dependencyChangeId` (a string with the DEP pattern), the generated rule states the pattern; `id` is a string by its own property either way
+      - path: /properties/todos/items/else/allOf/3/if/properties/ref
+        keyword: property
+        reason: >-
+          the hand-kept rule refuses `ref` on a todo only when it is a string, the generated one whenever the key is present: the vocabulary has no type test in a condition yet (03b_agkit11 adds it, 04a_agkit10 uses it and removes this entry); no snapshot todo carries `ref: null`, so no verdict changes
+      - path: /properties/todos/items/else/properties/chat_variables/properties/values/additionalProperties
+        keyword: type
+        reason: >-
+          equivalent: the hand-kept value is `type: [string, number, boolean]` with a pattern (which applies to strings only), the generated one `anyOf` a string with that pattern, a number and a boolean
+      - path: /properties/todos/items/else/properties/chat_variables/properties/values/additionalProperties
+        keyword: pattern
+        reason: >-
+          equivalent: see the type entry of the same path; the pattern stands in the string branch of the generated `anyOf`
+      - path: /properties/todos/items/else/properties/chat_variables/properties/values/additionalProperties
+        keyword: anyOf
+        reason: >-
+          equivalent: see the type entry of the same path
+      - path: /properties/todos/items/else/properties/guidelines/additionalProperties
+        keyword: oneOf
+        reason: >-
+          the three forms of a choice (a single choice, added `+` choices, replacing choices) are written as `anyOf` because the vocabulary cannot yet state the list keywords that make the hand-kept forms exclusive: at least one added choice, unique entries, never `+remove`, `remove` only alone (03b_agkit11 adds them, 04a_agkit10 uses them and removes this entry); every snapshot choice satisfies them, so no verdict changes
+      - path: /properties/todos/items/else/properties/guidelines/additionalProperties
+        keyword: anyOf
+        reason: >-
+          see the oneOf entry of the same path
+      - path: /properties/todos/items/else/properties/phases/items
+        keyword: minItems
+        reason: >-
+          each phase a non-empty list: the vocabulary cannot yet give the element count of a list inside a list (03b_agkit11 adds it, 04a_agkit10 uses it and removes this entry); no snapshot group has an empty phase, so no verdict changes
+      - path: /properties/todos/items/else/properties/processes/items/properties/history/items
+        keyword: oneOf
+        reason: >-
+          equivalent: the hand-kept `oneOf` of `required: [status]` and `required: [position]` is written as the rule `status` present then `position` absent, else `position` present — exactly one of the two
+      - path: /properties/todos/items/else/properties/processes/items/properties/history/items
+        keyword: allOf
+        reason: >-
+          equivalent: see the oneOf entry of the same path
+      - path: /properties/todos/items/else/properties/reminders/items
+        keyword: oneOf
+        reason: >-
+          equivalent: the hand-kept `oneOf` of `required: [at]` and `required: [before]` is written as the rule `at` present then `before` absent, else `before` present — exactly one of the two
+      - path: /properties/todos/items/else/properties/reminders/items
+        keyword: allOf
+        reason: >-
+          equivalent: see the oneOf entry of the same path

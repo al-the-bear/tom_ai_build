@@ -37,6 +37,14 @@ class ItemPointer {
   String ref = '';
 }
 
+/// Another name of an item, in one of two forms.
+class ItemAlias {
+  /// The name: an item id or an issue id.
+  @Field(required: true)
+  @AnyOf([Shape.string(pattern: r'^[a-z]+$'), Shape.string(pattern: r'^[A-Z]+-[a-z]+$')])
+  String name = '';
+}
+
 /// An item: every construct of the vocabulary the emitters type.
 @StoredIn('quests/{quest}/items.{quest}.yaml', name: 'own')
 @StoredIn('quests/{quest}/items-archived.{quest}.yaml', name: 'archived')
@@ -135,4 +143,7 @@ class ItemList {
   /// The entries by name, references as paths or URLs.
   @OneOf([PathRef, UrlRef])
   List<Object>? links;
+
+  /// Other names of the entries.
+  List<ItemAlias>? aliases;
 }
