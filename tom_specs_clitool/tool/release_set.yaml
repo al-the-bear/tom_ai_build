@@ -168,17 +168,6 @@ unpublished_drift:
     Since its published version: its buildkit.yaml switches on buildkit's
     dart.format-package (tom_specs checksplit2); no code or API change.
     Published with the package's next release.
-  tom_specs_clitool: >-
-    Since 0.42.0: the README's release procedure runs buildkit :publish
-    inside tom_ai/ai_build and accepts a warning in the package's own
-    buildkit.yaml (tom_specs binref1); a rendition holding review
-    annotations its YAML lacks is not overwritten (renditionHoldsReview,
-    --force; tom_specs rendguard1); the README's gate table names each
-    check's owner, tomspecs or buildkit (tom_specs checksplit1); every §
-    reference of its messages, tests and docs names its document (tom_specs
-    secrefs1); the formatting gate :gate-format is retired, buildkit's
-    dart.format-package governs the former format set, and the clitool
-    resolves tom_aibuild_base ^0.50.1 (tom_specs checksplit2). Published with the clitool's next release.
   tom_som_dart_runtime: >-
     Since 1.38.0: test names and comments, and one validation message's
     comment, name the document a § cites (tom_specs secrefs1); a place's
@@ -209,4 +198,3 @@ published_from:
   tom_som_dart_scripting: {version: '0.1.1', commit: 'becaec52'}
   tom_code_specs: {version: '0.20.1', commit: 'becaec52'}
   tom_core_codespecs: {version: '0.14.6', commit: 'c5299859'}
-  tom_specs_clitool: {version: '0.42.0', commit: 'c5299859'}
