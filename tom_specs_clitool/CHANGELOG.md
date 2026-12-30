@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- `:gate-release-closure` and `:gate-release-drift` refuse a `--manifest`
+  that does not exist with exit `2` and its path, instead of an uncaught
+  `PathNotFoundException`.
+
 ### Removed
 
 - The shipped-script path gate `:gate-shipped-paths`

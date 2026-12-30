@@ -184,12 +184,12 @@ void main() {
         final ran = <String>[];
         final missing = p.join(
           Directory.current.path,
-          'no_such_oe_register.md',
+          'no_such_release_set.yaml',
         );
         final (code, _, _) = await _run(
           [
-            ':gate-oe-citations',
-            '--register',
+            ':gate-release-drift',
+            '--manifest',
             missing,
             ':gate-section-citations',
           ],
@@ -200,7 +200,7 @@ void main() {
             },
           },
         );
-        expect(code, 2); // gate-oe-citations: register not found
+        expect(code, 2); // gate-release-drift: manifest not found
         expect(ran, isEmpty);
       },
     );

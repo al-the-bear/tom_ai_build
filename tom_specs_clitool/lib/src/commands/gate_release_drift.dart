@@ -77,10 +77,16 @@ void _mainCheckReleaseDrift(List<String> arguments) {
         p.join(clitoolRoot, 'tool', 'release_set.yaml'),
   );
 
-  final report = computeReleaseDrift(
-    containerRoot: containerRoot,
-    manifestPath: manifest,
-  );
+  final ReleaseDriftReport report;
+  try {
+    report = computeReleaseDrift(
+      containerRoot: containerRoot,
+      manifestPath: manifest,
+    );
+  } on FormatException catch (e) {
+    stderr.writeln('gate-release-drift error: ${e.message}');
+    throw ToolExit(2);
+  }
 
   stdout.writeln('release-drift: ${report.packages.length} package(s)');
   renderReleaseDrift(report).forEach(stdout.writeln);
