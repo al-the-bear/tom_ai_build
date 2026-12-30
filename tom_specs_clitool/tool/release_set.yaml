@@ -144,6 +144,30 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
+  tom_som_dart_v0: >-
+    Since 1.29.0: its buildkit.yaml switches on buildkit's dart.format-package
+    for the conformance scripts it runs (tom_specs checksplit2); no code or
+    API change. Published with the facade's next release.
+  tom_specs_core: >-
+    Since its published version: its buildkit.yaml switches on buildkit's
+    dart.format-package (tom_specs checksplit2); no code or API change.
+    Published with the package's next release.
+  tom_doc_scanner: >-
+    Since its published version: its buildkit.yaml switches on buildkit's
+    dart.format-package (tom_specs checksplit2); no code or API change.
+    Published with the package's next release.
+  tom_doc_specs: >-
+    Since its published version: its buildkit.yaml switches on buildkit's
+    dart.format-package (tom_specs checksplit2); no code or API change.
+    Published with the package's next release.
+  tom_core_codespecs: >-
+    Since its published version: its buildkit.yaml switches on buildkit's
+    dart.format-package (tom_specs checksplit2); no code or API change.
+    Published with the package's next release.
+  tom_som_dart_scripting: >-
+    Since its published version: its buildkit.yaml switches on buildkit's
+    dart.format-package (tom_specs checksplit2); no code or API change.
+    Published with the package's next release.
   tom_specs_clitool: >-
     Since 0.42.0: the README's release procedure runs buildkit :publish
     inside tom_ai/ai_build and accepts a warning in the package's own
