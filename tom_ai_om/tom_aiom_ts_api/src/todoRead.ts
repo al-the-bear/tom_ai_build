@@ -16,7 +16,7 @@ import * as path from 'path';
 import { AiomFormatError, TodoPointer, TodoRecord } from 'tom_aiom_ts';
 import { isMap, isSeq, LineCounter, parseDocument, YAMLMap, YAMLSeq } from 'yaml';
 
-import { PomContext } from './context';
+import { PomContext, resolvePomPath } from './context';
 
 /** The suffix of every todo file. */
 export const TODO_FILE_SUFFIX = '.todo.yaml';
@@ -315,7 +315,7 @@ export function questFolder(context: PomContext, quest: string): string {
  * problem (`read`), never a throw.
  */
 export function readTodoFile(context: PomContext, filePath: string): TodoFileRead {
-    const abs = path.isAbsolute(filePath) ? filePath : path.join(context.aiFolder, filePath);
+    const abs = resolvePomPath(context, filePath);
     const questsRoot = path.join(context.aiFolder, 'quests') + path.sep;
     const folderQuest = abs.startsWith(questsRoot) ? abs.slice(questsRoot.length).split(path.sep)[0] : null;
     let text: string;

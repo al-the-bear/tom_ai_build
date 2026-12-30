@@ -26,6 +26,7 @@ import {
     TodoWriteResult,
     utcDate,
 } from './todoWrite';
+import { decisionActionsError, statusForNewOpenDecision } from './todoDecisions';
 import { BlockingChange } from './todoBlocking';
 import { yamlScalar } from './yamlLines';
 
@@ -658,8 +659,8 @@ export interface TodoDecisionInput {
 }
 
 /**
- * Adds an open decision to todo [id]; a todo not completed or cancelled goes to `decision-needed` (an open decision
- * files it so).
+ * Adds an open decision to todo [id] (its actions checked, `decisionActionsError`); a `not-started` or `in-progress`
+ * todo goes to `decision-needed` (`statusForNewOpenDecision`), every other status stays.
  */
 export function addDecision(
     context: PomContext,
@@ -670,10 +671,12 @@ export function addDecision(
 ): TodoWriteResult {
     return editTodo(context, filePath, id, (map) => {
         if (decision.summary.trim() === '') return 'a decision needs a summary';
+        const problem = decisionActionsError([decision]);
+        if (problem !== undefined) return problem;
         const decisions = Array.isArray(map.decisions) ? [...(map.decisions as unknown[])] : [];
         decisions.push({ ...decision });
-        const status = map.status === 'completed' || map.status === 'cancelled' ? map.status : 'decision-needed';
-        return { ...map, decisions, status };
+        const status = statusForNewOpenDecision(map, { decisions }) ?? map.status;
+        return status === undefined ? { ...map, decisions } : { ...map, decisions, status };
     }, options);
 }
 

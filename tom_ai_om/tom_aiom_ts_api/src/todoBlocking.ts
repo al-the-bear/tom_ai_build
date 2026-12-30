@@ -15,7 +15,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { PomContext } from './context';
+import { PomContext, resolvePomPath } from './context';
 import { todoFileNameOf } from './todoRead';
 import { TodoText, todoItemMap } from './todoText';
 import { writeFileAtomic } from './files';
@@ -46,16 +46,23 @@ export interface BlockingChange {
     readonly after: string;
 }
 
-const addressKey = (a: TodoAddress): string => `${a.scopeKey}\u0000${a.id}`;
+/** The key of a todo's place: its scope and its id, one string. */
+export function addressKey(a: TodoAddress): string {
+    return `${a.scopeKey}\u0000${a.id}`;
+}
 
-/** The scope of the todo file [filePath]: its quest when it lies directly in `<aiFolder>/quests/<quest>/`. */
+/**
+ * The scope of the todo file [filePath]: its quest when it lies directly in `<aiFolder>/quests/<quest>/`. The path is
+ * resolved against the context first (`resolvePomPath`), so a path through a linked `_ai` is scoped to its quest.
+ */
 export function todoScopeOf(context: PomContext, filePath: string): { scopeKey: string; quest: string | null } {
-    const rel = path.relative(path.join(context.aiFolder, 'quests'), path.resolve(filePath));
+    const file = resolvePomPath(context, filePath);
+    const rel = path.relative(path.join(context.aiFolder, 'quests'), file);
     const parts = rel.split(path.sep);
     if (!rel.startsWith('..') && !path.isAbsolute(rel) && parts.length === 2 && parts[0] !== '') {
         return { scopeKey: `quest:${parts[0]}`, quest: parts[0] };
     }
-    return { scopeKey: `file:${path.resolve(filePath)}`, quest: null };
+    return { scopeKey: `file:${file}`, quest: null };
 }
 
 /** What a `blocked_by` entry written in [from]'s scope names, or null for an entry that names nothing. */
@@ -88,6 +95,15 @@ export function relationsOfText(context: PomContext, filePath: string, text: str
         .map((e) => ({ ...scope, id: e.id, blockedBy: strings(e.raw.blocked_by), blocking: strings(e.raw.blocking) }));
 }
 
+/**
+ * How [blocker] is named in the `blocking` list of a todo in the scope [targetScopeKey]: its bare id in the same
+ * scope, `<quest>/<id>` from another; null when it lies in a file scope (no other scope can name it).
+ */
+export function blockingRefFor(blocker: Pick<TodoRelation, 'scopeKey' | 'quest' | 'id'>, targetScopeKey: string): string | null {
+    if (blocker.scopeKey === targetScopeKey) return blocker.id;
+    return blocker.quest !== null ? `${blocker.quest}/${blocker.id}` : null;
+}
+
 /** The `blocking` list [target] should carry, from every relation in [records]. */
 export function expectedBlocking(target: TodoAddress, records: readonly TodoRelation[]): string[] {
     const refs = new Set<string>();
@@ -96,8 +112,8 @@ export function expectedBlocking(target: TodoAddress, records: readonly TodoRela
         for (const ref of r.blockedBy) {
             const named = resolveTodoRef(ref, r);
             if (named === null || addressKey(named) !== key) continue;
-            if (r.scopeKey === target.scopeKey) refs.add(r.id);
-            else if (r.quest !== null) refs.add(`${r.quest}/${r.id}`);
+            const name = blockingRefFor(r, target.scopeKey);
+            if (name !== null) refs.add(name);
         }
     }
     return [...refs].sort();
@@ -201,17 +217,17 @@ export function syncBlockingAfterWrite(
     afterText: string | null,
     cache: BlockingCache = sharedBlockingCache,
 ): BlockingChange[] {
-    cache.forget(filePath);
-    const terminal = todoFileNameOf(filePath).sibling !== 'live';
+    const resolved = resolvePomPath(context, filePath);
+    cache.forget(resolved);
+    const terminal = todoFileNameOf(resolved).sibling !== 'live';
     const targets = affectedByWrite(
-        relationsOfText(context, filePath, beforeText),
-        relationsOfText(context, filePath, afterText),
+        relationsOfText(context, resolved, beforeText),
+        relationsOfText(context, resolved, afterText),
         !terminal,
     );
     if (targets.length === 0) return [];
     const files = liveQuestTodoFiles(context);
-    const resolved = path.resolve(filePath);
-    if (!terminal && !files.includes(resolved) && todoScopeOf(context, filePath).quest === null) files.push(resolved);
+    if (!terminal && !files.includes(resolved) && todoScopeOf(context, resolved).quest === null) files.push(resolved);
     const records: TodoRelation[] = [];
     const where = new Map<string, { file: string; record: TodoRelation }>();
     for (const f of files) {
@@ -251,7 +267,8 @@ export function syncBlockingAfterWrite(
     return changes;
 }
 
-function sameRefs(a: readonly string[], b: readonly string[]): boolean {
+/** Whether two reference lists name the same todos, in any order and with any repeats. */
+export function sameRefs(a: readonly string[], b: readonly string[]): boolean {
     const sa = new Set(a);
     const sb = new Set(b);
     return sa.size === sb.size && [...sa].every((x) => sb.has(x));

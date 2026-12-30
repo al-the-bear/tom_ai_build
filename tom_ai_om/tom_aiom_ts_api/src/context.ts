@@ -40,13 +40,8 @@ export interface PomContext {
 /** The context from the host's [options]: every path absolute, the `_ai` folder resolved through links. */
 export function createPomContext(options: PomContextOptions): PomContext {
     const tomRoot = path.resolve(options.tomRoot);
-    const ai = path.resolve(options.aiFolder ?? path.join(tomRoot, '_ai'));
-    let aiFolder = ai;
-    try {
-        aiFolder = fs.realpathSync(ai);
-    } catch {
-        // An `_ai` that does not exist stays as given; reading it reports the missing file.
-    }
+    // An `_ai` that does not exist keeps its own name below its real parent; reading it reports the missing file.
+    const aiFolder = realPathOf(path.resolve(options.aiFolder ?? path.join(tomRoot, '_ai')));
     return { tomRoot, aiFolder, host: options.host, attentionFolder: path.resolve(options.attentionFolder) };
 }
 
@@ -97,4 +92,36 @@ export function checkFormat(context: PomContext): FormatCheck {
         };
     }
     return { found: version, supported, canWork: true };
+}
+
+/**
+ * [filePath] (absolute, or relative to the context's `_ai` folder) as the API compares paths: absolute, with the real
+ * path of its deepest existing folder. A host passing paths through a linked `_ai` (a workspace's mount onto the
+ * shared clone) thus names the same file as the context's resolved `_ai`, so a quest's todo file is scoped to its
+ * quest. A part that does not exist yet (a sibling about to be created) is kept as given below its real parent.
+ */
+export function resolvePomPath(context: PomContext, filePath: string): string {
+    return realPathOf(path.resolve(path.isAbsolute(filePath) ? filePath : path.join(context.aiFolder, filePath)));
+}
+
+/** The absolute path [abs] with its deepest existing part at its real path (links resolved), the rest kept as given. */
+function realPathOf(abs: string): string {
+    try {
+        return fs.realpathSync(abs);
+    } catch {
+        // Not there (yet): resolve its folders.
+    }
+    const rest: string[] = [];
+    let dir = path.dirname(abs);
+    rest.unshift(path.basename(abs));
+    for (;;) {
+        try {
+            return path.join(fs.realpathSync(dir), ...rest);
+        } catch {
+            const parent = path.dirname(dir);
+            if (parent === dir) return abs;
+            rest.unshift(path.basename(dir));
+            dir = parent;
+        }
+    }
 }

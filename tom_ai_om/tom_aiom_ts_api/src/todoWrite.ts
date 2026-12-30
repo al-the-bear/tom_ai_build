@@ -13,7 +13,7 @@ import * as path from 'path';
 
 import { AiomFormatError, TodoRecord } from 'tom_aiom_ts';
 
-import { PomContext } from './context';
+import { PomContext, resolvePomPath } from './context';
 import { readQuestTodos, todoFileNameOf } from './todoRead';
 import { plainEquals, TodoText, TodoTextFormatError, todoItemMap } from './todoText';
 import { yamlScalar } from './yamlLines';
@@ -43,15 +43,18 @@ export function todoSiblingName(fileName: string, kind: TodoRelocationKind): str
 
 /**
  * Why todo [index] of [source] (named [fileName]) cannot be relocated by [kind], or null: a sibling file keeps its
- * todos, only a completed todo is archived, and a completed todo is not deleted.
+ * todos, only a completed todo is archived, and a completed todo is not deleted ([anyStatus]: any status moves, as the
+ * todo panel's buttons move the user's selection).
  */
 export function todoRelocationRefusal(
     source: TodoText,
     fileName: string,
     index: number,
     kind: TodoRelocationKind,
+    anyStatus = false,
 ): string | null {
     if (todoFileNameOf(fileName).sibling !== 'live') return 'This is an archived or deleted todo file; its todos stay here.';
+    if (anyStatus) return null;
     const completed = source.entries[index].raw.status === 'completed';
     if (kind === 'archive' && !completed) return 'Only a completed todo is archived.';
     if (kind === 'delete' && completed) return 'A completed todo is archived, not deleted.';
@@ -127,9 +130,10 @@ export function planTodoRelocation(options: {
     readonly now: Date;
     readonly target?: string | null;
     readonly journal?: string | null;
+    readonly anyStatus?: boolean;
 }): TodoRelocationPlan {
     const { source, fileName, index, kind, date, now } = options;
-    const refused = todoRelocationRefusal(source, fileName, index, kind);
+    const refused = todoRelocationRefusal(source, fileName, index, kind, options.anyStatus === true);
     if (refused !== null) throw new Error(refused);
     const entry = source.entries[index];
     const block = source.blockWith(index, STAMP[kind], date);
@@ -165,6 +169,11 @@ function journalQuest(source: TodoText, fileName: string, index: number, kind: T
     return quest === null || quest === '' ? null : quest;
 }
 
+/** The header of a new todo file beside [source] on [date]: its schema line, its quest, `created`, `updated`, `todos:`. */
+export function newTodoFileText(source: TodoText, date: string): string {
+    return newSibling(source, date);
+}
+
 function newSibling(source: TodoText, date: string): string {
     const nl = source.newline;
     let out = '';
@@ -197,6 +206,35 @@ export interface TodoWriteResult {
     readonly files: readonly TodoFileChange[];
     /** The todos whose `blocking` the write's sync rewrote (in [files] too). */
     readonly blocking?: readonly BlockingChange[];
+    /**
+     * The todos that left the live corpus (archived or deleted; a suggestion never was in it), so the host can run its
+     * retire listeners (a process in progress on one is ended there).
+     */
+    readonly retired?: readonly RetiredTodo[];
+}
+
+/** A todo that left the live corpus, with its `processes` entries as the file held them. */
+export interface RetiredTodo {
+    /** The quest whose folder holds the file. */
+    readonly quest: string;
+    readonly id: string;
+    readonly processes: readonly unknown[];
+    readonly kind: 'archived' | 'deleted';
+    /** A reference entry's record (`<quest>/<id>`): a pointer left the live files. */
+    readonly ref?: string;
+}
+
+/** The retired-todo entry of [raw] moved out of [file] by [kind], or null when the file is no live corpus file. */
+export function retiredTodoOf(file: string, raw: Readonly<Record<string, unknown>>, kind: TodoRelocationKind): RetiredTodo | null {
+    const name = todoFileNameOf(file);
+    if (name.sibling !== 'live' || name.kind === 'suggested') return null;
+    return {
+        quest: name.quest ?? path.basename(path.dirname(file)),
+        id: String(raw.id),
+        processes: Array.isArray(raw.processes) ? [...(raw.processes as unknown[])] : [],
+        kind: kind === 'archive' ? 'archived' : 'deleted',
+        ...(typeof raw.ref === 'string' ? { ref: raw.ref } : {}),
+    };
 }
 
 /** The host's listener: called with every write that changed something (DP-part-ts-api-2). */
@@ -219,8 +257,9 @@ export function readTextOrNull(filePath: string): string | null {
     }
 }
 
+/** [filePath] (absolute, or relative to `_ai`) at the real path of its folder (`resolvePomPath`). */
 export function absoluteTodoPath(context: PomContext, filePath: string): string {
-    return path.isAbsolute(filePath) ? filePath : path.join(context.aiFolder, filePath);
+    return resolvePomPath(context, filePath);
 }
 
 /**
@@ -347,11 +386,13 @@ export function finish(
     before: Readonly<Record<string, unknown>> | null,
     after: Readonly<Record<string, unknown>> | null,
     options: TodoWriteOptions,
+    retired?: readonly RetiredTodo[],
 ): TodoWriteResult {
     if (done.files.length === 0) return refused('check', done.error ?? 'nothing written', before);
+    const extra = retired === undefined ? {} : { retired };
     const result: TodoWriteResult = done.error === null
-        ? { ok: true, before, after, files: done.files, blocking: done.blocking }
-        : { ok: false, code: 'blocking', error: done.error, before, after, files: done.files, blocking: done.blocking };
+        ? { ok: true, before, after, files: done.files, blocking: done.blocking, ...extra }
+        : { ok: false, code: 'blocking', error: done.error, before, after, files: done.files, blocking: done.blocking, ...extra };
     options.listener?.(result);
     return result;
 }
@@ -426,7 +467,7 @@ export function archiveTodo(
     context: PomContext,
     filePath: string,
     id: string,
-    options: TodoWriteOptions & { readonly now?: Date; readonly date?: string } = {},
+    options: TodoWriteOptions & { readonly now?: Date; readonly date?: string; readonly anyStatus?: boolean } = {},
 ): TodoWriteResult {
     return relocateTodo(context, filePath, id, 'archive', options);
 }
@@ -436,7 +477,7 @@ export function deleteTodo(
     context: PomContext,
     filePath: string,
     id: string,
-    options: TodoWriteOptions & { readonly now?: Date; readonly date?: string } = {},
+    options: TodoWriteOptions & { readonly now?: Date; readonly date?: string; readonly anyStatus?: boolean } = {},
 ): TodoWriteResult {
     return relocateTodo(context, filePath, id, 'delete', options);
 }
@@ -451,7 +492,7 @@ export function relocateTodo(
     filePath: string,
     id: string,
     kind: TodoRelocationKind,
-    options: TodoWriteOptions & { readonly now?: Date; readonly date?: string } = {},
+    options: TodoWriteOptions & { readonly now?: Date; readonly date?: string; readonly anyStatus?: boolean } = {},
 ): TodoWriteResult {
     const file = absoluteTodoPath(context, filePath);
     const text = readTextOrNull(file);
@@ -465,7 +506,7 @@ export function relocateTodo(
     const entry = source.entryFor(id);
     if (entry === null) return refused('notFound', `${file} holds no todo ${id}`);
     const before = todoItemMap(entry.raw);
-    const reason = todoRelocationRefusal(source, file, entry.index, kind);
+    const reason = todoRelocationRefusal(source, file, entry.index, kind, options.anyStatus === true);
     if (reason !== null) return refused('refused', reason, before);
     const now = options.now ?? new Date();
     const date = options.date ?? utcDate(now);
@@ -485,6 +526,7 @@ export function relocateTodo(
             now,
             target: targetBefore,
             journal: journalBefore,
+            anyStatus: options.anyStatus,
         });
     } catch (e) {
         return refused(e instanceof TodoTextFormatError ? 'invalid' : 'refused', (e as Error).message, before);
@@ -509,5 +551,6 @@ export function relocateTodo(
         before,
         after,
         options,
+        [retiredTodoOf(file, entry.raw, kind)].filter((t): t is RetiredTodo => t !== null),
     );
 }
