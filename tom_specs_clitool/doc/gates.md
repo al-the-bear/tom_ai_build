@@ -17,6 +17,7 @@ elsewhere — `index.md`'s citation convention, the release-set manifest,
   - [The three citation gates](#the-three-citation-gates)
   - [The release-closure gate](#the-release-closure-gate)
   - [The documentation build: a buildkit rule](#the-documentation-build-a-buildkit-rule)
+  - [Formatting: a buildkit rule](#formatting-a-buildkit-rule)
   - [The CodeSpecs validator](#the-codespecs-validator)
 - [Reading a citation failure](#reading-a-citation-failure)
 - [Scan sets are closed](#scan-sets-are-closed)
@@ -35,20 +36,10 @@ every offender when it is not.
 | `:gate-oe-citations` | Does every cited `OE-` id have a register row? | yes |
 | `:gate-release-closure` | Is the release-1 package set dependency-closed? | yes |
 | `pub_archive_ignores_test.dart` (no command) | Does every release member's pub archive carry every file git tracks that no `.pubignore` excludes? | yes |
-| `:gate-doc-coverage` | Is every measured package at or above its ratchet floor? | yes |
-| `:gate-format` | Is every governed package what `dart format` would write? | yes |
 | `:codespecs-validate` | Does a generated CodeSpecs trio satisfy the `codespecs_derivation_contract.md` §6 checks? | no — needs a trio |
 
 The ones that run in the suite are those with a fixed subject. The CodeSpecs
 validator needs a generated trio to point at, so it is invoked per Phase-4 run.
-
-**The formatting gate reports and never repairs.** `dart format <path>` is the
-repair; a gate that rewrote files would edit a branch at a moment nobody chose,
-and would destroy the very diff it exists to protect. It formats with the linked
-`package:dart_style`, each file in its package's language version, and that
-formatter is pinned to the SDK's own (`test/dart_style_pin_test.dart`): a gate
-asserting a different style from the command developers actually run fails work
-that is correct.
 
 All of these check that a claim's *machinery* still holds — that a citation
 resolves, that an edge stays inside the set. None checks that the claim is still
@@ -194,6 +185,28 @@ well: the generator copies every model doc comment and `@ContentHelp` text into
 the facade, where a bracketed name resolves against the facade's members, not
 the model's. Write a name the facade does not declare in backticks, in the
 model source; the fix regenerates every facade.
+
+### Formatting: a buildkit rule
+
+Whether every Dart file of a TomSpecs package is what `dart format` writes is
+the rule `dart.format-package` of `buildkit :check`, enabled in each package's
+`buildkit.yaml` with the D4rt bridges (`*.b.dart`) left out
+(`buildkit :check --path tom_ai/ai_build --rule dart.format-package`). The
+generated facades `tom_som_*_v0` are not switched on: they are generator output
+end to end. `tom_som_dart_v0` is switched on for one directory outside it,
+`../tom_som_conformance/tool`: the conformance scripts it runs as its programs,
+in a folder that is no project.
+
+**It reports and never repairs.** `dart format <path>` is the repair. The style
+is the SDK's default, deliberately unpinned: Dart 3.7 replaced the short style
+with the tall one and offers no way back.
+
+**Generated Dart inside a switched-on package obliges its generator to format.**
+`tom_specs_model/lib/src/generated/spec_ops.g.dart` is the one such file, and
+`generateSpecOpsRegistry` formats what it writes with the linked `dart_style`
+(`lib/src/dart_format.dart`), pinned to the SDK's own formatter
+(`test/dart_style_pin_test.dart`): a generator whose output the formatter would
+change leaves the tree clean until the next regeneration and red after it.
 
 ### The CodeSpecs validator
 

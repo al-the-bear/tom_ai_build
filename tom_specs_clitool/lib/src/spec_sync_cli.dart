@@ -1140,6 +1140,12 @@ Future<int> runSpecPrmMigrate(
           '(a dependency change goes into dependencyChanges)',
         );
       }
+      for (final m in result.revisionsLeft) {
+        o.writeln(
+          'REVISION ${m.document} ${m.path} ${m.field} = ${m.value}: left, the '
+          'revision entry would lack a version, a date or an author',
+        );
+      }
       if (result.releaseFieldsEmpty.isNotEmpty) {
         o.writeln(
           'RELEASE  $prmPath: fill ${result.releaseFieldsEmpty.join(', ')}',
@@ -1150,7 +1156,8 @@ Future<int> runSpecPrmMigrate(
         '${result.dropped.length} dropped, '
         '${result.conflicts.length} conflict(s), '
         '${result.featureScopes.length + result.freeTextDependencies.length} '
-        'text(s) for a person; '
+        'text(s) for a person, '
+        '${result.revisionsLeft.length} revision value(s) left; '
         '${dryRun
             ? 'dry run, nothing written'
             : written.isEmpty

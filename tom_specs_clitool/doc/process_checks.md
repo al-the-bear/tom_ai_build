@@ -822,7 +822,7 @@ tomspecs :spec-prm-migrate --blueprint documents/shop.sbp.tomspecs.yaml \
 
 | What moves | Where to |
 | --- | --- |
-| The stage overview's baseline: version, approval date, approver, last revision, revision count | A revision entry of the `PRM` (version, date, author; the last revision and the count in its summary) |
+| The stage overview's baseline: version, approval date, approver, last revision, revision count | A revision entry of the `PRM` (version, date — the approval date, else the last revision's —, author; the last revision and the count in its summary); a baseline without a version, a date or an approver stays where it is and is listed (`REVISION`), since the `PRM` would not validate |
 | The baseline's planned start, planned end and next review | The release part: `plannedStart`, `plannedRelease`, `nextReview` |
 | Each feature's delivery status | The delivery record's `featureStatus`, one entry per feature |
 | Each feature's change history | Nowhere: cleared and listed (`DROPPED`); history is in the change reports and git |
@@ -1215,9 +1215,14 @@ dart run tom_specs_clitool:tomspecs :spec-root-migrate \
   which the next release copies from its base.
 - **Writes** the release document `<product>.prm.tomspecs.yaml` and its
   rendition into the release folder: kind and path `initial`, status
-  `inWork`, no base and no change set; the providers of `--providers`; and
-  the values the Blueprint still fills in the fields that moved into the
-  release document. The Blueprint keeps them until `:spec-prm-migrate`
+  `inWork`, no base and no change set; the providers of `--providers`,
+  numbered `PRV-PROV-<n>` as the dependency-change schema requires of a
+  provider (an id of that form is kept; any other becomes the provider's
+  headline when it has no name); and the values the Blueprint still fills in
+  the fields that moved into the release document. The stage overview's
+  baseline becomes a revision entry when it has the version, date (the
+  approval date, else the last plan revision's) and author the model
+  requires; otherwise its values stay in the Blueprint and are listed. The Blueprint keeps them until `:spec-prm-migrate`
   clears them in a change of its own.
 - **Rewrites** the references to the moved paths: in the spec root's own
   files that stay (the README, which also gets a layout table naming

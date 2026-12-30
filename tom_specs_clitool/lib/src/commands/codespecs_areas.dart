@@ -199,12 +199,12 @@ Future<void> _mainCodespecsAreas(List<String> arguments) async {
 /// [source] as the formatter writes it at [path], or unchanged when it does
 /// not parse.
 ///
-/// `tom_specs_model` is inside the formatting gate (`tool/format_set.yaml`), so
-/// a generator writing into it is obliged to emit formatted output — otherwise
-/// the tree is clean until the next regeneration and red after it, for
-/// something nobody did. The formatter is the linked `dart_style`
-/// ([DartFormat]) the gate uses, in the language version of the package
-/// [path] lies in.
+/// `tom_specs_model` is held to `dart format` (buildkit's `dart.format-package`),
+/// so a generator writing into it is obliged to emit formatted output —
+/// otherwise the tree is clean until the next regeneration and red after it,
+/// for something nobody did. The formatter is the linked `dart_style`
+/// ([DartFormat]), pinned to the SDK's own, in the language version of the
+/// package [path] lies in.
 Future<String> _formatted(String source, String path) async {
   try {
     return DartFormat().format(source, path: path);

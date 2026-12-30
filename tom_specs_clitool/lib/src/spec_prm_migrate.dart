@@ -8,7 +8,7 @@
 ///
 /// | From | To |
 /// | ---- | -- |
-/// | the stage overview's baseline (`SGOVBS`): version, approval date, approver, last revision, revision count | a revision entry of the `PRM` (`revisionHistory`) |
+/// | the stage overview's baseline (`SGOVBS`): version, approval date (else the last revision's date), approver, last revision, revision count | a revision entry of the `PRM` (`revisionHistory`), when it has the version, date and author the model requires; else left in the source and listed |
 /// | `SGOVBS` `plannedStartDate` / `plannedEndDate` / `nextScheduledReview` | the release part (`REL`) `plannedStart` / `plannedRelease` / `nextReview` |
 /// | a feature's (`FPE`) `deliveryStatus` | the delivery record's `featureStatus` (`FEDLST`) |
 /// | a feature's `changeHistory` | nowhere: listed and cleared — history is in the change reports and git |
@@ -131,6 +131,10 @@ class SpecPrmMigrationResult {
   /// change into a `dependencyChanges` reference.
   final List<SpecPrmText> freeTextDependencies = [];
 
+  /// The baseline values left in the source because the revision entry they
+  /// make would lack a field the model requires (version, date, author).
+  final List<SpecPrmMove> revisionsLeft = [];
+
   /// The release part's required fields still empty in the `PRM`.
   final List<String> releaseFieldsEmpty = [];
 
@@ -150,6 +154,7 @@ class SpecPrmMigrationResult {
     'conflicts': [for (final m in conflicts) m.toJson()],
     'featureScopes': [for (final t in featureScopes) t.toJson()],
     'freeTextDependencies': [for (final t in freeTextDependencies) t.toJson()],
+    'revisionsLeft': [for (final m in revisionsLeft) m.toJson()],
     'releaseFieldsEmpty': releaseFieldsEmpty,
     'changedSources': changedSources.toList()..sort(),
     'prmChanged': prmChanged,
@@ -216,7 +221,10 @@ String? _formSectionId(SpecReflection refl, String path) {
 }
 
 /// The stage overview's baseline: the dates to the release part, the rest to
-/// one revision entry.
+/// one revision entry. Its date is the approval date, else the last plan
+/// revision's; an entry still without a version, a date or an author is not
+/// written (the `PRM` would not validate), and its values stay in the source,
+/// listed in [SpecPrmMigrationResult.revisionsLeft].
 void _baseline(
   String name,
   SpecDocument doc,
@@ -243,9 +251,10 @@ void _baseline(
     'revisionCount',
   ];
   if (revisionFields.every((f) => v(f).isEmpty)) return;
+  final approval = v('baselineApprovalDate');
   final entry = {
     'version': v('baselineVersion'),
-    'date': v('baselineApprovalDate'),
+    'date': approval.isNotEmpty ? approval : v('lastPlanRevisionDate'),
     'author': v('baselineApprovedBy'),
     'summary': [
       'The plan baseline, moved from the Blueprint\'s stage overview.',
@@ -255,6 +264,15 @@ void _baseline(
         'Revisions since the first approval: ${v('revisionCount')}.',
     ].join(' '),
   };
+  if (_revisionRequired.any((f) => entry[f]!.isEmpty)) {
+    for (final f in revisionFields) {
+      if (v(f).isEmpty) continue;
+      result.revisionsLeft.add(
+        SpecPrmMove(document: name, path: path, field: f, value: v(f)),
+      );
+    }
+    return;
+  }
   var item = _revisionEntry(prm, entry);
   if (item == null) {
     item = prm.addListItem(kPrmRevisionList);
@@ -278,6 +296,9 @@ void _baseline(
   }
   result.changedSources.add(name);
 }
+
+/// The fields of a revision entry the model requires.
+const _revisionRequired = ['version', 'date', 'author'];
 
 /// The revision entry of [prm] that records [entry] already (same version,
 /// date and author), or null.

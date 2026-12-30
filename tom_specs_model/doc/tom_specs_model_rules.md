@@ -238,7 +238,7 @@ form fields*) and `tomspecs :spec-prm-migrate` moves their values:
 
 | Blueprint field (deprecated) | Its home in the `PRM` |
 | --- | --- |
-| The stage overview's baseline (`SGOVBS`): `baselineVersion`, `baselineApprovalDate`, `baselineApprovedBy`, `lastPlanRevisionDate`, `revisionCount` | A revision entry (`revisionHistory`): version, date, author; the last revision and the count in its summary |
+| The stage overview's baseline (`SGOVBS`): `baselineVersion`, `baselineApprovalDate`, `baselineApprovedBy`, `lastPlanRevisionDate`, `revisionCount` | A revision entry (`revisionHistory`): version, date (the approval date, else `lastPlanRevisionDate`), author; the last revision and the count in its summary. A baseline that leaves one of the three empty stays in the Blueprint and is listed |
 | `SGOVBS` `plannedStartDate`, `plannedEndDate`, `nextScheduledReview` | `REL` `plannedStart`, `plannedRelease`, `nextReview` |
 | A feature's (`FPE`, its `FS` form) `deliveryStatus` | The delivery record's `featureStatus` (`FEDLST`) |
 | A feature's `changeHistory` | None: history is in the release change reports and git |

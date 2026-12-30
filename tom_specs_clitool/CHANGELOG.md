@@ -2,6 +2,49 @@
 
 ## Unreleased
 
+### Fixed
+
+- `:gate-release-closure` and `:gate-release-drift` refuse a `--manifest`
+  that does not exist with exit `2` and its path, instead of an uncaught
+  `PathNotFoundException`.
+
+### Removed
+
+- The shipped-script path gate `:gate-shipped-paths`
+  (`lib/src/shipped_script_paths.dart`, `test/shipped_script_paths_test.dart`):
+  whether a published package's shipped scripts read only what it ships is now
+  buildkit's rule `dart.shipped-paths`, switched on in each release member's
+  `buildkit.yaml` (`buildkit :check --rule dart.shipped-paths`). The last
+  state is in tom_archived
+  (`code/261230_checksplit3-gate-shipped-paths-tom_specs_clitool`).
+- The documentation-coverage gate `:gate-doc-coverage`
+  (`lib/src/doc_coverage.dart`, `tool/doc_coverage_manifest.yaml`,
+  `test/doc_coverage_test.dart`): public-API documentation coverage is now
+  buildkit's rule `dartdoc.coverage`, each measured package stating its floor
+  in its own `buildkit.yaml` (`buildkit :check --rule dartdoc.coverage`). The
+  last state is in tom_archived
+  (`code/261230_checksplit4-gate-doc-coverage-tom_specs_clitool`).
+
+### Dependencies
+
+- `tom_aibuild_base` ^0.52.0 (was ^0.50.1).
+
+## 0.43.0
+
+### Fixed
+
+- `:spec-root-migrate` numbers the providers of `--providers` `PRV-PROV-<n>`,
+  the pattern the dependency-change schema requires of a provider
+  (`spec.provider`); before, an id such as `tom_core` became
+  `PRV-PROV-TOM-CORE`, and the first dependency change on it was refused. An
+  id already of that form is kept; any other becomes the provider's headline
+  when it has no name.
+- `:spec-prm-migrate` and `:spec-root-migrate` write the stage overview's
+  baseline as a revision entry only with the version, date and author the
+  model requires; the date is the approval date, else the last plan
+  revision's. A baseline still missing one stays in the Blueprint and is
+  listed (`revisionsLeft`, `REVISION`), so the `PRM` validates.
+
 ### Changed
 
 - Every § a message, a test name or a document of the package cites names
@@ -16,6 +59,19 @@
   each annotation and the remedy (`:spec-import-answers`, or `--force` to
   discard them). `:spec-normalize` reports the refused documents and writes
   the others.
+
+### Removed
+
+- The formatting gate `:gate-format` (`lib/src/format_check.dart`,
+  `tool/format_set.yaml`, `test/format_test.dart`): whether every Dart file of
+  a TomSpecs package is what `dart format` writes is now buildkit's rule
+  `dart.format-package`, switched on in each package's `buildkit.yaml`
+  (`buildkit :check --rule dart.format-package`). The last state is in
+  tom_archived (`code/261230_checksplit2-gate-format-tom_specs_clitool`).
+
+### Dependencies
+
+- `tom_aibuild_base` ^0.50.1 (was ^0.49.0).
 
 ## 0.42.0
 

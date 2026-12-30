@@ -122,6 +122,9 @@ class ReleaseManifest {
 
   /// Loads and shape-checks the manifest at [path].
   static ReleaseManifest load(String path) {
+    if (!File(path).existsSync()) {
+      throw FormatException('release-set manifest not found: $path');
+    }
     final doc = loadYaml(File(path).readAsStringSync());
     if (doc is! YamlMap) {
       throw FormatException('release-set manifest is not a map: $path');

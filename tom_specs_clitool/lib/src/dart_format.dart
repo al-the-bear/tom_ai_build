@@ -1,12 +1,12 @@
 /// Formatting Dart with the `dart_style` linked into this package — the one
-/// formatter every part of the clitool uses: the formatting gate, the
-/// generators (`:model-spec-ops`, `:codespecs-areas`, the registry tests) and the dart-tom
-/// mapper. No part of it runs `dart format` as a process, so a compiled
+/// formatter every part of the clitool uses: the generators
+/// (`:model-spec-ops`, `:codespecs-areas`, the registry tests) and the
+/// dart-tom mapper. No part of it runs `dart format` as a process, so a compiled
 /// `tomspecs` needs no Dart SDK to format, and every part formats alike.
 ///
 /// The formatter is pinned to the version of the workspace SDK's own
 /// (`dart format --version`, [kDartStyleVersion]); `test/dart_style_pin_test.dart`
-/// fails when the SDK moves past the pin, so the gate and a developer running
+/// fails when the SDK moves past the pin, so the generators and a developer running
 /// `dart format` by hand agree. Each file is formatted in its package's
 /// language version, found the way `dart format` finds it
 /// ([DartFormat.languageVersionOf]).

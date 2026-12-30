@@ -69,7 +69,6 @@ pushing again.
 Everything in the clitool that formats Dart uses `dart_style`, linked into the
 package through one helper, `DartFormat` in `lib/src/dart_format.dart`:
 
-- the formatting gate (`tomspecs :gate-format`);
 - the spec-ops registry generator and `:codespecs-areas`' accessor;
 - the registry tests generator;
 - the dart-tom mapper.
@@ -82,14 +81,15 @@ bound, else the latest.
 
 `dart_style` is pinned in `pubspec.yaml` to exactly the version of the SDK's
 own formatter (`dart format --version`), and `kDartStyleVersion` in
-`lib/src/dart_format.dart` names the same version. So the gate and a developer
-running `dart format` by hand agree; `test/dart_format_test.dart` holds the
+`lib/src/dart_format.dart` names the same version. So the generators and a
+developer running `dart format` by hand agree; `test/dart_format_test.dart` holds the
 helper's output to the SDK's for the same input at the same place.
 
 After an SDK upgrade `test/dart_style_pin_test.dart` fails with the version to
 move to:
 
 1. change both the pin and the constant, and run `dart pub get`;
-2. run the formatting gate, the dart-tom round trip
+2. run `buildkit :check --path tom_ai/ai_build --rule dart.format-package`, the
+   dart-tom round trip
    (`test/irspecs_dart_tom_test.dart`) and the phase4 sample's records test
    (`testkit :test` in `tom_specs_samples/phase4_codespecs_run`).

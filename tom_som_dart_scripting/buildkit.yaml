@@ -41,6 +41,17 @@ d4rtgen:
 
 checks:
   settings:
+    # Public-API documentation coverage, a ratchet: the floor rises as
+    # documentation lands and never falls (buildkit's dartdoc.coverage; the
+    # tom_specs_documentation_standard.md §5 bar for this package is 95%).
+    dartdoc.coverage: {floor: 100}
+    # Every path literal of a shipped script resolves inside this package
+    # (buildkit's dart.shipped-paths).
+    dart.shipped-paths: {enabled: true}
+    # Formatted once: the formatter owns every Dart file's diffs here
+    # (buildkit's dart.format-package); D4rt bridges keep their generator's
+    # layout.
+    dart.format-package: {enabled: true, exclude: ['**.b.dart']}
     # `dart doc` builds silent and its prose links land where the package
     # chose (buildkit's dartdoc.build).
     dartdoc.build: {enabled: true}

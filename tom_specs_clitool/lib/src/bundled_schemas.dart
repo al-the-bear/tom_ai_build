@@ -58,8 +58,8 @@ SpecSchemaResolver tomSpecsSchemaResolver({
 /// `<id>/<version>/<id>.<version>.docspecs-schema.yaml` beside them.
 ///
 /// The source comes out as the formatter writes it, in the language version
-/// of the package holding [target] (the generated file is inside the
-/// formatting gate).
+/// of the package holding [target] (the generated file is held to
+/// `dart format`, buildkit's `dart.format-package`).
 ///
 /// Throws a [FormatException] for a file out of that layout, a schema without
 /// a string `$id`, an `$id` that does not end in its path, or one bundled

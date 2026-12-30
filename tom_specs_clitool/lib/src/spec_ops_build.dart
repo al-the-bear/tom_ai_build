@@ -80,19 +80,20 @@ class SpecOpsResult {
 }
 
 /// Formats the generated file at [path] in place, so generated Dart satisfies
-/// the same formatting gate hand-written Dart does.
+/// the same formatting check (buildkit's `dart.format-package`) hand-written
+/// Dart does.
 ///
-/// **A generator whose output the formatter would change makes the gate
+/// **A generator whose output the formatter would change makes the check
 /// unaddable**: the tree is clean until the next regeneration and red after it,
-/// which is worse than no gate at all — a red suite nobody caused teaches
+/// which is worse than no check at all — a red check nobody caused teaches
 /// people to ignore it. `spec_ops.g.dart` lives inside `tom_specs_model`, so it
-/// is inside the gate whether or not anyone intended it to be.
+/// is checked whether or not anyone intended it to be.
 ///
-/// The formatter is the linked `dart_style` ([DartFormat]), the same one the
-/// gate uses, pinned to the SDK's formatter (`test/dart_style_pin_test.dart`)
-/// and run in the language version of the package the file is written into:
-/// what `dart format` writes, without running it, so the generator and the
-/// gate cannot disagree about what formatted means.
+/// The formatter is the linked `dart_style` ([DartFormat]), pinned to the SDK's
+/// formatter (`test/dart_style_pin_test.dart`) and run in the language version
+/// of the package the file is written into: what `dart format` writes, without
+/// running it, so the generator and the check (which runs `dart format`)
+/// cannot disagree about what formatted means.
 ///
 /// A file that does not parse is reported and does not fail the generation:
 /// the registry itself was produced correctly, and turning a formatting

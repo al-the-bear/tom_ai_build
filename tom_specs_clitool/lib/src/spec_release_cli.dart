@@ -10188,7 +10188,8 @@ ArgParser specRootMigrateParser() => ArgParser()
     'providers',
     help:
         'A YAML list of {id, name, kind, quest, repository, specRoot}: the '
-        'providers the release document lists. None without it.',
+        'providers the release document lists, numbered PRV-PROV-<n> (an id '
+        'of that form kept). None without it.',
     valueHelp: 'file',
   )
   ..addFlag(
@@ -10959,6 +10960,12 @@ List<Map<String, String>> _rootMigrateProviders(String? file) {
 }
 
 /// Appends [providers] to [prm]'s provider list; answers their section ids.
+///
+/// The ids are `PRV-PROV-<n>`, numbered after the highest the list holds: the
+/// pattern the dependency-change schema requires of a provider
+/// (`spec.provider`, `^PRV-PROV-[1-9][0-9]*$`). An id of the `--providers`
+/// file that already has that form is kept; any other (a quest's name) is
+/// renumbered, and becomes the provider's headline when it has no `name`.
 List<String> _addRootMigrateProviders(
   SpecDocument prm,
   List<Map<String, String>> providers,
@@ -10967,15 +10974,27 @@ List<String> _addRootMigrateProviders(
   final list = tree.root.childByMember('providers')!;
   final listPath = '${tree.root.segment}/${list.segment}';
   final form = list.elementNode?.childByMember('content')?.segment ?? 'content';
+  final numbered = RegExp(r'^PRV-PROV-([1-9][0-9]*)$');
+  final taken = <String>{
+    for (final item in prm.listItems(listPath)) ?prm.itemSectionId(item),
+    for (final pr in providers)
+      if (numbered.hasMatch(pr['id']!)) pr['id']!,
+  };
+  var next = 0;
+  for (final t in taken) {
+    final n = int.parse(numbered.firstMatch(t)?.group(1) ?? '0');
+    if (n > next) next = n;
+  }
   final ids = <String>[];
   for (final pr in providers) {
     final raw = pr['id']!;
-    final id = raw.startsWith('PRV-PROV-')
-        ? raw
-        : 'PRV-PROV-${raw.toUpperCase().replaceAll(RegExp('[^A-Z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '')}';
+    final id = numbered.hasMatch(raw) ? raw : 'PRV-PROV-${++next}';
     final item = prm.addListItem(listPath, sectionId: id);
     final name = pr['name'];
-    if (name != null && name.isNotEmpty) prm.setHeadline(item, name);
+    final headline = name != null && name.isNotEmpty
+        ? name
+        : (id == raw ? null : raw);
+    if (headline != null) prm.setHeadline(item, headline);
     for (final f in [
       'kind',
       'quest',

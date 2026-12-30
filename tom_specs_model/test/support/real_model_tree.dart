@@ -35,8 +35,8 @@ final String realModelMetaPath =
 /// would (`buildkit :publish --verify`).
 ///
 /// The path is assembled from `Directory.current` rather than written as a
-/// literal, which is exactly why the lexical `:gate-shipped-paths` gate could
-/// not see it — the blind spot that tool exists to cover.
+/// literal, which is exactly why buildkit's lexical `dart.shipped-paths` rule
+/// cannot see it — the blind spot that `:publish --verify` exists to cover.
 bool get hasRealModel => File(realModelMetaPath).existsSync();
 
 /// Why the real-model groups skip when [hasRealModel] is false.

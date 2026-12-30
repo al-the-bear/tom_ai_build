@@ -3,3 +3,14 @@
 
 project_id: SPECREV
 natures: [tom-framework, tom-flutter]
+
+checks:
+  settings:
+    # Public-API documentation coverage, a ratchet: the floor rises as
+    # documentation lands and never falls (buildkit's dartdoc.coverage; the
+    # tom_specs_documentation_standard.md §5 bar for this package is 90%).
+    dartdoc.coverage: {floor: 100}
+    # Formatted once: the formatter owns every Dart file's diffs here
+    # (buildkit's dart.format-package); D4rt bridges keep their generator's
+    # layout.
+    dart.format-package: {enabled: true, exclude: ['**.b.dart']}

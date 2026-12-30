@@ -134,6 +134,81 @@ void main() {
     expect(report['written'], [prm, sbp, drm]);
   });
 
+  /// Writes the fixture Blueprint again with [values] set on its baseline,
+  /// and runs the migration without the Delivery Roadmap.
+  Future<(int, Map<String, dynamic>)> runWithBaseline(
+    Map<String, String> values,
+  ) async {
+    final tree = buildSomMetaTree(
+      somSpecModel,
+      rootType: 'D00SolutionBlueprint',
+    );
+    final b = _read(sbp, 'D00SolutionBlueprint');
+    for (final MapEntry(:key, :value) in values.entries) {
+      b.setFormField(_sgovbs, key, value);
+    }
+    File(sbp)
+        .writeAsStringSync(SpecDocumentYaml.encode(document: b, tree: tree));
+    final (code, out, err) = await run([
+      '--blueprint',
+      sbp,
+      '--prm',
+      prm,
+      '--json',
+    ]);
+    expect(code, 0, reason: '$out$err');
+    return (code, jsonDecode(out) as Map<String, dynamic>);
+  }
+
+  test('a baseline without an approval date takes the last plan revision '
+      "date as its revision entry's date", () async {
+    final (_, report) = await runWithBaseline({'baselineApprovalDate': ''});
+    final p = _read(prm, 'D14ProductReleaseManagement');
+    final rev = '${p.listItems(kPrmRevisionList).single}/content';
+    expect(p.formField(rev, 'date'), '2026-06-01');
+    expect(report['revisionsLeft'], isEmpty);
+    expect(
+      [
+        for (final e in validateDocument(somSpecModel, p))
+          if (e.path.startsWith(kPrmRevisionList)) e,
+      ],
+      isEmpty,
+      reason: 'the revision history validates',
+    );
+  });
+
+  test(
+    'a baseline whose revision entry would lack a required field stays '
+    'in the Blueprint and is listed; the revision history validates',
+    () async {
+      final (_, report) = await runWithBaseline({'baselineApprovedBy': ''});
+      final p = _read(prm, 'D14ProductReleaseManagement');
+      expect(p.listItems(kPrmRevisionList), isEmpty);
+      expect(
+        [
+          for (final e in validateDocument(somSpecModel, p))
+            if (e.path.startsWith(kPrmRevisionList)) e,
+        ],
+        isEmpty,
+        reason: 'the revision history validates',
+      );
+      expect(
+        [for (final m in report['revisionsLeft'] as List) m['field']],
+        [
+          'baselineVersion',
+          'baselineApprovalDate',
+          'lastPlanRevisionDate',
+          'revisionCount',
+        ],
+      );
+      final b = _read(sbp, 'D00SolutionBlueprint');
+      expect(b.formField(_sgovbs, 'baselineVersion'), 'v2.1');
+      expect(b.formField(_sgovbs, 'revisionCount'), '3');
+      // The dates the release part takes still move.
+      expect(b.formField(_sgovbs, 'plannedStartDate') ?? '', isEmpty);
+    },
+  );
+
   test('a second run changes nothing', () async {
     expect((await run(args())).$1, 0);
     final before = snapshot();

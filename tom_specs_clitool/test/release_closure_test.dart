@@ -335,6 +335,23 @@ allow:
       );
     });
 
+    test('a manifest that does not exist refuses to load, naming it', () {
+      final missing = p.join(
+        Directory.systemTemp.path,
+        'no_such_release_set.yaml',
+      );
+      expect(
+        () => ReleaseManifest.load(missing),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('not found'),
+          ),
+        ),
+      );
+    });
+
     test('the committed manifest loads and names every member once', () {
       final manifest = ReleaseManifest.load(manifestPath);
       expect(manifest.releaseSet, isNotEmpty);

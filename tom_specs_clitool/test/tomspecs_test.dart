@@ -121,15 +121,12 @@ const _tsb7 = [
   'app-registry-tests',
   'editor-summaries',
   'editor-build',
-  'gate-format',
-  'gate-doc-coverage',
   'gate-oe-citations',
   'gate-section-citations',
   'gate-todo-citations',
   'gate-release-closure',
   'gate-release-drift',
   'gate-extension-bundles',
-  'gate-shipped-paths',
   'gate-spec-tree-duplication',
 ];
 
@@ -187,10 +184,15 @@ void main() {
         final ran = <String>[];
         final missing = p.join(
           Directory.current.path,
-          'no_such_format_set.yaml',
+          'no_such_release_set.yaml',
         );
         final (code, _, _) = await _run(
-          [':gate-format', '--manifest', missing, ':gate-section-citations'],
+          [
+            ':gate-release-drift',
+            '--manifest',
+            missing,
+            ':gate-section-citations',
+          ],
           overrides: {
             'gate-section-citations': (a) async {
               ran.add('gate-section-citations');
@@ -198,7 +200,7 @@ void main() {
             },
           },
         );
-        expect(code, 2); // gate-format: manifest not found
+        expect(code, 2); // gate-release-drift: manifest not found
         expect(ran, isEmpty);
       },
     );
@@ -214,15 +216,20 @@ void main() {
                 return code;
               };
           final (code, _, _) = await _run(
-            [':gate-format', ':spec-render', 'doc.yaml', ':gate-release-drift'],
+            [
+              ':gate-todo-citations',
+              ':spec-render',
+              'doc.yaml',
+              ':gate-release-drift',
+            ],
             overrides: {
-              'gate-format': record('gate-format', 0),
+              'gate-todo-citations': record('gate-todo-citations', 0),
               'spec-render': record('spec-render', failing),
               'gate-release-drift': record('gate-release-drift', 0),
             },
           );
           expect(code, failing);
-          expect(ran, ['gate-format', 'spec-render']);
+          expect(ran, ['gate-todo-citations', 'spec-render']);
         },
       );
     }
@@ -230,9 +237,9 @@ void main() {
     test('all clean: every command runs, exit 0', () async {
       final ran = <String>[];
       final (code, _, _) = await _run(
-        [':gate-format', ':gate-release-drift'],
+        [':gate-todo-citations', ':gate-release-drift'],
         overrides: {
-          for (final n in ['gate-format', 'gate-release-drift'])
+          for (final n in ['gate-todo-citations', 'gate-release-drift'])
             n: (a) async {
               ran.add(n);
               return 0;
@@ -240,7 +247,7 @@ void main() {
         },
       );
       expect(code, 0);
-      expect(ran, ['gate-format', 'gate-release-drift']);
+      expect(ran, ['gate-todo-citations', 'gate-release-drift']);
     });
   });
 

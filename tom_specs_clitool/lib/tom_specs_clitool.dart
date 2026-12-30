@@ -125,17 +125,6 @@ export 'src/oe_citations.dart'
 // The ratchet over the two spec-tree surfaces: the reviewer is
 // documentation-gated and the editor is not, so a doc line stated in both will
 // be maintained on one side only and drift on the other with nothing saying so.
-// The gate over what a published package invites a consumer to run: a shipped
-// example whose path literals leave the package fails the first thing a new
-// consumer tries, and says nothing until they try it.
-export 'src/shipped_script_paths.dart'
-    show
-        shippedScriptDirs,
-        EscapingPath,
-        readPubignoreDirs,
-        readPubignoreFiles,
-        findEscapingPaths,
-        notAPathMarker;
 export 'src/spec_tree_duplication.dart'
     show
         sharedDocMinLength,
@@ -456,11 +445,6 @@ export 'src/irspecs/mappers/go/go_mapper.dart';
 export 'src/irspecs/mappers/java/java_spring_mapper.dart';
 export 'src/irspecs/mappers/mapper_common.dart';
 export 'src/irspecs/mappers/ts/ts_mapper.dart';
-// The public-API dartdoc coverage gate — the `tom_specs_documentation_standard.md` §5 bars of
-// tom_specs_documentation_standard.md, held against reality by a walker over
-// the committed manifest, in the shape of the release-closure gate beside it.
-export 'src/doc_coverage.dart';
-export 'src/format_check.dart';
 export 'src/package_resolution.dart';
 export 'src/registry_tests/generator.dart';
 export 'src/registry_tests/registries.dart';
