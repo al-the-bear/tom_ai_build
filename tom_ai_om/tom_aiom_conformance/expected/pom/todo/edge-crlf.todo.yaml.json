@@ -1,0 +1,14 @@
+{
+  "quest": "demo",
+  "todos": [
+    {
+      "description": "Written on Windows,\nevery line ends with CR LF.",
+      "id": "crlf1_alöu-windows-line-endings",
+      "status": "not-started",
+      "tags": [
+        "crlf"
+      ],
+      "title": "CRLF"
+    }
+  ]
+}

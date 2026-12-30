@@ -133,8 +133,11 @@ class ConformanceSuite {
   String get casesRoot => p.join(root, 'cases');
 
   /// Reads every case table, the files they name checked.
-  List<CaseTable> readTables() =>
-      readCaseTables(Directory(casesRoot), fixturesRoot: fixturesRoot, expectedRoot: expectedRoot);
+  List<CaseTable> readTables({bool checkExpected = true}) => readCaseTables(
+    Directory(casesRoot),
+    fixturesRoot: fixturesRoot,
+    expectedRoot: checkExpected ? expectedRoot : null,
+  );
 
   /// Runs every case of every valid table with [implementations] (by
   /// concept); a concept without one has its cases skipped.
@@ -152,6 +155,47 @@ class ConformanceSuite {
       }
     }
     return ConformanceReport(tables.where((t) => !t.isValid).toList(), lines);
+  }
+
+  /// Writes the expected files of every valid table's cases (of [concept]
+  /// only, when given) from [implementations]: a `read` case's JSON form
+  /// (keys sorted, two-space indent, a final newline), an `edit` case's
+  /// written file, a `roundTrip` case's written file when it names one. The
+  /// expected files are the specification: they are reviewed like code.
+  /// Answers the files written (relative to `expected/`) and the cases that
+  /// could not be written, with why.
+  ({List<String> written, List<String> failed}) writeExpected(
+    Map<String, ConceptImplementation> implementations, {
+    String? concept,
+  }) {
+    final written = <String>[];
+    final failed = <String>[];
+    for (final table in readTables(checkExpected: false).where((t) => t.isValid)) {
+      if (concept != null && table.concept != concept) continue;
+      final impl = implementations[table.concept];
+      if (impl == null) continue;
+      for (final c in table.cases) {
+        if (c.expected == null || c.op == 'reject') continue;
+        try {
+          final doc = impl.read(_readText(fixturesRoot, c.fixture));
+          if (c.op == 'edit') {
+            for (final e in c.edits) {
+              doc.applyEdit(e);
+            }
+          }
+          final out = c.op == 'read'
+              ? '${const JsonEncoder.withIndent('  ').convert(sortedJson(doc.toJson()))}\n'
+              : doc.write();
+          final file = File(p.join(expectedRoot, c.expected!));
+          file.parent.createSync(recursive: true);
+          file.writeAsBytesSync(utf8.encode(out));
+          written.add(c.expected!);
+        } on Object catch (e) {
+          failed.add('${c.id}: $e');
+        }
+      }
+    }
+    return (written: written, failed: failed);
   }
 
   String _readText(String root, String rel) => utf8.decode(File(p.join(root, rel)).readAsBytesSync());
@@ -191,6 +235,13 @@ class ConformanceSuite {
     }
     return result(CaseResult.fail, 'unknown op ${c.op}');
   }
+}
+
+/// [value] with every map's keys sorted, recursively.
+Object? sortedJson(Object? value) {
+  if (value is Map) return {for (final k in value.keys.map((k) => '$k').toList()..sort()) k: sortedJson(value[k])};
+  if (value is List) return [for (final e in value) sortedJson(e)];
+  return value;
 }
 
 /// Whether two decoded JSON values are equal (maps regardless of key order).

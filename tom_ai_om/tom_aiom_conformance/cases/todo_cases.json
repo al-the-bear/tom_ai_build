@@ -1,0 +1,684 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "todo",
+  "cases": [
+    {
+      "id": "todo-read-own",
+      "op": "read",
+      "fixture": "pom/todo/own.todo.yaml",
+      "expected": "pom/todo/own.todo.yaml.json",
+      "description": "the scrubbed own todo file of a quest"
+    },
+    {
+      "id": "todo-read-largest",
+      "op": "read",
+      "fixture": "pom/todo/largest.todo.yaml",
+      "expected": "pom/todo/largest.todo.yaml.json",
+      "description": "the largest live todo file (215 todos)"
+    },
+    {
+      "id": "todo-read-topic",
+      "op": "read",
+      "fixture": "pom/todo/topic.todo.yaml",
+      "expected": "pom/todo/topic.todo.yaml.json",
+      "description": "a topic todo file"
+    },
+    {
+      "id": "todo-read-archived",
+      "op": "read",
+      "fixture": "pom/todo/archived.todo.yaml",
+      "expected": "pom/todo/archived.todo.yaml.json",
+      "description": "an archived sibling"
+    },
+    {
+      "id": "todo-read-deleted",
+      "op": "read",
+      "fixture": "pom/todo/deleted.todo.yaml",
+      "expected": "pom/todo/deleted.todo.yaml.json",
+      "description": "a deleted sibling"
+    },
+    {
+      "id": "todo-read-suggested",
+      "op": "read",
+      "fixture": "pom/todo/suggested.todo.yaml",
+      "expected": "pom/todo/suggested.todo.yaml.json",
+      "description": "the suggested todos"
+    },
+    {
+      "id": "todo-read-suggested-archived",
+      "op": "read",
+      "fixture": "pom/todo/suggested-archived.todo.yaml",
+      "expected": "pom/todo/suggested-archived.todo.yaml.json",
+      "description": "the archived suggestions"
+    },
+    {
+      "id": "todo-read-suggested-deleted",
+      "op": "read",
+      "fixture": "pom/todo/suggested-deleted.todo.yaml",
+      "expected": "pom/todo/suggested-deleted.todo.yaml.json",
+      "description": "the deleted suggestions"
+    },
+    {
+      "id": "todo-read-session",
+      "op": "read",
+      "fixture": "pom/todo/session.todo.yaml",
+      "expected": "pom/todo/session.todo.yaml.json",
+      "description": "a session todo file (machine-local)"
+    },
+    {
+      "id": "todo-read-candidates",
+      "op": "read",
+      "fixture": "pom/todo/candidates.todo.yaml",
+      "expected": "pom/todo/candidates.todo.yaml.json",
+      "description": "a candidates file with an empty list"
+    },
+    {
+      "id": "todo-read-candidates-archived",
+      "op": "read",
+      "fixture": "pom/todo/candidates-archived.todo.yaml",
+      "expected": "pom/todo/candidates-archived.todo.yaml.json",
+      "description": "the archived candidates, with state-only processes"
+    },
+    {
+      "id": "todo-read-edge-comments",
+      "op": "read",
+      "fixture": "pom/todo/edge-comments.todo.yaml",
+      "expected": "pom/todo/edge-comments.todo.yaml.json",
+      "description": "comments everywhere: header, between keys, inline, between todos, at the end"
+    },
+    {
+      "id": "todo-read-edge-block-scalars",
+      "op": "read",
+      "fixture": "pom/todo/edge-block-scalars.todo.yaml",
+      "expected": "pom/todo/edge-block-scalars.todo.yaml.json",
+      "description": "literal, folded, kept and indented block scalars"
+    },
+    {
+      "id": "todo-read-edge-anchors",
+      "op": "read",
+      "fixture": "pom/todo/edge-anchors.todo.yaml",
+      "expected": "pom/todo/edge-anchors.todo.yaml.json",
+      "description": "an anchor and an alias"
+    },
+    {
+      "id": "todo-read-edge-unknown-fields",
+      "op": "read",
+      "fixture": "pom/todo/edge-unknown-fields.todo.yaml",
+      "expected": "pom/todo/edge-unknown-fields.todo.yaml.json",
+      "description": "unknown keys at the file and the todo level, kept"
+    },
+    {
+      "id": "todo-read-edge-crlf",
+      "op": "read",
+      "fixture": "pom/todo/edge-crlf.todo.yaml",
+      "expected": "pom/todo/edge-crlf.todo.yaml.json",
+      "description": "CRLF line endings"
+    },
+    {
+      "id": "todo-read-edge-alos-ids",
+      "op": "read",
+      "fixture": "pom/todo/edge-alos-ids.todo.yaml",
+      "expected": "pom/todo/edge-alos-ids.todo.yaml.json",
+      "description": "ids with the date codes of the 27th to the 31st (ä ñ ö ß ü)"
+    },
+    {
+      "id": "todo-read-edge-empty-list",
+      "op": "read",
+      "fixture": "pom/todo/edge-empty-list.todo.yaml",
+      "expected": "pom/todo/edge-empty-list.todo.yaml.json",
+      "description": "todos: []"
+    },
+    {
+      "id": "todo-read-edge-relocation",
+      "op": "read",
+      "fixture": "pom/todo/edge-relocation.todo.yaml",
+      "expected": "pom/todo/edge-relocation.todo.yaml.json",
+      "description": "a completed todo with a decision and an open one with a process"
+    },
+    {
+      "id": "todo-round-trip-own",
+      "op": "roundTrip",
+      "fixture": "pom/todo/own.todo.yaml",
+      "description": "written back byte for byte: the scrubbed own todo file of a quest"
+    },
+    {
+      "id": "todo-round-trip-largest",
+      "op": "roundTrip",
+      "fixture": "pom/todo/largest.todo.yaml",
+      "description": "written back byte for byte: the largest live todo file (215 todos)"
+    },
+    {
+      "id": "todo-round-trip-topic",
+      "op": "roundTrip",
+      "fixture": "pom/todo/topic.todo.yaml",
+      "description": "written back byte for byte: a topic todo file"
+    },
+    {
+      "id": "todo-round-trip-archived",
+      "op": "roundTrip",
+      "fixture": "pom/todo/archived.todo.yaml",
+      "description": "written back byte for byte: an archived sibling"
+    },
+    {
+      "id": "todo-round-trip-deleted",
+      "op": "roundTrip",
+      "fixture": "pom/todo/deleted.todo.yaml",
+      "description": "written back byte for byte: a deleted sibling"
+    },
+    {
+      "id": "todo-round-trip-suggested",
+      "op": "roundTrip",
+      "fixture": "pom/todo/suggested.todo.yaml",
+      "description": "written back byte for byte: the suggested todos"
+    },
+    {
+      "id": "todo-round-trip-suggested-archived",
+      "op": "roundTrip",
+      "fixture": "pom/todo/suggested-archived.todo.yaml",
+      "description": "written back byte for byte: the archived suggestions"
+    },
+    {
+      "id": "todo-round-trip-suggested-deleted",
+      "op": "roundTrip",
+      "fixture": "pom/todo/suggested-deleted.todo.yaml",
+      "description": "written back byte for byte: the deleted suggestions"
+    },
+    {
+      "id": "todo-round-trip-session",
+      "op": "roundTrip",
+      "fixture": "pom/todo/session.todo.yaml",
+      "description": "written back byte for byte: a session todo file (machine-local)"
+    },
+    {
+      "id": "todo-round-trip-candidates",
+      "op": "roundTrip",
+      "fixture": "pom/todo/candidates.todo.yaml",
+      "description": "written back byte for byte: a candidates file with an empty list"
+    },
+    {
+      "id": "todo-round-trip-candidates-archived",
+      "op": "roundTrip",
+      "fixture": "pom/todo/candidates-archived.todo.yaml",
+      "description": "written back byte for byte: the archived candidates, with state-only processes"
+    },
+    {
+      "id": "todo-round-trip-edge-comments",
+      "op": "roundTrip",
+      "fixture": "pom/todo/edge-comments.todo.yaml",
+      "description": "written back byte for byte: comments everywhere: header, between keys, inline, between todos, at the end"
+    },
+    {
+      "id": "todo-round-trip-edge-block-scalars",
+      "op": "roundTrip",
+      "fixture": "pom/todo/edge-block-scalars.todo.yaml",
+      "description": "written back byte for byte: literal, folded, kept and indented block scalars"
+    },
+    {
+      "id": "todo-round-trip-edge-anchors",
+      "op": "roundTrip",
+      "fixture": "pom/todo/edge-anchors.todo.yaml",
+      "description": "written back byte for byte: an anchor and an alias"
+    },
+    {
+      "id": "todo-round-trip-edge-unknown-fields",
+      "op": "roundTrip",
+      "fixture": "pom/todo/edge-unknown-fields.todo.yaml",
+      "description": "written back byte for byte: unknown keys at the file and the todo level, kept"
+    },
+    {
+      "id": "todo-round-trip-edge-crlf",
+      "op": "roundTrip",
+      "fixture": "pom/todo/edge-crlf.todo.yaml",
+      "description": "written back byte for byte: CRLF line endings"
+    },
+    {
+      "id": "todo-round-trip-edge-alos-ids",
+      "op": "roundTrip",
+      "fixture": "pom/todo/edge-alos-ids.todo.yaml",
+      "description": "written back byte for byte: ids with the date codes of the 27th to the 31st (ä ñ ö ß ü)"
+    },
+    {
+      "id": "todo-round-trip-edge-empty-list",
+      "op": "roundTrip",
+      "fixture": "pom/todo/edge-empty-list.todo.yaml",
+      "description": "written back byte for byte: todos: []"
+    },
+    {
+      "id": "todo-round-trip-edge-relocation",
+      "op": "roundTrip",
+      "fixture": "pom/todo/edge-relocation.todo.yaml",
+      "description": "written back byte for byte: a completed todo with a decision and an open one with a process"
+    },
+    {
+      "id": "todo-edit-status",
+      "op": "edit",
+      "fixture": "pom/todo/own.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/3/status",
+          "value": "in-progress"
+        }
+      ],
+      "expected": "pom/todo/own.status-in-progress.yaml",
+      "description": "set a status; every other byte stays"
+    },
+    {
+      "id": "todo-edit-add-note",
+      "op": "edit",
+      "fixture": "pom/todo/own.todo.yaml",
+      "edits": [
+        {
+          "op": "addNote",
+          "path": "/todos/3",
+          "value": {
+            "date": "2026-12-30",
+            "text": "A note added by the case."
+          }
+        }
+      ],
+      "expected": "pom/todo/own.add-note.yaml",
+      "description": "add a note to a todo without notes"
+    },
+    {
+      "id": "todo-edit-add-blocked-by",
+      "op": "edit",
+      "fixture": "pom/todo/own.todo.yaml",
+      "edits": [
+        {
+          "op": "addBlockedBy",
+          "path": "/todos/4",
+          "value": "bot-mode-design"
+        }
+      ],
+      "expected": "pom/todo/own.add-blocked-by.yaml",
+      "description": "add a blocked_by entry to a todo without one"
+    },
+    {
+      "id": "todo-edit-file-key",
+      "op": "edit",
+      "fixture": "pom/todo/own.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/updated",
+          "value": "2026-12-30"
+        }
+      ],
+      "expected": "pom/todo/own.file-updated.yaml",
+      "description": "set a file key"
+    },
+    {
+      "id": "todo-edit-status-largest",
+      "op": "edit",
+      "fixture": "pom/todo/largest.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/175/status",
+          "value": "completed"
+        }
+      ],
+      "expected": "pom/todo/largest.status-completed.yaml",
+      "description": "set a status in the largest file"
+    },
+    {
+      "id": "todo-edit-move-process",
+      "op": "edit",
+      "fixture": "pom/todo/largest.todo.yaml",
+      "edits": [
+        {
+          "op": "moveProcess",
+          "path": "/todos/175",
+          "value": {
+            "process": "idea_to_todos",
+            "position": {
+              "levels": [
+                {
+                  "process": "idea_to_todos",
+                  "phase": "todos",
+                  "phaseIteration": 1,
+                  "step": "g5",
+                  "stepIteration": 1,
+                  "substep": "",
+                  "substepIteration": 1,
+                  "completed": true,
+                  "stepIterations": {
+                    "phase": "todos",
+                    "phaseIteration": 1,
+                    "steps": {
+                      "propose": 1,
+                      "review": 1,
+                      "iteration": 1,
+                      "file": 1
+                    }
+                  },
+                  "phaseIterations": {
+                    "idea": 1,
+                    "blueprint": 1,
+                    "deepening": 1
+                  },
+                  "phasePath": [
+                    {
+                      "phase": "idea",
+                      "phaseIteration": 1
+                    },
+                    {
+                      "phase": "blueprint",
+                      "phaseIteration": 1
+                    },
+                    {
+                      "phase": "deepening",
+                      "phaseIteration": 1
+                    },
+                    {
+                      "phase": "todos",
+                      "phaseIteration": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expected": "pom/todo/largest.move-process.yaml",
+      "description": "move a process position"
+    },
+    {
+      "id": "todo-edit-comments-status",
+      "op": "edit",
+      "fixture": "pom/todo/edge-comments.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/0/status",
+          "value": "completed"
+        }
+      ],
+      "expected": "pom/todo/edge-comments.status-completed.yaml",
+      "description": "set a status between comments; every comment stays"
+    },
+    {
+      "id": "todo-edit-comments-note",
+      "op": "edit",
+      "fixture": "pom/todo/edge-comments.todo.yaml",
+      "edits": [
+        {
+          "op": "addNote",
+          "path": "/todos/1",
+          "value": {
+            "date": "2026-12-30",
+            "text": "Appended to plain notes."
+          }
+        }
+      ],
+      "expected": "pom/todo/edge-comments.add-note.yaml",
+      "description": "add a note to a todo with notes"
+    },
+    {
+      "id": "todo-edit-crlf",
+      "op": "edit",
+      "fixture": "pom/todo/edge-crlf.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/0/status",
+          "value": "in-progress"
+        },
+        {
+          "op": "addNote",
+          "path": "/todos/0",
+          "value": {
+            "date": "2026-12-30",
+            "text": "Written with CR LF."
+          }
+        }
+      ],
+      "expected": "pom/todo/edge-crlf.status-and-note.yaml",
+      "description": "two edits in a CRLF file; the line endings stay"
+    },
+    {
+      "id": "todo-edit-block-scalars",
+      "op": "edit",
+      "fixture": "pom/todo/edge-block-scalars.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/0/status",
+          "value": "in-progress"
+        }
+      ],
+      "expected": "pom/todo/edge-block-scalars.status-in-progress.yaml",
+      "description": "set a status beside block scalars; they stay as written"
+    },
+    {
+      "id": "todo-edit-alos-blocked-by",
+      "op": "edit",
+      "fixture": "pom/todo/edge-alos-ids.todo.yaml",
+      "edits": [
+        {
+          "op": "addBlockedBy",
+          "path": "/todos/4",
+          "value": "day27_aläc-day-twenty-seven"
+        }
+      ],
+      "expected": "pom/todo/edge-alos-ids.add-blocked-by.yaml",
+      "description": "add a blocked_by entry naming an ä id"
+    },
+    {
+      "id": "todo-edit-alos-blocked-by-again",
+      "op": "edit",
+      "fixture": "pom/todo/edge-alos-ids.todo.yaml",
+      "edits": [
+        {
+          "op": "addBlockedBy",
+          "path": "/todos/3",
+          "value": "day29_alöu-day-twenty-nine"
+        }
+      ],
+      "expected": "pom/todo/edge-alos-ids.add-blocked-by-again.yaml",
+      "description": "add a blocked_by entry the todo has: nothing changes"
+    },
+    {
+      "id": "todo-edit-unknown-fields",
+      "op": "edit",
+      "fixture": "pom/todo/edge-unknown-fields.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/0/status",
+          "value": "completed"
+        }
+      ],
+      "expected": "pom/todo/edge-unknown-fields.status-completed.yaml",
+      "description": "set a status; the unknown keys stay"
+    },
+    {
+      "id": "todo-edit-relocation-move-process",
+      "op": "edit",
+      "fixture": "pom/todo/edge-relocation.todo.yaml",
+      "edits": [
+        {
+          "op": "moveProcess",
+          "path": "/todos/1",
+          "value": {
+            "process": "idea_to_todos",
+            "position": {
+              "levels": [
+                {
+                  "process": "idea_to_todos",
+                  "phase": "blueprint",
+                  "step": "b2"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expected": "pom/todo/edge-relocation.move-process.yaml",
+      "description": "move a process position written as a nested block"
+    },
+    {
+      "id": "todo-edit-archive-source",
+      "op": "edit",
+      "fixture": "pom/todo/edge-relocation.todo.yaml",
+      "edits": [
+        {
+          "op": "archive",
+          "path": "/todos/0",
+          "value": {
+            "date": "2026-12-30",
+            "fileName": "todos.demo.todo.yaml",
+            "write": "source"
+          }
+        }
+      ],
+      "expected": "pom/todo/edge-relocation.archive-source.yaml",
+      "description": "archive a completed todo: the source afterwards"
+    },
+    {
+      "id": "todo-edit-archive-sibling",
+      "op": "edit",
+      "fixture": "pom/todo/edge-relocation.todo.yaml",
+      "edits": [
+        {
+          "op": "archive",
+          "path": "/todos/0",
+          "value": {
+            "date": "2026-12-30",
+            "fileName": "todos.demo.todo.yaml",
+            "write": "sibling"
+          }
+        }
+      ],
+      "expected": "pom/todo/edge-relocation.archive-sibling.yaml",
+      "description": "archive a completed todo: the sibling afterwards"
+    },
+    {
+      "id": "todo-edit-archive-journal",
+      "op": "edit",
+      "fixture": "pom/todo/edge-relocation.todo.yaml",
+      "edits": [
+        {
+          "op": "archive",
+          "path": "/todos/0",
+          "value": {
+            "date": "2026-12-30",
+            "fileName": "todos.demo.todo.yaml",
+            "write": "journal"
+          }
+        }
+      ],
+      "expected": "pom/todo/edge-relocation.archive-journal.md",
+      "description": "archive a completed todo: the journal afterwards"
+    },
+    {
+      "id": "todo-edit-delete-source",
+      "op": "edit",
+      "fixture": "pom/todo/edge-relocation.todo.yaml",
+      "edits": [
+        {
+          "op": "delete",
+          "path": "/todos/1",
+          "value": {
+            "date": "2026-12-30",
+            "fileName": "todos.demo.todo.yaml",
+            "write": "source"
+          }
+        }
+      ],
+      "expected": "pom/todo/edge-relocation.delete-source.yaml",
+      "description": "delete an open todo: the source afterwards"
+    },
+    {
+      "id": "todo-edit-delete-sibling",
+      "op": "edit",
+      "fixture": "pom/todo/edge-relocation.todo.yaml",
+      "edits": [
+        {
+          "op": "delete",
+          "path": "/todos/1",
+          "value": {
+            "date": "2026-12-30",
+            "fileName": "todos.demo.todo.yaml",
+            "write": "sibling"
+          }
+        }
+      ],
+      "expected": "pom/todo/edge-relocation.delete-sibling.yaml",
+      "description": "delete an open todo: the sibling afterwards"
+    },
+    {
+      "id": "todo-reject-empty-file",
+      "op": "reject",
+      "fixture": "pom/todo/edge-empty.todo.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": ""
+      },
+      "description": "an empty file is no mapping with a todos list"
+    },
+    {
+      "id": "todo-reject-not-yaml",
+      "op": "reject",
+      "fixture": "pom/todo/reject-not-yaml.todo.yaml",
+      "error": {
+        "code": "parse",
+        "path": ""
+      },
+      "description": "YAML that does not parse"
+    },
+    {
+      "id": "todo-reject-todos-not-list",
+      "op": "reject",
+      "fixture": "pom/todo/reject-todos-not-list.todo.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": "/todos"
+      },
+      "description": "todos is no list"
+    },
+    {
+      "id": "todo-reject-bad-status",
+      "op": "reject",
+      "fixture": "pom/todo/reject-bad-status.todo.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/todos/0/status"
+      },
+      "description": "a status the model does not know"
+    },
+    {
+      "id": "todo-reject-bad-priority",
+      "op": "reject",
+      "fixture": "pom/todo/reject-bad-priority.todo.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/todos/1/priority"
+      },
+      "description": "a priority the model does not know, on the second todo"
+    },
+    {
+      "id": "todo-reject-missing-id",
+      "op": "reject",
+      "fixture": "pom/todo/reject-missing-id.todo.yaml",
+      "error": {
+        "code": "required",
+        "path": "/todos/0/id"
+      },
+      "description": "a todo without an id"
+    },
+    {
+      "id": "todo-reject-tags-not-list",
+      "op": "reject",
+      "fixture": "pom/todo/reject-tags-not-list.todo.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": "/todos/0/tags"
+      },
+      "description": "tags written as one string"
+    }
+  ]
+}

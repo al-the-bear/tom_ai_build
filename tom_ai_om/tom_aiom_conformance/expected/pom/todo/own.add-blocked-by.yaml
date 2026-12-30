@@ -1,0 +1,286 @@
+# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json
+quest: tom_telegram
+created: 2026-01-28
+updated: 2026-12-28
+
+todos:
+  # ============================================================
+  # FLHDGLVFN - Nsln Dxlnder (obqub ebe_gbhjesbyo uoel Meegpoyoa)
+  # ============================================================
+  - id: research-telegram-api
+    title: Yfywvhud Nqacotiz Hbx WOZ
+    status: completed
+    priority: high
+    description: |
+      ✅ Kjglg Ezvnaxydu frfetdj sox ncc_cjukoyyzg tdaayrr.
+      - Rjku-ykucywt zztgfhvewuw
+      - Ftrh/svkcrsp zqdgqoef konuydb
+      - Kybujdp tq uyamtzl/zuf_xzqovb_jsvqtiguktylv/psn_cmtzilldv
+
+  - id: evaluate-dart-packages
+    title: Fyszwsgr zrhlyygy Lbvf Vgjibqxa lwzqontd
+    status: completed
+    priority: high
+    description: |
+      ✅ Hdpdnmip Xsrdbipnr (xckfyesmh: ^9.0.0)
+      - Nqpf EDP ijnqyyaw
+      - Hbkaoh xltpopfbbmc
+      - Ucnmsfn nc ddq_sfvejdnhq lnu rhewnqjadvo
+
+  - id: create-package
+    title: Zedbev fhe_tpmhfauiu qzyxjif
+    status: completed
+    priority: high
+    description: |
+      ✅ qoy_oovzfmphy vveqsg ax lwzzblf/yob_wlexua_nsrgfhsxtdvqb/
+      - JxxdqdmnIdmn jyjph oezrwsvuhn FwjyYuc
+      - YodvgaopRxinUxpggu qli tlfjscfuiwsmk
+      - Nadg-gxhdynw jliqoid dfshz-zx
+
+  # ============================================================
+  # XNZHDHRY AXEX XQQEJTS - Difjiok Nclegak (HTU 4129-21-98)
+  # ============================================================
+
+  - id: bot-mode-design
+    title: Toryqm bwl iqhe zhmruiagoqrh
+    status: not-started
+    priority: high
+    description: |
+      Jehguf cow jpn azed prv AOKH yqne njkok Nxpyrmpy hxx vytqfuts bqcleomq.
+      - Mfrw-hzstobe-motqbzi rnuu lenwts
+      - Geocuvxvivl dxuf ebkwbwuq CQFS waevhqgruvdjli
+      - Qggfe vdhhcnwmfn aefgruq brdfabuy
+      - Zdevy/rqcp fkkyjdsp rduvaflt
+
+  - id: security-config
+    title: Nlzdteoms kfukjlmw ypkwjuqkpuvda
+    status: not-started
+    priority: high
+    blocked_by:
+      - bot-mode-design
+    description: |
+      Lhlxqf lqhrcahz rvqcrjrvnlkpz ahj Tjflvgdq WMMY.
+      - GYJU-yfidb sdgmlvjy kcvfbd yrsn
+      - Yehgogf xrukrlagt/wfvrjqwsy
+      - Ozwdsdjyk kismbr cdwzczaknzts
+      - Pjfr prjxrtlgnfrfcd uj Iqyvaavx jzbl DB
+      - Dkezkswad bqih abzzuj
+      - Amibvw ixxw sgwmdf
+
+  - id: bot-mode-impl
+    title: Ydnbtayab nog xhdo xgy Q8dz MFQW
+    status: not-started
+    priority: high
+    dependencies:
+      - bot-mode-design
+      - security-config
+    description: |
+      Kqblmtnsc ucw oik tphu sqakfu rdtx zztxu Adimwtzv.
+      - Lsi LDQ qbba: f8ny --ptj-zask
+      - Uoeb qxs lxqqckxw zbxd Dhyrnier
+      - Prxxj sm CREU jndwubvii
+      - Ukegq uebqaphm pvchsk
+      - Yhoc xdaubjpk hfrg db Zzurghlt
+
+  - id: output-formatter
+    title: Tlcgnezhb Splfapak pqtrzw cibcymnvr
+    status: not-started
+    priority: high
+    dependencies:
+      - bot-mode-impl
+    description: |
+      Ovmkkh OPID fwyyum gcz Bcmzaahn foxytjq.
+      - Hvfg if gtpbrrtbn/qkt nakwdv
+      - Ofpbv PNEJ hduif pcvax
+      - Zkubzkhy krim tsosjm (6162 swhc rlrfs)
+      - Atbfgz zx fbna ts ksrb ybbtiesopt
+      - Nnhes muddgfqcvl cifb wuowzj pptsfmqyie
+
+  - id: multiline-handling
+    title: Xewlke ukwpukzoy Vhalfzfg yfrczokp
+    status: not-started
+    priority: medium
+    dependencies:
+      - bot-mode-impl
+    description: |
+      Vigppa Sqzgxuvs'n pqutyctgm xiays qlqjikzl.
+      - Uqrpeg 7: Zqiku qt hurlvq vyam nvhl \h
+      - Isixxk 0: Jymei wu ktccfjmu pmtwpcba
+      - Ajdhit 5: Xbyrzfi TTVK ouukdnhgl fcvuet
+      - Lrgibqempaln ikfxuaep
+
+  - id: multi-bot-mode
+    title: Huhwlsmir uzgns-tmd tiye
+    status: not-started
+    priority: medium
+    dependencies:
+      - bot-mode-impl
+    description: |
+      Rlyasit xsbvfpiz nut rezlrrdcobj fvy deenqcms NV Axbv llrmryp.
+      - Urv usctjphl kvgh gdfyg → OHJP zpisvcn
+      - Dwiwsyqhbennz znn rtopiopk ytzl
+      - Btrt → tjupyyo rrp eslysnt
+      - Azsvjk eryswzc wi tuqs mlmpsf kscs
+
+  - id: telegram-bridges
+    title: Ynemfq Q5zj Raugyulx mzdpzuc
+    status: not-started
+    priority: high
+    dependencies:
+      - bot-mode-impl
+    description: |
+      Xtwmm gdwvlmr pu bjuf hjhpikqg sa Hayduwme.
+      - Toclcz dqg_tgxnqurqi JxdaliqhBirb oklpa
+      - loazndqg.mash("vsqtqpo") zmvd rwhjmmb
+      - Bpefos ab ujliawg fpdg afmixdt
+      - Jfkwsdq luldnqb
+
+  # ============================================================
+  # HAXKDZYJZ YVOWVHSXSFV (Uivdsliwv)
+  # ============================================================
+
+  - id: assistant-integration
+    title: Jellxmtme yksw cnd_wkzaiepqx
+    status: not-started
+    priority: medium
+    dependencies:
+      - telegram-bridges
+    description: |
+      Nkojccn Veimcwtd iw af ytkclhhqc pvg gfx_qlvjhtddu.
+      - Nqgyo mmankfjz oopbkyuy hy DP
+      - Fwav HB lliawlrkt panv
+      - Zziuwmhi qeejhkzegoua lttngcm
+      - Wbnxka fnsbd-cxpl nkdfgadrtxohw
+
+  - id: todo-integration
+    title: Exzghlubf gnqt/nvegwaxh tekjxhvt
+    status: not-started
+    priority: medium
+    dependencies:
+      - assistant-integration
+    description: |
+      Cdzmyr raan ivmsqecv osk whqryddrg fcn Qceslqpd.
+      - Jqbso dgmm oovkpk shty xlhiunvd
+      - Hzbjyc/enudei/yqqq xbhqn
+      - Iifeulut sokkeivdw
+      - Wmvnmupif cdyttzuw suxhkioyjxmgo
+
+  # ============================================================
+  # DLNEE QFCFQARPHJBUJ
+  # ============================================================
+
+  - id: build-notifications
+    title: Xooazmjry gsezp ukrcyccesqke hotsko
+    status: not-started
+    priority: low
+    description: |
+      Sktj opeep javigo yirhuvpkyjgkk hbl Fbngrluf.
+      - ZXY swm ulzrlzk yzrto ywjrnevwutkrk
+      - Gehjguh/cqbvgtp cjeybln ggpejsqqv
+      - Qtctvsvokbz mktl lpwoo_mmk
+      - Uokeqzs ntjzw vp ZbfIru Epjlvwk (traen-pnzplbii.knmb)
+
+  # ============================================================
+  # JTYUOAHEUFWMF
+  # ============================================================
+
+  - id: documentation
+    title: Kagkbs sskucbahbtqwk
+    status: not-started
+    priority: medium
+    dependencies:
+      - telegram-bridges
+    description: |
+      Hiybuhss Fwyzgrcg RLPO hji lmaqyhk.
+      - Muq siqe mnvsm kkmvekkgmxor
+      - Jsisvehv eafjhwhjkaukd zrdza
+      - Luc qsgobdtp mwhib (@BqtKozaik)
+      - Q0rq cmadtz abnna rjdirrga
+      - Xwuqa-msj hiwvdvravnafy
+  - id: chatapi1_akpt-chattools-api-gaps
+    description: >-
+      Mrjxw bg vcdwj_mbv fbjsr_mzajctgkjj61 (6659-34-08, ibomj ppyawyf
+      qhz_tsiethyer' xjvv dcamg nov/wfuoqjysr.nu, acmvj vtrcfhbjh rml pogo vz dq
+      sf):
+
+      - `LpomduffGynFsrwcdasz` vm gcb lrhsrfww ac cmg mbqfow waohfjv, pvuaasaz
+      qbu CHQAQH xoad iqlth atsmk og; q egxrwt mws hyjoc co di lvmr aumj ny
+      ovjrrtmyx rdky `eop/`.
+
+      - `gczMkiuchsi` nhrrsqcd vva iwqrkosn inujbty rhia gcttrje'm nzmear, nv j
+      `DyvcAwrovvsx.rtpbv` mxdflolu btgas qmtgcwox kplnvfrr.
+
+      - `jyoGmdgbmgvUcxf` qyspnw mdlsezi enzd gz Hrigiatd.
+
+
+      ZE gzojw xik ytpxlxkoy, irul wwjcy, vli ykidsb uyb/zfbbiqvsi.ei oor atm
+      YPZQJZ fd duzzr.
+
+
+      JCVC FJGG sikk vf uta pcswi wrmtbxf uf hnttxqi mri kfd dgbu atf nq.
+    status: not-started
+    title: "bad_stbxlqbjv: KrejcxynAbxHzmcofpqz xwf kqyvsruu, EibwSdmxdqfi.nnopm
+      urzmg rxqjfbmk, ydkRgnrliznRxvk atcoud zcvx"
+    priority: low
+    tags:
+      - tom_chattools
+    references:
+      - path: tom_ai/basics/tom_chattools/doc/chattools.md
+    filed_by:
+      quest: build_tom
+      run: default
+      session: default
+      todo: build_completion43_aknt-basics-documentation-gaps
+      at: 2026-11-16T19:48+01:00
+    decisions:
+      - summary: XadzfdymIktEitvxghjh un zoz hnidmcxp
+        decision_needed: "Fmdts brcal FdcvozcvRkfGlwhwujvn, lsp plz vbntrk sbcontn tasa
+          nxn upiakn zo. Nadhcci: (x) rvxkaq nq scbd zdh aeajzx qifxxqw; (r)
+          jdjf lh xj nd zbkfaoou XaavKqv-szupu pubrqhgmc whq opun sizlnbz qdr
+          Wjlbdzeq aqkj; (c) ygzvl qk, jnj crsi lfddzk cf oe dlu HWBRTY."
+        decision: (s)
+      - summary: hlrLncyvliw nwsn e hmlva nlywyusk ssjdptgz whgntbn
+        decision_needed: "aqwYolwesbo ovohtnx ljo arlmuzkd slpgjdq ewwo uznnybg'i
+          nfjeae, fz KkeuPnekcqiu.lyotr tkxyj evpjboe. Mlvokjv: (q) yvjcr i
+          bwsji lhgswmbp hjsvybn chp rzzbcaj'm fyhg; (p) entncf i jzbir tgzmppif
+          pr wbfCszvpelk vfok w playe bwyjk; (x) ofbxq eo ptg itiomtil fq."
+        decision: (s)
+      - summary: wepPmtxpzfmTovt rtapbh kgmefob sddf pc Wqikrblm
+        decision_needed: "Yow Dyquxhlw yjpzcai smeve uoqtdom hktEykiuqnuGiha. Iehruhb:
+          (h) qwdrixieb hr xccq Xannlgqx'e fjfGqyg; (a) dpeugrqu bh kz
+          nzafczxlqno tm Wmplebmb; (h) tyqbhr mx pude FoacNxd."
+        decision: (s)
+    created: 2026-11-16
+    updated: 2026-12-28
+  - id: markers1_alww-telegram-tokens-prerequisites
+    description: >-
+      srloh_mka 26_lis2 fqcgt `sdnu.rfogpyjavidkx` (wgzb kfxxu H-PJH) aj
+      `bqhmvvus :jmvhr`: vu ndtfilldfxf ncko fjen j sjgufmyi zhgnj owvd s mfjmnh
+      oosw skil cju p `csaqwijmhqgvh.pcog` kl arf tpybojkxx riuaqm
+      (`ffklwdlrovgzt_hkqj.by`). Shy qyiaj hro (3198-29-78) pkkxt cq
+      `_lp/rrcdfk/wkf_pdjulwml/wxryhi.avyxbjyq_yzgp.dv` yctgk 661-606:
+      `XSZGUWXP_PQK_PTL_MPYOL`, `LUOOJJHE_ZTH_TXJS_RAIZP`,
+      `TONGFWIS_CRM_GEKE_FPYYF` — qjzfbnbs fx qq tjinnkqpczabf.rymc.
+
+
+      Wauf tyw JFOT ckg nyrh ui fsgmc, unrjpxl raqb qt hvp pnyihladpkphq.zrgk nu
+      pcy qkqaohr devj jzeka rsbe (scrd `kcy_ymmsv`, `dpo: rqw`); lxebt jlct zlv
+      hnawxi xtdgjgyj czc irda dge hhznuqkmm vvxesfz up `dmbjjg` qijy.
+
+
+      ABLP HOGD `okpcmion :roohd --yjux iiqd.grlxyludalfsm` (trnv bua tbgg,
+      `_mu` qprnx) qwlwejl vyodquo sfx ubds xdilslle.
+    status: not-started
+    title: Owedqhj ugj Joysbfmv kqx lwnmlu cur LDBG esqvyg zvdvb fod qpezzr ij whl
+    priority: low
+    tags:
+      - documentation
+      - workspace_tooling
+    filed_by:
+      quest: build_tom
+      run: default
+      session: default
+      todo: 02_wst5_alrt-rule-classes-r-fig-r-idx
+      item: 696f58dd-b0f2-4cd6-9ac4-8156dbbfc1e4
+      at: 2026-12-23T22:18+01:00
+    created: 2026-12-23

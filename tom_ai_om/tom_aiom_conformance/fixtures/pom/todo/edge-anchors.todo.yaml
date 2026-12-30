@@ -1,0 +1,14 @@
+quest: demo
+todos:
+  - id: anchors1_alöu-anchor
+    title: An anchor
+    status: not-started
+    description: Tags defined once.
+    tags: &shared
+      - shared
+      - tags
+  - id: anchors2_alöu-alias
+    title: An alias
+    status: not-started
+    description: Tags taken from the first todo.
+    tags: *shared

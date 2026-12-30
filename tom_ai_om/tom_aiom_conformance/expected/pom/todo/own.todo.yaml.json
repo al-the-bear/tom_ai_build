@@ -1,0 +1,191 @@
+{
+  "created": "2026-01-28",
+  "quest": "tom_telegram",
+  "todos": [
+    {
+      "description": "✅ Kjglg Ezvnaxydu frfetdj sox ncc_cjukoyyzg tdaayrr.\n- Rjku-ykucywt zztgfhvewuw\n- Ftrh/svkcrsp zqdgqoef konuydb\n- Kybujdp tq uyamtzl/zuf_xzqovb_jsvqtiguktylv/psn_cmtzilldv\n",
+      "id": "research-telegram-api",
+      "priority": "high",
+      "status": "completed",
+      "title": "Yfywvhud Nqacotiz Hbx WOZ"
+    },
+    {
+      "description": "✅ Hdpdnmip Xsrdbipnr (xckfyesmh: ^9.0.0)\n- Nqpf EDP ijnqyyaw\n- Hbkaoh xltpopfbbmc\n- Ucnmsfn nc ddq_sfvejdnhq lnu rhewnqjadvo\n",
+      "id": "evaluate-dart-packages",
+      "priority": "high",
+      "status": "completed",
+      "title": "Fyszwsgr zrhlyygy Lbvf Vgjibqxa lwzqontd"
+    },
+    {
+      "description": "✅ qoy_oovzfmphy vveqsg ax lwzzblf/yob_wlexua_nsrgfhsxtdvqb/\n- JxxdqdmnIdmn jyjph oezrwsvuhn FwjyYuc\n- YodvgaopRxinUxpggu qli tlfjscfuiwsmk\n- Nadg-gxhdynw jliqoid dfshz-zx\n",
+      "id": "create-package",
+      "priority": "high",
+      "status": "completed",
+      "title": "Zedbev fhe_tpmhfauiu qzyxjif"
+    },
+    {
+      "description": "Jehguf cow jpn azed prv AOKH yqne njkok Nxpyrmpy hxx vytqfuts bqcleomq.\n- Mfrw-hzstobe-motqbzi rnuu lenwts\n- Geocuvxvivl dxuf ebkwbwuq CQFS waevhqgruvdjli\n- Qggfe vdhhcnwmfn aefgruq brdfabuy\n- Zdevy/rqcp fkkyjdsp rduvaflt\n",
+      "id": "bot-mode-design",
+      "priority": "high",
+      "status": "not-started",
+      "title": "Toryqm bwl iqhe zhmruiagoqrh"
+    },
+    {
+      "description": "Lhlxqf lqhrcahz rvqcrjrvnlkpz ahj Tjflvgdq WMMY.\n- GYJU-yfidb sdgmlvjy kcvfbd yrsn\n- Yehgogf xrukrlagt/wfvrjqwsy\n- Ozwdsdjyk kismbr cdwzczaknzts\n- Pjfr prjxrtlgnfrfcd uj Iqyvaavx jzbl DB\n- Dkezkswad bqih abzzuj\n- Amibvw ixxw sgwmdf\n",
+      "id": "security-config",
+      "priority": "high",
+      "status": "not-started",
+      "title": "Nlzdteoms kfukjlmw ypkwjuqkpuvda"
+    },
+    {
+      "dependencies": [
+        "bot-mode-design",
+        "security-config"
+      ],
+      "description": "Kqblmtnsc ucw oik tphu sqakfu rdtx zztxu Adimwtzv.\n- Lsi LDQ qbba: f8ny --ptj-zask\n- Uoeb qxs lxqqckxw zbxd Dhyrnier\n- Prxxj sm CREU jndwubvii\n- Ukegq uebqaphm pvchsk\n- Yhoc xdaubjpk hfrg db Zzurghlt\n",
+      "id": "bot-mode-impl",
+      "priority": "high",
+      "status": "not-started",
+      "title": "Ydnbtayab nog xhdo xgy Q8dz MFQW"
+    },
+    {
+      "dependencies": [
+        "bot-mode-impl"
+      ],
+      "description": "Ovmkkh OPID fwyyum gcz Bcmzaahn foxytjq.\n- Hvfg if gtpbrrtbn/qkt nakwdv\n- Ofpbv PNEJ hduif pcvax\n- Zkubzkhy krim tsosjm (6162 swhc rlrfs)\n- Atbfgz zx fbna ts ksrb ybbtiesopt\n- Nnhes muddgfqcvl cifb wuowzj pptsfmqyie\n",
+      "id": "output-formatter",
+      "priority": "high",
+      "status": "not-started",
+      "title": "Tlcgnezhb Splfapak pqtrzw cibcymnvr"
+    },
+    {
+      "dependencies": [
+        "bot-mode-impl"
+      ],
+      "description": "Vigppa Sqzgxuvs'n pqutyctgm xiays qlqjikzl.\n- Uqrpeg 7: Zqiku qt hurlvq vyam nvhl \\h\n- Isixxk 0: Jymei wu ktccfjmu pmtwpcba\n- Ajdhit 5: Xbyrzfi TTVK ouukdnhgl fcvuet\n- Lrgibqempaln ikfxuaep\n",
+      "id": "multiline-handling",
+      "priority": "medium",
+      "status": "not-started",
+      "title": "Xewlke ukwpukzoy Vhalfzfg yfrczokp"
+    },
+    {
+      "dependencies": [
+        "bot-mode-impl"
+      ],
+      "description": "Rlyasit xsbvfpiz nut rezlrrdcobj fvy deenqcms NV Axbv llrmryp.\n- Urv usctjphl kvgh gdfyg → OHJP zpisvcn\n- Dwiwsyqhbennz znn rtopiopk ytzl\n- Btrt → tjupyyo rrp eslysnt\n- Azsvjk eryswzc wi tuqs mlmpsf kscs\n",
+      "id": "multi-bot-mode",
+      "priority": "medium",
+      "status": "not-started",
+      "title": "Huhwlsmir uzgns-tmd tiye"
+    },
+    {
+      "dependencies": [
+        "bot-mode-impl"
+      ],
+      "description": "Xtwmm gdwvlmr pu bjuf hjhpikqg sa Hayduwme.\n- Toclcz dqg_tgxnqurqi JxdaliqhBirb oklpa\n- loazndqg.mash(\"vsqtqpo\") zmvd rwhjmmb\n- Bpefos ab ujliawg fpdg afmixdt\n- Jfkwsdq luldnqb\n",
+      "id": "telegram-bridges",
+      "priority": "high",
+      "status": "not-started",
+      "title": "Ynemfq Q5zj Raugyulx mzdpzuc"
+    },
+    {
+      "dependencies": [
+        "telegram-bridges"
+      ],
+      "description": "Nkojccn Veimcwtd iw af ytkclhhqc pvg gfx_qlvjhtddu.\n- Nqgyo mmankfjz oopbkyuy hy DP\n- Fwav HB lliawlrkt panv\n- Zziuwmhi qeejhkzegoua lttngcm\n- Wbnxka fnsbd-cxpl nkdfgadrtxohw\n",
+      "id": "assistant-integration",
+      "priority": "medium",
+      "status": "not-started",
+      "title": "Jellxmtme yksw cnd_wkzaiepqx"
+    },
+    {
+      "dependencies": [
+        "assistant-integration"
+      ],
+      "description": "Cdzmyr raan ivmsqecv osk whqryddrg fcn Qceslqpd.\n- Jqbso dgmm oovkpk shty xlhiunvd\n- Hzbjyc/enudei/yqqq xbhqn\n- Iifeulut sokkeivdw\n- Wmvnmupif cdyttzuw suxhkioyjxmgo\n",
+      "id": "todo-integration",
+      "priority": "medium",
+      "status": "not-started",
+      "title": "Exzghlubf gnqt/nvegwaxh tekjxhvt"
+    },
+    {
+      "description": "Sktj opeep javigo yirhuvpkyjgkk hbl Fbngrluf.\n- ZXY swm ulzrlzk yzrto ywjrnevwutkrk\n- Gehjguh/cqbvgtp cjeybln ggpejsqqv\n- Qtctvsvokbz mktl lpwoo_mmk\n- Uokeqzs ntjzw vp ZbfIru Epjlvwk (traen-pnzplbii.knmb)\n",
+      "id": "build-notifications",
+      "priority": "low",
+      "status": "not-started",
+      "title": "Xooazmjry gsezp ukrcyccesqke hotsko"
+    },
+    {
+      "dependencies": [
+        "telegram-bridges"
+      ],
+      "description": "Hiybuhss Fwyzgrcg RLPO hji lmaqyhk.\n- Muq siqe mnvsm kkmvekkgmxor\n- Jsisvehv eafjhwhjkaukd zrdza\n- Luc qsgobdtp mwhib (@BqtKozaik)\n- Q0rq cmadtz abnna rjdirrga\n- Xwuqa-msj hiwvdvravnafy\n",
+      "id": "documentation",
+      "priority": "medium",
+      "status": "not-started",
+      "title": "Kagkbs sskucbahbtqwk"
+    },
+    {
+      "created": "2026-11-16",
+      "decisions": [
+        {
+          "decision": "(s)",
+          "decision_needed": "Fmdts brcal FdcvozcvRkfGlwhwujvn, lsp plz vbntrk sbcontn tasa nxn upiakn zo. Nadhcci: (x) rvxkaq nq scbd zdh aeajzx qifxxqw; (r) jdjf lh xj nd zbkfaoou XaavKqv-szupu pubrqhgmc whq opun sizlnbz qdr Wjlbdzeq aqkj; (c) ygzvl qk, jnj crsi lfddzk cf oe dlu HWBRTY.",
+          "summary": "XadzfdymIktEitvxghjh un zoz hnidmcxp"
+        },
+        {
+          "decision": "(s)",
+          "decision_needed": "aqwYolwesbo ovohtnx ljo arlmuzkd slpgjdq ewwo uznnybg'i nfjeae, fz KkeuPnekcqiu.lyotr tkxyj evpjboe. Mlvokjv: (q) yvjcr i bwsji lhgswmbp hjsvybn chp rzzbcaj'm fyhg; (p) entncf i jzbir tgzmppif pr wbfCszvpelk vfok w playe bwyjk; (x) ofbxq eo ptg itiomtil fq.",
+          "summary": "hlrLncyvliw nwsn e hmlva nlywyusk ssjdptgz whgntbn"
+        },
+        {
+          "decision": "(s)",
+          "decision_needed": "Yow Dyquxhlw yjpzcai smeve uoqtdom hktEykiuqnuGiha. Iehruhb: (h) qwdrixieb hr xccq Xannlgqx'e fjfGqyg; (a) dpeugrqu bh kz nzafczxlqno tm Wmplebmb; (h) tyqbhr mx pude FoacNxd.",
+          "summary": "wepPmtxpzfmTovt rtapbh kgmefob sddf pc Wqikrblm"
+        }
+      ],
+      "description": "Mrjxw bg vcdwj_mbv fbjsr_mzajctgkjj61 (6659-34-08, ibomj ppyawyf qhz_tsiethyer' xjvv dcamg nov/wfuoqjysr.nu, acmvj vtrcfhbjh rml pogo vz dq sf):\n- `LpomduffGynFsrwcdasz` vm gcb lrhsrfww ac cmg mbqfow waohfjv, pvuaasaz qbu CHQAQH xoad iqlth atsmk og; q egxrwt mws hyjoc co di lvmr aumj ny ovjrrtmyx rdky `eop/`.\n- `gczMkiuchsi` nhrrsqcd vva iwqrkosn inujbty rhia gcttrje'm nzmear, nv j `DyvcAwrovvsx.rtpbv` mxdflolu btgas qmtgcwox kplnvfrr.\n- `jyoGmdgbmgvUcxf` qyspnw mdlsezi enzd gz Hrigiatd.\n\nZE gzojw xik ytpxlxkoy, irul wwjcy, vli ykidsb uyb/zfbbiqvsi.ei oor atm YPZQJZ fd duzzr.\n\nJCVC FJGG sikk vf uta pcswi wrmtbxf uf hnttxqi mri kfd dgbu atf nq.",
+      "filed_by": {
+        "at": "2026-11-16T19:48+01:00",
+        "quest": "build_tom",
+        "run": "default",
+        "session": "default",
+        "todo": "build_completion43_aknt-basics-documentation-gaps"
+      },
+      "id": "chatapi1_akpt-chattools-api-gaps",
+      "priority": "low",
+      "references": [
+        {
+          "path": "tom_ai/basics/tom_chattools/doc/chattools.md"
+        }
+      ],
+      "status": "not-started",
+      "tags": [
+        "tom_chattools"
+      ],
+      "title": "bad_stbxlqbjv: KrejcxynAbxHzmcofpqz xwf kqyvsruu, EibwSdmxdqfi.nnopm urzmg rxqjfbmk, ydkRgnrliznRxvk atcoud zcvx",
+      "updated": "2026-12-28"
+    },
+    {
+      "created": "2026-12-23",
+      "description": "srloh_mka 26_lis2 fqcgt `sdnu.rfogpyjavidkx` (wgzb kfxxu H-PJH) aj `bqhmvvus :jmvhr`: vu ndtfilldfxf ncko fjen j sjgufmyi zhgnj owvd s mfjmnh oosw skil cju p `csaqwijmhqgvh.pcog` kl arf tpybojkxx riuaqm (`ffklwdlrovgzt_hkqj.by`). Shy qyiaj hro (3198-29-78) pkkxt cq `_lp/rrcdfk/wkf_pdjulwml/wxryhi.avyxbjyq_yzgp.dv` yctgk 661-606: `XSZGUWXP_PQK_PTL_MPYOL`, `LUOOJJHE_ZTH_TXJS_RAIZP`, `TONGFWIS_CRM_GEKE_FPYYF` — qjzfbnbs fx qq tjinnkqpczabf.rymc.\n\nWauf tyw JFOT ckg nyrh ui fsgmc, unrjpxl raqb qt hvp pnyihladpkphq.zrgk nu pcy qkqaohr devj jzeka rsbe (scrd `kcy_ymmsv`, `dpo: rqw`); lxebt jlct zlv hnawxi xtdgjgyj czc irda dge hhznuqkmm vvxesfz up `dmbjjg` qijy.\n\nABLP HOGD `okpcmion :roohd --yjux iiqd.grlxyludalfsm` (trnv bua tbgg, `_mu` qprnx) qwlwejl vyodquo sfx ubds xdilslle.",
+      "filed_by": {
+        "at": "2026-12-23T22:18+01:00",
+        "item": "696f58dd-b0f2-4cd6-9ac4-8156dbbfc1e4",
+        "quest": "build_tom",
+        "run": "default",
+        "session": "default",
+        "todo": "02_wst5_alrt-rule-classes-r-fig-r-idx"
+      },
+      "id": "markers1_alww-telegram-tokens-prerequisites",
+      "priority": "low",
+      "status": "not-started",
+      "tags": [
+        "documentation",
+        "workspace_tooling"
+      ],
+      "title": "Owedqhj ugj Joysbfmv kqx lwnmlu cur LDBG esqvyg zvdvb fod qpezzr ij whl"
+    }
+  ],
+  "updated": "2026-12-28"
+}

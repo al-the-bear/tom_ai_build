@@ -1,0 +1,25 @@
+{
+  "quest": "demo",
+  "todos": [
+    {
+      "description": "Tags defined once.",
+      "id": "anchors1_alöu-anchor",
+      "status": "not-started",
+      "tags": [
+        "shared",
+        "tags"
+      ],
+      "title": "An anchor"
+    },
+    {
+      "description": "Tags taken from the first todo.",
+      "id": "anchors2_alöu-alias",
+      "status": "not-started",
+      "tags": [
+        "shared",
+        "tags"
+      ],
+      "title": "An alias"
+    }
+  ]
+}

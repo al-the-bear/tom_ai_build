@@ -1,0 +1,24 @@
+quest: demo
+todos:
+  - id: day27_aläc-day-twenty-seven
+    title: Day 27
+    status: not-started
+    description: An id with the date code of the 27th.
+  - id: day28_alñb-day-twenty-eight
+    title: Day 28
+    status: not-started
+    description: An id with the date code of the 28th.
+  - id: day29_alöu-day-twenty-nine
+    title: Day 29
+    status: not-started
+    description: An id with the date code of the 29th.
+  - id: day30_alßt-day-thirty
+    title: Day 30
+    status: not-started
+    description: An id with the date code of the 30th.
+    blocked_by:
+      - day29_alöu-day-twenty-nine
+  - id: day31_alüx-day-thirty-one
+    title: Day 31
+    status: not-started
+    description: An id with the date code of the 31st.

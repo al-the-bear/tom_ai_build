@@ -1,0 +1,11 @@
+quest: demo
+todos:
+  - id: good1_alöu-fine
+    title: Fine
+    status: not-started
+    description: Read.
+  - id: bad2_alöu-bad-priority
+    title: A priority the model does not know
+    status: not-started
+    priority: urgent
+    description: Refused.

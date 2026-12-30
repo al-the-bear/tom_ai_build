@@ -26,6 +26,9 @@ void main() {
         print(
           '${pair.generated}: ${report.files.length} file(s), ${report.differences.length} structural difference(s)',
         );
+        for (final u in report.unparsed) {
+          print('  does not parse (refused alike): $u');
+        }
         for (final d in report.differences) {
           print('  $d');
         }

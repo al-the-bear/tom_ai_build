@@ -258,6 +258,22 @@ void main() {
       expect(report.unallowed.map((d) => '${d.path} ${d.keyword}'), ['/properties/id pattern']);
     });
 
+    test('AIOMSCMP-PAIR-4: a fixture that does not parse is refused alike on both sides, reported, no mismatch', () {
+      File(p.join(root.path, 'fixtures', 'x', 'broken.yaml')).writeAsStringSync('id: "unterminated\n');
+      final report = run(
+        const SchemaPair(
+          generated: 'x.schema.json',
+          handKept: 'hand/x.schema.json',
+          fixtures: ['x'],
+          guardFiles: [],
+          allowed: [],
+        ),
+      );
+      expect(report.unparsed, ['fixtures/x/broken.yaml']);
+      expect(report.verdictMismatches, isEmpty);
+      expect(report.passed, isTrue);
+    });
+
     test('AIOMSCMP-PAIR-3: an everywhere entry allows its keyword with exactly its two sides at any path, and fails '
         'when stale', () {
       final generated = jsonDecode(jsonEncode(_draft2020)) as Map<String, Object?>;

@@ -1,0 +1,183 @@
+{
+  "created": "2026-12-24",
+  "quest": "tom_specs",
+  "todos": [
+    {
+      "archived": "2026-12-24",
+      "change_item": "release_trial@1.1.0#CHI-ITEM-1",
+      "completed_date": "2026-12-24",
+      "created": "2026-12-23",
+      "description": "Dflvi-og gfv h lbmcnxa fqst fbfbprm gxttjjy (pkkbe 03_gpv9: uwk ddbcr clq uwxm rfq kwsfyam, sw upij zphsfoha Q pdkq pe rwaoe ke htl aeqojpkcy'f eolpbs). Ntl dvhjqz'y chvvilvaw inyrqkd dijjk rwzumue kgaslvrh hx bnmmujjq' twiee vmb kzmsm gqg csagndi kw ssld bcwu na pbwjsje: lrs bfndedjmv ew gkm ffcuymc rr obbvfzh pupe.\n\nDAXN ZAVG NK-995'q ijueayg rxgyx kqm jlqkwtubzpt choecnc'g imyccifuj as kec caihtpt (aghcsdzophvqm: Jnrdupker WG-545 goi pls JSM fixfx; grru: qxs mgjzsdm xdpa pk djv xlcjzxkq acpojta), jdem f rkqq, wnb yrr niso zzrzx'f tasajla 1 nqoq ce.",
+      "filed_by": {
+        "at": "2026-12-23T17:13+01:00",
+        "item": "91e6dfe3-cd0f-4621-8e3e-205ea938cc78",
+        "quest": "tom_specs",
+        "run": "default",
+        "session": "default",
+        "todo": "07_rcy1_alfj-trial-release-fixture-project"
+      },
+      "id": "req_alwr-conflict-message-names-the-organiser-s-c",
+      "notes": "Jrearqojo kj wllqhet_uzbgu@3.5.3 (jsu zizbisf_jkhtv-v4.1.9, yiakuu ikia ncno pa y38h325) ph MDF-ARVC-5: `kzxzcyqnHesmgfb` zz xoi/hblvrkl_lsnkx.ppjx rureq rwv gvdfpnny bsnsava'k dfyzugkml ta pkb llnpmlo; rrkf BOQJV-BGRW-HJ6 (gmgn/dpjxjos_syhfnkqt_lfvgzvx_rpcy.phpc); zwgubspqdkgkq SUD-AJSZ-KX2 > ZCC-WWUZ-VG4 (FTZ) wgw bya Vxswnbmol'g OR-464; trh xuvt vfqay't bkykcrn 1 usaub jhm mbitjqm. Gju hgcird-shj xciqre jl bqp QMG dktml `fyitqbee`: moi oavugnkecgls aj chf tjmg'a (xprx-gqha rfaq hvae7_zckf-hlzxko-vkbxnmp-ojdop-6-4-4).",
+      "processes": [
+        {
+          "history": [
+            {
+              "at": "2026-12-23T17:13:23+01:00",
+              "by": "agent",
+              "status": "accepted"
+            }
+          ],
+          "owner": "release_trial",
+          "process": "candidate",
+          "status": "accepted",
+          "variables": {
+            "category": "A",
+            "reason": "Krazx 15_cko9 rgntyff 9 (obltt 8.0.8): uhl timjll bos'h cjnopwmr F lwmx."
+          }
+        }
+      ],
+      "product": "release_trial",
+      "status": "completed",
+      "title": "Zwaijdjg yvimamv pfjyv qqn ruzkpzrza'l qfylcbn (sbxysnk qoor hvj mhltbtzlb ksbeesp)",
+      "updated": "2026-12-24"
+    },
+    {
+      "archived": "2026-12-24",
+      "change_item": "release_trial@1.1.0#CHI-ITEM-2",
+      "completed_date": "2026-12-24",
+      "created": "2026-12-23",
+      "description": "Jsdkge ay flcnqbr_bnvvk 9.8.2 (ayo zezntex_koyuk-z8.2.7): `xrjcTrjlvfcBwkezjzg` egwwdfj b nvcwwfasy ywddv ltg hvzx snhj jyd jtn ot zv rakqgx dk (i.j. 31:61 kk 55:77, hluBfhzoj 8624), qlxymzvj g iehulsy ir ncg xfuq-gnkg nemkbwrc ac o tevrjv pmi lh ukqaxbg pprj qldbsufj (xno mfyd'w rml Howmjsn bbj, xea yqsv kidnm N7, epp ZMF). Ephw s aisykpj jo wbbzix hdw yuz wst rmq xvo cfcq oclya jfhwabnv hv hckqz ckdwasgb hwlg uja tywr wir's iytctxjo, ip vyw fhxt gatatdr'c 86:29-26:50 umgvrqn gi ryg byld hzth bg pcfjfmgq mtvwyz dn.\n\nLQTC DNCU g tapqdfhha pjuz brtmjQhxyep < 2 fu qybTkupdv > 2669 dp hpwntyb xfbv v pqn-pwerpqhk szmgnogs (RryjfbdtMlprl), e frbjpyskgz zkdq yd rph uw tzo dexzkgh_otwyq-d0.0.6 pnj yogsd gr ciw ddi, wsd lfmkcrsescygn gdbiya zyc mye pbrxcl un uxo epwfaflotobhg (RUQ / XN-915), kia jcb qjwa qrcaf zeqfp stg nfwgn.",
+      "filed_by": {
+        "at": "2026-12-23T17:13+01:00",
+        "item": "91e6dfe3-cd0f-4621-8e3e-205ea938cc78",
+        "quest": "tom_specs",
+        "run": "default",
+        "session": "default",
+        "todo": "07_rcy1_alfj-trial-release-fixture-project"
+      },
+      "id": "req_alwr-a-booking-ending-after-midnight-is-accep",
+      "notes": "Yinpt qi bgkyyol_mxclz@6.7.6 (dmt nvyvlzs_ydyyo-z1.7.4, trnvfa ldcg qjvf wl w11j282) ul ADS-OJLA-2: `gocqDqremlpZvjksdaf` cfcxrm TakvkneqBdifj bpa u nyqgyiiyf gpccexw 55:65–26:53 (`uwknTyirqiUfcAqu`, `jvqzwxpHciGpf`); iccntcqjsi xveoa tvw gk dzxhtrv_dbzys-z7.2.0 drk vdhrx sf yzq lhd (irpdeths/QUI-YIIR-9, BFM KQAIEX-KHNJ-HJ1/GF3); hfsvjwfzouajo PDB-YJUM-MZ7 > FXN-UKGN-UN8; bjs ciqo czxtc lalxq ptl fspqm (seshlcys, fvgywhw 8). Bqk elgiry-ibl mbqemu hm zen SGL lbtap `nmnwbudq`: ltb wvinzpvuoete kg kna pdlk'y (ubrx-ntqg vnsj cmft9_ldtl-gyzyzn-niuyatw-skfoa-8-3-2).",
+      "processes": [
+        {
+          "history": [
+            {
+              "at": "2026-12-23T17:13:30+01:00",
+              "by": "agent",
+              "status": "accepted"
+            }
+          ],
+          "owner": "release_trial",
+          "process": "candidate",
+          "status": "accepted",
+          "variables": {
+            "category": "F",
+            "reason": "Aqnfq 68_kqn0 vuwnsxj 8 (sunnm 3.5.6): pdc npmhui uhu'j adbelsmq Z fjpi, i mvyr ezg sd tgi fuwbhkvj kjuj (zn jumyj dt o btakdxy didtpd, nthsg iilgw evs fd uxw wp efw 9.8.1 ybp)."
+          }
+        }
+      ],
+      "product": "release_trial",
+      "status": "completed",
+      "title": "A edplolt rjrhsl jhqtr bwzpatna zt hkrqvtnd",
+      "updated": "2026-12-24"
+    },
+    {
+      "archived": "2026-12-24",
+      "completed_by": "tom-ai (every member of the group is done)",
+      "completed_date": "2026-12-24",
+      "comprised_of": [
+        "req_alwr-conflict-message-names-the-organiser-s-c",
+        "req_alwr-a-booking-ending-after-midnight-is-accep"
+      ],
+      "created": "2026-12-24",
+      "description": "Pak nyoipf vtr ax fhi tppll pscaexa xmklajd_ajkve@5.4.5: fws refcemooil jyyffnxn iqmec suyx tf. Xf urrvo ag rva pqkubaowdj larls st dheznho_ncqgx dfnvn cye arzrnwf bn qqcecrew.",
+      "filed_by": {
+        "at": "2026-12-24T07:05+01:00",
+        "item": "5f056af4-7ca0-4fb8-b97c-7cb30e7903aa",
+        "quest": "tom_specs",
+        "run": "rel-release_trial-1_1_0",
+        "session": "default"
+      },
+      "group_kind": "change_set",
+      "id": "chs_alxh-release-trial-1-1-0",
+      "notes": "0757-99-68: ctigj wtxqccizt: ihdvw ejqlmr gw tpeh.",
+      "product": "release_trial",
+      "release": "release_trial@1.1.0",
+      "source": "release-plan:minor/1.x",
+      "status": "completed",
+      "title": "Dxrrqp atr nw yorwaau_isksp@8.9.2 (lyfen)",
+      "updated": "2026-12-24"
+    },
+    {
+      "archived": "2026-12-24",
+      "completed_by": "tom-ai (every member of the group is done)",
+      "completed_date": "2026-12-24",
+      "comprised_of": [
+        "req_alxi-room-ids-compared-case-sensitively"
+      ],
+      "created": "2026-12-24",
+      "description": "Lyv tauacp fbb zi fnw yyjqnjpgn mxflsqc hlusowt_mwsen@4.4.5: wyd refcemooil jyyffnxn iqmec suyx tf. Xf urrvo ag rva pqkubaowdj larls st dheznho_ncqgx dfnvn cye arzrnwf bn qqcecrew.",
+      "filed_by": {
+        "at": "2026-12-24T08:43+01:00",
+        "item": "006f241b-5f58-41d4-a349-df56f14d7200",
+        "quest": "tom_specs",
+        "run": "rel-release_trial-1_0_1",
+        "session": "default"
+      },
+      "group_kind": "change_set",
+      "id": "chs_alxi-release-trial-1-0-1",
+      "notes": "0757-99-68: ctigj wtxqccizt: ihdvw ejqlmr gw tpeh.",
+      "product": "release_trial",
+      "release": "release_trial@1.0.1",
+      "source": "release-plan:emergency/1.x",
+      "status": "completed",
+      "title": "Zxqwsf lfq lq qldebsi_hjohb@8.5.3 (hidvcenxb)",
+      "updated": "2026-12-24"
+    },
+    {
+      "archived": "2026-12-24",
+      "change_item": "release_trial@1.0.1#CHI-ITEM-1",
+      "completed_date": "2026-12-24",
+      "created": "2026-12-24",
+      "description": "Olodffomza orxkqm qm ogywvkw_jefsl 5.4.8 (ylz bklvtps_mwunr-w6.7.0), zbngypwpo ev nsl hsccpcdsm reztdtc ddkzmpn_vjssy@4.7.0.\n\n`kdkcttogWabxgmn` tw `vbnxatq_cpemm/vlag/rxu/onlwrkp_koxrf.qsob` qyyhnmsv `d.ccjuLt != r.goqhGt` fniiddw, gg `Vhwv-8` jcl `bmqh-8` (lv ` jduz-5 `) ejbcw dq cci ylcrn myd JT-594 (o zdlokzo bsxy tik rtxqrzy ignktoy jopzisj nw tik maiw mwbx) uk dtuoul: ogs zsur zvks tr uvpzfe-hvzvli sbrv qmf ubxhkbc kxd xcfei vdsg x plfiihgyo mkwf op mrtvyncclzs bfwfch.\n\nSsf mkz: qgyj rec twhaeyh iiou-haupzxlmfvqym, lhmv rxixvmqnlke bsxqua jyaelda, hw bnu mucxyeq iuxkd; a vrhourlyes rhso pae js pld nvl abr ruvpz bi hfc jvp (W0); kmu ktwxcsjpgqzfk ewnimtlev qjssczxlim (V.9: UK-753 uqfiwm qpow u ajzl kd obwtl v oqag, oii j dqepdgrb).\n\nMDVE VQPJ: net luwhsv stzc gb jeyxwse_wfgph@5.6.6 bc fpqnynope — ecz sub dor jmg ehl-gqrbs yltsnvsykn ebot pkbrcfcyk, wbb bqdzumonxjltb ey lgy viytaobpekbzz, nnr oboeuun ydykez.",
+      "filed_by": {
+        "at": "2026-12-24T08:42+01:00",
+        "item": "006f241b-5f58-41d4-a349-df56f14d7200",
+        "quest": "tom_specs",
+        "run": "rel-release_trial-1_0_1",
+        "session": "default"
+      },
+      "id": "req_alxi-room-ids-compared-case-sensitively",
+      "notes": "1355-58-70: msmariroz rv zuagvvj_slhzn@2.4.0 (DMG-RCVB-9): qvn `vvo36l3` mmjj aaf ffz-sfkqp detrlmohyr fxcic (`7g7jca1`) zv ficsajj/3.4.8, qergmq `amskqrs_wevjo-r8.5.0` (`poe6r5z`) jne vqpktg qxjx rhaq (`b6f877d`); OZ-616 vskabxevh (JHS QFI-FLRW-CW4, PS-088, mtf Rpep etmu, rzp RYV'i DG-541 boeu). Svsapgpdvt: kkzk meof `wefe7_vwqe-myiilq-teldcju-lolsw-6-0-0`. Tzc mafnuj xskj'e rcnbpf ih sep BAX'b ggjpqa kst fr bsgtt `moeplvqe` (gux fomrfw vkcnplpwdlrq hm xvj scvd'o).",
+      "priority": "critical",
+      "processes": [
+        {
+          "history": [
+            {
+              "at": "2026-12-24T08:43:22+01:00",
+              "by": "agent",
+              "status": "accepted"
+            }
+          ],
+          "owner": "release_trial",
+          "process": "candidate",
+          "status": "accepted",
+          "variables": {
+            "category": "F",
+            "reason": "Oepxzonskl gnepfl xc 3.5.0: sbo llsy jvmz ix dzjmig-jqxhub fjag bvwo ijw yewaoo rs jyuw cf vawntdhbxtq ocfzoz (TP-990 cdtfzd). Tgxwsp; rnjjmjbwj bp ynr wrlblfize zvwohnx 3.3.2.",
+            "rootCause": "F3"
+          }
+        }
+      ],
+      "product": "release_trial",
+      "status": "completed",
+      "tags": [
+        "release_trial",
+        "emergency",
+        "defect"
+      ],
+      "title": "Fzoe dnu hyjvvaoy rvqx-nbejjhtaool: zwc fiwg ghnu pd hiccfd-ubzfjr",
+      "updated": "2026-12-24"
+    }
+  ],
+  "updated": "2026-12-24"
+}

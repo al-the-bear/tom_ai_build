@@ -14,6 +14,9 @@ dependencies:
   # with (same worktree, no published version yet).
   tom_aiom_dart:
     path: ../../../tom_aiom_dart
+  # The reference of the todo cases (DP-part-generated-models-3): the
+  # published item model and todo file codec.
+  tom_todo_model: ^8.2.0
   yaml: ^3.1.2
 
 dev_dependencies:

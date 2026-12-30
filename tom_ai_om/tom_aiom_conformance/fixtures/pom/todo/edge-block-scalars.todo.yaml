@@ -1,0 +1,23 @@
+quest: demo
+todos:
+  - id: blocks1_alöu-literal-and-folded
+    title: Block scalars
+    status: not-started
+    description: |-
+      A literal block, stripped.
+
+      It keeps a blank line inside, and `code` spans.
+    notes: |
+      A literal block, clipped: it ends with one newline.
+    work_analysis: >-
+      A folded block that folds
+      these two lines into one.
+  - id: blocks2_alöu-keep-and-indent
+    title: Kept and indented
+    status: completed
+    description: |+
+      A kept block: its trailing blank lines stay.
+
+
+    notes: |2
+        An explicit indentation indicator: this line starts with two spaces.

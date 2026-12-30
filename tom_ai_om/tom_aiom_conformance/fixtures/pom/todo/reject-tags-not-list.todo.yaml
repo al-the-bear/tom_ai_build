@@ -1,0 +1,7 @@
+quest: demo
+todos:
+  - id: bad3_alöu-tags-string
+    title: Tags as a string
+    status: not-started
+    description: Refused.
+    tags: one-tag

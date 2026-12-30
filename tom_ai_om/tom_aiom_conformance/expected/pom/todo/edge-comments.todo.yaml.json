@@ -1,0 +1,19 @@
+{
+  "quest": "demo",
+  "todos": [
+    {
+      "description": "The first todo.",
+      "id": "first1_alöu-comments-kept",
+      "status": "not-started",
+      "title": "Comments are kept"
+    },
+    {
+      "description": "Double quoted, with an escape: \t tab",
+      "id": "second2_alöu-comments-kept",
+      "notes": "Plain notes.",
+      "status": "in-progress",
+      "title": "Quoted title: with a colon"
+    }
+  ],
+  "updated": "2026-12-01"
+}

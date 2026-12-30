@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json
+quest: demo
+created: "2026-12-30"
+updated: "2026-12-30"
+todos:
+  - id: done1_alöu-completed-with-decisions
+    title: Completed, with a decision
+    status: completed
+    completed_date: 2026-12-20
+    archived: "2026-12-30"
+    description: A completed todo; archiving it records its decision.
+    decisions:
+      - summary: Which way
+        decision_needed: (a) this way, (b) that way
+        decision: (a) this way

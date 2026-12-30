@@ -1,0 +1,20 @@
+{
+  "quest": "demo",
+  "todos": [
+    {
+      "description": "A literal block, stripped.\n\nIt keeps a blank line inside, and `code` spans.",
+      "id": "blocks1_alöu-literal-and-folded",
+      "notes": "A literal block, clipped: it ends with one newline.\n",
+      "status": "not-started",
+      "title": "Block scalars",
+      "work_analysis": "A folded block that folds these two lines into one."
+    },
+    {
+      "description": "A kept block: its trailing blank lines stay.\n\n\n",
+      "id": "blocks2_alöu-keep-and-indent",
+      "notes": "  An explicit indentation indicator: this line starts with two spaces.\n",
+      "status": "completed",
+      "title": "Kept and indented"
+    }
+  ]
+}

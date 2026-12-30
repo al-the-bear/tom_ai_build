@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json
+# A header comment block, kept above every key.
+quest: demo # the quest this file belongs to
+updated: 2026-12-01
+
+# ACTIVE SET: comment lines between the header and the list.
+todos:
+  # A comment above the first todo.
+  - id: first1_alöu-comments-kept
+    title: Comments are kept
+    # A comment between two keys.
+    status: not-started # an inline comment after a value
+    description: The first todo.
+
+  # A comment between two todos, after a blank line.
+  - id: second2_alöu-comments-kept
+    title: 'Quoted title: with a colon'
+    status: in-progress
+    description: "Double quoted, with an escape: \t tab"
+    notes: Plain notes.
+# A trailing comment at the end of the file.

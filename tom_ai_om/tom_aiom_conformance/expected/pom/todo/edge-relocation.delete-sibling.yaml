@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json
+quest: demo
+created: "2026-12-30"
+updated: "2026-12-30"
+todos:
+  - id: open2_alöu-not-started
+    title: Not started
+    status: not-started
+    deleted: "2026-12-30"
+    description: An open todo; deleting it moves it to the deleted sibling.
+    processes:
+      - process: idea_to_todos
+        run: demo_run
+        position:
+          levels:
+            - process: idea_to_todos
+              phase: blueprint
+              step: b1

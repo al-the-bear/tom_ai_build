@@ -102,8 +102,33 @@ void main() {
       expect(report.toJsonLines().split('\n').first, contains('"result":"invalid"'));
     });
 
+    test('AIOMC-EXP-1: the expected files are written from an implementation, as its cases compare them', () {
+      final tmp = Directory.systemTemp.createTempSync('aiomc_exp1_');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      for (final dir in ['fixtures', 'cases']) {
+        _copyTree(Directory(p.join(_selftest, dir)), Directory(p.join(tmp.path, dir)));
+      }
+      final suite = ConformanceSuite(tmp.path);
+      final result = suite.writeExpected({'sample': _SampleImplementation()});
+      expect(result.failed, isEmpty);
+      expect(result.written, isNotEmpty);
+      for (final f in result.written) {
+        final written = File(p.join(tmp.path, 'expected', f)).readAsStringSync();
+        final kept = File(p.join(_selftest, 'expected', f)).readAsStringSync();
+        // A read case's JSON is compared as JSON; it is written sorted and indented.
+        if (f.endsWith('.json')) {
+          expect(jsonEquals(jsonDecode(written), jsonDecode(kept)), isTrue, reason: f);
+          expect(written, endsWith('}\n'), reason: f);
+        } else {
+          expect(written, kept, reason: f);
+        }
+      }
+      expect(suite.run({'sample': _SampleImplementation()}).passed, isTrue);
+      expect(suite.writeExpected({'sample': _SampleImplementation()}, concept: 'other').written, isEmpty);
+    });
+
     test('AIOMC-RUN-5: the suite\'s own case tables are valid and none fails', () {
-      final report = ConformanceSuite(_suite).run(dartConceptImplementations());
+      final report = ConformanceSuite(_suite).run(dartConceptImplementations(_suite));
       // The report every run writes, compared by the reviewer with the
       // TypeScript driver's (shared format, one JSON line per case).
       print(report.summary);

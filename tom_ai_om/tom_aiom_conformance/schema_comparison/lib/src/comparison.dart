@@ -158,6 +158,10 @@ class PairReport {
   /// Everywhere entries that match no difference any more.
   final List<EverywhereDifference> staleEverywhere = [];
 
+  /// Files that do not parse as YAML or JSON: refused alike on both sides
+  /// (the reject cases of a broken file), so no mismatch.
+  final List<String> unparsed = [];
+
   /// Every structural difference, allowed or not (the report).
   final List<StructureDifference> differences = [];
 
@@ -196,8 +200,9 @@ PairReport comparePair(
     final Object? doc;
     try {
       doc = readDocument(file);
-    } on Exception catch (e) {
-      report.verdictMismatches.add('$name: does not parse: $e');
+    } on Exception {
+      // Refused by every reader before a schema sees it: the same verdict.
+      report.unparsed.add(name);
       return;
     }
     final he = h.errors(doc), ge = g.errors(doc);

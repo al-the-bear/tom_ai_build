@@ -1,0 +1,11 @@
+quest: demo
+x-file-extra: kept at the file level
+todos:
+  - id: unknown1_alöu-unknown-keys
+    title: Unknown keys
+    status: not-started
+    description: Keys the model does not know are kept as written.
+    x-custom: a value the model does not know
+    x-nested:
+      a: 1
+      b: [one, two]

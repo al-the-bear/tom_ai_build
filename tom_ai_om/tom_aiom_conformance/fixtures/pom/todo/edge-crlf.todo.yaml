@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json
+quest: demo # CRLF file
+todos:
+  - id: crlf1_alöu-windows-line-endings
+    title: CRLF
+    status: not-started
+    description: |-
+      Written on Windows,
+      every line ends with CR LF.
+    tags:
+      - crlf

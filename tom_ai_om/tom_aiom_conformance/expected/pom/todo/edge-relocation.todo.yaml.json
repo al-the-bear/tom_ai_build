@@ -1,0 +1,42 @@
+{
+  "created": "2026-12-01",
+  "quest": "demo",
+  "todos": [
+    {
+      "completed_date": "2026-12-20",
+      "decisions": [
+        {
+          "decision": "(a) this way",
+          "decision_needed": "(a) this way, (b) that way",
+          "summary": "Which way"
+        }
+      ],
+      "description": "A completed todo; archiving it records its decision.",
+      "id": "done1_alöu-completed-with-decisions",
+      "status": "completed",
+      "title": "Completed, with a decision"
+    },
+    {
+      "description": "An open todo; deleting it moves it to the deleted sibling.",
+      "id": "open2_alöu-not-started",
+      "processes": [
+        {
+          "position": {
+            "levels": [
+              {
+                "phase": "blueprint",
+                "process": "idea_to_todos",
+                "step": "b1"
+              }
+            ]
+          },
+          "process": "idea_to_todos",
+          "run": "demo_run"
+        }
+      ],
+      "status": "not-started",
+      "title": "Not started"
+    }
+  ],
+  "updated": "2026-12-01"
+}

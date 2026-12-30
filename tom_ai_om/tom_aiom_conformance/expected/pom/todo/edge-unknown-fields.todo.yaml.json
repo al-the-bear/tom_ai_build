@@ -1,0 +1,20 @@
+{
+  "quest": "demo",
+  "todos": [
+    {
+      "description": "Keys the model does not know are kept as written.",
+      "id": "unknown1_alöu-unknown-keys",
+      "status": "not-started",
+      "title": "Unknown keys",
+      "x-custom": "a value the model does not know",
+      "x-nested": {
+        "a": 1,
+        "b": [
+          "one",
+          "two"
+        ]
+      }
+    }
+  ],
+  "x-file-extra": "kept at the file level"
+}
