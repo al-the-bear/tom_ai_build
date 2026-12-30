@@ -9,9 +9,10 @@ import 'package:tom_specs_clitool/src/spec_sync_cli.dart';
 /// The cut of Tom UAM's requirements the conformance corpus holds: its
 /// Blueprint and its Requirements Specification, as documents. The texts that
 /// name sections the cut leaves out (a requirement's sources, its test cases
-/// and screens) are emptied in both documents alike, so the set agrees and
-/// names nothing outside itself (`danglingProseReference`,
-/// `crossProseReferenceDangling`).
+/// and screens, its references to entities, screens, documents, use cases and processes) are
+/// emptied in both documents alike, so the set agrees and names nothing
+/// outside itself (`danglingProseReference`, `crossProseReferenceDangling`,
+/// `crossReferenceDangling`).
 Map<String, SpecDocument> _cut() {
   final cut = jsonDecode(
     File(
@@ -32,6 +33,22 @@ Map<String, SpecDocument> _cut() {
     }
     for (final path in d.formPaths.toList()) {
       if (path.endsWith('/FRES')) d.setFormField(path, 'source', '');
+      // The references into registries the cut leaves out (entities,
+      // screens, documents): `crossReferenceDangling`.
+      if (path.endsWith('/RETRAR')) {
+        for (final f in const [
+          'relatedDataEntities',
+          'relatedScreens',
+          'relatedDocuments',
+        ]) {
+          d.setFormField(path, f, '');
+        }
+      }
+      if (path.endsWith('/DAENRE-RELA-REF')) d.setFormField(path, 'ref', '');
+      if (path.endsWith('/RT-TRAC')) {
+        d.setFormField(path, 'relatedUseCases', '');
+        d.setFormField(path, 'relatedProcesses', '');
+      }
     }
   }
   return docs;
