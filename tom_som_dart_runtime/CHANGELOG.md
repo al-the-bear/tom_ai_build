@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.39.0
 
 - The document set's `crossReferenceDangling`: a reference field whose
   registry the document's own roots do not reach (so its instance tier passes
