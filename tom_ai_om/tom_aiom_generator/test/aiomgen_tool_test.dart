@@ -1,47 +1,42 @@
-// aiomgen's command: with no concept defined it generates and checks nothing
-// and succeeds; an unknown option is a usage error.
+// aiomgen's command in process: a usage error, a root without a definition,
+// and the generator folder found from a path inside it.
 import 'dart:async';
+import 'dart:io';
 
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:tom_aiom_generator/tom_aiom_generator.dart';
 import 'package:tom_build_base/tom_build_base_v2.dart';
 
-Future<(ToolResult, List<String>)> _run(List<String> args, {List<GeneratedOutput> Function()? outputs}) async {
-  final printed = <String>[];
-  final result = await runZoned(
-    () => ToolRunner(
-      tool: aiomgenTool,
-      executors: outputs == null ? createAiomgenExecutors() : createAiomgenExecutors(outputs: outputs),
-      output: StringBuffer(),
-      errorOutput: StringBuffer(),
-    ).run(args),
-    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => printed.add(line)),
-  );
-  return (result, printed);
-}
+Future<ToolResult> _run(List<String> args) => runZoned(
+  () => ToolRunner(
+    tool: aiomgenTool,
+    executors: createAiomgenExecutors(generatorDir: Directory.current.path),
+    output: StringBuffer(),
+    errorOutput: StringBuffer(),
+  ).run(args),
+  zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) {}),
+);
 
 void main() {
-  test('AIOMGEN-1: no concept is defined: generate writes nothing and succeeds', () async {
-    expect(generateOutputs(), isEmpty);
-    final (result, printed) = await _run(['generate']);
-    expect(result.success, isTrue);
-    expect(printed, ['aiomgen: no concept is defined yet: nothing to generate']);
-  });
-
-  test('AIOMGEN-2: generate --check checks nothing and succeeds', () async {
-    final (result, printed) = await _run(['generate', '--check']);
-    expect(result.success, isTrue);
-    expect(printed, ['aiomgen: no concept is defined yet: nothing to check']);
-  });
-
-  test('AIOMGEN-3: outputs to write fail until writing is implemented', () async {
-    final (result, _) = await _run(['generate'], outputs: () => const [GeneratedOutput('schemas/x.json', '{}')]);
-    expect(result.success, isFalse);
-  });
-
-  test('AIOMGEN-4: an unknown option is a usage error', () async {
-    final (result, _) = await _run(['generate', '--nope']);
+  test('AIOMGEN-1: an unknown option is a usage error', () async {
+    final result = await _run(['generate', '--nope']);
     expect(result.success, isFalse);
     expect(result.exitCode, 2);
+  });
+
+  test('AIOMGEN-2: a root without a definition is refused, nothing written', () async {
+    final root = Directory.systemTemp.createTempSync('aiomgen_empty_');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final result = await _run(['generate', '--root', root.path]);
+    expect(result.success, isFalse);
+    expect(result.exitCode, 2);
+    expect(root.listSync(), isEmpty);
+  });
+
+  test('AIOMGEN-3: the generator folder is found from a path inside it', () {
+    final here = Directory.current.path;
+    expect(findGeneratorDir(p.join(here, 'lib', 'src')), here);
+    expect(findGeneratorDir(Directory.systemTemp.path), isNull);
   });
 }

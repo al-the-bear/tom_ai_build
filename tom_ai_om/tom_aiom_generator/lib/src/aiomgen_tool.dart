@@ -1,29 +1,18 @@
 /// `aiomgen`: the generator of the Tom AI Object Models. Its one command,
-/// `generate`, writes every output from tom_aiom_definition (the Dart and
-/// TypeScript models and the JSON schemas); `--check` writes nothing and
-/// fails when a committed output differs from a fresh run.
+/// `generate`, writes every output from tom_aiom_definition (the Dart model
+/// in `tom_aiom_dart/` and the JSON schemas in `schemas/`); `--check` writes
+/// nothing and fails when a committed output differs from a fresh run.
 library;
 
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
 import 'package:tom_build_base/tom_build_base_v2.dart';
+
+import 'generation.dart';
 
 /// The version `aiomgen` reports.
 const String aiomgenVersion = '0.1.0';
-
-/// One output the generator writes: the file, relative to `tom_ai_om/`.
-class GeneratedOutput {
-  /// Creates an output.
-  const GeneratedOutput(this.path, this.content);
-
-  /// The file, relative to `tom_ai_om/`, with `/`.
-  final String path;
-
-  /// The file's content.
-  final String content;
-}
-
-/// The outputs of the definition as it stands. No concept is defined yet,
-/// so there is nothing to write.
-List<GeneratedOutput> generateOutputs() => const [];
 
 /// The `aiomgen` tool.
 const ToolDefinition aiomgenTool = ToolDefinition(
@@ -48,33 +37,76 @@ const ToolDefinition aiomgenTool = ToolDefinition(
       options: [
         OptionDefinition.flag(
           name: 'check',
-          description:
-              'Write nothing; fail when a committed output differs from a '
-              'fresh run',
+          description: 'Write nothing; fail when a committed output differs from a fresh run',
+        ),
+        OptionDefinition.option(
+          name: 'root',
+          description: 'The tom_ai_om folder (default: the folder above the generator)',
+          valueName: 'path',
         ),
       ],
       examples: ['aiomgen generate', 'aiomgen generate --check'],
     ),
   ],
+  helpFooter:
+      'The definition (tom_aiom_definition) is read with the analyzer: run '
+      '`dart pub get` there first.',
 );
 
-/// The executors of [aiomgenTool]; [outputs] gives the outputs of the
-/// definition (default: [generateOutputs]).
-Map<String, CommandExecutor> createAiomgenExecutors({List<GeneratedOutput> Function() outputs = generateOutputs}) => {
+/// The generator's folder: the folder at or above [start] whose
+/// `pubspec.yaml` names `tom_aiom_generator` (under `dart run` the script
+/// lives in `.dart_tool/`), or null.
+String? findGeneratorDir(String start) {
+  var dir = p.absolute(start);
+  while (true) {
+    final pubspec = File(p.join(dir, 'pubspec.yaml'));
+    if (pubspec.existsSync() && pubspec.readAsStringSync().startsWith('name: tom_aiom_generator')) return dir;
+    final parent = p.dirname(dir);
+    if (parent == dir) return null;
+    dir = parent;
+  }
+}
+
+ToolResult _fail(String message, {int exitCode = 1}) {
+  stderr.writeln(message);
+  return ToolResult.failure(message, exitCode: exitCode);
+}
+
+/// The executors of [aiomgenTool]; [generatorDir] is the generator's folder
+/// (the default `--root` is its parent).
+Map<String, CommandExecutor> createAiomgenExecutors({required String generatorDir}) => {
   'generate': CallbackExecutor(
     onExecute: (context, _) async => ItemResult.success(path: context.path, name: context.name),
     onExecuteWithoutTraversal: (args) async {
-      final check = args.optionsFor('generate')['check'] == true;
-      final written = outputs();
-      if (written.isEmpty) {
-        print(
-          check
-              ? 'aiomgen: no concept is defined yet: nothing to check'
-              : 'aiomgen: no concept is defined yet: nothing to generate',
-        );
-        return const ToolResult.success();
+      final o = args.optionsFor('generate');
+      final check = o['check'] == true;
+      final omRoot = p.normalize(p.absolute((o['root'] as String?) ?? p.dirname(generatorDir)));
+      final GenerationReport report;
+      try {
+        report = await generate(omRoot: omRoot, definitionPath: p.join(omRoot, 'tom_aiom_definition'), check: check);
+      } on StateError catch (e) {
+        return _fail('aiomgen: ${e.message}', exitCode: 2);
+      } on Exception catch (e) {
+        return _fail('aiomgen: $e', exitCode: 2);
       }
-      return ToolResult.failure('aiomgen: writing outputs is not implemented yet (${written.length} output(s))');
+      for (final x in report.problems) {
+        print('problem  $x');
+      }
+      for (final f in report.written) {
+        print('written  $f');
+      }
+      for (final f in report.stale) {
+        print('stale    $f');
+      }
+      if (!report.ok) {
+        return _fail(
+          report.problems.isNotEmpty
+              ? 'aiomgen: the definition has problems; nothing written'
+              : 'aiomgen: ${report.stale.length} output(s) differ from a fresh run: run aiomgen generate',
+        );
+      }
+      print(check ? 'aiomgen: every output equals a fresh run' : 'aiomgen: ${report.written.length} file(s) written');
+      return const ToolResult.success();
     },
   ),
 };

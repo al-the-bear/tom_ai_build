@@ -1,20 +1,25 @@
 # tom_aiom_generator
 
-The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base`: it reads `tom_aiom_definition` and writes the generated Dart model (`tom_aiom_dart`), the generated TypeScript model (`tom_aiom_ts`) and the JSON schemas (`schemas/`).
+The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` (the command) and `tom_om_generator_base` (the reader, the vocabulary, the JSON Schema writer, the package-tree writer and Dart formatting). It reads `tom_aiom_definition` with the object models' rules — the vocabulary's `ObjectModelRules`, each class's model being the folder of its file (`lib/src/<bkom|wsom|fom|pom>/`) — and writes:
 
-| Command | Does |
+| Output | What |
 | --- | --- |
-| `aiomgen generate` | writes every output from the definition, each rewritten as a whole |
-| `aiomgen generate --check` | writes nothing; fails when a committed output differs from a fresh run (stale, or edited by hand) |
+| `tom_aiom_dart/lib/<model>.dart` | one library per model: the classes of the concepts that target Dart and of the records inside them, with `fromJson` / `toJson`, `validate()`, the file location (`storage`, `locate`), the write discipline, the relations and the derived fields as constants; no file I/O. A concept whose targets leave Dart out gets no class: the todo record (decision BP-16) |
+| `tom_aiom_dart/lib/src/aiom_support.dart`, `lib/tom_aiom_dart.dart` | the types and readers every model library shares, and the package's barrel |
+| `schemas/<model>/<concept>.schema.json` | the JSON schema of every stored concept that targets `schema` and has a YAML or JSON file, written with the base's `JsonSchemaWriter` |
+| `schemas/aiom_generated.json` | the manifest: the definition hash and the schema files |
 
-The outputs are deterministic (no timestamps, host names or absolute paths; a defined order; a content hash of the definition in each output) and committed. **Generated outputs are never edited by hand:** a change goes into the definition or this generator, and `aiomgen generate` writes the outputs again.
+| Command (in this folder) | Does |
+| --- | --- |
+| `dart run bin/aiomgen.dart generate` | writes every output; a file already holding its content is not touched, a file the last run wrote and this one does not is removed, every other file is left alone |
+| `dart run bin/aiomgen.dart generate --check` | writes nothing; fails when a committed output differs from a fresh run (stale, edited by hand, missing, or no longer written) |
 
-No concept is defined yet, so both commands report that there is nothing to do and succeed.
+`--root` names the `tom_ai_om` folder (default: the folder above the generator). The definition is read with the analyzer: run `dart pub get` in `tom_aiom_definition` first.
 
-## Running
+**Generated outputs are never edited by hand:** a change goes into the definition or this generator, and `aiomgen generate` writes the outputs again.
 
-`dart run bin/aiomgen.dart generate [--check]` in this folder.
+**Deterministic:** no timestamps, host names or absolute paths in any output; fields in declaration order, models and classes in a fixed order, schema keys as the base writes them; the Dart output formatted by the base's pinned formatter; every output stamped with the SHA-256 of the definition's sources (`// Definition hash:` in each Dart library and `aiomDefinitionHash`, `definitionHash` in the schemas manifest; the schemas themselves carry no stamp, so they stay comparable with the hand-kept schemas they replace). A test runs the generator twice into scratch folders and compares.
 
 ## Checks
 
-`dart analyze` and `testkit :test` in this folder.
+`dart analyze` and `testkit :test` in this folder. The tests read the fixture definition in `test/fixtures/sample_definition` (its package config written by the tests), compile and run the Dart model generated from it, and run the command.

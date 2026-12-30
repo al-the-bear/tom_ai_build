@@ -1,0 +1,122 @@
+/// One generator run: the outputs of the definition — `tom_aiom_dart`'s
+/// libraries and the JSON schemas — written into `tom_ai_om/` with the base's
+/// package-tree writer, or, with `check`, compared with what is committed.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:tom_om_generator_base/tom_om_generator_base.dart';
+
+import 'dart_emitter.dart';
+import 'definition.dart';
+
+/// The manifest of the generated schemas (in `schemas/`): the definition
+/// hash and the schema files. The schemas themselves carry no stamp, so
+/// they stay comparable with the hand-kept schemas they replace.
+const String schemaManifestName = 'aiom_generated.json';
+
+/// The outputs of one run, by output root (`tom_aiom_dart`, `schemas`), each
+/// relative path → content.
+typedef GeneratorOutputs = Map<String, Map<String, String>>;
+
+/// The snake_case form of a class name (`FleetFile` → `fleet_file`).
+String snakeCase(String name) =>
+    name.replaceAllMapped(RegExp(r'(?<=[a-z0-9])([A-Z])|(?<=[A-Z])([A-Z])(?=[a-z])'), (m) => '_${m[0]}').toLowerCase();
+
+/// The schemas of [definition]: one per stored concept targeting `schema`
+/// whose file has a schema (YAML or JSON), at `<model>/<concept>.schema.json`,
+/// and the manifest.
+Map<String, String> emitSchemas(AiomDefinition definition) {
+  final writer = JsonSchemaWriter(definition.classes, definition.enums);
+  final files = <String, String>{};
+  for (final m in definition.models) {
+    for (final c in m.classes) {
+      final storage = c.concept.storage;
+      if (storage == null || !storage.hasSchemaFile || !c.concept.targets.contains(LanguageTarget.schema)) continue;
+      files['${m.name}/${snakeCase(c.name)}.schema.json'] = JsonSchemaWriter.encode(writer.schemaFor(c.name));
+    }
+  }
+  final names = files.keys.toList()..sort();
+  files[schemaManifestName] =
+      '${const JsonEncoder.withIndent('  ').convert({r'$comment': 'Written by aiomgen from tom_aiom_definition. Do not edit.', 'definitionHash': definition.hash, 'schemas': names})}\n';
+  return files;
+}
+
+/// The result of a run.
+class GenerationReport {
+  /// Problems of the definition or the emitters; nothing is written while
+  /// there are any.
+  final List<String> problems = [];
+
+  /// Files written (created, changed or deleted), `<root>/<path>`.
+  final List<String> written = [];
+
+  /// With `check`: outputs that differ from a fresh run, `<root>/<path>`.
+  final List<String> stale = [];
+
+  /// Whether the run wrote (or, with `check`, found) everything in order.
+  bool get ok => problems.isEmpty && stale.isEmpty;
+}
+
+/// The outputs of [definition], the Dart sources formatted for the package
+/// at [dartPackage] (its pubspec gives the language version).
+GeneratorOutputs buildOutputs(AiomDefinition definition, String dartPackage, List<String> problems) {
+  problems.addAll(definition.findings.map((f) => 'definition: $f'));
+  if (problems.isNotEmpty) return const {};
+  final dart = emitDart(definition);
+  problems.addAll(dart.findings.map((f) => 'dart: $f'));
+  if (problems.isNotEmpty) return const {};
+  final format = DartFormat();
+  final formatted = <String, String>{};
+  for (final e in dart.files.entries) {
+    try {
+      formatted[e.key] = format.format(e.value, path: p.join(dartPackage, e.key));
+    } on DartFormatFailure catch (x) {
+      problems.add('dart: ${e.key} does not parse: $x');
+    }
+  }
+  return {'tom_aiom_dart': formatted, 'schemas': emitSchemas(definition)};
+}
+
+/// Generates every output of the definition at [definitionPath] into
+/// [omRoot] (the `tom_ai_om` folder); with [check], writes nothing and
+/// reports the outputs that differ from a fresh run.
+Future<GenerationReport> generate({required String omRoot, required String definitionPath, bool check = false}) async {
+  final report = GenerationReport();
+  final definition = await AiomDefinition.read(definitionPath);
+  final outputs = buildOutputs(definition, p.join(omRoot, 'tom_aiom_dart'), report.problems);
+  if (report.problems.isNotEmpty) return report;
+  for (final MapEntry(key: root, value: files) in outputs.entries) {
+    final dir = p.join(omRoot, root);
+    if (check) {
+      report.stale.addAll(staleOutputs(dir, files).map((f) => '$root/$f'));
+    } else {
+      final result = PackageTreeWriter(dir).write(files);
+      for (final e in result.files.entries) {
+        if (e.value != TreeFileStatus.unchanged) report.written.add('$root/${e.key}');
+      }
+    }
+  }
+  return report;
+}
+
+/// The files under [dir] that differ from [files]: missing or changed
+/// outputs, and files the writer's ledger lists that a fresh run no longer
+/// writes. Sorted.
+List<String> staleOutputs(String dir, Map<String, String> files) {
+  final stale = <String>{};
+  for (final e in files.entries) {
+    final f = File(p.join(dir, e.key));
+    if (!f.existsSync() || f.readAsStringSync() != e.value) stale.add(e.key);
+  }
+  final ledger = File(p.join(dir, PackageTreeWriter.defaultLedgerFileName));
+  if (ledger.existsSync()) {
+    for (final line in const LineSplitter().convert(ledger.readAsStringSync())) {
+      final path = line.trim();
+      if (path.isNotEmpty && !path.startsWith('#') && !files.containsKey(path)) stale.add(path);
+    }
+  }
+  return stale.toList()..sort();
+}

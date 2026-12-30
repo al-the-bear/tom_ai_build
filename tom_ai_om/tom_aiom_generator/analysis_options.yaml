@@ -1,5 +1,11 @@
 include: package:lints/recommended.yaml
 
+analyzer:
+  exclude:
+    # The fixture definition is read by the tests with its own package
+    # config, as the generator reads tom_aiom_definition.
+    - test/fixtures/**
+
 linter:
   rules:
     public_member_api_docs: true

@@ -10,13 +10,19 @@ import 'package:yaml/yaml.dart';
 final _omRoot = p.normalize(p.join(Directory.current.path, '..'));
 
 void main() {
-  test('AIOMDEF-1: one library per model', () {
-    expect(
-      [definition.bkomModelName, definition.wsomModelName, definition.fomModelName, definition.pomModelName],
-      ['BKOM', 'WSOM', 'FOM', 'POM'],
-    );
+  test('AIOMDEF-1: one library per model, each with its root class in lib/src/<model>/', () {
+    expect([definition.Bkom, definition.Wsom, definition.Fom, definition.Pom].map((t) => '$t'), [
+      'Bkom',
+      'Wsom',
+      'Fom',
+      'Pom',
+    ]);
     for (final model in ['bkom', 'wsom', 'fom', 'pom']) {
       expect(File(p.join('lib', '$model.dart')).existsSync(), isTrue, reason: model);
+      expect(
+        File(p.join('lib', 'src', model, '$model.dart')).readAsStringSync(),
+        contains("@ObjectModel('$model', formatMajor: 16)"),
+      );
     }
   });
 

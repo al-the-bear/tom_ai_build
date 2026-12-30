@@ -6,10 +6,16 @@ version: 0.1.0
 publish_to: none
 
 environment:
-  sdk: ^3.11.4
+  sdk: ^3.13.0
 
 dev_dependencies:
   lints: ^6.0.0
   path: ^1.9.0
   test: ^1.25.6
+  # The annotation vocabulary the definition is written in, a dev-only input
+  # (decision DP-part-definition-1): the definition is read by the generator,
+  # never run. Path into the tom_basics worktree while the branch runs
+  # (MIGRATION_PATH_DEPS.md).
+  tom_om_generator_base:
+    path: ../../../basics@api_migration/tom_om_generator_base
   yaml: ^3.1.2

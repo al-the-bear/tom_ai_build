@@ -1,0 +1,8 @@
+# Written by PackageTreeWriter: the files the last generation wrote.
+# A file not listed here is never deleted by a regeneration.
+lib/bkom.dart
+lib/fom.dart
+lib/pom.dart
+lib/src/aiom_support.dart
+lib/tom_aiom_dart.dart
+lib/wsom.dart

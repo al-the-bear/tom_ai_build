@@ -1,0 +1,7 @@
+name: sample_definition
+description: A small definition in the object models' layout, for the generator's tests.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.13.0

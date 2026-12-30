@@ -4,3 +4,5 @@ The `path:` (Dart) and `file:` (npm) dependencies on another `@api_migration` wo
 
 | File | Dependency | Replacing version |
 | --- | --- | --- |
+| `tom_ai_om/tom_aiom_definition/pubspec.yaml` (dev) | `tom_om_generator_base: path: ../../../basics@api_migration/tom_om_generator_base` | `tom_om_generator_base: ^0.1.0` (pub.dev, published from tom_basics at the merge) |
+| `tom_ai_om/tom_aiom_generator/pubspec.yaml` | `tom_om_generator_base: path: ../../../basics@api_migration/tom_om_generator_base` | `tom_om_generator_base: ^0.1.0` (pub.dev, published from tom_basics at the merge) |

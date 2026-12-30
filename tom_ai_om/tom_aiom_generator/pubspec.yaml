@@ -9,11 +9,19 @@ executables:
   aiomgen: aiomgen
 
 environment:
-  sdk: ^3.11.4
+  sdk: ^3.13.0
 
 dependencies:
+  # The content hash of the definition stamped into every output.
+  crypto: ^3.0.0
+  path: ^1.9.0
   # The command-line framework every Tom tool is built on.
   tom_build_base: ^2.82.0
+  # The reader of the definition, the vocabulary, the JSON Schema writer, the
+  # package-tree writer and Dart formatting. Path into the tom_basics worktree
+  # while the branch runs (MIGRATION_PATH_DEPS.md).
+  tom_om_generator_base:
+    path: ../../../basics@api_migration/tom_om_generator_base
 
 dev_dependencies:
   lints: ^6.0.0
