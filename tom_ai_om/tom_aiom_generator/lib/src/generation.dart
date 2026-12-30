@@ -26,16 +26,20 @@ typedef GeneratorOutputs = Map<String, Map<String, String>>;
 String snakeCase(String name) =>
     name.replaceAllMapped(RegExp(r'(?<=[a-z0-9])([A-Z])|(?<=[A-Z])([A-Z])(?=[a-z])'), (m) => '_${m[0]}').toLowerCase();
 
-/// The schemas of [definition]: one per stored concept targeting `schema`
-/// whose file has a schema (YAML or JSON), at `<model>/<concept>.schema.json`,
-/// and the manifest.
+/// The schemas of [definition]: one per concept targeting `schema` whose
+/// file has a schema (YAML or JSON) or that is an output document (a
+/// schema identity and no file: the JSON a command prints, decision
+/// DP-part-dart-models-1), at `<model>/<concept>.schema.json`, and the
+/// manifest.
 Map<String, String> emitSchemas(AiomDefinition definition) {
   final writer = JsonSchemaWriter(definition.classes, definition.enums);
   final files = <String, String>{};
   for (final m in definition.models) {
     for (final c in m.classes) {
       final storage = c.concept.storage;
-      if (storage == null || !storage.hasSchemaFile || !c.concept.targets.contains(LanguageTarget.schema)) continue;
+      final outputDocument = storage == null && c.concept.schemaId != null;
+      final hasSchema = outputDocument || (storage != null && storage.hasSchemaFile);
+      if (!hasSchema || !c.concept.targets.contains(LanguageTarget.schema)) continue;
       files['${m.name}/${snakeCase(c.name)}.schema.json'] = JsonSchemaWriter.encode(writer.schemaFor(c.name));
     }
   }

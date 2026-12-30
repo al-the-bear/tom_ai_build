@@ -1,0 +1,143 @@
+{
+  "formatVersion": 1,
+  "run": {
+    "id": "20261231-101500-host1-0a1f",
+    "tool": "buildkit",
+    "command": ":check",
+    "arguments": [
+      "--rule",
+      "links.dead",
+      "--json"
+    ],
+    "toolVersion": "1.0.0+1",
+    "dartSdk": "3.14.0",
+    "host": "host1",
+    "os": "linux",
+    "start": "2026-12-31T10:15:00.000Z",
+    "end": "2026-12-31T10:15:04.250Z",
+    "durationMs": 4250,
+    "root": "/home/user1/root1/wsf1",
+    "selection": "--rule links.dead",
+    "repositories": [
+      {
+        "path": ".",
+        "commit": "0123abc",
+        "dirty": false
+      }
+    ],
+    "cache": {
+      "hits": 1,
+      "misses": 2
+    },
+    "exitCode": 1,
+    "parts": [
+      {
+        "name": "selection",
+        "durationMs": 300
+      },
+      {
+        "name": "batch wsf1",
+        "durationMs": 3800,
+        "ok": false
+      }
+    ],
+    "load": {
+      "start": 1.5,
+      "end": 2.25
+    }
+  },
+  "items": [
+    {
+      "kind": "rule",
+      "id": "links.dead",
+      "scope": {
+        "kind": "repository",
+        "path": "."
+      },
+      "status": "fail",
+      "durationMs": 3700,
+      "inputsHash": "ab12",
+      "findingCount": 2,
+      "findings": [
+        {
+          "ruleId": "links.dead",
+          "severity": "error",
+          "code": "links.dead",
+          "message": "the link opens nothing: missing.md",
+          "location": {
+            "file": "wsf1/doc/a.md",
+            "line": 12,
+            "column": 3
+          },
+          "evidence": "missing.md"
+        },
+        {
+          "ruleId": "links.dead",
+          "severity": "error",
+          "code": "links.dead",
+          "message": "the link opens nothing: old.md",
+          "location": {
+            "file": "wsf1/doc/old/b.md",
+            "line": 4
+          },
+          "evidence": "old.md",
+          "exception": {
+            "id": "exc1",
+            "reason": "Archived notes"
+          },
+          "repeat": "buildkit :check --rule links.dead"
+        }
+      ]
+    },
+    {
+      "kind": "rule",
+      "id": "links.dead",
+      "scope": {
+        "kind": "repository",
+        "path": "project1"
+      },
+      "status": "pass",
+      "fromCache": true,
+      "inputsHash": "cd34",
+      "findingCount": 0
+    },
+    {
+      "kind": "rule",
+      "id": "dart.analyze",
+      "scope": {
+        "kind": "project",
+        "path": "project1"
+      },
+      "status": "skip",
+      "subStatus": "cannot-run",
+      "reason": "dart not found",
+      "findingCount": 0
+    },
+    {
+      "kind": "test",
+      "id": "test/a_test.dart#adds",
+      "scope": {
+        "kind": "file",
+        "path": "project1/test/a_test.dart"
+      },
+      "status": "fail",
+      "subStatus": "expected-failure",
+      "durationMs": 12,
+      "findingCount": 0,
+      "test": {
+        "file": "test/a_test.dart",
+        "name": "adds",
+        "groups": [
+          "math"
+        ],
+        "result": "X",
+        "expectation": "X",
+        "failureLines": [
+          "Expected: 2",
+          "  Actual: 3"
+        ]
+      },
+      "logPath": "testlog/a.log"
+    }
+  ]
+}

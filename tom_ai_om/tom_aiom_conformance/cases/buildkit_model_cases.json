@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "bkom",
+  "concept": "buildkit_model",
+  "cases": [
+    {
+      "id": "buildkit-model-read-edge-model",
+      "op": "read",
+      "fixture": "bkom/buildkit_model/edge-model.json",
+      "expected": "bkom/buildkit_model/edge-model.json.json",
+      "description": "a `buildkit :model --json` document with made-up values"
+    },
+    {
+      "id": "buildkit-model-round-trip-edge-model",
+      "op": "roundTrip",
+      "fixture": "bkom/buildkit_model/edge-model.json",
+      "description": "written back byte for byte (an unchanged document is not rewritten): a `buildkit :model --json` document with made-up values"
+    },
+    {
+      "id": "buildkit-model-reject-repository-class",
+      "op": "reject",
+      "fixture": "bkom/buildkit_model/reject-repository-class.json",
+      "error": {
+        "code": "enumValue",
+        "path": "/repositories/1/class"
+      },
+      "description": "a repository class the model does not know"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# expect: reject, code required, path /kinds/0/patterns
+kinds:
+  - id: versioner
+    title: Version stamps

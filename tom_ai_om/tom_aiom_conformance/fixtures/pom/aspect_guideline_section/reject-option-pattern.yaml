@@ -1,0 +1,4 @@
+# expect: reject, code pattern, path /options/0
+name: Answer mode
+options:
+  - dart/packages

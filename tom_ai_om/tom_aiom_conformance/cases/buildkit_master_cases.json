@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "bkom",
+  "concept": "buildkit_master",
+  "cases": [
+    {
+      "id": "buildkit-master-read-buildkit_master",
+      "op": "read",
+      "fixture": "bkom/buildkit_master/buildkit_master.yaml",
+      "expected": "bkom/buildkit_master/buildkit_master.yaml.json",
+      "description": "a scrubbed workspace's buildkit_master.yaml"
+    },
+    {
+      "id": "buildkit-master-round-trip-buildkit_master",
+      "op": "roundTrip",
+      "fixture": "bkom/buildkit_master/buildkit_master.yaml",
+      "description": "written back byte for byte (an unchanged document is not rewritten): a scrubbed workspace's buildkit_master.yaml"
+    },
+    {
+      "id": "buildkit-master-reject-scope-missing",
+      "op": "reject",
+      "fixture": "bkom/buildkit_master/reject-scope-missing.yaml",
+      "error": {
+        "code": "required",
+        "path": "/scopes/0/scope"
+      },
+      "description": "a scope entry without its scope"
+    }
+  ]
+}

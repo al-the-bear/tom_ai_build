@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "model": "wsom",
+  "concept": "repos",
+  "cases": [
+    {
+      "id": "repos-read-root",
+      "op": "read",
+      "fixture": "wsom/repos/root.repos.yaml",
+      "expected": "wsom/repos/root.repos.yaml.json",
+      "description": "the scrubbed root's repos.yaml"
+    },
+    {
+      "id": "repos-read-workspace",
+      "op": "read",
+      "fixture": "wsom/repos/workspace.repos.yaml",
+      "expected": "wsom/repos/workspace.repos.yaml.json",
+      "description": "a scrubbed workspace folder's repos.yaml"
+    },
+    {
+      "id": "repos-round-trip-root",
+      "op": "roundTrip",
+      "fixture": "wsom/repos/root.repos.yaml",
+      "description": "written back byte for byte (an unchanged document is not rewritten): the scrubbed root's repos.yaml"
+    },
+    {
+      "id": "repos-round-trip-workspace",
+      "op": "roundTrip",
+      "fixture": "wsom/repos/workspace.repos.yaml",
+      "description": "written back byte for byte (an unchanged document is not rewritten): a scrubbed workspace folder's repos.yaml"
+    },
+    {
+      "id": "repos-reject-kind",
+      "op": "reject",
+      "fixture": "wsom/repos/reject-kind.repos.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/repos/0/kind"
+      },
+      "description": "a repository kind the root does not know"
+    }
+  ]
+}

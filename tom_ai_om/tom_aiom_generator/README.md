@@ -9,7 +9,7 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 | `tom_aiom_ts/src/<model>.ts` | the same per model for every concept targeting TypeScript, the todo record included: classes with `fromJson` / `toJson`, `validate()`, the storage and locations, write discipline, relations and derived fields as statics; enums as string unions with their values; no file I/O. `tsc` writes the declarations (`dist/src/*.d.ts`) |
 | `tom_aiom_ts/src/aiom_support.ts`, `src/index.ts` | the shared types and readers (the same error codes and JSON Pointers as the Dart side) and the barrel |
 | `tom_aiom_ts/tests/generated/<model>.test.ts` | per class the JSON round trip of a full and a minimal sample, unknown fields (kept or refused), each required field, a type mismatch, the value domains and patterns; run by `npm test` |
-| `schemas/<model>/<concept>.schema.json` | the JSON schema of every stored concept that targets `schema` and has a YAML or JSON file, written with the base's `JsonSchemaWriter` |
+| `schemas/<model>/<concept>.schema.json` | the JSON schema of every concept that targets `schema` and has a YAML or JSON file, or is an output document (a concept with `@SchemaIdentity` and no `@StoredIn`: the JSON a command prints, such as `buildkit :model --json`), written with the base's `JsonSchemaWriter` |
 | `schemas/aiom_generated.json` | the manifest: the definition hash and the schema files |
 
 | Command (in this folder) | Does |
@@ -32,6 +32,8 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 | several locations (`@StoredIn` repeated) | `locations` (name, path, base, format, tracked) beside `storage`, and `locate(name, values)` | the same, as statics |
 
 The fixture definition's `Item` and `ItemList` carry each construct; the generated code is compiled and run in both languages, and the two probes print the same lines.
+
+**Names the generator refuses or works around:** a field named like a member the generated class declares (`storage`, `locations`, ...) is a problem; a family type `<Owner><Field>` named like a class of the definition is a problem; a field named `path` (the name of `validate`'s parameter) is reached through `this` in the Dart class.
 
 **Generated outputs are never edited by hand:** a change goes into the definition or this generator, and `aiomgen generate` writes the outputs again.
 

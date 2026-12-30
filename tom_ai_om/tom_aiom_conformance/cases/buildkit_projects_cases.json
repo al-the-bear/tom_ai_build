@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "bkom",
+  "concept": "buildkit_projects",
+  "cases": [
+    {
+      "id": "buildkit-projects-read-edge-projects",
+      "op": "read",
+      "fixture": "bkom/buildkit_projects/edge-projects.json",
+      "expected": "bkom/buildkit_projects/edge-projects.json.json",
+      "description": "a `buildkit :projects --json` document with made-up values"
+    },
+    {
+      "id": "buildkit-projects-round-trip-edge-projects",
+      "op": "roundTrip",
+      "fixture": "bkom/buildkit_projects/edge-projects.json",
+      "description": "written back byte for byte (an unchanged document is not rewritten): a `buildkit :projects --json` document with made-up values"
+    },
+    {
+      "id": "buildkit-projects-reject-natures",
+      "op": "reject",
+      "fixture": "bkom/buildkit_projects/reject-natures.json",
+      "error": {
+        "code": "required",
+        "path": "/projects/1/natures"
+      },
+      "description": "a project without its natures"
+    }
+  ]
+}

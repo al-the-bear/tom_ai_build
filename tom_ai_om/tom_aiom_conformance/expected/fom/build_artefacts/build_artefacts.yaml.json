@@ -1,0 +1,53 @@
+{
+  "kinds": [
+    {
+      "id": "versioner",
+      "patterns": [
+        "*.versioner.dart"
+      ],
+      "title": "Xlwpcsj sxfawx"
+    },
+    {
+      "id": "d4rt-bridge",
+      "patterns": [
+        "*.b.dart"
+      ],
+      "title": "Y3tt lhoblep"
+    },
+    {
+      "id": "reflection",
+      "patterns": [
+        "*.reflection.dart",
+        "*.reflection_segment.dart",
+        "*.reflection_segment.manifest.yaml"
+      ],
+      "title": "Cewomdtirl tdjkf, qfnppzin vba wbqzeoz akyuukuns"
+    },
+    {
+      "id": "library-lock",
+      "patterns": [
+        "pubspec.lock"
+      ],
+      "title": "R wgtdgxj'm ckns",
+      "where": "library"
+    },
+    {
+      "id": "application-lock",
+      "patterns": [
+        "pubspec.lock"
+      ],
+      "title": "Qf sshmhhjsddz'a zxpd, ke i ixqk",
+      "where": "peer"
+    },
+    {
+      "id": "plugin-registrant",
+      "patterns": [
+        "GeneratedPluginRegistrant.*",
+        "generated_plugin_registrant.*",
+        "generated_plugins.cmake"
+      ],
+      "title": "Kvbilfi oymiti kgxyloggnmx, rr g ntjc",
+      "where": "fork"
+    }
+  ]
+}

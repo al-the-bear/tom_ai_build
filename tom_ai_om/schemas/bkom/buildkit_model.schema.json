@@ -1,0 +1,881 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/json/buildkit/buildkit_model.schema.json",
+  "title": "BuildkitModel",
+  "$comment": "schema version 1",
+  "description": "The workspace model of the Tom build tools as `buildkit :model --json` prints it (tom_aibuild_base `modelToJson`): the root, workspace folders, repositories, projects with their effective settings, every build file with its content, the rules, the quests and the problems. Paths are relative to the Tom root, with `/`. Edits go through `buildkit :config-set`, `:config-add` and `:config-remove`.",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "description": "The version of this form; raised only for a change a reader of the older form cannot follow.",
+      "type": "integer",
+      "const": 1
+    },
+    "toolVersion": {
+      "description": "The version of the buildkit that wrote it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "host": {
+      "description": "The fleet host the model was read on.",
+      "type": "string"
+    },
+    "root": {
+      "description": "The Tom root.",
+      "$ref": "#/$defs/ModelTomRoot"
+    },
+    "projectScope": {
+      "description": "The workspace folder the projects were listed in (empty: the root).",
+      "type": "string"
+    },
+    "workspaceFolders": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelWorkspaceFolder"
+      }
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelRepository"
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelProject"
+      }
+    },
+    "configFiles": {
+      "description": "Every buildkit_master.yaml and buildkit.yaml of the model, with its content.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelConfigFile"
+      }
+    },
+    "rules": {
+      "description": "The rules of `buildkit :check`, as declared.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelRule"
+      }
+    },
+    "quests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelQuest"
+      }
+    },
+    "problems": {
+      "description": "What discovery found wrong in the layout.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelProblem"
+      }
+    },
+    "configProblems": {
+      "description": "What the typed configuration found wrong.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelConfigProblem"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "host",
+    "root",
+    "projectScope",
+    "workspaceFolders",
+    "repositories",
+    "projects",
+    "configFiles",
+    "rules",
+    "quests",
+    "problems",
+    "configProblems"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "ModelConfigFile": {
+      "description": "A build file.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "master",
+            "project"
+          ]
+        },
+        "schema": {
+          "description": "The schema its `yaml-language-server` comment names.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content": {
+          "description": "Its top-level mapping as read.",
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "path",
+        "kind",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "ModelConfigProblem": {
+      "description": "A configuration problem.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "key",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "ModelFork": {
+      "description": "A fork's record in the fork registry (null for another kind): its upstream, licence, package (else the folder's name) and consumers, the pubspecs that take it (`<pubspec>@<ref>` a git pin, `<pubspec>` its package), relative to the folder of the repos.yaml listing it.",
+      "type": "object",
+      "properties": {
+        "upstream": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "package": {
+          "type": "string"
+        },
+        "consumers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "package",
+        "consumers"
+      ],
+      "additionalProperties": false
+    },
+    "ModelNavigation": {
+      "description": "The effective traversal settings.",
+      "type": "object",
+      "properties": {
+        "scan": {
+          "$ref": "#/$defs/ModelSetting"
+        },
+        "recursive": {
+          "$ref": "#/$defs/ModelSetting"
+        },
+        "exclude": {
+          "$ref": "#/$defs/ModelSetting"
+        },
+        "excludeProjects": {
+          "$ref": "#/$defs/ModelSetting"
+        },
+        "recursionExclude": {
+          "$ref": "#/$defs/ModelSetting"
+        }
+      },
+      "required": [
+        "scan",
+        "recursive",
+        "exclude",
+        "excludeProjects",
+        "recursionExclude"
+      ],
+      "additionalProperties": false
+    },
+    "ModelProblem": {
+      "description": "A discovery problem.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "ModelProject": {
+      "description": "A project the build tools see.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "idFromBuildkit": {
+          "description": "The id is the `project_id` of its buildkit.yaml.",
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "primaryNature": {
+          "type": "string"
+        },
+        "natures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "customNatures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workspaceFolder": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "manifests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "config": {
+          "description": "Its buildkit.yaml, when it has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "governedBy": {
+          "description": "The buildkit_master.yaml whose settings reach it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "navigation": {
+          "description": "The effective traversal settings.",
+          "$ref": "#/$defs/ModelNavigation"
+        },
+        "checks": {
+          "description": "The effective settings of every rule here.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModelRuleSettings"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "idFromBuildkit",
+        "name",
+        "path",
+        "language",
+        "primaryNature",
+        "natures",
+        "customNatures",
+        "groups",
+        "manifests",
+        "navigation",
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "ModelQuest": {
+      "description": "A quest of the AI state.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "folder": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repositories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModelQuestProduct"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "repositories",
+        "products"
+      ],
+      "additionalProperties": false
+    },
+    "ModelQuestProduct": {
+      "description": "A product of the quest.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "folder": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "projects"
+      ],
+      "additionalProperties": false
+    },
+    "ModelRepository": {
+      "description": "A repository of the tree.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string",
+          "enum": [
+            "entry",
+            "questClone",
+            "unmanaged",
+            "toolOwned",
+            "unknown",
+            "missing"
+          ]
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "code",
+            "fork",
+            "ai",
+            "binaries",
+            "upstream",
+            "workspace",
+            null
+          ]
+        },
+        "isRoot": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "listedIn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "onDisk": {
+          "type": "boolean"
+        },
+        "fork": {
+          "description": "A fork's record in the fork registry (null for another kind): its upstream, licence, package (else the folder's name) and consumers, the pubspecs that take it (`<pubspec>@<ref>` a git pin, `<pubspec>` its package), relative to the folder of the repos.yaml listing it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelFork"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "worktrees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModelWorktree"
+          }
+        }
+      },
+      "required": [
+        "path",
+        "class",
+        "isRoot",
+        "present",
+        "onDisk",
+        "worktrees"
+      ],
+      "additionalProperties": false
+    },
+    "ModelRule": {
+      "description": "A rule of `buildkit :check`.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "runClass": {
+          "type": "string",
+          "enum": [
+            "file",
+            "project",
+            "repository",
+            "workspace"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning",
+            "note"
+          ]
+        },
+        "severityLevels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "modelDefault",
+              "workspace",
+              "repository",
+              "project"
+            ]
+          }
+        },
+        "defaultOn": {
+          "type": "boolean"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModelRuleParameter"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "title",
+        "rationale",
+        "runClass",
+        "severity",
+        "severityLevels",
+        "defaultOn",
+        "parameters"
+      ],
+      "additionalProperties": false
+    },
+    "ModelRuleException": {
+      "description": "An exception that covers the project.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "match": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "count": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "until": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "todo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "modelDefault",
+            "workspace",
+            "repository",
+            "project"
+          ]
+        },
+        "file": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "origin",
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "ModelRuleParameter": {
+      "description": "A parameter of the rule.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "default": {
+          "description": "Present, possibly null: optional here (the vocabulary's required means present and not null)."
+        },
+        "description": {
+          "type": "string"
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "modelDefault",
+              "workspace",
+              "repository",
+              "project"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "levels"
+      ],
+      "additionalProperties": false
+    },
+    "ModelRuleSettings": {
+      "description": "A rule's effective settings in a project.",
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "off": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelSetting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelSetting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ModelSetting"
+          }
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModelRuleException"
+          }
+        }
+      },
+      "required": [
+        "rule",
+        "parameters",
+        "exceptions"
+      ],
+      "additionalProperties": false
+    },
+    "ModelSetting": {
+      "description": "A setting's effective value and where it comes from.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "Present in every setting, possibly null (a `null` parameter value): optional here, since the vocabulary's\nrequired means present and not null."
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "modelDefault",
+            "workspace",
+            "repository",
+            "project"
+          ]
+        },
+        "file": {
+          "description": "The file it is written in; null for a model default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "additionalProperties": false
+    },
+    "ModelTomRoot": {
+      "description": "The Tom root.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "Absolute.",
+          "type": "string"
+        },
+        "standalone": {
+          "description": "A standalone workspace (no `.tom/tom_root.yaml`).",
+          "type": "boolean"
+        },
+        "tomRootFile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reposManifest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "configFolder": {
+          "type": "string"
+        },
+        "aiFolder": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "standalone",
+        "configFolder",
+        "aiFolder"
+      ],
+      "additionalProperties": false
+    },
+    "ModelWorkspaceFolder": {
+      "description": "A workspace folder of the root.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reposManifest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "config": {
+          "description": "Its buildkit_master.yaml, when it has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "present"
+      ],
+      "additionalProperties": false
+    },
+    "ModelWorktree": {
+      "description": "A worktree of the repository.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "release",
+            "run"
+          ]
+        },
+        "release": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

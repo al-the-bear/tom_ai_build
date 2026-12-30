@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "fom",
+  "concept": "build_artefacts",
+  "cases": [
+    {
+      "id": "build-artefacts-read-build_artefacts",
+      "op": "read",
+      "fixture": "fom/build_artefacts/build_artefacts.yaml",
+      "expected": "fom/build_artefacts/build_artefacts.yaml.json",
+      "description": "the scrubbed build artefacts file"
+    },
+    {
+      "id": "build-artefacts-round-trip-build_artefacts",
+      "op": "roundTrip",
+      "fixture": "fom/build_artefacts/build_artefacts.yaml",
+      "description": "written back byte for byte (an unchanged document is not rewritten): the scrubbed build artefacts file"
+    },
+    {
+      "id": "build-artefacts-reject-missing-patterns",
+      "op": "reject",
+      "fixture": "fom/build_artefacts/reject-missing-patterns.yaml",
+      "error": {
+        "code": "required",
+        "path": "/kinds/0/patterns"
+      },
+      "description": "an artefact kind without its patterns"
+    }
+  ]
+}

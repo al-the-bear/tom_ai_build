@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/json/buildkit/buildkit_projects.schema.json",
+  "title": "BuildkitProjects",
+  "$comment": "schema version 1",
+  "description": "The workspace's projects as buildkit's own commands see them, as `buildkit :projects --json` prints them: the traversal of every project command (the `buildkit_master.yaml` navigation defaults and the `-p`, `-r`, `--exclude-projects`, `--group` selection), or with `--all` every project of the tree (the projects of the workspace model, past the `navigation:` excludes). The VS Code extension reads it (`tomAi_listProjects`, `tomAi_getWorkspaceInfo`).",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "description": "The version of this form; raised only when a change is not backwards compatible (a field removed or its meaning changed).",
+      "type": "integer",
+      "const": 1
+    },
+    "tool": {
+      "description": "The tool that wrote it.",
+      "type": "string",
+      "const": "buildkit"
+    },
+    "root": {
+      "description": "The execution root the projects were listed from (absolute).",
+      "type": "string"
+    },
+    "all": {
+      "description": "Whether `--all` listed every project of the tree (true) or the traversal of the project commands (false).",
+      "type": "boolean"
+    },
+    "count": {
+      "description": "The number of projects listed.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "projects": {
+      "description": "The projects, in the traversal's order (build order by default).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ListedProjectEntry"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "tool",
+    "root",
+    "all",
+    "count",
+    "projects"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "ListedProjectEntry": {
+      "description": "One project of the listing (tom_build_base `ListedProject`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "`project_id` from the project's `buildkit.yaml`, else its name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "idFromBuildkit": {
+          "description": "Whether the id is the `project_id` of `buildkit.yaml` (false: the name stands in for it).",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "`name` from `buildkit.yaml`, else the name its project file states (pubspec, package.json, ...), else the folder name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "description": "Path relative to the execution root, with `/` separators (`.` for the root itself).",
+          "type": "string",
+          "minLength": 1
+        },
+        "absolutePath": {
+          "description": "Absolute path.",
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "description": "The language of the primary nature.",
+          "type": "string",
+          "enum": [
+            "dart",
+            "typescript",
+            "javascript",
+            "python",
+            "java",
+            "go",
+            "rust",
+            "scala",
+            "c",
+            "cpp"
+          ]
+        },
+        "type": {
+          "description": "Name of the primary nature, e.g. `flutter`, `dart_package`, `python`.",
+          "type": "string",
+          "enum": [
+            "flutter",
+            "dart_console",
+            "dart_package",
+            "dart",
+            "typescript",
+            "javascript",
+            "python",
+            "java",
+            "go",
+            "rust",
+            "scala",
+            "c",
+            "cpp"
+          ]
+        },
+        "natures": {
+          "description": "Names of every nature of the folder (declared natures by their declared names), in detection order, then the custom natures of `buildkit.yaml`; each name once.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "customNatures": {
+          "description": "The custom natures `buildkit.yaml` declares (`natures:`), as written.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "description": "The version the project file states, if it does.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "`description` from `buildkit.yaml`, if it has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "idFromBuildkit",
+        "name",
+        "path",
+        "absolutePath",
+        "language",
+        "type",
+        "natures",
+        "customNatures"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

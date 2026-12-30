@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/yaml/repos/repos.schema.json",
+  "title": "ReposFile",
+  "$comment": "schema version 2",
+  "description": "The repository manifest of a Tom root or of a workspace: every repository of the tree, where it lives, which branch it follows or which SHA it is pinned to, and the symlinks between them. The root's file has `root:`; a workspace (an entry of kind workspace) has its own repos.yaml with `workspace:` instead, its paths relative to its own folder, and may list workspaces in turn. The readers compose one view from the root's file and the files of the workspaces cloned on the machine; a workspace that is not cloned contributes only its own entry. Path uniqueness across the files and 'no entry inside a repository that is no entry' cannot be expressed here; tom_repos --check tests them. A key the schema does not name is allowed (a newer format's, or your own): the readers pass it over and name it as a note.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "description": "Format version of this file: 2 (workspaces) or 1 (the root's file before the split, read until it is rewritten); a workspace file is version 2. A newer one is read as far as the reader knows it (a note, not an error).",
+      "type": "integer",
+      "minimum": 1
+    },
+    "root": {
+      "description": "The root repository itself; it is no entry of repos.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReposRoot"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "workspace": {
+      "description": "In a workspace's own repos.yaml instead of `root:`: the workspace itself, whose entry (kind workspace, with url and branch) is in the parent file. Its `repos`, `links` and `unmanaged` paths are relative to the workspace's folder.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReposWorkspace"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "repos": {
+      "description": "One entry per repository below the root. An entry's parent is computed: the nearest entry whose path is a prefix of its own, else the root.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ReposEntry"
+      }
+    },
+    "links": {
+      "description": "Relative symlinks the clone and migration scripts create (native symlinks on Windows).",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/ReposLink"
+      }
+    },
+    "unmanaged": {
+      "description": "Clones that a tool makes and owns inside the tree (a test workspace, a packaging clone). They are no entries: the fleet skills neither clone nor migrate them, and tom_repos --check does not report them, or anything below them, as unknown repositories. Their parents ignore them by hand.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/ReposUnmanaged"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "repos"
+  ],
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "root"
+        ]
+      },
+      "then": {
+        "properties": {
+          "workspace": false
+        }
+      },
+      "else": {
+        "required": [
+          "workspace"
+        ],
+        "properties": {
+          "version": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ReposEntry": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "Relative to the root, with / on every platform: no leading /, no .. segment, no backslash, no trailing /.",
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$))(?!.*/$).+$",
+          "minLength": 1
+        },
+        "url": {
+          "description": "The origin remote, spelled out (git@github.com:… or https://…).",
+          "type": "string",
+          "pattern": "^(git@[^:]+:.+|https://.+)$"
+        },
+        "kind": {
+          "description": "code: one of ours, following its branch. fork: a fork of a third-party project, following its tom/... branch. ai: AI state the AI snapshot skills commit with every change, merge with the AI merge drivers and push: the entry whose folder is named _ai is tom_agent_state (links, todo sweep, repo-based quests); any other is a plain AI-state clone such as tom_brain_state. binaries: tom_binaries, latest wins. upstream: a third-party project pinned to a SHA, read-only. workspace: a workspace folder holding its own repos.yaml (its repositories, paths relative to it); it follows its branch as code does and is covered only on the machines where it is cloned.",
+          "type": "string",
+          "enum": [
+            "code",
+            "fork",
+            "ai",
+            "binaries",
+            "upstream",
+            "workspace"
+          ]
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[^\\s~^:?*\\[\\\\]+$",
+          "minLength": 1
+        },
+        "pin": {
+          "description": "A full 40-character commit SHA.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "describe": {
+          "description": "git describe of the pin, or a note on where the pinned state comes from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hosts": {
+          "description": "Host ids of the root's .tom/fleet.yaml (its hosts' id) that clone the entry; tom_repos --check refuses an id the fleet file does not name. Absent: every host. []: on demand only.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+          }
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "What the repository holds and what it is for, in one or two plain sentences on one line (from its README). A workspace overview is generated from these; tom_repos --check reports an entry or root without one.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[^\\n]+$",
+          "minLength": 1
+        },
+        "upstream": {
+          "description": "A fork's upstream: the project it forks (its repository URL).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(git@[^:]+:.+|https?://.+)$"
+        },
+        "license": {
+          "description": "A fork's licence, as an SPDX identifier where there is one.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "package": {
+          "description": "The Dart package a fork publishes, when that is not its folder's name: what its plain consumers depend on.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "consumers": {
+          "description": "A fork's consumers (the fork registry, read by buildkit's forks.pins): each pubspec that takes it, relative to the file's folder; `<pubspec>@<ref>` a git dependency on the fork at that ref, `<pubspec>` a dependency on its package by version or by path.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[^@\\s]*pubspec\\.yaml(@[^\\s]+)?$"
+          }
+        }
+      },
+      "required": [
+        "path",
+        "url",
+        "kind"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "upstream"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "pin"
+            ],
+            "properties": {
+              "branch": false
+            }
+          },
+          "else": {
+            "required": [
+              "branch"
+            ],
+            "properties": {
+              "pin": false,
+              "describe": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "workspace"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "hosts": false
+            }
+          }
+        }
+      ]
+    },
+    "ReposLink": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "Relative to the root, with / on every platform: no leading /, no .. segment, no backslash, no trailing /.",
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$))(?!.*/$).+$",
+          "minLength": 1
+        },
+        "target": {
+          "description": "The link's target, relative to the link's own folder, with / on every platform.",
+          "type": "string",
+          "pattern": "^[^/\\\\][^\\\\]*$",
+          "minLength": 1
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "target"
+      ],
+      "additionalProperties": true
+    },
+    "ReposRoot": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "description": "The origin remote, spelled out (git@github.com:… or https://…).",
+          "type": "string",
+          "pattern": "^(git@[^:]+:.+|https://.+)$"
+        },
+        "branch": {
+          "type": "string",
+          "pattern": "^[^\\s~^:?*\\[\\\\]+$",
+          "minLength": 1
+        },
+        "description": {
+          "description": "What the repository holds and what it is for, in one or two plain sentences on one line (from its README). A workspace overview is generated from these; tom_repos --check reports an entry or root without one.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[^\\n]+$",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "url",
+        "branch"
+      ],
+      "additionalProperties": true
+    },
+    "ReposUnmanaged": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "Relative to the root, with / on every platform: no leading /, no .. segment, no backslash, no trailing /.",
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$))(?!.*/$).+$",
+          "minLength": 1
+        },
+        "notes": {
+          "description": "Which tool makes it and why.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path",
+        "notes"
+      ],
+      "additionalProperties": true
+    },
+    "ReposWorkspace": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "What the repository holds and what it is for, in one or two plain sentences on one line (from its README). A workspace overview is generated from these; tom_repos --check reports an entry or root without one.",
+          "type": "string",
+          "pattern": "^[^\\n]+$",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

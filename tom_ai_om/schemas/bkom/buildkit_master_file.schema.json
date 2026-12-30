@@ -1,0 +1,2019 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/yaml/buildkit/buildkit_master.schema.json",
+  "title": "BuildkitMasterFile",
+  "$comment": "schema version 1",
+  "description": "The workspace file of the build tools (tom_build_base and the tools on it): its presence marks the workspace root; buildkit reads its navigation defaults, pipelines, macros and defines, nested-tool wiring, environment checks and the workspace defaults of versioner and runner; issuekit reads its `issuekit:` section. Every key here has a reader in tom_build_base, tom_build_kit or tom_issue_kit; keys marked 'not read' are accepted as documentation only.",
+  "type": "object",
+  "properties": {
+    "checks": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitChecks"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scopes": {
+      "description": "Repository-scoped settings: each entry names a repository by its path (relative to this file's folder) and holds its `checks:`, which apply between the workspace's and a project's.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/BuildkitMasterScopesItem"
+      }
+    },
+    "release": {
+      "description": "What a release of the repository publishes, by name: `buildkit :release --kind <kind> [<name>]` runs the entries of that kind (`--dry-run`: every check, nothing published). Paths are relative to the repository's folder.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/BuildkitMasterReleaseEntry"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_-]*$"
+      }
+    },
+    "buildkit": {
+      "description": "buildkit's own section: defines persisted by `buildkit :define` (defines, <MODE>-defines) and, when the file has no top-level `pipelines`, the pipelines.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitMasterBuildkit"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "macros": {
+      "description": "Runtime macros persisted by `buildkit :macro` (name -> expansion).",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "pipelines": {
+      "description": "Pipeline name -> pipeline; `buildkit <name>` runs one.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/BuildkitPipeline"
+      }
+    },
+    "natures": {
+      "description": "Natures the workspace declares, detected in every project folder below it (tom_build_base declared natures); they replace a tool's of the same name.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/BuildkitMasterNatureDeclaration"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      }
+    },
+    "build-baseline": {
+      "description": "The SDKs every build host builds with, exactly: buildkit's binaries builds (:skill-build-all-binaries, :skill-build-binaries, :skill-build-core-binaries) refuse to run on a host whose `dart` or `flutter` differs from it, in either direction, so generated files written on one host equal those written on another and nothing is rewritten by a different SDK. Unset, nothing is checked.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitMasterBuildBaseline"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "required-environment": {
+      "description": "Checked before every run of the tool (not for help, version, --nested, the setup pipeline, or a run of commands that need no environment such as :projects; not with TOM_BOOTSTRAP_ALLOW_MISSING_SETUP set): an error stops the run and the output says how to fix it; warnings show with -v and in `doctor`. Version tests run in `doctor` only.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitMasterRequiredEnvironment"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nested_tools": {
+      "description": "Tools buildkit runs as its own :commands with the same traversal (nested tool wiring).",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/BuildkitMasterNestedToolsEntry"
+      }
+    },
+    "navigation": {
+      "description": "Traversal defaults of the build commands; command-line options win, and the lists add to the command line's.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitMasterNavigation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "versioner": {
+      "description": "Workspace defaults of `buildkit :versioner`; a project's own `versioner:` section wins, and only a project with one gets a version file.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitMasterVersioner"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "build_runner": {
+      "description": "Workspace defaults of `buildkit :runner` when neither the command line nor the project sets a builder filter.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitMasterBuildRunner"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "issuekit": {
+      "description": "issuekit's settings (tom_issue_kit IssuekitConfig).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitMasterIssuekit"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "doccheck": {
+      "description": "`buildkit :doccheck`: the documents every package carries (packages opt out in their buildkit.yaml).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitMasterDoccheck"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "binaries": {
+      "description": "The release binaries (beside the `release: true` executables of the projects' buildkit.yaml; the set is the sum, an entry in both is fine): any project's executable, what no project compiles (bundled applications and libraries, binaries another tool builds), the short names and per-platform limits. buildkit :skill-build-binaries --list prints the set and where each entry is declared.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/BuildkitMasterBinariesItem"
+      }
+    },
+    "testkit": {
+      "description": "testkit's workspace settings.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitMasterTestkit"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "BuildkitCheckException": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "description": "The rule whose findings are exempted.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "path": {
+          "description": "A glob of the paths whose findings are exempted.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "match": {
+          "description": "The finding's subject (a name, an id) exempted.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "count": {
+          "description": "The exact number of findings exempted in the path.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "reason": {
+          "description": "Why the findings are exempted.",
+          "type": "string",
+          "minLength": 1
+        },
+        "until": {
+          "description": "The date the exception ends (`YYYY-MM-DD`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "todo": {
+          "description": "The todo that ends the exception when it is completed (`<quest>/<id>`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_-]+/[^/\\s]+$"
+        }
+      },
+      "required": [
+        "rule",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitCheckSeverity": {
+      "type": "string",
+      "enum": [
+        "error",
+        "warning",
+        "note"
+      ]
+    },
+    "BuildkitChecks": {
+      "description": "The checks of `buildkit :check` for this file's level (the workspace, a repository scope, the project): parameters, severities, rules switched off and exceptions, each off entry and exception with its reason. Paths in `buildkit.yaml` are relative to the project, in `buildkit_master.yaml` to the workspace (in a scope, to the repository).",
+      "type": "object",
+      "properties": {
+        "settings": {
+          "description": "Parameters per rule: `<rule id>: {<parameter>: <value>}`, within what the rule allows at this level.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "object"
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          }
+        },
+        "severity": {
+          "description": "A rule's severity: `<rule id>: error|warning|note`.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/BuildkitCheckSeverity"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          }
+        },
+        "off": {
+          "description": "Rules switched off at this level: `<rule id>: <reason>`. An entry without a reason is refused.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          }
+        },
+        "exceptions": {
+          "description": "Findings exempted, each with its reason: an exception that matches nothing, or is past its `until` date or its todo, is a finding itself.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BuildkitCheckException"
+          }
+        },
+        "when": {
+          "description": "Conditions per rule: `<rule id>: <D4rt expression>`, an eval callback with `project`, `env`, `tool(name)` and `exists(path)` in scope, e.g. `project.hasNature('flutter') && tool('docker')`. Where it is false the rule is skipped; the deepest level's wins.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          }
+        },
+        "scripts": {
+          "description": "Rules of this level written as D4rt scripts: `<rule id>: {script, title, ...}`. The script (relative to this file's folder, in a scope to the repository) defines `void check(CheckContext c)` and imports only `package:tom_aibuild_base/scripting.dart`, DCli, path and `dart:` libraries. In `buildkit.yaml` it is a rule of the project, in a scope of its repository, at the top of `buildkit_master.yaml` of the workspace.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/BuildkitScriptRule"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          }
+        },
+        "tools": {
+          "description": "Rules of this level that run a program of a project's `tools:` section: `<rule id>: {tool, args, title, ...}`. The rule passes when the program exits 0; any other exit is a finding with its last lines. In `buildkit.yaml` the tool is the project's own and the rule a project rule; in a scope (a repository rule) or at the top of `buildkit_master.yaml` (a workspace rule) `project` names the project declaring it.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/BuildkitToolRule"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitFileCopy": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitMasterBinariesItem": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The file or folder name in tom_binaries/tom/<platform>/ (an executable without .exe), or under `path`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "project": {
+          "description": "The project whose :compiler writes it: its folder name or its path from the workspace root.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "built-by": {
+          "description": "What builds it when no project's :compiler does (another tool, a script); :skill-build-binaries names it and leaves the files alone.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bundled": {
+          "description": "true: put there by hand and never built (an application, a third-party library); kept as it is.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "The folder in tom_binaries that holds it, when not tom/<platform> (e.g. pdfium); %{platform} is the platform.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "files": {
+          "description": "More files of it in the same folder (a library the executable loads).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "short": {
+          "description": "Short names: on macOS and Linux a symlink to it; on Windows a Git Bash script and a .cmd that call it (and a hard link, with windows-hard-link).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "$ref": "#/$defs/BuildkitMasterBinariesItemShortItem"
+              }
+            ]
+          }
+        },
+        "windows-hard-link": {
+          "description": "On Windows also `<short>.exe`, a hard link to the executable.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "platforms": {
+          "description": "The platforms it exists on (darwin-arm64, linux-x64, win32-x64, ...); default every one.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitMasterBinariesItemShortItem": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "description": "What it points to, relative to the folder (default: the entry itself).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitMasterBuildBaseline": {
+      "description": "The SDKs every build host builds with, exactly: buildkit's binaries builds (:skill-build-all-binaries, :skill-build-binaries, :skill-build-core-binaries) refuse to run on a host whose `dart` or `flutter` differs from it, in either direction, so generated files written on one host equal those written on another and nothing is rewritten by a different SDK. Unset, nothing is checked.",
+      "type": "object",
+      "properties": {
+        "dart": {
+          "description": "The Dart SDK version, e.g. 3.14.3 (`dart --version`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "flutter": {
+          "description": "The Flutter framework version, e.g. 3.50.3 (`flutter --version --machine`: frameworkVersion).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterBuildRunner": {
+      "type": "object",
+      "properties": {
+        "include-builders": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "include_builders": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exclude-builders": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exclude_builders": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterBuildkit": {
+      "description": "buildkit's own section: defines persisted by `buildkit :define` (defines, <MODE>-defines) and, when the file has no top-level `pipelines`, the pipelines.",
+      "type": "object",
+      "properties": {
+        "pipelines": {
+          "description": "Pipeline name -> pipeline; `buildkit <name>` runs one.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/BuildkitPipeline"
+          }
+        },
+        "defines": {
+          "description": "name -> value; a value may refer to another define as @[name].",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterDoccheck": {
+      "description": "`buildkit :doccheck`: the documents every package carries (packages opt out in their buildkit.yaml).",
+      "type": "object",
+      "properties": {
+        "checks": {
+          "description": "The checks that apply; default all.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "readme",
+              "attribution",
+              "readme-sections",
+              "changelog",
+              "example",
+              "doc",
+              "guidelines-index"
+            ]
+          }
+        },
+        "readme-sections": {
+          "description": "The README headings every package must have, each matched on its opening words (case-insensitive); default Features, Installation, Quick start, Documentation.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterIssuekit": {
+      "description": "issuekit's settings (tom_issue_kit IssuekitConfig).",
+      "type": "object",
+      "properties": {
+        "issue_tracking": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitMasterIssuekitIssueTracking"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "github_auth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitMasterIssuekitGithubAuth"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tests_clone": {
+          "description": "A local clone of the tests repository, absolute or relative to the workspace root: `issuekit :aggregate` writes the consolidated baseline (baselines/consolidated_<MMDD_HHMM>.csv) and the regression report (reports/regression_report.md) into it, without committing them.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterIssuekitGithubAuth": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "env_variable": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "GITHUB_TOKEN"
+        },
+        "token_file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterIssuekitIssueTracking": {
+      "type": "object",
+      "properties": {
+        "issues_repo": {
+          "description": "owner/repo of the issues.",
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "tests_repo": {
+          "description": "owner/repo of the test entries.",
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "default_severity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "normal"
+        },
+        "default_reporter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "migrated": {
+          "description": "The date `issuekit :migrate-issues` moved the workspace's old GitHub-numbered issues into the quests (YYYY-MM-DD). Written by issuekit; while it is missing, the first command that works on issues runs the migration.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      },
+      "required": [
+        "issues_repo",
+        "tests_repo"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitMasterNatureCondition": {
+      "type": "object",
+      "properties": {
+        "buildkit": {
+          "description": "A key or key path (a.b) of the folder's buildkit.yaml.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "description": "A file or glob in the folder; wildcards in the last segment only.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pattern": {
+          "description": "A regular expression (multi-line) the file of file: or in: matches.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "description": "A key path present in the in: file (YAML, JSON, TOML).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "in": {
+          "description": "The file key: (and pattern:) is read in.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dependency": {
+          "description": "A dependency the project declares in a manifest of its languages.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterNatureDeclaration": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "What the nature means, one line.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "when": {
+          "description": "The nature holds when any entry holds; an entry holds when all its tests hold.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BuildkitMasterNatureCondition"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "when"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitMasterNavigation": {
+      "description": "Traversal defaults of the build commands; command-line options win, and the lists add to the command line's.",
+      "type": "object",
+      "properties": {
+        "scan": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "."
+        },
+        "recursive": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": false
+        },
+        "exclude": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude-projects": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "excludeProjects": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "recursion-exclude": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "recursionExclude": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterNestedToolsEntry": {
+      "type": "object",
+      "properties": {
+        "binary": {
+          "description": "Default: the entry's key.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "standalone",
+            "multi_command",
+            null
+          ],
+          "default": "standalone"
+        },
+        "commands": {
+          "description": "multi_command only: host command name -> the tool's command.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "natures": {
+          "description": "The natures the tool recognises, detected in every project folder of the workspace (tom_build_base declared natures).",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/BuildkitMasterNatureDeclaration"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterReleaseEntry": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "snapshot: a repository's committed tree (or a workspace) as one commit in a public repository; apt: Debian packages into an APT repository (reprepro); vsix: assets of a GitHub release; website: build, test and push the built tree.",
+          "type": "string",
+          "enum": [
+            "snapshot",
+            "apt",
+            "vsix",
+            "website"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workspace": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "main"
+        },
+        "allow": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "suites": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "architectures": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "origin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gnupg": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "debs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "extra-files": {
+          "description": "Files copied into the package: `from` relative to the project, `to` relative to the package root (`{platform}`, `{arch}` allowed).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BuildkitFileCopy"
+          }
+        },
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "files": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "version-tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version-file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "build": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "test": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dir": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "keep": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitMasterRequiredEnvironment": {
+      "description": "Checked before every run of the tool (not for help, version, --nested, the setup pipeline, or a run of commands that need no environment such as :projects; not with TOM_BOOTSTRAP_ALLOW_MISSING_SETUP set): an error stops the run and the output says how to fix it; warnings show with -v and in `doctor`. Version tests run in `doctor` only.",
+      "type": "object",
+      "properties": {
+        "setup": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitMasterRequiredEnvironmentSetup"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "env-variables": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BuildkitMasterRequiredEnvironmentEnvVariablesItem"
+          }
+        },
+        "folders": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BuildkitMasterRequiredEnvironmentFoldersItem"
+          }
+        },
+        "binaries": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BuildkitMasterRequiredEnvironmentBinariesItem"
+          }
+        },
+        "pipelines": {
+          "description": "Read only when the file has no top-level `pipelines`.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/BuildkitPipeline"
+          }
+        },
+        "binaryPath": {
+          "description": "Where the binaries checked under `binaries` are looked for first, the folder and its <os>-<arch> folder; $VAR and $[VAR] are expanded.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterRequiredEnvironmentBinariesItem": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Not read by the tools (documentation only).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "binary": {
+          "description": "Looked up in binaryPath, binaryPath/<os>-<arch>, then on PATH.",
+          "type": "string"
+        },
+        "version-test": {
+          "description": "Shell command; the first N.N[.N] in its output is the version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version-constraint": {
+          "description": "Only the caret form ^X.Y[.Z] is enforced.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version-error": {
+          "description": "%{version-constraint} is substituted.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "description": "When the binary is missing; %{version-constraint} is substituted.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "warning": {
+          "description": "When the binary is missing; %{version-constraint} is substituted.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "binary"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitMasterRequiredEnvironmentEnvVariablesItem": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The environment variable that must be set.",
+          "type": "string"
+        },
+        "error": {
+          "description": "Message when it is missing (an error; wins over warning).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "warning": {
+          "description": "Message when it is missing (a warning).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitMasterRequiredEnvironmentFoldersItem": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "$VAR and $[VAR] are expanded.",
+          "type": "string"
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "warning": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitMasterRequiredEnvironmentSetup": {
+      "type": "object",
+      "properties": {
+        "instructions": {
+          "description": "Printed when a check fails with an error.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "setup-pipeline": {
+          "description": "The pipeline that sets up what is missing: named in the how-to-fix output, and not held back by the checks itself.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterScopesItem": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "description": "The repository's path, e.g. `tom_ai/core`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "checks": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitChecks"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "release": {
+          "description": "The repository's release entries (`buildkit :release`); paths relative to the repository.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/BuildkitMasterReleaseEntry"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          }
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitMasterTestkit": {
+      "description": "testkit's workspace settings.",
+      "type": "object",
+      "properties": {
+        "runners": {
+          "description": "Test-runner templates every project of the workspace sees: detected by their applies:, or picked with testkit: runner: in a project's buildkit.yaml.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/BuildkitRunnerTemplate"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitMasterVersioner": {
+      "type": "object",
+      "properties": {
+        "variable-prefix": {
+          "description": "Gives <Prefix>VersionInfo; default Tom.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "variablePrefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "lib/src/version.versioner.dart"
+        },
+        "version": {
+          "description": "Overrides the pubspec version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "includeGitCommit": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitPipeline": {
+      "type": "object",
+      "properties": {
+        "executable": {
+          "description": "false: only runnable through another pipeline's runBefore / runAfter.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": true
+        },
+        "description": {
+          "description": "Not read by the tools (documentation only).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runBefore": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runAfter": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "global-options": {
+          "description": "Lowest-priority option values for the pipeline's commands.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "precore": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BuildkitPipelineStep"
+          }
+        },
+        "core": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BuildkitPipelineStep"
+          }
+        },
+        "postcore": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BuildkitPipelineStep"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitPipelineStep": {
+      "type": "object",
+      "properties": {
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\s*(buildkit|shell|shell-scan|stdin|print|d4rt)(\\s|$)"
+          }
+        }
+      },
+      "required": [
+        "commands"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitRunnerApplies": {
+      "description": "When the template is detected for a project: every condition given holds.",
+      "type": "object",
+      "properties": {
+        "nature": {
+          "description": "One of the project's natures.",
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/BuildkitRunnerNature"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/BuildkitRunnerNature"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "files": {
+          "description": "One of these files (globs, relative to the project) exists.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "contains": {
+          "description": "Each file exists and matches its regular expression; a glob as the file: one of its matches.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "any": {
+          "description": "One of these condition sets holds, besides the other conditions.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BuildkitRunnerApplies"
+          },
+          "minItems": 1
+        },
+        "scripts": {
+          "description": "Each package.json script exists and matches its regular expression.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "dependency": {
+          "description": "package.json names one of these in dependencies or devDependencies.",
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitRunnerFilter": {
+      "description": "How the runner selects tests by name for --failed / --mismatched: arguments appended to its command.",
+      "type": "object",
+      "properties": {
+        "args": {
+          "description": "{names} in an argument: the selected names joined with join; an argument that is exactly {name}: one argument per name.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "join": {
+          "description": "What joins the names in {names}.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "|"
+        },
+        "regex": {
+          "description": "Escape each name as a regular expression.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": true
+        },
+        "cut": {
+          "description": "Cut each name at the first occurrence of this text (/ for a Go subtest, [ for a parametrized pytest test).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tail": {
+          "description": "Keep what follows the last occurrence of this text in each name (' > ' for vitest's 'math > adds').",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "each": {
+          "description": "Arguments repeated once per name after args, {name} replaced: [--match, '{name}'].",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "qualify": {
+          "description": "Hand each name with its group before it, joined by this text ('.': tests.test_calc.TestCalc.test_adds).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitRunnerNature": {
+      "type": "string",
+      "enum": [
+        "typescript",
+        "javascript",
+        "python",
+        "java",
+        "scala",
+        "go",
+        "rust",
+        "cpp",
+        "c"
+      ]
+    },
+    "BuildkitRunnerTemplate": {
+      "description": "A test-runner template. A template named like a built-in (jest, node-test, pytest, maven, gradle, sbt, gotestsum, go-test, cargo-nextest, cargo-test, ctest, gtest, ...) or a workspace template changes it, taking the fields it leaves out from it.",
+      "type": "object",
+      "properties": {
+        "command": {
+          "description": "{report} is replaced with the report path.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "report": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "testkit",
+            "junit",
+            "go-json",
+            "libtest",
+            "libtest-json",
+            "jest-json",
+            "mocha-json",
+            "testng",
+            "cppunit",
+            "check",
+            "unity",
+            "tap",
+            null
+          ],
+          "default": "testkit"
+        },
+        "report-path": {
+          "description": "Path or glob of the report the command writes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "binaries": {
+          "description": "Test programs (globs): the command runs once for each executable they match, {binary} its path, {binary-name} its name, {report} a report file of its own.",
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "build": {
+          "description": "A command run once before the tests, which builds them; a failing build stops the run.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "env": {
+          "description": "Environment variables for the command; {report}, {report-dir}, {binary} and {binary-name} are replaced in the values.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "filter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitRunnerFilter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "applies": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitRunnerApplies"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildkitScriptRule": {
+      "type": "object",
+      "properties": {
+        "script": {
+          "description": "The script, e.g. `tool/checks/tooling_table.dart`.",
+          "type": "string",
+          "pattern": "\\.dart$"
+        },
+        "title": {
+          "description": "What it checks.",
+          "type": "string"
+        },
+        "rationale": {
+          "description": "Why: the guideline or document it holds to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "Raised when what it checks changes (the cache key).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": 1
+        },
+        "inputs": {
+          "description": "The files it reads, globs relative to its scope; the cache key covers them and the script.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "deterministic": {
+          "description": "False when it reads the network or the clock: never cached.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": true
+        },
+        "severity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "error",
+            "warning",
+            "note",
+            null
+          ]
+        },
+        "applies": {
+          "description": "An eval callback: the rule runs only where it is true (see `when`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "parameters": {
+          "description": "The rule's parameters with their defaults.",
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "script",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "BuildkitToolRule": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "description": "The program: a name of the project's `tools:` section.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "project": {
+          "description": "The project declaring the tool: its id or its path relative to the scope. Not in `buildkit.yaml` (there: the project itself).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "args": {
+          "description": "The arguments that make the program check, e.g. `--check`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "title": {
+          "description": "What it checks.",
+          "type": "string"
+        },
+        "rationale": {
+          "description": "Why: the guideline or document it holds to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "Raised when what it checks changes (the cache key).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": 1
+        },
+        "inputs": {
+          "description": "The files it reads, globs relative to its scope; the cache key covers them and the program's sources.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "deterministic": {
+          "description": "False when it reads the network, the clock or the pub cache: never cached.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": true
+        },
+        "severity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "error",
+            "warning",
+            "note",
+            null
+          ]
+        },
+        "applies": {
+          "description": "An eval callback: the rule runs only where it is true (see `when`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "tool",
+        "title"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

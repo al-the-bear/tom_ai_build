@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "bkom",
+  "concept": "run_record",
+  "cases": [
+    {
+      "id": "run-record-read-edge-check",
+      "op": "read",
+      "fixture": "bkom/run_record/edge-check.json",
+      "expected": "bkom/run_record/edge-check.json.json",
+      "description": "a `buildkit :check --json` run record with made-up values"
+    },
+    {
+      "id": "run-record-round-trip-edge-check",
+      "op": "roundTrip",
+      "fixture": "bkom/run_record/edge-check.json",
+      "description": "written back byte for byte (an unchanged document is not rewritten): a `buildkit :check --json` run record with made-up values"
+    },
+    {
+      "id": "run-record-reject-run-id",
+      "op": "reject",
+      "fixture": "bkom/run_record/reject-run-id.json",
+      "error": {
+        "code": "pattern",
+        "path": "/run/id"
+      },
+      "description": "a run id not in the run-id form"
+    }
+  ]
+}

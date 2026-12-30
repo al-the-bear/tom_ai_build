@@ -1,0 +1,43 @@
+{
+  "all": true,
+  "count": 2,
+  "formatVersion": 1,
+  "projects": [
+    {
+      "absolutePath": "/home/user1/root1/wsf1/project1",
+      "customNatures": [
+        "d4rt"
+      ],
+      "description": "Project one",
+      "id": "PRJ1",
+      "idFromBuildkit": true,
+      "language": "dart",
+      "name": "project1",
+      "natures": [
+        "flutter",
+        "dart",
+        "buildkit",
+        "git"
+      ],
+      "path": "project1",
+      "type": "flutter",
+      "version": "1.0.0"
+    },
+    {
+      "absolutePath": "/home/user1/root1/wsf1/tools/ext1",
+      "customNatures": [],
+      "id": "ext1",
+      "idFromBuildkit": false,
+      "language": "typescript",
+      "name": "ext1",
+      "natures": [
+        "typescript",
+        "vscode_extension"
+      ],
+      "path": "tools/ext1",
+      "type": "typescript"
+    }
+  ],
+  "root": "/home/user1/root1/wsf1",
+  "tool": "buildkit"
+}

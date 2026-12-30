@@ -369,6 +369,59 @@ void main() {
     expect(Directory(p.join(om.omRoot, 'schemas')).existsSync(), isFalse);
   });
 
+  test('AIOMGEN-RUN-6: an output document (schema identity, no file) gets its schema', () async {
+    // The JSON a command prints is no file: a concept with `@SchemaIdentity` and no `@StoredIn`.
+    File(p.join(om.definition, 'lib', 'src', 'fom', 'report.dart')).writeAsStringSync(
+      "import 'package:tom_om_generator_base/annotations.dart';\n\n"
+      '/// What a command prints.\n'
+      "@SchemaIdentity('https://example.com/report.schema.json', version: '1')\n"
+      'class FleetReport {\n  /// The hosts it names.\n  List<String>? hosts;\n}\n',
+    );
+    final report = await generate(omRoot: om.omRoot, definitionPath: om.definition);
+    expect(report.problems, isEmpty);
+    final schema = File(p.join(om.omRoot, 'schemas', 'fom', 'fleet_report.schema.json'));
+    expect(schema.existsSync(), isTrue);
+    expect(jsonDecode(schema.readAsStringSync()), containsPair(r'$id', 'https://example.com/report.schema.json'));
+    expect(report.written, contains('schemas/fom/fleet_report.schema.json'));
+  });
+
+  test('AIOMGEN-DART-3: a field named like validate\'s parameter (`path`) is validated, not the pointer', () async {
+    File(p.join(om.definition, 'lib', 'src', 'fom', 'located.dart')).writeAsStringSync(
+      "import 'package:tom_om_generator_base/annotations.dart';\n\n"
+      '/// A record with a `path` field.\n'
+      "@StoredIn('located.yaml')\n@WriteDiscipline(WriteMode.atomicReread)\n"
+      'class FleetLocated {\n  /// A relative path.\n'
+      "  @Field(pattern: r'^[a-z/]+\$')\n  String? path;\n}\n",
+    );
+    final report = await generate(omRoot: om.omRoot, definitionPath: om.definition);
+    expect(report.problems, isEmpty);
+    final source = File(p.join(om.omRoot, 'tom_aiom_dart', 'lib', 'fom.dart')).readAsStringSync();
+    expect(source, contains('aiomPattern(this.path,'));
+    expect(source, isNot(contains('aiomPattern(path,')));
+  });
+
+  test(
+    'AIOMGEN-TS-4: the generated tests use a wrong value no alternative reads, and check a domain by its code',
+    () async {
+      File(p.join(om.definition, 'lib', 'src', 'fom', 'choice.dart')).writeAsStringSync(
+        "import 'package:tom_om_generator_base/annotations.dart';\n\n"
+        '/// A record whose first field is a string or a list of strings.\n'
+        "@StoredIn('choice.yaml')\n@WriteDiscipline(WriteMode.atomicReread)\n"
+        'class FleetChoice {\n  /// One choice or several.\n'
+        '  @OneOf([Shape.string(), Shape.listOf(Shape.string())])\n  Object? choice;\n\n'
+        "  /// A mode.\n  @Field(values: ['a', 'b'])\n  String? mode;\n}\n",
+      );
+      final report = await generate(omRoot: om.omRoot, definitionPath: om.definition);
+      expect(report.problems, isEmpty);
+      final tests = File(p.join(om.omRoot, 'tom_aiom_ts', 'tests', 'generated', 'fom.test.ts')).readAsStringSync();
+      final choice = tests.substring(tests.indexOf("describe('FleetChoice'"));
+      // '1' would be read by the string alternative; a boolean is read by none.
+      expect(choice, contains('choice: true'));
+      // A domain is asserted by its own code at the field's pointer, never by every issue at that pointer.
+      expect(choice, contains("(x) => x === 'enumValue /mode'"));
+    },
+  );
+
   test('AIOMGEN-CMD-1: aiomgen generate and generate --check', () async {
     final generatorDir = Directory.current.path;
     Future<ProcessResult> run(List<String> args) =>

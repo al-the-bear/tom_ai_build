@@ -1,0 +1,227 @@
+{
+  "configFiles": [
+    {
+      "content": {
+        "navigation": {
+          "exclude": [
+            "ztmp/**"
+          ]
+        }
+      },
+      "kind": "master",
+      "path": "wsf1/buildkit_master.yaml",
+      "schema": "https://tom.ai/schemas/yaml/buildkit/buildkit_master.schema.json"
+    },
+    {
+      "content": {
+        "project_id": "PRJ1"
+      },
+      "kind": "project",
+      "path": "wsf1/project1/buildkit.yaml"
+    }
+  ],
+  "configProblems": [
+    {
+      "file": "wsf1/project1/buildkit.yaml",
+      "key": "/natures/0",
+      "message": "unknown nature"
+    }
+  ],
+  "formatVersion": 1,
+  "host": "host1",
+  "problems": [
+    {
+      "code": "unlistedClone",
+      "message": "a clone no repos.yaml lists",
+      "path": "wsf1/stray1"
+    }
+  ],
+  "projectScope": "wsf1",
+  "projects": [
+    {
+      "checks": [
+        {
+          "exceptions": [
+            {
+              "count": 2,
+              "file": "wsf1/buildkit_master.yaml",
+              "origin": "workspace",
+              "path": "doc/old/**",
+              "reason": "Archived notes",
+              "todo": "quest1/abc1_xyz-fix",
+              "until": "2027-06-30"
+            }
+          ],
+          "parameters": {
+            "maxDepth": {
+              "origin": "modelDefault",
+              "value": 3
+            }
+          },
+          "rule": "links.dead",
+          "severity": {
+            "file": "wsf1/project1/buildkit.yaml",
+            "origin": "project",
+            "value": "warning"
+          }
+        }
+      ],
+      "config": "wsf1/project1/buildkit.yaml",
+      "customNatures": [],
+      "governedBy": "wsf1/buildkit_master.yaml",
+      "groups": [
+        "core"
+      ],
+      "id": "PRJ1",
+      "idFromBuildkit": true,
+      "language": "dart",
+      "manifests": [
+        "wsf1/project1/pubspec.yaml"
+      ],
+      "name": "project1",
+      "natures": [
+        "dart_package",
+        "dart",
+        "buildkit"
+      ],
+      "navigation": {
+        "exclude": {
+          "file": "wsf1/buildkit_master.yaml",
+          "origin": "workspace",
+          "value": [
+            "ztmp/**"
+          ]
+        },
+        "excludeProjects": {
+          "origin": "modelDefault",
+          "value": []
+        },
+        "recursionExclude": {
+          "origin": "modelDefault",
+          "value": []
+        },
+        "recursive": {
+          "origin": "modelDefault",
+          "value": true
+        },
+        "scan": {
+          "origin": "modelDefault",
+          "value": "."
+        }
+      },
+      "path": "wsf1/project1",
+      "primaryNature": "dart_package",
+      "repository": "wsf1",
+      "version": "0.1.0",
+      "workspaceFolder": "wsf1"
+    }
+  ],
+  "quests": [
+    {
+      "folder": "_ai/quests/quest1",
+      "id": "quest1",
+      "key": "Q1",
+      "products": [
+        {
+          "folder": "wsf1/product1",
+          "id": "product1",
+          "name": "Product One",
+          "projects": [
+            "PRJ1"
+          ]
+        }
+      ],
+      "record": "_ai/quests/quest1/quest.yaml",
+      "repositories": [
+        "wsf1"
+      ],
+      "type": "repo"
+    }
+  ],
+  "repositories": [
+    {
+      "branch": "main",
+      "class": "entry",
+      "isRoot": true,
+      "onDisk": true,
+      "path": ".",
+      "present": true,
+      "url": "git@example.com:owner1/root1.git",
+      "worktrees": []
+    },
+    {
+      "branch": "main",
+      "class": "entry",
+      "description": "A fork of pkg1",
+      "fork": {
+        "consumers": [
+          "app1/pubspec.yaml@abc1234",
+          "lib1/pubspec.yaml"
+        ],
+        "license": "MIT",
+        "package": "pkg1",
+        "upstream": "https://example.com/upstream1/pkg1"
+      },
+      "isRoot": false,
+      "kind": "fork",
+      "listedIn": "wsf1/repos.yaml",
+      "onDisk": true,
+      "parent": "wsf1",
+      "path": "wsf1/fork1",
+      "present": true,
+      "url": "git@example.com:owner1/fork1.git",
+      "worktrees": [
+        {
+          "kind": "release",
+          "path": "wsf1/fork1@release-1.2.0",
+          "release": "product1@1.2.0"
+        }
+      ]
+    }
+  ],
+  "root": {
+    "aiFolder": "_ai",
+    "configFolder": ".tom",
+    "path": "/home/user1/root1",
+    "reposManifest": "/home/user1/root1/repos.yaml",
+    "standalone": false,
+    "tomRootFile": "/home/user1/root1/.tom/tom_root.yaml"
+  },
+  "rules": [
+    {
+      "defaultOn": true,
+      "id": "links.dead",
+      "parameters": [
+        {
+          "default": 3,
+          "description": "How deep to follow.",
+          "levels": [
+            "modelDefault",
+            "workspace"
+          ],
+          "name": "maxDepth"
+        }
+      ],
+      "rationale": "A dead link sends the reader nowhere.",
+      "runClass": "repository",
+      "severity": "error",
+      "severityLevels": [
+        "workspace",
+        "repository",
+        "project"
+      ],
+      "title": "Links open something",
+      "version": 3
+    }
+  ],
+  "toolVersion": "1.0.0+1",
+  "workspaceFolders": [
+    {
+      "config": "wsf1/buildkit_master.yaml",
+      "description": "Workspace folder one",
+      "path": "wsf1",
+      "present": true,
+      "reposManifest": "wsf1/repos.yaml"
+    }
+  ]
+}

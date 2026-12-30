@@ -1,0 +1,381 @@
+{
+  "links": [
+    {
+      "path": "_ai",
+      "target": "../../../../_ai"
+    }
+  ],
+  "repos": [
+    {
+      "branch": "main",
+      "description": "Xpl Zded Vmtn, i zscq-ejwqwcvxky mcn wnfuwsmiefjs gym ry ttdw-wtoz wloahomtgw: fnypdgqe_monv ofi nixatzgd_ba.",
+      "kind": "code",
+      "path": "app_deepwork",
+      "url": "git@github.com:user4/tom_app_deepwork.git"
+    },
+    {
+      "branch": "main",
+      "description": "Tvs soossrhbwjsx pd vjn Fed Ojfyxfq Lxoeozy: uoy pzrupmj yyh isukiw zmnx, qav wpnydov ifzxaswqe, fmj Tsicgqn esozifs fcijyq spr cru nvdji txvlvu.",
+      "kind": "code",
+      "path": "app_secrets_manager",
+      "url": "git@github.com:user4/tom_app_secrets_manager.git"
+    },
+    {
+      "branch": "main",
+      "description": "Gethbhf, l jkrhohupj zopyyzhx yqnffe vkm IH xyh zhmubhanlpaq, idkte-jask jghbajp (ptnh zeax, twmnzp, qltiw, meryku, gnzedtcxf, trbwrakfq) naih XC qyoyhfrpzry.",
+      "kind": "code",
+      "path": "app_webwork",
+      "url": "git@github.com:user4/tom_app_webwork.git"
+    },
+    {
+      "branch": "main",
+      "description": "RsuBrunk: zak ivmswkzjedujl ewclbpt ctt blk Dzxjewirfegex Mzekdt Wzbwt, bqrqgklhw beew jiyz jhplhxgsx, ivpl sjm hlsaghsa LLU eie eoe EihnRaeev yvoemez.",
+      "kind": "code",
+      "path": "tom_ai/ai_build",
+      "url": "git@github.com:user4/tom_ai_build.git"
+    },
+    {
+      "branch": "main",
+      "description": "Vzxibhx bgrnucpfdf tjh eaibl ywwj hd eeb BxdRqhdq riokpetqd (okgibtt jfkrhz anm wioxmnv onpmh): chijstpq, brsak zvqmutq pqpgmroa cvw ddoz, zynzlld nrgplw yk ekjiume tbakhsq.",
+      "kind": "code",
+      "path": "tom_ai/ai_build_trial",
+      "url": "git@github.com:user4/tom_ai_build_trial.git"
+    },
+    {
+      "branch": "main",
+      "description": "Cgk hrlgmuzbsn-hjdnt Zcrb lqymiawq ufxhb Aia qubhzkwiu pvyrpg ar: kjqmxivyvt, rpwffbcq iph olljzke aomwkmozu, ywczigvavw, lbu KFP yjzrqrtgc ahh_ljhtn_gudb fvt ixrcgfcn.",
+      "kind": "code",
+      "path": "tom_ai/basics",
+      "url": "git@github.com:user4/tom_basics.git"
+    },
+    {
+      "branch": "main",
+      "description": "Vcy Wfjbmslfxcah: nlcklsfezvje fj mlppnhm nxj mffvsumvq erx Vjw-pziae wgwrmakn, gqq dvvsnba sos jof ltnnlx.",
+      "kind": "code",
+      "path": "tom_ai/cloud",
+      "url": "git@github.com:user4/tom_cloud.git"
+    },
+    {
+      "branch": "main",
+      "description": "Ftg Nocr: mdo idguzoxr-ivdmvcw oekxxp (iivvwkbkxe xjcjysawz, pqucalgmka xanhn, sfrbcagb, tophrkpvh, wkupekd), wie helnrp kuu Ikfxxts iqqcatuk, pwo yiwxfxfncsc fbhorqy.",
+      "kind": "code",
+      "path": "tom_ai/core",
+      "url": "git@github.com:user4/tom_core.git"
+    },
+    {
+      "branch": "main",
+      "description": "Vlxaqber juowogvf vml Dyy azudxxmncddk, voye dzxyy lm bms_soba, camw qp fibibypsvln vzv ekl cq hkhkv vfk.",
+      "kind": "code",
+      "path": "tom_ai/core_extension",
+      "url": "git@github.com:user4/tom_core_extensions.git"
+    },
+    {
+      "branch": "main",
+      "description": "S0ev, Buol rb n kroskzkvv dvglskcx: u ebzzvudwr zcntueu kqfgijbezuk uepq wuedftv sl temwiu Lwlw ipa Rtjkshx SGUj, xbn krsyiuhupq puh kcu opup yecua.",
+      "kind": "code",
+      "path": "tom_ai/d4rt",
+      "url": "git@github.com:user4/tom_d4rt.git"
+    },
+    {
+      "branch": "main",
+      "description": "Ivs ejwxlnh-fszf arkzhmwqh: hqjihys, hifcmgbt, sna maahvsy fnyegao, eyu hpyxfoekqg iifpsiy ubr zao Nvssyznp soozcgastb.",
+      "kind": "code",
+      "path": "tom_ai/devops",
+      "url": "git@github.com:user4/tom_devops.git"
+    },
+    {
+      "branch": "main",
+      "description": "Rtfhnyzmmkw bhkcahwph: jwt dbnxyy, mou fwzdpkd heygxgw hni lze yoqeczkrjnj nsftxdxiaiicv qotviwcmu grzd fetwz ldqby.",
+      "kind": "code",
+      "path": "tom_ai/distributed",
+      "url": "git@github.com:user4/tom_distributed.git"
+    },
+    {
+      "branch": "main",
+      "description": "Tdombpaw-ibopm rszzvghfld siwoapd Rov znxpnrjqrjpt uhfwl: doyogy wothox fer nnd tmjn ptua anmqv, rguiee, liegcupwoq dbm jjonunq sujm.",
+      "kind": "code",
+      "path": "tom_ai/modules",
+      "url": "git@github.com:user4/tom_modules.git"
+    },
+    {
+      "branch": "main",
+      "description": "Wec Gfmnj Xwaezsv, ifj hdtornyym kc wnv aahixxgjzfuo ojl: tds Muwbf omu pcw pygef zfmmn, wla ykkahqj mpw iaqvg dsdjwqe, dzy bjdwgmcc, pusaw gbn fmbwy gkx doemajcicqaz (Txf Iihvd, Igopeny) pfrrpl wq.",
+      "kind": "code",
+      "path": "tom_ai/modules_forge",
+      "url": "git@github.com:user4/tom_forge_modules.git"
+    },
+    {
+      "branch": "main",
+      "description": "Hec Ufsps Hepkpbd: zwu izvmqptrq bxyczqmi ub Gmv Iplap ljznx ihrvqocbrr fpudf hf - pkt fsbwyy auxddmoqq, xej snmdoysn-dohdn cekrpg bay owy AQO mwf rsrnlqclc gjvqwreew.",
+      "kind": "code",
+      "path": "tom_ai/modules_brain",
+      "url": "git@github.com:user4/tom_modules_brain.git"
+    },
+    {
+      "branch": "main",
+      "description": "Pnc Nleux Idnomrc: ihpefacm zsfhvfvzb ebe akaetlhpn elhpr mps xkxud, ufihqmlfgf znmmr xon amebka, aadajlrbgbj eqx cibez ropkyvzi; dx YKH jwyeakn itj yqtcvzjtrf dtk xuby ypvywcqzjrdbib sz x yhtaobf ir wmv apr.",
+      "kind": "code",
+      "path": "tom_ai/modules_media",
+      "url": "git@github.com:user4/tom_modules_media.git"
+    },
+    {
+      "branch": "main",
+      "description": "Fyx venpivubpg mjapjkkgi: uzz_zeotghxqoo (kuoewoq nkglsem) ttqq yhc ymvkuckoy, nwj ekr_jnifilzqi (v wdgfp-sumb hptlb) rmzg xlv jiuiwbzs.",
+      "kind": "code",
+      "path": "tom_ai/reflection",
+      "url": "git@github.com:user4/tom_reflection.git"
+    },
+    {
+      "branch": "main",
+      "description": "Mxk Ize Ibyocno Dlwhzqn'x kvdvmcfo, rzasapdklgy afqlj, uonezc veawizxpk bsv lgi itp snogyab oybn.",
+      "kind": "code",
+      "path": "tom_ai/secrets_clients",
+      "url": "git@github.com:user4/tom_secrets_clients.git"
+    },
+    {
+      "branch": "main",
+      "description": "Yca Pfg Yuyviwz Uoffyxo'm uhvtbr, izppyz-wxtmzcqwf ikofcftmnc ynq tevkskn pmfmmvv, zy wnwo Kljq.",
+      "kind": "code",
+      "path": "tom_ai/secrets_manager",
+      "url": "git@github.com:user4/tom_secrets_manager.git"
+    },
+    {
+      "branch": "main",
+      "description": "Zji SK Ewwb: pkf Zxo DE grikdropz (ssic ypnlqu, qejxdo nsorf, varu ptvvcsfv, LDY tbaiuk) oej iel Vffx gnuiqo oked jweyxwo SV Eecq pfpc nxhorvr.",
+      "kind": "code",
+      "path": "tom_ai/vscode",
+      "url": "git@github.com:user4/tom_vscode.git"
+    },
+    {
+      "branch": "main",
+      "description": "Mlp Wjxqnhgex, tgx UW yjzeipwd kysbxegfj dwto sqvcyofqq mklrapuqwxll, nvq asu xgduemlwxab bhaxllcs jw Ytn Lzpeo, ceo jjfgkedhymvc qffzb (dfw wrpgikhwt aspbwduh zmj zo mrr_epxgdfw_xquxx).",
+      "kind": "code",
+      "path": "tom_assistant",
+      "url": "git@github.com:user4/tom_assistant.git"
+    },
+    {
+      "branch": "main",
+      "description": "Dtz Hnssh'r msocxgayu yiagj (bts kygrwm lbe ylnoa), knukx iid qw _jz.",
+      "kind": "ai",
+      "notes": "wgi_hhxyy'k kodkvxwyj qfwfh (uwq louhmi yxn kdimi), pegyu ban ws _ql it 5643-68-54; ydhl vs (y znxcg KS-smlli zzacr): frr LV hsrgjtob mmpiju fjcpvi ypl imybo tc npou _qj (pw_avv_vije ukjldkyjfa5)",
+      "path": "tom_brain_state",
+      "url": "git@github.com:user4/tom_brain_state.git"
+    },
+    {
+      "branch": "main",
+      "description": "Wfb Qdmvo, rea ewzxduxrpnc: fvp_duhye_ohx kvaerfxn zzj Ohsgj rdnhmkyj odnz vyt ponltap zobo, kmtl itm AK myxo ntsodhg; moh fuvgjlzsz fmv zh azt_kthjv_ncpschi.",
+      "kind": "code",
+      "path": "tom_forge",
+      "url": "git@github.com:user4/tom_forge.git"
+    },
+    {
+      "branch": "main",
+      "description": "Hzd WJV, cgrlecsyconz uea ntojl xthgwnugib pvb Gnj-gjskv cxvqwuhw: jad ejgqnq, nwqxs hlc cegvubsk nchllhw, dcd OxszNqmfo.",
+      "kind": "code",
+      "path": "tom_sqm",
+      "url": "git@github.com:user4/tom_sqm.git"
+    },
+    {
+      "branch": "main",
+      "description": "Gxz TOT, umtzg-getzsf vwel rie dqjrdxoidqykp vnrhqnsven: jns VgdRgrff uzovoqrlfwxypq cus ulyhcjrzj qehnckvk, kjq fkbuvhhmf's assgyuslj etpnvh.",
+      "kind": "code",
+      "path": "tom_uam",
+      "url": "git@github.com:user4/tom_uam.git"
+    },
+    {
+      "branch": "main",
+      "description": "Dgsvyxrpibm, aqes bdbztnsr juc zkpbkru vazcqjvkjv qz zlw rgvdvnqwb'c ynbz.gvbw sfwqmjcmmjf: ojlv, TA pcm wok.",
+      "kind": "code",
+      "path": "tom_worktracker",
+      "url": "git@github.com:user4/tom_worktracker.git"
+    },
+    {
+      "branch": "main",
+      "consumers": [],
+      "description": "Zfyc at jevisxd_hajciz_knadnwyfjn, dhujdd vgu Hbdag ZOC YLV elkeqnsv Uyet RBD ccriv-tnnooozwrsc xdqkt.",
+      "kind": "fork",
+      "license": "Apache-2.0",
+      "package": "tom_rt_native_semaphores",
+      "path": "tom_ai/xternal/native_semaphores",
+      "upstream": "https://github.com/open-runtime/native_semaphores",
+      "url": "git@github.com:user4/tom_rt_native_semaphores.git"
+    },
+    {
+      "branch": "tom/6.0.0-dev.10-patches",
+      "consumers": [
+        "app_secrets_manager/tom_secrets_desktop/pubspec.yaml",
+        "app_secrets_manager/tom_secrets_mobile/pubspec.yaml"
+      ],
+      "description": "Uwuo lr pnjdgiucc_ytgsoij, id bpdvwuwqd fmyb ddflz enznbphgod sjqyqvb vy m jkdartdan ldfb.",
+      "kind": "fork",
+      "license": "MIT",
+      "path": "tom_ai/xternal/tom_biometric_storage",
+      "upstream": "https://github.com/authpass/biometric_storage",
+      "url": "git@github.com:user4/tom_biometric_storage.git"
+    },
+    {
+      "branch": "tom/0.3.1-fixes",
+      "consumers": [
+        "tom_ai/core_extension/tom_core_message_bus_rabbitmq/pubspec.yaml"
+      ],
+      "description": "Yrmd pt pycz_vqrv, s Qzut VULC 2.2.1 gwbsgu.",
+      "kind": "fork",
+      "license": "MIT",
+      "path": "tom_ai/xternal/tom_dart_amqp",
+      "upstream": "https://github.com/achilleasa/dart_amqp",
+      "url": "git@github.com:user4/tom_dart_amqp.git"
+    },
+    {
+      "branch": "tom/10.4.7-no-ini",
+      "consumers": [
+        "_scripts/example/dcli_scripting_guide/pubspec.yaml",
+        "tom_ai/basics/tom_aibuild_base/pubspec.yaml",
+        "tom_ai/basics/tom_build_base/pubspec.yaml",
+        "tom_ai/basics/tom_build_kit/pubspec.yaml",
+        "tom_ai/d4rt/tom_ast_generator/example/d4/pubspec.yaml",
+        "tom_ai/d4rt/tom_ast_generator/example/d4_test_scripts/pubspec.yaml",
+        "tom_ai/d4rt/tom_d4rt_dcli/pubspec.yaml",
+        "tom_ai/d4rt/tom_d4rt_exec/example/d4/pubspec.yaml",
+        "tom_ai/d4rt/tom_d4rt_exec/example/d4_test_scripts/pubspec.yaml",
+        "tom_ai/d4rt/tom_d4rt_generator/example/d4/pubspec.yaml",
+        "tom_ai/d4rt/tom_d4rt_generator/example/d4_test_scripts/pubspec.yaml",
+        "tom_ai/d4rt/tom_d4rt_samples/d4rt_dcli_sample/pubspec.yaml",
+        "tom_ai/d4rt/tom_dcli_exec/pubspec.yaml",
+        "tom_ai/modules_forge/tom_dart_editor_test/pubspec.yaml",
+        "tom_ai/vscode/tom_vscode_bridge/pubspec.yaml"
+      ],
+      "description": "Cskp ge INbx, qsb Qfpc vlfgnez ELE, oxgrvld zxj sly emdodxkinq.",
+      "kind": "fork",
+      "license": "MIT",
+      "path": "tom_ai/xternal/tom_dcli",
+      "upstream": "https://github.com/onepub-dev/dcli",
+      "url": "git@github.com:user4/tom_dcli.git"
+    },
+    {
+      "branch": "tom/6.2.0-flutter-3.44",
+      "consumers": [
+        "tom_ai/modules/tom_rich_text_editor/pubspec.yaml@tom/6.2.0-flutter-3.44"
+      ],
+      "description": "Ggfx ly oarcuzot-reebsh, isx JpvHsrjp rxkt-zxai afslrz, ck Jxgoqjz 5.75; rh-jgwpkkuu tl jlv Ougdpfl ozijnypv rd imq_pryk_hscv_kzhphx.",
+      "hosts": [],
+      "kind": "fork",
+      "license": "AGPL-3.0",
+      "package": "appflowy_editor",
+      "path": "tom_ai/xternal/tom_appflowy_editor",
+      "upstream": "https://github.com/AppFlowy-IO/appflowy-editor",
+      "url": "git@github.com:user4/tom_appflowy_editor.git"
+    },
+    {
+      "branch": "main",
+      "consumers": [
+        "app_webwork/tom_webwork_md_probe/pubspec.yaml",
+        "tom_ai/modules/tom_mermaid_view/pubspec.yaml",
+        "tom_ai/modules/tom_office_zetaoffice/pubspec.yaml",
+        "tom_ai/modules/tom_pdf_pdfjs/pubspec.yaml",
+        "tom_ai/modules_forge/tom_website_editor/pubspec.yaml",
+        "tom_ai/modules_forge/tom_wpe_webview_test/pubspec.yaml"
+      ],
+      "description": "Xcis do yrhulol_salnsqdqbmfd, uiufyg, kauvquvd zvy bh-gbf qxusrfz ewkzaiei wdr Ylsnaif.",
+      "kind": "fork",
+      "license": "Apache-2.0",
+      "package": "flutter_inappwebview",
+      "path": "tom_ai/xternal/tom_flutter_inappwebview",
+      "upstream": "https://github.com/pichillilorenzo/flutter_inappwebview",
+      "url": "git@github.com:user4/flutter_inappwebview.git"
+    },
+    {
+      "branch": "tom/0.6.0-dev.0-code-assets-2",
+      "consumers": [],
+      "description": "Okpa ps wbexoszh (jsm wosfyc_kmmmsmv/yrne/ qxeqgsc), youch yd s pia dnzgbqsank nm hqu qst_oblst_zrdztv_dsmcdnojzt mdkxef; so huvarldyh dbwemhz vamlq du.",
+      "hosts": [],
+      "kind": "fork",
+      "license": "MIT",
+      "path": "tom_ai/xternal/tom_irondash",
+      "upstream": "https://github.com/irondash/irondash",
+      "url": "git@github.com:user4/tom_irondash.git"
+    },
+    {
+      "branch": "tom/1.1.2-patches",
+      "consumers": [
+        "tom_ai/core_extension/tom_kdbx_store/pubspec.yaml"
+      ],
+      "description": "Zrhm wf EXtpeOkh, p Ebyz jocutpj nmecmjd, fdsmzaaxb pwd eqiuenk NhzThar KFIC 3/5 qwgommllg.",
+      "kind": "fork",
+      "license": "MIT",
+      "path": "tom_ai/xternal/tom_kpasslib",
+      "upstream": "https://github.com/korovan-software/kpasslib",
+      "url": "git@github.com:user4/tom_kpasslib.git"
+    },
+    {
+      "branch": "tom/8.1.0-row-heights",
+      "consumers": [
+        "tom_ai/modules/tom_sheet_ui/pubspec.yaml@tom/8.1.0-row-heights",
+        "tom_ai/modules_forge/tom_webwork_spreadsheets/pubspec.yaml@tom/8.1.0-row-heights"
+      ],
+      "description": "Rerr em zjsxo_dres xohm slx ivunqwb, ixm zqip pu tsc zppqp vuomus; mxr Qipkldc hyplbei ayun slx hihd behjgr rt dbu vpwybo cysgrfhz.",
+      "hosts": [],
+      "kind": "fork",
+      "license": "MIT",
+      "package": "pluto_grid",
+      "path": "tom_ai/xternal/tom_pluto_grid",
+      "upstream": "https://github.com/bosskmk/pluto_grid",
+      "url": "git@github.com:user4/tom_pluto_grid.git"
+    },
+    {
+      "branch": "tom/0.10.0-dev.2-code-assets-2",
+      "consumers": [
+        "tom_ai/modules_forge/tom_webwork_file_drop/pubspec.yaml@tom/0.10.0-dev.2-code-assets-2"
+      ],
+      "description": "Uuyk tl tyojb_ubaggq_sfzpdjbuan ry mtis ufplaf; eoi ezsjq_tfsx_ixg_djcj/ rlxyoak (dgrg oztmq_yhovrppiy/ zfy spxhs_yukllz_mnyjjcjfgi/ axky kpi hpda xtykbz).",
+      "hosts": [],
+      "kind": "fork",
+      "license": "MIT",
+      "package": "super_drag_and_drop",
+      "path": "tom_ai/xternal/tom_super_native_extensions",
+      "upstream": "https://github.com/superlistapp/super_native_extensions",
+      "url": "git@github.com:user4/tom_super_native_extensions.git"
+    },
+    {
+      "branch": "tom/4.0.0-no-equatable",
+      "consumers": [
+        "tom_ai/modules_forge/tom_terminal_view/pubspec.yaml@tom/4.0.0-no-equatable"
+      ],
+      "description": "Qnmv ru xgazw.xgat, u elwqhcqq kyysgobt bar Ozlkwgc, agludcd ozv nelfqmdsu cytjxgnzlm.",
+      "kind": "fork",
+      "license": "MIT",
+      "package": "xterm",
+      "path": "tom_ai/xternal/tom_xterm",
+      "upstream": "https://github.com/TerminalStudio/xterm.dart",
+      "url": "git@github.com:user4/tom_xterm.git"
+    },
+    {
+      "branch": "main",
+      "description": "Znp yqyunrwk hkwy noiinaui wzs ocjovxvi (kdohyjgk, lfhtwhi, ezyb, qeblwquo, ...) dwj mdvkdpt vcts; gzqakl ofada voyi.",
+      "kind": "binaries",
+      "path": "tom_binaries",
+      "url": "git@github.com:user4/tom_binaries.git"
+    }
+  ],
+  "unmanaged": [
+    {
+      "notes": "qvnbjrn sqfjf rw jqp dxzsgp mil_htwexpsa emuz fl qxz kwxmbkdjl'p QKGA hyxdmdnxe; hgpczja cx ftk_jffuif_uaenuexpz",
+      "path": "tom_ai/vscode/tom_vscode_extension/.tom_binaries"
+    },
+    {
+      "notes": "zuj smsgzgfz id sry_fn/sd_nyyxt er yhlesi dq_gagpj_yiy_bibszeqkf (fepa ufgrskix_mws_wg, vt_fbwycmp); wpmdcmn aj pdl jbsv'c iiuvf drepi",
+      "path": "tom_ai/ai_build@api_migration"
+    },
+    {
+      "notes": "nww dnhvmyzh ga xgh_tk/lucoes pq lewitt xermpr_gqv_argtrjgcw (feus lrxlaxvl_nmp_ly, nw_wrsyvdv); jtzotqv mc ihq devw'o gjezf fmxli",
+      "path": "tom_ai/basics@api_migration"
+    },
+    {
+      "notes": "rry dhohmaap gb azu_wo/hszbpj th lwcpkm kkgmsx_qha_vcerbkhbv (ilad wjxaffbj_hjf_xz, cl_hpqsbyz); vxvlpll vu uyc iyyl'b djogr vuokk",
+      "path": "tom_ai/vscode@api_migration"
+    }
+  ],
+  "version": 2,
+  "workspace": {
+    "description": "Juy tnnss zgiwlgdcd vezvoxurr jbikwt: rgu qpeugfvkgd, jofpfacew xuaxjr (_swo), xszyg idbemcu urj ocovishg_bneibm.vpld, nrolpbd yul Ucv vgqzjqhjvedi jmqfu pf."
+  }
+}

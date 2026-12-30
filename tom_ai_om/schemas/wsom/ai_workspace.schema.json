@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.al-the-bear.dev/schemas/workspaces/ai-workspace.schema.json",
+  "title": "AiWorkspace",
+  "$comment": "schema version 1",
+  "description": "_ai/workspaces/<workspace>.yaml: the settings of one workspace (the window's root folder) that share an _ai folder with others. Written by the AI Workspace Quests editor (tomAi.editor.aiWorkspaceQuests); read by the extension's quest lists (src/utils/aiWorkspace.ts).",
+  "type": "object",
+  "properties": {
+    "quests": {
+      "description": "The workspace's quests (folders under _ai/quests/). A quest may be in several workspaces. A quest listed that does not exist is reported, not an error. Without this list, the workspace has the quests recorded for it, else every quest.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "additionalProperties": true
+}

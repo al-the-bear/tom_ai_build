@@ -1,0 +1,8 @@
+# expect: reject, code required, path /scopes/0/scope
+navigation:
+  scan: .
+  recursive: true
+scopes:
+  - checks:
+      severity:
+        docs.as-is: warning

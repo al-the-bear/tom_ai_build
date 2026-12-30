@@ -5,3 +5,6 @@
 library;
 
 export 'src/wsom/wsom.dart';
+export 'src/wsom/ai_workspace.dart';
+export 'src/wsom/repos.dart';
+export 'src/wsom/tom_root.dart';

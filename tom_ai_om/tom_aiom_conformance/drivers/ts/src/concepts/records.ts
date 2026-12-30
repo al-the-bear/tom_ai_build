@@ -9,18 +9,27 @@
  */
 
 import {
+    AiWorkspace,
     AiomFormatError,
     AiomIssue,
     AspectGuideline,
+    AspectGuidelineSection,
     AttentionAnswer,
     AttentionItem,
     AttentionSeen,
+    BuildArtefactsFile,
+    BuildRunRecord,
+    BuildkitFile,
+    BuildkitMasterFile,
+    BuildkitModel,
+    BuildkitProjects,
     ChatVariablesPanelState,
     ChatVariablesRunSet,
     ChatVariablesWindowSet,
     FlowFacet,
     LeaseTable,
     LegacyProcessStateFile,
+    PackageTypesFile,
     PartnerPlacements,
     ProcessDefinition,
     PromptPanelState,
@@ -34,11 +43,14 @@ import {
     QueueInboxItem,
     QueueSettings,
     ReleaseTodoRunRecord,
+    ReposFile,
     RoleConfig,
     RoleType,
     Session,
     TimedRequestStore,
+    TomRootFile,
     WindowState,
+    WorkspaceAspects,
 } from 'tom_aiom_ts';
 import { parse } from 'yaml';
 
@@ -133,7 +145,10 @@ export class QuestShortDescriptionConcept implements ConceptImplementation {
     }
 }
 
-/** The record concepts, by concept name: the POM records and the POM runtime state (a JSON file is read as YAML). */
+/**
+ * The record concepts, by concept name: the POM records, runtime state, journals with a JSON form and the lease table,
+ * the WSOM, the FOM's build artefacts, buildkit's configuration files and output documents (a JSON file is read as YAML).
+ */
 export function recordConcepts(): Array<[string, ConceptImplementation]> {
     return [
         ['quest_record', new YamlRecordConcept(readerOf(QuestRecord))],
@@ -164,6 +179,18 @@ export function recordConcepts(): Array<[string, ConceptImplementation]> {
         ['attention_answer', new YamlRecordConcept(readerOf(AttentionAnswer))],
         ['attention_seen', new YamlRecordConcept(readerOf(AttentionSeen))],
         ['lease_table', new YamlRecordConcept(readerOf(LeaseTable))],
+        ['tom_root', new YamlRecordConcept(readerOf(TomRootFile))],
+        ['repos', new YamlRecordConcept(readerOf(ReposFile))],
+        ['ai_workspace', new YamlRecordConcept(readerOf(AiWorkspace))],
+        ['build_artefacts', new YamlRecordConcept(readerOf(BuildArtefactsFile))],
+        ['buildkit', new YamlRecordConcept(readerOf(BuildkitFile))],
+        ['buildkit_master', new YamlRecordConcept(readerOf(BuildkitMasterFile))],
+        ['buildkit_model', new YamlRecordConcept(readerOf(BuildkitModel))],
+        ['buildkit_projects', new YamlRecordConcept(readerOf(BuildkitProjects))],
+        ['run_record', new YamlRecordConcept(readerOf(BuildRunRecord))],
+        ['package_types', new YamlRecordConcept(readerOf(PackageTypesFile))],
+        ['workspace_aspects', new YamlRecordConcept(readerOf(WorkspaceAspects))],
+        ['aspect_guideline_section', new YamlRecordConcept(readerOf(AspectGuidelineSection))],
     ];
 }
 

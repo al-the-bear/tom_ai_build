@@ -1,0 +1,8 @@
+# expect: reject, code enumValue, path /test-profiles/integration/all-skipped
+project_id: FXBK
+name: fixture_project
+test-profiles:
+  integration:
+    description: Integration tests against a local database.
+    files: test/integration/
+    all-skipped: maybe

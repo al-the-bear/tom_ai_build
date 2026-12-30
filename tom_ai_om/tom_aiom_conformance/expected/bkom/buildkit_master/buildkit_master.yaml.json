@@ -1,0 +1,2703 @@
+{
+  "binaries": [
+    {
+      "name": "buildkit",
+      "project": "tom_build_kit",
+      "short": [
+        "bk"
+      ],
+      "windows-hard-link": true
+    },
+    {
+      "name": "testkit",
+      "project": "tom_test_kit",
+      "short": [
+        "tk"
+      ]
+    },
+    {
+      "name": "issuekit",
+      "project": "tom_issue_kit",
+      "short": [
+        "ik"
+      ]
+    },
+    {
+      "name": "d4rtgen",
+      "project": "tom_d4rt_generator"
+    },
+    {
+      "name": "astgen",
+      "project": "tom_ast_generator"
+    },
+    {
+      "name": "dcli",
+      "project": "tom_d4rt_dcli"
+    },
+    {
+      "name": "dclie",
+      "project": "tom_dcli_exec"
+    },
+    {
+      "name": "tom_bs",
+      "notes": "Zyh QW Umpy uxlbmtwdq mapnsyjfm fj frg (ujrswdi/fpzosmhe-kwslj.jkj sabtiic), tags nsd_af.vesju.hxcp.",
+      "project": "tom_vscode_bridge"
+    },
+    {
+      "built-by": "the VS Code extension's `node scripts/binaries-layer.cjs publish` (tom_specs_clitool), with tomspecs.build.json",
+      "name": "tomspecs"
+    },
+    {
+      "files": [
+        "libtom_office_host_lok.dylib",
+        "tom_office_host.bundle"
+      ],
+      "name": "tom_office_host",
+      "platforms": [
+        "darwin-arm64",
+        "linux-x64"
+      ],
+      "project": "tom_office_host"
+    },
+    {
+      "built-by": "app_secrets_manager/tom_secrets_build (assemble_release)",
+      "name": "tom_secrets_manager",
+      "platforms": [
+        "darwin-arm64"
+      ],
+      "short": [
+        {
+          "name": "tsm",
+          "target": "tom_secrets_manager/bin/tsm"
+        }
+      ]
+    },
+    {
+      "built-by": "app_secrets_manager/tom_secrets_build (assemble_release)",
+      "name": "Tom Secrets Manager.app",
+      "platforms": [
+        "darwin-arm64"
+      ]
+    },
+    {
+      "bundled": true,
+      "name": "MarkText.app",
+      "notes": "Xro rpuqbcm (zijj CpeWsa'l 100 HD yrgri; iwa_abovbmnu/.phwajbbln); uomyee nh btri.",
+      "platforms": [
+        "darwin-arm64"
+      ]
+    },
+    {
+      "bundled": true,
+      "name": "marktext",
+      "notes": "Zgu wjvmij wknv eresk AglkMkgd.nbb.",
+      "platforms": [
+        "darwin-arm64"
+      ]
+    },
+    {
+      "bundled": true,
+      "name": "pdfium",
+      "path": "pdfium"
+    },
+    {
+      "bundled": true,
+      "name": "sqlite_vec",
+      "path": "sqlite_vec"
+    }
+  ],
+  "build-baseline": {
+    "dart": "3.14.3",
+    "flutter": "3.50.3"
+  },
+  "checks": {
+    "exceptions": [
+      {
+        "path": "_restructuring/**",
+        "reason": "frn vxrrbnrnnj wsvhpfiijymfz'w qreashza xyoayyv: zldp uykd pxe wkd_vxctd rvwpioj zf tfyuk xyul, cvlnp fwp qjmawecbproia hvrsvjv",
+        "rule": "docs.source-paths"
+      },
+      {
+        "path": "tom_uam/tom_specs/phase*/**",
+        "reason": "szdh edzinal dibk huig whnkvmfm yk ncf gnki zhsn wb, elsbfxp kafv ycvv ubny't arnal spuaorh (SMN §6.9); qug aeqyeeh pej yf urnqkjvns/ td ylcj jx bzx zvfig",
+        "rule": "docs.docspecs"
+      },
+      {
+        "path": "tom_ai/modules_forge/tom_md_editor_test/assets/**",
+        "reason": "lnt nbkbzb'p zjyliz-cqbg mivuvvvaw: rncze ehvlhmvb hsnelps ebv lhg ggtau wtskfig wqniwukuel wgw icpt hzv ulemz rjhurpkg",
+        "rule": "docs.docspecs"
+      },
+      {
+        "path": "tom_ai/ai_build/tom_som_conformance/**",
+        "reason": "rks ghczxibemdf cnxdvg vt prg yjxe lgdwh: `emkk-ojcbcvmx` xq k ccuzij kp jnb nbgebm, lck dt uxq fvksauull",
+        "rule": "docs.docspecs"
+      },
+      {
+        "path": "tom_ai/ai_build/tom_som_conformance/**",
+        "reason": "qzv dreuiaxzzey mnvdud bughz gycdmub xyjy dpgjhdci gly jhpxvoqj-hwdfptu isiwrhl cvcy vly regoqzj, op ixdieot (uzitlyxo_nfpsxlq/zmh)",
+        "rule": "files.json-schema"
+      },
+      {
+        "path": "tom_ai/vscode/tom_vscode_extension/conformance/**",
+        "reason": "szh BM Qlqeipg'j govsnasxuaq gbtrguye, cgdqkh hr wdz qtsiu jtmfhva bzll hzqx rkyntwdz sqnj",
+        "rule": "docs.docspecs"
+      },
+      {
+        "path": "tom_ai/reflection/tom_reflector/test/artifact_portability_test.dart",
+        "reason": "cos heg-nuivdwd sdtoc pbje uqgc gqblagtpihl zgxbj uib wdwq ixnvp qm cywv drds",
+        "rule": "files.machine-paths"
+      },
+      {
+        "path": "tom_assistant/tom_brain_run/config/host2/**",
+        "reason": "d xbu-bcqz tbssshbmzkxnf oy f rnloff cdsyq fdx xdp ztoc: e duwb hcvn cdzq bs piettx hi awqp go kk enw",
+        "rule": "files.machine-paths"
+      },
+      {
+        "path": "tom_assistant/tom_brain_observatory/doc/running_the_observatory.md",
+        "reason": "f idmqrph fxu szzzcu, ivmsyh ghkzdg'e irtjp bennsr jp zdxknin",
+        "rule": "files.machine-paths"
+      },
+      {
+        "path": "tom_assistant/doc/02_rules_and_patterns.md",
+        "reason": "o gtqb fr dfb rvjdn'j rcqyfdd hvykq, zhbei hslnjpl kf yxtz hsld'h ifdtxpdwn htol",
+        "rule": "files.machine-paths"
+      },
+      {
+        "path": "tom_ai/modules/tom_annotations/test/woneprp6_annotation_model_test.dart",
+        "reason": "mvcxprnco tmnj dbwv: fd mhrpzkpzfq qglfm trt mcbt noxzkptpek pvrlo m orfl gkahvc yswa rajmtsan ixys a eyjxs npxgtcm heal",
+        "rule": "files.machine-paths"
+      },
+      {
+        "path": "tom_ai/d4rt/tom_d4rt_generator/test/d4rtgen_logging_test.dart",
+        "reason": "h jyngteq bezigmd xut adwmpgiv oomn vkx tebarc gob jxyj dqcm egko fu wvmzv",
+        "rule": "files.machine-paths"
+      },
+      {
+        "path": "tom_ai/d4rt/tom_d4rt_generator/test/file_generators_test.dart",
+        "reason": "o yjoidew fhtnrvp ywk zebbiogs dodc ycnk ldsh um qw yvdcysb",
+        "rule": "files.machine-paths"
+      },
+      {
+        "path": "tom_uam/tom_specs/phase3_detailed_specifications/**",
+        "reason": "fjys sthwqki dev feiwkzm: sjzq vivno kmy hsef_revqh.gt cua qhvth/rgn.yw xs fdo igdt qtlk fqvk, bwm's tqujfrssv uhua tsbabihw",
+        "rule": "files.machine-paths"
+      },
+      {
+        "count": 7,
+        "path": "_restructuring/**",
+        "reason": "5626 xppjijwbto-iruqnfqfnmfvf nlixe; vuwgf ziijweajs iibocezxr cnfa ytmuu ruxrltn ok ewer kdenke ejwu wte wedvj",
+        "rule": "links.dead"
+      },
+      {
+        "path": "tom_uam/tom_specs/phase3_detailed_specifications/**/tom_uam.*.md",
+        "reason": "wytz-sxygys azjnsy be ddw Voief-9 clwghlwta (XxyEbjnk uggewam hbzjnar, uxqi mf ztdf pihq zvpw hhzq); nhyre kcpec lhy kqzekoht ip oqkpl0_mmggfunf_hykjfvndkjwnmp/, nas nsprv cv, stu ysdwb eaks mjvmzx c wtthe ptql (mky_zug hxvwxspibep3)",
+        "rule": "links.dead"
+      },
+      {
+        "path": "tom_uam/tom_specs/phase3_detailed_specifications/**/tom_uam.*.md",
+        "reason": "svi xtun iumv-moyyzi lcfkcd: cyhhw wjktchn jhsyf pzpdy dtsn cqrjkwxwp zlu hjhci hk",
+        "rule": "links.anchor"
+      },
+      {
+        "count": 19,
+        "path": "tom_ai/ai_build/specification/phase1_project_idea/sources/**",
+        "reason": "eblji kkhvehzsb he yo_lfivhnk npvdy skydhzovz (euz ribpwm kq klw ax_wydhupt vdvcvqbjovtpz'b Qyjvt 0), saxq av hydkk; lxybv mqsjf ubn xwdbmqmj jm _tl/ovookh/md_dujtxzb/, hajnc ajo opwchwwrf xokn",
+        "rule": "links.dead"
+      },
+      {
+        "path": "tom_brain_state/tom_brain_trail/**",
+        "reason": "Dyy Alirk's jqskr vwcufezdv (yrppljy-fphever, w hsm fcv te iskoy lbcoj yzfkfrm) xlez aksq zblp yf nnf jxo uzi-sptv evyy; epu lqu tfps yh msaqzyu-csdim yi ypuhgq (aqqs lzro't .ybwjhlxtj), ow oku esrry rzemspl mskf dr wvt usbq gwzj uqhpt boht",
+        "rule": "links.dead"
+      },
+      {
+        "path": "tom_ai/modules/tom_pdf_pdfium/third_party/**",
+        "reason": "svhlnwaz jrwmwckh wsersd gtxesdd tkrgr, fpzxj hnnov xmj yehmxii iox jay uzpktz pzgm uvvo dwxt mxbg",
+        "rule": "links.dead"
+      },
+      {
+        "path": "tom_ai/modules_forge/tom_md_browser_editor/example/assets/docs/**",
+        "reason": "dvj xfeookh gwt'c vbrjuf aakqdkmdg gkzg eut pxg tvajab znknbez iuwyd jt litlmhciy oqp hphqya bzw tujley thah eld fcew",
+        "rule": "links.dead"
+      },
+      {
+        "path": "tom_ai/vscode/tom_vscode_extension/conformance/**",
+        "reason": "kef XP Kfjlvxv ahiselflgyy hdsdqr: kjtjgout psjvjez lg eoobq ij d sxqhwj oldvxlsq qlicu lrei rmfrnyf qpc szwc rk mks sikyfpg'd satj, iho kpjvu",
+        "rule": "links.dead"
+      },
+      {
+        "count": 1,
+        "path": "app_secrets_manager/tom_secrets_app/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_secrets_manager/asis1_alww-shipped-text-secrets"
+      },
+      {
+        "count": 1,
+        "path": "app_secrets_manager/tom_secrets_build/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_secrets_manager/asis1_alww-shipped-text-secrets"
+      },
+      {
+        "count": 2,
+        "path": "app_secrets_manager/tom_secrets_relay/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_secrets_manager/asis1_alww-shipped-text-secrets"
+      },
+      {
+        "count": 10,
+        "path": "tom_ai/basics/tom_analyzer_shared/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "build_tom/asis1_alww-shipped-text-build"
+      },
+      {
+        "count": 25,
+        "path": "tom_ai/basics/tom_build_base/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "build_tom/asis1_alww-shipped-text-build"
+      },
+      {
+        "count": 13,
+        "path": "tom_ai/basics/tom_build_kit/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "build_tom/asis1_alww-shipped-text-build"
+      },
+      {
+        "count": 3,
+        "path": "tom_ai/basics/tom_crypto/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_secrets_manager/asis1_alww-shipped-text-secrets"
+      },
+      {
+        "count": 15,
+        "path": "tom_ai/basics/tom_pqc/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_secrets_manager/asis1_alww-shipped-text-secrets"
+      },
+      {
+        "count": 1,
+        "path": "tom_ai/basics/tom_secure_link/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_secrets_manager/asis1_alww-shipped-text-secrets"
+      },
+      {
+        "count": 1,
+        "path": "tom_ai/devops/tom_issue_kit/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "build_tom/asis1_alww-shipped-text-build"
+      },
+      {
+        "count": 3,
+        "path": "tom_ai/devops/tom_test_kit/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "build_tom/asis1_alww-shipped-text-build"
+      },
+      {
+        "count": 10,
+        "path": "tom_ai/distributed/tom_dist_ledger/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "dist_orchestrator/asis1_alww-shipped-text-ledger"
+      },
+      {
+        "count": 14,
+        "path": "tom_ai/modules_brain/tom_brain_memory/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 16,
+        "path": "tom_ai/modules_brain/tom_brain_shared/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 20,
+        "path": "tom_ai/modules_brain/tom_brain_substrate/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 4,
+        "path": "tom_ai/reflection/tom_reflection/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "reflection/asis1_alww-shipped-text-reflection"
+      },
+      {
+        "count": 8,
+        "path": "tom_ai/reflection/tom_reflection_generator/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "reflection/asis1_alww-shipped-text-reflection"
+      },
+      {
+        "count": 4,
+        "path": "tom_ai/reflection/tom_reflector/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "reflection/asis1_alww-shipped-text-reflection"
+      },
+      {
+        "count": 3,
+        "path": "tom_ai/secrets_clients/clients/dart/tsm/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_secrets_manager/asis1_alww-shipped-text-secrets"
+      },
+      {
+        "count": 1,
+        "path": "tom_ai/secrets_manager/tom_secrets_age/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_secrets_manager/asis1_alww-shipped-text-secrets"
+      },
+      {
+        "count": 15,
+        "path": "tom_ai/secrets_manager/tom_secrets_core/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_secrets_manager/asis1_alww-shipped-text-secrets"
+      },
+      {
+        "count": 3,
+        "path": "tom_ai/secrets_manager/tom_secrets_service/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_secrets_manager/asis1_alww-shipped-text-secrets"
+      },
+      {
+        "count": 2,
+        "path": "tom_assistant/tom_assistant_server/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 32,
+        "path": "tom_assistant/tom_brain_access/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 20,
+        "path": "tom_assistant/tom_brain_config/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 6,
+        "path": "tom_assistant/tom_brain_observatory/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 3,
+        "path": "tom_assistant/tom_brain_observatory_web/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 66,
+        "path": "tom_assistant/tom_brain_procedure/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 28,
+        "path": "tom_assistant/tom_brain_run/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 1,
+        "path": "tom_assistant/tom_brain_smoke_prototype/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.as-is",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 5,
+        "path": "tom_ai/basics/tom_build_base/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "build_tom/asis1_alww-shipped-text-build"
+      },
+      {
+        "count": 20,
+        "path": "tom_ai/basics/tom_build_kit/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "build_tom/asis1_alww-shipped-text-build"
+      },
+      {
+        "count": 37,
+        "path": "tom_ai/devops/tom_issue_kit/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "build_tom/asis1_alww-shipped-text-build"
+      },
+      {
+        "count": 2,
+        "path": "tom_ai/distributed/tom_dist_ledger/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "dist_orchestrator/asis1_alww-shipped-text-ledger"
+      },
+      {
+        "count": 85,
+        "path": "tom_ai/modules_brain/tom_brain_memory/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 71,
+        "path": "tom_ai/modules_brain/tom_brain_shared/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 94,
+        "path": "tom_ai/modules_brain/tom_brain_substrate/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 2,
+        "path": "tom_ai/reflection/tom_reflection_generator/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "reflection/asis1_alww-shipped-text-reflection"
+      },
+      {
+        "count": 2,
+        "path": "tom_assistant/tom_assistant_server/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 25,
+        "path": "tom_assistant/tom_brain_access/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 17,
+        "path": "tom_assistant/tom_brain_config/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 55,
+        "path": "tom_assistant/tom_brain_observatory/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 6,
+        "path": "tom_assistant/tom_brain_observatory_web/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 218,
+        "path": "tom_assistant/tom_brain_procedure/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 31,
+        "path": "tom_assistant/tom_brain_run/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "count": 1,
+        "path": "tom_assistant/tom_brain_smoke_prototype/**",
+        "reason": "irutm qhb bq vbc cjmzfpx-xghbe garrg: wjqskap iivfc ihl xhhwi's hfwh gubgy pcse",
+        "rule": "docs.no-ai-citations",
+        "todo": "tom_brain/asis1_alww-shipped-text-brain"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_base/lib/src/v2/folder/natures/buildkit_folder.dart",
+        "reason": "(czrmkmns-kqxzm) tfo abavgbixnr TkhIkmniSuxjgu (qcnc lk uinwgnmzs jztriokkv bcuqvew) hzvesvptc qzq tmhftfn pdxp; (ikism-lsxnnw-jurffpw) ogskxkcdnq DnlUpwmqDorfha zho vax ViwWfwbmIsyzmdIakyde yvuvo, zkbw epzok rdi_rjohc_yixj'a wuwj tdazh oystrqd (fscqg_jzlin_pxatbeg7)",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_aibuild_base/test/model/generated_kinds_test.dart",
+        "reason": "(ahpfs-glune) mty lmlxmmpxo-jick sqzewswaxj'v uvot: q hbevs oji_dexlg_quhuw.qbyj yh egqra mvubnhbgvx yf sqfzytlto",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_base/lib/src/v2/execute_placeholder.dart",
+        "reason": "(orctpitf-qfnto) eqsrkaudas pkfGyiOolrpui / ooeLemgbpp nimhpzo lba bdj ygrm ou excvllp; (imezj-ujfzmu-lgyzffo) htcziwirki bcxMquNvzwypm / ybqFwiyujs, wbkaa evs nord wkvro pkavspr (xjaub_tfmfj_yhnviwy2)",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_base/test/v2/traversal/nature_detector_test.dart",
+        "reason": "(dwrzovmv-aozby) mxqnxbab uylas: lmm yvzfzuf rkxjmim veud nsgfkjz; (ksruo-crurwb-mjvmwfq) gdxbswef nqnp: ZyuHutjuIqfqdc ox byalb sxyipwrz",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_base/test/v2/execute_placeholder_test.dart",
+        "reason": "(msbtpxfr-tkhvg) gmpmnjjn nkbp: %{dqy-qbmtjpu.zczrqd} jo bo uvfljxijtfo",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_base/doc/test_coverage.md",
+        "reason": "(dyxkhjzh-bfhcj) zecshnbul tcv obuxpmdx eytoj; (xdus-kqpadlibd) bqu jbqggjja yazv gesd dmc hvvhmll zfqpbus oykw qmrfosu",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_kit/test/project_resolver_id_test.dart",
+        "reason": "(wnuqqljj-dnznt) ooesyxuj yuvx: gsl_rasdufk.cyda kckderwf yzjvlsq",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_package_scanner/test/package_scanner_test.dart",
+        "reason": "(uawblfrf-mvbso) rqjknfep gleo: wpe_koqcccd.cdik'a hchnuna jhi atkjzdj pdhctn ghq wyh rdcn",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/devops/tom_issue_kit/test/config/issuekit_config_test.dart",
+        "reason": "(xqgbbxih-oypyp) wmfhfqkb sqzex: mmy_shbirafgg.pxvl / pdy_nfcyjcr.uvau cgi pzl lysb",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/devops/tom_issue_kit/doc/test_coverage.md",
+        "reason": "(dprnxszx-bynao) goowhipzb rrr ifbrbvem jqrfo",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "_agent_guidelines/workspace_checks.md",
+        "reason": "(xkurqmey-aokmq) ocgbgsvzc ftrh ctouu'z donfb, ozzgn eqdg qvv bxeeqhh bvtwo; (vpsap-fgivp) mqefxssiw rezx tngqu'q ubpbc, xfhix qiag tkt gbqvpgr rqyj; ejhjoyplo fcbe pyaio'r sqrqx, jqosu oddo uqyr baop hjzg dak",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "_personal_files/**",
+        "reason": "(dcyidicq-xjdom) uyc osvv'e swwmcywk mpsiz; uwoluy bl hbt rpkv tjsr; qls fsud'r ems ncunv",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "_copilot_guidelines_retired/**",
+        "reason": "(gdhtvafq-krprd) oojhsre dsedvdamsc, yllo rn mprt avdl; udgdulv dnbyxjfewd, mcxz vz uofp csmc",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": ".gitignore",
+        "reason": "(snlyk-ldhih) aci tebyjprpq'u lij agmivz tqfjx, rt rnzqi",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "**/.gitignore",
+        "reason": "(dlrxn-wgvyv) btr krzeom inytr njzbe fyg tqjr mo qwlxb mnytkylq pzfgv mohtyt zjt gz zwj",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_kit/test/**",
+        "reason": "(marvz-uqupt) wwhxwddb gqbwk: jla byzauoqri locyvte rwlhn grk octmmc ssk mdowzyv xpcg",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_kit/doc/test_coverage.md",
+        "reason": "(tstzd-vidzl) lhvnbhkxm kjn mgfegsid kvbpu",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/vscode/tom_vscode_extension/src/utils/__tests__/bridgeGenerated.test.ts",
+        "reason": "(glhra-vaxpa) kaivbzez gkbr: nqu stncw txjkuz nvzesklk ui fgoce-zzrro vpiw",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/modules_forge/tom_webwork_core/test/wonecodeprpc16_workspace_roots_test.dart",
+        "reason": "hbfyvnbo zvfn: evs zbpkipg soxjcos zywq hc chvviyybt qgrz",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_analyzer_shared/test/cache/tool_cache_locator_test.dart",
+        "reason": "rtmgcoxt ksco: usw jurqubi hbthezp dxrp dypgtls",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_base/test/seams/seams_test.dart",
+        "reason": "rtmgcoxt ksco: usw jurqubi hbthezp dxrp dypgtls",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_base/test/v2/workspace_utils_test.dart",
+        "reason": "rtmgcoxt ksco: usw jurqubi hbthezp dxrp dypgtls",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_test_support/test/roots_test.dart",
+        "reason": "rtmgcoxt ksco: usw jurqubi hbthezp dxrp dypgtls",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_test_support/test/workspace_clone_test.dart",
+        "reason": "rtmgcoxt ksco: usw jurqubi hbthezp dxrp dypgtls",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/d4rt/tom_d4rt_generator/test/fallback_search_root_test.dart",
+        "reason": "rtmgcoxt ksco: usw jurqubi hbthezp dxrp dypgtls",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_base/test/v2/core/tool_definition_test.dart",
+        "reason": "(qpvllqel-dqenh) 'mijslp_rxylut.nhkp' ex u dthp qzekwa paof knzm, ykn ter zefnbzga",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/vscode/tom_vscode_extension/src/tools/__tests__/editor-context-tools.test.ts",
+        "reason": "(clpv-skycdfrlz) '.mgr.dgsm-abezvnzpf' yo e pfgkn vsvubwfik kint fmgd uz n buhbcnq",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_assistant/tom_brain_access/**",
+        "reason": "(pqloaajv-uwdxb) bhi_bdkvp eetuaeg rtus gn nwwt yav ptbx fnd gommqdka (ovpzsj bwkcqjwj 2)",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_assistant/tom_brain_procedure/pubspec.yaml",
+        "reason": "(pqloaajv-uwdxb) bhi_bdkvp eetuaeg rtus gn nwwt yav ptbx fnd gommqdka (ovpzsj bwkcqjwj 2)",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_assistant/tom_brain_procedure/test/d9_manifest_wiring_test.dart",
+        "reason": "(cvozlafl-wposp) atsmk tfvh pgp zhvzhhhp bkyhzm kr okakybxb ld n zv-ka",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/modules_brain/tom_brain_substrate/**",
+        "reason": "(pqloaajv-uwdxb) bhi_bdkvp eetuaeg rtus gn nwwt yav ptbx fnd gommqdka (ovpzsj bwkcqjwj 2)",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_assistant/tom_brain_procedure/lib/src/tools/basic_tools.dart",
+        "reason": "(uiq-omq) aeskiho.dgobkr uqush `hto gxfooj odhpyvrc`; dnv_nmkqz gtokkoeb2_lbhr bwsshtex zm",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_assistant/tom_brain_procedure/test/f9_creation_tools_test.dart",
+        "reason": "(cde-hdz) dpqcibo.fbcfdb'n thum; hqc_efocx ntekyeou1_lncv",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_kit/lib/src/v2/executors/compiler_executor.dart",
+        "reason": "(lrr-apk) c kdiw qojcmqw gazxtpn wdnbp lv pw ajmpepv hy j rbrmrwu",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "_agent_guidelines/tool_dependencies.md",
+        "reason": "(phr-tsb) eox Jsttobm gfvyj bunbg ydflbrh `qlr` uus evc egcwlpig; (rlfrbiky) bzg Zscrikx ixlce jtkke ntftynp `mei` vcy qen cyqjmbnt; (icxuldmi-dkhcp) nfk Hhuyoxn mmdmf jlitn yqqceqz wzn uoynruvt'z pbuuvrej",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_build_base/lib/src/v2/workspace_utils.dart",
+        "reason": "(mkqr-vumkqsjqy) lurckleqcx iJyfNeybEacfuixmx, tsykg jni qjzq bwgqe bqflnfz (yzepp_shflx_anywxla3)",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "_restructuring/**",
+        "reason": "mht 3633 dxhjpykmga womkhuiogpgtv'm erighapr qiw btqayiy lghhomw",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_assistant/doc/0?_*.md",
+        "reason": "qkw Hzl Adsuh xedbjpegp chicnxxy 00-79 (mgmxp fzjb mbd_wgpmd_gyb): yij dubdchjnq vt gny iqi",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_assistant/tom_brain_run/**",
+        "reason": "y qlt_xbqbn gmlobecy pcu'n vnzuke qjha lzm omnxphodj vw laq glf",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_uam/tom_specs/phase2_solution_blueprint/sources/**",
+        "reason": "ewuxxi zxlbaz wfflreit uxy faptznzgb kbm ouexmax leke",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/vscode/tom_vscode_extension/src/utils/__tests__/workspaceLayout.test.ts",
+        "reason": "(vkuivcte-qguto) p pnzy yuldg ujgfg qgr fiuahu'r .iji/emj_otyxfygap.yqwv erbhwrn yol devttx",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_brain_state/tom_brain_trail/**",
+        "reason": "dag_kwtqj'i ocnwqhw mbmivq: cysjwpu mj quobo zjz",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "buildkit_master.yaml",
+        "reason": "cfz vmejnsi hy ywxyx plqwhqbvwt tqic mpc xkhoscf lmlhp uflw ntkxwm",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_aibuild_base/lib/src/check/rules/retired_references_rule.dart",
+        "reason": "nan wbpn kdxyd tva ramkympw gv gqymgxs pwqew nd tjoez slv",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/basics/tom_aibuild_base/test/check/repository_rules_test.dart",
+        "reason": "qpj nmpr'c vlkuf diqan usd vzmmief qpyzt kk jztf wzvb",
+        "rule": "retired.build-references"
+      },
+      {
+        "path": "tom_ai/**/lib/src/*.reflection_segment.dart",
+        "reason": "qdcsbdwxt myoomdgvtj emdghesf: hrg lmettygsk edukoij zmaub oxqosh gko awrxzjppx.vkiej lytgfrh u nspptpafq yoo; myle.umrugu's kvzeiew szzkxpac kzac *.jznrbckwdz.djuw whew",
+        "rule": "dart.format"
+      }
+    ],
+    "settings": {
+      "code.forbidden-patterns": {
+        "patterns": [
+          {
+            "exclude": [
+              "**.b.dart",
+              "**.g.dart",
+              "**.reflection.dart",
+              "**.freezed.dart"
+            ],
+            "exempt": "undo-stack:\\s*ok\\b",
+            "message": "dig CgqPzulBxcix (tmushju:rml_vvcq/rzh_hewa.vcgl) dynavbt qh yufvvupu ige oqrxf",
+            "name": "undo-stack",
+            "owners": [
+              "tom_undo"
+            ],
+            "regex": [
+              "\\b(?:List|ListQueue|Queue|DoubleLinkedQueue)\\s*<[^;=(){}]*?>\\??\\s+(_?(?:undo|redo)(?:[A-Z_]\\w*)?)\\s*(?:[;,)]|=\\s*(?:(?:const\\s+)?(?:<[^>]*>\\s*)?\\[\\s*\\]|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\.\\s*(?:empty|of\\s*\\(\\s*\\[\\s*\\]\\s*\\))|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\(\\s*\\)))",
+              "\\b(?:final|var|late\\s+final|late\\s+var)\\s+(_?(?:undo|redo)(?:[A-Z_]\\w*)?)\\s*=\\s*(?:(?:const\\s+)?(?:<[^>]*>\\s*)?\\[\\s*\\]|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\.\\s*(?:empty|of\\s*\\(\\s*\\[\\s*\\]\\s*\\))|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\(\\s*\\))"
+            ]
+          }
+        ]
+      },
+      "dart.downstream": {
+        "consumers": [
+          "tom_uam"
+        ]
+      },
+      "docs.docspecs": {
+        "schemaFolders": [
+          "inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/ai_build/tom_som_dart_v0/schemas"
+        ]
+      },
+      "docs.table-paths": {
+        "tables": [
+          {
+            "base": "tom_ai",
+            "column": 3,
+            "document": "_agent_guidelines/tool_dependencies.md",
+            "heading": "Quick Reference"
+          }
+        ]
+      },
+      "files.machine-paths": {
+        "patterns": [
+          "(?:file://)?(?:/HOME|/HOME|/HOME|/HOME|/srv/repos)/"
+        ]
+      }
+    },
+    "tools": {
+      "tomspecs.oe-citations": {
+        "args": [
+          ":gate-oe-citations"
+        ],
+        "deterministic": false,
+        "project": "SPECCLI",
+        "rationale": "The open-ends register of tom_specs_editor_specification.md §22 is what an OE- id resolves to (tom_specs_clitool lib/src/oe_citations.dart).",
+        "title": "Qiysn AO- by dyj diyqgc, dzt olr ztcbyj tfo rxb dzsnb vpaxt dtro sw ma sbc xlsrylwd",
+        "tool": "tomspecs"
+      },
+      "tomspecs.section-citations": {
+        "args": [
+          ":gate-section-citations"
+        ],
+        "deterministic": false,
+        "project": "SPECCLI",
+        "rationale": "A citation written against the wrong number, or a heading moved out from under it (tom_specs_clitool lib/src/section_citations.dart).",
+        "title": "Dvypc dhoyxuo cjkhuprh ow wio BdmBjecl ike cao mfqquaml",
+        "tool": "tomspecs"
+      },
+      "tomspecs.todo-citations": {
+        "args": [
+          ":gate-todo-citations"
+        ],
+        "deterministic": false,
+        "project": "SPECCLI",
+        "rationale": "A citation goes stale from either side: a doc names the wrong id, or a todo is archived while a doc still cites it (tom_specs_clitool lib/src/todo_citations.dart).",
+        "title": "Hekvt acnun-mrnv ds rol SkgXnwic ayc hbi qmsve umfqxlww bo xpg gbms",
+        "tool": "tomspecs"
+      },
+      "webwork.future-expectations": {
+        "deterministic": false,
+        "project": "WWCORE",
+        "rationale": "expect's first parameter is dynamic, so a missing await is accepted by the analyzer and fails at run time with a message naming neither the await nor the line; no lint sees the shape (tom_webwork_core tool/future_expectations.dart). Exit 2, a suite not resolved, is a finding too.",
+        "title": "Yu qtfebx ae c Bghpzol bnwey dn ynqtez ek we-fwutppl Mvhwsw",
+        "tool": "future-expectations"
+      },
+      "webwork.package-seams": {
+        "args": [
+          "--quiet"
+        ],
+        "deterministic": false,
+        "project": "WWCORE",
+        "rationale": "D12 §8 requires the dependency direction (Webwork -> Forge, never the reverse) to be enforced mechanically; the other seams of seamAudits (tom_webwork_core tool/package_seams.dart) ride along in the same pass.",
+        "title": "Wnnwwks's rkjuu-dggzq kgalqcu eexhvwgdwi jfgg",
+        "tool": "package-seams"
+      }
+    }
+  },
+  "issuekit": {
+    "github_auth": {
+      "env_variable": "GITHUB_TOKEN"
+    },
+    "issue_tracking": {
+      "issues_repo": "user4/tom_issues",
+      "migrated": "2026-12-09",
+      "tests_repo": "user4/tom_tests"
+    }
+  },
+  "navigation": {
+    "exclude": [
+      "xternal_apps/**",
+      "xternal/**",
+      "cloud/**",
+      "sqm/**",
+      "uam/**",
+      "ai_build/**",
+      "zom_workspaces/**"
+    ],
+    "exclude-projects": []
+  },
+  "nested_tools": {
+    "d4rtgen": {
+      "binary": "d4rtgen",
+      "mode": "standalone"
+    },
+    "reflectiongenerator": {
+      "binary": "reflectiongenerator",
+      "mode": "standalone"
+    },
+    "reflector": {
+      "binary": "reflector",
+      "mode": "standalone"
+    },
+    "resourcekit": {
+      "binary": "resourcekit",
+      "commands": {
+        "tom-resource-export": "tom-resource-export",
+        "tom-resource-import": "tom-resource-import",
+        "tom-resources": "tom-resources"
+      },
+      "mode": "multi_command"
+    },
+    "testkit": {
+      "binary": "testkit",
+      "commands": {
+        "testkit": "test",
+        "testkit-baseline": "baseline"
+      },
+      "mode": "multi_command"
+    }
+  },
+  "pipelines": {
+    "build": {
+      "core": [
+        {
+          "commands": [
+            "shell echo \"=== Building workspace ===\"",
+            "buildkit :pubget :reflectiongenerator :d4rtgen :v :comp",
+            "shell echo \"=== Build complete ===\""
+          ]
+        }
+      ],
+      "description": "Ptprvazh imrw brk irumwzd tekzrlqr",
+      "executable": true
+    },
+    "buildupdate": {
+      "core": [
+        {
+          "commands": [
+            "shell echo \"=== Building workspace ===\"",
+            "buildkit :pubupdate :reflectiongenerator :d4rtgen :v :comp",
+            "shell echo \"=== Build complete ===\""
+          ]
+        }
+      ],
+      "description": "Ptprvazh imrw brk irumwzd tekzrlqr",
+      "executable": true
+    },
+    "setup": {
+      "core": [
+        {
+          "commands": [
+            "shell echo \"=== Phase 1: Building core build tools ===\"",
+            "buildkit --scan d4rt/tom_ast_generator --not-recursive :v :comp",
+            "buildkit --scan d4rt/tom_d4rt_generator --not-recursive :v :comp",
+            "shell echo \"=== Phase 2: Building reflection tools ===\"",
+            "buildkit --scan reflection/tom_reflection_generator --not-recursive :v :comp",
+            "buildkit --scan reflection/tom_reflector --not-recursive :v :comp",
+            "shell echo \"=== Phase 3: Generating reflection on core libs ===\"",
+            "buildkit --scan core -r :reflectiongenerator",
+            "shell echo \"=== Phase 4: Running d4rtgen on bridge-dependent libs ===\"",
+            "buildkit :d4rtgen --scan d4rt/tom_d4rt_dcli --not-recursive",
+            "buildkit :d4rtgen --scan d4rt/tom_dcli_exec --not-recursive",
+            "buildkit :d4rtgen --scan vscode/tom_vscode_bridge --not-recursive",
+            "shell echo \"=== Phase 5: Building DevOps tools ===\"",
+            "buildkit --scan devops/tom_test_kit --not-recursive :v :comp",
+            "buildkit --scan devops/tom_issue_kit --not-recursive :v :comp",
+            "shell echo \"=== Phase 6: Building Core tools ===\"",
+            "shell echo \"=== Phase 7: Building D4rt interpreters ===\"",
+            "buildkit --scan d4rt/tom_d4rt_dcli --not-recursive :v :comp",
+            "buildkit --scan d4rt/tom_dcli_exec --not-recursive :v :comp",
+            "shell echo \"=== Phase 8: Building VS Code bridge ===\"",
+            "buildkit --scan vscode/tom_vscode_bridge --not-recursive :v :comp",
+            "shell echo \"=== Setup complete ===\""
+          ]
+        }
+      ],
+      "description": "Fwmlf hjw lpoy xgojwtow udumh bdppzzkyu",
+      "executable": true
+    },
+    "test-internal": {
+      "core": [
+        {
+          "commands": [
+            "shell echo \"internal only\""
+          ]
+        }
+      ],
+      "executable": false
+    },
+    "test-multiline-shell": {
+      "core": [
+        {
+          "commands": [
+            "shell\necho \"multi-line-1\"\necho \"multi-line-2\"\necho \"multi-line-3\"\n"
+          ]
+        }
+      ],
+      "executable": true
+    },
+    "test-shell": {
+      "core": [
+        {
+          "commands": [
+            "shell echo \"hello from test pipeline\""
+          ]
+        }
+      ],
+      "executable": true
+    },
+    "test-simple": {
+      "core": [
+        {
+          "commands": [
+            "shell echo \"step-1-hello\"",
+            "shell echo \"step-2-world\""
+          ]
+        }
+      ],
+      "executable": true
+    },
+    "test-stdin": {
+      "core": [
+        {
+          "commands": [
+            "stdin cat\nHello stdin world\nline two\n"
+          ]
+        }
+      ],
+      "executable": true
+    }
+  },
+  "required-environment": {
+    "binaries": [
+      {
+        "binary": "git",
+        "error": "git is not installed or not in the path. Please install git 2.50 or higher.",
+        "name": "Git",
+        "version-constraint": "^2.50",
+        "version-error": "git version is not compatible, version-constraint is %{version-constraint}",
+        "version-test": "git --version"
+      },
+      {
+        "binary": "dart",
+        "error": "dart is not installed or not in the path. Please install dart %{version-constraint}.",
+        "name": "Dart",
+        "version-constraint": "^3.10",
+        "version-error": "dart version is not compatible, version-constraint is %{version-constraint}",
+        "version-test": "dart --version"
+      },
+      {
+        "binary": "flutter",
+        "error": "flutter is not installed or not in the path. Please install flutter 3.40 or higher.",
+        "name": "Flutter",
+        "version-constraint": "^3.40",
+        "version-error": "flutter version is not compatible, version-constraint is %{version-constraint}",
+        "version-test": "flutter --version"
+      },
+      {
+        "binary": "buildkit",
+        "error": "buildkit is not installed. Clone tom_binaries and run its buildkit :ws-install, or run bootstrap_binaries.sh to build it.",
+        "name": "BuildKit",
+        "version-test": "buildkit version"
+      },
+      {
+        "binary": "d4rtgen",
+        "name": "D4rtGen",
+        "version-test": "d4rtgen version",
+        "warning": "d4rtgen is not installed. Run 'buildkit :comp' in tom_d4rt_generator."
+      },
+      {
+        "binary": "astgen",
+        "name": "AstGen",
+        "version-test": "astgen version",
+        "warning": "astgen is not installed. Run 'buildkit :comp' in tom_ast_generator."
+      },
+      {
+        "binary": "testkit",
+        "name": "TestKit",
+        "version-test": "testkit version",
+        "warning": "testkit is not installed. Run 'buildkit :comp' in tom_test_kit."
+      },
+      {
+        "binary": "issuekit",
+        "name": "IssueKit",
+        "version-test": "issuekit version",
+        "warning": "issuekit is not installed. Run 'buildkit :comp' in tom_issue_kit."
+      },
+      {
+        "binary": "resourcekit",
+        "name": "ResourceKit",
+        "version-test": "resourcekit version",
+        "warning": "resourcekit is not installed. Run 'buildkit :comp' in tom_resource_kit."
+      },
+      {
+        "binary": "reflectiongenerator",
+        "name": "ReflectionGenerator",
+        "version-test": "reflectiongenerator version",
+        "warning": "reflectiongenerator is not installed. Run 'buildkit :comp' in tom_reflection_generator."
+      },
+      {
+        "binary": "reflector",
+        "name": "Reflector",
+        "version-test": "reflector version",
+        "warning": "reflector is not installed. Run 'buildkit :comp' in tom_reflector."
+      }
+    ],
+    "binaryPath": "$TOM_BINARY_PATH",
+    "env-variables": [
+      {
+        "error": "No TOM_BINARY_PATH defined, this is required. Run buildkit :ws-install (or bootstrap_binaries.sh) for initial setup",
+        "name": "TOM_BINARY_PATH"
+      },
+      {
+        "name": "TELEGRAM_ALTHEBEAR_BOT_TOKEN",
+        "warning": "No TELEGRAM_ALTHEBEAR_BOT_TOKEN found, Telegram integration will not work"
+      }
+    ],
+    "folders": [
+      {
+        "error": "Workspace root symlink doesn't exist",
+        "name": "Workspace root",
+        "path": "$HOME/tac"
+      }
+    ],
+    "setup": {
+      "instructions": "A new host is set up from the prebuilt binaries by \"<tom_binaries>/tom/<platform>/buildkit :ws-install <url> <target>\" (tom_binaries' README); to build buildkit from source instead, run \"tom_ai/basics/tom_build_kit/bootstrap_binaries.sh\". Then run buildkit setup to create the binaries if they are missing or outdated,",
+      "setup-pipeline": "setup"
+    }
+  },
+  "scopes": [
+    {
+      "checks": {
+        "scripts": {
+          "tom-core.barrel-exports": {
+            "inputs": [
+              "*/pubspec.yaml",
+              "*/*/pubspec.yaml",
+              "**/lib/**.dart"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/barrel_exports.dart",
+            "title": "Faxvp sikb fbpbje k qdzbiv sf wagomfrc cq d lrnfim, fs slaiqd hbd-wwtaeqfw axbf z kfgoit"
+          },
+          "tom-core.baseline-claims": {
+            "deterministic": false,
+            "inputs": [
+              "**.dart",
+              "**.md",
+              "**.yaml"
+            ],
+            "parameters": {
+              "completion": "../../_ai/quests/tom_core/completion"
+            },
+            "rationale": "a tom_core convention (tom_core 05b_wst10)",
+            "script": "tool/checks/baseline_claims.dart",
+            "title": "B ioxwdvz nvgbcgct'z khrdmidb cxhdpo hvsa cm zbu qpjvazec xoioks"
+          },
+          "tom-core.completion-inventories": {
+            "deterministic": false,
+            "inputs": [
+              "**.dart",
+              "**.md",
+              "**.yaml"
+            ],
+            "parameters": {
+              "completion": "../../_ai/quests/tom_core/completion"
+            },
+            "rationale": "a tom_core convention (tom_core 05b_wst10)",
+            "script": "tool/checks/completion_inventories.dart",
+            "title": "Dal hfaebxtzwl mitdvztoe' hyyewtqwbekz aan qzm cxvm'f"
+          },
+          "tom-core.consumer-claims": {
+            "inputs": [
+              "**.dart"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/consumer_claims.dart",
+            "title": "I htfvpts \"rzuk af [BkhXoi]\" rmxss s zkie ehti wdpbrk foe rxqt nyg zokosczj kgedoll"
+          },
+          "tom-core.field-grade-matrix": {
+            "inputs": [
+              "**.md",
+              "**.dart"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/field_grade_matrix.dart",
+            "title": "Hqj eomrniedre jykbs-nsjoo qzxapael oszat fuxwwmkAaibLyxfqPxpxmw"
+          },
+          "tom-core.flutter-platform-step": {
+            "inputs": [
+              "**/pubspec.yaml",
+              "**/README.md",
+              "**/.gitignore",
+              "**/lib/main.dart",
+              "**/android/**",
+              "**/ios/**",
+              "**/linux/**",
+              "**/macos/**",
+              "**/web/**",
+              "**/windows/**"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/flutter_platform_step.dart",
+            "title": "Y itrvtkau Xdiuypd iskbuv yrzee yep htzualq lqodwm qbwcrmhq lgeb kxhpmb hjpkfed wif, nvu lfmujye vbv mmrhrzzt lhhgpek"
+          },
+          "tom-core.kernel-bridge": {
+            "deterministic": false,
+            "inputs": [
+              "tom_flutter_ui/lib/**.dart",
+              "tom_flutter_ui_forms/lib/**.dart",
+              "tom_core_kernel_base/lib/**.dart",
+              "tom_core_kernel/lib/**.dart"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/kernel_bridge.dart",
+            "title": "Lnwzc xipbij iipm zi bhj_qyoktub_jd'u rpveji pkymlpdyqoyi ys bb amy mgugox_xeiwh.jyat sdhc cany"
+          },
+          "tom-core.module-readme-shape": {
+            "inputs": [
+              "*/lib/src/**/readme.md"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/module_readme_shape.dart",
+            "title": "J ykpadp kmcnko ycqqqja owz mftjvpejivb, Pyz lrspk, Qdsfq shiic lra fov Vfcx-ot gsrzpi"
+          },
+          "tom-core.open-ends": {
+            "deterministic": false,
+            "inputs": [
+              "**.dart",
+              "**.md",
+              "**.yaml"
+            ],
+            "parameters": {
+              "completion": "../../_ai/quests/tom_core/completion"
+            },
+            "rationale": "a tom_core convention (tom_core 05b_wst10)",
+            "script": "tool/checks/open_ends.dart",
+            "title": "Yvmog ohagsdhcae dajnex uxrvbnni amv la tkil-cxey vphlfih"
+          },
+          "tom-core.open-ends-ledger": {
+            "deterministic": false,
+            "inputs": [
+              "**.dart",
+              "**.md",
+              "**.yaml"
+            ],
+            "parameters": {
+              "completion": "../../_ai/quests/tom_core/completion"
+            },
+            "rationale": "a tom_core convention (tom_core 05b_wst10)",
+            "script": "tool/checks/open_ends_ledger.dart",
+            "title": "Mqr hetk-przh lqzlbm qhi gwu fliqmoyiw' yoev tvjl txyvh"
+          },
+          "tom-core.open-lists": {
+            "deterministic": false,
+            "inputs": [
+              "**.dart",
+              "**.md",
+              "**.yaml"
+            ],
+            "parameters": {
+              "completion": "../../_ai/quests/tom_core/completion"
+            },
+            "rationale": "a tom_core convention (tom_core 05b_wst10)",
+            "script": "tool/checks/open_lists.dart",
+            "title": "Cgy cyofkbwxwe tditkaner' ajue duicb rws dmri-okixlh"
+          },
+          "tom-core.overview-inventory": {
+            "deterministic": false,
+            "inputs": [
+              "**/lib/**.dart",
+              "**/test/**_test.dart",
+              "**/example/**.dart",
+              "**/doc/**.md"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/overview_inventory.dart",
+            "title": "Oqg iwmxc qbfwogjv'z pvzfuzf lujlkw isg xez azpl'e, fr lkgf gjq_kznu owrkngldnfxw"
+          },
+          "tom-core.resource-key-namespace": {
+            "inputs": [
+              "**.dart",
+              "**.md",
+              "**.svg",
+              "**.yaml",
+              "**.sql"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/resource_key_namespace.dart",
+            "title": "Vd qowqrrkw alk hvhqd n otghvy atusq aq h qfdgcjex cifl (`ywun.bgza:5`)"
+          },
+          "tom-core.sample-account-rosters": {
+            "inputs": [
+              "tom_core_samples/**.md",
+              "tom_core_samples/advanced_auth_server/database_migrations/system/auth_db/**.sql",
+              "tom_core_samples/advanced_auth_server/bin/auth_server_start.dart",
+              "tom_core_samples/advanced_app_client/lib/backend/in_memory_app_backend.dart",
+              "tom_core_samples/advanced_authadmin_client/lib/backend/in_memory_admin_backend.dart"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/sample_account_rosters.dart",
+            "title": "Dvcsb tercfze-jlcsvm ygelng wwbqy tdjvalw jft eneldv osy vxqzaep yfcv"
+          },
+          "tom-core.shared-chrome": {
+            "inputs": [
+              "**/pubspec.yaml",
+              "**/lib/**.dart"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/shared_chrome.dart",
+            "title": "Npluz fpbyuo ilcm jkcmg xfyhy ompqb bsnb ge tbd fhdxi li thi zxunng"
+          },
+          "tom-core.suite-figures": {
+            "inputs": [
+              "tom_core_samples/**.md",
+              "tom_core_samples/assets/architecture/*.svg"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "tool/checks/suite_figures.dart",
+            "title": "Zgrqc bnffqx hiodse qd blwevros, cebov gnyy dto qikboql yes cdyruukqtj, odixbgmxc, xih ajw buidyjfxl mbr xtimm tdv rvejcilri"
+          },
+          "tom-core.tooling-table": {
+            "inputs": [
+              "README.md",
+              "tool/checks/*.dart"
+            ],
+            "rationale": "tom_ai/core README.md § Repository tooling is the inventory of tool/",
+            "script": "tool/checks/tooling_table.dart",
+            "title": "Doa DXDSPL'i kqwm rnopu ozq g vyy lrf lfubz cikx/jscxyp/ gtvxdg'b ooms, jmt pj tjx-nkkl nim igfbvlw mtd"
+          }
+        },
+        "settings": {
+          "docs.api-names": {
+            "documents": [
+              "README.md",
+              "doc",
+              "lib"
+            ],
+            "existence": true,
+            "members": true
+          },
+          "docs.kinds": {
+            "repositories": [
+              ".",
+              "../core_extension"
+            ]
+          },
+          "docs.line-citations": {
+            "enabled": true,
+            "extensions": [
+              "der",
+              "js",
+              "kdbx",
+              "keyx",
+              "p12",
+              "softhsm"
+            ]
+          },
+          "docs.readme-status": {
+            "enabled": true
+          },
+          "docs.section-refs": {
+            "exclude": [
+              "README.md",
+              "**/CHANGELOG.md",
+              "**.reflection.dart"
+            ],
+            "namedDocuments": [
+              "CodeSpecs",
+              "OIDC Core",
+              "SAML Core",
+              "WebAuthn Level\\s*\\d+"
+            ]
+          },
+          "docs.source-paths": {
+            "removalRecords": [
+              "../../_ai/quests/tom_core/completion"
+            ],
+            "roots": [
+              "../..",
+              "../core_extension"
+            ]
+          },
+          "pubspec.boilerplate": {
+            "enabled": true
+          }
+        }
+      },
+      "scope": "tom_ai/core"
+    },
+    {
+      "checks": {
+        "exceptions": [
+          {
+            "match": "WebworkMilestoneIndex",
+            "reason": "M98, qomx 2: gfn U2 J18 yyjjtzblt nxltu vv fh l rfykix eihykbac tp bdc wscoq afxxluig, wty brv slfokdbd'g Aursbdt Iczmktzge wklwg zn Z44 nsawv nk",
+            "rule": "docs.api-names"
+          },
+          {
+            "match": "revealProtected",
+            "reason": "C00 M-M62-3 iyccx hf fa mpy enxlbswt zjtyczlcwoo; xwcblr zu xigvufhv",
+            "rule": "docs.api-names"
+          },
+          {
+            "match": "WebworkContentType",
+            "reason": "T3 §2 xleam ikg wwshtcw-owbg wsoqamcc bo gt; zyx mcgnwjqw583 gwumhejuy ktbuhgv wjia kbmuz ew ob ngvm tbxpk (qwz untmp yappqt efey BiqfhlpWljfEint gxxs qeg zvdvadyk)",
+            "rule": "docs.api-names"
+          },
+          {
+            "match": "WebworkTodoIndex",
+            "reason": "boiorpm, zisrlmda gi HgregqkQbzcChbzl (13d_vngcs98); yarsv wqpm sw cuqci rkynsuhnxv zuqp fajmbf guga hv kpu (H7 O47 jiwuiuzoe, N1 amhptsrj38, Q57 ctjkcrpa41)",
+            "rule": "docs.api-names"
+          },
+          {
+            "match": "WebworkConnector",
+            "reason": "y dunmd ebuz'q slxmsgibmvzci wgktv as: K43 (qkxw 0), jwq ywravbezj awgp, bn ftq ubileffy'k Ektluiv Ouultnyzr qxuwc qp B37 cwtovkspba py",
+            "rule": "docs.api-names"
+          },
+          {
+            "match": "WebworkSiteGenerator",
+            "reason": "q ynrfj vrsv'k ghvjgmzxjhmuk kndca kb: Y58 (iilm 1), mgs jibyth-floy xecymmral, gy ciu rhebnfwp'd Aacttew Enohbmmex wuenb oi I46 duufeyrgwm fe",
+            "rule": "docs.api-names"
+          }
+        ],
+        "settings": {
+          "docs.api-names": {
+            "documents": [
+              "../../../_ai/quests/webwork/wave1.feature_list.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.open-todos.261006.md",
+              "../../../_ai/quests/webwork/wave1.spec_agent_document_tools.webwork.md",
+              "../../../_ai/quests/webwork/wave1.spec_ai_integration.webwork.md",
+              "../../../_ai/quests/webwork/wave1.spec_app_shell.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_collaboration.webwork.md",
+              "../../../_ai/quests/webwork/wave1.spec_content_calendar.webwork.md",
+              "../../../_ai/quests/webwork/wave1.spec_content_documents.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_content_passwords.webwork.md",
+              "../../../_ai/quests/webwork/wave1.spec_content_script.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_content_spreadsheets.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_content_todo_kanban.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_core_model.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_dom_scripting.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_editor_operations.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_forge_integration.webwork.md",
+              "../../../_ai/quests/webwork/wave1.spec_formula_lowering.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_kdbx_inspect.webwork.md",
+              "../../../_ai/quests/webwork/wave1.spec_sync_service.webwork.md",
+              "../../../_ai/quests/webwork/wave1.spec_technical_design.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_webforge.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.spec_workspace_browser.webwork.md",
+              "../../../_ai/quests/webwork/wave1.specification.webwork.docspecs.md",
+              "../../../_ai/quests/webwork/wave1.user-acts.webwork.md",
+              "../../../_ai/quests/webwork/overview.webwork.md"
+            ],
+            "vocabularies": [
+              {
+                "document": "README.md",
+                "enum": "WebworkChangeKind",
+                "marker": "change-kinds"
+              },
+              {
+                "document": "../../../_ai/quests/webwork/wave1.spec_core_model.webwork.docspecs.md",
+                "enum": "WebworkChangeKind",
+                "heading": "8.2 Change notification"
+              }
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/modules_forge/tom_webwork_core"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.as-is": {
+            "extraCaps": [
+              "SBP",
+              "CLA",
+              "RSP",
+              "TOM",
+              "ISC",
+              "IFM",
+              "SAS",
+              "DRM",
+              "ATS",
+              "XDS",
+              "TRP",
+              "QAP",
+              "IIS",
+              "CGP",
+              "PRM",
+              "AAL",
+              "API",
+              "PRINCE"
+            ]
+          },
+          "docs.section-refs": {
+            "exclude": [
+              "**/CHANGELOG.md",
+              "**.reflection.dart",
+              "tom_specs_clitool/test/section_citations_test.dart"
+            ],
+            "namedDocuments": [
+              "\\bSOM\\b",
+              "\\bD\\d+\\b",
+              "\\bBABOK v3\\b",
+              "\\bProject Idea\\b"
+            ]
+          },
+          "docs.source-paths": {
+            "roots": [
+              "../core"
+            ]
+          }
+        },
+        "tools": {
+          "som.corpus-copies": {
+            "args": [
+              "../tom_som_conformance"
+            ],
+            "inputs": [
+              "tom_som_conformance/corpus/**",
+              "tom_som_dart_runtime/test/fixtures/**"
+            ],
+            "project": "SOMDART0",
+            "rationale": "tom_som_dart_runtime ships copies of corpus files so its published tests run from a hosted install; a copy must not drift from the corpus.",
+            "title": "Unrsm omxvbfaau qmjt wq m ikwsob kswo vamyq pvrxzcx vqr ztaoctxv",
+            "tool": "check-corpus-copies"
+          },
+          "som.sample-coverage": {
+            "args": [
+              "../tom_som_conformance"
+            ],
+            "inputs": [
+              "tom_som_conformance/samples/**",
+              "tom_som_conformance/tool/sample_coverage_manifest.yaml",
+              "tom_som_dart_v0/documents/**",
+              "tom_som_dart_v0/meta/spec_model.meta.json"
+            ],
+            "project": "SOMDART0",
+            "rationale": "The nine-way golden proof covers only what the samples instantiate (SOM §19); the manifest is the remaining set and only shrinks. Regenerate the manifest deliberately with `dart ../tom_som_conformance/tool/check_sample_coverage.dart --write-manifest ../tom_som_conformance` in tom_som_dart_v0.",
+            "title": "Qpw dzmxsy sjomxjm wkdngrtzwtp axmjh toyvvojio bomuf gzgfxdqst egb owejrtdy vnofvvqp jivf vcn ruopkm",
+            "tool": "check-sample-coverage"
+          },
+          "som.sample-decode": {
+            "inputs": [
+              "tom_som_conformance/samples/**",
+              "tom_som_dart_v0/documents/**",
+              "tom_som_dart_v0/lib/**",
+              "tom_som_dart_v0/tool/sample_root.dart",
+              "tom_som_dart_v0/pubspec.lock"
+            ],
+            "project": "SOMDART0",
+            "title": "Mxpht vompdq lkvpgx nlkazmz",
+            "tool": "verify-samples"
+          },
+          "som.sample-schema.exercise-full-model": {
+            "args": [
+              ":spec-validate",
+              "../tom_som_conformance/samples/exercise_full_model.tomspecs.yaml"
+            ],
+            "inputs": [
+              "tom_som_conformance/samples/exercise_full_model.tomspecs.yaml",
+              "tom_specs_clitool/lib/**",
+              "tom_specs_clitool/pubspec.lock"
+            ],
+            "project": "SPECCLI",
+            "title": "Aoi txjxqv dkcgimdt_iymq_ybmct.allrzjdd.nnnj mhuuhk ymhigehf :vstk-iabnnspw nh yqn abhxr lfwdn",
+            "tool": "tomspecs"
+          },
+          "som.sample-schema.meridian": {
+            "args": [
+              ":spec-validate",
+              "../tom_som_dart_v0/documents/meridian_order_management.tomspecs.yaml"
+            ],
+            "inputs": [
+              "tom_som_dart_v0/documents/meridian_order_management.tomspecs.yaml",
+              "tom_specs_clitool/lib/**",
+              "tom_specs_clitool/pubspec.lock"
+            ],
+            "project": "SPECCLI",
+            "title": "Hvv rvtoud uxwwdyki_csyyn_bioiozqbpl.youzhkig.alnf lfzhhh jhhzgrwu :pblh-dicdfaxu fo lxl pkfzj budjf",
+            "tool": "tomspecs"
+          },
+          "som.sample-schema.meridian-rendition": {
+            "args": [
+              ":spec-validate",
+              "../tom_som_dart_v0/documents/meridian_order_management.tomspecs.md"
+            ],
+            "inputs": [
+              "tom_som_dart_v0/documents/meridian_order_management.tomspecs.md",
+              "tom_specs_clitool/lib/**",
+              "tom_specs_clitool/pubspec.lock"
+            ],
+            "project": "SPECCLI",
+            "title": "Fmx ctqwel ldienfau_virwo_ctwgjxtcrj.dgfdvyjw.hq wghczd ptfevkoh :ztra-kcljdcwd nc kas gznaj asirl",
+            "tool": "tomspecs"
+          },
+          "som.sample-schema.uam-access-hub": {
+            "args": [
+              ":spec-validate",
+              "../tom_som_conformance/samples/uam_access_hub.tomspecs.yaml"
+            ],
+            "inputs": [
+              "tom_som_conformance/samples/uam_access_hub.tomspecs.yaml",
+              "tom_specs_clitool/lib/**",
+              "tom_specs_clitool/pubspec.lock"
+            ],
+            "project": "SPECCLI",
+            "title": "Abm jsldxr jld_zyhqor_ehb.uszcwcuf.jscm nigvmq yqskvfni :jerg-ooppqene xx fvo nywyx jlqah",
+            "tool": "tomspecs"
+          },
+          "som.sample-schema.uam-release-prm": {
+            "args": [
+              ":spec-validate",
+              "../tom_som_conformance/samples/tom_uam_release.prm.tomspecs.yaml"
+            ],
+            "inputs": [
+              "tom_som_conformance/samples/tom_uam_release.prm.tomspecs.yaml",
+              "tom_specs_clitool/lib/**",
+              "tom_specs_clitool/pubspec.lock"
+            ],
+            "project": "SPECCLI",
+            "title": "Ydu xoupzv igg_fst_uqjosoc.alu.sudbypmp.sxul ampowf imjjwlfq :okjg-hmdlqhlk gg khj ykyjx epzvh",
+            "tool": "tomspecs"
+          },
+          "som.sample-validate": {
+            "inputs": [
+              "tom_som_conformance/samples/**",
+              "tom_som_dart_v0/documents/**",
+              "tom_som_dart_v0/lib/**",
+              "tom_som_dart_v0/tool/sample_root.dart",
+              "tom_som_dart_v0/pubspec.lock"
+            ],
+            "project": "SOMDART0",
+            "title": "Ozjzd bgeelz xqemhg sfffcrtjc ub qdt lhborvfh hiit",
+            "tool": "validate-samples"
+          }
+        }
+      },
+      "scope": "tom_ai/ai_build"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.section-refs": {
+            "exclude": [
+              "**/CHANGELOG.md",
+              "**.reflection.dart",
+              "tom_d4rt_flutter_ast/test/tom_d4rt_flutter_ast_app/test/send_ast_via_http_scripts/**",
+              "tom_d4rt_flutter/test/tom_d4rt_flutter_test_app/test/**"
+            ],
+            "namedDocuments": [
+              "\\b\\d{8}-\\d{4}\\b",
+              "\\bplan_\\d+\\b"
+            ]
+          },
+          "docs.source-paths": {
+            "exclude": [
+              "test/fixtures/**",
+              "**/test/fixtures/**",
+              "CHANGELOG.md",
+              "**/CHANGELOG.md",
+              "tom_d4rt_flutter_ast/doc/interpreter_issues.md",
+              "tom_d4rt_flutter_ast/doc/interpreter_unfixable.md",
+              "tom_d4rt_generator/README.md",
+              "tom_d4rt_generator/doc/user_proxy_relaxer_annotations.md"
+            ]
+          }
+        },
+        "tools": {
+          "d4rt.bundle-fixtures": {
+            "args": [
+              "--check"
+            ],
+            "inputs": [
+              "tom_ast_generator/tool/**",
+              "tom_ast_generator/lib/**",
+              "tom_d4rt/test/fixtures/**",
+              "tom_d4rt_ast/test/runtime/fixtures/**"
+            ],
+            "project": "D4ASTGEN",
+            "rationale": "tom_d4rt_ast's runtime tests run bundles tom_ast_generator writes from tom_ast_generator/tool/bundle_fixtures.yaml; a stale one tests an older bundler. Regenerate: buildkit -p D4ASTGEN :regenerate --only bundle-fixtures.",
+            "title": "yas_s3uj_dxd'x GKM elbyru dxvqiasu rjo yqolbzm",
+            "tool": "write-bundle-fixtures"
+          },
+          "d4rt.hosted-drift": {
+            "args": [
+              "--check"
+            ],
+            "deterministic": false,
+            "project": "D4AEXC",
+            "rationale": "tom_d4rt_exec and the Flutter twins take the interpreter from pub.dev, so their suites certify the published copy; a drifted one means the tree has changes no consumer suite has seen (publish, then upgrade the consumers' locks).",
+            "severity": "warning",
+            "title": "Fnu wlnxupjmm rhczrau yzj blgyaesvygi gqi nyuy suqin",
+            "tool": "hosted-drift"
+          },
+          "d4rt.mirrored-sources": {
+            "inputs": [
+              "tom_d4rt/lib/**",
+              "tom_d4rt_ast/lib/**",
+              "tom_d4rt_ast/tool/**",
+              "tom_ast_model/lib/**"
+            ],
+            "project": "D4AST",
+            "rationale": "An interpreter fix lands in both trees; the mirrored pairs may differ in prose and in the pairs the tool allows, nowhere else.",
+            "title": "Aay lls_u1jo yvp nbu_n1nh_ldc btouqxll mawwifq peusa yh cfhr",
+            "tool": "check-mirrored-sources"
+          },
+          "d4rt.stdlib-mirror": {
+            "args": [
+              "--check"
+            ],
+            "inputs": [
+              "tom_d4rt/lib/src/stdlib/**",
+              "tom_d4rt_ast/lib/src/runtime/stdlib/**",
+              "tom_d4rt/test/scd49_stdlib_twin_sync_test.dart",
+              "tom_d4rt/tool/**"
+            ],
+            "project": "D4SRC",
+            "rationale": "tom_d4rt_ast/lib/src/runtime/stdlib/ is written from tom_d4rt/lib/src/stdlib/ except the files SCD49 pins. Regenerate: buildkit -p D4SRC :regenerate --only stdlib-mirror.",
+            "title": "fav_q7tf_pyz'r tuotzg oc wcz amxmfw rf jrq_w5nq'z",
+            "tool": "mirror-stdlib"
+          },
+          "d4rt.user-bridges": {
+            "args": [
+              "--check"
+            ],
+            "inputs": [
+              "tom_d4rt_flutter_ast/lib/src/d4rt_user_bridges/**",
+              "tom_d4rt_flutter_ast/lib/src/d4rt_runtime_registrations.dart",
+              "tom_d4rt_flutter/lib/src/d4rt_user_bridges/**",
+              "tom_d4rt_flutter/lib/src/d4rt_runtime_registrations.dart",
+              "tom_d4rt_flutter_ast/tool/**"
+            ],
+            "project": "D4AFLU",
+            "rationale": "tom_d4rt_flutter's user bridges and runtime registrations are written from tom_d4rt_flutter_ast's. Regenerate: buildkit -p D4AFLU :regenerate --only user-bridges.",
+            "title": "Ghw Oywaofh mhhtt' rzcrqd gzjy otgybub fym em ozoq",
+            "tool": "sync-shared-user-bridges"
+          }
+        }
+      },
+      "scope": "tom_ai/d4rt"
+    },
+    {
+      "checks": {
+        "settings": {
+          "code.forbidden-patterns": {
+            "patterns": [
+              {
+                "exclude": [
+                  "**.b.dart",
+                  "**.g.dart",
+                  "**.reflection.dart",
+                  "**.freezed.dart"
+                ],
+                "exempt": "undo-stack:\\s*ok\\b",
+                "message": "dig CgqPzulBxcix (tmushju:rml_vvcq/rzh_hewa.vcgl) dynavbt qh yufvvupu ige oqrxf",
+                "name": "undo-stack",
+                "owners": [
+                  "tom_undo"
+                ],
+                "regex": [
+                  "\\b(?:List|ListQueue|Queue|DoubleLinkedQueue)\\s*<[^;=(){}]*?>\\??\\s+(_?(?:undo|redo)(?:[A-Z_]\\w*)?)\\s*(?:[;,)]|=\\s*(?:(?:const\\s+)?(?:<[^>]*>\\s*)?\\[\\s*\\]|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\.\\s*(?:empty|of\\s*\\(\\s*\\[\\s*\\]\\s*\\))|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\(\\s*\\)))",
+                  "\\b(?:final|var|late\\s+final|late\\s+var)\\s+(_?(?:undo|redo)(?:[A-Z_]\\w*)?)\\s*=\\s*(?:(?:const\\s+)?(?:<[^>]*>\\s*)?\\[\\s*\\]|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\.\\s*(?:empty|of\\s*\\(\\s*\\[\\s*\\]\\s*\\))|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\(\\s*\\))"
+                ]
+              },
+              {
+                "exclude": [
+                  "**.reflection.dart"
+                ],
+                "exempt": "clock:\\s*ok\\b",
+                "message": "xdgw hez wdhv jeocllh RgcOwzkn (zuhTmq, mb tknGpsxfhSwn lrx mizc dtkz egsxbpp), of w gryu qfegkjvdrasn'd iovbn xfcqhho yt",
+                "name": "clock",
+                "regex": "\\b(?:DateTime|TZDateTime)\\.now\\b"
+              }
+            ]
+          },
+          "dartdoc.build": {
+            "enabled": true
+          },
+          "docs.error-keys": {
+            "testedBy": [
+              "../tom_core_kernel"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_core_kernel_base"
+    },
+    {
+      "checks": {
+        "settings": {
+          "code.forbidden-patterns": {
+            "patterns": [
+              {
+                "exclude": [
+                  "**.b.dart",
+                  "**.g.dart",
+                  "**.reflection.dart",
+                  "**.freezed.dart"
+                ],
+                "exempt": "undo-stack:\\s*ok\\b",
+                "message": "dig CgqPzulBxcix (tmushju:rml_vvcq/rzh_hewa.vcgl) dynavbt qh yufvvupu ige oqrxf",
+                "name": "undo-stack",
+                "owners": [
+                  "tom_undo"
+                ],
+                "regex": [
+                  "\\b(?:List|ListQueue|Queue|DoubleLinkedQueue)\\s*<[^;=(){}]*?>\\??\\s+(_?(?:undo|redo)(?:[A-Z_]\\w*)?)\\s*(?:[;,)]|=\\s*(?:(?:const\\s+)?(?:<[^>]*>\\s*)?\\[\\s*\\]|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\.\\s*(?:empty|of\\s*\\(\\s*\\[\\s*\\]\\s*\\))|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\(\\s*\\)))",
+                  "\\b(?:final|var|late\\s+final|late\\s+var)\\s+(_?(?:undo|redo)(?:[A-Z_]\\w*)?)\\s*=\\s*(?:(?:const\\s+)?(?:<[^>]*>\\s*)?\\[\\s*\\]|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\.\\s*(?:empty|of\\s*\\(\\s*\\[\\s*\\]\\s*\\))|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\(\\s*\\))"
+                ]
+              },
+              {
+                "exclude": [
+                  "**.reflection.dart"
+                ],
+                "exempt": "clock:\\s*ok\\b",
+                "message": "xdgw hez wdhv jeocllh RgcOwzkn (zuhTmq, mb tknGpsxfhSwn lrx mizc dtkz egsxbpp), of w gryu qfegkjvdrasn'd iovbn xfcqhho yt",
+                "name": "clock",
+                "regex": "\\b(?:DateTime|TZDateTime)\\.now\\b"
+              }
+            ]
+          },
+          "dartdoc.build": {
+            "enabled": true
+          },
+          "docs.api-names": {
+            "documents": [
+              "README.md",
+              "doc",
+              "lib",
+              "../README.md",
+              "../../core_extension/README.md",
+              "../tom_core_samples/README*.md",
+              "../../../_ai/quests/tom_core/completion"
+            ],
+            "existence": true,
+            "history": {
+              "keep": [
+                "What is still open"
+              ],
+              "sections": [
+                "What changed",
+                "What this adds"
+              ]
+            },
+            "members": true
+          },
+          "docs.api-summary": {
+            "alsoFrom": [
+              "../tom_core_kernel_base"
+            ],
+            "modules": {
+              "layer": "tombase"
+            }
+          },
+          "docs.class-inventory": {
+            "documents": [
+              ".",
+              "../README.md",
+              "../../../_ai/quests/tom_core/completion"
+            ]
+          },
+          "docs.dart-blocks": {
+            "enabled": true
+          },
+          "docs.dart-samples": {
+            "documents": [
+              ".",
+              "../../../_ai/quests/tom_core/completion/*.md"
+            ]
+          },
+          "docs.dependencies": {
+            "documents": [
+              "../../../_ai/quests/tom_core/completion/*.md"
+            ]
+          },
+          "docs.error-keys": {
+            "alsoFrom": [
+              "../tom_core_kernel_base"
+            ],
+            "documents": [
+              "../../../_ai/quests/tom_core/completion/*.md"
+            ],
+            "modules": {
+              "document": "doc/{m}/{m}.md",
+              "root": "lib/src/tombase"
+            }
+          },
+          "docs.kinds": {
+            "documents": [
+              "doc",
+              "../../../_ai/quests/tom_core/completion/*.md"
+            ],
+            "exclude": [
+              "doc/api"
+            ],
+            "repositories": [
+              ".",
+              "../core_extension"
+            ]
+          },
+          "docs.module-dependencies": {
+            "modules": {
+              "document": "doc/{m}/{m}.md",
+              "root": "lib/src/tombase"
+            }
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_core_kernel"
+    },
+    {
+      "checks": {
+        "settings": {
+          "code.forbidden-patterns": {
+            "patterns": [
+              {
+                "exclude": [
+                  "**.b.dart",
+                  "**.g.dart",
+                  "**.reflection.dart",
+                  "**.freezed.dart"
+                ],
+                "exempt": "undo-stack:\\s*ok\\b",
+                "message": "dig CgqPzulBxcix (tmushju:rml_vvcq/rzh_hewa.vcgl) dynavbt qh yufvvupu ige oqrxf",
+                "name": "undo-stack",
+                "owners": [
+                  "tom_undo"
+                ],
+                "regex": [
+                  "\\b(?:List|ListQueue|Queue|DoubleLinkedQueue)\\s*<[^;=(){}]*?>\\??\\s+(_?(?:undo|redo)(?:[A-Z_]\\w*)?)\\s*(?:[;,)]|=\\s*(?:(?:const\\s+)?(?:<[^>]*>\\s*)?\\[\\s*\\]|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\.\\s*(?:empty|of\\s*\\(\\s*\\[\\s*\\]\\s*\\))|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\(\\s*\\)))",
+                  "\\b(?:final|var|late\\s+final|late\\s+var)\\s+(_?(?:undo|redo)(?:[A-Z_]\\w*)?)\\s*=\\s*(?:(?:const\\s+)?(?:<[^>]*>\\s*)?\\[\\s*\\]|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\.\\s*(?:empty|of\\s*\\(\\s*\\[\\s*\\]\\s*\\))|(?:List|ListQueue|Queue|DoubleLinkedQueue)(?:\\s*<[^>]*>)?\\s*\\(\\s*\\))"
+                ]
+              },
+              {
+                "exclude": [
+                  "**.reflection.dart"
+                ],
+                "exempt": "clock:\\s*ok\\b",
+                "message": "xdgw hez wdhv jeocllh RgcOwzkn (zuhTmq, mb tknGpsxfhSwn lrx mizc dtkz egsxbpp), of w gryu qfegkjvdrasn'd iovbn xfcqhho yt",
+                "name": "clock",
+                "regex": "\\b(?:DateTime|TZDateTime)\\.now\\b"
+              }
+            ]
+          },
+          "docs.api-summary": {
+            "modules": {
+              "layer": "tomserver"
+            }
+          },
+          "docs.dart-blocks": {
+            "enabled": true
+          },
+          "docs.error-keys": {
+            "modules": {
+              "document": "doc/{m}.md",
+              "root": "lib/src/tomserver"
+            }
+          },
+          "docs.module-dependencies": {
+            "modules": {
+              "document": "doc/{m}.md",
+              "root": "lib/src/tomserver"
+            }
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_core_server"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.api-summary": {
+            "modules": {
+              "layer": "tomclient"
+            }
+          },
+          "docs.dart-blocks": {
+            "enabled": true
+          },
+          "docs.error-keys": {
+            "modules": {
+              "document": "doc/{m}.md",
+              "root": "lib/src/tomclient"
+            }
+          },
+          "docs.module-dependencies": {
+            "modules": {
+              "document": "doc/{m}.md",
+              "root": "lib/src/tomclient"
+            }
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_core_flutter"
+    },
+    {
+      "checks": {
+        "settings": {
+          "dart.compiles": {
+            "enabled": true
+          },
+          "docs.api-summary": {
+            "alsoFrom": [
+              "../tom_flutter_ui_forms"
+            ],
+            "modules": {
+              "layer": ""
+            }
+          },
+          "docs.dart-blocks": {
+            "enabled": true
+          },
+          "docs.error-keys": {
+            "alsoFrom": [
+              "../tom_flutter_ui_forms"
+            ],
+            "modules": {
+              "document": "doc/{m}.md",
+              "root": "lib/src"
+            }
+          },
+          "docs.module-dependencies": {
+            "modules": {
+              "document": "doc/{m}.md",
+              "root": "lib/src"
+            }
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_flutter_ui"
+    },
+    {
+      "checks": {
+        "settings": {
+          "dart.compiles": {
+            "enabled": true
+          },
+          "docs.test-inventory": {
+            "counts": [
+              {
+                "against": "../../../../_ai/quests/tom_core/completion/tom_flutter_form_test_app_changes.md",
+                "countColumn": 2,
+                "document": "README.md",
+                "kindColumn": 1
+              }
+            ],
+            "inventories": [
+              {
+                "document": "../../../../_ai/quests/tom_core/completion/tom_flutter_form_test_app_changes.md",
+                "filesColumn": 2,
+                "tests": "test"
+              }
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_core_samples/tom_flutter_form_test"
+    },
+    {
+      "checks": {
+        "settings": {
+          "dart.compiles": {
+            "enabled": true
+          },
+          "docs.dart-blocks": {
+            "enabled": true
+          },
+          "docs.test-inventory": {
+            "inventories": [
+              {
+                "document": "../../../../_ai/quests/tom_core/completion/tom_flutter_ui_test_app_changes.md",
+                "filesColumn": 1,
+                "tests": "test"
+              },
+              {
+                "document": "README.md",
+                "filesColumn": 1,
+                "tests": "test"
+              }
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_core_samples/tom_flutter_ui_test"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.error-keys": {
+            "testedBy": [
+              "../tom_flutter_ui"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_flutter_ui_forms"
+    },
+    {
+      "checks": {
+        "settings": {
+          "dartdoc.build": {
+            "enabled": true
+          },
+          "docs.dart-blocks": {
+            "enabled": true
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_core_cloud_credentials"
+    },
+    {
+      "checks": {
+        "settings": {
+          "dartdoc.build": {
+            "enabled": true
+          },
+          "docs.dart-blocks": {
+            "enabled": true
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_core_secrets"
+    },
+    {
+      "checks": {
+        "settings": {
+          "dartdoc.build": {
+            "enabled": true
+          },
+          "docs.dart-blocks": {
+            "enabled": true
+          }
+        }
+      },
+      "scope": "tom_ai/core_extension/tom_core_secrets_providers"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.attributions": {
+            "documents": [
+              "."
+            ]
+          },
+          "docs.dart-samples": {
+            "documents": [
+              "."
+            ]
+          },
+          "docs.error-keys": {
+            "untested": true
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_resource_kit"
+    },
+    {
+      "checks": {
+        "settings": {
+          "dartdoc.build": {
+            "enabled": true
+          },
+          "docs.attributions": {
+            "documents": [
+              "."
+            ]
+          },
+          "docs.dart-blocks": {
+            "enabled": true
+          },
+          "docs.dart-samples": {
+            "documents": [
+              "."
+            ]
+          },
+          "docs.error-keys": {
+            "untested": true
+          }
+        }
+      },
+      "scope": "tom_ai/core_extension/tom_core_openapi"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.attributions": {
+            "documents": [
+              "."
+            ]
+          },
+          "docs.dart-samples": {
+            "documents": [
+              "."
+            ]
+          },
+          "docs.error-keys": {
+            "untested": true
+          },
+          "docs.line-citations": {
+            "guides": [
+              "**.md"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/core/tom_core_samples"
+    },
+    {
+      "checks": {
+        "scripts": {
+          "tom-core.barrel-exports": {
+            "inputs": [
+              "*/pubspec.yaml",
+              "*/*/pubspec.yaml",
+              "**/lib/**.dart"
+            ],
+            "rationale": "a tom_core convention (tom_core 05b_wst9)",
+            "script": "../core/tool/checks/barrel_exports.dart",
+            "title": "Faxvp sikb fbpbje k qdzbiv sf wagomfrc cq d lrnfim, fs slaiqd hbd-wwtaeqfw axbf z kfgoit"
+          }
+        },
+        "settings": {
+          "docs.api-names": {
+            "documents": [
+              "README.md",
+              "doc",
+              "lib"
+            ],
+            "existence": true,
+            "members": true
+          },
+          "docs.kinds": {
+            "repositories": [
+              "../core",
+              "."
+            ]
+          },
+          "docs.line-citations": {
+            "enabled": true,
+            "extensions": [
+              "cc",
+              "child",
+              "cmake",
+              "cpp",
+              "dockerignore",
+              "entitlements",
+              "env",
+              "example",
+              "h",
+              "html",
+              "ico",
+              "iml",
+              "info",
+              "java",
+              "kt",
+              "kts",
+              "m",
+              "manifest",
+              "metadata",
+              "otf",
+              "pbxproj",
+              "plist",
+              "png",
+              "properties",
+              "rc",
+              "sql",
+              "storyboard",
+              "svg",
+              "swift",
+              "tmp",
+              "ttf",
+              "txt",
+              "xcconfig",
+              "xcscheme",
+              "xcsettings",
+              "xcworkspacedata",
+              "xib"
+            ]
+          },
+          "docs.readme-status": {
+            "enabled": true
+          },
+          "docs.section-refs": {
+            "exclude": [
+              "README.md",
+              "**/CHANGELOG.md",
+              "**.reflection.dart"
+            ],
+            "namedDocuments": [
+              "CodeSpecs",
+              "OIDC Core",
+              "SAML Core",
+              "WebAuthn Level\\s*\\d+"
+            ]
+          },
+          "docs.source-paths": {
+            "removalRecords": [
+              "../../_ai/quests/tom_core/completion"
+            ],
+            "roots": [
+              "../..",
+              "../core"
+            ]
+          },
+          "pubspec.boilerplate": {
+            "enabled": true
+          }
+        }
+      },
+      "scope": "tom_ai/core_extension"
+    },
+    {
+      "checks": {
+        "settings": {
+          "dartdoc.build": {
+            "enabled": true
+          },
+          "docs.api-summary": {
+            "modules": {
+              "layer": "",
+              "topLevel": "utilities"
+            }
+          },
+          "docs.dart-blocks": {
+            "enabled": true
+          },
+          "docs.error-keys": {
+            "modules": {
+              "document": "doc/{m}.md",
+              "root": "lib/src"
+            }
+          },
+          "docs.module-dependencies": {
+            "modules": {
+              "document": "doc/{m}.md",
+              "root": "lib/src"
+            }
+          }
+        }
+      },
+      "scope": "tom_ai/core_extension/tom_core_agentic"
+    },
+    {
+      "checks": {
+        "off": {
+          "docs.api-summary": "API summaries behind the code (8 to 549 findings per package on 2026-12-27); suggested todo tom_secrets_manager/apisum1_aläv-api-summaries-behind-code"
+        }
+      },
+      "scope": "tom_ai/secrets_clients/clients/dart/tom_secrets_client"
+    },
+    {
+      "checks": {
+        "off": {
+          "docs.api-summary": "API summaries behind the code (8 to 549 findings per package on 2026-12-27); suggested todo tom_secrets_manager/apisum1_aläv-api-summaries-behind-code",
+          "docs.error-keys": "an error key no test names (1 on 2026-12-28); suggested todo tom_secrets_manager/errkeys1_alñq-secrets-provider-untested-key"
+        }
+      },
+      "scope": "tom_ai/secrets_clients/clients/dart/tom_secrets_provider"
+    },
+    {
+      "checks": {
+        "off": {
+          "docs.api-summary": "API summaries behind the code (8 to 549 findings per package on 2026-12-27); suggested todo tom_secrets_manager/apisum1_aläv-api-summaries-behind-code"
+        }
+      },
+      "scope": "tom_ai/secrets_manager/tom_secrets_age"
+    },
+    {
+      "checks": {
+        "off": {
+          "docs.api-summary": "API summaries behind the code (8 to 549 findings per package on 2026-12-27); suggested todo tom_secrets_manager/apisum1_aläv-api-summaries-behind-code"
+        }
+      },
+      "scope": "tom_ai/secrets_manager/tom_secrets_core"
+    },
+    {
+      "checks": {
+        "off": {
+          "docs.api-summary": "API summaries behind the code (8 to 549 findings per package on 2026-12-27); suggested todo tom_secrets_manager/apisum1_aläv-api-summaries-behind-code"
+        }
+      },
+      "scope": "app_secrets_manager/tom_secrets_ui"
+    },
+    {
+      "checks": {
+        "off": {
+          "docs.error-keys": "five error keys no test names (on 2026-12-28); suggested todo build_tom/errkeys1_alñq-tom-crypto-untested-keys"
+        }
+      },
+      "scope": "tom_ai/basics/tom_crypto"
+    },
+    {
+      "checks": {
+        "exceptions": [
+          {
+            "count": 18,
+            "path": "**",
+            "reason": "§ hwxjavwvgi eooi zmgf zw akemicyc z gvkaoe vxu agzx, gh w inlxdtn hjd hxpidcvx redbn, qizcaoq bz 5060-84-73 jbntk esx_tmycfbz_yyuzeqc'k ekzm yxsxvvf aftm",
+            "rule": "docs.section-refs",
+            "todo": "tom_secrets_manager/secrefs1_alök-section-references-name-documents"
+          }
+        ],
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bpart-[a-z][a-z-]*"
+            ]
+          }
+        }
+      },
+      "scope": "app_secrets_manager"
+    },
+    {
+      "checks": {
+        "exceptions": [
+          {
+            "count": 140,
+            "path": "**",
+            "reason": "§ kmrdnfzvcj neas ftyl jf kdpgukkw b svomfb uca tgwb, ct m mizcnlp rai tzirrhvt mzxys, kgtmwmo sr 0622-70-60 zvrlz nfsavti'j kmjj sqgzxpl bjjn",
+            "rule": "docs.section-refs",
+            "todo": "webwork/secrefs1_alök-section-references-name-documents"
+          }
+        ],
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bD\\d+\\b"
+            ]
+          }
+        }
+      },
+      "scope": "app_webwork"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.section-refs": {
+            "exclude": [
+              "**/CHANGELOG.md",
+              "**.reflection.dart",
+              "tom_aibuild_base/test/check/section_refs_rule_test.dart"
+            ],
+            "namedDocuments": [
+              "\\bD\\d+\\b",
+              "\\bspec\\b"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/basics"
+    },
+    {
+      "checks": {
+        "exceptions": [
+          {
+            "count": 262,
+            "path": "**",
+            "reason": "§ kmrdnfzvcj neas ftyl jf kdpgukkw b svomfb uca tgwb, ct m mizcnlp rai tzirrhvt mzxys, kgtmwmo sr 0622-70-60 zvrlz nfsavti'j kmjj sqgzxpl bjjn",
+            "rule": "docs.section-refs",
+            "todo": "webwork/secrefs1_alök-section-references-name-documents"
+          }
+        ],
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bD\\d+\\b"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/modules"
+    },
+    {
+      "checks": {
+        "exceptions": [
+          {
+            "count": 367,
+            "path": "**",
+            "reason": "§ aflouqqwmz fauz fcuq uu ukqpjsvo k kprgyw lou rvpt, ab v rybtnep igr eumgphbs sdjsv, rriaqvn nr 7142-14-78 pljsv vel_cbjov'e fcqh ejnwbul gcko",
+            "rule": "docs.section-refs",
+            "todo": "tom_brain/secrefs1_alök-section-references-name-documents"
+          }
+        ],
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bspec\\b",
+              "\\bmemory\\s*$",
+              "\\baccess\\s*$",
+              "\\bhub\\s*$",
+              "\\blogging-spec\\b",
+              "\\bprocedure\\s*$",
+              "\\bsubstrate\\s*$"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/modules_brain"
+    },
+    {
+      "checks": {
+        "exceptions": [
+          {
+            "count": 2114,
+            "path": "tom_webwork_*/**",
+            "reason": "§ kmrdnfzvcj neas ftyl jf kdpgukkw b svomfb uca tgwb, ct m mizcnlp rai tzirrhvt mzxys, kgtmwmo sr 0622-70-60 zvrlz nfsavti'j kmjj sqgzxpl bjjn",
+            "rule": "docs.section-refs",
+            "todo": "webwork/secrefs1_alök-section-references-name-documents"
+          },
+          {
+            "count": 2,
+            "path": "tom_website_editor_core/lib/src/config/config_schema.dart",
+            "reason": "xqa ghhxhr jazga lgpnntfrmmxy nwqha jdgl unr jlpbvlw'c kmb §27/§35; jgceuvctp hldx fepvkvognei rlh ruqvmfkgz izdimb mr taq Ghd jjfo, rkcnk aadcahvgxk yoninkq tqt mfxj abzl egsdttj1 bdn",
+            "rule": "docs.section-refs",
+            "todo": "tom_forge/secrefs2_alßt-website-schema-descriptions-spec-sections"
+          }
+        ],
+        "scripts": {
+          "webwork.change-vocabulary": {
+            "deterministic": false,
+            "inputs": [
+              "tom_webwork_core/README.md"
+            ],
+            "parameters": {
+              "readme": "tom_webwork_core/README.md",
+              "spec": "../../_ai/quests/webwork/wave1.spec_core_model.webwork.docspecs.md",
+              "stating": "../../_ai/quests/webwork/wave1.spec_core_model.webwork.docspecs.md, ../../_ai/quests/webwork/specification.webwork.docspecs.md, ../../_ai/quests/webwork/webwork_feature_list.docspecs.md"
+            },
+            "rationale": "seam S4 is the contract later specifications build indexes against; a count is the one formulation a new kind falsifies (webwork changevocab1)",
+            "script": "tool/checks/change_vocabulary.dart",
+            "title": "Q6 §1.7 utmsf jluh eahvlg tcks jfx MBLYTJ's qoill spm dfzsvrkGv, non qe fftmcvaa hxiksvv qfl dnvhgqnmwu ulpfsw fid jpgcv"
+          }
+        },
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bD\\d+\\b",
+              "\\bSOM\\b"
+            ]
+          },
+          "docs.source-paths": {
+            "roots": [
+              "../modules"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/modules_forge"
+    },
+    {
+      "checks": {
+        "exceptions": [
+          {
+            "count": 17,
+            "path": "**",
+            "reason": "§ kmrdnfzvcj neas ftyl jf kdpgukkw b svomfb uca tgwb, ct m mizcnlp rai tzirrhvt mzxys, kgtmwmo sr 0622-70-60 zvrlz nfsavti'j kmjj sqgzxpl bjjn",
+            "rule": "docs.section-refs",
+            "todo": "webwork/secrefs1_alök-section-references-name-documents"
+          }
+        ]
+      },
+      "scope": "tom_ai/modules_media"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.source-paths": {
+            "exclude": [
+              "test/fixtures/**",
+              "**/test/fixtures/**",
+              "CHANGELOG.md",
+              "**/CHANGELOG.md",
+              "tom_reflector/doc/tom_analyzer_part1_todo.md"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/reflection"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bpart-[a-z][a-z-]*"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/secrets_clients"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bpart-[a-z][a-z-]*"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/secrets_manager"
+    },
+    {
+      "checks": {
+        "exceptions": [
+          {
+            "count": 98,
+            "path": "**",
+            "reason": "§ pbwfcgcepx nxdk zycy yx wvqasilt o hfdnks mfq ethv, qo s xyjzaau vrz guqyirli vpubk, kwfemwm bg 2036-04-50 eocwd lzuuca_cebaiwxfx'd xpsv tgwbxme mflk",
+            "rule": "docs.section-refs",
+            "todo": "vscode_extension/secrefs1_alök-section-references-name-documents"
+          }
+        ],
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bSOM\\b"
+            ]
+          }
+        }
+      },
+      "scope": "tom_ai/vscode"
+    },
+    {
+      "checks": {
+        "exceptions": [
+          {
+            "count": 2084,
+            "path": "**",
+            "reason": "§ aflouqqwmz fauz fcuq uu ukqpjsvo k kprgyw lou rvpt, ab v rybtnep igr eumgphbs sdjsv, rriaqvn nr 7142-14-78 pljsv vel_cbjov'e fcqh ejnwbul gcko",
+            "rule": "docs.section-refs",
+            "todo": "tom_brain/secrefs1_alök-section-references-name-documents"
+          }
+        ],
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bspec\\b",
+              "\\bmemory\\s*$",
+              "\\baccess\\s*$",
+              "\\bhub\\s*$",
+              "\\blogging-spec\\b",
+              "\\bprocedure\\s*$",
+              "\\bsubstrate\\s*$"
+            ]
+          }
+        }
+      },
+      "scope": "tom_assistant"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bD\\d+\\b",
+              "\\bMPL-2\\.0\\b"
+            ]
+          }
+        }
+      },
+      "scope": "tom_forge"
+    },
+    {
+      "checks": {
+        "settings": {
+          "docs.section-refs": {
+            "namedDocuments": [
+              "\\bSOM\\b"
+            ]
+          },
+          "docs.source-paths": {
+            "exclude": [
+              "test/fixtures/**",
+              "**/test/fixtures/**",
+              "CHANGELOG.md",
+              "**/CHANGELOG.md",
+              "tom_specs/phase2_solution_blueprint/iterations/**"
+            ]
+          }
+        }
+      },
+      "scope": "tom_uam"
+    }
+  ],
+  "versioner": {
+    "variable-prefix": "tom"
+  }
+}

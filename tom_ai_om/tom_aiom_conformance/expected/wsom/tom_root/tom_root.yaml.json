@@ -1,0 +1,8 @@
+{
+  "defaults": {
+    "ai": "_ai",
+    "config": ".tom",
+    "guidelines": "_agent_guidelines"
+  },
+  "version": 1
+}

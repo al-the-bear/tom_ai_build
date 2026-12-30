@@ -1,8 +1,15 @@
 # Written by PackageTreeWriter: the files the last generation wrote.
 # A file not listed here is never deleted by a regeneration.
 aiom_generated.json
+bkom/build_run_record.schema.json
+bkom/buildkit_file.schema.json
+bkom/buildkit_master_file.schema.json
+bkom/buildkit_model.schema.json
+bkom/buildkit_projects.schema.json
+fom/build_artefacts_file.schema.json
 fom/fleet_file.schema.json
 pom/aspect_guideline.schema.json
+pom/aspect_guideline_section.schema.json
 pom/attention_answer.schema.json
 pom/attention_item.schema.json
 pom/attention_seen.schema.json
@@ -11,6 +18,7 @@ pom/chat_variables_run_set.schema.json
 pom/chat_variables_window_set.schema.json
 pom/flow_facet.schema.json
 pom/legacy_process_state_file.schema.json
+pom/package_types_file.schema.json
 pom/partner_placements.schema.json
 pom/process_definition.schema.json
 pom/prompt_panel_state.schema.json
@@ -28,3 +36,7 @@ pom/session.schema.json
 pom/timed_request_store.schema.json
 pom/todo_file.schema.json
 pom/window_state.schema.json
+pom/workspace_aspects.schema.json
+wsom/ai_workspace.schema.json
+wsom/repos_file.schema.json
+wsom/tom_root_file.schema.json

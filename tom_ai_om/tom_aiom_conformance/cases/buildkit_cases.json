@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "bkom",
+  "concept": "buildkit",
+  "cases": [
+    {
+      "id": "buildkit-read-project",
+      "op": "read",
+      "fixture": "bkom/buildkit/project.buildkit.yaml",
+      "expected": "bkom/buildkit/project.buildkit.yaml.json",
+      "description": "a scrubbed project's buildkit.yaml"
+    },
+    {
+      "id": "buildkit-round-trip-project",
+      "op": "roundTrip",
+      "fixture": "bkom/buildkit/project.buildkit.yaml",
+      "description": "written back byte for byte (an unchanged document is not rewritten): a scrubbed project's buildkit.yaml"
+    },
+    {
+      "id": "buildkit-reject-all-skipped-enum",
+      "op": "reject",
+      "fixture": "bkom/buildkit/reject-all-skipped-enum.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/test-profiles/integration/all-skipped"
+      },
+      "description": "an all-skipped outcome that is none of fail, pass"
+    }
+  ]
+}

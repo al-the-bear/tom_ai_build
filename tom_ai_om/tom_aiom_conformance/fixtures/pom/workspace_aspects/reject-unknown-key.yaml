@@ -1,0 +1,2 @@
+# expect: reject, code unknownField, path /removed
+removed: [night_mode]

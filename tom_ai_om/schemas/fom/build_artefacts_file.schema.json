@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/yaml/fleet/build_artefacts.schema.json",
+  "title": "BuildArtefactsFile",
+  "$comment": "schema version 1",
+  "description": "The build-artefact kinds of the rules for pull and reconcile (repo_skills.md § 2.4, rule 7): the files a build or a generator writes into tracked paths. On a peer they are put back to the driver's committed files instead of being merged or asked about; only the driver commits them. buildkit (tom_aibuild_base BuildArtefacts) and the fleet skills read this one list; a tree without the file uses the same list built into buildkit.",
+  "type": "object",
+  "properties": {
+    "kinds": {
+      "description": "The kinds, in order: the first that matches a file and applies where it is wins.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BuildArtefactKind"
+      }
+    }
+  },
+  "required": [
+    "kinds"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "BuildArtefactKind": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A short stable id, e.g. d4rt-bridge.",
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "description": "What the files are, for people.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "patterns": {
+          "description": "Globs on the file name (not the path): * any run of characters, ? one.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "where": {
+          "description": "Where the kind is a build artefact: always (every host, every repository), library (the pubspec.lock of a library package), peer (on a host other than the one the run is started on), fork (in a fork, whose upstream tracks the files).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "always",
+            "library",
+            "peer",
+            "fork",
+            null
+          ],
+          "default": "always"
+        }
+      },
+      "required": [
+        "id",
+        "patterns"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

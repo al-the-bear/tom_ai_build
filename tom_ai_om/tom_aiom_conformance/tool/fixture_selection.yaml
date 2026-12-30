@@ -66,6 +66,7 @@ files:
   - {source: _ai/roles/ts_developer/role-config.yaml, target: pom/role/role-config.yaml}
   - {source: _ai/role-types/coder/role-type.yaml, target: pom/role_type/role-type.yaml}
   - {source: _ai/aspect_guidelines/commit/aspect.yaml, target: pom/aspect_guideline/aspect.yaml}
+  - {source: _ai/aspect_guidelines/package_types/package_types.yaml, target: pom/package_types/package_types.yaml}
 
   # POM — runtime state: configuration layers, queue entries, settings and the inbox, sessions, chat variables, panels.
   - {source: _ai/quests/ai_runtime/config/extension_config.ai_runtime.yaml, target: pom/quest_config/extension_config.quest.yaml}

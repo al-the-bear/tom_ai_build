@@ -5,3 +5,4 @@
 library;
 
 export 'src/fom/fom.dart';
+export 'src/fom/build_artefacts.dart';

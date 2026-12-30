@@ -1,9 +1,16 @@
 {
   "$comment": "Written by aiomgen from tom_aiom_definition. Do not edit.",
-  "definitionHash": "e9915054f66939606b204714e9a7e53413ac45ac2ed83a7f0c8b8826e302e3cc",
+  "definitionHash": "aec2701bc22e93953ed22e48fc88806b928ba4581b3be49b8dd848edf657603c",
   "schemas": [
+    "bkom/build_run_record.schema.json",
+    "bkom/buildkit_file.schema.json",
+    "bkom/buildkit_master_file.schema.json",
+    "bkom/buildkit_model.schema.json",
+    "bkom/buildkit_projects.schema.json",
+    "fom/build_artefacts_file.schema.json",
     "fom/fleet_file.schema.json",
     "pom/aspect_guideline.schema.json",
+    "pom/aspect_guideline_section.schema.json",
     "pom/attention_answer.schema.json",
     "pom/attention_item.schema.json",
     "pom/attention_seen.schema.json",
@@ -12,6 +19,7 @@
     "pom/chat_variables_window_set.schema.json",
     "pom/flow_facet.schema.json",
     "pom/legacy_process_state_file.schema.json",
+    "pom/package_types_file.schema.json",
     "pom/partner_placements.schema.json",
     "pom/process_definition.schema.json",
     "pom/prompt_panel_state.schema.json",
@@ -28,6 +36,10 @@
     "pom/session.schema.json",
     "pom/timed_request_store.schema.json",
     "pom/todo_file.schema.json",
-    "pom/window_state.schema.json"
+    "pom/window_state.schema.json",
+    "pom/workspace_aspects.schema.json",
+    "wsom/ai_workspace.schema.json",
+    "wsom/repos_file.schema.json",
+    "wsom/tom_root_file.schema.json"
   ]
 }

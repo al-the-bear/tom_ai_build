@@ -925,6 +925,25 @@ class _TsTests {
     return b.toString();
   }
 
+  /// A value none of [shapes] reads: a string when no alternative takes strings, else a boolean, else a fraction,
+  /// else a list of lists (a field read through alternatives refuses it as no alternative).
+  Object _wrongForAlternatives(List<ShapeSpec> shapes) {
+    bool takes(bool Function(ShapeSpec s) test) => shapes.any(test);
+    bool isClass(ShapeSpec s) => s.kind == ShapeKind.type && definition.classes.containsKey(s.target);
+    final strings = takes(
+      (s) =>
+          s.kind == ShapeKind.string ||
+          (s.kind == ShapeKind.type && !isClass(s)) ||
+          (s.kind == ShapeKind.constant && s.value is String),
+    );
+    if (!strings) return '1';
+    if (!takes((s) => s.kind == ShapeKind.boolean || (s.kind == ShapeKind.constant && s.value is bool))) return true;
+    if (!takes((s) => s.kind == ShapeKind.number)) return 1.5;
+    return [
+      [true],
+    ];
+  }
+
   String _classTests(ModelClass c) {
     final full = _sample(c, full: true, depth: 0);
     final minimal = _sample(c, full: false, depth: 0);
@@ -963,7 +982,12 @@ class _TsTests {
       // A value no reader of the field accepts: a number for a string, a
       // boolean for a date-time (any string may parse as one), else a string.
       final t = _elementName(f);
-      final Object wrong = f.isList ? '1' : (t == 'String' ? 1 : (t == 'DateTime' ? true : '1'));
+      final alternatives = f.spec.alternatives?.shapes;
+      final Object wrong = alternatives != null
+          ? _wrongForAlternatives(alternatives)
+          : f.isList
+          ? '1'
+          : (t == 'String' ? 1 : (t == 'DateTime' ? true : '1'));
       // A field read through alternatives refuses it as no alternative.
       final codes = [
         'typeMismatch',
@@ -986,14 +1010,14 @@ class _TsTests {
       final bad = f.isList ? "['\\u0000-invalid']" : "'\\u0000-invalid'";
       if (f.spec.values != null) {
         domains.add(
-          "    assert.deepEqual(${c.name}.fromJson({ ...full, $key: $bad }).validate().map((i) => `\${i.code} \${i.path}`).filter((x) => x.endsWith(${jsonEncode(pointer)})), ['enumValue $pointer']);",
+          "    assert.deepEqual(${c.name}.fromJson({ ...full, $key: $bad }).validate().map((i) => `\${i.code} \${i.path}`).filter((x) => x === ${jsonEncode('enumValue $pointer')}), ['enumValue $pointer']);",
         );
       }
       if (f.spec.pattern != null && f.spec.values == null) {
         domains
           ..add("    if (!new RegExp(${jsonEncode(f.spec.pattern)}).test('\\u0000-invalid')) {")
           ..add(
-            "      assert.deepEqual(${c.name}.fromJson({ ...full, $key: $bad }).validate().map((i) => `\${i.code} \${i.path}`).filter((x) => x.endsWith(${jsonEncode(pointer)})), ['pattern $pointer']);",
+            "      assert.deepEqual(${c.name}.fromJson({ ...full, $key: $bad }).validate().map((i) => `\${i.code} \${i.path}`).filter((x) => x === ${jsonEncode('pattern $pointer')}), ['pattern $pointer']);",
           )
           ..add('    }');
       }

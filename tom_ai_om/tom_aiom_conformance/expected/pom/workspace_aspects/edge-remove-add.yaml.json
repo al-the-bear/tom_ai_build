@@ -1,0 +1,8 @@
+{
+  "add": [
+    "fleet"
+  ],
+  "remove": [
+    "night_mode"
+  ]
+}

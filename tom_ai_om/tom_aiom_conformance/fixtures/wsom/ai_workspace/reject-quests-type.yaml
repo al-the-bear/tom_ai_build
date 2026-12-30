@@ -1,0 +1,2 @@
+# expect: reject, code typeMismatch, path /quests
+quests: tom_core

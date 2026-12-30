@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "aspect_guideline_section",
+  "cases": [
+    {
+      "id": "aspect-guideline-section-read-edge-extra-explanations",
+      "op": "read",
+      "fixture": "pom/aspect_guideline_section/edge-extra-explanations.section.yaml",
+      "expected": "pom/aspect_guideline_section/edge-extra-explanations.section.yaml.json",
+      "description": "an aspect-guideline section of the format before 10"
+    },
+    {
+      "id": "aspect-guideline-section-round-trip-edge-extra-explanations",
+      "op": "roundTrip",
+      "fixture": "pom/aspect_guideline_section/edge-extra-explanations.section.yaml",
+      "description": "written back byte for byte (an unchanged document is not rewritten): an aspect-guideline section of the format before 10"
+    },
+    {
+      "id": "aspect-guideline-section-reject-option-pattern",
+      "op": "reject",
+      "fixture": "pom/aspect_guideline_section/reject-option-pattern.yaml",
+      "error": {
+        "code": "pattern",
+        "path": "/options/0"
+      },
+      "description": "an option name with a slash"
+    }
+  ]
+}

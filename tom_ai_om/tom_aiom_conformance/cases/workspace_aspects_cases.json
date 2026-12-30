@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "workspace_aspects",
+  "cases": [
+    {
+      "id": "workspace-aspects-read-edge-remove-add",
+      "op": "read",
+      "fixture": "pom/workspace_aspects/edge-remove-add.yaml",
+      "expected": "pom/workspace_aspects/edge-remove-add.yaml.json",
+      "description": "a workspace aspects file removing and adding aspects"
+    },
+    {
+      "id": "workspace-aspects-round-trip-edge-remove-add",
+      "op": "roundTrip",
+      "fixture": "pom/workspace_aspects/edge-remove-add.yaml",
+      "description": "written back byte for byte (an unchanged document is not rewritten): a workspace aspects file removing and adding aspects"
+    },
+    {
+      "id": "workspace-aspects-reject-unknown-key",
+      "op": "reject",
+      "fixture": "pom/workspace_aspects/reject-unknown-key.yaml",
+      "error": {
+        "code": "unknownField",
+        "path": "/removed"
+      },
+      "description": "a key the file does not know"
+    }
+  ]
+}

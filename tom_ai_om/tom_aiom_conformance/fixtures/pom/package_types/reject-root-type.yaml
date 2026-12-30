@@ -1,0 +1,3 @@
+# expect: reject, code typeMismatch, path / (the root is a list, not a map of types)
+- dart
+- flutter

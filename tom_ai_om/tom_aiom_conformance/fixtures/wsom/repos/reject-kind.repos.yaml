@@ -1,0 +1,5 @@
+# expect: reject, code enumValue, path /repos/0/kind
+version: 2
+root: {url: git@example.com:acme/root.git, branch: main, description: "The root."}
+repos:
+  - {path: tools/alpha, url: git@example.com:acme/alpha.git, kind: library, branch: main, description: "Alpha."}

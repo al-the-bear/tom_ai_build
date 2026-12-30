@@ -1,0 +1,143 @@
+{
+  "formatVersion": 1,
+  "items": [
+    {
+      "durationMs": 3700,
+      "findingCount": 2,
+      "findings": [
+        {
+          "code": "links.dead",
+          "evidence": "missing.md",
+          "location": {
+            "column": 3,
+            "file": "wsf1/doc/a.md",
+            "line": 12
+          },
+          "message": "the link opens nothing: missing.md",
+          "ruleId": "links.dead",
+          "severity": "error"
+        },
+        {
+          "code": "links.dead",
+          "evidence": "old.md",
+          "exception": {
+            "id": "exc1",
+            "reason": "Archived notes"
+          },
+          "location": {
+            "file": "wsf1/doc/old/b.md",
+            "line": 4
+          },
+          "message": "the link opens nothing: old.md",
+          "repeat": "buildkit :check --rule links.dead",
+          "ruleId": "links.dead",
+          "severity": "error"
+        }
+      ],
+      "id": "links.dead",
+      "inputsHash": "ab12",
+      "kind": "rule",
+      "scope": {
+        "kind": "repository",
+        "path": "."
+      },
+      "status": "fail"
+    },
+    {
+      "findingCount": 0,
+      "fromCache": true,
+      "id": "links.dead",
+      "inputsHash": "cd34",
+      "kind": "rule",
+      "scope": {
+        "kind": "repository",
+        "path": "project1"
+      },
+      "status": "pass"
+    },
+    {
+      "findingCount": 0,
+      "id": "dart.analyze",
+      "kind": "rule",
+      "reason": "dart not found",
+      "scope": {
+        "kind": "project",
+        "path": "project1"
+      },
+      "status": "skip",
+      "subStatus": "cannot-run"
+    },
+    {
+      "durationMs": 12,
+      "findingCount": 0,
+      "id": "test/a_test.dart#adds",
+      "kind": "test",
+      "logPath": "testlog/a.log",
+      "scope": {
+        "kind": "file",
+        "path": "project1/test/a_test.dart"
+      },
+      "status": "fail",
+      "subStatus": "expected-failure",
+      "test": {
+        "expectation": "X",
+        "failureLines": [
+          "Expected: 2",
+          "  Actual: 3"
+        ],
+        "file": "test/a_test.dart",
+        "groups": [
+          "math"
+        ],
+        "name": "adds",
+        "result": "X"
+      }
+    }
+  ],
+  "run": {
+    "arguments": [
+      "--rule",
+      "links.dead",
+      "--json"
+    ],
+    "cache": {
+      "hits": 1,
+      "misses": 2
+    },
+    "command": ":check",
+    "dartSdk": "3.14.0",
+    "durationMs": 4250,
+    "end": "2026-12-31T10:15:04.250Z",
+    "exitCode": 1,
+    "host": "host1",
+    "id": "20261231-101500-host1-0a1f",
+    "load": {
+      "end": 2.25,
+      "start": 1.5
+    },
+    "os": "linux",
+    "parts": [
+      {
+        "durationMs": 300,
+        "name": "selection"
+      },
+      {
+        "durationMs": 3800,
+        "name": "batch wsf1",
+        "ok": false
+      }
+    ],
+    "repositories": [
+      {
+        "commit": "0123abc",
+        "dirty": false,
+        "path": "."
+      }
+    ],
+    "root": "/home/user1/root1/wsf1",
+    "selection": "--rule links.dead",
+    "start": "2026-12-31T10:15:00.000Z",
+    "tool": "buildkit",
+    "toolVersion": "1.0.0+1"
+  }
+}

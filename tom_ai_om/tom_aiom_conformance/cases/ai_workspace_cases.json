@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "wsom",
+  "concept": "ai_workspace",
+  "cases": [
+    {
+      "id": "ai-workspace-read-edge-quests",
+      "op": "read",
+      "fixture": "wsom/ai_workspace/edge-quests.yaml",
+      "expected": "wsom/ai_workspace/edge-quests.yaml.json",
+      "description": "an AI workspace listing its quests"
+    },
+    {
+      "id": "ai-workspace-round-trip-edge-quests",
+      "op": "roundTrip",
+      "fixture": "wsom/ai_workspace/edge-quests.yaml",
+      "description": "written back byte for byte (an unchanged document is not rewritten): an AI workspace listing its quests"
+    },
+    {
+      "id": "ai-workspace-reject-quests-type",
+      "op": "reject",
+      "fixture": "wsom/ai_workspace/reject-quests-type.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": "/quests"
+      },
+      "description": "quests that are no list"
+    }
+  ]
+}

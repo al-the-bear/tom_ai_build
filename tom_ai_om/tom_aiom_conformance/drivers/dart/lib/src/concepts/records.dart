@@ -71,8 +71,9 @@ class QuestShortDescriptionConcept implements ConceptImplementation {
   }
 }
 
-/// The record concepts, by concept name: the POM records (YAML, the two Markdown headers) and the POM runtime state
-/// (YAML and JSON: a JSON file is read as YAML, its superset).
+/// The record concepts, by concept name: the POM records (YAML, the two Markdown headers), the POM runtime state,
+/// journals with a JSON form and the lease table, the WSOM, the FOM's build artefacts, buildkit's configuration files
+/// and output documents (YAML and JSON: a JSON file is read as YAML, its superset).
 final Map<String, ConceptImplementation> recordConcepts = {
   'quest_record': YamlRecordConcept((json) {
     final r = QuestRecord.fromJson(json);
@@ -178,6 +179,54 @@ final Map<String, ConceptImplementation> recordConcepts = {
   }),
   'lease_table': YamlRecordConcept((json) {
     final r = LeaseTable.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'tom_root': YamlRecordConcept((json) {
+    final r = TomRootFile.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'repos': YamlRecordConcept((json) {
+    final r = ReposFile.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'ai_workspace': YamlRecordConcept((json) {
+    final r = AiWorkspace.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'build_artefacts': YamlRecordConcept((json) {
+    final r = BuildArtefactsFile.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'buildkit': YamlRecordConcept((json) {
+    final r = BuildkitFile.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'buildkit_master': YamlRecordConcept((json) {
+    final r = BuildkitMasterFile.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'buildkit_model': YamlRecordConcept((json) {
+    final r = BuildkitModel.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'buildkit_projects': YamlRecordConcept((json) {
+    final r = BuildkitProjects.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'run_record': YamlRecordConcept((json) {
+    final r = BuildRunRecord.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'package_types': YamlRecordConcept((json) {
+    final r = PackageTypesFile.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'workspace_aspects': YamlRecordConcept((json) {
+    final r = WorkspaceAspects.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'aspect_guideline_section': YamlRecordConcept((json) {
+    final r = AspectGuidelineSection.fromJson(json);
     return (json: r.toJson(), issues: r.validate());
   }),
 };

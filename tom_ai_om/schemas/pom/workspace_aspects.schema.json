@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/aspect-guidelines/workspace-aspects.schema.json",
+  "title": "WorkspaceAspects",
+  "$comment": "schema version 1",
+  "description": "The settings of the aspect guidelines' workspace level beside workspace_aspects.md, in the Tom root or a workspace folder. The workspace level sits between each aspect's default and the quest default; a nearer workspace folder's entry overrides the root's per aspect. The choices themselves are the `@<path>` lines of workspace_aspects.md.",
+  "type": "object",
+  "properties": {
+    "remove": {
+      "description": "The aspects (folders of _ai/aspect_guidelines/) this workspace sends nothing for: Remove on the workspace level. It wins over a choice of the same aspect in workspace_aspects.md beside it.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+      }
+    },
+    "add": {
+      "description": "The aspects whose choices in workspace_aspects.md beside it are added to those of the levels below (the aspect's default, a farther workspace folder's), instead of replacing them.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+      }
+    }
+  },
+  "additionalProperties": false
+}

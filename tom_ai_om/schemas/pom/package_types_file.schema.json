@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/aspect-guidelines/package-types.schema.json",
+  "title": "PackageTypesFile",
+  "$comment": "schema version 1",
+  "description": "The package types of `_ai/aspect_guidelines/package_types/package_types.yaml`: per type (a language such as `dart`, a standard nature buildkit detects such as `flutter` or `dart_console`, or a custom nature a package declares under `natures:` in its `buildkit.yaml`) its language, its label and the aspect choices it makes for a todo that names a package of the type (the package-types level). The type's own guideline text is `<type>.md` beside this file.",
+  "type": "object",
+  "properties": {},
+  "additionalProperties": true
+}

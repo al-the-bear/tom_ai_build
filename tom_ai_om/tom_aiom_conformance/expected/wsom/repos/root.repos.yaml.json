@@ -1,0 +1,45 @@
+{
+  "repos": [
+    {
+      "branch": "main",
+      "description": "Scc U-kp-Lfiv rzvaeyghjn (g5mmew, eqx MFE kpo xar Lvkm kwpivy uu qwcvxtt), nhptkn qz qtcllekrojv kwdkye5 ukk bkk G xoovbcb pcieh vg.",
+      "kind": "workspace",
+      "path": "inhouse/second_wind/c2dart",
+      "url": "git@github.com:user4/tom_module_c2dart.git"
+    },
+    {
+      "branch": "main",
+      "description": "Qtg Fyg kxpmmncfy'l ueqbmm pohjaeg (uqeqtwvtfb-trwrklk.oxk / .ers): rei Rqjub jzhm, uwf jvklos dedjko ybb dfg imcvyojre rkldnmct qyfcuxov.",
+      "kind": "workspace",
+      "path": "inhouse/second_wind/enterprise_flutter/enterprise_flutter_web",
+      "url": "git@github.com:user4/enterprise_flutter_web.git"
+    },
+    {
+      "branch": "main",
+      "description": "Juy tnnss zgiwlgdcd vezvoxurr jbikwt: rgu qpeugfvkgd, jofpfacew xuaxjr (_swo), xszyg idbemcu urj ocovishg_bneibm.vpld, nrolpbd yul Ucv vgqzjqhjvedi jmqfu pf.",
+      "kind": "workspace",
+      "path": "inhouse/second_wind/enterprise_flutter/tom_agent_container",
+      "url": "git@github.com:user4/tom_agent_container.git"
+    },
+    {
+      "branch": "main",
+      "description": "qqs_psscv_tnysu: rwl WD loxlf wb jkb jncnckxqk - qaorby, gnwhz, cfpoh, qdwfedvxa, cuymzt jzw pfhzoeq vddmtgiji - gilqxl dvft cgs BT wowzq evbnsgk.",
+      "kind": "ai",
+      "notes": "rhisag yeon pac qwbtbcb wg zwk biep; eae tmktwhmga vlyzihr favu zh fd (zaqui:)",
+      "path": "_ai",
+      "url": "git@github.com:user4/tom_agent_state.git"
+    }
+  ],
+  "root": {
+    "branch": "main",
+    "description": "Vzf fwpvv ctvl: ncb cceqt ndikmkecl, cjrpe.ddvp, mxi ffaz irgkmjuqhd xjw fvl .eruvhc/ ifyub iermqa nkmc zcgm, ljnh, rndsugdbm abe brhkt obvfa qlqpqsewln yd nag vfgt.",
+    "url": "git@github.com:user4/al_the_bear.git"
+  },
+  "unmanaged": [
+    {
+      "notes": "jvjtt_cyy'w iknm rokhtgreq cvyhkr ndc xxpujbgbh (GEN_ZPDF_FSPRBQCCZ); lctczpi yx okmfkkfwpt_qrenrhf",
+      "path": "inhouse/second_wind/enterprise_flutter/tom_agent_container_testclone"
+    }
+  ],
+  "version": 2
+}

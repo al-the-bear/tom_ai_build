@@ -1,0 +1,600 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/json/buildkit/run_record.schema.json",
+  "title": "BuildRunRecord",
+  "$comment": "schema version 1",
+  "description": "One run of a tool as the build tools record it (the one result format): what ran where and when, its items (a rule on a scope, a test, a suite, a build or regenerate step, a process) with their status and duration, and their findings. `buildkit :check --json` prints it; every command stores it in `testlog/results/`.",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "description": "The format's version, raised only when a change is not backwards compatible.",
+      "type": "integer",
+      "const": 1
+    },
+    "run": {
+      "description": "What ran where and when.",
+      "$ref": "#/$defs/BuildRun"
+    },
+    "items": {
+      "description": "The run's units of work.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ResultItem"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "run",
+    "items"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "BuildRun": {
+      "description": "What ran where and when, its timed parts.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "`<yyyymmdd-HHMMSS>-<host>-<4 random hex digits>`: unique, sorts by start.",
+          "type": "string",
+          "pattern": "^\\d{8}-\\d{6}-[A-Za-z0-9_-]+-[0-9a-f]{4}$"
+        },
+        "tool": {
+          "description": "The tool (`buildkit`, a script's name).",
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "description": "What ran: the commands (`:compiler :versioner`), a pipeline's name, a script's step.",
+          "type": "string"
+        },
+        "arguments": {
+          "description": "The arguments as given; left out when there are none.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "toolVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dartSdk": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "host": {
+          "description": "The fleet host id, else the host name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "os": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "description": "The start, in UTC.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "description": "The end, in UTC.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "durationMs": {
+          "description": "The run's duration in milliseconds.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "root": {
+          "description": "The folder the run worked from (absolute).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "selection": {
+          "description": "The selection, as written (`-p tom_core*`, `--changed`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repositories": {
+          "description": "The repositories' commits and whether their trees were dirty; left out when none were recorded.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/RunRepositoryState"
+          }
+        },
+        "cache": {
+          "description": "The verdict cache's hits and misses; left out when the run used no cache.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RunCacheCounts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exitCode": {
+          "type": "integer"
+        },
+        "parts": {
+          "description": "The run's timed parts: startup, each command, each pipeline step; left out when none.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/RunTimedPart"
+          }
+        },
+        "load": {
+          "description": "The 1-minute load average at the start and the end, where it is cheap to read.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RunLoad"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "tool",
+        "command",
+        "start",
+        "end",
+        "durationMs",
+        "exitCode"
+      ],
+      "additionalProperties": false
+    },
+    "CoveringException": {
+      "description": "The exception (a `checks: exceptions:` entry) that covered a finding.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The exception's id, where it has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "FindingLocation": {
+      "description": "Where a finding is: a file and, where known, a range in it.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "Relative to the run's root, with `/`.",
+          "type": "string"
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "column": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "endLine": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "endColumn": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "ResultFinding": {
+      "description": "One thing an item found wrong.",
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "description": "The rule that found it (absent for a finding that is no rule's, a run report's message).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "severity": {
+          "description": "How much it matters.",
+          "type": "string",
+          "enum": [
+            "error",
+            "warning",
+            "note"
+          ]
+        },
+        "code": {
+          "description": "The message's code, stable across runs (`links.dead.missing-target`).",
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "location": {
+          "description": "Where it is: a file and, where known, a range in it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FindingLocation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "description": "What shows it: the offending text, the expected and the actual value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exception": {
+          "description": "The exception that covered it: an excepted finding is reported, not failed.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CoveringException"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repeat": {
+          "description": "The command that repeats (or fixes) it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "severity",
+        "code",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "ResultItem": {
+      "description": "One unit of work of a run.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "What the item is.",
+          "type": "string",
+          "enum": [
+            "rule",
+            "test",
+            "suite",
+            "build-step",
+            "regenerate-step",
+            "process"
+          ]
+        },
+        "id": {
+          "description": "The rule id, test id, step or command name.",
+          "type": "string"
+        },
+        "scope": {
+          "description": "The extent the item covers.",
+          "$ref": "#/$defs/ResultScope"
+        },
+        "status": {
+          "description": "How the item ended.",
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "skip",
+            "error",
+            "timed-out"
+          ]
+        },
+        "subStatus": {
+          "description": "What the status means more closely, where it needs saying.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "expected-failure",
+            "cannot-run",
+            null
+          ]
+        },
+        "reason": {
+          "description": "Why: the cannot-run reason, a failure's message.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "durationMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "fromCache": {
+          "description": "Whether the verdict came from the cache; left out when it did not.",
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputsHash": {
+          "description": "The hash of the inputs it judged (the runner's cache key).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "findingCount": {
+          "description": "How many findings it had (the findings themselves may be left out, e.g. a gate that only counts).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings": {
+          "description": "What it found wrong; left out when nothing.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ResultFinding"
+          }
+        },
+        "test": {
+          "description": "What a test item records beyond its status.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResultTestDetails"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "logPath": {
+          "description": "The path of its full log.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "scope",
+        "status",
+        "findingCount"
+      ],
+      "additionalProperties": false
+    },
+    "ResultScope": {
+      "description": "The extent of an item: its kind and its path (relative to the run's root, with `/`; `''` for the workspace).",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "workspace",
+            "repository",
+            "project",
+            "file"
+          ]
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "ResultTestDetails": {
+      "description": "What a test item records beyond its status.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The test file, relative to the project.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "groups": {
+          "description": "Left out when the test is in no group.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "result": {
+          "description": "The result as testkit records it (`OK`, `X`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expectation": {
+          "description": "The expectation as testkit records it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failureLines": {
+          "description": "The failure's first lines; left out when none.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "file",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "RunCacheCounts": {
+      "description": "The verdict cache's hits and misses.",
+      "type": "object",
+      "properties": {
+        "hits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "misses": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "hits",
+        "misses"
+      ],
+      "additionalProperties": false
+    },
+    "RunLoad": {
+      "description": "The 1-minute load average at the start and the end.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "end": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "RunRepositoryState": {
+      "description": "A repository's state when the run started.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dirty": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "RunTimedPart": {
+      "description": "A timed part of a run: a startup phase, a command, a pipeline step.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "`startup`, `:compiler`, `pipeline build: buildkit :versioner`, ...",
+          "type": "string"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ok": {
+          "description": "False for a part that failed (a pipeline step); left out when it did not.",
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "durationMs"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

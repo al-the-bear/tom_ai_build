@@ -1,0 +1,6 @@
+# expect: reject, code typeMismatch, path /defaults/ai
+version: 1
+defaults:
+  ai: 5
+  guidelines: _agent_guidelines
+  config: .tom

@@ -1,0 +1,40 @@
+{
+  "d4rt": {
+    "aspects": {
+      "d4rt": "rules"
+    },
+    "label": "Y6ld",
+    "language": "dart"
+  },
+  "dart": {
+    "aspects": {
+      "dart": "packages"
+    },
+    "label": "Pvfm",
+    "language": "dart"
+  },
+  "flutter": {
+    "aspects": {
+      "dart": [
+        "packages",
+        "flutter"
+      ]
+    },
+    "label": "Ecshied",
+    "language": "dart"
+  },
+  "reflection": {
+    "aspects": {
+      "reflection": "rules"
+    },
+    "label": "Surdofqnud",
+    "language": "dart"
+  },
+  "vscode_extension": {
+    "aspects": {
+      "js_ts": "vscode_extension"
+    },
+    "label": "EJ Wgsm hqptpohxn",
+    "language": "typescript"
+  }
+}

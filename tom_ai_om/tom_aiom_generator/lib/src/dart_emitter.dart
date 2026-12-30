@@ -731,7 +731,8 @@ class _ClassEmitter {
     final checks = <String>[];
     for (final f in cls.fields) {
       final at = 'aiomPointer(path, ${_dartString(f.spec.key)})';
-      final v = f.name;
+      // A field named like the parameter (`path`) is reached through `this`, or it would validate the pointer.
+      final v = f.name == 'path' ? 'this.path' : f.name;
       final elementType = stripNullable((f.isList ? f.listElementTypeName : f.typeName) ?? '');
       final isString = elementType == 'String';
       final pattern = f.spec.pattern;
@@ -763,7 +764,8 @@ class _ClassEmitter {
     }
     for (final f in cls.fields) {
       final at = 'aiomPointer(path, ${_dartString(f.spec.key)})';
-      final v = f.name;
+      // A field named like the parameter (`path`) is reached through `this`, or it would validate the pointer.
+      final v = f.name == 'path' ? 'this.path' : f.name;
       final family = altFamilyOf(cls, f);
       if (family != null && family.cases.any((c) => _hasValidate(c.shape))) {
         if (f.isList) {

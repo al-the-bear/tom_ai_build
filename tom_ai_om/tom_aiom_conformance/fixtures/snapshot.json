@@ -102,6 +102,11 @@
       "format": "yaml"
     },
     {
+      "target": "pom/package_types/package_types.yaml",
+      "source": "_ai/aspect_guidelines/package_types/package_types.yaml",
+      "format": "yaml"
+    },
+    {
       "target": "pom/quest_config/extension_config.quest.yaml",
       "source": "_ai/quests/ai_runtime/config/extension_config.ai_runtime.yaml",
       "format": "yaml"

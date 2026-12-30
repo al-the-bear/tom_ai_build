@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/yaml/workspace/tom_root.schema.json",
+  "title": "TomRootFile",
+  "$comment": "schema version 1",
+  "description": "The marker of a Tom root: the nearest folder at or above a workspace folder whose `.tom/` holds `tom_root.yaml` is the root; without one the workspace folder is standalone and its own root. Its content is optional: a missing key takes the default. It holds no list of workspace folders. `<workspace>/.tom/tom_workspace.yaml` changes the default places for one workspace folder, with the same `defaults:` keys, relative to the workspace folder.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "description": "Format version of this file: 1 today.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "default": 1
+    },
+    "defaults": {
+      "description": "The default places, relative to the folder that holds `.tom/` (an absolute path is taken as it is).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TomRootDefaults"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "TomRootDefaults": {
+      "description": "The default places of a level; a missing or blank key takes the built-in default.",
+      "type": "object",
+      "properties": {
+        "ai": {
+          "description": "The AI state folder. Default `_ai`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S",
+          "default": "_ai"
+        },
+        "guidelines": {
+          "description": "The guidelines folder. Default `_agent_guidelines`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S",
+          "default": "_agent_guidelines"
+        },
+        "config": {
+          "description": "The configuration folder. Default `.tom`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S",
+          "default": ".tom"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

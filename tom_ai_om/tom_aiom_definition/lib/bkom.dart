@@ -5,3 +5,8 @@
 library;
 
 export 'src/bkom/bkom.dart';
+export 'src/bkom/buildkit_file.dart';
+export 'src/bkom/buildkit_master.dart';
+export 'src/bkom/buildkit_model.dart';
+export 'src/bkom/buildkit_projects.dart';
+export 'src/bkom/check_results.dart';

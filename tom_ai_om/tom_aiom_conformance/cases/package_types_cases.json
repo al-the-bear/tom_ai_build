@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "package_types",
+  "cases": [
+    {
+      "id": "package-types-read-package_types",
+      "op": "read",
+      "fixture": "pom/package_types/package_types.yaml",
+      "expected": "pom/package_types/package_types.yaml.json",
+      "description": "the scrubbed package types file"
+    },
+    {
+      "id": "package-types-round-trip-package_types",
+      "op": "roundTrip",
+      "fixture": "pom/package_types/package_types.yaml",
+      "description": "written back byte for byte (an unchanged document is not rewritten): the scrubbed package types file"
+    },
+    {
+      "id": "package-types-reject-root-type",
+      "op": "reject",
+      "fixture": "pom/package_types/reject-root-type.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": ""
+      },
+      "description": "a file that is no map at its root"
+    }
+  ]
+}

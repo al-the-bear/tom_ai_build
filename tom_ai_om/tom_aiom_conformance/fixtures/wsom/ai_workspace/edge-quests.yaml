@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../.tom/json-schema/workspaces/ai-workspace.schema.json
+# The quests the workspace folder has, in the order the quest lists show them.
+quests:
+  - quest1
+  - quest2

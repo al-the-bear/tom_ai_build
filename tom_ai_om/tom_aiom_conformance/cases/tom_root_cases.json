@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "wsom",
+  "concept": "tom_root",
+  "cases": [
+    {
+      "id": "tom-root-read-tom_root",
+      "op": "read",
+      "fixture": "wsom/tom_root/tom_root.yaml",
+      "expected": "wsom/tom_root/tom_root.yaml.json",
+      "description": "the scrubbed Tom root file"
+    },
+    {
+      "id": "tom-root-round-trip-tom_root",
+      "op": "roundTrip",
+      "fixture": "wsom/tom_root/tom_root.yaml",
+      "description": "written back byte for byte (an unchanged document is not rewritten): the scrubbed Tom root file"
+    },
+    {
+      "id": "tom-root-reject-defaults-ai-type",
+      "op": "reject",
+      "fixture": "wsom/tom_root/reject-defaults-ai-type.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": "/defaults/ai"
+      },
+      "description": "a defaults.ai that is no string"
+    }
+  ]
+}
