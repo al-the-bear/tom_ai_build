@@ -19,7 +19,7 @@ The models are described as annotated Dart classes and written out by a generato
 | [`tom_aiom_ts/`](tom_aiom_ts/README.md) | The generated TypeScript model, the todo record included. No file I/O. | generator |
 | [`tom_aiom_ts_api/`](tom_aiom_ts_api/README.md) | The TypeScript API on `tom_aiom_ts`: the hand-written readers and writers the extension and the Tom AI Runtime use. | hand |
 | [`schemas/`](schemas/README.md) | The generated JSON schemas of the files, each with the `$id` and version of the hand-kept schema it replaces at the merge. | generator |
-| [`tom_aiom_conformance/`](tom_aiom_conformance/README.md) | The conformance suite: fixtures, expected results, case tables and one driver per language. | hand (fixtures by a scrub script) |
+| [`tom_aiom_conformance/`](tom_aiom_conformance/README.md) | The conformance suite: fixtures, expected results, case tables, one driver per language, and the schema comparison test (generated against hand-kept schemas). | hand (fixtures by a scrub script) |
 
 ## Rules
 

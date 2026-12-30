@@ -355,7 +355,10 @@ class _ClassEmitter {
       if (_required(f)) {
         b.writeln('    $key: ${_writer(f, f.name)},');
       } else {
-        b.writeln('    if (${f.name} != null) $key: ${_writer(f, '${f.name}!')},');
+        final written = _writer(f, '${f.name}!');
+        // A value written as it is takes the null-aware entry; a converted
+        // one is written only when set.
+        b.writeln(written == '${f.name}!' ? '    $key: ?${f.name},' : '    if (${f.name} != null) $key: $written,');
       }
     }
     if (open) b.writeln('    ...extraFields,');

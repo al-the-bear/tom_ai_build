@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/yaml/fleet/fleet.schema.json",
+  "title": "FleetFile",
+  "$comment": "schema version 1",
+  "description": "The fleet setup of a Tom root: the machines the root is cloned on, how\neach is reached, which one drives the fleet runs and which build the\nbinaries. Every tom_* skill reads it (the host it runs on is found by its\nhostname patterns); a root without it stops with a pointer to\n/tom_setup_workspace, which writes it. It belongs to the user's own setup\nand is never part of the workspace template. A key the definition does not\nname is allowed: the readers pass it over.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "description": "Format version of this file: 1 today.",
+      "type": "integer"
+    },
+    "driver": {
+      "description": "The id of the host fleet runs (tom_full_reconcile*,\ntom_create_all_binaries) are driven from; it holds an SSH key to every\nother host. The skills name it in their messages and the run report\nnames the host that drove; nothing stops a run started elsewhere, so\n'one driver at a time' is a rule the user keeps.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "hosts": {
+      "description": "The machines, in the order fleet runs walk them. One host is enough: a\nworkspace on one machine lists only that one.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FleetHost"
+      }
+    },
+    "private_names": {
+      "description": "Extended regular expressions (grep -E, case-insensitive) of further\nnames private to this fleet - a provider's host name, a machine outside\nthe fleet - that tom_release refuses in a published file, besides what it\nderives from the hosts (ids, hostnames, SSH users and their networks,\nroots, home folder paths).",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "driver",
+    "hosts"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "FleetHost": {
+      "description": "One machine of the fleet.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A host id: lower case letters, digits, '-' and '_'. repos.yaml's\n`hosts:` lists name these ids.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+        },
+        "hostnames": {
+          "description": "Shell glob patterns (case-insensitive) the host's `hostname -s`\nmatches, e.g. `*macbook*` or `buildbox*`. The first host with a matching\npattern is the machine a skill runs on; a `.tom/machine_id` file\noverrides it.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ssh": {
+          "description": "A complete `user@address` destination, reachable from the driver (an\naddress on a VPN, not an ~/.ssh/config alias, so it is the same from\nevery host). Absent on a host that is never reached over SSH (a\nsingle-machine workspace).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[^@\\s]+@[^@\\s]+$"
+        },
+        "root": {
+          "description": "The Tom root as that host's shell sees it (Git Bash form `/c/...` on\nWindows).",
+          "type": "string"
+        },
+        "shell": {
+          "description": "How a bash command is started there: `bash` (macOS, Linux) or `gitbash`\n(Windows: wrapped in Git Bash). Default `bash`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FleetShell"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "bash"
+        },
+        "ai": {
+          "description": "Whether the host carries the `_ai` clone and takes part in the AI\nreconcile. Default false.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": false
+        },
+        "build": {
+          "description": "Whether the host is the preferred binaries builder of its platform.\nDefault false.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": false
+        },
+        "platform": {
+          "description": "The binaries platform the host builds (a folder of tom_binaries/tom); a\nhost without one never builds.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "darwin-arm64",
+            "darwin-x64",
+            "linux-x64",
+            "linux-arm64",
+            "win32-x64",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "hostnames",
+        "root"
+      ],
+      "additionalProperties": true
+    },
+    "FleetShell": {
+      "type": "string",
+      "enum": [
+        "bash",
+        "gitbash"
+      ],
+      "x-enum-descriptions": {
+        "bash": "Plain bash (macOS, Linux).",
+        "gitbash": "Wrapped in Git Bash (Windows)."
+      }
+    }
+  }
+}

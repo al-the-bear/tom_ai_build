@@ -1,0 +1,20 @@
+# A hand-written fleet file: CRLF line endings, comments and unknown keys.
+version: 1
+driver: alpha   # drives the runs
+hosts:
+  - id: alpha
+    hostnames: ["alpha*"]
+    ssh: builder@192.0.2.10
+    root: /TOM_ROOT
+    shell: bash
+    ai: true
+    build: true
+    platform: darwin-arm64
+    rack: r1          # unknown: kept
+  - id: beta-2
+    hostnames: ["beta*", "b2*"]
+    root: /c/TOM_ROOT
+    shell: gitbash
+    platform: win32-x64
+private_names: [gamma]
+owner_note: kept

@@ -1,0 +1,5 @@
+version: 1
+hosts:
+  - id: alpha
+    hostnames: ["alpha*"]
+    root: /TOM_ROOT

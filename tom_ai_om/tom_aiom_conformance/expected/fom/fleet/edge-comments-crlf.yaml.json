@@ -1,0 +1,33 @@
+{
+  "driver": "alpha",
+  "hosts": [
+    {
+      "ai": true,
+      "build": true,
+      "hostnames": [
+        "alpha*"
+      ],
+      "id": "alpha",
+      "platform": "darwin-arm64",
+      "rack": "r1",
+      "root": "/TOM_ROOT",
+      "shell": "bash",
+      "ssh": "builder@192.0.2.10"
+    },
+    {
+      "hostnames": [
+        "beta*",
+        "b2*"
+      ],
+      "id": "beta-2",
+      "platform": "win32-x64",
+      "root": "/c/TOM_ROOT",
+      "shell": "gitbash"
+    }
+  ],
+  "owner_note": "kept",
+  "private_names": [
+    "gamma"
+  ],
+  "version": 1
+}

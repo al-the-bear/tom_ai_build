@@ -1,0 +1,66 @@
+# The schema comparison of the Tom AI Object Models (test/schema_comparison_test.dart):
+# each generated schema (relative to tom_ai_om/schemas/) against the hand-kept
+# schema it replaces at the merge (relative to the Tom root, read from main's
+# .tom/json-schema/ and _ai/schemas/, which are not branched).
+#
+# - fixtures: the snapshot folders (under ../fixtures/) whose files both schemas
+#   must give the same verdict on;
+# - guardFiles: the guard's own example files (relative to the Tom root), the same;
+# - allowed: structural differences accepted because they change no verdict on
+#   those files, each with its reason. An entry that matches no difference any
+#   more fails the test: remove it.
+pairs:
+  - generated: fom/fleet_file.schema.json
+    handKept: .tom/json-schema/fleet/fleet.schema.json
+    fixtures: [fom/fleet]
+    # The fleet file has no guard examples (neither the _ai guard nor buildkit's).
+    guardFiles: []
+    allowed:
+      - path: /properties/private_names
+        keyword: nullable
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no snapshot file holds a null there
+      - path: /properties/hosts/items/properties/ssh
+        keyword: nullable
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no snapshot file holds a null there
+      - path: /properties/hosts/items/properties/shell
+        keyword: nullable
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no snapshot file holds a null there
+      - path: /properties/hosts/items/properties/ai
+        keyword: nullable
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no snapshot file holds a null there
+      - path: /properties/hosts/items/properties/build
+        keyword: nullable
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no snapshot file holds a null there
+      - path: /properties/hosts/items/properties/platform
+        keyword: nullable
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no snapshot file holds a null there
+      - path: /properties/version
+        keyword: minimum
+        reason: >-
+          the vocabulary has no minimum yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
+      - path: /properties/hosts
+        keyword: minItems
+        reason: >-
+          the vocabulary has no minItems yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
+      - path: /properties/hosts/items/properties/hostnames
+        keyword: minItems
+        reason: >-
+          the vocabulary has no minItems yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
+      - path: /properties/hosts/items/properties/hostnames/items
+        keyword: minLength
+        reason: >-
+          the vocabulary has no minLength yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
+      - path: /properties/hosts/items/properties/root
+        keyword: minLength
+        reason: >-
+          the vocabulary has no minLength yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
+      - path: /properties/private_names/items
+        keyword: minLength
+        reason: >-
+          the vocabulary has no minLength yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes

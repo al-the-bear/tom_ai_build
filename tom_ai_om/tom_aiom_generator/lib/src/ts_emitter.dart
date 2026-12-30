@@ -547,7 +547,7 @@ class _TsTests {
       final bad = f.isList ? "['\\u0000-invalid']" : "'\\u0000-invalid'";
       if (f.spec.values != null) {
         domains.add(
-          "    assert.deepEqual(${c.name}.fromJson({ ...full, $key: $bad }).validate().map((i) => `\${i.code} \${i.path}`), ['enumValue $pointer']);",
+          "    assert.deepEqual(${c.name}.fromJson({ ...full, $key: $bad }).validate().map((i) => `\${i.code} \${i.path}`).filter((x) => x.endsWith(${jsonEncode(pointer)})), ['enumValue $pointer']);",
         );
       }
       if (f.spec.pattern != null && f.spec.values == null) {

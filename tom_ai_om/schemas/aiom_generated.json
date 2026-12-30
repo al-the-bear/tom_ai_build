@@ -1,5 +1,7 @@
 {
   "$comment": "Written by aiomgen from tom_aiom_definition. Do not edit.",
-  "definitionHash": "42fe5d54f11e16e24d8183b2b17d2fe30fdb8f2077ccd8f672df91c55fe5e5ab",
-  "schemas": []
+  "definitionHash": "5572ad6de769b6ca1d1778d85b5e421127932ce7786b5a1fe4d008a33a5c39b8",
+  "schemas": [
+    "fom/fleet_file.schema.json"
+  ]
 }

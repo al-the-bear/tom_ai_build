@@ -1,0 +1,6 @@
+version: 1
+driver: alpha
+hosts:
+  - id: Alpha
+    hostnames: ["alpha*"]
+    root: /TOM_ROOT

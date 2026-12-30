@@ -1,0 +1,21 @@
+name: tom_aiom_schema_comparison
+description: >-
+  The schema comparison test of the Tom AI Object Models: every generated
+  schema against the hand-kept one it replaces, by their verdicts on the real
+  files and the guards' examples, and by their structure.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  path: ^1.9.0
+  # The workspace's JSON Schema validator (Draft 7 and 2020-12, python-jsonschema's
+  # semantics), the one the hand-kept schemas are checked with.
+  tom_aibuild_base: ^0.49.4
+  yaml: ^3.1.2
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

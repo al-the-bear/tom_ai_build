@@ -1,0 +1,63 @@
+{
+  "driver": "host1",
+  "hosts": [
+    {
+      "ai": true,
+      "build": true,
+      "hostnames": [
+        "*host1*",
+        "*host1*"
+      ],
+      "id": "host1",
+      "platform": "darwin-arm64",
+      "root": "/TOM_ROOT",
+      "shell": "bash",
+      "ssh": "user1@192.0.2.1"
+    },
+    {
+      "ai": true,
+      "build": false,
+      "hostnames": [
+        "host2*"
+      ],
+      "id": "host2",
+      "platform": "linux-x64",
+      "root": "/TOM_ROOT",
+      "shell": "bash",
+      "ssh": "user2@192.0.2.2"
+    },
+    {
+      "ai": true,
+      "build": true,
+      "hostnames": [
+        "host3*",
+        "host3*"
+      ],
+      "id": "host3",
+      "platform": "linux-x64",
+      "root": "/TOM_ROOT",
+      "shell": "bash",
+      "ssh": "user2@192.0.2.3"
+    },
+    {
+      "ai": true,
+      "build": true,
+      "hostnames": [
+        "host4*",
+        "host4*"
+      ],
+      "id": "host4",
+      "platform": "win32-x64",
+      "root": "/TOM_ROOT",
+      "shell": "gitbash",
+      "ssh": "user3@192.0.2.4"
+    }
+  ],
+  "private_names": [
+    "host5",
+    "host3",
+    "host7",
+    "host8"
+  ],
+  "version": 1
+}

@@ -11,6 +11,7 @@ The conformance suite of the Tom AI Object Models: the shared fixtures, their ex
 | `cases/<concept>_cases.json` | The case table of one concept (format below). |
 | `drivers/dart/` | The Dart driver: a test package that reads every case table and reports (`testkit :test`). |
 | `drivers/ts/` | The TypeScript driver: an npm package whose `npm test` reads every case table and reports. |
+| `schema_comparison/` | The [schema comparison test](schema_comparison/README.md): each generated schema against the hand-kept one it replaces, by their verdicts on the snapshot and the guards' examples and by their structure, with an allow-list of accepted differences. |
 | `tool/` | The fixture snapshot ([`aiomscrub`](tool/README.md)): copies the files its selection names from the real `_ai` and the workspace into `fixtures/`, scrubbed, and writes the manifest `fixtures/snapshot.json`. |
 | `drivers/selftest/` | The drivers' own test data: case tables, valid and invalid, with the validation errors each must produce, and a small fixture set. Both drivers run it, so they agree on the format. |
 

@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# The schema comparison test of the Tom AI Object Models.
+project_id: AIOMSCMP
+natures: [tom-framework]

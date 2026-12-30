@@ -1,0 +1,57 @@
+{
+  "formatVersion": 1,
+  "model": "fom",
+  "concept": "fleet",
+  "cases": [
+    {
+      "id": "fleet-read-snapshot",
+      "op": "read",
+      "fixture": "fom/fleet/fleet.yaml",
+      "expected": "fom/fleet/fleet.yaml.json",
+      "description": "the scrubbed real fleet file"
+    },
+    {
+      "id": "fleet-read-crlf-comments-unknown",
+      "op": "read",
+      "fixture": "fom/fleet/edge-comments-crlf.yaml",
+      "expected": "fom/fleet/edge-comments-crlf.yaml.json",
+      "description": "CRLF, comments, unknown keys kept at the root and in a host"
+    },
+    {
+      "id": "fleet-reject-missing-driver",
+      "op": "reject",
+      "fixture": "fom/fleet/reject-missing-driver.yaml",
+      "error": {
+        "code": "required",
+        "path": "/driver"
+      }
+    },
+    {
+      "id": "fleet-reject-host-id-pattern",
+      "op": "reject",
+      "fixture": "fom/fleet/reject-host-id-pattern.yaml",
+      "error": {
+        "code": "pattern",
+        "path": "/hosts/0/id"
+      }
+    },
+    {
+      "id": "fleet-reject-shell",
+      "op": "reject",
+      "fixture": "fom/fleet/reject-shell.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/hosts/0/shell"
+      }
+    },
+    {
+      "id": "fleet-reject-version-type",
+      "op": "reject",
+      "fixture": "fom/fleet/reject-version-type.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": "/version"
+      }
+    }
+  ]
+}

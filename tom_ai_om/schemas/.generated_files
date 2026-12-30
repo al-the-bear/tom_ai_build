@@ -1,3 +1,4 @@
 # Written by PackageTreeWriter: the files the last generation wrote.
 # A file not listed here is never deleted by a regeneration.
 aiom_generated.json
+fom/fleet_file.schema.json
