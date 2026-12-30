@@ -11,10 +11,17 @@
   `buildkit.yaml` (`buildkit :check --rule dart.shipped-paths`). The last
   state is in tom_archived
   (`code/261230_checksplit3-gate-shipped-paths-tom_specs_clitool`).
+- The documentation-coverage gate `:gate-doc-coverage`
+  (`lib/src/doc_coverage.dart`, `tool/doc_coverage_manifest.yaml`,
+  `test/doc_coverage_test.dart`): public-API documentation coverage is now
+  buildkit's rule `dartdoc.coverage`, each measured package stating its floor
+  in its own `buildkit.yaml` (`buildkit :check --rule dartdoc.coverage`). The
+  last state is in tom_archived
+  (`code/261230_checksplit4-gate-doc-coverage-tom_specs_clitool`).
 
 ### Dependencies
 
-- `tom_aibuild_base` ^0.51.0 (was ^0.50.1).
+- `tom_aibuild_base` ^0.52.0 (was ^0.50.1).
 
 ## 0.43.0
 

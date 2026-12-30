@@ -146,8 +146,12 @@ workspace_prefixes:
 unpublished_drift:
   tom_specs_clitool: >-
     Since 0.43.0: the shipped-script path gate :gate-shipped-paths is
-    retired, buildkit's dart.shipped-paths governs the release members, and
-    the clitool resolves tom_aibuild_base ^0.51.0 (tom_specs checksplit3).
+    retired, buildkit's dart.shipped-paths governs the release members
+    (tom_specs checksplit3); the documentation-coverage gate
+    :gate-doc-coverage and its manifest are retired, buildkit's
+    dartdoc.coverage holds each package to the floor of its buildkit.yaml,
+    and the clitool resolves tom_aibuild_base ^0.52.0 (tom_specs
+    checksplit4).
     Published with the clitool's next release.
   tom_som_dart_v0: >-
     Since 1.29.0: its buildkit.yaml switches on buildkit's dart.format-package
@@ -186,8 +190,10 @@ unpublished_drift:
     the project flow's gates check dependency changes and the Phase N.2
     release phase todo (tom_specs rcystems7); the tooling document no longer
     names the retired :gate-format (tom_specs checksplit2); the rules state
-    when a baseline becomes a revision entry (tom_specs checksplit2a).
-    Published with the model's next release.
+    when a baseline becomes a revision entry (tom_specs checksplit2a); the
+    documentation standard names buildkit's dartdoc.coverage as the check of
+    the coverage bar (tom_specs checksplit4). Published with the model's next
+    release.
   tom_code_specs: >-
     Since 0.20.1: the README's diagram and four test names name the
     document a § cites (tom_specs secrefs1). Published with the package's

@@ -121,7 +121,6 @@ const _tsb7 = [
   'app-registry-tests',
   'editor-summaries',
   'editor-build',
-  'gate-doc-coverage',
   'gate-oe-citations',
   'gate-section-citations',
   'gate-todo-citations',
@@ -185,12 +184,12 @@ void main() {
         final ran = <String>[];
         final missing = p.join(
           Directory.current.path,
-          'no_such_doc_coverage.yaml',
+          'no_such_oe_register.md',
         );
         final (code, _, _) = await _run(
           [
-            ':gate-doc-coverage',
-            '--manifest',
+            ':gate-oe-citations',
+            '--register',
             missing,
             ':gate-section-citations',
           ],
@@ -201,7 +200,7 @@ void main() {
             },
           },
         );
-        expect(code, 2); // gate-doc-coverage: manifest not found
+        expect(code, 2); // gate-oe-citations: register not found
         expect(ran, isEmpty);
       },
     );

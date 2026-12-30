@@ -458,9 +458,11 @@ What earns the coverage is the *why*, the units, the invariant, the failure
 mode, and the citation to the subject-matter document that decides the
 behaviour.
 
-Coverage is measured, not estimated. `tom_specs_clitool` carries the gate; the
-bar above is what it enforces, and a package below its bar fails the default
-test run rather than passing unnoticed.
+Coverage is measured, not estimated. buildkit's rule `dartdoc.coverage`
+carries the check: each measured package states its floor in its own
+`buildkit.yaml` (`dartdoc.coverage: {floor: <percent>}`), a ratchet that rises
+as documentation lands and never falls, and a package below it fails
+`buildkit :check` rather than passing unnoticed.
 
 **A Dart package that has reached the bar holds itself there with the lint.**
 `public_member_api_docs` in the package's own `analysis_options.yaml` makes
@@ -468,8 +470,9 @@ test run rather than passing unnoticed.
 at edit time instead of waiting for the next coverage sweep to find it. Enable
 it in the same change that closes the gap — before that it reports the whole
 backlog on every run and is ignored, which is worse than not having it. It does
-not replace the cross-package gate: the gate measures every package including
-the ones still below their bar, and it is what a *reader* of the bar can check.
+not replace the rule: the rule gives the denominator the lint cannot, holds a
+package still below its bar to its floor, and is what a *reader* of the bar can
+check.
 The lint is what stops a package that has passed from quietly regressing. Note
 that the lint exempts `@override` members, and rightly — dartdoc inherits the
 supertype's comment, so re-documenting an override duplicates a sentence that

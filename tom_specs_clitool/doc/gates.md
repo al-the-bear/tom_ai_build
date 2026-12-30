@@ -36,7 +36,6 @@ every offender when it is not.
 | `:gate-oe-citations` | Does every cited `OE-` id have a register row? | yes |
 | `:gate-release-closure` | Is the release-1 package set dependency-closed? | yes |
 | `pub_archive_ignores_test.dart` (no command) | Does every release member's pub archive carry every file git tracks that no `.pubignore` excludes? | yes |
-| `:gate-doc-coverage` | Is every measured package at or above its ratchet floor? | yes |
 | `:codespecs-validate` | Does a generated CodeSpecs trio satisfy the `codespecs_derivation_contract.md` §6 checks? | no — needs a trio |
 
 The ones that run in the suite are those with a fixed subject. The CodeSpecs

@@ -25,8 +25,8 @@ linter:
     # no barrel re-exports — tested directly, not inferred. An earlier version
     # of this comment said it measured only the exported surface; that was a
     # conclusion drawn from a scanner count that turned out to be the
-    # scanner's own defect. `tool/doc_coverage_manifest.yaml` measures the
-    # same set for the same reason.
+    # scanner's own defect. buildkit's `dartdoc.coverage` measures the same
+    # set for the same reason.
     public_member_api_docs: true
 
 analyzer:

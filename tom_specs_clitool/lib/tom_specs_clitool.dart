@@ -445,10 +445,6 @@ export 'src/irspecs/mappers/go/go_mapper.dart';
 export 'src/irspecs/mappers/java/java_spring_mapper.dart';
 export 'src/irspecs/mappers/mapper_common.dart';
 export 'src/irspecs/mappers/ts/ts_mapper.dart';
-// The public-API dartdoc coverage gate — the `tom_specs_documentation_standard.md` §5 bars of
-// tom_specs_documentation_standard.md, held against reality by a walker over
-// the committed manifest, in the shape of the release-closure gate beside it.
-export 'src/doc_coverage.dart';
 export 'src/package_resolution.dart';
 export 'src/registry_tests/generator.dart';
 export 'src/registry_tests/registries.dart';

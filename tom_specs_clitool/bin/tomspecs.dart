@@ -50,8 +50,6 @@ import 'package:tom_specs_clitool/tom_specs_clitool.dart'
 
 import 'package:tom_specs_clitool/src/commands/editor_build.dart'
     as editor_build;
-import 'package:tom_specs_clitool/src/commands/gate_doc_coverage.dart'
-    as gate_doc_coverage;
 import 'package:tom_specs_clitool/src/commands/gate_extension_bundles.dart'
     as gate_extension_bundles;
 import 'package:tom_specs_clitool/src/commands/gate_oe_citations.dart'
@@ -941,12 +939,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Build and package the TomSpecs editor',
     editor_build.buildParser,
     editor_build.runBuild,
-  ),
-  _tool(
-    'gate-doc-coverage',
-    'Check public-API dartdoc coverage against the manifest',
-    gate_doc_coverage.checkDocCoverageParser,
-    gate_doc_coverage.runCheckDocCoverage,
   ),
   _tool(
     'gate-oe-citations',
