@@ -9,7 +9,7 @@ Hand-written; it reads the fixtures and expected files, which are never edited b
 | Concept | Implementation |
 | --- | --- |
 | `fleet` | read with the generated `FleetFile` of `tom_aiom_ts`; only read and reject cases run |
-| `todo` | `parseTodoFile` of `tom_aiom_ts_api` (`file:../../../tom_aiom_ts_api`): read, the round trip of an unchanged file and reject run; the edit cases are reported skipped until the API's writer exists |
+| `todo` | `tom_aiom_ts_api` (`file:../../../tom_aiom_ts_api`): `parseTodoFile` reads, the text splice `TodoText` and `planTodoRelocation` write; every case runs, the edits byte for byte against the expected files from `tom_todo_model` |
 
 An implementation that does not run an operation yet says so (`supports(op)`); its cases of that operation are reported skipped (`noImplementation`), never failed.
 
