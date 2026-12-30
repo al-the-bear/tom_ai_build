@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChatVariablesPanelState",
+  "description": "Persisted state for the Chat Variables editor panel.\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "JSON Schema reference",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updated": {
+      "description": "ISO timestamp of last update",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "quest": {
+      "description": "Active quest identifier",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "role": {
+      "description": "Active role",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "activeProjects": {
+      "description": "List of active project names",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "todo": {
+      "description": "Current todo text",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "todoFile": {
+      "description": "Path to the active todo file",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "custom": {
+      "description": "Custom key-value variables",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

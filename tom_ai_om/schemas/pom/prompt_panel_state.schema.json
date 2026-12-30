@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PromptPanelState",
+  "description": "Persistent state for one prompt panel section (Local LLM, AI Conversation, Tom AI Chat, Anthropic).\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updated": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "section": {
+      "type": "string",
+      "enum": [
+        "localLlm",
+        "conversation",
+        "tomAiChat",
+        "anthropic"
+      ]
+    },
+    "text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "profile": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "activeSlot": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 9
+    },
+    "slots": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      },
+      "propertyNames": {
+        "pattern": "^[1-9]$"
+      }
+    },
+    "model": {
+      "description": "Saved Anthropic model id (anthropic section only)",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "config": {
+      "description": "Saved Anthropic configuration id (anthropic section only)",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "userMessageTemplate": {
+      "description": "Saved user-message template id (anthropic section only)",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "llmConfig": {
+      "description": "Beyond the hand-kept schema: the selected LLM configuration id.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "aiSetup": {
+      "description": "Beyond the hand-kept schema: the selected AI setup id.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "slotKeep": {
+      "description": "Beyond the hand-kept schema: per slot (1-9), whether sending keeps the slot's text.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "propertyNames": {
+        "pattern": "^[1-9]$"
+      }
+    },
+    "fresh": {
+      "description": "Beyond the hand-kept schema: send in a fresh conversation.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "queuePending": {
+      "description": "Beyond the hand-kept schema: a sent prompt is queued as pending (false: staged).",
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": true
+    }
+  },
+  "required": [
+    "section"
+  ],
+  "additionalProperties": true
+}

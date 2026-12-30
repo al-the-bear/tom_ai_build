@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "queue_inbox",
+  "cases": [
+    {
+      "id": "queue-inbox-read-claimed",
+      "op": "read",
+      "fixture": "pom/queue_inbox/claimed.inbox.queue.yaml",
+      "expected": "pom/queue_inbox/claimed.inbox.queue.yaml.json",
+      "description": "a scrubbed inbox item claimed by a window"
+    },
+    {
+      "id": "queue-inbox-read-unclaimed",
+      "op": "read",
+      "fixture": "pom/queue_inbox/unclaimed.inbox.queue.yaml",
+      "expected": "pom/queue_inbox/unclaimed.inbox.queue.yaml.json",
+      "description": "a scrubbed inbox item not claimed yet"
+    },
+    {
+      "id": "queue-inbox-round-trip-claimed",
+      "op": "roundTrip",
+      "fixture": "pom/queue_inbox/claimed.inbox.queue.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed inbox item claimed by a window"
+    },
+    {
+      "id": "queue-inbox-round-trip-unclaimed",
+      "op": "roundTrip",
+      "fixture": "pom/queue_inbox/unclaimed.inbox.queue.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed inbox item not claimed yet"
+    },
+    {
+      "id": "queue-inbox-reject-position",
+      "op": "reject",
+      "fixture": "pom/queue_inbox/reject-position.inbox.queue.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/position"
+      },
+      "description": "a queue position that is none of next, top"
+    }
+  ]
+}

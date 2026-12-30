@@ -156,6 +156,23 @@ void main() {
       expect(out, matches(RegExp(r'^title: [a-z]{3}\r\nstatus: open\r\n$')));
     });
 
+    test('AIOMSCRUB-Y-7: a key of freeTextMappings has every value below it scrubbed', () {
+      // A prompt panel's `slots`: drafts keyed by slot number, in block scalars and plain values.
+      const text =
+          'slots:\n  "1": >+\n    Draft one about Jane\n\n  "2": a plain draft\n  three:\n    nested: text here\nstatus: open\n';
+      final out = scrubYaml(text, _free, _ids, freeTextMappings: {'slots'});
+      final lines = out.split('\n');
+      expect(lines[0], 'slots:');
+      expect(lines[1], '  "1": >+');
+      expect(lines[2], matches(RegExp(r'^    [A-Z][a-z]{4} [a-z]{3} [a-z]{5} [A-Z][a-z]{3}$')));
+      expect(lines[4], matches(RegExp(r'^  "2": [a-z] [a-z]{5} [a-z]{5}$')));
+      expect(lines[5], '  three:');
+      expect(lines[6], matches(RegExp(r'^    nested: [a-z]{4} [a-z]{4}$')));
+      expect(lines[7], 'status: open', reason: 'the mapping ends with its indentation');
+      expect(out, isNot(contains('Jane')));
+      expect(checkYamlStructure(text, out, _ids), isEmpty);
+    });
+
     test('AIOMSCRUB-Y-6: the structure check names a changed tree', () {
       final problems = checkYamlStructure('a: 1\nb: [x]\n', 'a: "1"\nb: [x, y]\n', Identities());
       expect(problems.first, '/a: int became String');
@@ -172,6 +189,15 @@ void main() {
         out,
         matches(RegExp(r'^\{\n  "text": "[A-Z][a-z]{4} [A-Z][a-z]{3}",\n  "host": "host1",\n  "n": 3\n\}\n$')),
       );
+    });
+
+    test('AIOMSCRUB-J-2: a key of freeTextMappings has every string below it scrubbed', () {
+      const text = '{"slots": {"1": "Hello Jane", "n": 3, "more": ["Second draft"]}, "host": "station"}';
+      final out = scrubJson(text, _free, _ids, freeTextMappings: {'slots'});
+      expect(out, isNot(contains('Jane')));
+      expect(out, isNot(contains('Second draft')));
+      expect(out, contains('"n":3'));
+      expect(out, contains('"host":"host1"'));
     });
   });
 }

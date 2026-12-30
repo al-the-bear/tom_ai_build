@@ -1,0 +1,13 @@
+{
+  "config": {
+    "leases": {
+      "enabled": true
+    }
+  },
+  "defaultResources": [
+    "git://github.com/user4/tom_ai_build#specification/",
+    "git://github.com/user4/tom_vscode#tom_tac_service/"
+  ],
+  "revisioning_mode": "main",
+  "workspaceFolder": "inhouse/second_wind/enterprise_flutter/tom_agent_container"
+}

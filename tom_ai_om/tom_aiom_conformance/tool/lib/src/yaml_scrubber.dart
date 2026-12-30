@@ -30,11 +30,20 @@ int _indent(String line) => line.length - line.trimLeft().length;
 
 /// Scrubs the YAML [text]: values of [freeTextKeys] and comments get the
 /// same shape (a `yaml-language-server` comment is kept), every other line
-/// has [identities] replaced.
-String scrubYaml(String text, Set<String> freeTextKeys, Identities identities) {
+/// has [identities] replaced. A key of [freeTextMappings] holds a mapping of
+/// free text (a prompt panel's `slots`, keyed by number): every value below
+/// it gets the same shape.
+String scrubYaml(
+  String text,
+  Set<String> freeTextKeys,
+  Identities identities, {
+  Set<String> freeTextMappings = const {},
+}) {
   final lines = text.split('\n');
   final out = <String>[];
   _Region? region;
+  // The column of a free-text key whose value is a mapping: every value below it is free text.
+  int? freeMapping;
   for (var i = 0; i < lines.length; i++) {
     final cr = lines[i].endsWith('\r');
     final line = cr ? lines[i].substring(0, lines[i].length - 1) : lines[i];
@@ -43,9 +52,19 @@ String scrubYaml(String text, Set<String> freeTextKeys, Identities identities) {
       result = _blankLine.hasMatch(line) ? line : _scrubRegionLine(line, region, identities);
     } else {
       region = null;
-      final (r, next) = _scrubLine(line, lines, i, freeTextKeys, identities);
+      if (freeMapping != null && !_blankLine.hasMatch(line) && _indent(line) <= freeMapping) freeMapping = null;
+      final (r, next, mapping) = _scrubLine(
+        line,
+        lines,
+        i,
+        freeTextKeys,
+        identities,
+        allFree: freeMapping != null,
+        freeTextMappings: freeTextMappings,
+      );
       result = r;
       region = next;
+      if (mapping != null && freeMapping == null) freeMapping = mapping;
     }
     out.add(cr ? '$result\r' : result);
   }
@@ -81,21 +100,31 @@ String _scrubRegionLine(String line, _Region region, Identities identities) {
   }
 }
 
-(String, _Region?) _scrubLine(
+/// One line outside a region: the line, the region it opens, and the column of a free-text key whose value is a
+/// mapping (every value below it is free text). With [allFree] the line lies in such a mapping.
+(String, _Region?, int?) _scrubLine(
   String line,
   List<String> lines,
   int index,
   Set<String> freeTextKeys,
-  Identities identities,
-) {
+  Identities identities, {
+  bool allFree = false,
+  Set<String> freeTextMappings = const {},
+}) {
   final trimmed = line.trimLeft();
   if (trimmed.startsWith('#')) {
-    if (trimmed.contains('yaml-language-server')) return (identities.apply(line), null);
+    if (trimmed.contains('yaml-language-server')) return (identities.apply(line), null, null);
     final hash = line.indexOf('#');
-    return (line.substring(0, hash + 1) + shapeText(line.substring(hash + 1)), null);
+    return (line.substring(0, hash + 1) + shapeText(line.substring(hash + 1)), null, null);
   }
   final m = _keyLine.firstMatch(line);
-  if (m == null) return (_scrubOrdinary(line, freeTextKeys, identities), null);
+  if (m == null) {
+    if (allFree && trimmed.startsWith('- ')) {
+      final indent = line.substring(0, line.length - trimmed.length);
+      return ('$indent- ${_scrubValue(trimmed.substring(2), identities)}', null, null);
+    }
+    return (_scrubOrdinary(line, freeTextKeys, identities), null, null);
+  }
   final keyColumn = m[1]!.length + m[2]!.length;
   final rawKey = m[3]!;
   final key = rawKey.length > 1 && (rawKey.startsWith('"') || rawKey.startsWith("'"))
@@ -103,20 +132,23 @@ String _scrubRegionLine(String line, _Region region, Identities identities) {
       : rawKey;
   final rest = m[6]!;
   final prefix = line.substring(0, line.length - rest.length);
-  if (!freeTextKeys.contains(key)) {
+  if (rest.isEmpty && !allFree && freeTextMappings.contains(key) && _mappingFollows(lines, index, keyColumn)) {
+    return (line, null, keyColumn);
+  }
+  if (!allFree && !freeTextKeys.contains(key)) {
     final block = rest.startsWith('|') || rest.startsWith('>');
-    return (_scrubOrdinary(line, freeTextKeys, identities), block ? _Region(keyColumn, _Style.verbatim) : null);
+    return (_scrubOrdinary(line, freeTextKeys, identities), block ? _Region(keyColumn, _Style.verbatim) : null, null);
   }
   if (rest.isEmpty) {
-    return (line, _scalarListFollows(lines, index, keyColumn) ? _Region(keyColumn, _Style.list) : null);
+    return (line, _scalarListFollows(lines, index, keyColumn) ? _Region(keyColumn, _Style.list) : null, null);
   }
-  if (rest.startsWith('|') || rest.startsWith('>')) return (line, _Region(keyColumn, _Style.block));
+  if (rest.startsWith('|') || rest.startsWith('>')) return (line, _Region(keyColumn, _Style.block), null);
   final style = rest.startsWith('"')
       ? _Style.double
       : rest.startsWith("'")
       ? _Style.single
       : _Style.plain;
-  return (prefix + _scrubValue(rest, identities), _Region(keyColumn, style));
+  return (prefix + _scrubValue(rest, identities), _Region(keyColumn, style), null);
 }
 
 /// A line that holds no free text of its own: its identities replaced, an
@@ -164,6 +196,16 @@ int _inlineCommentStart(String line) {
     }
   }
   return -1;
+}
+
+/// Whether the lines after [index] are a mapping under the key at [keyColumn] (its first entry a key, not a list item).
+bool _mappingFollows(List<String> lines, int index, int keyColumn) {
+  for (var j = index + 1; j < lines.length; j++) {
+    final line = lines[j].replaceAll('\r', '');
+    if (_blankLine.hasMatch(line) || line.trimLeft().startsWith('#')) continue;
+    return _indent(line) > keyColumn && !line.trimLeft().startsWith('- ') && _keyLine.hasMatch(line);
+  }
+  return false;
 }
 
 /// Whether the lines after [index] are a list of scalars under the key at

@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "queue_entry",
+  "cases": [
+    {
+      "id": "queue-entry-read-follow-ups",
+      "op": "read",
+      "fixture": "pom/queue_entry/follow-ups.entry.queue.yaml",
+      "expected": "pom/queue_entry/follow-ups.entry.queue.yaml.json",
+      "description": "a scrubbed queue entry with follow-ups"
+    },
+    {
+      "id": "queue-entry-read-sent",
+      "op": "read",
+      "fixture": "pom/queue_entry/sent.entry.queue.yaml",
+      "expected": "pom/queue_entry/sent.entry.queue.yaml.json",
+      "description": "a scrubbed sent queue entry"
+    },
+    {
+      "id": "queue-entry-round-trip-follow-ups",
+      "op": "roundTrip",
+      "fixture": "pom/queue_entry/follow-ups.entry.queue.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed queue entry with follow-ups"
+    },
+    {
+      "id": "queue-entry-round-trip-sent",
+      "op": "roundTrip",
+      "fixture": "pom/queue_entry/sent.entry.queue.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed sent queue entry"
+    },
+    {
+      "id": "queue-entry-reject-missing-meta",
+      "op": "reject",
+      "fixture": "pom/queue_entry/reject-missing-meta.entry.queue.yaml",
+      "error": {
+        "code": "required",
+        "path": "/meta"
+      },
+      "description": "no meta"
+    }
+  ]
+}

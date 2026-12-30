@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PartnerPlacements",
+  "description": "The partner placements of a quest's release todos: one entry per member, partner and release (two releases needing\none partner todo share its pointer and have one placement each).\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "placements": {
+      "description": "The placements.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PartnerPlacementEntry"
+      }
+    }
+  },
+  "required": [
+    "placements"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "PartnerPlacementEntry": {
+      "description": "One member of a release todo placed in one todo-based partner quest for one release: the partner runs it in its\nown lane through a pointer `{id: <member>, ref: <owner quest>/<member>}` in its todo file, and the owner does not\nwalk it while the placement is in force (every state but `ended`).",
+      "type": "object",
+      "properties": {
+        "member": {
+          "description": "The member's id in the owning quest (the pointer in the partner's file has the same id).",
+          "type": "string",
+          "minLength": 1
+        },
+        "partner": {
+          "description": "The partner quest that runs it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "description": "The release, `<product>@<major>.<minor>.<patch>`.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*@\\d+\\.\\d+\\.\\d+$"
+        },
+        "release_todo": {
+          "description": "The release todo it was placed from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "placed_at": {
+          "description": "When it was placed.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "state": {
+          "description": "`placed`: the request is with the partner's quest master; `queued` / `held`: its answer; `pointer-removed`: the\npartner deleted the pointer (still not walked by the owner); `ended`: the owner removed it (walked by the owner\nagain).",
+          "type": "string",
+          "enum": [
+            "placed",
+            "queued",
+            "held",
+            "pointer-removed",
+            "ended"
+          ]
+        },
+        "updated_at": {
+          "description": "When the state last changed.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "note": {
+          "description": "A word about the placement.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "member",
+        "partner",
+        "release",
+        "state"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "prompt_panel",
+  "cases": [
+    {
+      "id": "prompt-panel-read-anthropic",
+      "op": "read",
+      "fixture": "pom/prompt_panel/anthropic.prompt-panel.yaml",
+      "expected": "pom/prompt_panel/anthropic.prompt-panel.yaml.json",
+      "description": "a scrubbed prompt panel with its slots"
+    },
+    {
+      "id": "prompt-panel-round-trip-anthropic",
+      "op": "roundTrip",
+      "fixture": "pom/prompt_panel/anthropic.prompt-panel.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed prompt panel with its slots"
+    },
+    {
+      "id": "prompt-panel-reject-section",
+      "op": "reject",
+      "fixture": "pom/prompt_panel/reject-section.prompt-panel.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/section"
+      },
+      "description": "a section that is none of the panels"
+    }
+  ]
+}

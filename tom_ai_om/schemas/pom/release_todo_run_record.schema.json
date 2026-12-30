@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReleaseTodoRunRecord",
+  "description": "How a release phase todo was queued: in which lane, the way (a process item, or the manual lane of group walks),\nthe choices made and by whom, the members sent to partners, and the queue items. The control actions (retry,\ncancel-group, abort, withdraw) and a re-plan read it back.\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "release_phase_todo": {
+      "description": "The release phase todo queued (`group_kind: release_phase`).",
+      "type": "string",
+      "minLength": 1
+    },
+    "release_todo": {
+      "description": "The release todo it belongs to.",
+      "type": "string",
+      "minLength": 1
+    },
+    "release": {
+      "description": "The release, `<product>@<major>.<minor>.<patch>`.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][a-z0-9_]*@\\d+\\.\\d+\\.\\d+$"
+    },
+    "run": {
+      "description": "The lane it was queued in.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "way": {
+      "description": "`process`: one process item runs it; `manual`: group walks with their Notifies, Waits and phase holds.",
+      "type": "string",
+      "enum": [
+        "process",
+        "manual"
+      ]
+    },
+    "process": {
+      "description": "The process chosen (the process way).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "item": {
+      "description": "The process item (process way) or the lane's first item (manual way).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "revisioning_mode": {
+      "description": "The effective revisioning mode as the queuing dialog showed it, a line such as\n`releasebranch-strict (from the release todo r1), branch release/1.2.0`.",
+      "type": "string"
+    },
+    "review": {
+      "description": "The review setting as the queuing dialog showed it, a line.",
+      "type": "string"
+    },
+    "chosen_by": {
+      "description": "`user`: chosen in the queuing dialog; `token`: taken from a token of the process ask or an earlier dialog.",
+      "type": "string",
+      "enum": [
+        "user",
+        "token"
+      ]
+    },
+    "asked_by": {
+      "description": "The agent that asked, `<quest>/<run>`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "placements": {
+      "description": "The members sent to partners when it was queued.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ReleaseTodoRunPlacement"
+      }
+    },
+    "lane": {
+      "description": "The manual way's lane, in order.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/ReleaseTodoRunLaneEntry"
+      }
+    },
+    "queued_at": {
+      "description": "When it was queued.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "hand_changes_reported": {
+      "description": "The hand changes already reported to the release master, `<kind>:<key>`.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "release_phase_todo",
+    "release_todo",
+    "run",
+    "way",
+    "revisioning_mode",
+    "review",
+    "chosen_by",
+    "placements",
+    "queued_at"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "ReleaseTodoRunLaneEntry": {
+      "description": "One entry of the manual way's lane: a queue item of the owning quest's lane.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "What the item is for: `group:<ref>`, `todo:<ref>`, `notify:<name>`, `wait:<phase todo>#<k>` or\n`hold:<phase todo>#<k>`.",
+          "type": "string",
+          "pattern": "^(group|todo|notify|wait|hold):.+$"
+        },
+        "item": {
+          "description": "The queue item's id.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "key",
+        "item"
+      ],
+      "additionalProperties": false
+    },
+    "ReleaseTodoRunPlacement": {
+      "description": "A member of the release phase todo sent to a partner quest when it was queued.",
+      "type": "object",
+      "properties": {
+        "member": {
+          "description": "The member's id in the owning quest.",
+          "type": "string",
+          "minLength": 1
+        },
+        "partner": {
+          "description": "The partner quest it was sent to.",
+          "type": "string",
+          "minLength": 1
+        },
+        "delivered": {
+          "description": "How the request reached the partner's quest master.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "queued",
+            "inbox",
+            "dropped",
+            null
+          ]
+        },
+        "error": {
+          "description": "Why the member was not placed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "member",
+        "partner"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -12,13 +12,28 @@ import {
     AiomFormatError,
     AiomIssue,
     AspectGuideline,
+    ChatVariablesPanelState,
+    ChatVariablesRunSet,
+    ChatVariablesWindowSet,
     FlowFacet,
+    LegacyProcessStateFile,
+    PartnerPlacements,
     ProcessDefinition,
+    PromptPanelState,
     QuestDocumentHeader,
+    QuestExtensionConfig,
+    QuestHostExtensionConfig,
     QuestRecord,
     QuestShortDescription,
+    QueueEntry,
+    QueueInboxItem,
+    QueueSettings,
+    ReleaseTodoRunRecord,
     RoleConfig,
     RoleType,
+    Session,
+    TimedRequestStore,
+    WindowState,
 } from 'tom_aiom_ts';
 import { parse } from 'yaml';
 
@@ -113,7 +128,7 @@ export class QuestShortDescriptionConcept implements ConceptImplementation {
     }
 }
 
-/** The record concepts, by concept name. */
+/** The record concepts, by concept name: the POM records and the POM runtime state (a JSON file is read as YAML). */
 export function recordConcepts(): Array<[string, ConceptImplementation]> {
     return [
         ['quest_record', new YamlRecordConcept(readerOf(QuestRecord))],
@@ -124,6 +139,21 @@ export function recordConcepts(): Array<[string, ConceptImplementation]> {
         ['aspect_guideline', new YamlRecordConcept(readerOf(AspectGuideline))],
         ['quest_document_header', new QuestDocumentHeaderConcept()],
         ['quest_short_description', new QuestShortDescriptionConcept()],
+        ['quest_config', new YamlRecordConcept(readerOf(QuestExtensionConfig))],
+        ['quest_host_config', new YamlRecordConcept(readerOf(QuestHostExtensionConfig))],
+        ['legacy_process_state', new YamlRecordConcept(readerOf(LegacyProcessStateFile))],
+        ['release_todo_run', new YamlRecordConcept(readerOf(ReleaseTodoRunRecord))],
+        ['partner_placements', new YamlRecordConcept(readerOf(PartnerPlacements))],
+        ['session', new YamlRecordConcept(readerOf(Session))],
+        ['chat_variables', new YamlRecordConcept(readerOf(ChatVariablesWindowSet))],
+        ['chat_variables_run', new YamlRecordConcept(readerOf(ChatVariablesRunSet))],
+        ['prompt_panel', new YamlRecordConcept(readerOf(PromptPanelState))],
+        ['chat_variables_panel', new YamlRecordConcept(readerOf(ChatVariablesPanelState))],
+        ['timed_requests', new YamlRecordConcept(readerOf(TimedRequestStore))],
+        ['window_state', new YamlRecordConcept(readerOf(WindowState))],
+        ['queue_entry', new YamlRecordConcept(readerOf(QueueEntry))],
+        ['queue_settings', new YamlRecordConcept(readerOf(QueueSettings))],
+        ['queue_inbox', new YamlRecordConcept(readerOf(QueueInboxItem))],
     ];
 }
 

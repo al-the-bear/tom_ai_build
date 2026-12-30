@@ -1,0 +1,53 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "release_todo_run",
+  "cases": [
+    {
+      "id": "release-todo-run-read-edge-manual-lane",
+      "op": "read",
+      "fixture": "pom/release_todo_run/edge-manual-lane.release-todo-run.yaml",
+      "expected": "pom/release_todo_run/edge-manual-lane.release-todo-run.yaml.json",
+      "description": "a release phase todo queued the manual way: its lane of group, notify and wait items"
+    },
+    {
+      "id": "release-todo-run-read-edge-process",
+      "op": "read",
+      "fixture": "pom/release_todo_run/edge-process.release-todo-run.yaml",
+      "expected": "pom/release_todo_run/edge-process.release-todo-run.yaml.json",
+      "description": "a release phase todo queued as a process item, a member placed with a partner, hand changes reported"
+    },
+    {
+      "id": "release-todo-run-round-trip-edge-manual-lane",
+      "op": "roundTrip",
+      "fixture": "pom/release_todo_run/edge-manual-lane.release-todo-run.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a release phase todo queued the manual way: its lane of group, notify and wait items"
+    },
+    {
+      "id": "release-todo-run-round-trip-edge-process",
+      "op": "roundTrip",
+      "fixture": "pom/release_todo_run/edge-process.release-todo-run.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a release phase todo queued as a process item, a member placed with a partner, hand changes reported"
+    },
+    {
+      "id": "release-todo-run-reject-missing-release-todo",
+      "op": "reject",
+      "fixture": "pom/release_todo_run/reject-missing-release-todo.release-todo-run.yaml",
+      "error": {
+        "code": "required",
+        "path": "/release_todo"
+      },
+      "description": "no release_todo"
+    },
+    {
+      "id": "release-todo-run-reject-way",
+      "op": "reject",
+      "fixture": "pom/release_todo_run/reject-way.release-todo-run.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/way"
+      },
+      "description": "a way that is none of process, manual"
+    }
+  ]
+}

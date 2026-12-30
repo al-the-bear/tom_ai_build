@@ -1,0 +1,923 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LegacyProcessStateFile",
+  "description": "A run state file of the old process engine, kept after the migration moved it out of use: the run's process stack\n(bottom first; the top is where the run stood) and when it was last written. `default` names the run `default`'s\nfile, `run` another run's.",
+  "type": "object",
+  "properties": {
+    "levels": {
+      "description": "The process stack, bottom first; never empty.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LegacyProcessStateLevel"
+      },
+      "minItems": 1
+    },
+    "updated": {
+      "description": "When the file was last written.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "movedTo": {
+      "description": "The run the `default` run's process moved to (the default-run migration).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    }
+  },
+  "required": [
+    "levels",
+    "updated"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "LegacyProcessStateDecide": {
+      "description": "The decision a decision step took, pending its move.",
+      "type": "object",
+      "properties": {
+        "target": {
+          "description": "The index of the target chosen.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "description": "Why.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateJump": {
+      "description": "A jump a decision step made.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Where it jumped from.",
+          "$ref": "#/$defs/LegacyProcessStateJumpEnd"
+        },
+        "to": {
+          "description": "Where it jumped to.",
+          "$ref": "#/$defs/LegacyProcessStateJumpEnd"
+        },
+        "label": {
+          "description": "The decision's option taken.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Why.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "by": {
+          "description": "Who made it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "condition",
+            "agent",
+            "user",
+            null
+          ]
+        },
+        "at": {
+          "description": "When.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateJumpEnd": {
+      "description": "One end of a jump a decision step made.",
+      "type": "object",
+      "properties": {
+        "phase": {
+          "description": "The phase id.",
+          "type": "string"
+        },
+        "phaseIteration": {
+          "description": "The phase's iteration.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": 1
+        },
+        "step": {
+          "description": "The step id.",
+          "type": "string"
+        },
+        "stepIteration": {
+          "description": "The step's iteration.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "required": [
+        "phase",
+        "step"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateLeaveOut": {
+      "description": "The running phase or step an agent judged to leave out.",
+      "type": "object",
+      "properties": {
+        "level": {
+          "description": "The level left out.",
+          "type": "string",
+          "enum": [
+            "phase",
+            "step"
+          ]
+        },
+        "reason": {
+          "description": "Why its condition does not hold.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateLevel": {
+      "description": "One level of a process stack: a process position with its iterations and records.",
+      "type": "object",
+      "properties": {
+        "process": {
+          "description": "The process id; empty for no process.",
+          "type": "string"
+        },
+        "phase": {
+          "description": "The phase id; empty at no position.",
+          "type": "string"
+        },
+        "phaseIteration": {
+          "description": "The phase's iteration.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "step": {
+          "description": "The step id.",
+          "type": "string"
+        },
+        "stepIteration": {
+          "description": "The step's iteration.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "substep": {
+          "description": "The sub-step id; empty for none.",
+          "type": "string"
+        },
+        "substepIteration": {
+          "description": "The sub-step's iteration.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "completed": {
+          "description": "The position is the process's end.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "decision": {
+          "description": "The step is a decision taken (an older file writes `ran`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "stepIterations": {
+          "description": "The step iterations of the current phase iteration.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegacyProcessStateStepIterations"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phaseIterations": {
+          "description": "Phase id → its iteration count.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "jumps": {
+          "description": "The jumps decision steps made, the newest last.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/LegacyProcessStateJump"
+          }
+        },
+        "phasePath": {
+          "description": "The phases on the way to the current one.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/LegacyProcessStatePathEntry"
+          }
+        },
+        "decide": {
+          "description": "A decision pending its move.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegacyProcessStateDecide"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nested": {
+          "description": "How this level was started, when it is nested.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegacyProcessStateNested"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nestedEnded": {
+          "description": "How the level above it ended.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegacyProcessStateNestedEnded"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputs": {
+          "description": "The level's inputs, name → text.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "description": "The level's outputs, name → text.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "subOutputs": {
+          "description": "The outputs subprocesses handed back: process → (name → text).",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/Map"
+          }
+        },
+        "suggestions": {
+          "description": "The subprocesses the step suggested.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/LegacyProcessStateSuggestion"
+          }
+        },
+        "suggestionsDue": {
+          "description": "The move the suggestions wait for.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegacyProcessStateSuggestionsDue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nestedRuns": {
+          "description": "The subprocesses and branches started from this level.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/LegacyProcessStateNestedRun"
+          }
+        },
+        "skipped": {
+          "description": "The phases and steps left out.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/LegacyProcessStateSkip"
+          }
+        },
+        "leaveOut": {
+          "description": "The running phase or step judged to be left out.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegacyProcessStateLeaveOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origins": {
+          "description": "Where the level came from by follow-up switches.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/LegacyProcessStateOrigin"
+          }
+        }
+      },
+      "required": [
+        "process",
+        "phase",
+        "phaseIteration",
+        "step",
+        "stepIteration",
+        "substep",
+        "substepIteration"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateNested": {
+      "description": "How a nested level (a subprocess or branch) was started.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "A subprocess hands a result back, a branch nothing.",
+          "type": "string",
+          "enum": [
+            "subprocess",
+            "branch"
+          ]
+        },
+        "followUp": {
+          "description": "What the starting step does when the level ends.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "ask",
+            "go-on",
+            "run-again",
+            null
+          ]
+        },
+        "startedAt": {
+          "description": "When it started.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateNestedEnded": {
+      "description": "How the nested level above this one ended.",
+      "type": "object",
+      "properties": {
+        "process": {
+          "description": "The process that ended.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "A subprocess or a branch.",
+          "type": "string",
+          "enum": [
+            "subprocess",
+            "branch"
+          ]
+        },
+        "outcome": {
+          "description": "How it ended.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "finished",
+            "aborted",
+            null
+          ]
+        }
+      },
+      "required": [
+        "process",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateNestedRun": {
+      "description": "A subprocess or branch started from this level, and how it ended.",
+      "type": "object",
+      "properties": {
+        "process": {
+          "description": "The process started.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "A subprocess or a branch.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "subprocess",
+            "branch",
+            null
+          ]
+        },
+        "from": {
+          "description": "The position of the level it was started from.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegacyProcessStatePosition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startedAt": {
+          "description": "When it started.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "endedAt": {
+          "description": "When it ended.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "outcome": {
+          "description": "How it ended.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "finished",
+            "aborted",
+            null
+          ]
+        },
+        "followUp": {
+          "description": "The follow-up chosen.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "ask",
+            "go-on",
+            "run-again",
+            null
+          ]
+        },
+        "left": {
+          "description": "Where the level stood when it ended.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegacyProcessStatePosition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outputs": {
+          "description": "The outputs it handed back (a finished subprocess).",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateOrigin": {
+      "description": "Where the level came from by a follow-up switch.",
+      "type": "object",
+      "properties": {
+        "process": {
+          "description": "The process it came from.",
+          "type": "string"
+        },
+        "phase": {
+          "description": "The phase it came from.",
+          "type": "string"
+        },
+        "phaseIteration": {
+          "description": "The phase's iteration.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": 1
+        },
+        "step": {
+          "description": "The step it came from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stepIteration": {
+          "description": "The step's iteration.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": 1
+        },
+        "level": {
+          "description": "The level of the follow-up.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "process",
+            "phase",
+            "step",
+            null
+          ]
+        },
+        "at": {
+          "description": "When.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "carried": {
+          "description": "The chat variables carried, name → value.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "context": {
+          "description": "The call context, name → text.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "process",
+        "phase"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStatePathEntry": {
+      "description": "A phase on the way to the current one.",
+      "type": "object",
+      "properties": {
+        "phase": {
+          "description": "The phase id.",
+          "type": "string"
+        },
+        "phaseIteration": {
+          "description": "The phase's iteration.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "required": [
+        "phase"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStatePosition": {
+      "description": "A position inside a phase: phase, step and sub-step with their iterations.",
+      "type": "object",
+      "properties": {
+        "phase": {
+          "description": "The phase id.",
+          "type": "string"
+        },
+        "phaseIteration": {
+          "description": "The phase's iteration.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "step": {
+          "description": "The step id.",
+          "type": "string"
+        },
+        "stepIteration": {
+          "description": "The step's iteration.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "substep": {
+          "description": "The sub-step id; empty for none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "substepIteration": {
+          "description": "The sub-step's iteration.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "required": [
+        "phase",
+        "phaseIteration",
+        "step",
+        "stepIteration"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateSkip": {
+      "description": "A phase or step left out because its condition did not hold.",
+      "type": "object",
+      "properties": {
+        "phase": {
+          "description": "The phase id.",
+          "type": "string"
+        },
+        "phaseIteration": {
+          "description": "The phase's iteration.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": 1
+        },
+        "step": {
+          "description": "The step id, when a step was left out.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Why.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "by": {
+          "description": "Who left it out.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "condition",
+            "user",
+            "agent",
+            null
+          ]
+        },
+        "at": {
+          "description": "When.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "phase"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateStepIterations": {
+      "description": "The iterations of the steps of one phase iteration.",
+      "type": "object",
+      "properties": {
+        "phase": {
+          "description": "The phase the counts are of.",
+          "type": "string"
+        },
+        "phaseIteration": {
+          "description": "The phase's iteration the counts are of.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": 1
+        },
+        "steps": {
+          "description": "Step id → how often it ran.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "phase",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateSuggestion": {
+      "description": "A subprocess the step suggested.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "A subprocess or a branch.",
+          "type": "string",
+          "enum": [
+            "subprocess",
+            "branch"
+          ]
+        },
+        "process": {
+          "description": "The process suggested.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "followUp": {
+          "description": "The follow-up recommended for the step.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "ask",
+            "go-on",
+            "run-again",
+            null
+          ]
+        },
+        "at": {
+          "description": "When.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "kind",
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "LegacyProcessStateSuggestionsDue": {
+      "description": "The move the suggestions wait for.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The kind of move.",
+          "type": "string",
+          "enum": [
+            "proceed",
+            "finish",
+            "repeat",
+            "gate-passed",
+            "gate-failed",
+            "finish-process",
+            "follow-up",
+            "skip",
+            "leave-out",
+            "back",
+            "back-phase",
+            "phase-start",
+            "jump"
+          ]
+        },
+        "level": {
+          "description": "The level it moves.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "phase",
+            "step",
+            "substep",
+            null
+          ]
+        },
+        "label": {
+          "description": "The move's label.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

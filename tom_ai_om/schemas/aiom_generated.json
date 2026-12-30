@@ -1,14 +1,29 @@
 {
   "$comment": "Written by aiomgen from tom_aiom_definition. Do not edit.",
-  "definitionHash": "aaf307e0bc1b6d7f68ee6c90eb9cd20037b3acc08a3bec67d7a2fd167d3b7531",
+  "definitionHash": "fc8576380d904648717913059f1f3fa601e42d7b5f258fe0c2f5d45b3ab4e875",
   "schemas": [
     "fom/fleet_file.schema.json",
     "pom/aspect_guideline.schema.json",
+    "pom/chat_variables_panel_state.schema.json",
+    "pom/chat_variables_run_set.schema.json",
+    "pom/chat_variables_window_set.schema.json",
     "pom/flow_facet.schema.json",
+    "pom/legacy_process_state_file.schema.json",
+    "pom/partner_placements.schema.json",
     "pom/process_definition.schema.json",
+    "pom/prompt_panel_state.schema.json",
+    "pom/quest_extension_config.schema.json",
+    "pom/quest_host_extension_config.schema.json",
     "pom/quest_record.schema.json",
+    "pom/queue_entry.schema.json",
+    "pom/queue_inbox_item.schema.json",
+    "pom/queue_settings.schema.json",
+    "pom/release_todo_run_record.schema.json",
     "pom/role_config.schema.json",
     "pom/role_type.schema.json",
-    "pom/todo_file.schema.json"
+    "pom/session.schema.json",
+    "pom/timed_request_store.schema.json",
+    "pom/todo_file.schema.json",
+    "pom/window_state.schema.json"
   ]
 }

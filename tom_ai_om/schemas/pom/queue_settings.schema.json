@@ -1,0 +1,463 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QueueSettings",
+  "description": "The queue settings of every window of this machine: the run settings of each quest (`runs-by-quest`), the old\nshared run settings (`runs`) and, at the top level, the start values of a run without settings of its own (also\nthe `default` run's when it has no entry; only Make default writes them). One file per machine in the queue\nfolder; each window rewrites it, changing only its own quest's runs. A writer keeps the top-level keys it does\nnot know (it merges over the file as read).\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "runs": {
+      "description": "The old shared queue settings of each process run, keyed like the run settings; read by a quest without an\nentry in `runs-by-quest`, never written any more.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/QueueRunSettings"
+      }
+    },
+    "runs-by-quest": {
+      "description": "The run settings of each quest: `<quest>` → `<run>` → the run's settings (a QueueRunSettings record). A window\nwrites only its own quest's runs, and only those it changed.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": [
+          "object"
+        ]
+      }
+    },
+    "queue-per-run": {
+      "description": "Old shape (Queue per run is always on now); ignored.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "held-runs": {
+      "description": "Old shape (a paused run is one whose auto-send is off); ignored.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "auto-send-enabled": {
+      "description": "Start value: the run sends its pending items by itself.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "auto-start-enabled": {
+      "description": "Start value: the run starts sending when an item is added.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "auto-pause-enabled": {
+      "description": "Start value: the run pauses after an item.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "auto-continue-enabled": {
+      "description": "Start value: the run continues after a pause by itself.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "auto-resume-held": {
+      "description": "Start value: a run paused by a hold (a blocked todo, an open decision) goes on by itself once the hold is over\n(default true).",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "walk-continuations": {
+      "description": "Start value: continuations a walk iteration gets while its todo is not completed (default 2).",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "reload-prompt-by-scope": {
+      "description": "The reload prompt per scope: a quest id, or `__workspace__` for the workspace-level default.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/QueueReloadPromptSetting"
+      }
+    },
+    "default-anthropic-profile-id": {
+      "description": "Start value: the Anthropic profile new items take.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "default-anthropic-config-id": {
+      "description": "Start value: the Anthropic configuration new items take.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "default-agent-sdk-session": {
+      "description": "Start value: the queue-level default Agent SDK session.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "default-message-template-id": {
+      "description": "Start value: the queue-level default message-wrapping template (a userMessageTemplate id).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "default-role": {
+      "description": "Start value: the role a run's items run as (`\"\"`: the default role `default`).",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "QueueDeputySetting": {
+      "description": "The deputy setting of a run: who answers an agent's ask of a queued process when the user does not.",
+      "type": "object",
+      "properties": {
+        "who": {
+          "description": "`user` (wait for the user), or the deputy that answers: `judge`, `coordinator` or `questKeeper`.",
+          "type": "string",
+          "enum": [
+            "user",
+            "judge",
+            "coordinator",
+            "questKeeper"
+          ]
+        },
+        "afterMinutes": {
+          "description": "With a deputy: minutes before it takes over; 0 at once. The reader also takes `after-minutes`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "after-minutes": {
+          "description": "The older spelling of `afterMinutes`, read only.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "who"
+      ],
+      "additionalProperties": false
+    },
+    "QueueReloadPromptSetting": {
+      "description": "The reload prompt of one scope: the prompt queued after a window reload, and whether it is on.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether the prompt is queued after a reload.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "prompt": {
+          "description": "The prompt text.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueueRunSettings": {
+      "description": "The queue settings of one process run (a lane), as the file keys them: complete, an unset optional value written\nas `\"\"` (read back as unset).",
+      "type": "object",
+      "properties": {
+        "auto-send-enabled": {
+          "description": "The run sends its pending items by itself (built-in default true).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "auto-start-enabled": {
+          "description": "The run starts sending when an item is added (built-in default false).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "auto-pause-enabled": {
+          "description": "The run pauses after an item (built-in default true).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "auto-continue-enabled": {
+          "description": "The run continues after a pause by itself (built-in default false).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "auto-resume-held": {
+          "description": "A run paused by a hold of one of its items (a blocked todo, an open decision) goes on by itself once the hold is\nover (the blocker completed, the todo out of decision-needed). Default on.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "standard-lane-defaults": {
+          "description": "A standard run's lane (planning, quest-keeper, quest-master) got its send defaults once: Auto-Start and\nauto-send on, Auto-Pause off. Set, a later change of them is the user's and is kept. Unset (`\"\"`) on every other\nrun.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "const": ""
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "walk-continuations": {
+          "description": "Continuations a walk iteration gets while its todo is not completed (default 2). The reader also takes a\nnumeric string and rounds.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "default-anthropic-profile-id": {
+          "description": "The Anthropic profile new items of the run take; `\"\"` unset.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "default-anthropic-config-id": {
+          "description": "The Anthropic configuration new items of the run take; `\"\"` unset.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "default-agent-sdk-session": {
+          "description": "The session new items run in; `\"\"` = the run's own `default` session.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "default-message-template-id": {
+          "description": "The prompt template new items take (a userMessageTemplate id); `\"\"` unset.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "default-role": {
+          "description": "The role the run's items run as when neither their todo nor they name one and no process step does; `\"\"` means\nthe default role `default`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "guidelines": {
+          "description": "The run's guideline choices: aspect → a choice, `remove`, or a list of choices (replacing; `+` on every entry:\nadding). `{}` (or `\"\"`, read only) clears them.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          }
+        },
+        "hidden": {
+          "description": "The run is hidden in the Prompt Queue editor and the Runs list; it sends as usual. `\"\"` unset: the standard runs\nbut `default` are hidden; a release lane is never hidden.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "const": ""
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "work-type": {
+          "description": "The run's work type; `{}` or `\"\"` clears it.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/QueueWorkTypeSettings"
+                },
+                {
+                  "const": ""
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "branches-auto-merge": {
+          "description": "The automatic merge: the merge todo or item appended to a unit whose branch ends with it. `\"\"` unset: on.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "const": ""
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "leases": {
+          "description": "The lease switch of the run: `on`, `off`, or unset (`inherit` or `\"\"`: the quest's `leases.enabled`, else the\nworkspace default).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "on",
+            "off",
+            "inherit",
+            "",
+            null
+          ]
+        },
+        "deputy": {
+          "description": "The deputy setting of the run: `{who, afterMinutes}`, a bare `who` (read only), or `\"\"` unset (the quest's, the\nworkspace's, else wait for the user).",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/QueueDeputySetting"
+                },
+                {
+                  "const": "user"
+                },
+                {
+                  "const": "judge"
+                },
+                {
+                  "const": "coordinator"
+                },
+                {
+                  "const": "questKeeper"
+                },
+                {
+                  "const": ""
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "review": {
+          "description": "The review setting of the run: `review`, `no_review`, or unset (`default` or `\"\"`: the quest's, the\nworkspace's, else the built-in).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "review",
+            "no_review",
+            "default",
+            "",
+            null
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueueWorkTypeSettings": {
+      "description": "The run's work type: the process that runs a queued todo, a queued prompt and a chat prompt of the run — a process\nid or `none` each; unset: the quest's.",
+      "type": "object",
+      "properties": {
+        "todo": {
+          "description": "The process that runs a queued todo of the run, or `none`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "queuedPrompt": {
+          "description": "The process that runs a queued prompt of the run, or `none`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "chatPrompt": {
+          "description": "The process that runs a chat prompt of the run, or `none`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

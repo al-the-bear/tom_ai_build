@@ -1,0 +1,40 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "partner_placements",
+  "cases": [
+    {
+      "id": "partner-placements-read-edge-placements",
+      "op": "read",
+      "fixture": "pom/partner_placements/edge-placements.partner-placements.yaml",
+      "expected": "pom/partner_placements/edge-placements.partner-placements.yaml.json",
+      "description": "two placements, one queued, one ended"
+    },
+    {
+      "id": "partner-placements-round-trip-edge-placements",
+      "op": "roundTrip",
+      "fixture": "pom/partner_placements/edge-placements.partner-placements.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): two placements, one queued, one ended"
+    },
+    {
+      "id": "partner-placements-reject-release-pattern",
+      "op": "reject",
+      "fixture": "pom/partner_placements/reject-release-pattern.partner-placements.yaml",
+      "error": {
+        "code": "pattern",
+        "path": "/placements/0/release"
+      },
+      "description": "a release without its version"
+    },
+    {
+      "id": "partner-placements-reject-state",
+      "op": "reject",
+      "fixture": "pom/partner_placements/reject-state.partner-placements.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/placements/0/state"
+      },
+      "description": "a placement state the writers do not know"
+    }
+  ]
+}

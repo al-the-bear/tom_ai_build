@@ -1,0 +1,3431 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/yaml/queue-entry.schema.json",
+  "title": "QueueEntry",
+  "$comment": "schema version 1",
+  "description": "Schema for prompt queue YAML files (*.queue.yaml). Supports entry files (*.entry.queue.yaml) and template files (*.template.queue.yaml).\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "description": "File-level metadata",
+      "$ref": "#/$defs/QueueEntryMetadata"
+    },
+    "prompt-queue": {
+      "description": "Ordered list of prompts in this queue file",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/QueuePrompt"
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "prompt-queue"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "QueueCaseMapping": {
+      "description": "Maps a decision value to a prompt to continue with",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "Value to match (regex allowed). Special value 'default' matches all unmatched values.",
+          "type": "string"
+        },
+        "prompt-ref": {
+          "description": "Reference to the prompt to execute when this value matches",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/QueuePromptFileRef"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "prompt-ref"
+      ],
+      "additionalProperties": false
+    },
+    "QueueEntryMetadata": {
+      "description": "File-level metadata for this queue.yaml file",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique identifier for this queue file",
+          "type": "string"
+        },
+        "name": {
+          "description": "Display name for this queue file",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Human-readable description of this queue file",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "main-prompt": {
+          "description": "ID of the entry-point prompt when executing this file",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imports": {
+          "description": "List of *.queue.yaml files to import (prompts from imported files are available as if appended to this file)",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "quest": {
+          "description": "Quest ID this entry belongs to",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "Current execution status of this queue entry. `decision-needed` means the entry's `prefix*` todo series contains a todo whose decisions the user has not answered; restarting the queue puts it back to `pending` and retries. `todo-blocked` means the todo the entry is about waits for a todo that is not completed (`blocked-on` says which); it goes back to `pending` once that blocker is done. `interrupted` is interrupt-for-continuation: the in-flight dispatch was cancelled on purpose and the entry is held at that rep with auto-send off; re-enabling auto-send resends its last dispatch. `chat` / `chat-sent`: a chat send shown in the queue while it runs, and once it has ended (never sent by the queue).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "staged",
+            "pending",
+            "sending",
+            "sent",
+            "error",
+            "waiting",
+            "retry",
+            "decision-needed",
+            "todo-blocked",
+            "interrupted",
+            "chat",
+            "chat-sent",
+            null
+          ]
+        },
+        "collapsed": {
+          "description": "Whether this entry is collapsed in the UI",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": false
+        },
+        "template-name": {
+          "description": "If this file is a template, the template name",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "description": "Template category: prompt (normal), answer (answer-processing), system (internal)",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "prompt",
+            "answer",
+            "system",
+            null
+          ]
+        },
+        "show-in-menu": {
+          "description": "Whether to show this template in quick-pick menus",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": true
+        },
+        "created": {
+          "description": "ISO timestamp when this entry was created",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "updated": {
+          "description": "ISO timestamp when this entry was last updated",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "pause-after": {
+          "description": "Hold the queue once this item has finished.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "type": {
+          "description": "The item's kind when it is not a plain prompt: queued by a timed request.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "timed",
+            null
+          ]
+        },
+        "timed-entry-id": {
+          "description": "On an item a timed request queued: the id of that timed request.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "done-notification": {
+          "description": "A prompt queued right after the item when it is done or ends in an error that will not recover; ${itemOutcome} reads done / error: <message>.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueueEntryMetadataDoneNotification"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notification-of": {
+          "description": "On a done-notification item: the id of the item it reports on.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "description": "Who sent the item (tomAi_sendItemToQuest).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueueEntryMetadataFrom"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "temporary-session": {
+          "description": "The item's session is temporary: deleted once the item and its notification are done.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "send-between": {
+          "description": "Sent after the running loop's current iteration, before its next one.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "yield-after-iteration": {
+          "description": "\"Let the next item go first\": after its running iteration the item steps back behind the next item of its lane.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "resume-after-wait": {
+          "description": "The user interrupted the item's tomAi_waitFor wait and moved on: when it runs again it sends its last stage again with the wait-resume note.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "resume-after-limit": {
+          "description": "A subscription limit (weekly / 5-hour) stopped the item: when it runs again it sends its stopped stage again with the limit-resume note (tom_vscode_extension src/utils/outOfBudget.ts).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "queue-order-index": {
+          "description": "The item's place in the queue (the editor's order).",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": true
+    },
+    "QueueEntryMetadataDoneNotification": {
+      "description": "A prompt queued right after the item when it is done or ends in an error that will not recover; ${itemOutcome} reads done / error: <message>.",
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "disabled": {
+          "description": "Kept but not queued.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "todo": {
+          "description": "Written by builds before the todo done notification became the todo's on_done notify: the queue drops this flag and the notification's prompt when it reads the entry.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "queued-for-run": {
+          "description": "The run the notification was queued for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quest": {
+          "description": "The quest the notification is posted to (another quest's inbox).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "description": "The process run the notification is queued in.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "posted": {
+          "description": "Where the notification was posted for another quest.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueueEntryMetadataDoneNotificationPosted"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueueEntryMetadataDoneNotificationPosted": {
+      "description": "Where the notification was posted for another quest.",
+      "type": "object",
+      "properties": {
+        "quest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "waiting": {
+          "description": "No window of that quest ran: it waits there.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "at": {
+          "description": "ISO timestamp",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueueEntryMetadataFrom": {
+      "description": "Who sent the item (tomAi_sendItemToQuest).",
+      "type": "object",
+      "properties": {
+        "quest": {
+          "type": "string"
+        },
+        "window-id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "host": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sent-at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "description": "The sender's process run.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "quest"
+      ],
+      "additionalProperties": true
+    },
+    "QueueExecutionState": {
+      "description": "Runtime execution tracking",
+      "type": "object",
+      "properties": {
+        "sent-at": {
+          "description": "ISO timestamp when the prompt was sent",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "error": {
+          "description": "Error message if execution failed",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "follow-up-index": {
+          "description": "Number of follow-ups already sent",
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": 0
+        },
+        "run-id": {
+          "description": "The item's run (a fresh start is a new run).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "iteration-seq": {
+          "description": "The iteration count within the run.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "waiting-until": {
+          "description": "Rate-limit waiting: the instant the item retries.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "waiting-reset-label": {
+          "description": "Rate-limit waiting: the reset as the provider stated it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "waiting-profile": {
+          "description": "Rate-limit waiting: the profile whose limit parked the item; only items that would run on it are held, and a turn that succeeds on it releases the item.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "waiting-limit-type": {
+          "description": "Rate-limit waiting: the limit that parked the item (five_hour, seven_day, seven_day_opus, seven_day_sonnet, ...).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subscription-limit": {
+          "description": "A stage stopped by a rejected subscription limit: the profile, the limit, its reset and the message (tom_vscode_extension src/utils/outOfBudget.ts).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueueExecutionStateSubscriptionLimit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retry-attempt": {
+          "description": "Backoff retry: the attempt number.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "retry-until": {
+          "description": "Backoff retry: the instant of the next attempt.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sent-prompts": {
+          "description": "Every stage the item sent, oldest first (at most 200): its label, when, and the user message and system prompt as sent, as references into the queue folder's sent-prompts/ (tom_vscode_extension src/utils/sentPrompts.ts). The Recent Prompts panel's As sent view.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueueExecutionStateSentPrompt"
+          }
+        },
+        "last-dispatched": {
+          "description": "The last stage dispatched (its expanded text, transport and target), replayed by Resend.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueueExecutionStateLastDispatched"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warning": {
+          "description": "An interruption the last send ran into (rate limit, quota, overload, cancel, interrupt).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueueExecutionStateWarning"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueueExecutionStateLastDispatched": {
+      "description": "The last stage dispatched (its expanded text, transport and target), replayed by Resend.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "prePrompt",
+            "main",
+            "followUp",
+            "walkStage"
+          ]
+        },
+        "pre-prompt-index": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "follow-up-index": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "walk-stage-index": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expanded-text": {
+          "type": "string"
+        },
+        "transport": {
+          "type": "string",
+          "enum": [
+            "anthropic"
+          ]
+        },
+        "anthropic-profile-id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "anthropic-config-id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "iteration-key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dispatched-at": {
+          "description": "ISO timestamp",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "expanded-text",
+        "transport"
+      ],
+      "additionalProperties": false
+    },
+    "QueueExecutionStateSentPrompt": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "sent-at": {
+          "type": "string"
+        },
+        "prompt-ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{20}$"
+        },
+        "system-ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{20}$"
+        },
+        "prompt-chars": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "system-chars": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "sent-at"
+      ],
+      "additionalProperties": false
+    },
+    "QueueExecutionStateSubscriptionLimit": {
+      "description": "A stage stopped by a rejected subscription limit: the profile, the limit, its reset and the message (tom_vscode_extension src/utils/outOfBudget.ts).",
+      "type": "object",
+      "properties": {
+        "profile-id": {
+          "type": "string"
+        },
+        "profile-name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "limit-type": {
+          "type": "string"
+        },
+        "resets-at": {
+          "description": "ISO reset instant, when stated.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reset-label": {
+          "description": "The reset as shown: the provider's wording, else local time.",
+          "type": "string"
+        },
+        "suggested-profile-id": {
+          "description": "The profile the Continue on profile picker starts on: the stopped profile's fallback.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at-reset": {
+          "description": "The user chose Resume at reset.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "profile-id",
+        "session",
+        "message",
+        "at",
+        "limit-type",
+        "reset-label"
+      ],
+      "additionalProperties": false
+    },
+    "QueueExecutionStateWarning": {
+      "description": "An interruption the last send ran into (rate limit, quota, overload, cancel, interrupt).",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "description": "ISO timestamp",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueuePrompt": {
+      "description": "A single prompt within the queue",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique prompt ID within this file",
+          "type": "string"
+        },
+        "name": {
+          "description": "Display name for this prompt",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "description": "Prompt type: main (primary prompt), followup (sent after main completes), preprompt (sent before main), gate (quality check), decision (branching)",
+          "type": "string",
+          "enum": [
+            "main",
+            "followup",
+            "preprompt",
+            "gate",
+            "decision"
+          ]
+        },
+        "prompt-text": {
+          "description": "The prompt text (original, before template expansion). Either prompt-text or file must be provided.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expanded-text": {
+          "description": "Template-expanded prompt text (runtime only)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "description": "Path to a *.queue.yaml file to execute instead of prompt-text. Mutually exclusive with prompt-text.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "template": {
+          "description": "Template name to apply for prompt processing, or '(None)' for no template",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "answer-template": {
+          "description": "Template name to apply for the final answer prompt",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repeat-count": {
+          "description": "How many repetitions to run (number or variable name from ChatVariablesStore)",
+          "type": [
+            "number",
+            "string",
+            "null"
+          ],
+          "default": 0
+        },
+        "repeat-index": {
+          "description": "Current repetition index (0-based)",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "default": 0
+        },
+        "template-repeat-count": {
+          "description": "How many times to repeat the entire template (number or variable name from ChatVariablesStore)",
+          "type": [
+            "number",
+            "string",
+            "null"
+          ],
+          "default": 1
+        },
+        "template-repeat-index": {
+          "description": "Current template repetition index (0-based)",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "default": 0
+        },
+        "repeat-prefix": {
+          "description": "Optional text inserted before prompt-text for each repetition. Supports placeholders: {{repeatNumber}}, {{repeatIndex}}, {{repeatCount}}.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repeat-suffix": {
+          "description": "Optional text inserted after prompt-text for each repetition. Supports placeholders: {{repeatNumber}}, {{repeatIndex}}, {{repeatCount}}.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repeat-main-prompt-only": {
+          "description": "If true, repeated runs execute only the main prompt and skip pre-prompts/follow-ups.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": false
+        },
+        "llm-profile": {
+          "description": "LLM profile to use: one of the configured LLM profiles",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gate-ref": {
+          "description": "Reference to the ID of a gate prompt to check after this prompt completes",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pre-prompt-refs": {
+          "description": "List of references to pre-prompts to send before this prompt",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/QueuePromptFileRef"
+              }
+            ]
+          }
+        },
+        "follow-up-refs": {
+          "description": "List of references to follow-up prompts to send after this prompt completes",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/QueuePromptFileRef"
+              }
+            ]
+          }
+        },
+        "gate-condition": {
+          "description": "Condition expression for gate prompts. Supports: matches('regex'), checkAnswerValue('name', 'regex'), AND/OR operators with brackets. Example: matches('OK') AND checkAnswerValue('status', 'complete|done')",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "case-expression": {
+          "description": "Expression for decision prompts that extracts the decision value from the answer",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "case-mapping": {
+          "description": "List of value/prompt pairs for decision prompts. Special value 'default' matches all unmatched values. Values support regex.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueueCaseMapping"
+          }
+        },
+        "case-reminder-ref": {
+          "description": "Reference to a prompt sent if the decision answer didn't contain the required data",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/QueuePromptFileRef"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "todo-id-pattern": {
+          "description": "The todos this item runs: a todo id, <prefix>* for a todo-group walk, or several separated by commas. The todo panel marks them as queued.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "queued-by": {
+          "description": "Who queued the item: the calling agent's quest, run and session (tomAi_addQueueItem, tomAi_sendItemToQuest), or the run and session the user chose in the todo panel. A todo the item completes sends its done notification (its notify_prompt) next into this run and session, unless its on_done notify sends it to the filed-by quest and run.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptQueuedBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "queued-by-item": {
+          "description": "The running queue item whose turn queued this one: the queue-position rule puts a turn's items directly after it, in the order queued, before its lane's process-move marker.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "process": {
+          "description": "A process item (collab_execution 04_cex4): it runs the process `id` on the todo `todo` (`<quest>/<id>` or a bare id of the item's quest), prompt after prompt; the todo's `processes` entry holds the position, marked `queuedBy` with this item. `input`: what a prompt process works on.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcess"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "work-type": {
+          "description": "The work type pin (collab_execution 05_cex3): a process id or `none`, taken instead of the looked-up work type when the item starts.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "work-type-category": {
+          "description": "A chat panel Send routed through the queue: it takes the chat-prompt work type.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "chatPrompt",
+            null
+          ]
+        },
+        "process-choice": {
+          "description": "How the process of a queued todo, group or <prefix>* walk was chosen (release_cycles 02b_rcy4): none (a plain prompt item), workType (the work type, looked up when it runs) or explicit (the process in work-type). A walk with a choice starts the process on each walked todo in turn.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "none",
+            "workType",
+            "explicit",
+            null
+          ]
+        },
+        "lease-work": {
+          "description": "The item's leases (06_cex5): what it holds per scope (`held`: scope item, group, todo or hold, the holder, the resources and repositories), what it waits for (`wait`), what runs without a lease after Proceed anyway (`notProtected`) or uncoordinated (`notCoordinated`), the packages the listing does not know (`unknownPackages`), the units taken (`taken`), the current todo and the todo after which the group's hold goes (`currentTodo`, `freeAfter`), the action its unit decides (`action`) and a group unit's id (`group`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptLeaseWork"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "branch-work": {
+          "description": "The branches the item's unit works on (06_cex3): the unit they were made for (`preparedFor`), the plan (`plan`: kind, id, release, endsWithUnit), each repository's worktree (`worktrees`), the merge item or merge todo appended for a branch that ends with the unit (`mergeItem`, `mergeTodo`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptBranchWork"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "work-type-applied": {
+          "description": "What the item's start did with its work type: the process it became a process item of, `none`, or `skipped` (the run follows a user-led process).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "process-progress": {
+          "description": "What a process item has done: its status, the prompts it sent, the levels it ran (each with status and prompts), how it found the todo's entry (`started`), the prompt in flight and its answer (`sent`), the levels whose input template went out, a loop step's progress by position, the judge of a gate.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcessProgress"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "process-hold": {
+          "description": "Why a process item is held (shown in its header): run-busy, a todo hold, a lease wait, a phase hold, an open ask, a child's Wait, needs attention, a failed child.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcessHold"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "process-settings": {
+          "description": "A process item's process `settings`, applied to its run while it runs (collab_execution 04_cex7): the run, the settings, the switches a mechanism took, when; restored when it ends, is aborted or removed, applied again on a reload.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcessSettings"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "process-child": {
+          "description": "A step's child: queued by a prompt of the process item `item` into its own lane without a position, at the position `position`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcessChild"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "description": "A message (collab_execution 02_cex2): queued at the front of its lane; it runs in a process item's between-prompts slot.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "agent-message": {
+          "description": "A message item's payload (collab_execution 07_cex2, utils/agentMessages.ts): an exchange's ask / tell / wait, an event (from the extension, opening no exchange) or a supervisor's reminder; always with message: true.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptAgentMessage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "started-at": {
+          "description": "When the item first went out (ISO date-time): a todo it completes counts the commits since then.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "keeper-kind": {
+          "description": "An item of the informed session default@quest-keeper: its read-in, a compaction or its re-seed, a what-changed prompt or a heartbeat; the items based on that session wait for the open ones.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "read-in",
+            "compaction",
+            "reseed",
+            "what-changed",
+            "heartbeat",
+            null
+          ]
+        },
+        "guideline-notes": {
+          "description": "What the guideline levels noted for the todos the item sent, once per todo: a package the listing does not know, package types whose choices of one aspect meet.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "walk-stage": {
+          "description": "A walk's stage item (no longer created: a walk sends its stages itself, walk-stage-runs): a GROUP walk's group start or group end, or a todo's finished prompt; the todo it belongs to.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptWalkStage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "walk-stages-done": {
+          "description": "What a walk item has done of its stages: the group start and end, the todos whose finished prompt it sent, a single todo's review.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptWalkStagesDone"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "walk-stage-runs": {
+          "description": "The stages the walk item sent itself, in order (its answer chips): the group start, each todo's finished prompt, the group end, a single todo's review; each with its text and answer.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueuePromptWalkStageRun"
+          }
+        },
+        "walk-stage-active": {
+          "description": "The index into walk-stage-runs of the stage in flight, or answered and not yet settled; a stage without an answer is sent again when the item goes on (a reload, a Stop, a failed send).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "gate-judge-marker": {
+          "description": "A judge item: the id of the process-move marker whose agent-decided gate it decides before the marker moves; a judge that fails leaves the decision to the user.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "item-kind": {
+          "description": "What the item holds: one todo (a TODO item, repeat count todo:<quest>/<id>), a todo group's members (a GROUP item, group:<quest>/<id>), a <prefix>* walk, a repeated prompt, a chat send, or a plain prompt. Written from the item's fields on every save; derived for an entry written before it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "todo",
+            "group",
+            "prefix",
+            "iteration",
+            "chat",
+            "prompt",
+            null
+          ]
+        },
+        "open-ask": {
+          "description": "The ask tool call the item's turn waits in (tomAi_askUser, tomAi_askUserPicker, tomAi_askInMdBrowser), kept while it is open: after a window reload the ask is shown again and its answer continues the item in its session.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptOpenAsk"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "walked-todos": {
+          "description": "The todos the item's walk claimed and sent, in order. A todo walk reads it with the repetition answers to know what it ran (a manual repeated todo and a checked group member are sent once).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "group-selection": {
+          "description": "A GROUP item's members chosen by hand: checked (sent whatever their status) and unchecked (never sent). A member without a choice follows the walk's rules.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptGroupSelection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "process-item": {
+          "description": "A process item: the work of a process step (the prompt Proceed queues, its process-move marker, what a step queues with processItem: true). It does not count towards the quest refresh and triggers no due refresh.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "resolved-repeat-count": {
+          "description": "The repeat count resolved from a variable name or a <prefix>* walk (runtime).",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "repeat-todo-id": {
+          "description": "A <prefix>* walk: the todo the current repetition runs.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "background-wait-limit-minutes": {
+          "description": "The longest a turn of the item waits for its own background work, in minutes; 0 = no wait.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "background-wait": {
+          "description": "While a turn of the sending item waits for its background work: since when, the limit, the running tasks (runtime).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptBackgroundWait"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wait-messages": {
+          "description": "The messages the user wrote to the item's waiting turn from the item (tomAi_waitFor or its background work), with the agent's answer where known (runtime).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueuePromptWaitMessage"
+          }
+        },
+        "waiting-for": {
+          "description": "While a turn of the sending item waits in tomAi_waitFor: the reason, since and until when (runtime).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptWaitingFor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "soft-interrupt": {
+          "description": "Interrupt for continuation, soft (vscimpb112): while sending, the request and the held tool result; on an interrupted item, what the lost or hard-interrupted turn held, for the resend.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptSoftInterrupt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "turn-session-id": {
+          "description": "The conversation the item's current turn runs in (the Agent SDK session id from its first message).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "interrupt-note": {
+          "description": "The item was hard-interrupted or its turn lost: its resend starts with the interrupted note and continues the conversation turn-session-id names.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "awaiting-answer": {
+          "description": "A prompt of the item is in flight; after a VS Code restart or window reload the item is resent (its last dispatched stage), not started afresh (pefix14).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "restart-resume": {
+          "description": "The item's turn was cut short by a restart or reload; its resend carries the restart note (pefix14).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "held-conversation-file": {
+          "description": "Direct API / Local LLM: the file holding the conversation a soft interrupt held, continued after a restart.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transport": {
+          "description": "The transport this prompt goes out on; absent: the item's, else the queue default.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "anthropic",
+            null
+          ]
+        },
+        "anthropic-profile-id": {
+          "description": "The Anthropic profile the prompt runs with.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "anthropic-config-id": {
+          "description": "The Anthropic (or Local LLM) configuration the prompt runs with.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "The role the item's stages run as (a folder of _ai/roles/): after its todo's role, before the process step's role, the run's default role and the chat variable role.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "guidelines": {
+          "description": "The item's guideline choices (the item level, under its todo's): an aspect section (a folder name under `_ai/aspect_guidelines/`) mapped to an option's short name, or to `remove`. A section without an entry inherits from the higher levels. Several choices are a list: it replaces the levels below's choices, or adds to them when every entry starts with `+` (`[+react]`); a single choice stays a string.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+                }
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+          }
+        },
+        "session": {
+          "description": "The named session the item runs in: its name, or the spec it is created from on first dispatch.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/QueueSessionSpec"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "process-run": {
+          "description": "The process position the item runs as (a Proceed prompt and what it queued): the quest, its process state, the Proceed it belongs to, the stack level and the run.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcessRun"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run": {
+          "description": "The process run of the quest the item belongs to (its lane and queue tab); absent: default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "process-move": {
+          "description": "The older key of a process-move marker (read; the queue writes `control: {kind: process-move, move}`): never sent to a model; when the queue reaches it with its step's items done it moves the process.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcessMove"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "control": {
+          "description": "A control item (src/utils/queueControlItems.ts): never sent to a model. When its lane reaches it with every earlier item of its run sent it starts / pauses / interrupts / resumes a run (`run: '*'`: every run of every open window but its own), silences or unsilences the workspace, notifies the user, waits (for a todo, a run, a barrier, a time, the user, notification names, a release phase todo's phase hold), writes notification names, sets a chat variable, a guideline choice or night mode, proceeds a run's process, refreshes the quest or delivers an item to another quest; a process move (`move`) moves the quest's process once its step's items are done.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptControl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "control-until": {
+          "description": "A wait-time control item: when it stops waiting (ISO), fixed when its lane reached it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "control-opened-at": {
+          "description": "A wait-user control item: when its checkpoint opened (ISO).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "control-requests": {
+          "description": "A control item's requests to other windows it waits on (their replies), kept over a reload of the window: run again, it waits for these instead of sending again.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueuePromptControlRequest"
+          }
+        },
+        "reload-prompt": {
+          "description": "The prompt sent after a window reload, queued by that window (vscimpb109).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptReloadPrompt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "answer-text": {
+          "description": "The answer the direct (Anthropic) transport returned for this prompt.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chat-source": {
+          "description": "A chat send shown in the queue: where it was sent from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt-origin": {
+          "description": "Where the prompt came from (09_cex9): its run, session, the base of a fresh session, fresh, profile, template, role, guideline choices, mode (now, when-reached) and queue place (end, top, next). While the item is sent: its run's chat variables prompt-origin-*.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptPromptOrigin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "item-process": {
+          "description": "The prompt process the item runs through (09_cex9, set by the extension).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptItemProcess"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chat-window-id": {
+          "description": "A chat send shown in the queue: the window that runs it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from-chat-panel": {
+          "description": "Queued with a queue button of the @CHAT panel (Save to Queue, Queue next): the subpanel (anthropic). The queue editor's From the chat panel filter shows these and the chat sends.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "todo-claim": {
+          "description": "The todo the main prompt's dispatch set in-progress, and the status it overwrote (put back when the run ends without an answer).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptTodoClaim"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "todo-chat-restore": {
+          "description": "What the claimed todo's chat variables and the `todo` variable were before its iteration set them: written back to `run` when the claim is settled or released ('' removes a variable).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptTodoChatRestore"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repetition-answers": {
+          "description": "The main prompt's answer of each repetition (a walk: per todo).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueuePromptRepetitionAnswer"
+          }
+        },
+        "answer-background-left": {
+          "description": "The latest main answer's turn ended with background work still running.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "walk-continuations": {
+          "description": "Continuations a <prefix>* walk iteration gets when its todo is not completed after the turn.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "blocked-on": {
+          "description": "While the entry is `todo-blocked`: the todo it is held at and what that waits for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blocked-todo": {
+          "description": "While the entry is `todo-blocked`: the id of the todo it is held at.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hold-paused-run": {
+          "description": "The entry's hold (todo-blocked or decision-needed) switched its run's auto-send off: the queue switches it on again once the hold is over, unless the run's auto-resume-held is off or its auto-send was set since.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hold-lent-auto-send": {
+          "description": "Items were placed in front of the held entry and its hold had switched the run's auto-send off: the queue switched it on again so they are sent. Once they are done the entry's gate runs again; held again, the run's auto-send goes off again.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "skipped-todos": {
+          "description": "Todos the user skipped on the held entry (Continue): its walk passes them.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "ignore-block-todos": {
+          "description": "Todos the user runs anyway on the held entry (Run anyway): their blockers do not hold.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "needs-attention": {
+          "description": "A walk iteration still unfinished after its continuations: why the item stopped.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "description": "Free-form metadata attributes for tracking UI state and other data",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "execution": {
+          "description": "Runtime execution tracking state",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueueExecutionState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptAgentMessage": {
+      "description": "A message item's payload (collab_execution 07_cex2, utils/agentMessages.ts): an exchange's ask / tell / wait, an event (from the extension, opening no exchange) or a supervisor's reminder; always with message: true.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ask",
+            "tell",
+            "wait",
+            "event",
+            "reminder",
+            "deputy-question"
+          ]
+        },
+        "from": {
+          "description": "<quest>/<run> of the sender, or extension.",
+          "type": "string"
+        },
+        "exchange-id": {
+          "description": "The exchange it delivers (x-<yymmdd>-<n>).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data": {
+          "description": "The message's data (any JSON value); a combined event's: the list of its events' data."
+        },
+        "release": {
+          "description": "An event's release <product>@<version>: the events of one release for one run wait as one item.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "events": {
+          "description": "How many events were joined into the item.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 2
+        },
+        "exchanges": {
+          "description": "A reminder's exchanges.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "body": {
+          "description": "The message as written, without the head and the answer line of the item's text.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "from"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptBackgroundWait": {
+      "description": "While a turn of the sending item waits for its background work: since when, the limit, the running tasks (runtime).",
+      "type": "object",
+      "properties": {
+        "since": {
+          "description": "ISO timestamp",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit-minutes": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "limit-from": {
+          "description": "ISO timestamp",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unlimited": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "items": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueuePromptBackgroundWaitItem"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueuePromptBackgroundWaitItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output-file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueuePromptBranchWork": {
+      "description": "The branches the item's unit works on (06_cex3): the unit they were made for (`preparedFor`), the plan (`plan`: kind, id, release, endsWithUnit), each repository's worktree (`worktrees`), the merge item or merge todo appended for a branch that ends with the unit (`mergeItem`, `mergeTodo`).",
+      "type": "object",
+      "properties": {
+        "preparedFor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plan": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "worktrees": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "mergeItem": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mergeTodo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueuePromptControl": {
+      "description": "A control item (src/utils/queueControlItems.ts): never sent to a model. When its lane reaches it with every earlier item of its run sent it starts / pauses / interrupts / resumes a run (`run: '*'`: every run of every open window but its own), silences or unsilences the workspace, notifies the user, waits (for a todo, a run, a barrier, a time, the user, notification names, a release phase todo's phase hold), writes notification names, sets a chat variable, a guideline choice or night mode, proceeds a run's process, refreshes the quest or delivers an item to another quest; a process move (`move`) moves the quest's process once its step's items are done.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "process-move",
+            "run-start",
+            "run-pause",
+            "run-interrupt",
+            "run-resume",
+            "silence",
+            "unsilence",
+            "notify",
+            "wait-todo",
+            "wait-run",
+            "barrier",
+            "wait-time",
+            "wait-user",
+            "set-variable",
+            "set-aspect",
+            "night-mode",
+            "proceed",
+            "heartbeat",
+            "send-to-quest",
+            "notify-names",
+            "wait-notifications",
+            "phase-hold"
+          ]
+        },
+        "quest": {
+          "description": "The quest of the target window (another open window of this machine); unset: this window; '*' every open window (set-aspect, night-mode); send-to-quest: the quest delivered to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "description": "The target run; '*' every run of every open window but the item's own (pause, interrupt).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hard": {
+          "description": "run-interrupt / silence: cancel the running turns now instead of holding them at their next hold point.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "text": {
+          "description": "notify: the message; ${quest}, ${run}, ${itemTitle}, ${itemOutcome}, ${todoId}, ${todoTitle}, ${todoStatus}. wait-user: what you are to do before Continue.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "notify / wait-user: the bold subject line.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "todo": {
+          "description": "wait-todo: the todo, <quest>/<id> or <id> of this quest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item": {
+          "description": "wait-run: an item of this window, waited for until it is sent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "barrier: the rendezvous' name; set-variable: the chat variable.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "count": {
+          "description": "barrier: how many lanes must reach it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 2
+        },
+        "at": {
+          "description": "wait-time: HH:MM (the next such time) or a date-time.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "minutes": {
+          "description": "wait-time: how many minutes from when the lane reaches it.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "set-variable: the value ('' deletes).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aspect": {
+          "description": "set-aspect: the aspect.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "choice": {
+          "description": "set-aspect: its choice ('' back to the inherited one).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on": {
+          "description": "night-mode: on or off.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "send": {
+          "description": "send-to-quest: tomAi_sendItemToQuest's arguments without quest.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "channel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "vscode",
+            "telegram",
+            "statusbar",
+            null
+          ]
+        },
+        "urgency": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "info",
+            "warning",
+            "error",
+            null
+          ]
+        },
+        "names": {
+          "description": "notify-names / wait-notifications: the notification names (letters, digits, `_`, `.`, `-`).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "release": {
+          "description": "notify-names / wait-notifications: the release (`<product>@<version>`) the names belong to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data": {
+          "description": "notify-names: any JSON written with each name."
+        },
+        "timeoutMinutes": {
+          "description": "wait-notifications: minutes after which the wait turns to error and needs attention; unset: no timeout.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "releaseTodo": {
+          "description": "phase-hold: the release todo.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phaseTodo": {
+          "description": "phase-hold: the release phase todo.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phase": {
+          "description": "phase-hold: the phase (0 the first) the hold stands before.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "move": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptControlMove"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptControlMove": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "level": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "label",
+        "to"
+      ],
+      "additionalProperties": true
+    },
+    "QueuePromptControlRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "to": {
+          "description": "A window id, or `quest <id>` (whichever window of the quest is open).",
+          "type": "string"
+        },
+        "sent-at": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "file",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptFileRef": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "Path to a *.queue.yaml file",
+          "type": "string"
+        },
+        "prompt-id": {
+          "description": "Prompt ID within the referenced file (optional, defaults to main-prompt)",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptGroupSelection": {
+      "description": "A GROUP item's members chosen by hand: checked (sent whatever their status) and unchecked (never sent). A member without a choice follows the walk's rules.",
+      "type": "object",
+      "properties": {
+        "checked": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "unchecked": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueuePromptItemProcess": {
+      "description": "The prompt process the item runs through (09_cex9, set by the extension).",
+      "type": "object",
+      "properties": {
+        "process": {
+          "type": "string"
+        },
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "now",
+            "when-reached",
+            null
+          ]
+        }
+      },
+      "required": [
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptLeaseWork": {
+      "description": "The item's leases (06_cex5): what it holds per scope (`held`: scope item, group, todo or hold, the holder, the resources and repositories), what it waits for (`wait`), what runs without a lease after Proceed anyway (`notProtected`) or uncoordinated (`notCoordinated`), the packages the listing does not know (`unknownPackages`), the units taken (`taken`), the current todo and the todo after which the group's hold goes (`currentTodo`, `freeAfter`), the action its unit decides (`action`) and a group unit's id (`group`).",
+      "type": "object",
+      "properties": {
+        "held": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueuePromptLeaseWorkHeld"
+          }
+        },
+        "proceedAnyway": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "notProtected": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "notCoordinated": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "unknownPackages": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "wait": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "taken": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "currentTodo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "freeAfter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "claim",
+            "check",
+            "none",
+            null
+          ]
+        },
+        "group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueuePromptLeaseWorkHeld": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+    },
+    "QueuePromptOpenAsk": {
+      "description": "The ask tool call the item's turn waits in (tomAi_askUser, tomAi_askUserPicker, tomAi_askInMdBrowser), kept while it is open: after a window reload the ask is shown again and its answer continues the item in its session.",
+      "type": "object",
+      "properties": {
+        "tool": {
+          "type": "string",
+          "enum": [
+            "tomAi_askUser",
+            "tomAi_askUserPicker",
+            "tomAi_askInMdBrowser"
+          ]
+        },
+        "input": {
+          "description": "The tool's input as the turn called it.",
+          "type": [
+            "object"
+          ]
+        },
+        "window-id": {
+          "description": "The window that shows the ask; a reload or another window takes it over once that window is gone.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "started-at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tool",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcess": {
+      "description": "A process item (collab_execution 04_cex4): it runs the process `id` on the todo `todo` (`<quest>/<id>` or a bare id of the item's quest), prompt after prompt; the todo's `processes` entry holds the position, marked `queuedBy` with this item. `input`: what a prompt process works on.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "todo": {
+          "type": "string"
+        },
+        "wraps": {
+          "description": "The todo the item was queued for when it runs on a generated wrapper around it (`todo` is then the wrapper), `<quest>/<id>`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcessInput"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "todo"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessChild": {
+      "description": "A step's child: queued by a prompt of the process item `item` into its own lane without a position, at the position `position`.",
+      "type": "object",
+      "properties": {
+        "item": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "item",
+        "position"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessHold": {
+      "description": "Why a process item is held (shown in its header): run-busy, a todo hold, a lease wait, a phase hold, an open ask, a child's Wait, needs attention, a failed child.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "run-busy",
+            "todo-blocked",
+            "decision-needed",
+            "lease-wait",
+            "phase-hold",
+            "wait",
+            "needs-attention",
+            "ask-user",
+            "child-failed"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessInput": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "prompt",
+            "todo",
+            "group",
+            "release-todo",
+            "issue"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issue": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessMove": {
+      "description": "The older key of a process-move marker (read; the queue writes `control: {kind: process-move, move}`): never sent to a model; when the queue reaches it with its step's items done it moves the process.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "level": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "label",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessProgress": {
+      "description": "What a process item has done: its status, the prompts it sent, the levels it ran (each with status and prompts), how it found the todo's entry (`started`), the prompt in flight and its answer (`sent`), the levels whose input template went out, a loop step's progress by position, the judge of a gate.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "running",
+            "finished",
+            "aborted"
+          ]
+        },
+        "prompts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QueuePromptProcessProgressLevel"
+          }
+        },
+        "started": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcessProgressStarted"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcessProgressSent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputSent": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "phaseHoldPassed": {
+          "description": "The phase holds the user passed with Proceed anyway: `<release phase todo>#<phase>`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "loops": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/QueuePromptProcessProgressLoopEntry"
+          }
+        },
+        "judge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptProcessProgressJudge"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "history": {
+          "description": "What the process item did, in order (its nested display): prompts with their answers, a between-prompts slot's items, the judge queued, a decision taken; the last 80.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueuePromptProcessProgressHistory"
+          }
+        }
+      },
+      "required": [
+        "status",
+        "prompts",
+        "levels"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessProgressHistory": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "prompt",
+            "slot",
+            "judge",
+            "decision"
+          ]
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "position": {
+          "type": "string"
+        },
+        "todo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "depth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "items": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueuePromptProcessProgressHistoryItem"
+          }
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "position"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessProgressHistoryItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string",
+          "enum": [
+            "child",
+            "message",
+            "next",
+            "judge"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "why"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessProgressJudge": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "finished",
+            "user-first"
+          ]
+        },
+        "item": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deputy": {
+          "description": "Who decides (07_cex4); default the judge.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "judge",
+            "coordinator",
+            "questKeeper",
+            null
+          ]
+        },
+        "kind": {
+          "description": "The decision: gate, repeat, decision, subprocess.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "since": {
+          "description": "When the question went to the deputy (its patience counts from here).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "until": {
+          "description": "With user-first: when the user's first chance ends and the deputy takes over.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "position",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessProgressLevel": {
+      "type": "object",
+      "properties": {
+        "process": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "running",
+            "finished",
+            "aborted"
+          ]
+        },
+        "prompts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "process",
+        "status",
+        "prompts"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessProgressLoopEntry": {
+      "type": "object",
+      "properties": {
+        "finished": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "iterations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "startMembers": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "lastPhase": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "finished",
+        "iterations"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessProgressSent": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "answered",
+            "failed"
+          ]
+        }
+      },
+      "required": [
+        "position",
+        "answer"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessProgressStarted": {
+      "type": "object",
+      "properties": {
+        "created": {
+          "type": "boolean"
+        },
+        "position": {},
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "created"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessRun": {
+      "description": "The process position the item runs as (a Proceed prompt and what it queued): the quest, its process state, the Proceed it belongs to, the stack level and the run.",
+      "type": "object",
+      "properties": {
+        "quest": {
+          "type": "string"
+        },
+        "state": {
+          "type": [
+            "object"
+          ]
+        },
+        "proceedId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "level": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "run": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "quest",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptProcessSettings": {
+      "description": "A process item's process `settings`, applied to its run while it runs (collab_execution 04_cex7): the run, the settings, the switches a mechanism took, when; restored when it ends, is aborted or removed, applied again on a reload.",
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "settings": {
+          "type": [
+            "object"
+          ]
+        },
+        "applied": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "run",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptPromptOrigin": {
+      "description": "Where the prompt came from (09_cex9): its run, session, the base of a fresh session, fresh, profile, template, role, guideline choices, mode (now, when-reached) and queue place (end, top, next). While the item is sent: its run's chat variables prompt-origin-*.",
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "base-session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fresh": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "profile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "template": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "guidelines": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "now",
+            "when-reached"
+          ]
+        },
+        "place": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "end",
+            "top",
+            "next",
+            null
+          ]
+        }
+      },
+      "required": [
+        "run",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptQueuedBy": {
+      "description": "Who queued the item: the calling agent's quest, run and session (tomAi_addQueueItem, tomAi_sendItemToQuest), or the run and session the user chose in the todo panel. A todo the item completes sends its done notification (its notify_prompt) next into this run and session, unless its on_done notify sends it to the filed-by quest and run.",
+      "type": "object",
+      "properties": {
+        "quest": {
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
+        },
+        "session": {
+          "description": "Unset: the run's queue default session.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "withTemplate": {
+          "description": "The todo panel that queued it had its Done notification box on: a todo without a notify_prompt sends the configured done-notification template.",
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "quest",
+        "run"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptReloadPrompt": {
+      "description": "The prompt sent after a window reload, queued by that window (vscimpb109).",
+      "type": "object",
+      "properties": {
+        "window-id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "window-id"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptRepetitionAnswer": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "The todo id, or the repetition number.",
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "at": {
+          "description": "ISO timestamp",
+          "type": "string"
+        },
+        "background-left": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "continuations": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "earlier": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "profile": {
+          "description": "The profile the repetition ran with when its todo named one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "text",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptSoftInterrupt": {
+      "description": "Interrupt for continuation, soft (vscimpb112): while sending, the request and the held tool result; on an interrupted item, what the lost or hard-interrupted turn held, for the resend.",
+      "type": "object",
+      "properties": {
+        "requested-at": {
+          "description": "ISO timestamp",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "held-at": {
+          "description": "ISO timestamp",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "tool",
+            "question",
+            "wait",
+            null
+          ]
+        },
+        "tool": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "held-result": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueuePromptTodoChatRestore": {
+      "description": "What the claimed todo's chat variables and the `todo` variable were before its iteration set them: written back to `run` when the claim is settled or released ('' removes a variable).",
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "run",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptTodoClaim": {
+      "description": "The todo the main prompt's dispatch set in-progress, and the status it overwrote (put back when the run ends without an answer).",
+      "type": "object",
+      "properties": {
+        "quest": {
+          "type": "string"
+        },
+        "todo": {
+          "type": "string"
+        },
+        "prior-status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claimed-at": {
+          "description": "ISO timestamp",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "released": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "quest",
+        "todo"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptWaitMessage": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "ISO timestamp",
+          "type": "string"
+        },
+        "into": {
+          "type": "string",
+          "enum": [
+            "waitFor",
+            "background"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resumed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "at",
+        "into",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptWaitingFor": {
+      "description": "While a turn of the sending item waits in tomAi_waitFor: the reason, since and until when (runtime).",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "details": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "since": {
+          "description": "ISO timestamp",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "until": {
+          "description": "ISO timestamp",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueuePromptWalkStage": {
+      "description": "A walk's stage item (no longer created: a walk sends its stages itself, walk-stage-runs): a GROUP walk's group start or group end, or a todo's finished prompt; the todo it belongs to.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "group-start",
+            "group-end",
+            "todo-finished"
+          ]
+        },
+        "quest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "todo": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "quest",
+        "todo"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptWalkStageRun": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "group-start",
+            "group-end",
+            "todo-finished",
+            "review"
+          ]
+        },
+        "quest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "todo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string"
+        },
+        "at": {
+          "description": "When the stage was first sent.",
+          "type": "string"
+        },
+        "answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "answered-at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "The role the stage runs as (a review: the reviewer).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "description": "The session the stage runs in (a review: the reviewer's).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "quest",
+        "todo",
+        "text",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptWalkStagesDone": {
+      "description": "What a walk item has done of its stages: the group start and end, the todos whose finished prompt it sent, a single todo's review.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "finished": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "review": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QueueSessionSpec": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "basedOn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,5 @@
+placements:
+  - member: uam_r1_2_0_p2_g1_docs
+    partner: tom_docs
+    release: tom_uam@1.2.0
+    state: running

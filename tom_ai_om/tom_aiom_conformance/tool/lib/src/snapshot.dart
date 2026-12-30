@@ -40,10 +40,10 @@ class SelectionEntry {
   String get format => target.endsWith('.json') ? 'json' : 'yaml';
 }
 
-/// The selection: the free-text keys and the chosen files.
+/// The selection: the free-text keys, the keys holding a mapping of free text, and the chosen files.
 class Selection {
   /// Creates a selection.
-  const Selection(this.freeTextKeys, this.entries);
+  const Selection(this.freeTextKeys, this.entries, {this.freeTextMappings = const {}});
 
   /// Reads the selection file's [text]; throws [FormatException] when an
   /// entry is malformed or two entries share a target.
@@ -65,11 +65,21 @@ class Selection {
       if (!targets.add(target)) throw FormatException('target $target is chosen twice');
       entries.add(SelectionEntry(f['source'] as String, target));
     }
-    return Selection({for (final k in doc['freeTextKeys'] as List) '$k'}, entries);
+    final mappings = doc['freeTextMappings'];
+    if (mappings != null && mappings is! List) throw const FormatException('freeTextMappings is a list of keys');
+    return Selection(
+      {for (final k in doc['freeTextKeys'] as List) '$k'},
+      entries,
+      freeTextMappings: {for (final k in (mappings as List?) ?? const []) '$k'},
+    );
   }
 
   /// The free-text keys: their values get the same shape.
   final Set<String> freeTextKeys;
+
+  /// Keys whose value is a mapping of free text (every value below them gets the same shape), e.g. a prompt panel's
+  /// `slots` keyed by number.
+  final Set<String> freeTextMappings;
 
   /// The chosen files, in order.
   final List<SelectionEntry> entries;
@@ -95,9 +105,16 @@ class SnapshotReport {
 
 /// Scrubs one file's [text] in [format] (`yaml` or `json`); for YAML the
 /// structure check's differences go to [problems].
-String scrubFile(String text, String format, Set<String> freeTextKeys, Identities identities, List<String> problems) {
-  if (format == 'json') return scrubJson(text, freeTextKeys, identities);
-  final scrubbed = scrubYaml(text, freeTextKeys, identities);
+String scrubFile(
+  String text,
+  String format,
+  Set<String> freeTextKeys,
+  Identities identities,
+  List<String> problems, {
+  Set<String> freeTextMappings = const {},
+}) {
+  if (format == 'json') return scrubJson(text, freeTextKeys, identities, freeTextMappings: freeTextMappings);
+  final scrubbed = scrubYaml(text, freeTextKeys, identities, freeTextMappings: freeTextMappings);
   problems.addAll(checkYamlStructure(text, scrubbed, identities));
   return scrubbed;
 }
@@ -125,7 +142,14 @@ SnapshotReport takeSnapshot({
     }
     final problems = <String>[];
     final text = utf8.decode(source.readAsBytesSync());
-    final scrubbed = scrubFile(text, e.format, selection.freeTextKeys, identities, problems);
+    final scrubbed = scrubFile(
+      text,
+      e.format,
+      selection.freeTextKeys,
+      identities,
+      problems,
+      freeTextMappings: selection.freeTextMappings,
+    );
     if (problems.isNotEmpty) {
       report.problems.addAll(problems.map((x) => '${e.target}: $x'));
       continue;

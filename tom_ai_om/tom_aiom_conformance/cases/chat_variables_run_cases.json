@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "chat_variables_run",
+  "cases": [
+    {
+      "id": "chat-variables-run-read-run",
+      "op": "read",
+      "fixture": "pom/chat_variables_run/run.chatvariable.yaml",
+      "expected": "pom/chat_variables_run/run.chatvariable.yaml.json",
+      "description": "a scrubbed run's custom chat variables"
+    },
+    {
+      "id": "chat-variables-run-round-trip-run",
+      "op": "roundTrip",
+      "fixture": "pom/chat_variables_run/run.chatvariable.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed run's custom chat variables"
+    },
+    {
+      "id": "chat-variables-run-reject-missing-run",
+      "op": "reject",
+      "fixture": "pom/chat_variables_run/reject-missing-run.chatvariable.yaml",
+      "error": {
+        "code": "required",
+        "path": "/run"
+      },
+      "description": "a run set without its run"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "legacy_process_state",
+  "cases": [
+    {
+      "id": "legacy-process-state-read-process-state",
+      "op": "read",
+      "fixture": "pom/legacy_process_state/process-state.migrated.yaml",
+      "expected": "pom/legacy_process_state/process-state.migrated.yaml.json",
+      "description": "a scrubbed process-state file the format migration set aside"
+    },
+    {
+      "id": "legacy-process-state-round-trip-process-state",
+      "op": "roundTrip",
+      "fixture": "pom/legacy_process_state/process-state.migrated.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed process-state file the format migration set aside"
+    },
+    {
+      "id": "legacy-process-state-reject-missing-levels",
+      "op": "reject",
+      "fixture": "pom/legacy_process_state/reject-missing-levels.yaml",
+      "error": {
+        "code": "required",
+        "path": "/levels"
+      },
+      "description": "no levels"
+    }
+  ]
+}

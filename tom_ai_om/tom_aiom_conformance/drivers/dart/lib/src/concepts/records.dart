@@ -71,7 +71,8 @@ class QuestShortDescriptionConcept implements ConceptImplementation {
   }
 }
 
-/// The YAML record concepts, by concept name.
+/// The record concepts, by concept name: the POM records (YAML, the two Markdown headers) and the POM runtime state
+/// (YAML and JSON: a JSON file is read as YAML, its superset).
 final Map<String, ConceptImplementation> recordConcepts = {
   'quest_record': YamlRecordConcept((json) {
     final r = QuestRecord.fromJson(json);
@@ -99,6 +100,66 @@ final Map<String, ConceptImplementation> recordConcepts = {
   }),
   'quest_document_header': const QuestDocumentHeaderConcept(),
   'quest_short_description': const QuestShortDescriptionConcept(),
+  'quest_config': YamlRecordConcept((json) {
+    final r = QuestExtensionConfig.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'quest_host_config': YamlRecordConcept((json) {
+    final r = QuestHostExtensionConfig.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'legacy_process_state': YamlRecordConcept((json) {
+    final r = LegacyProcessStateFile.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'release_todo_run': YamlRecordConcept((json) {
+    final r = ReleaseTodoRunRecord.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'partner_placements': YamlRecordConcept((json) {
+    final r = PartnerPlacements.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'session': YamlRecordConcept((json) {
+    final r = Session.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'chat_variables': YamlRecordConcept((json) {
+    final r = ChatVariablesWindowSet.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'chat_variables_run': YamlRecordConcept((json) {
+    final r = ChatVariablesRunSet.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'prompt_panel': YamlRecordConcept((json) {
+    final r = PromptPanelState.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'chat_variables_panel': YamlRecordConcept((json) {
+    final r = ChatVariablesPanelState.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'timed_requests': YamlRecordConcept((json) {
+    final r = TimedRequestStore.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'window_state': YamlRecordConcept((json) {
+    final r = WindowState.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'queue_entry': YamlRecordConcept((json) {
+    final r = QueueEntry.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'queue_settings': YamlRecordConcept((json) {
+    final r = QueueSettings.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'queue_inbox': YamlRecordConcept((json) {
+    final r = QueueInboxItem.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
 };
 
 Object? _checked(({Object? json, List<AiomIssue> issues}) Function() read) {

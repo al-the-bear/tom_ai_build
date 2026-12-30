@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "session",
+  "cases": [
+    {
+      "id": "session-read-based",
+      "op": "read",
+      "fixture": "pom/session/based.session.json",
+      "expected": "pom/session/based.session.json.json",
+      "description": "a scrubbed session based on another"
+    },
+    {
+      "id": "session-read-chat",
+      "op": "read",
+      "fixture": "pom/session/chat.session.json",
+      "expected": "pom/session/chat.session.json.json",
+      "description": "a scrubbed chat session"
+    },
+    {
+      "id": "session-round-trip-based",
+      "op": "roundTrip",
+      "fixture": "pom/session/based.session.json",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed session based on another"
+    },
+    {
+      "id": "session-round-trip-chat",
+      "op": "roundTrip",
+      "fixture": "pom/session/chat.session.json",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed chat session"
+    },
+    {
+      "id": "session-reject-mode",
+      "op": "reject",
+      "fixture": "pom/session/reject-mode.session.json",
+      "error": {
+        "code": "enumValue",
+        "path": "/mode"
+      },
+      "description": "a session lifetime that is none of continue, per-prompt, per-iteration, fork-from-base"
+    }
+  ]
+}

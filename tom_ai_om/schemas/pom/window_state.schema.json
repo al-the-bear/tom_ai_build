@@ -1,0 +1,999 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WindowState",
+  "description": "The window state file of one VS Code window on this machine (`_ai/local/<windowId>.window-state.json`): what the\nwindow says about itself — its heartbeat, its quest, its subsystems' state and its activity. Every window writes\nits own and reads the others' (the RUNS view, the window links, tomAi_getQuestWindowStatus, the queue). Written by\nthe trail hooks and the heartbeat, removed when the window closes or goes stale. A reader that does not know a\nfield ignores it; writers keep the fields they do not touch.\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "windowId": {
+      "description": "Unique window identifier: sessionId(8)_machineId(8)",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}_[0-9a-f]{8}$"
+    },
+    "workspace": {
+      "description": "Workspace name or folder label",
+      "type": "string"
+    },
+    "activeQuest": {
+      "description": "Active quest ID, or empty string",
+      "type": "string"
+    },
+    "status": {
+      "description": "Per-subsystem statuses",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/WindowSubsystemStatus"
+      }
+    },
+    "heartbeat": {
+      "description": "The last heartbeat (ISO time); every window rewrites it every 30 s, and one older than 90 s is gone.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "pid": {
+      "description": "The window's process id.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "cliServer": {
+      "description": "The window's CLI server.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WindowServerState"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mcpServer": {
+      "description": "The window's MCP server.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WindowServerState"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "build": {
+      "description": "The extension build the window runs and the one installed (src/utils/buildStamp.ts).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WindowBuildStatus"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dartBinaries": {
+      "description": "Which Dart-built binaries (tom_bs, tomspecs) the window has on its platform.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WindowDartBinaries"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "workspaceUri": {
+      "description": "What the window has open, as a URI string: its workspace file, else its first folder. Opening it again brings\nthat window to the front (handlers/windowFront.ts).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "variant": {
+      "description": "The VS Code variant the window runs: VS Code's URI scheme (`vscode`, `vscode-insiders`, …).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "host": {
+      "description": "os.hostname() of the window's machine.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "role": {
+      "description": "The window's role.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "process": {
+      "description": "The process position a window's quest stands at (processStateStore); null for none.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WindowProcessPosition"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "panel": {
+      "description": "The ANTHROPIC panel: its selected profile and its session.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WindowPanel"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "queue": {
+      "description": "The queue of a window, summed up.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WindowQueueSummary"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "runs": {
+      "description": "Every process run of the window's quest with its state and subject (src/utils/runActivity.ts).",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/WindowRun"
+      }
+    },
+    "remote": {
+      "description": "The remote control's state, in the master window's state file: running or not, its URLs, the problem if any.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WindowRemoteState"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "relay": {
+      "description": "The window's relay for the remote control's window-bound pages: its local socket and the hash of its secret.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WindowRelay"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "windowId",
+    "workspace",
+    "activeQuest",
+    "status"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "WindowBuildStamp": {
+      "description": "One extension build: its commit, whether the sources were dirty, when it was built and where the stamp came from.",
+      "type": "object",
+      "properties": {
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dirty": {
+          "description": "The sources had uncommitted changes.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "builtAt": {
+          "description": "ISO time of the build.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "description": "`build-info`: out/build-info.json; `mtime`: the time out/extension.js was written.",
+          "type": "string",
+          "enum": [
+            "build-info",
+            "mtime"
+          ]
+        }
+      },
+      "required": [
+        "builtAt",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "WindowBuildStatus": {
+      "description": "The extension build the window runs and the one installed (src/utils/buildStamp.ts).",
+      "type": "object",
+      "properties": {
+        "running": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WindowBuildStamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "installed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WindowBuildStamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reloadNeeded": {
+          "description": "The window has to be reloaded to run the installed build.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "reloadNeeded"
+      ],
+      "additionalProperties": false
+    },
+    "WindowDartBinaries": {
+      "description": "Which Dart-built binaries (tom_bs, tomspecs) the window has on its platform.",
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "The platform, e.g. `darwin-arm64`.",
+          "type": "string"
+        },
+        "binaries": {
+          "description": "Per binary (tom_bs, tomspecs, md_export) where it was found: configured, bundled or missing.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "missing": {
+          "description": "The binaries missing.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "buildTools": {
+          "description": "Where each tom build tool was found (configured, layer, path, bundled, missing).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "platform",
+        "binaries",
+        "missing",
+        "buildTools"
+      ],
+      "additionalProperties": false
+    },
+    "WindowPanel": {
+      "description": "The ANTHROPIC panel: its selected profile and its session.",
+      "type": "object",
+      "properties": {
+        "profileId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "WindowProcessPosition": {
+      "description": "The process position a window's quest stands at (processStateStore).",
+      "type": "object",
+      "properties": {
+        "process": {
+          "type": "string"
+        },
+        "phase": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phaseIteration": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "step": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stepIteration": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "substep": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "substepIteration": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "decision": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "completed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "WindowQueueSummary": {
+      "description": "The queue of a window, summed up.",
+      "type": "object",
+      "properties": {
+        "run": {
+          "description": "The run the settings below are of (the window's run; queue settings are per run).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "autoSend": {
+          "description": "The window's run's auto-send.",
+          "type": "boolean"
+        },
+        "pausedRuns": {
+          "description": "The runs whose auto-send is off.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "paused": {
+          "description": "A sending item held by \"pause\" / auto-send off.",
+          "type": "boolean"
+        },
+        "counts": {
+          "description": "Items per status.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "defaultTransport": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "defaultProfileId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "defaultSession": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sending": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WindowSendingItem"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "autoSend",
+        "paused",
+        "counts"
+      ],
+      "additionalProperties": false
+    },
+    "WindowRelay": {
+      "description": "The window's relay for the remote control's window-bound pages: its local socket and the hash of its secret.",
+      "type": "object",
+      "properties": {
+        "socket": {
+          "description": "The Unix domain socket or named pipe only this window listens on.",
+          "type": "string",
+          "minLength": 1
+        },
+        "secretHash": {
+          "description": "The hash of the per-window secret the master sends in its first frame.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "socket",
+        "secretHash"
+      ],
+      "additionalProperties": false
+    },
+    "WindowRemoteState": {
+      "description": "The remote control's state, in the master window's state file: running or not, its URLs, the problem if any.",
+      "type": "object",
+      "properties": {
+        "running": {
+          "type": "boolean"
+        },
+        "urls": {
+          "description": "One URL per running listener (`http://localhost:19400/`, `https://192.168.68.52:19400/`, …).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "problem": {
+          "description": "What keeps it from running fully (a port in use, an address not found, the certificate failed).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "running",
+        "urls"
+      ],
+      "additionalProperties": false
+    },
+    "WindowRun": {
+      "description": "One run in the window's state file.",
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "state": {
+          "description": "The run's state: the most specific that applies.",
+          "type": "string",
+          "enum": [
+            "waiting for user",
+            "interrupted",
+            "waiting for event",
+            "waiting on task",
+            "running",
+            "paused",
+            "idle"
+          ]
+        },
+        "detail": {
+          "description": "What it waits for, or what it sends; absent for idle.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pending": {
+          "description": "Its pending items (process-move markers left out).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "leaseHolder": {
+          "description": "It waits for a lease another run holds: the holder, whose run RUNS opens.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WindowRunLeaseHolder"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "process": {
+          "description": "The process it follows; absent for none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "position": {
+          "description": "Its position (`phase › step`), when it follows a process.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject": {
+          "description": "Its `process-subject` (what it works on).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "current": {
+          "description": "The run this window works on.",
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "busy": {
+          "description": "A turn of the run is out and not at a hold point (what an interrupt waits for).",
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "paused": {
+          "description": "Its sending is switched off, whatever its state shows.",
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hidden": {
+          "description": "Hidden in the Runs list unless shown; a release lane never is.",
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "processItem": {
+          "description": "The lane's open process item: the item, its process and todo, where it stands, its hold.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WindowRunProcessItem"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "agent": {
+          "description": "The run card's collaboration part.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WindowRunAgentCard"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "activity": {
+          "description": "The item sending now and the last activity line of its turn.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WindowRunTurnActivity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "failed": {
+          "description": "The run's last failed item, so a run list can name it and offer Resend.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WindowRunFailedItem"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "run",
+        "state",
+        "pending"
+      ],
+      "additionalProperties": false
+    },
+    "WindowRunAgentCard": {
+      "description": "The run card's collaboration part: its home group, its role, the groups it supervises with their parents, its\nopen exchanges, its current todo and the leases it holds. Other windows read the members of a group from it.",
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "supervises": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WindowRunSupervisedGroup"
+          }
+        },
+        "openExchanges": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currentTodo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "leasesHeld": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "group",
+        "role",
+        "supervises",
+        "openExchanges"
+      ],
+      "additionalProperties": false
+    },
+    "WindowRunFailedItem": {
+      "description": "The run's last failed item, so a run list can name it and offer Resend.",
+      "type": "object",
+      "properties": {
+        "item": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "item",
+        "title",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "WindowRunLeaseHolder": {
+      "description": "It waits for a lease another run holds: the holder, whose run RUNS opens.",
+      "type": "object",
+      "properties": {
+        "resource": {
+          "type": "string"
+        },
+        "machine": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string"
+        },
+        "quest": {
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
+        },
+        "item": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "resource",
+        "machine",
+        "window",
+        "quest",
+        "run"
+      ],
+      "additionalProperties": false
+    },
+    "WindowRunProcessItem": {
+      "description": "The lane's open process item: the item, its process and todo, where it stands, its hold.",
+      "type": "object",
+      "properties": {
+        "item": {
+          "type": "string"
+        },
+        "process": {
+          "type": "string"
+        },
+        "todo": {
+          "type": "string"
+        },
+        "position": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hold": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "process",
+        "todo"
+      ],
+      "additionalProperties": false
+    },
+    "WindowRunSupervisedGroup": {
+      "description": "A group the run supervises, with its parent.",
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "group"
+      ],
+      "additionalProperties": false
+    },
+    "WindowRunTurnActivity": {
+      "description": "What the item sending now in a run is doing.",
+      "type": "object",
+      "properties": {
+        "item": {
+          "description": "The item.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Its title: its prompt's first line, shortened.",
+          "type": "string"
+        },
+        "since": {
+          "description": "When it was sent (ISO).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "todo": {
+          "description": "Its todo (a walk's current todo, a process item's, a single todo it is about).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "line": {
+          "description": "The last activity line of its turn, shortened.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lineAt": {
+          "description": "When the last activity line was written.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "item",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "WindowSendingItem": {
+      "description": "The item a window's queue is sending now.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "preview": {
+          "description": "The first 80 characters of its prompt.",
+          "type": "string"
+        },
+        "stage": {
+          "description": "pre-prompt / main / follow-up.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transport": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profileId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "since": {
+          "description": "ISO time the send started.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "waitingFor": {
+          "description": "Its turn waits in tomAi_waitFor: what for and until when.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WindowWaitingFor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "preview"
+      ],
+      "additionalProperties": false
+    },
+    "WindowServerState": {
+      "description": "A server of the window (its CLI or MCP server): running or not, where.",
+      "type": "object",
+      "properties": {
+        "running": {
+          "type": "boolean"
+        },
+        "host": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "running"
+      ],
+      "additionalProperties": false
+    },
+    "WindowSubsystemStatus": {
+      "description": "Status of a single subsystem within a window",
+      "type": "object",
+      "properties": {
+        "status": {
+          "description": "Current status: 'prompt-sent' | 'answer-received'",
+          "type": "string",
+          "enum": [
+            "prompt-sent",
+            "answer-received"
+          ]
+        },
+        "subsystem": {
+          "description": "Subsystem identifier. The window-status panel renders a fixed line of two dots for 'queue' and 'anthropic';\nother identifiers (e.g. 'localLlm') may be written but are not shown.",
+          "type": "string"
+        },
+        "promptStartedAt": {
+          "description": "ISO timestamp when the prompt was sent",
+          "type": "string"
+        },
+        "lastAnswerAt": {
+          "description": "ISO timestamp when the last answer was received (empty if waiting)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "subsystem",
+        "promptStartedAt",
+        "lastAnswerAt"
+      ],
+      "additionalProperties": false
+    },
+    "WindowWaitingFor": {
+      "description": "Its turn waits in tomAi_waitFor: what for and until when.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "until": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "until"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

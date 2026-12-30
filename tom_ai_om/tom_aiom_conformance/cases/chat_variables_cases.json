@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "chat_variables",
+  "cases": [
+    {
+      "id": "chat-variables-read-window",
+      "op": "read",
+      "fixture": "pom/chat_variables/window.chatvariable.yaml",
+      "expected": "pom/chat_variables/window.chatvariable.yaml.json",
+      "description": "a scrubbed window's chat variables with its change log"
+    },
+    {
+      "id": "chat-variables-round-trip-window",
+      "op": "roundTrip",
+      "fixture": "pom/chat_variables/window.chatvariable.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed window's chat variables with its change log"
+    },
+    {
+      "id": "chat-variables-reject-missing-changelog",
+      "op": "reject",
+      "fixture": "pom/chat_variables/reject-missing-changelog.chatvariable.yaml",
+      "error": {
+        "code": "required",
+        "path": "/changeLog"
+      },
+      "description": "a window set without its change log"
+    }
+  ]
+}

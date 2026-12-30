@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "queue_settings",
+  "cases": [
+    {
+      "id": "queue-settings-read-queue-settings",
+      "op": "read",
+      "fixture": "pom/queue_settings/queue-settings.yaml",
+      "expected": "pom/queue_settings/queue-settings.yaml.json",
+      "description": "the scrubbed queue settings of every run"
+    },
+    {
+      "id": "queue-settings-round-trip-queue-settings",
+      "op": "roundTrip",
+      "fixture": "pom/queue_settings/queue-settings.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): the scrubbed queue settings of every run"
+    },
+    {
+      "id": "queue-settings-reject-auto-send",
+      "op": "reject",
+      "fixture": "pom/queue_settings/reject-auto-send.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": "/auto-send-enabled"
+      },
+      "description": "auto-send-enabled that is no boolean"
+    }
+  ]
+}

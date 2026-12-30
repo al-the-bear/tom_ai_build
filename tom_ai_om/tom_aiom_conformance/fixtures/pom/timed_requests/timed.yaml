@@ -1,0 +1,58 @@
+$schema: ../../.tom/json-schema/panels/timed.schema.json
+updated: 2026-12-28T11:30:16.127Z
+timerActivated: true
+schedule: []
+groups:
+  - name: quest-keeper
+    system: true
+    enabled: true
+    owner:
+      kind: quest-keeper
+      id: ai_runtime
+entries:
+  - kind: heartbeat
+    run: quest-keeper
+    session: default@quest-keeper
+    group: quest-keeper
+    owner:
+      kind: quest-keeper
+      id: ai_runtime
+    enabled: true
+    template: (None)
+    originalText: The quest keeper's heartbeat (12:30)
+    scheduleMode: scheduled
+    scheduledTimes:
+      - time: 12:30
+    id: 626db8c9-0e55-4aa8-a3d5-c34b5731bcdc
+    status: active
+    repeatCount: 0
+    repeatPrefix: ""
+    repeatSuffix: ""
+    intervalWeekdays: []
+    lastSlotAt: 2026-12-28T11:30:16.121Z
+    lastSkippedAt: 2026-12-28T11:30:16.121Z
+    lastSkipReason: run paused
+  - kind: heartbeat
+    run: quest-keeper
+    session: default@quest-keeper
+    group: quest-keeper
+    owner:
+      kind: quest-keeper
+      id: ai_runtime
+    enabled: true
+    template: (None)
+    originalText: The quest keeper's heartbeat (21:00)
+    scheduleMode: scheduled
+    scheduledTimes:
+      - time: 21:00
+    id: 26da440c-be79-4514-9418-916cd891bb52
+    status: active
+    lastSlotAt: 2026-12-27T20:00:13.820Z
+    lastSentAt: 2026-12-11T20:00:10.436Z
+    sentCount: 2
+    repeatCount: 0
+    repeatPrefix: ""
+    repeatSuffix: ""
+    intervalWeekdays: []
+    lastSkippedAt: 2026-12-27T20:00:13.820Z
+    lastSkipReason: run paused

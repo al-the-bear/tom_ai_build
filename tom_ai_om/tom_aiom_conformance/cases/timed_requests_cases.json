@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "timed_requests",
+  "cases": [
+    {
+      "id": "timed-requests-read-timed",
+      "op": "read",
+      "fixture": "pom/timed_requests/timed.yaml",
+      "expected": "pom/timed_requests/timed.yaml.json",
+      "description": "the scrubbed timed requests of a quest"
+    },
+    {
+      "id": "timed-requests-round-trip-timed",
+      "op": "roundTrip",
+      "fixture": "pom/timed_requests/timed.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): the scrubbed timed requests of a quest"
+    },
+    {
+      "id": "timed-requests-reject-entries",
+      "op": "reject",
+      "fixture": "pom/timed_requests/reject-entries.timed.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": "/entries"
+      },
+      "description": "entries that are no list"
+    }
+  ]
+}

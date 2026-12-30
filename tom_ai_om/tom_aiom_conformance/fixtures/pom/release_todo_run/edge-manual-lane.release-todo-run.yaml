@@ -1,0 +1,18 @@
+# The queuing of release phase todo uam_r1_2_0_p3_g1 (tomAi_queueReleaseTodo).
+release_phase_todo: uam_r1_2_0_p3_g1
+release_todo: uam_r1_2_0
+run: rel-tom_uam-1_2_0
+way: manual
+revisioning_mode: main
+review: no_review
+chosen_by: token
+asked_by: ai_runtime/ak_a
+placements: []
+lane:
+  - key: group:uam_r1_2_0_p3_g1_api
+    item: 9b1c2d3e-0000-4a5b-8c6d-112233445566
+  - key: notify:uam-p3-api-done
+    item: 9b1c2d3e-0001-4a5b-8c6d-112233445566
+  - key: wait:uam_r1_2_0_p3_g1#1
+    item: 9b1c2d3e-0002-4a5b-8c6d-112233445566
+queued_at: 2026-12-30T22:01:00.000Z

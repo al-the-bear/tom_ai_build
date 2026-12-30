@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChatVariablesRunSet",
+  "description": "The custom variables of one process run other than `default` (a run's parameters),\n`_ai/chat_variables/<workspace>.<host>.<run>.chatvariable.yaml` beside the window's file; machine-local like it.\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "run": {
+      "description": "The run whose custom variables the file holds.",
+      "type": "string",
+      "minLength": 1
+    },
+    "custom": {
+      "description": "The run's custom variables: name → value.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "run",
+    "custom"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "../../.tom/json-schema/panels/timed.schema.json",
+  "entries": [
+    {
+      "enabled": true,
+      "group": "quest-keeper",
+      "id": "626db8c9-0e55-4aa8-a3d5-c34b5731bcdc",
+      "intervalWeekdays": [],
+      "kind": "heartbeat",
+      "lastSkipReason": "run paused",
+      "lastSkippedAt": "2026-12-28T11:30:16.121Z",
+      "lastSlotAt": "2026-12-28T11:30:16.121Z",
+      "originalText": "The quest keeper's heartbeat (12:30)",
+      "owner": {
+        "id": "ai_runtime",
+        "kind": "quest-keeper"
+      },
+      "repeatCount": 0,
+      "repeatPrefix": "",
+      "repeatSuffix": "",
+      "run": "quest-keeper",
+      "scheduleMode": "scheduled",
+      "scheduledTimes": [
+        {
+          "time": "12:30"
+        }
+      ],
+      "session": "default@quest-keeper",
+      "status": "active",
+      "template": "(None)"
+    },
+    {
+      "enabled": true,
+      "group": "quest-keeper",
+      "id": "26da440c-be79-4514-9418-916cd891bb52",
+      "intervalWeekdays": [],
+      "kind": "heartbeat",
+      "lastSentAt": "2026-12-11T20:00:10.436Z",
+      "lastSkipReason": "run paused",
+      "lastSkippedAt": "2026-12-27T20:00:13.820Z",
+      "lastSlotAt": "2026-12-27T20:00:13.820Z",
+      "originalText": "The quest keeper's heartbeat (21:00)",
+      "owner": {
+        "id": "ai_runtime",
+        "kind": "quest-keeper"
+      },
+      "repeatCount": 0,
+      "repeatPrefix": "",
+      "repeatSuffix": "",
+      "run": "quest-keeper",
+      "scheduleMode": "scheduled",
+      "scheduledTimes": [
+        {
+          "time": "21:00"
+        }
+      ],
+      "sentCount": 2,
+      "session": "default@quest-keeper",
+      "status": "active",
+      "template": "(None)"
+    }
+  ],
+  "groups": [
+    {
+      "enabled": true,
+      "name": "quest-keeper",
+      "owner": {
+        "id": "ai_runtime",
+        "kind": "quest-keeper"
+      },
+      "system": true
+    }
+  ],
+  "schedule": [],
+  "timerActivated": true,
+  "updated": "2026-12-28T11:30:16.127Z"
+}

@@ -385,3 +385,126 @@ pairs:
         keyword: not
         reason: >-
           `remove` is no choice name: the vocabulary cannot refuse a constant on a string yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture names a choice `remove`, so no verdict changes
+  # The POM runtime state (04a_agkit5) with a hand-kept schema: the queue entry, and the panels' prompt, chat
+  # variables and timed request files (`.tom/json-schema/panels/`, copied from the extension's resources). No guard
+  # example files.
+  - generated: pom/queue_entry.schema.json
+    handKept: _ai/schemas/yaml/queue-entry.schema.json
+    fixtures: [pom/queue_entry]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+      - keyword: uniqueItems
+        handKept: true
+        generated: null
+        reason: >-
+          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
+    allowed:
+      - path: /properties/prompt-queue/items/properties/queued-by/properties/withTemplate
+        keyword: type
+        reason: >-
+          `withTemplate` is `const: true`; the vocabulary writes the constant on a bool field with `type: boolean` beside it, which admits the same values
+  - generated: pom/prompt_panel_state.schema.json
+    handKept: .tom/json-schema/panels/prompt.schema.json
+    fixtures: [pom/prompt_panel]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+    allowed:
+      - path: /properties/aiSetup
+        keyword: property
+        reason: >-
+          a key the extension writes (src/utils/panelYamlStore.ts, src/managers/timerEngine.ts) and the hand-kept schema leaves undeclared; it admits it through `additionalProperties: true`, so the definition declares it and no verdict changes
+      - path: /properties/fresh
+        keyword: property
+        reason: >-
+          a key the extension writes (src/utils/panelYamlStore.ts, src/managers/timerEngine.ts) and the hand-kept schema leaves undeclared; it admits it through `additionalProperties: true`, so the definition declares it and no verdict changes
+      - path: /properties/llmConfig
+        keyword: property
+        reason: >-
+          a key the extension writes (src/utils/panelYamlStore.ts, src/managers/timerEngine.ts) and the hand-kept schema leaves undeclared; it admits it through `additionalProperties: true`, so the definition declares it and no verdict changes
+      - path: /properties/queuePending
+        keyword: property
+        reason: >-
+          a key the extension writes (src/utils/panelYamlStore.ts, src/managers/timerEngine.ts) and the hand-kept schema leaves undeclared; it admits it through `additionalProperties: true`, so the definition declares it and no verdict changes
+      - path: /properties/slotKeep
+        keyword: property
+        reason: >-
+          a key the extension writes (src/utils/panelYamlStore.ts, src/managers/timerEngine.ts) and the hand-kept schema leaves undeclared; it admits it through `additionalProperties: true`, so the definition declares it and no verdict changes
+      - path: /properties/slots
+        keyword: patternProperties
+        reason: >-
+          `slots` keys `1`–`9` with string values: the vocabulary writes a key pattern as `propertyNames` and the value type as `additionalProperties`, the hand-kept schema as `patternProperties` with `additionalProperties: false`; both admit the same maps
+      - path: /properties/slots
+        keyword: propertyNames
+        reason: >-
+          `slots` keys `1`–`9` with string values: the vocabulary writes a key pattern as `propertyNames` and the value type as `additionalProperties`, the hand-kept schema as `patternProperties` with `additionalProperties: false`; both admit the same maps
+      - path: /properties/slots
+        keyword: additionalProperties
+        reason: >-
+          `slots` keys `1`–`9` with string values: the vocabulary writes a key pattern as `propertyNames` and the value type as `additionalProperties`, the hand-kept schema as `patternProperties` with `additionalProperties: false`; both admit the same maps
+  - generated: pom/chat_variables_panel_state.schema.json
+    handKept: .tom/json-schema/panels/chatvars.schema.json
+    fixtures: [pom/chat_variables_panel]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+  - generated: pom/timed_request_store.schema.json
+    handKept: .tom/json-schema/panels/timed.schema.json
+    fixtures: [pom/timed_requests]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+    allowed:
+      - path: /properties/entries/items/properties/intervalWeekdays
+        keyword: property
+        reason: >-
+          a key the extension writes (src/utils/panelYamlStore.ts, src/managers/timerEngine.ts) and the hand-kept schema leaves undeclared; it admits it through `additionalProperties: true`, so the definition declares it and no verdict changes
+      - path: /properties/entries/items/properties/kind
+        keyword: enum
+        reason: >-
+          the extension's timer engine also writes `phase-hold-recheck` and `quiet-check` entries (src/managers/timerEngine.ts); the hand-kept schema lags behind (a todo for the vscode_extension quest is suggested), and the snapshot's timed file holds neither, so no verdict changes
+      - path: /properties/entries/items/properties/scheduledTimes/items/properties/weekdays
+        keyword: property
+        reason: >-
+          a key the extension writes (src/utils/panelYamlStore.ts, src/managers/timerEngine.ts) and the hand-kept schema leaves undeclared; it admits it through `additionalProperties: true`, so the definition declares it and no verdict changes
+      - path: /properties/entries/items/properties/sendMaximum
+        keyword: property
+        reason: >-
+          a key the extension writes (src/utils/panelYamlStore.ts, src/managers/timerEngine.ts) and the hand-kept schema leaves undeclared; it admits it through `additionalProperties: true`, so the definition declares it and no verdict changes
+      - path: /properties/entries/items/properties/sentCount
+        keyword: property
+        reason: >-
+          a key the extension writes (src/utils/panelYamlStore.ts, src/managers/timerEngine.ts) and the hand-kept schema leaves undeclared; it admits it through `additionalProperties: true`, so the definition declares it and no verdict changes
+      - path: /properties/schedule/items/properties/months/items
+        keyword: maximum
+        reason: >-
+          the vocabulary has no bounds on a number list's elements yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture value lies inside them, so no verdict changes
+      - path: /properties/schedule/items/properties/months/items
+        keyword: minimum
+        reason: >-
+          the vocabulary has no bounds on a number list's elements yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture value lies inside them, so no verdict changes
+      - path: /properties/schedule/items/properties/weekdays/items
+        keyword: maximum
+        reason: >-
+          the vocabulary has no bounds on a number list's elements yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture value lies inside them, so no verdict changes
+      - path: /properties/schedule/items/properties/weekdays/items
+        keyword: minimum
+        reason: >-
+          the vocabulary has no bounds on a number list's elements yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture value lies inside them, so no verdict changes

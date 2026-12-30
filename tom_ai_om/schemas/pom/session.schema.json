@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Session",
+  "description": "A named session: a file `<name>.session.json` in the host's folder of the quest's history\n(`_ai/quests/<quest>/history/<host>/`): the Agent SDK session id it continues, optionally the session it is based\non, its lifetime, the Anthropic profile (and so the model) it runs with, and whether its turns contribute to the\nhost trail and memory. The chat panel uses `chat`, the prompt queue `default` unless another session is chosen;\nany other name is a session the user (or an agent) created. The session's name is its file's name (it is not\nwritten into the file). On the Agent SDK transport in sdk-managed history mode the session holds the SDK\nconversation; on the direct API transport the same names and lifetimes choose the history a send reads and\nwrites.\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "sessionId": {
+      "description": "The Agent SDK session this session continues; absent until its first prompt.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "mode": {
+      "description": "The lifetime: `continue` (the default) one conversation; `per-prompt` every prompt starts again — fresh without\na base, re-forked from the base's current conversation with one — and nothing is saved; `per-iteration` one\nconversation per iteration of a queue item. The legacy name `fork-from-base` reads as `per-prompt`.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "continue",
+        "per-prompt",
+        "per-iteration",
+        "fork-from-base",
+        null
+      ],
+      "default": "continue"
+    },
+    "basedOn": {
+      "description": "The session this one is based on.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(?:@[A-Za-z0-9][A-Za-z0-9_-]*)?$"
+    },
+    "profileId": {
+      "description": "The Anthropic profile the session runs with, unless a queue item names its own.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "createdAt": {
+      "description": "When the session was created (ISO time).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "description": "When the session file was last written (ISO time).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "model": {
+      "description": "The session's model: the configured one at creation, then the one the first send reports.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "iteration": {
+      "description": "Per-iteration sessions: the current iteration's conversation.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SessionIteration"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "contributesToTrailAndMemory": {
+      "description": "Whether the session's turns go into the host trail, memory and the history; absent = true.",
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": true
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "SessionIteration": {
+      "description": "Per-iteration sessions: the current iteration's conversation.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "The iteration key the queue names the iteration with (a repeat-count round, a todo of a `<prefix>*` walk).",
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "description": "The Agent SDK session of the iteration's conversation; absent until its first prompt.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

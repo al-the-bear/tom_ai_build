@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "quest_host_config",
+  "cases": [
+    {
+      "id": "quest-host-config-read-extension_config",
+      "op": "read",
+      "fixture": "pom/quest_host_config/extension_config.host.yaml",
+      "expected": "pom/quest_host_config/extension_config.host.yaml.json",
+      "description": "the scrubbed host layer of the quest configuration"
+    },
+    {
+      "id": "quest-host-config-round-trip-extension_config",
+      "op": "roundTrip",
+      "fixture": "pom/quest_host_config/extension_config.host.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): the scrubbed host layer of the quest configuration"
+    },
+    {
+      "id": "quest-host-config-reject-telegram-enabled",
+      "op": "reject",
+      "fixture": "pom/quest_host_config/reject-telegram-enabled.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": "/telegram/enabled"
+      },
+      "description": "telegram.enabled that is no boolean"
+    }
+  ]
+}

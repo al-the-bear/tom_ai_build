@@ -37,6 +37,11 @@ freeTextKeys:
   - choices
   - process-subject
 
+# Keys whose value is a mapping of free text: every value below them is replaced the same way (a prompt panel's
+# `slots`, drafts keyed by number).
+freeTextMappings:
+  - slots
+
 files:
   # POM — todos: every todo file kind, the largest live todo file included.
   - {source: _ai/quests/tom_telegram/todos.tom_telegram.todo.yaml, target: pom/todo/own.todo.yaml}
@@ -62,15 +67,23 @@ files:
   - {source: _ai/role-types/coder/role-type.yaml, target: pom/role_type/role-type.yaml}
   - {source: _ai/aspect_guidelines/commit/aspect.yaml, target: pom/aspect_guideline/aspect.yaml}
 
-  # POM — runtime state: configuration layers, queue entries, sessions, chat variables.
+  # POM — runtime state: configuration layers, queue entries, settings and the inbox, sessions, chat variables, panels.
   - {source: _ai/quests/ai_runtime/config/extension_config.ai_runtime.yaml, target: pom/quest_config/extension_config.quest.yaml}
-  - {source: "_ai/quests/ai_runtime/config/extension_config.{host}.ai_runtime.yaml", target: pom/quest_config/extension_config.host.yaml}
-  - {source: _ai/quests/al_the_bear/config/migrated/process-state.al_the_bear.another.yaml, target: pom/quest_config/process-state.migrated.yaml}
+  - {source: "_ai/quests/ai_runtime/config/extension_config.{host}.ai_runtime.yaml", target: pom/quest_host_config/extension_config.host.yaml}
+  - {source: _ai/quests/al_the_bear/config/migrated/process-state.al_the_bear.another.yaml, target: pom/legacy_process_state/process-state.migrated.yaml}
   - {source: "_ai/queue/{host}_local_cli_tools_260622_145239_cli_tools.normal.entry.queue.yaml", target: pom/queue_entry/sent.entry.queue.yaml}
   - {source: "_ai/queue/{host}_local_ai_runtime_261125_165511-037427b4_ai_runtime.normal.entry.queue.yaml", target: pom/queue_entry/follow-ups.entry.queue.yaml}
   - {source: "_ai/quests/webwork/history/{host}/default@planning.session.json", target: pom/session/based.session.json}
   - {source: "_ai/quests/webwork/history/{host}/chat.session.json", target: pom/session/chat.session.json}
-  - {source: "_ai/chat_variables/ai_runtime.{host}.ak_a.chatvariable.yaml", target: pom/chat_variables/run.chatvariable.yaml}
+  - {source: "_ai/chat_variables/ai_runtime.{host}.ak_a.chatvariable.yaml", target: pom/chat_variables_run/run.chatvariable.yaml}
+  - {source: "_ai/chat_variables/ai_runtime.{host}.chatvariable.yaml", target: pom/chat_variables/window.chatvariable.yaml}
+  - {source: _ai/queue/queue-settings.yaml, target: pom/queue_settings/queue-settings.yaml}
+  - {source: "_ai/queue/{host}_local_tom_brain_261228_135803-7f640596.inbox.queue.yaml", target: pom/queue_inbox/unclaimed.inbox.queue.yaml}
+  - {source: "_ai/queue/{host}_local_tom_core_261228_150233-c626035d.inbox.queue.yaml.claimed-3d975090_c627bb2b", target: pom/queue_inbox/claimed.inbox.queue.yaml}
+  - {source: _ai/local/ai_runtime.anthropic.prompt-panel.yaml, target: pom/prompt_panel/anthropic.prompt-panel.yaml}
+  - {source: _ai/local/ai_runtime.chatvars.yaml, target: pom/chat_variables_panel/chatvars.yaml}
+  - {source: "_ai/local/{host}_local_ai_runtime.timed.yaml", target: pom/timed_requests/timed.yaml}
+  - {source: _ai/local/2066b56b_c627bb2b.window-state.json, target: pom/window_state/window-state.json}
 
   # POM — journals: Q&A trail files.
   - {source: _ai/quests/reflection/question_and_answers/20261216_141634_rfxseg1-complete-now-or-wait-for-the-Windows-binary.qa.yaml, target: pom/qa_trail/question.qa.yaml}

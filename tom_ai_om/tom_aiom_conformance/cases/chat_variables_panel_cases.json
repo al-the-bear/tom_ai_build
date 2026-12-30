@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "chat_variables_panel",
+  "cases": [
+    {
+      "id": "chat-variables-panel-read-chatvars",
+      "op": "read",
+      "fixture": "pom/chat_variables_panel/chatvars.yaml",
+      "expected": "pom/chat_variables_panel/chatvars.yaml.json",
+      "description": "the scrubbed chat variables panel"
+    },
+    {
+      "id": "chat-variables-panel-round-trip-chatvars",
+      "op": "roundTrip",
+      "fixture": "pom/chat_variables_panel/chatvars.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): the scrubbed chat variables panel"
+    },
+    {
+      "id": "chat-variables-panel-reject-custom-value",
+      "op": "reject",
+      "fixture": "pom/chat_variables_panel/reject-custom-value.chatvars.yaml",
+      "error": {
+        "code": "typeMismatch",
+        "path": "/custom/design"
+      },
+      "description": "a custom variable whose value is a list"
+    }
+  ]
+}

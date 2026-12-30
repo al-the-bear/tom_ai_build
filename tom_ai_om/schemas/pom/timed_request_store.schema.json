@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TimedRequestStore",
+  "description": "Persistent storage for timed/scheduled request entries.\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updated": {
+      "description": "Last modification timestamp",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "timerActivated": {
+      "description": "The global timer switch: off, only the entries of enabled system groups fire",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "groups": {
+      "description": "Timer groups: their own switch, their owner, and the system mark (a system group fires with the global switch off)",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/TimerGroup"
+      }
+    },
+    "schedule": {
+      "description": "Global timer schedule — allowed time slots when timed requests may fire",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/TimerScheduleSlot"
+      }
+    },
+    "entries": {
+      "description": "Timed request entries",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TimedRequestEntry"
+      }
+    }
+  },
+  "required": [
+    "entries"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "TimedRequestEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique entry ID",
+          "type": "string"
+        },
+        "kind": {
+          "description": "prompt (default): queues its prompt; repeated-todos: the repeated-todo controller, queues nothing; heartbeat: the quest keeper's heartbeat, which queues its prompt only when the quest has something new\n\nBeyond the hand-kept schema: `phase-hold-recheck` and `quiet-check` (src/utils/timedStore.ts TimedRequestKind;\n`quiet-check` is in the real files).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "prompt",
+            "repeated-todos",
+            "heartbeat",
+            "phase-hold-recheck",
+            "quiet-check",
+            null
+          ]
+        },
+        "run": {
+          "description": "The lane (run) of the quest the prompt is queued in; default 'default'",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "description": "The named session the prompt runs in",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "process": {
+          "description": "The process the prompt belongs to",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group": {
+          "description": "The timer group the entry belongs to",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "description": "Who owns it: user, extension, quest-keeper, release (id <product>@<version>), todo (id the todo id)",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimerOwner"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": true
+        },
+        "template": {
+          "description": "Prompt template name",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "originalText": {
+          "description": "Original prompt text",
+          "type": "string"
+        },
+        "scheduleMode": {
+          "description": "How this entry is triggered",
+          "type": "string",
+          "enum": [
+            "interval",
+            "scheduled"
+          ]
+        },
+        "intervalMinutes": {
+          "description": "Interval in minutes (when scheduleMode is 'interval')",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "scheduledTimes": {
+          "description": "Specific times to trigger (when scheduleMode is 'scheduled')",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TimedScheduledTime"
+          }
+        },
+        "repeatCount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "repeatPrefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repeatSuffix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sendMaximum": {
+          "description": "Beyond the hand-kept schema: the entry pauses itself after this many sends.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "sentCount": {
+          "description": "Beyond the hand-kept schema: how many times the entry has sent.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "intervalWeekdays": {
+          "description": "Beyond the hand-kept schema: day-of-week filter for interval mode, 0=Sun, 1=Mon … 6=Sat; absent or empty = fire on any day.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          }
+        },
+        "lastSentAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "lastSlotAt": {
+          "description": "The last slot handled, fired or skipped",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "lastSkippedAt": {
+          "description": "When a due slot last queued nothing",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "lastSkipReason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "run paused",
+            "missed",
+            "in flight",
+            "nothing new",
+            null
+          ]
+        },
+        "status": {
+          "description": "Current entry status",
+          "type": "string",
+          "enum": [
+            "active",
+            "paused",
+            "completed"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "originalText",
+        "scheduleMode",
+        "status"
+      ],
+      "additionalProperties": true
+    },
+    "TimedScheduledTime": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "description": "HH:MM format",
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "date": {
+          "description": "Specific date (empty for recurring)",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "weekdays": {
+          "description": "Beyond the hand-kept schema: day-of-week filter, 0=Sun,1=Mon,...,6=Sat; absent or empty means every day.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "time"
+      ],
+      "additionalProperties": true
+    },
+    "TimerGroup": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The group's name, e.g. quest-keeper or release/<product>@<version>",
+          "type": "string"
+        },
+        "system": {
+          "description": "Fires regardless of the global switch and the global time slots",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": false
+        },
+        "enabled": {
+          "description": "The group's own switch",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": true
+        },
+        "owner": {
+          "description": "Who owns it: user, extension, quest-keeper, release (id <product>@<version>), todo (id the todo id)",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimerOwner"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": true
+    },
+    "TimerOwner": {
+      "description": "Who owns it: user, extension, quest-keeper, release (id <product>@<version>), todo (id the todo id)",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "user",
+            "extension",
+            "quest-keeper",
+            "release",
+            "todo"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "TimerScheduleSlot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique slot ID",
+          "type": "string"
+        },
+        "dayType": {
+          "description": "How the day selection works",
+          "type": "string",
+          "enum": [
+            "weekday",
+            "first-weekday",
+            "last-weekday",
+            "day-of-month"
+          ]
+        },
+        "weekdays": {
+          "description": "Weekday indexes 0=Sun..6=Sat (for dayType weekday)",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          }
+        },
+        "monthWeekday": {
+          "description": "Single weekday for first/last-weekday-of-month",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 6
+        },
+        "months": {
+          "description": "Months 1-12 (for first/last-weekday or day-of-month)",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          }
+        },
+        "dayOfMonth": {
+          "description": "Day number for day-of-month",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 31
+        },
+        "timeFrom": {
+          "description": "Start time HH:MM",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "timeTo": {
+          "description": "End time HH:MM",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{2}:\\d{2}$"
+        }
+      },
+      "required": [
+        "id",
+        "dayType"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

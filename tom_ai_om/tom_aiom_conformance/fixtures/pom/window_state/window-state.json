@@ -1,0 +1,228 @@
+{
+  "windowId": "2066b56b_c627bb2b",
+  "workspace": "ai_runtime",
+  "activeQuest": "ai_runtime",
+  "status": [
+    {
+      "status": "prompt-sent",
+      "subsystem": "queue",
+      "promptStartedAt": "2026-12-29T19:14:00.911Z",
+      "lastAnswerAt": ""
+    }
+  ],
+  "relay": {
+    "socket": "/HOME/.tom/remote/windows/2066b56b_c627bb2b.sock",
+    "secretHash": "sha256:b04ee8ab4a58b2eda621ad550a325817db2552910495c9a63ad759b51588c0fb"
+  },
+  "host": "host1",
+  "role": "default",
+  "process": null,
+  "panel": {
+    "profileId": "opus-5-5-agent-sdk-mm",
+    "session": "__run_default__"
+  },
+  "queue": {
+    "run": "default",
+    "autoSend": false,
+    "pausedRuns": [
+      "ai_runtime_solution_sbp",
+      "default"
+    ],
+    "paused": true,
+    "counts": {
+      "sent": 32,
+      "staged": 1,
+      "sending": 3,
+      "pending": 24
+    },
+    "defaultTransport": "anthropic",
+    "defaultProfileId": "opus-5-5-agent-sdk-mm",
+    "sending": {
+      "id": "87edae73-34e3-49af-8e4b-c0a0777000f6",
+      "preview": "Do the quest todo ${repeatTodoId} — ${repeatTodoTitle} (todo ${repeatNumber} of…",
+      "stage": "main",
+      "transport": "anthropic",
+      "profileId": "opus-5-5-agent-sdk-mm",
+      "session": "default@default",
+      "since": "2026-12-30T22:02:53.142Z"
+    }
+  },
+  "runs": [
+    {
+      "run": "ai_runtime_solution_sbp",
+      "process": "tom_specs",
+      "position": "Phase 0 — Release Start, Planning and Impact › 00 Start",
+      "subject": "ai_runtime_solution_sbp",
+      "state": "paused",
+      "detail": "0 pending",
+      "pending": 0,
+      "paused": true,
+      "agent": {
+        "group": "default",
+        "role": "collaborator",
+        "supervises": [],
+        "openExchanges": 0
+      }
+    },
+    {
+      "run": "default",
+      "current": true,
+      "state": "paused",
+      "detail": "0 pending",
+      "pending": 0,
+      "paused": true,
+      "agent": {
+        "group": "default",
+        "role": "collaborator",
+        "supervises": [],
+        "openExchanges": 0
+      }
+    },
+    {
+      "run": "ak_a",
+      "state": "running",
+      "detail": "Do the quest todo ${repeatTodoId} — ${repeatTodoTitle} (todo ${repeatNumber} of…",
+      "pending": 5,
+      "busy": true,
+      "agent": {
+        "group": "default",
+        "role": "collaborator",
+        "supervises": [],
+        "openExchanges": 0,
+        "currentTodo": "04a_agkit5_alöu-definitions-pom-runtime-state",
+        "leasesHeld": 1
+      },
+      "activity": {
+        "item": "87edae73-34e3-49af-8e4b-c0a0777000f6",
+        "title": "Np sdh acklt xxgx ${hapjcvXfurHu} — ${qzyogiXaanPervh} (ktql ${qhpjynPbawkx} rg…",
+        "since": "2026-12-30T22:02:52.636Z",
+        "todo": "04a_agkit5_alöu-definitions-pom-runtime-state",
+        "line": "tool Bash",
+        "lineAt": "2026-12-30T22:23:30.838Z"
+      }
+    },
+    {
+      "run": "ak_b",
+      "state": "running",
+      "detail": "Do the quest todo ${repeatTodoId} — ${repeatTodoTitle} (todo ${repeatNumber} of…",
+      "pending": 4,
+      "busy": true,
+      "agent": {
+        "group": "default",
+        "role": "collaborator",
+        "supervises": [],
+        "openExchanges": 0,
+        "currentTodo": "03b_agkit3_alöu-merge-main-into-the-tom-basics-branch",
+        "leasesHeld": 1
+      },
+      "activity": {
+        "item": "55ac550d-6237-4a10-afb1-2ea7a4d11868",
+        "title": "Np sdh acklt xxgx ${hapjcvXfurHu} — ${qzyogiXaanPervh} (ktql ${qhpjynPbawkx} rg…",
+        "since": "2026-12-30T19:31:12.146Z",
+        "todo": "03b_agkit3_alöu-merge-main-into-the-tom-basics-branch",
+        "line": "tool Bash",
+        "lineAt": "2026-12-30T22:14:56.627Z"
+      }
+    },
+    {
+      "run": "ak_c",
+      "state": "running",
+      "detail": "Do the quest todo ${repeatTodoId} — ${repeatTodoTitle} (todo ${repeatNumber} of…",
+      "pending": 3,
+      "busy": true,
+      "agent": {
+        "group": "default",
+        "role": "collaborator",
+        "supervises": [],
+        "openExchanges": 0,
+        "currentTodo": "04c_agkit1_alöu-extension-the-todo-file-layer-replaced",
+        "leasesHeld": 1
+      },
+      "activity": {
+        "item": "7229a0cd-1dff-4804-8503-26b0374fd21f",
+        "title": "Np sdh acklt xxgx ${hapjcvXfurHu} — ${qzyogiXaanPervh} (ktql ${qhpjynPbawkx} rg…",
+        "since": "2026-12-30T20:19:26.037Z",
+        "todo": "04c_agkit1_alöu-extension-the-todo-file-layer-replaced",
+        "line": "tool Bash",
+        "lineAt": "2026-12-30T22:23:33.054Z"
+      }
+    },
+    {
+      "run": "planning",
+      "hidden": true,
+      "state": "idle",
+      "pending": 0,
+      "agent": {
+        "group": "default",
+        "role": "collaborator",
+        "supervises": [],
+        "openExchanges": 0
+      }
+    },
+    {
+      "run": "quest-keeper",
+      "hidden": true,
+      "state": "idle",
+      "pending": 0,
+      "agent": {
+        "group": "default",
+        "role": "collaborator",
+        "supervises": [],
+        "openExchanges": 0
+      }
+    },
+    {
+      "run": "quest-master",
+      "hidden": true,
+      "state": "idle",
+      "pending": 0,
+      "agent": {
+        "group": "default",
+        "role": "collaborator",
+        "supervises": [],
+        "openExchanges": 0
+      }
+    }
+  ],
+  "heartbeat": "2026-12-30T22:23:34.716Z",
+  "pid": 8206,
+  "cliServer": {
+    "running": false
+  },
+  "mcpServer": {
+    "running": false
+  },
+  "build": {
+    "running": {
+      "commit": "c91a00fc",
+      "dirty": true,
+      "builtAt": "2026-12-29T12:44:29.936Z",
+      "source": "build-info"
+    },
+    "installed": {
+      "commit": "98beb8d6",
+      "dirty": true,
+      "builtAt": "2026-12-30T19:24:06.924Z",
+      "source": "build-info"
+    },
+    "reloadNeeded": true
+  },
+  "dartBinaries": {
+    "platform": "darwin-arm64",
+    "binaries": {
+      "tom_bs": "bundled",
+      "tomspecs": "bundled",
+      "md_export": "bundled"
+    },
+    "missing": [],
+    "buildTools": {
+      "buildkit": "configured",
+      "d4rtgen": "configured",
+      "reflectiongenerator": "configured",
+      "testkit": "configured",
+      "issuekit": "configured"
+    }
+  },
+  "workspaceUri": "file:///TOM_ROOT/inhouse/second_wind/enterprise_flutter/tom_agent_container/_ai/quests/ai_runtime/ai_runtime.code-workspace",
+  "variant": "vscode"
+}

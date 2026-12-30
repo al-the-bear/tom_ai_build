@@ -107,12 +107,12 @@
       "format": "yaml"
     },
     {
-      "target": "pom/quest_config/extension_config.host.yaml",
+      "target": "pom/quest_host_config/extension_config.host.yaml",
       "source": "_ai/quests/ai_runtime/config/extension_config.{host}.ai_runtime.yaml",
       "format": "yaml"
     },
     {
-      "target": "pom/quest_config/process-state.migrated.yaml",
+      "target": "pom/legacy_process_state/process-state.migrated.yaml",
       "source": "_ai/quests/al_the_bear/config/migrated/process-state.al_the_bear.another.yaml",
       "format": "yaml"
     },
@@ -137,9 +137,49 @@
       "format": "json"
     },
     {
-      "target": "pom/chat_variables/run.chatvariable.yaml",
+      "target": "pom/chat_variables_run/run.chatvariable.yaml",
       "source": "_ai/chat_variables/ai_runtime.{host}.ak_a.chatvariable.yaml",
       "format": "yaml"
+    },
+    {
+      "target": "pom/chat_variables/window.chatvariable.yaml",
+      "source": "_ai/chat_variables/ai_runtime.{host}.chatvariable.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/queue_settings/queue-settings.yaml",
+      "source": "_ai/queue/queue-settings.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/queue_inbox/unclaimed.inbox.queue.yaml",
+      "source": "_ai/queue/{host}_local_tom_brain_261228_135803-7f640596.inbox.queue.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/queue_inbox/claimed.inbox.queue.yaml",
+      "source": "_ai/queue/{host}_local_tom_core_261228_150233-c626035d.inbox.queue.yaml.claimed-3d975090_c627bb2b",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/prompt_panel/anthropic.prompt-panel.yaml",
+      "source": "_ai/local/ai_runtime.anthropic.prompt-panel.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/chat_variables_panel/chatvars.yaml",
+      "source": "_ai/local/ai_runtime.chatvars.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/timed_requests/timed.yaml",
+      "source": "_ai/local/{host}_local_ai_runtime.timed.yaml",
+      "format": "yaml"
+    },
+    {
+      "target": "pom/window_state/window-state.json",
+      "source": "_ai/local/2066b56b_c627bb2b.window-state.json",
+      "format": "json"
     },
     {
       "target": "pom/qa_trail/question.qa.yaml",

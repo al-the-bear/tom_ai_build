@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "quest_config",
+  "cases": [
+    {
+      "id": "quest-config-read-extension_config",
+      "op": "read",
+      "fixture": "pom/quest_config/extension_config.quest.yaml",
+      "expected": "pom/quest_config/extension_config.quest.yaml.json",
+      "description": "the scrubbed quest layer of the quest configuration"
+    },
+    {
+      "id": "quest-config-round-trip-extension_config",
+      "op": "roundTrip",
+      "fixture": "pom/quest_config/extension_config.quest.yaml",
+      "description": "written back byte for byte (an unchanged record is not rewritten): the scrubbed quest layer of the quest configuration"
+    },
+    {
+      "id": "quest-config-reject-revisioning-mode",
+      "op": "reject",
+      "fixture": "pom/quest_config/reject-revisioning-mode.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/revisioning_mode"
+      },
+      "description": "a revisioning mode that is none of main, releasebranch-strict, releasebranch-free"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "placements": [
+    {
+      "member": "uam_r1_2_0_p2_g1_docs",
+      "note": "queued in the partner's default lane",
+      "partner": "tom_docs",
+      "placed_at": "2026-12-30T21:14:05.120Z",
+      "release": "tom_uam@1.2.0",
+      "release_todo": "uam_r1_2_0",
+      "state": "queued",
+      "updated_at": "2026-12-30T21:20:00.000Z"
+    },
+    {
+      "member": "uam_r1_2_0_p3_g1_ui",
+      "partner": "tom_flutter_ui",
+      "placed_at": "2026-12-30T21:30:00.000Z",
+      "release": "tom_uam@1.2.0",
+      "release_todo": "uam_r1_2_0",
+      "state": "ended"
+    }
+  ]
+}

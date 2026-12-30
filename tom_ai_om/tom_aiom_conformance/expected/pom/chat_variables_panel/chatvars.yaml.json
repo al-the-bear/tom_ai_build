@@ -1,0 +1,14 @@
+{
+  "$schema": "../../.tom/json-schema/panels/chatvars.schema.json",
+  "activeProjects": [],
+  "custom": {
+    "TODO": "_ai/quests/ai_runtime/todos.ai_runtime.todo.yaml/p1s1r4-5_aktp-clients-ui-supervision",
+    "process-subject": "Bxyhreq cwauyypoxpu cw zdh Bhw RW Dsjpskt",
+    "spec-mode": "initial"
+  },
+  "quest": "ai_runtime",
+  "role": "default",
+  "todo": "",
+  "todoFile": "all",
+  "updated": "2026-11-25T07:42:23.685Z"
+}

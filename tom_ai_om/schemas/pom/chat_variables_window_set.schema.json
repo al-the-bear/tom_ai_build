@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChatVariablesWindowSet",
+  "description": "The chat variables of a window's workspace on this machine, `_ai/chat_variables/<workspace>.<host>.chatvariable.yaml`\n(the workspace the `.code-workspace` stem, else the first folder's name; unsafe characters as `_`): the built-in\nvariables, the `default` run's custom variables and the change log, one per window. The folder is machine-local:\n`_ai/.gitignore` leaves `chat_variables/` out, so no reconcile carries another machine's variables here.\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "quest": {
+      "description": "The active quest.",
+      "type": "string"
+    },
+    "role": {
+      "description": "The active role.",
+      "type": "string"
+    },
+    "activeProjects": {
+      "description": "The active projects.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "todo": {
+      "description": "The selected todo's id, or empty.",
+      "type": "string"
+    },
+    "todoFile": {
+      "description": "The selected todo file's name, or `all`.",
+      "type": "string"
+    },
+    "custom": {
+      "description": "The `default` run's custom variables (run parameters such as `design-mode`, a reported `TODO`): name → value.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "changeLog": {
+      "description": "The change log, the newest last, at most 100 entries.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ChatVariableChange"
+      },
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "quest",
+    "role",
+    "activeProjects",
+    "todo",
+    "todoFile",
+    "custom",
+    "changeLog"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "ChatVariableChange": {
+      "description": "A single entry in the change log.",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "description": "When the variable changed (ISO time).",
+          "type": "string",
+          "format": "date-time"
+        },
+        "key": {
+          "description": "The variable: a built-in (`quest`, `role`, `activeProjects`, `todo`, `todoFile`) or a custom one.",
+          "type": "string"
+        },
+        "oldValue": {
+          "description": "The value before the change."
+        },
+        "newValue": {
+          "description": "The value after the change."
+        },
+        "source": {
+          "description": "Who triggered a change: the user, a transport, or `agent` (an agent's tool call that names no transport).",
+          "type": "string",
+          "enum": [
+            "user",
+            "localLlm",
+            "agent",
+            "anthropic",
+            "mcp"
+          ]
+        },
+        "requestId": {
+          "description": "The request the change was made in.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "description": "A custom variable of a run other than `default`: that run.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "timestamp",
+        "key",
+        "source"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

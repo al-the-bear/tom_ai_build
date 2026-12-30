@@ -1,0 +1,589 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QuestExtensionConfig",
+  "description": "The quest's extension configuration, the same on every host: a section document, each subsystem owning one\ntop-level section; sections the reader does not know are preserved (managers/extensionConfigStore.ts).\nRunning state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)\ncompared before the write so a stale writer is refused and reads again.",
+  "type": "object",
+  "properties": {
+    "config": {
+      "description": "The quest layer of the extension configuration: keys of `tom_vscode_extension.json` for this quest.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuestConfigOverlay"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "compaction": {
+      "description": "The older place of the quest's compaction settings; moved into `config.compaction` on first access.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuestConfigCompaction"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "telegram": {
+      "description": "The quest's Telegram settings shared by every host (the chat id, the allowed users, the poll interval).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuestTelegramSettings"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mcpServer": {
+      "description": "The quest's MCP server settings shared by every host (everything but `autostart`).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuestMcpServerSettings"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "chatQuestions": {
+      "description": "The asking tools' wait and fallback reply.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuestChatQuestionsSettings"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "aspectGuidelines": {
+      "description": "The quest default's aspect guideline choices: aspect → a choice, a list of choices (replacing the levels below),\na list with \"+\" on every entry (adding to them), or `remove`.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      },
+      "propertyNames": {
+        "pattern": "^[^/\\n\\r]+$"
+      }
+    },
+    "workType": {
+      "description": "The quest's work type per category.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuestWorkTypeSettings"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "revisioning_mode": {
+      "description": "The quest's revisioning mode: where a unit's code is worked on.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "main",
+        "releasebranch-strict",
+        "releasebranch-free",
+        null
+      ]
+    },
+    "defaultResources": {
+      "description": "The quest's default resources, in the resource notation: the last step of the resource lookup.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^(git|git-release|named)://.+$"
+      }
+    },
+    "deputy": {
+      "description": "The quest's deputy setting: a deputy setting object, or (an older form, still read) the `who` alone.",
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/QuestDeputySetting"
+            },
+            {
+              "type": "string",
+              "pattern": "^(user|judge|coordinator|questKeeper)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "workspaceFolder": {
+      "description": "The workspace folder the quest was last opened in, relative to the Tom root in posix form (`.` the root itself).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(\\.|[A-Za-z0-9_][A-Za-z0-9_./-]*)$"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "QuestChatQuestionsSettings": {
+      "description": "How long the asking tools block the queue waiting for an answer, and the reply sent when that wait runs out\n(services/chatQuestionsConfig.ts). The host layer of this setting is the separate file\n`chat-questions.<host>.<quest>.yaml`, not the host configuration file.",
+      "type": "object",
+      "properties": {
+        "maxWaitMinutes": {
+          "description": "How long an ask may block the queue, in minutes; 0 waits until the user answers.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "fallbackPrompt": {
+          "description": "The answer an ask gets when its wait runs out.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "contentMediaType": "text/markdown"
+        }
+      },
+      "additionalProperties": false
+    },
+    "QuestConfigCompaction": {
+      "description": "The history compaction settings for this quest (configuration key `compaction`). The compaction and memory\nextraction models are the workspace's alone: a quest layer that sets them is ignored for those keys.",
+      "type": "object",
+      "properties": {
+        "disabled": {
+          "description": "Switches the background build of the quest history and its memory extraction off.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "QuestConfigLeases": {
+      "description": "The lease switch of the queue for this quest (configuration key `leases`).",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "With it on, a todo's resources are claimed before its work is sent; off, they are only checked.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QuestConfigOverlay": {
+      "description": "The quest layer of the extension configuration, section `config`: keys of `tom_vscode_extension.json` that apply\nto this quest (quest file) or to this quest on this host (host file), merged after the workspace layer — objects\nkey by key, lists and scalars replacing (utils/questConfigLayer.ts). Any key of that file may appear; the typed\nones are those the extension reads from the quest layer.",
+      "type": "object",
+      "properties": {
+        "leases": {
+          "description": "The lease switch.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuestConfigLeases"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "review": {
+          "description": "The review settings.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuestConfigReview"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "compaction": {
+          "description": "The history compaction settings.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuestConfigCompaction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "releaseMaster": {
+          "description": "The release master's settings.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuestConfigReleaseMaster"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "questKeeperNotifications": {
+          "description": "The what-changed prompts to the quest keeper.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuestConfigWhatChanged"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "QuestConfigReleaseMaster": {
+      "description": "The release master's settings for this quest (configuration key `releaseMaster`).",
+      "type": "object",
+      "properties": {
+        "quietCheckMinutes": {
+          "description": "The interval of the release master's quiet check, in minutes; 0 off.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "dependencyAskNightMinutes": {
+          "description": "How long a nightly dependency question waits for an answer, in minutes; 0 writes the question at once.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "QuestConfigReview": {
+      "description": "The review settings for this quest (configuration key `review`).",
+      "type": "object",
+      "properties": {
+        "setting": {
+          "description": "Whether work is reviewed.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "review",
+            "no_review",
+            "default",
+            null
+          ]
+        },
+        "memberId": {
+          "description": "The current user's member id in the review teams of TomSpecs documents.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "QuestConfigWhatChanged": {
+      "description": "The what-changed prompts the quest keeper gets for this quest (configuration key `questKeeperNotifications`): the\nmaster switch and one switch per trigger.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "The master switch.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "finishedTodo": {
+          "description": "A todo was finished.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "finishedGroup": {
+          "description": "A group was finished.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "releasePhaseFinished": {
+          "description": "A release phase was finished.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "releaseTagged": {
+          "description": "A release was tagged.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "merge": {
+          "description": "A branch was merged.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "QuestDeputySetting": {
+      "description": "Who answers an agent's ask raised while a process runs in the queue, when the user does not (utils/deputySetting.ts).",
+      "type": "object",
+      "properties": {
+        "who": {
+          "description": "`user` waits for the user; a deputy takes over after `afterMinutes`.",
+          "type": "string",
+          "enum": [
+            "user",
+            "judge",
+            "coordinator",
+            "questKeeper"
+          ]
+        },
+        "afterMinutes": {
+          "description": "With a deputy: the minutes before it takes over (one of 0, 1, 3, 5, 15, 30, 60, 120); 0 at once.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 120
+        }
+      },
+      "required": [
+        "who"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "who"
+            ],
+            "properties": {
+              "who": {
+                "const": "user"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "afterMinutes": false
+            }
+          }
+        }
+      ]
+    },
+    "QuestMcpServerSettings": {
+      "description": "The quest's standalone MCP server settings (utils/sendToChatConfig.ts `McpServerConfig`), a section of both\nlayers: the host layer's fields win over the quest layer's. `autostart` is this host's and lives in the host layer\nonly (it is stripped from the quest layer).",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether the quest has an MCP server.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "autostart": {
+          "description": "Whether this host starts the MCP server when the window opens (host layer only).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "host": {
+          "description": "The address the server listens on (`0.0.0.0`: every interface).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "basePort": {
+          "description": "The first port tried; the next free one is taken when it is in use.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "apiKeyEnv": {
+          "description": "The environment variable holding the inbound bearer token, never the token itself.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "allowWriteWithoutAuth": {
+          "description": "Offer the writing tools also to clients without the bearer token.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keylessNetworks": {
+          "description": "The networks (CIDR ranges or single addresses) a client without the API key is served from besides this\nmachine; replaces the workspace configuration's `mcpServer.keylessNetworks`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "toolsMode": {
+          "description": "Which tools the server offers: all, the read-only ones, or the list of enabled tools.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "all",
+            "readonly",
+            "custom",
+            null
+          ]
+        },
+        "toolsEnabled": {
+          "description": "Older form of `toolsMode`, kept for older extension builds: true offers all tools, false the enabled tools.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "enabledTools": {
+          "description": "The tools offered when `toolsMode` is `custom`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "QuestTelegramSettings": {
+      "description": "The quest's Telegram bot settings, a section of both layers (handlers/telegram-config.ts). The effective settings\nare the quest layer's overlaid with the host layer's. `enabled`, `autostart` and `botTokenEnv` are this host's:\nthey live in the host layer only (a write into the quest layer is refused); the others are normally the quest's\nand may be overridden for one host. The runtime-resolved bot token is never written.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether this host runs the quest's bot (host layer only).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "autostart": {
+          "description": "Whether this host starts the bot when the window opens (host layer only).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "botTokenEnv": {
+          "description": "The environment variable holding the bot token, never the token itself (host layer only).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "defaultChatId": {
+          "description": "The chat the bot writes to; also an allowed user.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "allowedUserIds": {
+          "description": "The Telegram users whose messages the bot accepts, besides the chat id.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          }
+        },
+        "pollIntervalMs": {
+          "description": "How often the bot asks Telegram for new messages, in milliseconds.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "QuestWorkTypeSettings": {
+      "description": "The quest's work type: the process that runs a queued todo, a queued prompt and a chat prompt, a process id or\n`none` per category (utils/workType.ts).",
+      "type": "object",
+      "properties": {
+        "todo": {
+          "description": "The process that runs a queued todo, or `none`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "queuedPrompt": {
+          "description": "The process that runs a queued prompt, or `none`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "chatPrompt": {
+          "description": "The process that runs a chat prompt, or `none`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

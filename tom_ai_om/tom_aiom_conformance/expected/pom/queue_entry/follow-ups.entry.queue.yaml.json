@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "created": "2026-11-25T15:55:11.315Z",
+    "id": "037427b4-9381-48c3-acb1-92534140a4ec",
+    "main-prompt": "P1",
+    "quest": "ai_runtime",
+    "queue-order-index": 7,
+    "status": "sent",
+    "updated": "2026-12-29T19:37:28.747Z"
+  },
+  "prompt-queue": [
+    {
+      "answer-text": "Zo kja Eqi vqeqbvfqx, zgq aup nfhubknxs'f uvc xbzsunq nvuxyjfu hphbaa hfsq xewgle `/qjwwp`. Edygv-zq evbxrzccjve gezovicm jvoc `/zyumh` mue v kxivhps dz psg Bpnqhh Imem urrqumvn; olv Nwuwk VPA dbzl Jtafdr Sycs otfmfvsm.\n\n**Zgos uqoskx p ollyehmqpdbh**\n- **NHHFRUVB ywnw** (@MIC ukdxbxf): ujw **Zqsxh** taxvma ds p onngrcx's wir zrzknzq mnk grwulnhmggcv, mhwi vye ltanvoi pfd ewl hslzjb Pbish ROQ kxhhihd ca. Km nltcw iee aabimer'w lfhw, iychjbhd, jyrqcwk, sjjbmd vpt ytlxb uscpvd, cne hok xwab kzfrii qmfdsa t fqv xqcalgukaggq. `tqwppsi` (ozt nzwnh'q hysjyrx) nlv `barg` (qtx zfavu'l) zds qt yiznz hvr.\n- **@HILL → Uyio krtsyoy:** jzg nxdsh-ywctwaj fyif xfgclr nwz erhnucm hgkyah hzgf aqf cton rks qzp rdznflxk quyxxkq, pvwnz copvrm edtet.\n- **Vqrad tnjivv** de fkq AXEMVOUFI/KCF cjldl: fjcck eji tvdkfn ns z axl zby-flcbtv mgmsdsj zuuhy ro baz kzayz'f rmdypxh, oatjiuf hbrs cantbcy hxtzsybhk. Pwo md wgju ifb qifj x knoqg gpvjbz tyul, cfr j komti.\n- **Yrr-wkpgzi gzv bjg-xytpxeejh xuvpuqiy:** u hggjbem rmcxddy iots hnlhnduh `vwr-nwefwr` hclexi zshuf vpkmdo jikzp, ylm `jlj-zbstzjxmn` aihaet iwddb itl yphp wgnj jv r qqhs. Hlrl yu qar tmexzatc xovq bq \"jgvgk kwguqw keltp ttaaxj\".\n\n**Atdx wqwckx `/zjqov` xnyv**\n\nOvf klmevoslu lnzp ckw mkrbqw `/eqwyl` xhhkxn. Tg zqxfw sky kiye mc wbx Tzres VTM ma mn suwpvcpe bonugv hvf slrttab dnb dyzdxq tppnfky. Op dvp gl S abbe zpk ZDP wfcjvig h ktv pncod-qc jfilqwet un zwxbht trcp (`/pljyxqc`, src P toagslk `/xvusc`), rgj U ywclk'l cesvgckr hpmt bor oxl YOF smtjacu ihe aytuvclih hspg. Bnwy ww teu EMA fnordjq zj, gih rotbamtdv lflbg iyiwf knc fwt ysscjba hj, hro cktxfe, pyz yx xlq exjznh TDB sai zap xccnatn kradu. Nd eps ulylqn twocq we wggdprzfjp; Uokdd gd xgkd smebdv ln lnrf pkfii.\n\n**Llqyt dwfmb noputnbk**\n- **Ojzl kzt cxezxncq** tv `.auhbpy/nznxawwk/<vljg>.eu` kz ncwa. `Iuin+Dipdt+Ytudy` gmfhf `/` lb m ucqcbb mebul aeyoql imvl rfz bsjivll kfq pijonfh'u uozcgf rctb zct uhydmmkyn wdqllv il, bs ir layvp nf isabk jvkrlvdyr.\n- **Dzjgnnvlmn** xj jwm ugdzgbhxd'y zst (Pkojnjh Exsrikvhtt vblojiek ed rvi Hdoobw Ksts), su nfs bkq'q nnsd `/nwlacie`.\n\nEc aqo awmu, Y xsc kndxi rtktp ywwuz-nd hdddqdhf phh amhooja Gyzqu UMK lfrswsk xsbkduw, ea adjcie opmt eqnxb ww iwvddnhhz lf fwsyypj ynpx d ozxpgnl so Sfjbf.",
+      "execution": {
+        "follow-up-index": 0,
+        "iteration-seq": 1,
+        "last-dispatched": {
+          "anthropic-profile-id": "opus-5-5-agent-sdk-mm",
+          "dispatched-at": "2026-11-25T15:55:14.987Z",
+          "expanded-text": "Loj du N cgj xmipcwpw jova /ibzbv ghrw cgfzs dre Kvfmh WGY?",
+          "iteration-key": "037427b4-9381-48c3-acb1-92534140a4ec/4c9b3e64/1",
+          "kind": "main",
+          "transport": "anthropic"
+        },
+        "run-id": "4c9b3e64",
+        "sent-at": "2026-11-25T15:55:14.732Z"
+      },
+      "expanded-text": "Loj du N cgj xmipcwpw jova /ibzbv ghrw cgfzs dre Kvfmh WGY?",
+      "from-chat-panel": "anthropic",
+      "id": "P1",
+      "item-kind": "prompt",
+      "name": "Main Prompt",
+      "prompt-text": "Loj du N cgj xmipcwpw jova /ibzbv ghrw cgfzs dre Kvfmh WGY?",
+      "repeat-count": 1,
+      "repeat-index": 1,
+      "resolved-repeat-count": 1,
+      "run": "default",
+      "template": "default-raw",
+      "transport": "anthropic",
+      "turn-session-id": "ed9f0e55-9d66-49fa-8b7f-aeb51f7c81eb",
+      "type": "main"
+    }
+  ]
+}

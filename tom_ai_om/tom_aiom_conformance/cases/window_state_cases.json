@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "window_state",
+  "cases": [
+    {
+      "id": "window-state-read-window-state",
+      "op": "read",
+      "fixture": "pom/window_state/window-state.json",
+      "expected": "pom/window_state/window-state.json.json",
+      "description": "a scrubbed window's state"
+    },
+    {
+      "id": "window-state-round-trip-window-state",
+      "op": "roundTrip",
+      "fixture": "pom/window_state/window-state.json",
+      "description": "written back byte for byte (an unchanged record is not rewritten): a scrubbed window's state"
+    },
+    {
+      "id": "window-state-reject-missing-window-id",
+      "op": "reject",
+      "fixture": "pom/window_state/reject-missing-window-id.json",
+      "error": {
+        "code": "required",
+        "path": "/windowId"
+      },
+      "description": "no windowId"
+    }
+  ]
+}
