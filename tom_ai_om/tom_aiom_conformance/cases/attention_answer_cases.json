@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "attention_answer",
+  "cases": [
+    {
+      "id": "attention-answer-read-edge-answer",
+      "op": "read",
+      "fixture": "pom/attention_answer/edge-answer.json",
+      "expected": "pom/attention_answer/edge-answer.json.json",
+      "description": "an answer to an item, given on a remote device"
+    },
+    {
+      "id": "attention-answer-round-trip-edge-answer",
+      "op": "roundTrip",
+      "fixture": "pom/attention_answer/edge-answer.json",
+      "description": "written back byte for byte (an unchanged file is not rewritten): an answer to an item, given on a remote device"
+    },
+    {
+      "id": "attention-answer-reject-missing",
+      "op": "reject",
+      "fixture": "pom/attention_answer/reject-missing.json",
+      "error": {
+        "code": "required",
+        "path": "/id"
+      },
+      "description": "an answer without the item id"
+    }
+  ]
+}

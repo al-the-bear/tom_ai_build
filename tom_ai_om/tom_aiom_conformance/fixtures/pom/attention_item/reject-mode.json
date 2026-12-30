@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "att-261230-120000-zz99",
+  "created": "2026-12-30T12:00:00.000Z",
+  "source": { "host": "host1", "quest": "quest1" },
+  "title": "A mode no reader knows",
+  "mode": "later",
+  "actions": []
+}

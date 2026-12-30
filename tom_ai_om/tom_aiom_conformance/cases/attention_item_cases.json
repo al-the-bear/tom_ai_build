@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "attention_item",
+  "cases": [
+    {
+      "id": "attention-item-read-edge-closed-notify",
+      "op": "read",
+      "fixture": "pom/attention_item/edge-closed-notify.json",
+      "expected": "pom/attention_item/edge-closed-notify.json.json",
+      "description": "a closed notify item"
+    },
+    {
+      "id": "attention-item-read-edge-wait",
+      "op": "read",
+      "fixture": "pom/attention_item/edge-wait.json",
+      "expected": "pom/attention_item/edge-wait.json.json",
+      "description": "an open item waiting for the user, with actions of several kinds"
+    },
+    {
+      "id": "attention-item-round-trip-edge-closed-notify",
+      "op": "roundTrip",
+      "fixture": "pom/attention_item/edge-closed-notify.json",
+      "description": "written back byte for byte (an unchanged file is not rewritten): a closed notify item"
+    },
+    {
+      "id": "attention-item-round-trip-edge-wait",
+      "op": "roundTrip",
+      "fixture": "pom/attention_item/edge-wait.json",
+      "description": "written back byte for byte (an unchanged file is not rewritten): an open item waiting for the user, with actions of several kinds"
+    },
+    {
+      "id": "attention-item-reject-mode",
+      "op": "reject",
+      "fixture": "pom/attention_item/reject-mode.json",
+      "error": {
+        "code": "enumValue",
+        "path": "/mode"
+      },
+      "description": "a mode that is none of notify, wait"
+    }
+  ]
+}

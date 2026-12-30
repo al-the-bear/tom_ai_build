@@ -1,0 +1,32 @@
+{
+  "actions": [
+    {
+      "command": "sudo make publish",
+      "id": "copy",
+      "kind": "copy",
+      "label": "Copy the command"
+    },
+    {
+      "id": "ask",
+      "kind": "sendToQuestMaster",
+      "label": "Ask the quest master",
+      "prompt": "Publish package1.",
+      "quest": "quest1"
+    }
+  ],
+  "closed": true,
+  "created": "2026-12-29T09:00:00.000Z",
+  "id": "att-261229-090000-ab12",
+  "mode": "notify",
+  "source": {
+    "host": "host1",
+    "pid": 1234,
+    "quest": "quest1",
+    "run": "default",
+    "script": "tomAi_needsAttention"
+  },
+  "text": "Only you can run this command.",
+  "title": "Run the publish step by hand",
+  "updated": "2026-12-29T09:30:00.000Z",
+  "version": 1
+}

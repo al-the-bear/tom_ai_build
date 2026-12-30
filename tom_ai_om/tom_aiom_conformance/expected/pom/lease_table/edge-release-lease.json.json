@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "leases": [
+    {
+      "claimedAt": "2026-12-30T10:30:00.000Z",
+      "holder": {
+        "machine": "host1",
+        "quest": "quest1",
+        "run": "rel-product1-1_2_0",
+        "todo": "rel1_aaaa-product1-1-2-0",
+        "window": "w-0a1b2c3d"
+      },
+      "id": "l-2026-12-30T10:30:00Z-host1-ef56",
+      "purpose": "work",
+      "renewedAt": "2026-12-30T10:45:00.000Z",
+      "resources": [
+        "named://release/product1@1.x"
+      ]
+    }
+  ]
+}

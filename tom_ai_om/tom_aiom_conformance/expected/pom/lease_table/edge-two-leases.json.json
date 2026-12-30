@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "leases": [
+    {
+      "claimedAt": "2026-12-30T08:00:00.123Z",
+      "holder": {
+        "group": "group1_aaaa-work",
+        "item": "11111111-2222-3333-4444-555555555555",
+        "machine": "host1",
+        "quest": "quest1",
+        "run": "default",
+        "todo": "todo1_aaaa-first",
+        "window": "w-0a1b2c3d"
+      },
+      "id": "l-2026-12-30T08:00:00Z-host1-ab12",
+      "purpose": "work",
+      "renewedAt": "2026-12-30T08:15:00.456Z",
+      "resources": [
+        "git://github.com/owner1/repo1#package1/",
+        "git://github.com/owner1/repo1#package2/README.md"
+      ]
+    },
+    {
+      "claimedAt": "2026-12-30T09:00:00.000Z",
+      "holder": {
+        "item": "66666666-7777-8888-9999-000000000000",
+        "machine": "host2",
+        "quest": "quest1",
+        "run": "rel-product1-1_2_0",
+        "window": "w-4e5f6a7b"
+      },
+      "id": "l-2026-12-30T09:00:00Z-host2-cd34",
+      "purpose": "merge",
+      "renewedAt": "2026-12-30T09:00:00.000Z",
+      "resources": [
+        "git://github.com/owner1/repo1@release/1.2.0"
+      ]
+    }
+  ]
+}

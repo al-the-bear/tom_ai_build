@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "qa_journal",
+  "cases": [
+    {
+      "id": "qa-journal-read-edge-basic",
+      "op": "read",
+      "fixture": "pom/qa_journal/edge-basic.qa.md",
+      "expected": "pom/qa_journal/edge-basic.qa.md.json",
+      "description": "the preamble and one block of each kind"
+    },
+    {
+      "id": "qa-journal-read-edge-crlf-lookalikes",
+      "op": "read",
+      "fixture": "pom/qa_journal/edge-crlf-lookalikes.qa.md",
+      "expected": "pom/qa_journal/edge-crlf-lookalikes.qa.md.json",
+      "description": "CRLF, angle brackets in the metadata, quoted lines that look like markup, empty texts"
+    },
+    {
+      "id": "qa-journal-round-trip-edge-basic",
+      "op": "roundTrip",
+      "fixture": "pom/qa_journal/edge-basic.qa.md",
+      "description": "written back byte for byte (an unchanged file is not rewritten): the preamble and one block of each kind"
+    },
+    {
+      "id": "qa-journal-round-trip-edge-crlf-lookalikes",
+      "op": "roundTrip",
+      "fixture": "pom/qa_journal/edge-crlf-lookalikes.qa.md",
+      "description": "written back byte for byte (an unchanged file is not rewritten): CRLF, angle brackets in the metadata, quoted lines that look like markup, empty texts"
+    },
+    {
+      "id": "qa-journal-reject-kind",
+      "op": "reject",
+      "fixture": "pom/qa_journal/reject-kind.qa.md",
+      "error": {
+        "code": "enumValue",
+        "path": "/entries/0/kind"
+      },
+      "description": "a block kind that is none of question, answer, answerGiven, decision"
+    }
+  ]
+}

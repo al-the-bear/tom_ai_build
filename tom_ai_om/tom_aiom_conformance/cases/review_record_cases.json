@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "review_record",
+  "cases": [
+    {
+      "id": "review-record-read-edge-round1-failed",
+      "op": "read",
+      "fixture": "pom/review_record/edge-round1-failed.review.md",
+      "expected": "pom/review_record/edge-round1-failed.review.md.json",
+      "description": "a failed first round: a range on main, every result, a finding with its required change"
+    },
+    {
+      "id": "review-record-read-edge-round2",
+      "op": "read",
+      "fixture": "pom/review_record/edge-round2.review.md",
+      "expected": "pom/review_record/edge-round2.review.md.json",
+      "description": "a passed second round: a range on a branch, an escaped pipe, earlier findings"
+    },
+    {
+      "id": "review-record-round-trip-edge-round1-failed",
+      "op": "roundTrip",
+      "fixture": "pom/review_record/edge-round1-failed.review.md",
+      "description": "written back byte for byte (an unchanged file is not rewritten): a failed first round: a range on main, every result, a finding with its required change"
+    },
+    {
+      "id": "review-record-round-trip-edge-round2",
+      "op": "roundTrip",
+      "fixture": "pom/review_record/edge-round2.review.md",
+      "description": "written back byte for byte (an unchanged file is not rewritten): a passed second round: a range on a branch, an escaped pipe, earlier findings"
+    },
+    {
+      "id": "review-record-reject-verdict",
+      "op": "reject",
+      "fixture": "pom/review_record/reject-verdict.review.md",
+      "error": {
+        "code": "enumValue",
+        "path": "/verdict"
+      },
+      "description": "a verdict that is none of passed, failed, inconclusive"
+    }
+  ]
+}

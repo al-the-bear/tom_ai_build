@@ -508,3 +508,19 @@ pairs:
         keyword: minimum
         reason: >-
           the vocabulary has no bounds on a number list's elements yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture value lies inside them, so no verdict changes
+  # The Q&A trail (04a_agkit6). No guard example files.
+  - generated: pom/qa_trail.schema.json
+    handKept: .tom/json-schema/ai/qa-trail.schema.json
+    fixtures: [pom/qa_trail]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+    allowed:
+      - path: /properties/format
+        keyword: type
+        reason: >-
+          `format` is a bare `const`; the vocabulary writes the constant with `type: string` beside it, which admits the same value

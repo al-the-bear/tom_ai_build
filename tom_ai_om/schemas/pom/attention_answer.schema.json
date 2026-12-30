@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AttentionAnswer",
+  "description": "The user's click on an item, `answers/<id>.json`, written by the window. A waiting program polls for the file (once\na second is enough), acts on it and then closes its item.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "The id of the item answered (the file name without `.json`).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$"
+    },
+    "action": {
+      "description": "The action's id, or `dismiss` when the user dismissed the item.",
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "description": "When the user clicked, an ISO time.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "by": {
+      "description": "Who answered.",
+      "$ref": "#/$defs/AttentionAnswerBy"
+    }
+  },
+  "required": [
+    "id",
+    "action",
+    "at",
+    "by"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "AttentionAnswerBy": {
+      "description": "Who answered: the window clicked, its host, and the remote device when the click came through the remote view.",
+      "type": "object",
+      "properties": {
+        "window": {
+          "description": "The window id of the window that was clicked.",
+          "type": "string"
+        },
+        "host": {
+          "description": "The host name of that window's machine (`os.hostname()`).",
+          "type": "string"
+        },
+        "device": {
+          "description": "The remote device the click came from (the remote view; src/handlers/entryActionRunner.ts).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "window",
+        "host"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

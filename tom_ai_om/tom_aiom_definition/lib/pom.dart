@@ -6,6 +6,8 @@ library;
 
 export 'src/pom/pom.dart';
 export 'src/pom/aspect.dart';
+export 'src/pom/journal_records.dart';
+export 'src/pom/journals.dart';
 export 'src/pom/process.dart';
 export 'src/pom/quest_record.dart';
 export 'src/pom/role.dart';

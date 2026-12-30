@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "leases": [
+    {
+      "id": "l-2026-12-30T08:00:00Z-host1-ab12",
+      "resources": [
+        "git://github.com/owner1/repo1#package1/",
+        "git://github.com/owner1/repo1#package2/README.md"
+      ],
+      "purpose": "work",
+      "holder": {
+        "machine": "host1",
+        "window": "w-0a1b2c3d",
+        "quest": "quest1",
+        "run": "default",
+        "item": "11111111-2222-3333-4444-555555555555",
+        "todo": "todo1_aaaa-first",
+        "group": "group1_aaaa-work",
+        "feature": null
+      },
+      "claimedAt": "2026-12-30T08:00:00.123Z",
+      "renewedAt": "2026-12-30T08:15:00.456Z"
+    },
+    {
+      "id": "l-2026-12-30T09:00:00Z-host2-cd34",
+      "resources": [
+        "git://github.com/owner1/repo1@release/1.2.0"
+      ],
+      "purpose": "merge",
+      "holder": {
+        "machine": "host2",
+        "window": "w-4e5f6a7b",
+        "quest": "quest1",
+        "run": "rel-product1-1_2_0",
+        "item": "66666666-7777-8888-9999-000000000000",
+        "todo": null,
+        "group": null,
+        "feature": null
+      },
+      "claimedAt": "2026-12-30T09:00:00.000Z",
+      "renewedAt": "2026-12-30T09:00:00.000Z"
+    }
+  ]
+}

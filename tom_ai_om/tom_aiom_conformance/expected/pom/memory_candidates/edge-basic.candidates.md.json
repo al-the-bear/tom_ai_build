@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "host": "host1.local",
+      "session": "default@default",
+      "targetFile": "facts.md",
+      "text": "The export format is YAML.",
+      "ts": "2026-12-02T10:00:00.000Z"
+    },
+    {
+      "host": "host1.local",
+      "session": "chat",
+      "targetFile": "facts-model1.md",
+      "text": "Answers stay short.",
+      "ts": "2026-12-01T09:00:00.000Z"
+    }
+  ]
+}

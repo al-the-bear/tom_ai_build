@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AttentionSeen",
+  "description": "The windows' read marker, `seen.json`: the items created after it are counted new. Moved up only, never back.",
+  "type": "object",
+  "properties": {
+    "seen": {
+      "description": "The `created` time of the newest item shown, an ISO time.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "seen"
+  ],
+  "additionalProperties": true
+}

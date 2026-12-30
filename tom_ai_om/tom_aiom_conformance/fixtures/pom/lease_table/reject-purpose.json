@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "leases": [
+    {
+      "id": "l-2026-12-30T11:00:00Z-host1-gh78",
+      "resources": ["git://github.com/owner1/repo1"],
+      "purpose": "read",
+      "holder": { "machine": "host1", "window": "w-0a1b2c3d", "quest": "quest1", "run": "default", "item": null, "todo": null, "group": null, "feature": null },
+      "claimedAt": "2026-12-30T11:00:00.000Z",
+      "renewedAt": "2026-12-30T11:00:00.000Z"
+    }
+  ]
+}

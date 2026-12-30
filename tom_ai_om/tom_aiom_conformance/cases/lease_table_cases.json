@@ -1,0 +1,56 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "lease_table",
+  "cases": [
+    {
+      "id": "lease-table-read-edge-empty",
+      "op": "read",
+      "fixture": "pom/lease_table/edge-empty.json",
+      "expected": "pom/lease_table/edge-empty.json.json",
+      "description": "a table without leases"
+    },
+    {
+      "id": "lease-table-read-edge-release-lease",
+      "op": "read",
+      "fixture": "pom/lease_table/edge-release-lease.json",
+      "expected": "pom/lease_table/edge-release-lease.json.json",
+      "description": "a release lease"
+    },
+    {
+      "id": "lease-table-read-edge-two-leases",
+      "op": "read",
+      "fixture": "pom/lease_table/edge-two-leases.json",
+      "expected": "pom/lease_table/edge-two-leases.json.json",
+      "description": "two leases, one claimed with resources in two repositories"
+    },
+    {
+      "id": "lease-table-round-trip-edge-empty",
+      "op": "roundTrip",
+      "fixture": "pom/lease_table/edge-empty.json",
+      "description": "written back byte for byte (an unchanged file is not rewritten): a table without leases"
+    },
+    {
+      "id": "lease-table-round-trip-edge-release-lease",
+      "op": "roundTrip",
+      "fixture": "pom/lease_table/edge-release-lease.json",
+      "description": "written back byte for byte (an unchanged file is not rewritten): a release lease"
+    },
+    {
+      "id": "lease-table-round-trip-edge-two-leases",
+      "op": "roundTrip",
+      "fixture": "pom/lease_table/edge-two-leases.json",
+      "description": "written back byte for byte (an unchanged file is not rewritten): two leases, one claimed with resources in two repositories"
+    },
+    {
+      "id": "lease-table-reject-purpose",
+      "op": "reject",
+      "fixture": "pom/lease_table/reject-purpose.json",
+      "error": {
+        "code": "enumValue",
+        "path": "/leases/0/purpose"
+      },
+      "description": "a lease purpose that is none of work, merge"
+    }
+  ]
+}

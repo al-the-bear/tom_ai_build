@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "host_trail",
+  "cases": [
+    {
+      "id": "host-trail-read-edge-basic",
+      "op": "read",
+      "fixture": "pom/host_trail/edge-basic.trail.md",
+      "expected": "pom/host_trail/edge-basic.trail.md.json",
+      "description": "two turns, an empty profile and model, a body with a heading and a list"
+    },
+    {
+      "id": "host-trail-read-edge-crlf-escaped",
+      "op": "read",
+      "fixture": "pom/host_trail/edge-crlf-escaped.trail.md",
+      "expected": "pom/host_trail/edge-crlf-escaped.trail.md.json",
+      "description": "CRLF line ends, escaped marker lines in a fenced block, an empty answer"
+    },
+    {
+      "id": "host-trail-round-trip-edge-basic",
+      "op": "roundTrip",
+      "fixture": "pom/host_trail/edge-basic.trail.md",
+      "description": "written back byte for byte (an unchanged file is not rewritten): two turns, an empty profile and model, a body with a heading and a list"
+    },
+    {
+      "id": "host-trail-round-trip-edge-crlf-escaped",
+      "op": "roundTrip",
+      "fixture": "pom/host_trail/edge-crlf-escaped.trail.md",
+      "description": "written back byte for byte (an unchanged file is not rewritten): CRLF line ends, escaped marker lines in a fenced block, an empty answer"
+    },
+    {
+      "id": "host-trail-reject-no-id",
+      "op": "reject",
+      "fixture": "pom/host_trail/reject-no-id.trail.md",
+      "error": {
+        "code": "required",
+        "path": "/entries/0/id"
+      },
+      "description": "a turn without its id (a turn is addressed by it)"
+    }
+  ]
+}

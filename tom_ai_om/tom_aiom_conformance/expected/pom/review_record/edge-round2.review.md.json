@@ -1,0 +1,75 @@
+{
+  "at": "2026-12-06T09:30:00.000Z",
+  "checks": [
+    {
+      "check": "completeness",
+      "note": "a | b — a pipe in a note",
+      "result": "passed"
+    },
+    {
+      "check": "correctness",
+      "note": "ok",
+      "result": "passed"
+    },
+    {
+      "check": "analysis",
+      "note": "ok",
+      "result": "passed"
+    },
+    {
+      "check": "tests",
+      "note": "ok",
+      "result": "passed"
+    },
+    {
+      "check": "documentation",
+      "note": "ok",
+      "result": "passed"
+    },
+    {
+      "check": "scope",
+      "note": "ok",
+      "result": "passed"
+    },
+    {
+      "check": "commits",
+      "note": "ok",
+      "result": "passed"
+    }
+  ],
+  "earlierFindings": [
+    {
+      "id": "R1-1",
+      "status": "fixed",
+      "text": "The export drops empty lists."
+    },
+    {
+      "id": "R1-2",
+      "status": "still open",
+      "text": "The log line is long."
+    }
+  ],
+  "findings": [],
+  "quest": "quest1",
+  "ranges": [
+    {
+      "branch": "release/1.2.0",
+      "byOthers": 1,
+      "commits": 1,
+      "from": "0011223344",
+      "on": "branch",
+      "repository": "repo1/code",
+      "to": "5566778899"
+    },
+    {
+      "commits": 0,
+      "from": "aabbccddee",
+      "on": "main",
+      "repository": "repo2",
+      "to": "ffeeddccbb"
+    }
+  ],
+  "round": 2,
+  "unit": "05_grp1_quest1-export",
+  "verdict": "passed"
+}

@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "attention_seen",
+  "cases": [
+    {
+      "id": "attention-seen-read-edge-seen",
+      "op": "read",
+      "fixture": "pom/attention_seen/edge-seen.json",
+      "expected": "pom/attention_seen/edge-seen.json.json",
+      "description": "when the user last saw the list"
+    },
+    {
+      "id": "attention-seen-round-trip-edge-seen",
+      "op": "roundTrip",
+      "fixture": "pom/attention_seen/edge-seen.json",
+      "description": "written back byte for byte (an unchanged file is not rewritten): when the user last saw the list"
+    },
+    {
+      "id": "attention-seen-reject-seen-number",
+      "op": "reject",
+      "fixture": "pom/attention_seen/reject-seen-number.json",
+      "error": {
+        "code": "typeMismatch",
+        "path": "/seen"
+      },
+      "description": "a seen time that is a number"
+    }
+  ]
+}

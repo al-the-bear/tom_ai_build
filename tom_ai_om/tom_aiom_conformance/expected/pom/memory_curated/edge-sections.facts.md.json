@@ -1,0 +1,29 @@
+{
+  "factEntries": [
+    {
+      "host": "host1.local",
+      "text": "The build runs from the project folder.",
+      "ts": "2026-12-01T09:00:00.000Z"
+    }
+  ],
+  "sections": [
+    {
+      "body": "Facts every session of quest1 should know."
+    },
+    {
+      "body": "- 2026-12-01T09:00:00.000Z [host1.local] The build runs from the project folder.\n- Plain bullets are text, not entries.\n\n```bash\n## a comment inside fenced code, not a section\nmake all\n```",
+      "heading": "Build",
+      "occurrence": 0
+    },
+    {
+      "body": "A second section with the same heading (occurrence 1).",
+      "heading": "Build",
+      "occurrence": 1
+    },
+    {
+      "body": "",
+      "heading": "Empty section",
+      "occurrence": 0
+    }
+  ]
+}

@@ -6,7 +6,7 @@ The conformance suite of the Tom AI Object Models: the shared fixtures, their ex
 
 | Folder | Holds |
 | --- | --- |
-| `fixtures/<model>/<concept>/` | Input files: copies of real files, scrubbed (host names, user names and absolute paths as placeholders, free text replaced by text of the same shape, ids and YAML structure kept), and hand-written edge cases. Stored with their original line endings (`.gitattributes`: `fixtures/** -text`). |
+| `fixtures/<model>/<concept>/` | Input files: copies of real files, scrubbed (host names, user names and absolute paths as placeholders, free text replaced by text of the same shape, ids and YAML structure kept), and hand-written edge cases. Stored with their original line endings (`.gitattributes`: `fixtures/** -text`). Markdown style rules do not apply to them (`fixtures/.markdownlint-cli2.yaml`). |
 | `expected/<model>/<concept>/<fixture>.json` | The canonical JSON a reader produces: the record in the definition's JSON form, keys sorted, every unknown field kept under its name. Also the expected files of round-trip and edit cases. |
 | `cases/<concept>_cases.json` | The case table of one concept (format below). |
 | `drivers/dart/` | The Dart driver: a test package that reads every case table and reports (`testkit :test`). |

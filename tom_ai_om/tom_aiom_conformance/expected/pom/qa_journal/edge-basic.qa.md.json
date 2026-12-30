@@ -1,0 +1,56 @@
+{
+  "entries": [
+    {
+      "choices": [
+        "YAML",
+        "JSON"
+      ],
+      "host": "host1",
+      "id": "qmb1x2y3-a1b2c",
+      "kind": "question",
+      "questions": [
+        "Which format should the export use?\n\nThe importer reads both."
+      ],
+      "run": "default",
+      "session": "default@default",
+      "time": "2026-12-01T09:05:00.000Z",
+      "title": "Which format?",
+      "tool": "tomAi_askUser"
+    },
+    {
+      "answer": "YAML",
+      "host": "host1",
+      "id": "amb1x2z9-a1b2d",
+      "kind": "answer",
+      "questionId": "qmb1x2y3-a1b2c",
+      "run": "default",
+      "session": "default@default",
+      "source": "vscode",
+      "time": "2026-12-01T09:07:30.000Z",
+      "title": "Which format?",
+      "tool": "tomAi_askUser"
+    },
+    {
+      "answer": "Into `out/export.yaml`.",
+      "answerId": "ans-001",
+      "host": "host1",
+      "id": "qmb1x3a0-a1b2e",
+      "kind": "answerGiven",
+      "suggestedPrompts": [
+        "Open the export"
+      ],
+      "time": "2026-12-01T09:10:00.000Z",
+      "title": "Where the export goes",
+      "userQuestion": "Where does the export go?"
+    },
+    {
+      "details": "- **From:** implement\n- **To:** review",
+      "host": "host1",
+      "id": "dmb1x4b1-a1b2f",
+      "kind": "decision",
+      "run": "run1",
+      "time": "2026-12-01T09:12:00.000Z",
+      "title": "Jump to step review"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "host": "host1.local",
+      "targetFile": "facts.md",
+      "text": "Extracted outside any session (empty session).",
+      "ts": "2026-12-03T12:00:00+01:00"
+    },
+    {
+      "host": "host1.local",
+      "session": "default@run1",
+      "targetFile": "notes}file.md",
+      "text": "A percent-encoded file: \"notes}file.md\".",
+      "ts": "2026-12-03T10:00:00.123Z"
+    },
+    {
+      "host": "legacy",
+      "text": "A line without the prefix: no session, no target file.",
+      "ts": "2026-12-02T08:00:00Z"
+    }
+  ]
+}

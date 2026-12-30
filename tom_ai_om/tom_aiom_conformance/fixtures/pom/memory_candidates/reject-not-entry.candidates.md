@@ -1,0 +1,2 @@
+- 2026-12-04T09:00:00.000Z [host1.local] {session=default@default file=facts.md} A good candidate.
+- 2026-12-04T09:00:00.000Z host1.local {session=default@default file=facts.md} The host has no brackets.

@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.al-the-bear.dev/schemas/ai/qa-trail.schema.json",
+  "title": "QaTrail",
+  "$comment": "schema version 1",
+  "description": "_ai/quests/<quest>/question_and_answers/<yyyymmdd_hhmmss>_<description>.qa.yaml: one ask (tomAi_askUser, tomAi_askUserPicker, tomAi_askInMdBrowser, an intercepted AskUserQuestion, a message into a waiting turn) or one answer of tomAi_answerUser. Written by the host that asked or answered (src/utils/qaTrail.ts); an ask's file is written when it opens and completed when it resolves. Only its host rewrites it.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "tom-qa-trail"
+    },
+    "formatVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "id": {
+      "description": "The entry's id: the Q&A journal's block id (q-<request id> for an ask, g-… for an answer).",
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "description": "question: an ask put to the user; answer: an answer of tomAi_answerUser.",
+      "type": "string",
+      "enum": [
+        "question",
+        "answer"
+      ]
+    },
+    "status": {
+      "description": "A question: open until it resolves, then answered (by the user) or closed (timed out, cancelled, the panel closed). An answer: given.",
+      "type": "string",
+      "enum": [
+        "open",
+        "answered",
+        "closed",
+        "given"
+      ]
+    },
+    "quest": {
+      "type": "string",
+      "minLength": 1
+    },
+    "host": {
+      "description": "The machine that wrote it; only it rewrites the file.",
+      "type": "string",
+      "minLength": 1
+    },
+    "run": {
+      "description": "The process run of the asking (answering) turn.",
+      "type": "string",
+      "minLength": 1
+    },
+    "session": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "todo": {
+      "description": "The todo the asking (answering) queue item ran, when it ran one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "queueItem": {
+      "description": "The queue item of the asking (answering) turn.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tool": {
+      "description": "The tool that asked or answered.",
+      "type": "string",
+      "minLength": 1
+    },
+    "time": {
+      "description": "ISO time it was asked (given).",
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "questions": {
+      "description": "A question's texts, in order, with their question blocks (an MD Browser ask: the document's path).",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "choices": {
+      "description": "The choices offered (button / item labels).",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "document": {
+      "description": "An MD Browser ask's document: as shown, and as answered when it still existed (the file itself may be deleted).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QaTrailDocument"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "answer": {
+      "description": "A question's resolution.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QaTrailAnswer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "userQuestion": {
+      "description": "An answer's: the user's question, quoted.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "text": {
+      "description": "An answer's text, Markdown.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "suggestedPrompts": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/QaTrailSuggestedPrompt"
+      }
+    },
+    "suggestedTodos": {
+      "description": "<quest>/<id> — <title> of each suggested todo.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "id",
+    "kind",
+    "status",
+    "quest",
+    "host",
+    "run",
+    "tool",
+    "time",
+    "title"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "QaTrailAnswer": {
+      "description": "A question's resolution.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "What came back, verbatim (a timeout's fallback included).",
+          "type": "string"
+        },
+        "by": {
+          "description": "Who or what resolved it: vscode, telegram, timeout, cancel, queue item, …",
+          "type": "string"
+        },
+        "at": {
+          "description": "ISO time.",
+          "type": "string"
+        },
+        "outcome": {
+          "description": "What the answer set off: the prompt it queued, the process move.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "text",
+        "by",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "QaTrailDocument": {
+      "description": "An MD Browser ask's document: as shown, and as answered when it still existed (the file itself may be deleted).",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "answeredText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "truncated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "QaTrailSuggestedPrompt": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

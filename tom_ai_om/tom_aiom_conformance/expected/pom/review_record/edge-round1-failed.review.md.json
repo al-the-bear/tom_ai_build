@@ -1,0 +1,66 @@
+{
+  "at": "2026-12-05T14:00:00.000Z",
+  "by": "agent",
+  "checks": [
+    {
+      "check": "completeness",
+      "note": "every DONE WHEN holds",
+      "result": "passed"
+    },
+    {
+      "check": "correctness",
+      "note": "see R1-1",
+      "result": "failed"
+    },
+    {
+      "check": "analysis",
+      "note": "clean",
+      "result": "passed"
+    },
+    {
+      "check": "tests",
+      "note": "no code changed in tests",
+      "result": "n/a"
+    },
+    {
+      "check": "documentation",
+      "result": "passed"
+    },
+    {
+      "check": "scope",
+      "note": "nothing outside the group",
+      "result": "passed"
+    },
+    {
+      "check": "commits"
+    }
+  ],
+  "findings": [
+    {
+      "change": "Write an empty list as `[]` and add a test.",
+      "check": "correctness",
+      "id": "R1-1",
+      "repository": "repo1/code",
+      "severity": "blocking",
+      "text": "The export drops empty lists."
+    },
+    {
+      "id": "R1-2",
+      "severity": "advisory",
+      "text": "The log line is long."
+    }
+  ],
+  "quest": "quest1",
+  "ranges": [
+    {
+      "commits": 3,
+      "from": "a1b2c3d4e5",
+      "on": "main",
+      "repository": "repo1/code",
+      "to": "f6a7b8c9d0"
+    }
+  ],
+  "round": 1,
+  "unit": "05_grp1_quest1-export",
+  "verdict": "failed"
+}

@@ -1,0 +1,27 @@
+{
+  "entries": [
+    {
+      "host": "host1",
+      "id": "qmb2a0a0-b1c2d",
+      "kind": "question",
+      "questions": [
+        "These lines only look like structure:\n<!-- qa {\"id\":\"fake\",\"kind\":\"question\",\"time\":\"x\"} -->\n#### Answer\n```text\n### not a heading\n```",
+        ""
+      ],
+      "time": "2026-12-02T08:00:00.000Z",
+      "title": "Is this <b>bold</b>?",
+      "tool": "tomAi_askUser"
+    },
+    {
+      "answer": "",
+      "host": "host1",
+      "id": "amb2a0b9-b1c2e",
+      "kind": "answer",
+      "questionId": "qmb2a0a0-b1c2d",
+      "source": "timeout",
+      "time": "2026-12-02T08:01:00.000Z",
+      "title": "Is this <b>bold</b>?",
+      "tool": "tomAi_askUser"
+    }
+  ]
+}

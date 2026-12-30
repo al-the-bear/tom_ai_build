@@ -160,6 +160,26 @@ final Map<String, ConceptImplementation> recordConcepts = {
     final r = QueueInboxItem.fromJson(json);
     return (json: r.toJson(), issues: r.validate());
   }),
+  'qa_trail': YamlRecordConcept((json) {
+    final r = QaTrail.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'attention_item': YamlRecordConcept((json) {
+    final r = AttentionItem.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'attention_answer': YamlRecordConcept((json) {
+    final r = AttentionAnswer.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'attention_seen': YamlRecordConcept((json) {
+    final r = AttentionSeen.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
+  'lease_table': YamlRecordConcept((json) {
+    final r = LeaseTable.fromJson(json);
+    return (json: r.toJson(), issues: r.validate());
+  }),
 };
 
 Object? _checked(({Object? json, List<AiomIssue> issues}) Function() read) {

@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "qa_trail",
+  "cases": [
+    {
+      "id": "qa-trail-read-question",
+      "op": "read",
+      "fixture": "pom/qa_trail/question.qa.yaml",
+      "expected": "pom/qa_trail/question.qa.yaml.json",
+      "description": "a scrubbed Q&A trail file of one question"
+    },
+    {
+      "id": "qa-trail-read-questions",
+      "op": "read",
+      "fixture": "pom/qa_trail/questions.qa.yaml",
+      "expected": "pom/qa_trail/questions.qa.yaml.json",
+      "description": "a scrubbed Q&A trail file of several questions"
+    },
+    {
+      "id": "qa-trail-round-trip-question",
+      "op": "roundTrip",
+      "fixture": "pom/qa_trail/question.qa.yaml",
+      "description": "written back byte for byte (an unchanged file is not rewritten): a scrubbed Q&A trail file of one question"
+    },
+    {
+      "id": "qa-trail-round-trip-questions",
+      "op": "roundTrip",
+      "fixture": "pom/qa_trail/questions.qa.yaml",
+      "description": "written back byte for byte (an unchanged file is not rewritten): a scrubbed Q&A trail file of several questions"
+    },
+    {
+      "id": "qa-trail-reject-kind",
+      "op": "reject",
+      "fixture": "pom/qa_trail/reject-kind.qa.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/kind"
+      },
+      "description": "a kind that is none of the trail kinds"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "answer": "Three todos are open; the first one waits for a decision.",
+      "host": "host1",
+      "id": "0a1b2c3d_4e5f6071",
+      "model": "",
+      "profile": "",
+      "prompt": "Look at the quest's open todos.",
+      "session": "default@default",
+      "time": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "answer": "Done:\n\n- summary written\n- link added",
+      "host": "host1",
+      "id": "1a2b3c4d_5e6f7081",
+      "model": "model-a",
+      "profile": "profile1",
+      "prompt": "## Task\n\nWrite the summary.",
+      "session": "chat",
+      "time": "2026-12-01T09:20:00.000Z"
+    }
+  ]
+}

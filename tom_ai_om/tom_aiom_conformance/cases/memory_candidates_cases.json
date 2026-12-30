@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "memory_candidates",
+  "cases": [
+    {
+      "id": "memory-candidates-read-edge-basic",
+      "op": "read",
+      "fixture": "pom/memory_candidates/edge-basic.candidates.md",
+      "expected": "pom/memory_candidates/edge-basic.candidates.md.json",
+      "description": "two candidates, newest first"
+    },
+    {
+      "id": "memory-candidates-read-edge-encoded",
+      "op": "read",
+      "fixture": "pom/memory_candidates/edge-encoded.candidates.md",
+      "expected": "pom/memory_candidates/edge-encoded.candidates.md.json",
+      "description": "an empty session, a time offset, a percent-encoded file, a blank line, a line without the prefix"
+    },
+    {
+      "id": "memory-candidates-round-trip-edge-basic",
+      "op": "roundTrip",
+      "fixture": "pom/memory_candidates/edge-basic.candidates.md",
+      "description": "written back byte for byte (an unchanged file is not rewritten): two candidates, newest first"
+    },
+    {
+      "id": "memory-candidates-round-trip-edge-encoded",
+      "op": "roundTrip",
+      "fixture": "pom/memory_candidates/edge-encoded.candidates.md",
+      "description": "written back byte for byte (an unchanged file is not rewritten): an empty session, a time offset, a percent-encoded file, a blank line, a line without the prefix"
+    },
+    {
+      "id": "memory-candidates-reject-not-entry",
+      "op": "reject",
+      "fixture": "pom/memory_candidates/reject-not-entry.candidates.md",
+      "error": {
+        "code": "parse",
+        "path": "/entries/1"
+      },
+      "description": "a line that is no `- <time> [<host>] <text>` entry line"
+    }
+  ]
+}

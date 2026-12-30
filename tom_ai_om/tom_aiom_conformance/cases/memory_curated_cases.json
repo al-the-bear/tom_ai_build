@@ -1,0 +1,20 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "memory_curated",
+  "cases": [
+    {
+      "id": "memory-curated-read-edge-sections",
+      "op": "read",
+      "fixture": "pom/memory_curated/edge-sections.facts.md",
+      "expected": "pom/memory_curated/edge-sections.facts.md.json",
+      "description": "a preamble, stamped and plain bullets, a fenced block with a heading line inside, a repeated heading, an empty section"
+    },
+    {
+      "id": "memory-curated-round-trip-edge-sections",
+      "op": "roundTrip",
+      "fixture": "pom/memory_curated/edge-sections.facts.md",
+      "description": "written back byte for byte (an unchanged file is not rewritten): a preamble, stamped and plain bullets, a fenced block with a heading line inside, a repeated heading, an empty section"
+    }
+  ]
+}

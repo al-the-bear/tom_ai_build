@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AttentionItem",
+  "description": "An item of the Needs-attention store: what needs the user — a CI run waiting on a stale lock, a command only the\nuser can run, a todo to queue. An open item is `items/<id>.json`, written by the script or agent that posts it; a\nclosed one `closed/<id>.json` (the extension and tom_build_base write it with `closed: true` and `updated`, then\nremove the file from `items/`). An item with `closed: true` is closed wherever it lies. A reader ignores keys it\ndoes not know; a file that does not read as an item is skipped (not deleted while younger than 30 days).",
+  "type": "object",
+  "properties": {
+    "version": {
+      "description": "The format version: `1`.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "id": {
+      "description": "The file name without `.json`: letters, digits, `.`, `_`, `-`, not starting with a dot, at most 128 characters.\nUnique on the machine; `att-<yymmdd>-<hhmmss>-<4 random>` is the form the extension makes.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$"
+    },
+    "created": {
+      "description": "When it was posted, an ISO time. The tab lists the newest first.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated": {
+      "description": "When it last changed.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "source": {
+      "description": "Where it comes from.",
+      "$ref": "#/$defs/AttentionSource"
+    },
+    "title": {
+      "description": "One line: what needs the user.",
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "description": "The details, Markdown.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "contentMediaType": "text/markdown"
+    },
+    "mode": {
+      "description": "`notify` (the default): for later review, in the Needs attention tab. `wait`: a program waits for the answer — a\nquestion of the Questions tab, its run waiting for the user.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "notify",
+        "wait",
+        null
+      ],
+      "default": "notify"
+    },
+    "actions": {
+      "description": "The buttons, in order. Dismiss is always there and is not listed.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/AttentionAction"
+      }
+    },
+    "closed": {
+      "description": "`true`: the item is closed. A reader treats it as closed wherever it lies.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "todos": {
+      "description": "The ids of the todos the user created from the item with the Q&A editor's Create todo…, written by the window:\nthe item was taken up. A program does not write it.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "created",
+    "source",
+    "title"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "AttentionAction": {
+      "description": "A button of an item: `{id, label, kind, ...}`, the Q&A editor's one action set every kind of entry carries\n(src/utils/entryActions.ts). Dismiss is always there and is not listed.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Letters, digits, `.`, `_`, `-` (at most 128), not starting with a dot; unique in its item; never `dismiss`\n(reserved).",
+          "type": "string",
+          "pattern": "^(?!dismiss$)[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$"
+        },
+        "label": {
+          "description": "The button's text.",
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "description": "What a click does: `answer` only records the click; `run` runs `command` in a terminal of the clicked window;\n`copy` copies `command`; `queueTodo` queues `todo`; `sendPrompt` / `sendToQuestMaster` queue `prompt`;\n`suggestTodo` / `fileIntoGroup` add the todo `record`.",
+          "type": "string",
+          "enum": [
+            "suggestTodo",
+            "fileIntoGroup",
+            "queueTodo",
+            "sendPrompt",
+            "sendToQuestMaster",
+            "answer",
+            "run",
+            "copy"
+          ]
+        },
+        "command": {
+          "description": "`run` / `copy`: the command line.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd": {
+          "description": "`run`: the folder it runs in.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shell": {
+          "description": "`run`: the shell the terminal starts (default the user's).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "todo": {
+          "description": "`queueTodo`: `<quest>/<todo id>`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "prompt": {
+          "description": "`sendPrompt` / `sendToQuestMaster`: the prompt.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quest": {
+          "description": "The quest it goes to (default the entry's, else the window's).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "description": "`queueTodo` / `sendPrompt`: the run preselected (default the entry's).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "position": {
+          "description": "`queueTodo` / `sendPrompt` / `sendToQuestMaster`: the queue place preselected (default `end`; a todo: the\nqueue-place switch).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "end",
+            "top",
+            "next",
+            null
+          ]
+        },
+        "record": {
+          "description": "`suggestTodo` / `fileIntoGroup`: the complete todo record, as tomAi_createQuestTodo takes it (with its `id`).",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {}
+        },
+        "file": {
+          "description": "`suggestTodo`: the todo file it names in its quest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group": {
+          "description": "`fileIntoGroup`: the group todo it joins; unset: picked.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "run"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "copy"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "queueTodo"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "todo"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "sendPrompt"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "prompt"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "sendToQuestMaster"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "prompt"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "suggestTodo"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "record"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "fileIntoGroup"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "record"
+            ]
+          }
+        }
+      ]
+    },
+    "AttentionSource": {
+      "description": "Where an item comes from: the host it was posted on and, as known, the quest, run, program, folder and process.",
+      "type": "object",
+      "properties": {
+        "host": {
+          "description": "The short host name of the machine the item was posted on.",
+          "type": "string"
+        },
+        "quest": {
+          "description": "The quest the item belongs to; a `wait` item is listed under it in the Questions tab.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "description": "The process run of [quest]; with it a `wait` item makes that run wait for the user.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "script": {
+          "description": "The program's name (`tomAi_needsAttention` for an agent).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd": {
+          "description": "The folder the program ran in.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pid": {
+          "description": "The program's process id.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "host"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

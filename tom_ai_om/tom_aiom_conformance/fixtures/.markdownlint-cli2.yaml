@@ -1,0 +1,10 @@
+# The fixtures are test data in the exact formats the workspace's writers produce (trail and Q&A journal entry blocks,
+# memory files, review records, document headers), byte for byte; Markdown style rules do not apply to them. The rules
+# the workspace's configuration sets explicitly are turned off by name as well (an explicit setting outranks
+# `default`).
+config:
+  default: false
+  MD010: false
+  MD024: false
+  MD033: false
+  MD060: false
