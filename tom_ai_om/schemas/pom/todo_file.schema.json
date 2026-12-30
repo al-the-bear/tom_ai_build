@@ -1,0 +1,2045 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.3/todo.schema.json",
+  "title": "TodoFile",
+  "$comment": "schema version 1.3",
+  "description": "Schema for YAML todo files used in the Tom workspace. OPTIONAL MEANS OMITTED-OR-NULL. Every optional field admits an explicit `null` alongside its own type, and the two say the same thing: this todo has no value for it. Only the three required keys on a todo (`id`, `description`, `status`) refuse null, because there a null is a real error rather than an absence. The reason is the writers: hand-authored and MCP-written todos omit what they do not set, but the VS Code todo panel serialises every field it knows about and fills the unset ones with null, so a UI edit to one todo would otherwise plant violations that block an unrelated commit -- the pre-commit guard validates the whole staged file. Modelling optionality as key-absence alone made that a recurring break, one field at a time (`completed_date`, `completed_by`, then `title`), so the tolerance is stated for the whole shape rather than for the fields that have failed so far. `reference` is the deliberate exception: its `path` / `url` / `description` are held by an `anyOf`, so a present-but-null key there would satisfy a constraint it does not actually meet.",
+  "type": "object",
+  "properties": {
+    "quest": {
+      "description": "Quest ID this todo list is associated with",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scope": {
+      "description": "Global scope for all todos in this file",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TodoScope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "references": {
+      "description": "Global references relevant to all todos",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/TodoReference"
+      }
+    },
+    "created": {
+      "description": "Date the todo file was created (YYYY-MM-DD)",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "updated": {
+      "description": "Date the todo file was last updated (YYYY-MM-DD)",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "author": {
+      "description": "Author of the todo file",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "todos": {
+      "description": "List of todo items; an entry with `ref` is a reference entry (`$defs/pointer`).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TodoRecord"
+      }
+    }
+  },
+  "required": [
+    "todos"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "TodoAddress": {
+      "description": "A person or channel a todo is assigned to.",
+      "type": "object",
+      "properties": {
+        "address": {
+          "description": "The email address or messaging handle, as written.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The display name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contact": {
+          "description": "The contact record: `[<contacts document>]#<UID>`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "TodoChatVariables": {
+      "description": "Chat variables set in the todo's run while it runs: `values` maps a custom chat variable's name to its value; with `restore` (default true) each goes back to its previous value — or is removed when it had none — when the todo's iteration ends, `false` keeps them as set. The standard chat variable `todo` holds `<quest>/<id>` while the todo runs either way.",
+      "type": "object",
+      "properties": {
+        "restore": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoDecision": {
+      "description": "A decision a todo still needs: the open question behind a `decision-needed` status.",
+      "type": "object",
+      "properties": {
+        "summary": {
+          "description": "One line naming what has to be decided. Shown when the entry is collapsed, so it must be identifiable on its own.",
+          "type": "string"
+        },
+        "decision_needed": {
+          "description": "The full question: its context and the options.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision": {
+          "description": "The user's answer. Absent until they give one — that absence is what makes the decision open.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actions": {
+          "description": "Buttons on the decision in the Q&A editor's Decisions tab (the editor's one action set): an `answer` action writes its label as the decision; `suggestTodo`, `fileIntoGroup`, `queueTodo`, `sendPrompt`, `sendToQuestMaster`, `run` and `copy` act as on every Q&A entry.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoDecisionAction"
+          }
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "TodoDecisionAction": {
+      "description": "A button a decision offers in the Q&A editor: what clicking it does.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "suggestTodo",
+            "fileIntoGroup",
+            "queueTodo",
+            "sendPrompt",
+            "sendToQuestMaster",
+            "answer",
+            "run",
+            "copy"
+          ]
+        },
+        "quest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "todo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "position": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "end",
+            "top",
+            "next",
+            null
+          ]
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shell": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "TodoFiledBy": {
+      "description": "Who filed this todo: the quest, process run, session and todo it was filed from, the queue item whose turn filed it (`item`, so a resend of that item lists what it filed already), and when (`yyyy-MM-ddTHH:MM` with `Z` or an offset). Every part is optional.",
+      "type": "object",
+      "properties": {
+        "quest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "todo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item": {
+          "description": "The queue item whose turn filed the todo.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoIssue": {
+      "description": "The issue extension of an `issue` item (build_tom issues_in_quests.md § 2.3). Its lifecycle runs in `processes` (the state-only process `issue`).",
+      "type": "object",
+      "properties": {
+        "severity": {
+          "description": "Default `normal`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "critical",
+            "high",
+            "normal",
+            "low",
+            null
+          ]
+        },
+        "report": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoIssueReport"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "labels": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "context": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root_cause": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resolution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duplicate_of": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*/[^/\\s]+$"
+        },
+        "change_items": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "pattern": "^[a-z][a-z0-9_]*@v?\\d[A-Za-z0-9._+-]*#[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[1-9]\\d*$"
+        },
+        "tests": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoIssueTests"
+          }
+        },
+        "mirror": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoIssueMirror"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "migrated_from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoIssueMigratedFrom"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoIssueMigratedFrom": {
+      "description": "Where an issue item was migrated from.",
+      "type": "object",
+      "properties": {
+        "repo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "number": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoIssueMirror": {
+      "description": "How an issue item mirrors its report.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoIssueReport": {
+      "description": "The external report an issue item mirrors.",
+      "type": "object",
+      "properties": {
+        "repo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "number": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoIssueTests": {
+      "description": "The regression tests an issue item names.",
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "module": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "scanned": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$"
+        },
+        "spec_sections": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "additionalProperties": false
+    },
+    "TodoMail": {
+      "description": "The mail extension: an item with it is an email. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+      "type": "object",
+      "properties": {
+        "message_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thread_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "in_reply_to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mail_references": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "sent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "received": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mailbox": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mail_flags": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoMembership": {
+      "description": "A group a todo is a member of.",
+      "type": "object",
+      "properties": {
+        "$ref": {
+          "description": "The list, journal or mindmap: `[<document>]#<id>`.",
+          "type": "string"
+        },
+        "order": {
+          "description": "The order key (a journal's entry date).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "$ref"
+      ],
+      "additionalProperties": false
+    },
+    "TodoOnDone": {
+      "description": "What happens when this todo is completed. `todos`: the targets (a bare id in this quest, `<quest>/<id>` in another). `action`: `unblock` sets the targets free (a group todo to `group`, any other to `not-started`, `decision-needed` with an open decision) without looking at their other conditions — a todo that must wait for its conditions names this one in its own `blocked_by` instead; `notify` sends the done notification to the quest and run in `filed_by` instead of the run that queued the todo. `instructions` are sent as a prompt to `quest` / `run`. `notify_prompt` is the done notification, sent to the run and session that queued the todo (the agent session that queued it with a tool, or the run and session chosen in the todo panel); without one the configured done-notification template is sent when the todo panel's Done notification box was on, or with `notify`. Every prompt is queued next in its run. For a group todo it all follows when its last member is completed. `report_to`: the document (`path#section`) the outcome is recorded in. `unblock` needs `todos`. Every part is optional.",
+      "type": "object",
+      "properties": {
+        "quest": {
+          "description": "The quest the instructions are sent to. Default: this todo's quest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "description": "The process run the instructions are sent to. Default: the run the todo is completed in (in another quest: its default run).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "todos": {
+          "description": "The targets of `unblock`: a bare id in this todo's quest, `<quest>/<id>` in another.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "action": {
+          "description": "The actions, in order. Absent: none.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "enum": [
+            "unblock",
+            "notify",
+            null
+          ]
+        },
+        "instructions": {
+          "description": "Sent as a prompt to `quest` / `run` when the todo is completed, with a header naming the todo and its answer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "finished_prompt": {
+          "description": "Always queued in the same quest and run, directly after the todo; for a group it is the group-finished prompt.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notify_prompt": {
+          "description": "The done notification: sent to the run that queued the todo; with `notify` to the filed-by quest and run. Unset: the configured template when allowed, else none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_to": {
+          "description": "The document, `path#section`, the outcome is recorded in.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoOnEvent": {
+      "description": "What happens when a todo meets an event (a status or flow move, a member added).",
+      "type": "object",
+      "properties": {
+        "when": {
+          "type": "string",
+          "enum": [
+            "status",
+            "flow",
+            "member_added"
+          ]
+        },
+        "flow": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instructions": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "when"
+      ],
+      "additionalProperties": false
+    },
+    "TodoPeople": {
+      "description": "The people extension. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoAddress"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoAddress"
+          }
+        },
+        "cc": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoAddress"
+          }
+        },
+        "bcc": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoAddress"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoProcessEntry": {
+      "description": "A process a todo carries: where it stands, its lane and its history.",
+      "type": "object",
+      "properties": {
+        "process": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "run": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "position": {},
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "TodoRecord": {
+      "description": "A single todo item",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique text identifier for the todo (lowercase letters, digits, hyphens and underscores; starts with a letter or a digit and holds at least one letter). A leading number names the todo's group and sorts it: `001_cleanup1_akki-x` is todo 1 of group `001_cleanup` (tom_todo_model tomTodoGroupOf; this pattern is its tomTodoIdPattern, held equal by the buildkit :check rule todos.model-schema). The five accented letters are the day-of-month codes 27-31 emitted by the mandatory `tomAi_generateIdPrefix` tool (a=2026.., a=Jan.., a=1..z=26 then ä ñ ö ß ü, a=00h..x=23h), so ids of the form `<baseId>_<prefix>-<description>` validate as generated. An issue item (`item_types` holding `issue`) has an issue id instead: `<KEY>-<date code><two letters>[<letter>]` (`$defs/issueId`, tom_todo_model `tomIssueIdPattern`). The pattern applies by the item's type (`allOf` below): the todo id pattern, or the issue id.",
+          "type": "string"
+        },
+        "ref": {
+          "description": "A reference entry (pointer) to a todo of another quest, `<quest>/<id>`: an entry with exactly `id` and `ref`, its id the record's (`$defs/pointer`). Never on a todo with other fields.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*/[^/\\s]+$"
+        },
+        "title": {
+          "description": "Short descriptive title (optional)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Full description of what needs to be done, as Markdown: CommonMark with the GitHub extensions (tables, task lists, strikethrough, autolinks).",
+          "type": "string"
+        },
+        "work_analysis": {
+          "description": "How the todo is done (Markdown): the description says what (ending with DONE WHEN), the notes how it went.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "Current status of the todo. `waiting-for-repeat`: a repeated todo (`repeat`) that was done and waits for its next repetition (`next_repeat`; a manual rule waits until it is repeated by hand); the repeated-todo controller moves it back to `not-started` when it is due. `decision-needed` means the `decisions` list holds at least one unanswered question: the todo cannot be started without guessing at it, and `prefix*` queue iteration refuses to run it. `group`: a todo group, not work itself — its members are listed in `comprised_of`; it becomes `completed` once every member is completed or cancelled, and `group` again when a member is reopened; `prefix*` queue iteration passes it. `none`: an item that is currently not treated as a todo (the item model's status for a section, a note or an idea); it stays out of the todo and reminder handling until it is given a todo status. `failed`: the todo's work did not succeed (typically set by a process's end, e.g. a negotiation refused); it is open and needs attention, a walk stops at it as at `decision-needed`, a todo it blocks stays blocked, and replanning sets it back to `not-started` or to `cancelled`.",
+          "type": "string",
+          "enum": [
+            "not-started",
+            "in-progress",
+            "blocked",
+            "completed",
+            "cancelled",
+            "decision-needed",
+            "failed",
+            "waiting-for-repeat",
+            "group",
+            "none"
+          ]
+        },
+        "priority": {
+          "description": "Priority level",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical",
+            null
+          ]
+        },
+        "due": {
+          "description": "Optional target/due date (YYYY-MM-DD). Shared todo-model field (Webwork C3 item due-date / DeepWork due date); date-only by design — timed obligations are appointments, not todos.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "estimate": {
+          "description": "Optional effort estimate as an ISO-8601 duration string (e.g. PT2H30M, P1D). Shared todo-model field used by DeepWork for slot sizing; required for a small todo tagged to a milestone.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Tags for filtering and categorization",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "product": {
+          "description": "The product the todo belongs to: a product id of the todo's quest (its `quest.yaml`). Required on a release todo and a candidates group; no default.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "release": {
+          "description": "On a release todo: the release it serves, `<product>@<version>` (e.g. `tom_uam@1.1.0`). A release has exactly one release todo.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_]*@v?\\d[A-Za-z0-9._+-]*$"
+        },
+        "release_phase": {
+          "description": "On a release phase todo: the id of the release process's phase it serves.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "change_item": {
+          "description": "The change item this todo is, `<product>@<version>#<change item id>`: the id of its entry in the release's `PRM` change set (`CHI-ITEM-<n>`), written when it is planned into a release's change set. The pattern accepts any list-item id; that it names an item of that release is the `PRM`'s check.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_]*@v?\\d[A-Za-z0-9._+-]*#[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[1-9]\\d*$"
+        },
+        "decisions": {
+          "description": "Open questions the user still has to answer before this todo can be started. An entry with no `decision` is unanswered; a todo holding one belongs in `status: decision-needed`. Archiving the todo copies this list into `decisions.<quest-id>.md` so the reasoning outlives the todo.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoDecision"
+          }
+        },
+        "references": {
+          "description": "Todo-specific references",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoReference"
+          }
+        },
+        "dependencies": {
+          "description": "IDs of todos that must be completed first",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocked_by": {
+          "description": "IDs of todos or quest/todo pairs that block this item",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocking": {
+          "description": "The reverse of blocked_by: the live todos whose blocked_by names this one, as their id in the same quest or quest/todo from another. Derived, never written by hand: the extension's todo writers keep it in step with blocked_by after every write, and validate_todo_corpus.py reports a pair that does not match.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "comprised_of": {
+          "description": "On a group todo (status `group`): its members, as todo ids in the same quest or quest/todo from another (as blocked_by names its blockers). Each member's part_of, the reverse, is derived and never stored. The group completes by itself once every member is completed or cancelled.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "phases": {
+          "description": "On a group: its phases, each a non-empty list of member ids (as in `comprised_of`, also `<quest>/<id>`); every member is in exactly one phase, and a member depends only on members of earlier phases. A group without phases is one phase.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/List"
+          }
+        },
+        "generated": {
+          "description": "A group a process item filed around a single todo it was queued for, because the item's process works on a group (a wrapper, `auto_<date code>-<todo id>`): it is the item's for its run, not reviewed by default, completed and archived with its member. The todo panel shows it with an *auto* badge and hides it by default.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "group_kind": {
+          "description": "What a group is in a release: `release` (the release todo: `release` and `product` required, a member of no group), `release_phase` (a release phase todo: `release_phase` required, a member of exactly one release todo and of no other group), `candidates` (the product's candidates group: `product` required, one per product), `change_set` (a release's change set while the release is planned or in work: `release` and `product` required, one per release, a member of its product's candidates group). Absent: an ordinary group.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "release",
+            "release_phase",
+            "candidates",
+            "change_set",
+            null
+          ]
+        },
+        "work_type": {
+          "description": "On a group: the process that runs it when it is queued (a process id), or `none`; the nearest group up the chain that sets it wins.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "blocked_until": {
+          "description": "Machine-readable publish conditions that block this item, each `<package> >= <x.y.z>` (or '>'). Met when pub.dev's latest version satisfies it. Read by the buildkit :check rule todos.blocks (SCE246); prose explaining the block stays in notes.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "pattern": "^\\s*[a-z0-9_]+\\s*(>=|>)\\s*\\d+\\.\\d+\\.\\d+\\s*$"
+        },
+        "user_action": {
+          "description": "The todo is the user's to do (looking at something, answering, deciding by hand): an agent only prepares and reports. A `<prefix>*` queue walk passes it by and goes on with the series; the todo panel marks it with a person icon. Absent or false: an agent's todo.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "repeat": {
+          "description": "A repeated todo's rule. Done, the todo does not become `completed`: it goes to `waiting-for-repeat` with `next_repeat` set from the rule (a calendar rule from its schedule, `after` from the moment it was done; `manual` sets none). `monthly` and `yearly` name exactly one day of the month: `day` (1-31, a shorter month takes its last day, or `last`), `nth` (1-5 or `last`) with `weekday`, or `working_day` (first / last, Monday to Friday). Ends after `count` repetitions or once the next one would fall after `until`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoRepeat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "next_repeat": {
+          "description": "When a `waiting-for-repeat` todo is due again, with its offset. Absent for a manual rule.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "repeat_count": {
+          "description": "How many times the repeated todo has been done.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "remind": {
+          "description": "A reminder schedule: while the todo is open it rings at each moment the rule names (the `repeat` rule forms but `manual`; `after` counts from the reminder before, the first from the moment the rule was set), independent of `repeat`. Completed, cancelled and `waiting-for-repeat` todos ring nothing; when `repeat` brings the todo back, `next_remind` is computed again from then. Missed moments ring once, then `next_remind` moves to the next moment to come. Ends after `count` reminders or once the next one would fall after `until`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoRemind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "next_remind": {
+          "description": "When the `remind` schedule rings next, with its offset. Written before the reminder is sent, so it rings once across windows, hosts and devices; absent once the schedule has ended.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "remind_count": {
+          "description": "How many reminders the `remind` schedule has sent.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "remind_target": {
+          "description": "A reminder is also delivered as `remind_prompt` to this quest and run.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "remind_prompt": {
+          "description": "The prompt a reminder delivers to `remind_target`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "due_reminded": {
+          "description": "When the one reminder for `due` was sent, with its offset (written by the VS Code extension, so it is sent once across windows and hosts). Absent until it is sent; a change of `due` removes it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "notes": {
+          "description": "Additional context or notes",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created": {
+          "description": "Date the todo was created (YYYY-MM-DD); an item written by the item model with a time of day carries a UTC timestamp instead (YYYY-MM-DDTHH:MM:SSZ).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$"
+        },
+        "updated": {
+          "description": "Date the todo was last updated (YYYY-MM-DD); an item written by the item model with a time of day carries a UTC timestamp instead (YYYY-MM-DDTHH:MM:SSZ).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$"
+        },
+        "completed_date": {
+          "description": "Date the todo was completed",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "author": {
+          "description": "Who created the todo. Per-item counterpart of the file-level `author`. Distinct from `completed_by`: an author is recorded when the item is written, so a not-started todo legitimately has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_by": {
+          "description": "Who completed the todo",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_answer": {
+          "description": "The final answer (Markdown) of the prompt-queue run that executed and completed the todo; only the last run's answer is kept. Written by the VS Code extension when a `<prefix>*` walk's todo is completed, removed when the todo is archived. Not edited by hand.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "archived": {
+          "description": "Date the todo was moved to the -archived sibling file",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "deleted": {
+          "description": "Date the todo was moved to the -deleted sibling file",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "execution_role": {
+          "description": "The role that carries the todo out when execution is agent-driven (Worktracker)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qa_role": {
+          "description": "The role that checks the todo's result (Worktracker)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "orchestration_role": {
+          "description": "The role that orchestrates the execution bundle the todo belongs to (Worktracker)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bundle_id": {
+          "description": "The execution bundle the todo is grouped into (Worktracker)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "The role the todo runs in: a folder name under `_ai/roles/`. A queued prompt for the todo runs as this role, before its queue item's role, the queuing process step's role and the chat variable `role`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "guidelines_text": {
+          "description": "A free-text Markdown guideline, sent after the aspect guidelines (`guidelines`) and summed along group → todo.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profile": {
+          "description": "The Anthropic profile the todo is done with (a profile id of the extension's configuration). A `<prefix>*` walk, a GROUP or TODO item and the todo panel's Send / Queue run the todo with it — every stage of its iteration — before the queue item's profile and the run's default. A profile the window does not have, or one of another conversation family than the walk's session (Agent SDK vs our own history), is an error naming the todo, when queuing and when its turn comes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$"
+        },
+        "chat_variables": {
+          "description": "Chat variables set in the todo's run while it runs: `values` maps a custom chat variable's name to its value; with `restore` (default true) each goes back to its previous value — or is removed when it had none — when the todo's iteration ends, `false` keeps them as set. The standard chat variable `todo` holds `<quest>/<id>` while the todo runs either way.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoChatVariables"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revisioning_mode": {
+          "description": "How the unit queued at this level is revisioned; overrides the quest's setting and is not applied on a member running inside a queued unit.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "main",
+            "releasebranch-strict",
+            "releasebranch-free",
+            null
+          ]
+        },
+        "review": {
+          "description": "Whether the work is reviewed; the most specific value that is not `default` wins.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "review",
+            "no_review",
+            "default",
+            null
+          ]
+        },
+        "review_round": {
+          "description": "Marks a review todo: the round it reviews (the extension appends it as a group's last member when the group's work starts and its review is on).",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rework_round": {
+          "description": "Marks a rework todo: the review round whose findings it fixes.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "derived_from": {
+          "description": "The todo this one was derived from (Worktracker)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "feedback_source": {
+          "description": "The feedback that raised this todo (Worktracker)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on_done": {
+          "description": "What happens when this todo is completed. `todos`: the targets (a bare id in this quest, `<quest>/<id>` in another). `action`: `unblock` sets the targets free (a group todo to `group`, any other to `not-started`, `decision-needed` with an open decision) without looking at their other conditions — a todo that must wait for its conditions names this one in its own `blocked_by` instead; `notify` sends the done notification to the quest and run in `filed_by` instead of the run that queued the todo. `instructions` are sent as a prompt to `quest` / `run`. `notify_prompt` is the done notification, sent to the run and session that queued the todo (the agent session that queued it with a tool, or the run and session chosen in the todo panel); without one the configured done-notification template is sent when the todo panel's Done notification box was on, or with `notify`. Every prompt is queued next in its run. For a group todo it all follows when its last member is completed. `report_to`: the document (`path#section`) the outcome is recorded in. `unblock` needs `todos`. Every part is optional.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoOnDone"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "on_event": {
+          "description": "The events the todo reacts to besides its completion (`on_done`): `when` a core status change (`status`), a flow status change (`flow`, optionally of one `flow` only) or a member added to the group (`member_added`); `from` / `to` narrow a status change; `action` takes `on_done`'s actions and `dependency_update`; `instructions` are sent to `quest` / `run`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoOnEvent"
+          }
+        },
+        "migrated_from": {
+          "description": "The run state file this todo was migrated from by the _ai format migration (format version 14), relative to the quest folder: `config/process-state.<quest>[.<run>].yaml`, kept in `config/migrated/`. Written by the migration; a state file a todo names is not migrated again.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "processes": {
+          "description": "The processes started on the todo, the only place their state is kept; one entry per process and owner. A process with prompts keeps its `position` (the process stack), `variables` (its run parameters) and lane `run`; a state-only process (a flow facet `_ai/processes/<id>/<id>.flow.yaml`, no prompts) keeps its `status`. `history`: `{status or position, at, by}`, newest last, capped at the facet's `historyLimit` (default 10).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoProcessEntry"
+          }
+        },
+        "filed_by": {
+          "description": "Who filed this todo: the quest, process run, session and todo it was filed from, the queue item whose turn filed it (`item`, so a resend of that item lists what it filed already), and when (`yyyy-MM-ddTHH:MM` with `Z` or an offset). Every part is optional.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoFiledBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resources": {
+          "description": "The resources this todo claims in addition to its packages (`scope.projects`), in the resource notation `<type>://<server>[:<port>]/<part>`: `git://<server>/<owner>/<repository>[@<branch>][#<path>]` (a path ending in `/` is a folder; no globs), `git-release://<server>/<owner>/<repository>/releases/<tag>[/<asset>]`, `named://<name>` (tom_todo_model `TomTodoResource`). Older forms (`<owner>/<repository>[#<glob>]`, `github/…`, `ai:…`, `infra:…`) are read and mapped never narrower, and warned about. An empty list claims nothing; absent, the todo's `scope` (else the quest's defaults) says what it claims.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "claim_hold": {
+          "description": "The queue holds this todo's claims for its group (`hold: group`) across the following stages of the same walk item, until a `claim_free` todo is completed or the item ends.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "claim_free": {
+          "description": "When this todo is completed, the queue releases everything its group holds.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "item_types": {
+          "description": "The stored item types: `todo`, `reminder`, `issue`, `dependency-change` (a later type is kept as written). Absent means `[todo]`, which every workspace todo is; the computed types (`journal-entry`, `mindmap-node`, `email`) are never written. An `issue` item lives in a quest's `issues*.todo.yaml` file and carries the `issue` mapping; a `dependency-change` item is an entry of the dependency changes of a release's `PRM` (its id `DEP-<n>`, its specification fields under `spec`), never a todo file's entry. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "description": "A one-line abstract. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "flag": {
+          "description": "Flagged by the user. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "start": {
+          "description": "The day the item may be begun (YYYY-MM-DD). Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "reminders": {
+          "description": "One-shot reminders, in the order they were added (Webwork D1 §3.5.1): each rings once at its moment (`at`, or `before` `due` at `time`), not before `snoozed_until`; `acknowledged` records that it rang or was dismissed (the VS Code extension writes it before it sends one, so it rings once across windows and hosts). Nothing rings on a completed or cancelled todo.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoReminder"
+          }
+        },
+        "categories": {
+          "description": "Hierarchical categories, inherited along a document tree (a leading `+` adds to the inherited set). Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "related": {
+          "description": "Cross references to other items that are not structure. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoRelated"
+          }
+        },
+        "assignees": {
+          "description": "Who is to do it. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoAddress"
+          }
+        },
+        "memberships": {
+          "description": "The lists, journals and mindmaps the item appears in besides its home. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoMembership"
+          }
+        },
+        "source": {
+          "description": "The external anchor `<scheme>:<rest>` the item came from (`mail:`, `msg:`, `web:`, `ical:` ...). Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[\\s\\S]+$"
+        },
+        "spec": {
+          "description": "The todo's link into the specifications, as tom_specs writes it: `provider`, `form`, `interface`, `neededBy`, `changeItems`, `generated`; other keys are kept as written.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origin_correlation_id": {
+          "description": "The issue link of a todo raised from an issue: the origin's correlation id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "internal_correlation_id": {
+          "description": "The internal correlation id of a todo raised from an issue.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edited_by": {
+          "description": "Who edited it last, in the form of `author`. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body_type": {
+          "description": "The MIME type of `body` (`text/markdown`, `application/vnd.tom.webwork.<name>+yaml`, `application/pdf` ...). Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "template": {
+          "description": "The item is a template. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "people": {
+          "description": "The people extension. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoPeople"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mail": {
+          "description": "The mail extension: an item with it is an email. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional, and no workspace tool writes it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoMail"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "issue": {
+          "description": "The issue extension of an `issue` item (build_tom issues_in_quests.md § 2.3). Its lifecycle runs in `processes` (the state-only process `issue`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoIssue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "TodoReference": {
+      "description": "Reference to a document or resource",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Reference type (e.g., file, url, doc)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Relative path to a file in the workspace",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "description": "External URL reference",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "description": {
+          "description": "Description of what this reference contains",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lines": {
+          "description": "Line range or location hint (e.g., '45-60', 'near class Foo')",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoRelated": {
+      "description": "A link from a todo to a related item.",
+      "type": "object",
+      "properties": {
+        "$ref": {
+          "description": "An item reference: `[<document>]#<id>` or `<quest>/<id>`.",
+          "type": "string"
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "$ref"
+      ],
+      "additionalProperties": false
+    },
+    "TodoRemind": {
+      "description": "A reminder schedule: while the todo is open it rings at each moment the rule names (the `repeat` rule forms but `manual`; `after` counts from the reminder before, the first from the moment the rule was set), independent of `repeat`. Completed, cancelled and `waiting-for-repeat` todos ring nothing; when `repeat` brings the todo back, `next_remind` is computed again from then. Missed moments ring once, then `next_remind` moves to the next moment to come. Ends after `count` reminders or once the next one would fall after `until`.",
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string",
+          "enum": [
+            "after",
+            "daily",
+            "weekly",
+            "monthly",
+            "yearly"
+          ]
+        },
+        "every": {
+          "description": "Every N days / weeks / months / years (default 1); for `after`, N `unit`s after the reminder before.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "unit": {
+          "description": "For `after`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "days",
+            "weeks",
+            "months",
+            "years",
+            null
+          ]
+        },
+        "weekdays": {
+          "description": "For `weekly`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "enum": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun",
+            null
+          ]
+        },
+        "weekday": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun",
+            null
+          ]
+        },
+        "working_day": {
+          "description": "For `monthly` / `yearly`: the first or last working day (Monday to Friday) of the month.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "first",
+            "last",
+            null
+          ]
+        },
+        "month": {
+          "description": "For `yearly`.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "time": {
+          "description": "The time of day, local; absent: the start of the day.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "until": {
+          "description": "The last day a reminder may fall on.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "count": {
+          "description": "The number of reminders after which the schedule ends.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "rule"
+      ],
+      "additionalProperties": false
+    },
+    "TodoReminder": {
+      "description": "A one-shot reminder of a todo.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "An absolute instant with its offset.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "before": {
+          "description": "An ISO-8601 duration before `due` at `time`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "time": {
+          "description": "With `before`: the time of day on the `due` day.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "snoozed_until": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "acknowledged": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoRepeat": {
+      "description": "A repeated todo's rule. Done, the todo does not become `completed`: it goes to `waiting-for-repeat` with `next_repeat` set from the rule (a calendar rule from its schedule, `after` from the moment it was done; `manual` sets none). `monthly` and `yearly` name exactly one day of the month: `day` (1-31, a shorter month takes its last day, or `last`), `nth` (1-5 or `last`) with `weekday`, or `working_day` (first / last, Monday to Friday). Ends after `count` repetitions or once the next one would fall after `until`.",
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "after",
+            "daily",
+            "weekly",
+            "monthly",
+            "yearly"
+          ]
+        },
+        "every": {
+          "description": "Every N days / weeks / months / years (default 1); for `after`, N `unit`s after the todo was done.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "unit": {
+          "description": "For `after`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "days",
+            "weeks",
+            "months",
+            "years",
+            null
+          ]
+        },
+        "weekdays": {
+          "description": "For `weekly`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "enum": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun",
+            null
+          ]
+        },
+        "weekday": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun",
+            null
+          ]
+        },
+        "working_day": {
+          "description": "For `monthly` / `yearly`: the first or last working day (Monday to Friday) of the month.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "first",
+            "last",
+            null
+          ]
+        },
+        "month": {
+          "description": "For `yearly`.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "time": {
+          "description": "The time of day, local; absent: the start of the day.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "until": {
+          "description": "The last day a repetition may fall on.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "count": {
+          "description": "The number of repetitions after which the todo is completed for good.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "rule"
+      ],
+      "additionalProperties": false
+    },
+    "TodoScope": {
+      "description": "Scope definition for context",
+      "type": "object",
+      "properties": {
+        "projects": {
+          "description": "The packages the todo touches: full project names, as the project listing has them (`scope.project`, one project name, is retired into this list: _ai format version 16)",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "module": {
+          "description": "Module name within the project",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "area": {
+          "description": "Functional area (e.g., auth, api, ui)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "files": {
+          "description": "Specific files this scope affects",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "path": {
+          "description": "Workspace-relative path (file OR directory) the scope is anchored to. Complements the named fields: `projects`/`module`/`area` say WHAT, `path` says WHERE. Use it when the location is a directory, which `files` (a list of files) cannot express.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TodoSpec": {
+      "description": "The todo's link into the specifications, as tom_specs writes it: `provider`, `form`, `interface`, `neededBy`, `changeItems`, `generated`; other keys are kept as written.",
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "form": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "change",
+            "candidate",
+            "negotiation",
+            "fork",
+            "product",
+            null
+          ]
+        },
+        "interface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "neededBy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TodoSpecNeededBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changeItems": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "pattern": "^[a-z][a-z0-9_]*@v?\\d[A-Za-z0-9._+-]*#[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[1-9]\\d*$"
+        },
+        "generated": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TodoSpecGenerated"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "TodoSpecGenerated": {
+      "description": "What a dependency change generated: the todo, its flow and status.",
+      "type": "object",
+      "properties": {
+        "todo": {},
+        "flow": {},
+        "flowStatus": {},
+        "status": {}
+      },
+      "additionalProperties": false
+    },
+    "TodoSpecNeededBy": {
+      "description": "When a dependency change is needed: the change items, features and stages that need it.",
+      "type": "object",
+      "properties": {
+        "changeItems": {},
+        "features": {},
+        "stages": {},
+        "byContract": {},
+        "byImplementation": {},
+        "release": {}
+      },
+      "additionalProperties": false
+    }
+  }
+}

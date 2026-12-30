@@ -5,3 +5,4 @@
 library;
 
 export 'src/pom/pom.dart';
+export 'src/pom/todo.dart';

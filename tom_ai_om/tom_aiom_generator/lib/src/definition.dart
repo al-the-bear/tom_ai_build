@@ -24,6 +24,14 @@ class AiomModelRules extends ObjectModelRules {
   /// The key of a class's model in [ModelClass.extras].
   static const modelKey = 'aiomModel';
 
+  /// The definition's type for any JSON value (`lib/json_value.dart`): an
+  /// opaque leaf, written as `{}` in the schemas, `Object` / `unknown` in
+  /// the generated models.
+  static const jsonValueType = 'JsonValue';
+
+  @override
+  bool isOpaqueType(String typeName) => stripNullable(typeName) == jsonValueType;
+
   @override
   Map<String, Object?> classExtras(ClassContext context) => {
     ...super.classExtras(context),
