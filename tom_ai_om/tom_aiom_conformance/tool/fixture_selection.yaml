@@ -59,6 +59,7 @@ files:
   - {source: _ai/processes/tom_specs/tom_specs.process.yaml, target: pom/process/tom_specs.process.yaml}
   - {source: _ai/processes/tracking/tracking.flow.yaml, target: pom/flow_facet/tracking.flow.yaml}
   - {source: _ai/roles/ts_developer/role-config.yaml, target: pom/role/role-config.yaml}
+  - {source: _ai/role-types/coder/role-type.yaml, target: pom/role_type/role-type.yaml}
   - {source: _ai/aspect_guidelines/commit/aspect.yaml, target: pom/aspect_guideline/aspect.yaml}
 
   # POM — runtime state: configuration layers, queue entries, sessions, chat variables.

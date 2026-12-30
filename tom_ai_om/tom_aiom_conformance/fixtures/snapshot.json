@@ -92,6 +92,11 @@
       "format": "yaml"
     },
     {
+      "target": "pom/role_type/role-type.yaml",
+      "source": "_ai/role-types/coder/role-type.yaml",
+      "format": "yaml"
+    },
+    {
       "target": "pom/aspect_guideline/aspect.yaml",
       "source": "_ai/aspect_guidelines/commit/aspect.yaml",
       "format": "yaml"

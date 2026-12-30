@@ -1,0 +1,53 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "role_type",
+  "cases": [
+    {
+      "id": "role-type-read-edge-empty-tools-list-guidelines",
+      "op": "read",
+      "fixture": "pom/role_type/edge-empty-tools-list-guidelines.yaml",
+      "expected": "pom/role_type/edge-empty-tools-list-guidelines.yaml.json",
+      "description": "an empty tools list, a folded description, guidelines as a choice and as a list"
+    },
+    {
+      "id": "role-type-read-role-type",
+      "op": "read",
+      "fixture": "pom/role_type/role-type.yaml",
+      "expected": "pom/role_type/role-type.yaml.json",
+      "description": "the scrubbed coder role type"
+    },
+    {
+      "id": "role-type-round-trip-edge-empty-tools-list-guidelines",
+      "op": "roundTrip",
+      "fixture": "pom/role_type/edge-empty-tools-list-guidelines.yaml",
+      "description": "written back byte for byte: an empty tools list, a folded description, guidelines as a choice and as a list"
+    },
+    {
+      "id": "role-type-round-trip-role-type",
+      "op": "roundTrip",
+      "fixture": "pom/role_type/role-type.yaml",
+      "description": "written back byte for byte: the scrubbed coder role type"
+    },
+    {
+      "id": "role-type-reject-missing-tools",
+      "op": "reject",
+      "fixture": "pom/role_type/reject-missing-tools.yaml",
+      "error": {
+        "code": "required",
+        "path": "/tools"
+      },
+      "description": "no tools block"
+    },
+    {
+      "id": "role-type-reject-tools-mode",
+      "op": "reject",
+      "fixture": "pom/role_type/reject-tools-mode.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/tools/mode"
+      },
+      "description": "a tools mode that is none of profileDefault, selected"
+    }
+  ]
+}

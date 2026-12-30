@@ -1,6 +1,6 @@
 # tom_aiom_scrub (`aiomscrub`)
 
-The fixture snapshot of the conformance suite: copies the real files [`fixture_selection.yaml`](fixture_selection.yaml) chooses — todo files of every kind (the largest live one included), quest records, configuration layers, queue entries, session files, Q&A trail files, process definitions, `repos.yaml`, `.tom/fleet.yaml`, `buildkit.yaml` — into [`../fixtures/<model>/<concept>/`](../fixtures/README.md), with everything identifying replaced, and writes the manifest `../fixtures/snapshot.json` (target, source, format).
+The fixture snapshot of the conformance suite: copies the real files [`fixture_selection.yaml`](fixture_selection.yaml) chooses — todo files of every kind (the largest live one included), quest records, configuration layers, queue entries, session files, Q&A trail files, process definitions and flow facets, roles and role types, aspect guidelines, `repos.yaml`, `.tom/fleet.yaml`, `buildkit.yaml` — into [`../fixtures/<model>/<concept>/`](../fixtures/README.md), with everything identifying replaced, and writes the manifest `../fixtures/snapshot.json` (target, source, format).
 
 | Command (in this folder) | Does |
 | --- | --- |

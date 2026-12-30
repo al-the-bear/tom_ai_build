@@ -1,0 +1,1948 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom-ai.dev/schemas/process.schema.json",
+  "title": "ProcessDefinition",
+  "$comment": "schema version 1",
+  "description": "A process: phases of steps (some grouping sub-steps), each phase ending with an optional quality-gate step and, after a gate, optionally a post-gate step whose todos are done before the next phase starts. Lives at _ai/processes/<id>/<id>.process.yaml beside <id>.md, the process description. Checked by validateProcessDefinition (src/utils/processDefinition.ts), which also enforces what a schema cannot: ids unique within their scope, maxIterations only with repeatable, onFail only on a gate and naming a step of its phase, a process listed at most once in a step's subprocesses / branches.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "The process id; also its folder and file name.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "name": {
+      "description": "Display name.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "categories": {
+      "description": "What the process is for: who may pick it. todo-execution, queued-prompt-execution, chat-prompt-execution, issue-acceptance and the standard runs' categories (release-master, quest-master, quest-keeper, planning) run work they are handed; user-process is worked through by the user; other is the rest. Unset: [other]. A category's default process is the process whose id is the category's name. x-<name> is free for experiments.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string",
+            "pattern": "^x-[a-z0-9][a-z0-9-]*$"
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "group": {
+      "description": "The author's group within a category: the second level of the process pickers. Free text; optional.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "input": {
+      "description": "What a queued process works on (beside `inputs`, the named inputs of a subprocess). Unset: {kind: prompt}, the user's text. The kind is the process type: a todo-execution process takes release-todo (one release phase todo of a release), group or todo; the prompt categories and the standard runs' categories take prompt; issue-acceptance takes issue. The todo it names is the todo the process runs on; that todo's `processes` entry holds the process's position and variables.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProcessWorkInput"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "revisioning_mode": {
+      "description": "Only on a todo-execution process: the revisioning mode(s) it works in — main, or the release branch strictly or freely.",
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "settings": {
+      "description": "The built-in mechanisms' switches the process sets while one of its items runs in a run (applied at run level, restored when the process ends). Only the known switches and values (src/utils/processSettings.ts); the revisioning mode is no setting (it is the declaration revisioning_mode), and branch creation and the phase hold have no switch.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProcessDefinitionSettings"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "guidelines": {
+      "description": "Per process type (release for a release-todo process, group, todo, prompt), the aspect choices its prompts get, in the level format: a choice, a list of choices (replacing), a list with \"+\" on every entry (adding), or remove. Aspect and choice names are checked against the aspect store; an aspect the extension sets is refused.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProcessDefinitionGuidelines"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "summary": {
+      "description": "One line; the full description is the process's .md file.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "session": {
+      "description": "The session every prompt of the process runs in unless a phase, step or sub-step names its own (the innermost applies). E.g. {name: tomspecs, mode: per-prompt, profile: opus-5-5-agent-sdk-mm}: every Proceed prompt starts fresh, without iteration placeholders in session names.",
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^([A-Za-z0-9]|\\$\\{(phase|step|substep)-iteration\\})([A-Za-z0-9_-]|\\$\\{(phase|step|substep)-iteration\\})*$"
+            },
+            {
+              "$ref": "#/$defs/ProcessSessionSpec"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "inputs": {
+      "description": "What the process takes when a step starts it (subprocesses: / branches:). Its prompts see each as ${input.<name>}.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/ProcessDefinitionInput"
+      }
+    },
+    "outputs": {
+      "description": "What it hands back to the step that started it as a subprocess, as ${sub.<process>.<name>}: set with tomAi_setProcessState {outputs}, or the default value.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/ProcessDefinitionOutput"
+      }
+    },
+    "runParameters": {
+      "description": "The custom chat variables a run of this process keeps as its run parameters (e.g. `design`, `design-mode`). The PROCESS view's Reset Process (and tomAi_resetProcess with mode `process`) clears these and puts the run back to the process's first position.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+$"
+      }
+    },
+    "followUps": {
+      "description": "Follow-up processes (vscimpb47): where the quest may continue when this level ends — another process (or this one) at a named phase and step, the first ones by default. Offered as an option of the decision at the end of the level (a step with follow-ups ends at a decision; the process's at the end of its last phase); the user picks it, the position switches there in the same run, its chat variables kept, and the switch is recorded (state `origins`, the Q&A journal). The validator checks that the process, phase and step exist.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/ProcessDefinitionFollowUp"
+      }
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProcessPhase"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "id",
+    "phases"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "ProcessDecision": {
+      "description": "A decision step: it runs when the step before it has finished and chooses where the process goes next — any step or phase of the process, earlier or later. No sub-steps and no userAction; not on a gate or a post-gate step (the validator enforces these and that every target exists).",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "description": "auto: the extension takes the first target whose `when:` holds (a target without one always holds), the user decides when none does; user (default): the Decide… dialog; judge: Proceed runs the step's prompt and the agent chooses (tomAi_setProcessState `decide`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "user",
+            "judge",
+            null
+          ]
+        },
+        "decidedBy": {
+          "description": "Gate, or decision in user mode: who decides it. user: the user only, never an agent or a deputy; agent (the default): an agent may, at once or after the user had the first chance for userFirst minutes, by its deputy. The validator reports a gate without it as info.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "user",
+            "agent",
+            null
+          ]
+        },
+        "userFirst": {
+          "description": "With decidedBy agent: the minutes the user gets the first chance before the deputy decides; absent or 0: the deputy at once. Refused with decidedBy user.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "deputy": {
+          "description": "With decidedBy agent: who decides for the user; default judge. Refused with decidedBy user.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "judge",
+            "coordinator",
+            "questKeeper",
+            null
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProcessDecisionTarget"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "targets"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessDecisionTarget": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "description": "`<phase>/<step>`, `<phase>` (its first step), or a step of the decision step's own phase.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)?$"
+        },
+        "label": {
+          "description": "What the choice says; default `Go to <where>`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "when": {
+          "description": "auto: when this target is taken; user, judge: shown with it.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ProcessVariableCondition"
+                },
+                {
+                  "$ref": "#/$defs/ProcessJudgeCondition"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessDefinitionFollowUp": {
+      "type": "object",
+      "properties": {
+        "process": {
+          "description": "The process to continue in (its id under _ai/processes/).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "phase": {
+          "description": "The phase to continue at; default the process's first phase.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "step": {
+          "description": "The step of that phase to continue at (with phase); default its first step.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "description": {
+          "description": "Shown with the option: what continuing there is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "carry": {
+          "description": "The chat variables the follow-up relies on; their values are recorded with the switch (the run's chat variables stay as they are).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        "context": {
+          "description": "The call context: name → text, resolved by the placeholder engine when the switch is made (file names, comments); the follow-up's prompts read each as ${origin.<name>}, and ${process-origin} names where it came from.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessDefinitionGuidelines": {
+      "description": "Per process type (release for a release-todo process, group, todo, prompt), the aspect choices its prompts get, in the level format: a choice, a list of choices (replacing), a list with \"+\" on every entry (adding), or remove. Aspect and choice names are checked against the aspect store; an aspect the extension sets is refused.",
+      "type": "object",
+      "properties": {
+        "release": {
+          "description": "An aspect map in the level format: aspect → a choice, a list of choices, a list with \"+\" on every entry, or remove.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[^/\\n\\r]+$"
+          }
+        },
+        "group": {
+          "description": "An aspect map in the level format: aspect → a choice, a list of choices, a list with \"+\" on every entry, or remove.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[^/\\n\\r]+$"
+          }
+        },
+        "todo": {
+          "description": "An aspect map in the level format: aspect → a choice, a list of choices, a list with \"+\" on every entry, or remove.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[^/\\n\\r]+$"
+          }
+        },
+        "prompt": {
+          "description": "An aspect map in the level format: aspect → a choice, a list of choices, a list with \"+\" on every entry, or remove.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[^/\\n\\r]+$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProcessDefinitionInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "kind": {
+          "description": "What it holds: a document, a list of documents, a folder.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "document",
+            "documents",
+            "folder",
+            null
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required": {
+          "description": "An input the starting step must fill.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessDefinitionOutput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "kind": {
+          "description": "What it holds: a document, a list of documents, a folder.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "document",
+            "documents",
+            "folder",
+            null
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required": {
+          "description": "An output that must be set before the process finishes as a subprocess.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "The value when none was set: a text with ${input.<name>}, e.g. ${input.folder}/consolidated.md.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessDefinitionSettings": {
+      "description": "The built-in mechanisms' switches the process sets while one of its items runs in a run (applied at run level, restored when the process ends). Only the known switches and values (src/utils/processSettings.ts); the revisioning mode is no setting (it is the declaration revisioning_mode), and branch creation and the phase hold have no switch.",
+      "type": "object",
+      "properties": {
+        "review": {
+          "description": "The review todo of a group: no_review when the process has its own review step.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "review",
+            "no_review",
+            "default",
+            null
+          ]
+        },
+        "leases": {
+          "description": "Claiming leases automatically; off still checks and waits.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "on",
+            "off",
+            null
+          ]
+        },
+        "deputy": {
+          "description": "The deputy setting (07_cex4): user — every ask an agent of the process's items raises waits for the user; no deputy answers it, whatever the run's, quest's or workspace's setting says.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "user",
+            null
+          ]
+        },
+        "branches": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProcessDefinitionSettingsBranches"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "releaseMaster": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProcessDefinitionSettingsReleaseMaster"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "whatChanged": {
+          "description": "The what-changed prompts to the quest keeper: the master switch and one per trigger.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProcessDefinitionSettingsWhatChanged"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "heartbeat": {
+          "description": "The quest keeper's heartbeat entries by their time (HH:MM), enabled or not.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "propertyNames": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProcessDefinitionSettingsBranches": {
+      "type": "object",
+      "properties": {
+        "autoMerge": {
+          "description": "The automatically appended merge todo or item.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProcessDefinitionSettingsReleaseMaster": {
+      "type": "object",
+      "properties": {
+        "quietCheckMinutes": {
+          "description": "The interval of the release_master's quiet check; 0 off.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProcessDefinitionSettingsWhatChanged": {
+      "description": "The what-changed prompts to the quest keeper: the master switch and one per trigger.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "finishedTodo": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "finishedGroup": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "releasePhaseFinished": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "releaseTagged": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "merge": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProcessJudgeCondition": {
+      "description": "A condition the agent judges at Proceed: `{judge: text}`.",
+      "type": "object",
+      "properties": {
+        "judge": {
+          "description": "The condition, as text the agent judges at Proceed.",
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "judge"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessListEntry": {
+      "description": "A process a position may start, with why and the inputs it fills.",
+      "type": "object",
+      "properties": {
+        "process": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "description": {
+          "description": "Why or when to start it (shown where it is offered).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inputs": {
+          "description": "The process's declared inputs filled from this position: input name → a text the placeholder engine resolves when the level starts (the step's chat and process variables, ${sub.<process>.<name>}).",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessLoop": {
+      "description": "A loop step: runs `process` on each member — over: groups (the groups of the input release todo; only in a process of input release-todo, naming a process of input group) or over: todos (the todos of the input group; only in a group process, naming a todo process). The named process is a todo-execution process and works in every revisioning mode this one declares. The step has no prompt, sub-steps, decision or processes of its own; not on a gate or post-gate step.",
+      "type": "object",
+      "properties": {
+        "over": {
+          "type": "string",
+          "enum": [
+            "groups",
+            "todos"
+          ]
+        },
+        "process": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "maxIterations": {
+          "description": "Default: three times the members at the loop's start.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "required": [
+        "over",
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessPhase": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Markdown.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "description": "What is to be done when it starts: the part of the prompt a process action (Next, Repeat, Gate passed, ...) adds for it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "description": "The named session it runs in (a <name>.session.json of the quest's history folder); inherited from its step and phase when unset. A name, or the name with the session it is based on, its lifetime and its profile (so a missing session is created from the definition).",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^([A-Za-z0-9]|\\$\\{(phase|step|substep)-iteration\\})([A-Za-z0-9_-]|\\$\\{(phase|step|substep)-iteration\\})*$"
+                },
+                {
+                  "$ref": "#/$defs/ProcessSessionSpec"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repeatable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "maxIterations": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "optional": {
+          "description": "May be left out: the PROCESS view offers Leave out at its start, and leaving it out is recorded in the process state with its reason. Not on a gate (the validator refuses it there).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "when": {
+          "description": "Runs only when this holds. Not on a gate (the validator refuses it there).",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ProcessVariableCondition"
+                },
+                {
+                  "$ref": "#/$defs/ProcessJudgeCondition"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "followUps": {
+          "description": "Follow-up processes (vscimpb47): where the quest may continue when this level ends — another process (or this one) at a named phase and step, the first ones by default. Offered as an option of the decision at the end of the level (a step with follow-ups ends at a decision; the process's at the end of its last phase); the user picks it, the position switches there in the same run, its chat variables kept, and the switch is recorded (state `origins`, the Q&A journal). The validator checks that the process, phase and step exist.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ProcessPhaseFollowUp"
+          }
+        },
+        "next": {
+          "description": "The phases that may follow this one: phase ids, or {phase | end: true, when, label}. The decision at its end offers each whose condition does not fail. Unset: the following phase (the end after the last); []: the process ends after it. The validator checks that every phase is reached and every path can end.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              {
+                "$ref": "#/$defs/ProcessPhaseTransition"
+              }
+            ]
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProcessStep"
+          }
+        },
+        "gate": {
+          "description": "The quality gate that ends the phase. Optional: a phase without one ends after its last step (one step in one phase without a gate is a single-prompt process).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProcessStep"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "postGate": {
+          "description": "Optional step after the gate passed; only with a gate (the validator refuses it without one).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProcessPostGate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessPhaseFollowUp": {
+      "type": "object",
+      "properties": {
+        "process": {
+          "description": "The process to continue in (its id under _ai/processes/).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "phase": {
+          "description": "The phase to continue at; default the process's first phase.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "step": {
+          "description": "The step of that phase to continue at (with phase); default its first step.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "description": {
+          "description": "Shown with the option: what continuing there is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "carry": {
+          "description": "The chat variables the follow-up relies on; their values are recorded with the switch (the run's chat variables stay as they are).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        "context": {
+          "description": "The call context: name → text, resolved by the placeholder engine when the switch is made (file names, comments); the follow-up's prompts read each as ${origin.<name>}, and ${process-origin} names where it came from.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessPhaseTransition": {
+      "description": "Where a phase goes next: a phase or the end, with its label and condition.",
+      "type": "object",
+      "properties": {
+        "phase": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "when": {
+          "description": "When a phase or step runs. The key says who decides: `{var, equals | notEquals | in | set}` is decided by the extension from the chat variables (a custom one by its name, `custom.<name>`, the built-ins, `input.<name>` of a nested level) — a forward move passes a phase or step whose test fails by and records it; a variable that is not set decides nothing except `set`, and the agent judges it. `{judge: text}` is judged by the agent at Proceed, which leaves the phase or step out with tomAi_setProcessState {leaveOut: why} when it does not hold.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ProcessVariableCondition"
+                },
+                {
+                  "$ref": "#/$defs/ProcessJudgeCondition"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProcessPostGate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Markdown.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "description": "What is to be done when it starts: the part of the prompt a process action (Next, Repeat, Gate passed, ...) adds for it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "description": "The named session it runs in (a <name>.session.json of the quest's history folder); inherited from its step and phase when unset. A name, or the name with the session it is based on, its lifetime and its profile (so a missing session is created from the definition).",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^([A-Za-z0-9]|\\$\\{(phase|step|substep)-iteration\\})([A-Za-z0-9_-]|\\$\\{(phase|step|substep)-iteration\\})*$"
+                },
+                {
+                  "$ref": "#/$defs/ProcessSessionSpec"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repeatable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "maxIterations": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "optional": {
+          "description": "May be left out: the PROCESS view offers Leave out at its start, and leaving it out is recorded in the process state with its reason. Not on a gate (the validator refuses it there).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "when": {
+          "description": "Runs only when this holds. Not on a gate (the validator refuses it there).",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ProcessVariableCondition"
+                },
+                {
+                  "$ref": "#/$defs/ProcessJudgeCondition"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "substeps": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ProcessSubstep"
+          },
+          "minItems": 1
+        },
+        "todos": {
+          "description": "Todos done after the gate passed, before the next phase starts.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ProcessPostGateTodo"
+          }
+        },
+        "todoPrefix": {
+          "description": "Quest todos whose id starts with this prefix belong to the step too.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "userAction": {
+          "description": "Done by the user, not by an agent (reviewing, answering, approving): runs no prompt — no prompt or session allowed — and Proceed asks the user to confirm it is done. Not on a gate, nor on a step with sub-steps (flag the sub-steps); the validator enforces both.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "subprocesses": {
+          "description": "The processes that may start from here as a subprocess: a level on the quest's process stack that hands a result back. A closed list: nothing else starts from this position. A sub-step without lists of its own takes its step's.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              {
+                "$ref": "#/$defs/ProcessListEntry"
+              }
+            ]
+          }
+        },
+        "branches": {
+          "description": "The processes that may start from here as a branch: a level on the quest's process stack that hands nothing back. A closed list, like subprocesses.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              {
+                "$ref": "#/$defs/ProcessListEntry"
+              }
+            ]
+          }
+        },
+        "documents": {
+          "description": "The documents this position puts in front of the user (a review step's): the PROCESS view shows each under its label — one file as a link, a group as its label with a link per file — and the process tools name them. A sub-step without its own takes its step's.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ProcessPostGateDocument"
+          }
+        },
+        "followUps": {
+          "description": "Follow-up processes (vscimpb47): where the quest may continue when this level ends — another process (or this one) at a named phase and step, the first ones by default. Offered as an option of the decision at the end of the level (a step with follow-ups ends at a decision; the process's at the end of its last phase); the user picks it, the position switches there in the same run, its chat variables kept, and the switch is recorded (state `origins`, the Q&A journal). The validator checks that the process, phase and step exist.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ProcessPostGateFollowUp"
+          }
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessPostGateDocument": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "One file: workspace-relative (or absolute); placeholders: ${<chat variable>} (e.g. ${idea-document}, ${quest}), ${input.<name>}, ${output.<name>}, ${dirname:<variable>} (the folder of a path a variable holds). A .md file opens in the MD Browser, a .process.yaml under _ai/processes/ in the process editor, any other file in its default editor.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "paths": {
+          "description": "A group of files under the label, each a path with placeholders as `path` has them.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "fromVariable": {
+          "description": "A group: the chat variable of the run that holds the files, comma-separated workspace-relative paths (e.g. design-files). Empty or unset: the label with none yet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "label": {
+          "description": "What the link says (a group: its heading); default: the file name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProcessPostGateFollowUp": {
+      "type": "object",
+      "properties": {
+        "process": {
+          "description": "The process to continue in (its id under _ai/processes/).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "phase": {
+          "description": "The phase to continue at; default the process's first phase.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "step": {
+          "description": "The step of that phase to continue at (with phase); default its first step.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "description": {
+          "description": "Shown with the option: what continuing there is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "carry": {
+          "description": "The chat variables the follow-up relies on; their values are recorded with the switch (the run's chat variables stay as they are).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        "context": {
+          "description": "The call context: name → text, resolved by the placeholder engine when the switch is made (file names, comments); the follow-up's prompts read each as ${origin.<name>}, and ${process-origin} names where it came from.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessPostGateTodo": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessSessionSpec": {
+      "description": "A named session spelled out: its name, the session it is based on, its lifetime and its profile.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "A session name: letters, digits, \"_\" and \"-\"; ${phase-iteration}, ${step-iteration} and ${substep-iteration} are filled in, so every iteration gets its own session.",
+          "type": "string",
+          "pattern": "^([A-Za-z0-9]|\\$\\{(phase|step|substep)-iteration\\})([A-Za-z0-9_-]|\\$\\{(phase|step|substep)-iteration\\})*$"
+        },
+        "basedOn": {
+          "description": "A session name: letters, digits, \"_\" and \"-\"; ${phase-iteration}, ${step-iteration} and ${substep-iteration} are filled in, so every iteration gets its own session.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([A-Za-z0-9]|\\$\\{(phase|step|substep)-iteration\\})([A-Za-z0-9_-]|\\$\\{(phase|step|substep)-iteration\\})*$"
+        },
+        "mode": {
+          "description": "The session's lifetime: continue (default), per-prompt (every prompt starts again, from the base or fresh), per-iteration (one conversation per queue iteration). fork-from-base is the old name of per-prompt.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "continue",
+            "per-prompt",
+            "per-iteration",
+            "fork-from-base",
+            null
+          ]
+        },
+        "profile": {
+          "description": "The Anthropic profile a missing session is created with (its prompts run with it unless the queue item names its own).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessStep": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Markdown.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "description": "What is to be done when it starts: the part of the prompt a process action (Next, Repeat, Gate passed, ...) adds for it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "description": "The named session it runs in (a <name>.session.json of the quest's history folder); inherited from its step and phase when unset. A name, or the name with the session it is based on, its lifetime and its profile (so a missing session is created from the definition).",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^([A-Za-z0-9]|\\$\\{(phase|step|substep)-iteration\\})([A-Za-z0-9_-]|\\$\\{(phase|step|substep)-iteration\\})*$"
+                },
+                {
+                  "$ref": "#/$defs/ProcessSessionSpec"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "description": "The role doing it; with sub-steps, the role of those that name none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repeatable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "maxIterations": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "optional": {
+          "description": "May be left out: the PROCESS view offers Leave out at its start, and leaving it out is recorded in the process state with its reason. Not on a gate (the validator refuses it there).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "when": {
+          "description": "Runs only when this holds. Not on a gate (the validator refuses it there).",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ProcessVariableCondition"
+                },
+                {
+                  "$ref": "#/$defs/ProcessJudgeCondition"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "substeps": {
+          "description": "A step with sub-steps is no action of its own but a group of them.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ProcessSubstep"
+          },
+          "minItems": 1
+        },
+        "userAction": {
+          "description": "Done by the user, not by an agent (reviewing, answering, approving): runs no prompt — no prompt or session allowed — and Proceed asks the user to confirm it is done. Not on a gate, nor on a step with sub-steps (flag the sub-steps); the validator enforces both.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "onFail": {
+          "description": "Gate only: where a failed gate goes — the id of one of the phase's steps (or the gate's own id). Unset: the gate is run again. The validator refuses it on other steps and checks the id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "loop": {
+          "description": "A loop step: runs `process` on each member — over: groups (the groups of the input release todo; only in a process of input release-todo, naming a process of input group) or over: todos (the todos of the input group; only in a group process, naming a todo process). The named process is a todo-execution process and works in every revisioning mode this one declares. The step has no prompt, sub-steps, decision or processes of its own; not on a gate or post-gate step.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProcessLoop"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decidedBy": {
+          "description": "Gate only: who passes it — user (the user only) or agent (the default). The validator refuses it on other steps.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "user",
+            "agent",
+            null
+          ]
+        },
+        "userFirst": {
+          "description": "With decidedBy agent: the minutes the user gets the first chance before the deputy decides; absent or 0: the deputy at once. Refused with decidedBy user.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "deputy": {
+          "description": "With decidedBy agent: who decides for the user; default judge. Refused with decidedBy user.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "judge",
+            "coordinator",
+            "questKeeper",
+            null
+          ]
+        },
+        "subprocesses": {
+          "description": "The processes that may start from here as a subprocess: a level on the quest's process stack that hands a result back. A closed list: nothing else starts from this position. A sub-step without lists of its own takes its step's.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              {
+                "$ref": "#/$defs/ProcessListEntry"
+              }
+            ]
+          }
+        },
+        "branches": {
+          "description": "The processes that may start from here as a branch: a level on the quest's process stack that hands nothing back. A closed list, like subprocesses.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              {
+                "$ref": "#/$defs/ProcessListEntry"
+              }
+            ]
+          }
+        },
+        "documents": {
+          "description": "The documents this position puts in front of the user (a review step's): the PROCESS view shows each under its label — one file as a link, a group as its label with a link per file — and the process tools name them. A sub-step without its own takes its step's.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ProcessStepDocument"
+          }
+        },
+        "followUps": {
+          "description": "Follow-up processes (vscimpb47): where the quest may continue when this level ends — another process (or this one) at a named phase and step, the first ones by default. Offered as an option of the decision at the end of the level (a step with follow-ups ends at a decision; the process's at the end of its last phase); the user picks it, the position switches there in the same run, its chat variables kept, and the switch is recorded (state `origins`, the Q&A journal). The validator checks that the process, phase and step exist.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ProcessStepFollowUp"
+          }
+        },
+        "decision": {
+          "description": "A decision step: it runs when the step before it has finished and chooses where the process goes next — any step or phase of the process, earlier or later. No sub-steps and no userAction; not on a gate or a post-gate step (the validator enforces these and that every target exists).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProcessDecision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "goto": {
+          "description": "A goto step: when the process reaches it, it goes on at this step or phase (`<phase>/<step>`, `<phase>` or a step of this phase) — an automatic decision with one target. Not with `decision`, sub-steps or userAction; not on a gate or post-gate step (the validator enforces these and that the target exists).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)?$"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessStepDocument": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "One file: workspace-relative (or absolute); placeholders: ${<chat variable>} (e.g. ${idea-document}, ${quest}), ${input.<name>}, ${output.<name>}, ${dirname:<variable>} (the folder of a path a variable holds). A .md file opens in the MD Browser, a .process.yaml under _ai/processes/ in the process editor, any other file in its default editor.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "paths": {
+          "description": "A group of files under the label, each a path with placeholders as `path` has them.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "fromVariable": {
+          "description": "A group: the chat variable of the run that holds the files, comma-separated workspace-relative paths (e.g. design-files). Empty or unset: the label with none yet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "label": {
+          "description": "What the link says (a group: its heading); default: the file name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProcessStepFollowUp": {
+      "type": "object",
+      "properties": {
+        "process": {
+          "description": "The process to continue in (its id under _ai/processes/).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "phase": {
+          "description": "The phase to continue at; default the process's first phase.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "step": {
+          "description": "The step of that phase to continue at (with phase); default its first step.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "description": {
+          "description": "Shown with the option: what continuing there is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "carry": {
+          "description": "The chat variables the follow-up relies on; their values are recorded with the switch (the run's chat variables stay as they are).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        "context": {
+          "description": "The call context: name → text, resolved by the placeholder engine when the switch is made (file names, comments); the follow-up's prompts read each as ${origin.<name>}, and ${process-origin} names where it came from.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "process"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessSubstep": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Markdown.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "description": "What is to be done when it starts: the part of the prompt a process action (Next, Repeat, Gate passed, ...) adds for it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "description": "The named session it runs in (a <name>.session.json of the quest's history folder); inherited from its step and phase when unset. A name, or the name with the session it is based on, its lifetime and its profile (so a missing session is created from the definition).",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^([A-Za-z0-9]|\\$\\{(phase|step|substep)-iteration\\})([A-Za-z0-9_-]|\\$\\{(phase|step|substep)-iteration\\})*$"
+                },
+                {
+                  "$ref": "#/$defs/ProcessSessionSpec"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "description": "The role doing it: a folder name under _ai/roles/.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repeatable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "maxIterations": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "userAction": {
+          "description": "Done by the user, not by an agent (reviewing, answering, approving): runs no prompt — no prompt or session allowed — and Proceed asks the user to confirm it is done. Not on a gate, nor on a step with sub-steps (flag the sub-steps); the validator enforces both.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "subprocesses": {
+          "description": "The processes that may start from here as a subprocess: a level on the quest's process stack that hands a result back. A closed list: nothing else starts from this position. A sub-step without lists of its own takes its step's.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              {
+                "$ref": "#/$defs/ProcessListEntry"
+              }
+            ]
+          }
+        },
+        "branches": {
+          "description": "The processes that may start from here as a branch: a level on the quest's process stack that hands nothing back. A closed list, like subprocesses.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              {
+                "$ref": "#/$defs/ProcessListEntry"
+              }
+            ]
+          }
+        },
+        "documents": {
+          "description": "The documents this position puts in front of the user (a review step's): the PROCESS view shows each under its label — one file as a link, a group as its label with a link per file — and the process tools name them. A sub-step without its own takes its step's.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ProcessSubstepDocument"
+          }
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessSubstepDocument": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "One file: workspace-relative (or absolute); placeholders: ${<chat variable>} (e.g. ${idea-document}, ${quest}), ${input.<name>}, ${output.<name>}, ${dirname:<variable>} (the folder of a path a variable holds). A .md file opens in the MD Browser, a .process.yaml under _ai/processes/ in the process editor, any other file in its default editor.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "paths": {
+          "description": "A group of files under the label, each a path with placeholders as `path` has them.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "fromVariable": {
+          "description": "A group: the chat variable of the run that holds the files, comma-separated workspace-relative paths (e.g. design-files). Empty or unset: the label with none yet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "label": {
+          "description": "What the link says (a group: its heading); default: the file name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProcessVariableCondition": {
+      "description": "A condition the extension decides from a chat variable: `{var, equals | notEquals | in | set}`.",
+      "type": "object",
+      "properties": {
+        "var": {
+          "description": "A chat variable: `spec-mode`, `custom.spec-mode`, `input.folder`.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "equals": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notEquals": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "in": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "set": {
+          "description": "true: runs when the variable has a value; false: when it has none.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "additionalProperties": false
+    },
+    "ProcessWorkInput": {
+      "description": "What a queued process works on: its input's kind and the template the first prompt receives it through.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "prompt",
+            "todo",
+            "group",
+            "release-todo",
+            "issue"
+          ]
+        },
+        "template": {
+          "description": "The input template the first prompt receives the input through (a template id).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

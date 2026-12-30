@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../.tom/json-schema/aspect-guidelines/aspect-guideline.schema.json
+name: Dart # the aspect of Dart packages
+placement: user
+default: packages
+choices:
+  - packages
+  - name: flutter
+    when: a package of the todo is a Flutter package
+    description: The packages rules plus the Flutter checks.

@@ -1,0 +1,40 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "role",
+  "cases": [
+    {
+      "id": "role-read-role-config",
+      "op": "read",
+      "fixture": "pom/role/role-config.yaml",
+      "expected": "pom/role/role-config.yaml.json",
+      "description": "the scrubbed role config of a role"
+    },
+    {
+      "id": "role-round-trip-role-config",
+      "op": "roundTrip",
+      "fixture": "pom/role/role-config.yaml",
+      "description": "written back byte for byte: the scrubbed role config of a role"
+    },
+    {
+      "id": "role-reject-guideline-choice-slash",
+      "op": "reject",
+      "fixture": "pom/role/reject-guideline-choice-slash.yaml",
+      "error": {
+        "code": "alternative",
+        "path": "/guidelines/dart"
+      },
+      "description": "a guideline choice with a slash"
+    },
+    {
+      "id": "role-reject-guideline-list-slash",
+      "op": "reject",
+      "fixture": "pom/role/reject-guideline-list-slash.yaml",
+      "error": {
+        "code": "alternative",
+        "path": "/guidelines/dart"
+      },
+      "description": "a list of choices, one starting with a slash"
+    }
+  ]
+}

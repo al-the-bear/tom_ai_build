@@ -1,0 +1,138 @@
+{
+  "endMapping": {
+    "delivered": "completed",
+    "refused": "cancelled",
+    "withdrawn": "cancelled"
+  },
+  "historyLimit": 100,
+  "id": "tracking",
+  "start": "filed",
+  "statuses": [
+    {
+      "id": "filed",
+      "label": "Filed"
+    },
+    {
+      "id": "accepted",
+      "label": "Accepted"
+    },
+    {
+      "id": "in-work",
+      "label": "In work"
+    },
+    {
+      "end": true,
+      "id": "delivered",
+      "label": "Delivered"
+    },
+    {
+      "end": true,
+      "id": "refused",
+      "label": "Refused"
+    },
+    {
+      "end": true,
+      "id": "withdrawn",
+      "label": "Withdrawn"
+    }
+  ],
+  "transitions": [
+    {
+      "by": [
+        "tool",
+        "agent",
+        "user"
+      ],
+      "from": "filed",
+      "to": "accepted"
+    },
+    {
+      "by": [
+        "tool",
+        "user"
+      ],
+      "from": "filed",
+      "to": "refused"
+    },
+    {
+      "by": [
+        "tool",
+        "agent",
+        "user"
+      ],
+      "from": "filed",
+      "to": "withdrawn"
+    },
+    {
+      "by": [
+        "tool",
+        "agent",
+        "user"
+      ],
+      "from": "accepted",
+      "to": "in-work"
+    },
+    {
+      "by": [
+        "tool",
+        "user"
+      ],
+      "from": "accepted",
+      "to": "refused"
+    },
+    {
+      "by": [
+        "tool",
+        "agent",
+        "user"
+      ],
+      "from": "accepted",
+      "to": "withdrawn"
+    },
+    {
+      "by": [
+        "tool",
+        "agent",
+        "user"
+      ],
+      "from": "in-work",
+      "to": "delivered"
+    },
+    {
+      "by": [
+        "tool",
+        "user"
+      ],
+      "from": "in-work",
+      "to": "refused"
+    },
+    {
+      "by": [
+        "tool",
+        "user"
+      ],
+      "from": "delivered",
+      "reopen": true,
+      "to": "in-work"
+    },
+    {
+      "by": [
+        "tool",
+        "user"
+      ],
+      "from": "refused",
+      "reopen": true,
+      "to": "filed"
+    },
+    {
+      "by": [
+        "tool",
+        "agent",
+        "user"
+      ],
+      "from": "withdrawn",
+      "reopen": true,
+      "to": "filed"
+    }
+  ]
+}

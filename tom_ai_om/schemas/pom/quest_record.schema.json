@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.al-the-bear.dev/schemas/ai/quest.schema.json",
+  "title": "QuestRecord",
+  "$comment": "schema version 1",
+  "description": "Two files take this schema. (1) _ai/quests/<id>/quest.yaml: a quest's own record - its type and the repositories it works on; the quest's id is its folder's name. A folder quest is its folder: the quests are derived from the folders under _ai/quests/, no list names them. (2) _ai/quest_repos/<id>.quest.yaml: the descriptor of a repo-based quest (repo, multi) - where it is cloned from (url and branch, or the multi-quest repository), written when the quest is created or added and tracked in _ai, so that the next reconcile brings it to every machine, which can then clone the quest. A checkout in _ai/quests/ without a descriptor is an untracked repo quest: the QUEST MANAGEMENT panel flags it and offers to create the descriptor. Root guideline: quests_and_processes.md.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "folder: a folder tracked in _ai. repo: a clone of its own repository (url, branch). multi: a worktree of the bare clone _ai/.quest-repos/<repo name>.git, branch quest/<id>.",
+      "type": "string",
+      "enum": [
+        "folder",
+        "repo",
+        "multi"
+      ]
+    },
+    "url": {
+      "description": "repo: the repository the quest folder is a clone of.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "branch": {
+      "description": "repo: the branch checked out.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "default": "main"
+    },
+    "repo": {
+      "description": "multi: the multi-quest repository the quest is a branch of.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuestRecordRepo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "repositories": {
+      "description": "The repositories this quest works on: paths as the root's repos.yaml names them (an entry's `path`, '.' for the root itself), e.g. inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/vscode. Kept by whoever works on the quest; the _ai checks report a path repos.yaml does not have. Empty for a quest without code (an idea, a plan, an external project).",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^(\\.|[A-Za-z0-9_][A-Za-z0-9_./-]*)$",
+        "minLength": 1
+      }
+    },
+    "key": {
+      "description": "The quest's short key for its issue ids, unique across the workspace's quests (the _ai checks). A new quest gets the initials of its id's _-separated parts in upper case (tom_core: TC), extended by the next character of the last part while the key is taken.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z][A-Z0-9]{1,5}$"
+    },
+    "products": {
+      "description": "The quest's products: what has a specification and releases (Tom UAM is the product tom_uam), addressed <product>@<quest> across quests and released as <product>@<version> inside the quest. A product is not a project: a project is a code package (buildkit's project ids). There is no default product: a quest without products is valid.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/QuestRecordProduct"
+      }
+    },
+    "issue_intake": {
+      "description": "The GitHub repositories whose reports the quest takes in (issuekit :incoming, :accept; build_tom issues_in_quests.md § 7.1). By default the repositories (the origin of their repos.yaml entries) that hold the projects of the quest's products; add and exclude change that. A repository is taken in by one quest at most (issuekit :validate).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuestRecordIssueIntake"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "repo"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "multi"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "repo"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "QuestRecordIssueIntake": {
+      "description": "The GitHub repositories whose reports the quest takes in (issuekit :incoming, :accept; build_tom issues_in_quests.md § 7.1). By default the repositories (the origin of their repos.yaml entries) that hold the projects of the quest's products; add and exclude change that. A repository is taken in by one quest at most (issuekit :validate).",
+      "type": "object",
+      "properties": {
+        "add": {
+          "description": "Repositories it takes in besides its products' repositories, <owner>/<repo>.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          }
+        },
+        "exclude": {
+          "description": "Repositories it does not take in, <owner>/<repo>.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "QuestRecordProduct": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the quest.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "name": {
+          "description": "The display name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "description": "One paragraph.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "folder": {
+          "description": "The product folder, relative to the root as repositories writes them, inside one of the quest's repositories (the _ai checks). Any folder; below it releases/<version>/ per release and the product's README.md. None for a product without a specification.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
+        },
+        "projects": {
+          "description": "Buildkit project ids (as tomAi_listProjects answers them). A project may belong to several products.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "QuestRecordRepo": {
+      "description": "multi: the multi-quest repository the quest is a branch of.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Its name: the bare clone is _ai/.quest-repos/<name>.git.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]+$"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "url"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

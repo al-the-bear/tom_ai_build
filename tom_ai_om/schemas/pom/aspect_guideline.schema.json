@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/aspect-guidelines/aspect-guideline.schema.json",
+  "title": "AspectGuideline",
+  "$comment": "schema version 1",
+  "description": "One aspect of the aspect guidelines: `_ai/aspect_guidelines/<aspect>/aspect.yaml`, beside one `<choice>.md` per choice (the file name without `.md` is the choice's short name, its content the text sent). A prompt gets each aspect's effective choice: the lowest level choosing one wins (aspect default < quest default < window < run < role type < role < item < todo); `remove` on a level sends nothing for the aspect. Before format version 10 the file was `section.yaml` with `options:` (aspect-guideline-section.schema.json); the `_ai` format migration renames both.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "description": "The aspect's name, e.g. `Answer mode`.",
+      "type": "string",
+      "minLength": 1
+    },
+    "label": {
+      "description": "A short label for the selection's hover help, e.g. `Answer`. Default: the name.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "placement": {
+      "description": "Where the chosen choice's text goes: one segment of the system prompt (`system`, the default), or before the prompt text (`user`). Copilot has no system prompt: there both go before the prompt text.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "system",
+        "user",
+        null
+      ],
+      "default": "system"
+    },
+    "default": {
+      "description": "The choice taken when no level chooses one (one of the aspect's choice names). Absent: nothing is sent for the aspect unless a level chooses.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+    },
+    "choices": {
+      "description": "The choices' order, by short name, or as {name, when} with the choice's condition; each needs its `<name>.md` (own text or guideline file). Choice files not listed follow by name. `remove` is no choice name: it is the levels' Remove; a name does not start with `+` (it marks an added choice).",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "pattern": "^[^/\\s+](?:[^/\\n\\r]*[^/\\s])?$"
+          },
+          {
+            "$ref": "#/$defs/AspectGuidelineChoice"
+          }
+        ]
+      }
+    },
+    "order": {
+      "description": "Its place among the aspects in the prompt, lowest first. Absent: after the aspects that have one, each group by id.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "remove_when": {
+      "description": "While this expression holds the aspect sends nothing, whatever a level chose (e.g. prompt.transport == \"direct\").",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "package_bound": {
+      "description": "A language aspect (`dart`, `js_ts`, `d4rt`): for a prompt whose todo names packages (`scope.projects`) it is sent only when one of the packages' types chooses it (`_ai/aspect_guidelines/package_types/package_types.yaml`, `aspects:`); its default and the quest's, window's or run's choice are ignored then. A prompt without packages resolves it as any other aspect.",
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": false
+    },
+    "extension_set": {
+      "description": "An aspect the extension sets from the state of the run (`branches`, `agent_role`, `leases`): no level may choose it (the tools, the pickers and the process validator refuse it), its choices are fixed and only their texts are edited. Shown on the Aspect Guidelines editor's System aspects tab.",
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": false
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "AspectGuidelineChoice": {
+      "description": "A choice with its condition and / or its short description.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[^/\\s+](?:[^/\\n\\r]*[^/\\s])?$"
+        },
+        "when": {
+          "description": "A template expression (as in ${{ … }}) over the chat variables, the placeholders and the prompt facts prompt.transport, prompt.kind, prompt.todo, prompt.role, prompt.roleType, prompt.run, prompt.process, prompt.quest, prompt.workspace, prompt.night, prompt.stage (todo, group-member, group-start, group-end): the choice is sent only while it holds, whichever level chose it; nothing steps in for it otherwise.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "description": {
+          "description": "A short description of the choice, shown in the pickers' hover help and in tomAi_getAspectGuidelines `settable`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

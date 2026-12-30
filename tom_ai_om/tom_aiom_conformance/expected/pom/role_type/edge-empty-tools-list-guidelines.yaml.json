@@ -1,0 +1,15 @@
+{
+  "description": "Reads a change and writes its findings.",
+  "guidelines": {
+    "commit": "none",
+    "dart": [
+      "packages",
+      "flutter"
+    ]
+  },
+  "name": "Reviewer",
+  "tools": {
+    "enabled": [],
+    "mode": "selected"
+  }
+}

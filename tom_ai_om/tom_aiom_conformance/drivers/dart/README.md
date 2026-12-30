@@ -9,6 +9,8 @@ Hand-written; it reads the fixtures and expected files, which are never edited b
 | Concept | Implementation |
 | --- | --- |
 | `fleet` | read with the generated `FleetFile` of `tom_aiom_dart`; its writer comes with tom_aibuild_base's FOM, so only read and reject cases run |
+| `quest_record`, `process`, `flow_facet`, `role_type`, `role`, `aspect_guideline` | read with the generated classes of `tom_aiom_dart` (`lib/src/concepts/records.dart`); a record is edited in place, so one read and written without an edit is its text byte for byte (the round-trip cases); edits come with tom_aibuild_base's record writers |
+| `quest_document_header`, `quest_short_description` | the Markdown header parsed (the DocSpec line and the first level-1 heading outside a fence with its anchor; a short description's title with the quest id, first paragraph, `**Repositories:**` and `**State:**` lines) and read with the generated `QuestDocumentHeader` / `QuestShortDescription` |
 | `todo` | the published `tom_todo_model` (`lib/src/concepts/todo.dart`), the reference of the todo cases: `TomTodoFile` reads and writes (every edit a splice into the file's text), `tomPlanTodoRelocation` archives and deletes; a reject's code comes from the refused field's rule in the generated todo schema |
 
 ## Writing the expected files

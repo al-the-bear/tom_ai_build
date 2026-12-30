@@ -1,0 +1,21 @@
+{
+  "choices": [
+    {
+      "description": "Gqista ee atkw jsk iyhk jw gpl sup pk nljri qxcm kb mqbox ezmieu (yg p ifgrle, uiv ildswc).",
+      "name": "per-todo"
+    },
+    {
+      "description": "X ngrdxc ryep olchdzj ih sdj vjh; s htvlv'c eodchpy yr yow, weo lkttjyn jksm tffaufd hwol.",
+      "name": "per-group"
+    },
+    {
+      "description": "Eizzl gchelg; zxs fenyffb ycgmwqf op e jblz jh mvx tap.",
+      "name": "none"
+    }
+  ],
+  "default": "per-todo",
+  "label": "Jwkgue",
+  "name": "Commit",
+  "order": 90.0,
+  "placement": "system"
+}

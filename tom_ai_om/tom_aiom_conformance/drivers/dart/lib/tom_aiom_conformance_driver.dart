@@ -8,21 +8,24 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'src/concepts/fleet.dart';
+import 'src/concepts/records.dart';
 import 'src/concepts/todo.dart';
 import 'src/runner.dart';
 
 export 'src/case_table.dart';
 export 'src/concepts/fleet.dart';
+export 'src/concepts/records.dart';
 export 'src/concepts/todo.dart';
 export 'src/runner.dart';
 
 /// The concept implementations of the Dart side, by concept: the pilot
-/// `fleet` on the generated model, and `todo` on the published
+/// `fleet` and the POM records (`recordConcepts`) on the generated model, and `todo` on the published
 /// `tom_todo_model` (the reference of the todo cases), its reject codes from
 /// the generated todo schema of the suite at [suiteRoot] (default: the suite
 /// above this driver's folder). The others come with tom_aibuild_base's
 /// readers; the cases of a concept missing here are reported skipped.
 Map<String, ConceptImplementation> dartConceptImplementations([String? suiteRoot]) => {
   'fleet': const FleetConcept(),
+  ...recordConcepts,
   'todo': todoConceptFor(suiteRoot ?? p.normalize(p.join(Directory.current.path, '..', '..'))),
 };

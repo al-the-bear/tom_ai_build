@@ -1,0 +1,13 @@
+{
+  "choices": [
+    "packages",
+    {
+      "description": "The packages rules plus the Flutter checks.",
+      "name": "flutter",
+      "when": "a package of the todo is a Flutter package"
+    }
+  ],
+  "default": "packages",
+  "name": "Dart",
+  "placement": "user"
+}

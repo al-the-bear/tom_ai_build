@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "flow_facet",
+  "cases": [
+    {
+      "id": "flow-facet-read-tracking",
+      "op": "read",
+      "fixture": "pom/flow_facet/tracking.flow.yaml",
+      "expected": "pom/flow_facet/tracking.flow.yaml.json",
+      "description": "the scrubbed tracking flow facet"
+    },
+    {
+      "id": "flow-facet-round-trip-tracking",
+      "op": "roundTrip",
+      "fixture": "pom/flow_facet/tracking.flow.yaml",
+      "description": "written back byte for byte: the scrubbed tracking flow facet"
+    },
+    {
+      "id": "flow-facet-reject-missing-transitions",
+      "op": "reject",
+      "fixture": "pom/flow_facet/reject-missing-transitions.flow.yaml",
+      "error": {
+        "code": "required",
+        "path": "/transitions"
+      },
+      "description": "no transitions"
+    }
+  ]
+}

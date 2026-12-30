@@ -1,0 +1,11 @@
+name: Reviewer
+description: >-
+  Reads a change and writes its findings.
+tools:
+  mode: selected
+  enabled: []
+guidelines:
+  commit: none
+  dart:
+    - packages
+    - flutter

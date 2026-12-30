@@ -1,0 +1,15 @@
+{
+  "guidelines": {
+    "dart": "remove",
+    "documentation": "rules",
+    "fleet": "remove",
+    "guideline_authoring": "remove",
+    "index_checks": "remove",
+    "index_dart": "remove",
+    "index_root": "all",
+    "index_workspace": "all",
+    "js_ts": "vscode_extension",
+    "skills": "remove"
+  },
+  "roleType": "coder"
+}

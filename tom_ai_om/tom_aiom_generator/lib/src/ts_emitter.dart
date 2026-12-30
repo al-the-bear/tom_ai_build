@@ -14,7 +14,7 @@ import 'dart:convert';
 import 'package:tom_om_generator_base/tom_om_generator_base.dart';
 
 import 'alternatives.dart';
-import 'dart_emitter.dart' show EmitFinding, reservedFieldNames;
+import 'dart_emitter.dart' show EmitFinding, familyNameClashes, reservedFieldNames;
 import 'definition.dart';
 import 'ts_support.dart';
 
@@ -40,6 +40,7 @@ TsEmission emitTypeScript(AiomDefinition definition) {
         for (final f in cls.fields)
           if (reservedFieldNames.contains(f.name))
             EmitFinding('${cls.name}.${f.name}', 'the generated class uses this name itself'),
+    ...familyNameClashes(definition, emitted),
   ];
   if (findings.isNotEmpty) return TsEmission(const {}, findings);
   final majors = definition.models.map((m) => m.formatMajor).whereType<int>().toSet();

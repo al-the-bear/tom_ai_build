@@ -1,0 +1,8 @@
+{
+  "name": "Example Quest",
+  "quest": "example_quest",
+  "repositories": [
+    "tom_ai_build"
+  ],
+  "summary": "A summary\nwrapped over\nthree lines."
+}

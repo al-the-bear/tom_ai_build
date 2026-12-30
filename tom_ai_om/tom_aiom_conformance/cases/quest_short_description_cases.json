@@ -1,0 +1,66 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "quest_short_description",
+  "cases": [
+    {
+      "id": "quest-short-description-read-edge-full",
+      "op": "read",
+      "fixture": "pom/quest_short_description/edge-full.md",
+      "expected": "pom/quest_short_description/edge-full.md.json",
+      "description": "title with the quest id, summary, Repositories and State"
+    },
+    {
+      "id": "quest-short-description-read-edge-no-id",
+      "op": "read",
+      "fixture": "pom/quest_short_description/edge-no-id.md",
+      "expected": "pom/quest_short_description/edge-no-id.md.json",
+      "description": "a title without the quest id, no Repositories line"
+    },
+    {
+      "id": "quest-short-description-read-edge-wrapped-no-state",
+      "op": "read",
+      "fixture": "pom/quest_short_description/edge-wrapped-no-state.md",
+      "expected": "pom/quest_short_description/edge-wrapped-no-state.md.json",
+      "description": "a summary wrapped over three lines, no State line"
+    },
+    {
+      "id": "quest-short-description-round-trip-edge-full",
+      "op": "roundTrip",
+      "fixture": "pom/quest_short_description/edge-full.md",
+      "description": "written back byte for byte: title with the quest id, summary, Repositories and State"
+    },
+    {
+      "id": "quest-short-description-round-trip-edge-no-id",
+      "op": "roundTrip",
+      "fixture": "pom/quest_short_description/edge-no-id.md",
+      "description": "written back byte for byte: a title without the quest id, no Repositories line"
+    },
+    {
+      "id": "quest-short-description-round-trip-edge-wrapped-no-state",
+      "op": "roundTrip",
+      "fixture": "pom/quest_short_description/edge-wrapped-no-state.md",
+      "description": "written back byte for byte: a summary wrapped over three lines, no State line"
+    },
+    {
+      "id": "quest-short-description-reject-no-summary",
+      "op": "reject",
+      "fixture": "pom/quest_short_description/reject-no-summary.md",
+      "error": {
+        "code": "required",
+        "path": "/summary"
+      },
+      "description": "no summary paragraph"
+    },
+    {
+      "id": "quest-short-description-reject-quest-id-pattern",
+      "op": "reject",
+      "fixture": "pom/quest_short_description/reject-quest-id-pattern.md",
+      "error": {
+        "code": "pattern",
+        "path": "/quest"
+      },
+      "description": "a quest id with capitals and a dash"
+    }
+  ]
+}

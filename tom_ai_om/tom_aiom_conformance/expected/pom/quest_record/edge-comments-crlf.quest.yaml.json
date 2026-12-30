@@ -1,0 +1,9 @@
+{
+  "branch": "main",
+  "key": "EQ",
+  "repositories": [
+    "tom_ai/ai_build"
+  ],
+  "type": "repo",
+  "url": "https://github.com/owner1/example_quest.git"
+}

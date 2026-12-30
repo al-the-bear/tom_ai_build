@@ -1,0 +1,53 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "aspect_guideline",
+  "cases": [
+    {
+      "id": "aspect-guideline-read-aspect",
+      "op": "read",
+      "fixture": "pom/aspect_guideline/aspect.yaml",
+      "expected": "pom/aspect_guideline/aspect.yaml.json",
+      "description": "the scrubbed commit aspect"
+    },
+    {
+      "id": "aspect-guideline-read-edge-mixed-choices",
+      "op": "read",
+      "fixture": "pom/aspect_guideline/edge-mixed-choices.yaml",
+      "expected": "pom/aspect_guideline/edge-mixed-choices.yaml.json",
+      "description": "choices as a name and as {name, when, description}, a comment after a value"
+    },
+    {
+      "id": "aspect-guideline-round-trip-aspect",
+      "op": "roundTrip",
+      "fixture": "pom/aspect_guideline/aspect.yaml",
+      "description": "written back byte for byte: the scrubbed commit aspect"
+    },
+    {
+      "id": "aspect-guideline-round-trip-edge-mixed-choices",
+      "op": "roundTrip",
+      "fixture": "pom/aspect_guideline/edge-mixed-choices.yaml",
+      "description": "written back byte for byte: choices as a name and as {name, when, description}, a comment after a value"
+    },
+    {
+      "id": "aspect-guideline-reject-choice-slash",
+      "op": "reject",
+      "fixture": "pom/aspect_guideline/reject-choice-slash.yaml",
+      "error": {
+        "code": "alternative",
+        "path": "/choices/0"
+      },
+      "description": "a choice name with a slash"
+    },
+    {
+      "id": "aspect-guideline-reject-missing-name",
+      "op": "reject",
+      "fixture": "pom/aspect_guideline/reject-missing-name.yaml",
+      "error": {
+        "code": "required",
+        "path": "/name"
+      },
+      "description": "no name"
+    }
+  ]
+}

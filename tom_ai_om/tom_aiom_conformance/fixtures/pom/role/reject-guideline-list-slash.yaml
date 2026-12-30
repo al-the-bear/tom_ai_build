@@ -1,0 +1,5 @@
+roleType: coder
+guidelines:
+  dart:
+    - packages
+    - /flutter

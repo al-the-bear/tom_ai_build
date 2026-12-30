@@ -2,4 +2,10 @@
 # A file not listed here is never deleted by a regeneration.
 aiom_generated.json
 fom/fleet_file.schema.json
+pom/aspect_guideline.schema.json
+pom/flow_facet.schema.json
+pom/process_definition.schema.json
+pom/quest_record.schema.json
+pom/role_config.schema.json
+pom/role_type.schema.json
 pom/todo_file.schema.json

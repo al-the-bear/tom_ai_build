@@ -1,0 +1,53 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "process",
+  "cases": [
+    {
+      "id": "process-read-idea_to_todos",
+      "op": "read",
+      "fixture": "pom/process/idea_to_todos.process.yaml",
+      "expected": "pom/process/idea_to_todos.process.yaml.json",
+      "description": "the scrubbed idea_to_todos process definition"
+    },
+    {
+      "id": "process-read-tom_specs",
+      "op": "read",
+      "fixture": "pom/process/tom_specs.process.yaml",
+      "expected": "pom/process/tom_specs.process.yaml.json",
+      "description": "the scrubbed tom_specs process definition (the largest)"
+    },
+    {
+      "id": "process-round-trip-idea_to_todos",
+      "op": "roundTrip",
+      "fixture": "pom/process/idea_to_todos.process.yaml",
+      "description": "written back byte for byte: the scrubbed idea_to_todos process definition"
+    },
+    {
+      "id": "process-round-trip-tom_specs",
+      "op": "roundTrip",
+      "fixture": "pom/process/tom_specs.process.yaml",
+      "description": "written back byte for byte: the scrubbed tom_specs process definition (the largest)"
+    },
+    {
+      "id": "process-reject-missing-phases",
+      "op": "reject",
+      "fixture": "pom/process/reject-missing-phases.process.yaml",
+      "error": {
+        "code": "required",
+        "path": "/phases"
+      },
+      "description": "no phases"
+    },
+    {
+      "id": "process-reject-step-id-pattern",
+      "op": "reject",
+      "fixture": "pom/process/reject-step-id-pattern.process.yaml",
+      "error": {
+        "code": "pattern",
+        "path": "/phases/0/steps/0/id"
+      },
+      "description": "a step id with a space"
+    }
+  ]
+}

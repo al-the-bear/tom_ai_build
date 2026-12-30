@@ -1,0 +1,66 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "quest_document_header",
+  "cases": [
+    {
+      "id": "quest-document-header-read-edge-crlf",
+      "op": "read",
+      "fixture": "pom/quest_document_header/edge-crlf.md",
+      "expected": "pom/quest_document_header/edge-crlf.md.json",
+      "description": "CRLF line endings"
+    },
+    {
+      "id": "quest-document-header-read-edge-docspec-anchor",
+      "op": "read",
+      "fixture": "pom/quest_document_header/edge-docspec-anchor.md",
+      "expected": "pom/quest_document_header/edge-docspec-anchor.md.json",
+      "description": "a DocSpec line and a title with its anchor"
+    },
+    {
+      "id": "quest-document-header-read-edge-plain",
+      "op": "read",
+      "fixture": "pom/quest_document_header/edge-plain.md",
+      "expected": "pom/quest_document_header/edge-plain.md.json",
+      "description": "a document without a DocSpec line"
+    },
+    {
+      "id": "quest-document-header-round-trip-edge-crlf",
+      "op": "roundTrip",
+      "fixture": "pom/quest_document_header/edge-crlf.md",
+      "description": "written back byte for byte: CRLF line endings"
+    },
+    {
+      "id": "quest-document-header-round-trip-edge-docspec-anchor",
+      "op": "roundTrip",
+      "fixture": "pom/quest_document_header/edge-docspec-anchor.md",
+      "description": "written back byte for byte: a DocSpec line and a title with its anchor"
+    },
+    {
+      "id": "quest-document-header-round-trip-edge-plain",
+      "op": "roundTrip",
+      "fixture": "pom/quest_document_header/edge-plain.md",
+      "description": "written back byte for byte: a document without a DocSpec line"
+    },
+    {
+      "id": "quest-document-header-reject-docspec-version",
+      "op": "reject",
+      "fixture": "pom/quest_document_header/reject-docspec-version.md",
+      "error": {
+        "code": "pattern",
+        "path": "/docspec_version"
+      },
+      "description": "a DocSpec line whose version is no number"
+    },
+    {
+      "id": "quest-document-header-reject-no-title",
+      "op": "reject",
+      "fixture": "pom/quest_document_header/reject-no-title.md",
+      "error": {
+        "code": "required",
+        "path": "/title"
+      },
+      "description": "no level-1 heading"
+    }
+  ]
+}

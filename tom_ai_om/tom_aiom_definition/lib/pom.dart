@@ -5,4 +5,8 @@
 library;
 
 export 'src/pom/pom.dart';
+export 'src/pom/aspect.dart';
+export 'src/pom/process.dart';
+export 'src/pom/quest_record.dart';
+export 'src/pom/role.dart';
 export 'src/pom/todo.dart';

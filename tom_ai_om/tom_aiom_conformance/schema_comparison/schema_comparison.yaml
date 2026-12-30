@@ -149,3 +149,239 @@ pairs:
         keyword: allOf
         reason: >-
           equivalent: see the oneOf entry of the same path
+  # The POM records (04a_agkit4). Their hand-kept schemas have no guard example
+  # files of their own; the fixtures are the snapshot's records.
+  - generated: pom/quest_record.schema.json
+    handKept: .tom/json-schema/ai/quest.schema.json
+    fixtures: [pom/quest_record]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+      - keyword: uniqueItems
+        handKept: true
+        generated: null
+        reason: >-
+          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
+    allowed:
+      - path: /allOf/0/if
+        keyword: required
+        reason: >-
+          the vocabulary's @When.equals writes `required: [type]` into the condition; the hand-kept schema leaves it out, but `type` is required at the top, so both conditions hold on the same files
+      - path: /allOf/1/if
+        keyword: required
+        reason: >-
+          the vocabulary's @When.equals writes `required: [type]` into the condition; the hand-kept schema leaves it out, but `type` is required at the top, so both conditions hold on the same files
+  - generated: pom/process_definition.schema.json
+    handKept: .tom/json-schema/processes/process.schema.json
+    fixtures: [pom/process]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+      - keyword: uniqueItems
+        handKept: true
+        generated: null
+        reason: >-
+          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
+    allowed:
+      - path: /properties/categories/items/anyOf/0
+        keyword: enum
+        reason: >-
+          a string alternative cannot carry an enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture value is one of the listed names, so no verdict changes
+      - path: /properties/guidelines/properties/group/additionalProperties/anyOf/1
+        keyword: minItems
+        reason: >-
+          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); no fixture holds an empty list there, so no verdict changes
+      - path: /properties/guidelines/properties/prompt/additionalProperties/anyOf/1
+        keyword: minItems
+        reason: >-
+          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); no fixture holds an empty list there, so no verdict changes
+      - path: /properties/guidelines/properties/release/additionalProperties/anyOf/1
+        keyword: minItems
+        reason: >-
+          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); no fixture holds an empty list there, so no verdict changes
+      - path: /properties/guidelines/properties/todo/additionalProperties/anyOf/1
+        keyword: minItems
+        reason: >-
+          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); no fixture holds an empty list there, so no verdict changes
+      - path: /properties/phases/items
+        keyword: dependentRequired
+        reason: >-
+          a phase's `postGate` needs its `gate`: the vocabulary has no dependent keys yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture phase with a post-gate has a gate, so no verdict changes
+      - path: /properties/phases/items
+        keyword: if
+        reason: >-
+          a phase without a gate needs at least one step: the vocabulary has no conditional list bound yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture phase has steps, so no verdict changes
+      - path: /properties/phases/items
+        keyword: then
+        reason: >-
+          a phase without a gate needs at least one step: the vocabulary has no conditional list bound yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture phase has steps, so no verdict changes
+      - path: /properties/phases/items/properties/gate/properties/decision/properties/targets/items/properties/when/oneOf/0
+        keyword: oneOf
+        reason: >-
+          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
+      - path: /properties/phases/items/properties/gate/properties/decision/properties/userFirst
+        keyword: enum
+        reason: >-
+          the vocabulary has no integer enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the field stays an integer and every fixture value is one of the listed minutes, so no verdict changes
+      - path: /properties/phases/items/properties/gate/properties/documents/items
+        keyword: oneOf
+        reason: >-
+          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
+      - path: /properties/phases/items/properties/gate/properties/substeps/items/properties/documents/items
+        keyword: oneOf
+        reason: >-
+          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
+      - path: /properties/phases/items/properties/gate/properties/userFirst
+        keyword: enum
+        reason: >-
+          the vocabulary has no integer enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the field stays an integer and every fixture value is one of the listed minutes, so no verdict changes
+      - path: /properties/phases/items/properties/gate/properties/when/oneOf/0
+        keyword: oneOf
+        reason: >-
+          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
+      - path: /properties/phases/items/properties/next/items/anyOf/1/properties/end
+        keyword: type
+        reason: >-
+          `end` is `const: true`; the vocabulary writes the constant on a bool field with `type: boolean` beside it, which admits the same values
+      - path: /properties/phases/items/properties/next/items/anyOf/1/properties/when/oneOf/0
+        keyword: oneOf
+        reason: >-
+          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
+      - path: /properties/phases/items/properties/postGate/properties/documents/items
+        keyword: oneOf
+        reason: >-
+          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
+      - path: /properties/phases/items/properties/postGate/properties/substeps/items/properties/documents/items
+        keyword: oneOf
+        reason: >-
+          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
+      - path: /properties/phases/items/properties/postGate/properties/when/oneOf/0
+        keyword: oneOf
+        reason: >-
+          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
+      - path: /properties/phases/items/properties/steps/items/properties/decision/properties/targets/items/properties/when/oneOf/0
+        keyword: oneOf
+        reason: >-
+          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
+      - path: /properties/phases/items/properties/steps/items/properties/decision/properties/userFirst
+        keyword: enum
+        reason: >-
+          the vocabulary has no integer enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the field stays an integer and every fixture value is one of the listed minutes, so no verdict changes
+      - path: /properties/phases/items/properties/steps/items/properties/documents/items
+        keyword: oneOf
+        reason: >-
+          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
+      - path: /properties/phases/items/properties/steps/items/properties/substeps/items/properties/documents/items
+        keyword: oneOf
+        reason: >-
+          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
+      - path: /properties/phases/items/properties/steps/items/properties/userFirst
+        keyword: enum
+        reason: >-
+          the vocabulary has no integer enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the field stays an integer and every fixture value is one of the listed minutes, so no verdict changes
+      - path: /properties/phases/items/properties/steps/items/properties/when/oneOf/0
+        keyword: oneOf
+        reason: >-
+          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
+      - path: /properties/phases/items/properties/when/oneOf/0
+        keyword: oneOf
+        reason: >-
+          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
+      - path: /properties/revisioning_mode/oneOf/0
+        keyword: enum
+        reason: >-
+          a string alternative cannot carry an enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture value is one of the listed names, so no verdict changes
+      - path: /properties/revisioning_mode/oneOf/1
+        keyword: minItems
+        reason: >-
+          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); no fixture holds an empty list there, so no verdict changes
+      - path: /properties/revisioning_mode/oneOf/1/items
+        keyword: enum
+        reason: >-
+          a string alternative cannot carry an enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture value is one of the listed names, so no verdict changes
+  - generated: pom/flow_facet.schema.json
+    handKept: _ai/schemas/yaml/flow-facet.schema.json
+    fixtures: [pom/flow_facet]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+      - keyword: uniqueItems
+        handKept: true
+        generated: null
+        reason: >-
+          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
+    allowed:
+      - path: /properties/endMapping/additionalProperties
+        keyword: enum
+        reason: >-
+          the vocabulary cannot put an enum on a map's values yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture maps to a todo status, so no verdict changes
+  - generated: pom/role_type.schema.json
+    handKept: .tom/json-schema/roles/role-type.schema.json
+    fixtures: [pom/role_type]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+      - keyword: uniqueItems
+        handKept: true
+        generated: null
+        reason: >-
+          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
+  - generated: pom/role_config.schema.json
+    handKept: .tom/json-schema/roles/role-config.schema.json
+    fixtures: [pom/role]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+      - keyword: uniqueItems
+        handKept: true
+        generated: null
+        reason: >-
+          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
+  - generated: pom/aspect_guideline.schema.json
+    handKept: .tom/json-schema/aspect-guidelines/aspect-guideline.schema.json
+    fixtures: [pom/aspect_guideline]
+    guardFiles: []
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
+        reason: >-
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
+      - keyword: uniqueItems
+        handKept: true
+        generated: null
+        reason: >-
+          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
+    allowed:
+      - path: /properties/choices/items/oneOf/0
+        keyword: not
+        reason: >-
+          `remove` is no choice name: the vocabulary cannot refuse a constant on a string yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture names a choice `remove`, so no verdict changes
+      - path: /properties/choices/items/oneOf/1/properties/name
+        keyword: not
+        reason: >-
+          `remove` is no choice name: the vocabulary cannot refuse a constant on a string yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture names a choice `remove`, so no verdict changes
+      - path: /properties/default
+        keyword: not
+        reason: >-
+          `remove` is no choice name: the vocabulary cannot refuse a constant on a string yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture names a choice `remove`, so no verdict changes

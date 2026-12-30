@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/flow-facet/1.0/flow-facet.schema.json",
+  "title": "FlowFacet",
+  "$comment": "schema version 1",
+  "description": "A process's flow facet, `_ai/processes/<id>/<id>.flow.yaml`: the statuses a process's state takes in a todo's `processes` entry, the transitions between them and who may make each, and what each end status makes of the todo's core status. A process with a facet and no prompts is a state-only process (e.g. `negotiation`, `tracking`, `pull-request`, `issue`). The extension bundles this schema; `_ai/schemas/validate_todo_corpus.py` reads the facets to check the `processes` entries of the todos.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "The process id: the folder `_ai/processes/<id>/` the facet lies in.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "statuses": {
+      "description": "The statuses, in display order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FlowFacetStatus"
+      },
+      "minItems": 1
+    },
+    "start": {
+      "description": "The status a new `processes` entry starts in; one of `statuses`.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "transitions": {
+      "description": "The moves allowed, each from a status to a status, with who may make it. A transition out of an end status must be marked `reopen: true` (an issue reopened).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FlowFacetTransition"
+      }
+    },
+    "endMapping": {
+      "description": "Each end status to the core status it sets when the process reaches it, e.g. `agreed: completed`, `refused: failed`.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "historyLimit": {
+      "description": "How many moves a `processes` entry's `history` keeps, newest last.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "default": 10
+    }
+  },
+  "required": [
+    "id",
+    "statuses",
+    "start",
+    "transitions",
+    "endMapping"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "FlowFacetStatus": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The status as a `processes` entry's `status` writes it.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "label": {
+          "description": "The status as the panel shows it.",
+          "type": "string"
+        },
+        "end": {
+          "description": "An end status: the process is over once it reaches it, and `endMapping` sets the core status.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": false
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "FlowFacetTransition": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "by": {
+          "description": "Who may make it: an agent, the user, or a tool (a writer that moves it by itself).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "user",
+              "tool"
+            ]
+          },
+          "minItems": 1
+        },
+        "reopen": {
+          "description": "A reopen: the transition leaves an end status, and the todo's core status goes back to `in-progress`. Only a transition marked so may leave an end status.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": false
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "by"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

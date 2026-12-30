@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tom.ai/schemas/roles/role-type.schema.json",
+  "title": "RoleType",
+  "$comment": "schema version 1",
+  "description": "The configuration of a kind of role. A role names its type in its role-config.yaml; a prompt run as that role gets the type's tools. Edited in the Role Type Editor (@T: Open Role Type Editor).",
+  "type": "object",
+  "properties": {
+    "name": {
+      "description": "A display name; default the folder's name.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "description": {
+      "description": "What kind of role this is.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tools": {
+      "description": "The tools a prompt run as a role of this type gets.",
+      "$ref": "#/$defs/RoleTypeTools"
+    },
+    "guidelines": {
+      "description": "The guideline choices of the type's roles (a role's own win): an aspect (a folder of _ai/aspect_guidelines/) mapped to a choice's short name, or to `remove` (nothing is sent for that aspect). An aspect without an entry inherits from the levels above (Don't add). Absent: no choices. Several choices are a list: it replaces the levels below's choices, or adds to them when every entry starts with `+` (`[+react]`); a single choice stays a string.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string",
+            "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+            }
+          }
+        ]
+      },
+      "propertyNames": {
+        "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+      }
+    }
+  },
+  "required": [
+    "tools"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "RoleTypeTools": {
+      "description": "The tools a prompt run as a role of this type gets.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "description": "profileDefault: the profile's own tool selection, unchanged. selected: exactly the tools listed in `enabled` (they replace the profile's selection), plus the extension's always-on tools.",
+          "type": "string",
+          "enum": [
+            "profileDefault",
+            "selected"
+          ]
+        },
+        "enabled": {
+          "description": "With mode selected: the tool names (tomAi_*). The always-on tools need not be listed.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_]+$"
+          }
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

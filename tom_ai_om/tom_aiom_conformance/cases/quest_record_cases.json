@@ -1,0 +1,99 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "quest_record",
+  "cases": [
+    {
+      "id": "quest-record-read-edge-comments-crlf",
+      "op": "read",
+      "fixture": "pom/quest_record/edge-comments-crlf.quest.yaml",
+      "expected": "pom/quest_record/edge-comments-crlf.quest.yaml.json",
+      "description": "CRLF line endings and comments, a repository quest with url and branch"
+    },
+    {
+      "id": "quest-record-read-products",
+      "op": "read",
+      "fixture": "pom/quest_record/products.quest.yaml",
+      "expected": "pom/quest_record/products.quest.yaml.json",
+      "description": "the scrubbed quest record of a quest with products"
+    },
+    {
+      "id": "quest-record-read-release",
+      "op": "read",
+      "fixture": "pom/quest_record/release.quest.yaml",
+      "expected": "pom/quest_record/release.quest.yaml.json",
+      "description": "the scrubbed quest record of a quest that runs releases"
+    },
+    {
+      "id": "quest-record-read-stub",
+      "op": "read",
+      "fixture": "pom/quest_record/stub.quest.yaml",
+      "expected": "pom/quest_record/stub.quest.yaml.json",
+      "description": "the scrubbed stub record of a repository quest (quest_repos/)"
+    },
+    {
+      "id": "quest-record-round-trip-edge-comments-crlf",
+      "op": "roundTrip",
+      "fixture": "pom/quest_record/edge-comments-crlf.quest.yaml",
+      "description": "written back byte for byte: CRLF line endings and comments, a repository quest with url and branch"
+    },
+    {
+      "id": "quest-record-round-trip-products",
+      "op": "roundTrip",
+      "fixture": "pom/quest_record/products.quest.yaml",
+      "description": "written back byte for byte: the scrubbed quest record of a quest with products"
+    },
+    {
+      "id": "quest-record-round-trip-release",
+      "op": "roundTrip",
+      "fixture": "pom/quest_record/release.quest.yaml",
+      "description": "written back byte for byte: the scrubbed quest record of a quest that runs releases"
+    },
+    {
+      "id": "quest-record-round-trip-stub",
+      "op": "roundTrip",
+      "fixture": "pom/quest_record/stub.quest.yaml",
+      "description": "written back byte for byte: the scrubbed stub record of a repository quest (quest_repos/)"
+    },
+    {
+      "id": "quest-record-reject-missing-type",
+      "op": "reject",
+      "fixture": "pom/quest_record/reject-missing-type.quest.yaml",
+      "error": {
+        "code": "required",
+        "path": "/type"
+      },
+      "description": "no type"
+    },
+    {
+      "id": "quest-record-reject-repo-without-url",
+      "op": "reject",
+      "fixture": "pom/quest_record/reject-repo-without-url.quest.yaml",
+      "error": {
+        "code": "ruleRequired",
+        "path": "/url"
+      },
+      "description": "type repo without its url (a conditional rule)"
+    },
+    {
+      "id": "quest-record-reject-type-enum",
+      "op": "reject",
+      "fixture": "pom/quest_record/reject-type-enum.quest.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/type"
+      },
+      "description": "a type that is none of folder, repo, multi"
+    },
+    {
+      "id": "quest-record-reject-unknown-key",
+      "op": "reject",
+      "fixture": "pom/quest_record/reject-unknown-key.quest.yaml",
+      "error": {
+        "code": "unknownField",
+        "path": "/colour"
+      },
+      "description": "a key the record does not know"
+    }
+  ]
+}
