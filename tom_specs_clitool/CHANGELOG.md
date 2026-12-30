@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.44.0
 
 ### Added
 
@@ -41,7 +41,8 @@
 
 ### Dependencies
 
-- `tom_aibuild_base` ^0.52.0 (was ^0.50.1).
+- `tom_aibuild_base` ^0.52.0 (was ^0.50.1); `tom_som_dart_runtime` ^1.39.0
+  (was ^1.38.0).
 
 ## 0.43.0
 

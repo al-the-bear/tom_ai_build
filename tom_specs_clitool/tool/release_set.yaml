@@ -144,16 +144,6 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
-  tom_specs_clitool: >-
-    Since 0.43.0: the shipped-script path gate :gate-shipped-paths is
-    retired, buildkit's dart.shipped-paths governs the release members
-    (tom_specs checksplit3); the documentation-coverage gate
-    :gate-doc-coverage and its manifest are retired, buildkit's
-    dartdoc.coverage holds each package to the floor of its buildkit.yaml,
-    and the clitool resolves tom_aibuild_base ^0.52.0 (tom_specs
-    checksplit4); :spec-backfill reviews what it carried (self-references,
-    sections to reread) and the tests read Tom UAM's release layout (tom_specs
-    uamdep100_34). Published with the clitool's next release.
   tom_som_dart_v0: >-
     Since 1.29.0: its buildkit.yaml switches on buildkit's dart.format-package
     for the conformance scripts it runs (tom_specs checksplit2); no code or
@@ -178,13 +168,6 @@ unpublished_drift:
     Since its published version: its buildkit.yaml switches on buildkit's
     dart.format-package (tom_specs checksplit2); no code or API change.
     Published with the package's next release.
-  tom_som_dart_runtime: >-
-    Since 1.38.0: test names and comments, and one validation message's
-    comment, name the document a § cites (tom_specs secrefs1); a place's
-    positions are kept per model, not per reflection (tom_specs sompos1); the
-    document set reports crossReferenceDangling and the authorization check
-    reads an operation's callers from its controls (tom_specs uamdep100_34).
-    Published with the runtime's next release.
   tom_specs_model: >-
     Since 1.29.0: line comments in the model source name the document a §
     of an annotation note cites (no token of the model changed, so no
@@ -208,7 +191,6 @@ published_from:
   tom_doc_scanner: {version: '0.3.3', commit: 'becaec52'}
   tom_doc_specs: {version: '0.5.5', commit: 'becaec52'}
   tom_specs_model: {version: '1.29.0', commit: 'c5299859'}
-  tom_som_dart_runtime: {version: '1.38.0', commit: 'c5299859'}
   tom_som_dart_v0: {version: '1.29.0', commit: 'c5299859'}
   tom_som_dart_scripting: {version: '0.1.1', commit: 'becaec52'}
   tom_code_specs: {version: '0.20.1', commit: 'becaec52'}
