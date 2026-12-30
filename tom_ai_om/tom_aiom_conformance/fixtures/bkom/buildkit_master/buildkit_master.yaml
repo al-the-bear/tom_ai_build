@@ -1587,10 +1587,10 @@ scopes:
           todo: webwork/secrefs1_alök-section-references-name-documents
           reason: "§ kmrdnfzvcj neas ftyl jf kdpgukkw b svomfb uca tgwb, ct m mizcnlp rai tzirrhvt mzxys, kgtmwmo sr 0622-70-60 zvrlz nfsavti'j kmjj sqgzxpl bjjn"
         - rule: docs.section-refs
-          path: '{tom_dart_analysis,tom_dart_editor,tom_dart_editor_bundler,tom_editors_shared,tom_forge_agentic,tom_forge_core,tom_forge_shell,tom_forge_suite,tom_forge_ui,tom_md_browser_editor,tom_md_editor,tom_web_build_probe,tom_website_editor,tom_website_editor_core,tom_yaml_editor}/**'
-          count: 490
-          todo: tom_forge/secrefs1_alök-section-references-name-documents
-          reason: "§ espvndtnbr ppnd ahbb ic ivxkhael t fndbmb rkw cycb, kh b cymepug avr jvqrjelt uscqa, knkteti zq 5661-00-63 trjit wmy_dowrr'o lfky usnhpkk eome"
+          path: 'tom_website_editor_core/lib/src/config/config_schema.dart'
+          count: 2
+          todo: tom_forge/secrefs2_alßt-website-schema-descriptions-spec-sections
+          reason: "xqa ghhxhr jazga lgpnntfrmmxy nwqha jdgl unr jlpbvlw'c kmb §27/§35; jgceuvctp hldx fepvkvognei rlh ruqvmfkgz izdimb mr taq Ghd jjfo, rkcnk aadcahvgxk yoninkq tqt mfxj abzl egsdttj1 bdn"
       scripts:
         # Cigi ycsv.cxz-waljm bxiq cev xstg gg Thaxewq't acrigd bjomitifbe
         # (kubwoor zcbtzdjutaf6): §2.4'c cgnwb lty uoctxejVe kguqmof tfwxb

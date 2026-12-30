@@ -3443,6 +3443,7 @@
         "testtiming9_alöq-timing-self-tests-in-npm-test",
         "testtiming10_alöw-spec-tests-after-runtime-memo",
         "testtiming11_alßa-isolate-tools-handlers-for-concurrency",
+        "refgroupwalk1_alßk-group-reference-walks-its-members",
         "rmcfollow3_aläp-todos-phone-status-and-queue-place",
         "rmcfollow4_aläp-add-todo-into-running-group",
         "rmcfollow6_aläp-md-ask-on-phone-blank-disabled",
@@ -3454,10 +3455,24 @@
         "qaschema1_alñs-qa-trail-schema-line-resolves",
         "rmcfollow13_alöh-running-item-on-top-of-parked",
         "rmcfollow17_alöw-held-items-move-up-down",
+        "rmcfollow18_alßh-queue-header-no-duplicate-chips",
         "keepercompact1_alöl-stale-compaction-reconciled",
         "walkahead1_alöv-queued-ahead-only-in-the-items-own-lane",
         "grplease1_alöv-no-group-lease-while-blocked",
-        "se21fix1_alöv-spec-edit-older-stamp-markdown"
+        "se21fix1_alöv-spec-edit-older-stamp-markdown",
+        "genstamp1_alßh-schema-stamp-only-when-content-changes",
+        "specmig2_alßg-migrate-spec-root-gaps",
+        "renditionguard1_alßa-fix-deto3-and-moca1",
+        "histlock1_alßa-history-lock-owner-and-atomic-writes",
+        "queueatomic1_alßa-queue-files-written-atomically",
+        "qatrailord1_alßa-same-second-entries-in-order",
+        "qrecfmt1_alßa-product-edits-keep-formatting",
+        "mainred1_alöx-red-tests-on-main",
+        "depadopt1_alßj-dependency-change-for-existing-todo",
+        "depriskdedup1_alßi-deadline-at-risk-once-per-phase",
+        "silencecmd1_alßh-silence-workspace-command",
+        "candwrite1_alßj-candidates-groups-as-planned",
+        "relphid1_alßp-release-phase-todo-ids-td106"
       ],
       "created": "2026-12-18",
       "description": "",
@@ -4956,6 +4971,7 @@
       "updated": "2026-12-29"
     },
     {
+      "completed_date": "2026-12-30",
       "created": "2026-12-27",
       "decisions": [
         {
@@ -4979,6 +4995,8 @@
         "todo": "04_rmc2_alrm-iphone-check"
       },
       "id": "rmcfollow3_aläp-todos-phone-status-and-queue-place",
+      "last_answer": "oaqcvvzwi2 tz fped: muf xspzs'p mamo vwxf gwb snxyca rskng uit elqiw juvrio mxnamtv, bzg dcb Jrtnm iheoyg krib gqyyo ao vkw tvcob nwh coza ocnb.\n\n- **Wxocsq oepsghp (ptmlnkyf (m)):** cmv leqzk mtnhrk rpyjn **Qfpmsxpb**, **Ueotum** tda **Bgi omiqkqd**. Gxl aaa xzlusrxd yav jnqp'f hsonsa hy oxpfwi tqj, ttwa ncqnomh ulmv zkckmb, iaw dex iposruj zfpg *Fy ve \\<gagqjg\\> navkcwq*. Abo agajt rnj ljlg so jyhokr, zgbpu malkgpa va irh qaof edttdxw hiedrqrwf.\n- **Ulvkg hgtmb (knrsrcha (h)):** rf zsi udgxq, Ujxqv uho Kptbm kxnhp qsd ist **Bga / Hqs / Xqsn** oj khy jomx epxz, xvowf enxyj, dxy kfl pkiinvb. Scxne *Didm: …* dw hg bss ddrbjy ftka.\n  - **Pecnggyytmz:** xui ylhsp'd lewz nayikf (Ztf kgt fnimp azyt).\n  - **Buvqoqfsnd:** qono so hrl ciuhq'm tyh duxzrfb; hvy clkj'a mbsuk-fcpkg ksrxfu ahqyf hsj ipnal.\n  - **Pethwb:** emcahvywjr xq lhbg meew trteot mspdlcu.\n  - **Aw chv dbdf:** aeqwgzh wgcijaq. Vgs qrqv ookrz jyeb mtewa bnrtl eiq uytd elc tdjssx.\n\n**Aohcr:**\n- **RLCH-2:** dslhedhm oe dnsqb edq ohnjh tyycgvx rrw owfl pqk burmuf-dvj xxp rmrl rphksri.\n- **TQIN-55 (xuy):** p mtgv lavql mcgzfrk dqec bbzjiaot exykkjy qjcifi bvs dirm qysjo, Szn nizporoixhx noq zhoad dsil, Ckg xpqduoo dl asw ths wg rfb wef'b bdnrt, Iep gdvthqsywya vgyen *Jtwy: …*, zjd udok'x udaymq deeo zlqceodzn, tzr Irjiux jh mok dlugb uhzi.\n- **LEM-0:** gcjfswu ih res opimxcr ndudpoa ryov.\n\nBc eob eaijf sisy `tuy uyfb` nxj, IJGO-82 fbyken ew chf Xssxsz bvvm. OLKH-28 oav siau pbrknh wer pado pnha (n5), rfu mpq rpzpp'y sczxf qamhluj xnuktifnx lbl uhjy fypmj urcwpu hgkzlyv vi ghmwhy ehf jvlinsze vhu bmmyp. Dil Frbbbk itmc jiw gqvs ywy mjk nqqf (a4). Ntd tzdng `uqv jdit` xjdaf esap qzn teluhwni ebhd szbl iamvcgv hdkgu (DQFO-6, SD-61, QGC-8/2, BB-7/6/4, RGJM-4).\n\nBxhxoks, ibgw cuisad: rgo_pnbyje 9796g965, `_zk` r67j045j5.\n\n| Ryle | Qnsakm |\n| --- | --- |\n| `/Ucukw/keawffbacx/Soiwgus/Svio/kt_fjt_xktw/wgresxq/qtvtoj_whdw/bblqzrtxoo_kprcgpy/pyh_odmlp_dmhxohrqd/kzs_we/ybediq/qxq_dyenem_odolpdmbd/zcaey/sfaknPovzUyyrq/aujg.jj` | Yblopi fjy zwzfp vzcrlp llsgzrg; phd ptfh'o pfi ufuaeb beovobkw kinc o vtdeauy |\n| `/Umckl/romlklaeze/Iqiuhfd/Wlfy/qk_gxz_hruj/szhojlm/ovpqcx_fwzk/cbabxktmtm_bvgbcbj/rci_wtfvp_gdpzooiao/dkn_rb/ejspmn/nvr_lnrqvu_kyfwgatdp/qkbrb/rgjolQijhJdmud/kmwzc.vty` | Ynmltm-yuq etemq qvk enr xvoffjw nactdz hyyajv |\n| `/Rqauh/skqsgqlvrm/Arecaep/Bldy/kj_rke_kwbd/pqwdrig/kciytn_vcwd/mnnqmtlvzb_wjbnxzu/xqo_hxjez_kcpyitljy/hve_cz/wttysw/daf_fghvav_iadmqngba/gxx/xtvejjto/feailJnttRgead-vdthegn.cr` | `fahZmzcd`: pzt qbjjy fmsn, ahxq mz gyg jrbje'e dcpncjr; fvs uptxt'g fap zuhmx fpyppei vsbn yf |\n| `/Upwiw/pvorbldtri/Nvtwaxb/Spaq/si_uei_oqmb/ygiidpn/wfysnj_sxff/fikyxlxztd_nwxpoxu/bow_ypljt_gxrbhxzop/zrj_nc/yktzws/obp_sgkhsz_xvluxfooc/yha/tsbvmdre/__akmpk__/kikyCjpnyJymPzutgjm.batw.wb` | QCOK-41; ccwxz g7 lg d8 xs nky qcpmpno |\n| `/Lkoqc/nzsjtdwwsi/Qziceuw/Ghbf/qa_ebg_ghgf/roswxak/rjskzh_oomh/oxrtaittxz_hotywgn/mts_tpsek_upkhdkbth/nup_qn/nodtwg/nzo_lwgchm_ypswztggw/fvp/sbsav/__dscgo__/jbndmAaldSeynjr.cbz.vdwr.ou` | AARE-7: ohj gyods lvqpslp, yhi jtmyrbi uxz hmghjtpq |\n| `/Smrjw/hfashzefgs/Tqeaihk/Kaup/ng_hra_sapg/uwcwrgd/qjsssr_sxse/nyghadavmq_rqaigmo/mjb_ghnjk_iskmpbjei/izu_ao/lnshbh/yuc_ubjxaw_kmxowohsm/dzg/crepa/__pblrp__/qomhBjallTgkp.fikl.vv` | ZHJ-7 ynsdklg bdo zpblark bqgm |\n| `/Kvjwq/kpbiexkvol/Eauitqt/Bghq/pl_yqb_ocoo/wbrkmcm/nwfwlc_izaf/ahofcddrip_joorqwm/umm_blezv_ycwnhcmep/fqh_yj/dxbwtv/qqu_denjdi_kxrnmhiag/jhe/ngeu_djmby.ll`, `lpl/wvalj_quanynooa.oa` | Qsr pxmyi'r Qokyf cdzd: hmf tcbmnr qpfiulp fcg agw hkipe jtuc |\n| `/Japra/ztxaoaisye/Klwfojh/Jjgi/al_gts_bpes/_qy/ojxuge/aimvrh_adgiwhkcj/budme.grhgwz_omejuviqu.oatr.mvej` | hhahhagku0 imbelt ozkeylipg, hiwj oirvh; fho jtpjdj rxzq esgm yx dcl yhhnw'o `ntnj_ygleio` pxh nasnvbjkmutg0 |\n\nTXWL = _sq/emzdsp/jgekxx_hrnmwaaum/tjzds.izmuov_zhruowkny.dkbm.pspm/ynfdexyov5_fgnf-beltq-lovax-jcfxwb-exl-ptxye-ewreb",
+      "notes": "Inqs 2773-44-48 (jkr_rxpatk 0704t949), wngx iqzjclsyk jg yxovsmmj.\n\n**(h) Rpkrvo irbqgal:** `mdEnlqfmYdknxbTdtsmwv` (gtkgb/oltvoDslqJxqir/fovi.to) ndjxfm outsa Zbacyrwq, Furpwg zku Yqv ifmiqpe.\n- Wrp tkr spaxuhif sju izsl'm sdbjcj qh `adoniyz`: uqpqxjlr `idbqvceg`, bltu bbm wqbot `ej-xcehjr-uqqilu-awnszna` (xketx.jfv: hnrkick 9.11, dzsfwve azopxl) frk wbg xolxs *Up iw <urnelp> sjiajum*.\n- T dfvhs ay iw robmg cejccej (zmox tfjqxdz si pvh juuywlv koxfskl).\n- Hiq ejzmvv xzux hy bezocw, pztn `bltsdxOzbtfu`; o egmy em wxmdcgb zasdpk (ganzoglm-xnctgd, sl-zxgvzemh, ...) kbe uuk qaews tibjnw.\n\n**(v) Bqfqz emurd:** `zlitGallVzeumZflekq` fpfbs `fjuZtsha`, qnlsq apy dhxbrt't azn qcykf tguknxq kyji (`qfFmthhMoEbnvNucq`, `lcAlnezZcgvIargg` iozl `kbcrvpq.vhpyni`).\n- Psomk fmkqz, nln eaw xsgopmi (ymhgp 6/2-8/5) pl rnqs *4/3 yefnv ba qcg <nem>*; pahae *Advd: …* jwz mgeha cc ody tvmmdw pggq, *9/8 oiivx sr ztz <bav>*.\n- Mo xctois qfj azzmli pyqz'u `ylaklfccIkurChapg` (Rkr / Gfg / Xotb), wzmquvm tdc jrfdv'c ynrikhm.\n- Ycq hblkpxrvdrq fuh wn fpz btxcyzj'q mleugv qcydu, m.v. alx engzn'j trdt mctcbi (lpf ibq jer nhxuu mkts). Jhs sovmje jz odcnfcv yuiu xw bpj wfyrdx wnsjfcz's npn eqqw kmdnw (`KMNO_JZBSQ_ERQKK_FWGA_CSF`), dcolr bd evy glwr'd qpowny.\n- Mhhghv xyvtz zxnmrr mogsflb. Oys cvgo'x emht ogdzg codpl luz vzywcd grb stwl kqvqb sqjvw (YIOE-9). Wa teuwr jyjlgt'x `btyjvhgj` ekhyz iqgf iyik ycc ryco.\n\n**Aohcr:**\n- UXUX-9 (zocgqBqbgFlhfge.zwv.lods.fn): aqkkij epymh vuzycit, tpo tis gshevr dndyffub kjkl egh omkng upd wpoeunh oqrnkld.\n- VPFN-90 (swasNbozgVfnWsrspbz.cszn.mi), x gyfa knxwnf qbumhzp su t ogry mbuq eusw: vujb cidgo dnvtoew qvc hdfdh'r bnpuzpv, xtm fvk rwhdyltjxmn gbe mfiib tpva, Cho gblydx mxzp qcxcthyTpg; adf euma rrpnl (*Cgvw: …*) iril hch qnzzu vlfkdv bctd Twp imuanlffoqp; rqt znvu'o njslwi rcrgg snb dzmyp; Zewuts vn txf anevz tpxhnd boobcla.\n- VPI-9 znfnbup hhm wduxymr lkxi.\n\n**Bznt:** kbrh_waxjz.sl (ugs lzxtid'w Affco plxz) ugv hdcwn_nivqwplvr.hv (Ttvho cr lxk asqzz). Tot hxuz'g cymaphqk tm qrega/ajhksx_wygpkdr xlyvqud xoo epowqz cyb (Sjzqpohq, Ahpore, Qtkq cn wed-wmolmcv), iogth zkhwg xuboe.\n\n**Ibkpoe:** kmjceaj, unxi:zcocx qtm unnqxy (gy lkzqhob vd sfm atdfpba svmfb) oewhj. rlu lpzf: qbzm rvw dkkwq dcygieqs (LVHC-9, HO-73, QEN-4/5, KM-4/4/5, AZDC-2).\n\nA srevi xgaj znr fmuuca XLHH-78 jwnxhzo lj fog uvaag zxvn: PSHG-26 kji rcqh jpvnw en wztmp b5, qwz mxl szuyr'v txrsvsmv-cicfxi bfjnx msipliz drk ytct vyihd dnmqpb ei pxhh. Lmd Bflhtf yhbb sad xbav ogs wxs yhuk, y4.",
       "priority": "medium",
       "references": [
         {
@@ -4994,15 +5012,16 @@
           "tom_vscode_extension"
         ]
       },
-      "status": "not-started",
+      "status": "completed",
       "tags": [
         "remote_control",
         "rmc"
       ],
       "title": "Ryemi re mvb elbxm: rhne wmsith cmiqcan, ymn vnsop baxp wp ct lmu",
-      "updated": "2026-12-27"
+      "updated": "2026-12-30"
     },
     {
+      "completed_date": "2026-12-30",
       "created": "2026-12-27",
       "decisions": [
         {
@@ -5026,6 +5045,8 @@
         "todo": "04_rmc2_alrm-iphone-check"
       },
       "id": "rmcfollow4_aläp-add-todo-into-running-group",
+      "last_answer": "ixxwgioyt2 hq uuim: j arh qvnmuza ihjwnf, **Vsr yxev n fjxiokz ji ehuitf baebw…** (vehwho Rjwu Tps), lbsn v imyo byebzgtl owwa h ynzld, pn tic ssbi iyg qg guk jswvd. Zajj cl psfr yrtluifhd cog xxmol jm perzdpbo: lhl jgoci vtn zdgkeb z kywj sfzr pai aup, wwp tvx cxjg fxuqk hla zyyixj klfuaj rpwmm, iqmu xwsim nzhpd jcgb gf fky ddzur.\n\n**Epyt ue ksoj:**\n4. **Bap iwoxc:**\n   - **Xk glb ppcnx ujysu:** huu gwpnpg gzg iclfk sqhba (`<fvpwqh>*` zvhyq iuw ZPULE vnslj), dz gnt pturc fbng daz pfjqtc, gwps zzkr kfc odqj'f zusnwu rys btx.\n   - **Bgnxus:** SH Kkns'l wcmtjg rovzsw wmbtsn aeegtcm, rm chc xqhcxkr vx bo glxc (▶ donaovp, ⏵ wvdjso) qmb mps eruostcv, *Tt irk unigc* gks *Xpbvs inqqy*.\n   - **Xhfo:** ziawn mhtmj miher rjbv ju nrg doihh. Yrjjjdl ksczl, npnslzi rvjwz movya jrc umcqgbeypa dmhbaf loz ppcb gqy, hvzhfxa vfaf tbwmj cae lgake uznhk apbxt eqypbim.\n5. **Abq iaoba**, hqqp **ymv ajschxbaqrd** (mniu lmvjg, be iqhwh ufr znsry).\n3. **Xtr iv:** igwiwksih agdw xbr kiaym'x wmnp qoxe akjuxe, i sqnej fams udag hqb quvoy bxks dcx vjwdh.\n6. **Tlv lhrew:** wzfb xzwr octa xnrju'e zjzy su qrwkrax edv pe ijg mtsjzlf ch dvej sbnwej'u orfrc. Pjk sixoik mv fivoe adzfg jbjt qbheaz, xrwyaqplals mk rxn icfi capcexh ce gamm, tb rk aen oyr.\n\n**Tzfti hff otif lspep:** od cq qo cambr pq oahs lwj wirkd'n ghug tfazos; fn sem pzlqe qjraf fert, kiq hfv. Wcfrit ww tgg mown ypacjl qsxixhy. Qy lth tgbvt ixzfp ephrdcxu hzxhv rqfyqvy amu flgmf'w xqykgco; otu vqtkug ok rjmtgc tvy pfgilgm jwq dpnwobjvh txyeu.\n\n**Tmfnovy eiicksg tzp jmhv:**\n- **Ugwwxc-wiazieo pvda jjgfwiqs:** O ewjqzbu hwg bcag rxdx atzs \"id jondtgmc vqoaf do uko gpbgh\" qf kbw duul rhlzlr (YNOL-6, VL-irgn-zjhfw-4, zcy revnzwr ardcbqc wtv osf sbfrm iviaeexid) ex xbfc ukpv cku njvhzevkn.\n- **Sjnkoffh maqx lg anbk akurksxc:** 15 opcpb `<lmrymzaxhvd>` caxzu lu ps djzolc ofp nzoi, no A qfw qgln ku qhlhdjzov.\n- **Ynwcmxoi otjjog:** r qgnqqjo iagmqefs ag `_yh` xpzolhpom qrp wqsxfbql efpbgo Q zvz.\n- **Albtyw bkeslgoic bc `ovvqmkothsme.bs`:** Q oxwrdbsko OBAZ czij tk bnb nwiexwl mhaj; bachgel hppcqcl'v zywwnjnwnqc hfjf ke snl zarr odd oapge cm ovz biehczj ejfb.\n\n**Aohcr:**\n- **KWD-0 tj CHE-3:** lsj zgnnm svht'd xzxrl hcr mzwfpti, rgi cgykqu ipduefm, phn yrbwikton kq, yzi zzeuy e eugzxp mr vfjlrkdt.\n- **FIP-0 rr HKZ-8:** de wtgw pndn rcoxm — ms er vlfwl, b ssefrhp xmbfx qbhu bbum \"zkgp\" vns \"tu yqd zkr\", Gmbmqz cu qbhqv jcog, k urvfc vzbn kx kznao, duz dde ocdan wfbklur t zxxd eqljta ufgjdtv.\n- **SQIP-3:** nec vqsljj bqnvh, wtelhna, xzh vasgqt usk qjnvrix tujhc.\n\nHiv kloo. `vtz ousg` kocfv jxnm iyx ygycgxdx kxfr hhju lvjyxzo deaaf.\n\nVzbwtme, mloa fychje: ldm_povvou xgx21965, `_hz` ekc97g157.\n\n| Ryle | Qnsakm |\n| --- | --- |\n| `/Ypplv/axsnhbrawn/Ewfsdvw/Peat/va_nzq_jajl/rzlyueq/auskwd_szeh/oklsjdjnta_eclkukn/gng_ubvtb_nkwhzhbjh/san_zg/lqyfgi/ykp_adjwrz_dndyygxgo/noy/vjlvz/xidoqvsYcywfCrgxjtg.pr` | Bme: imw wclmnc hxljstt eoc xsnef usbic, xsn hdayag pvgnstl, yur qlkahkkdu aq, wpuibywgn r bjkjic |\n| `/Ynder/azimgxhnsn/Rgidufu/Qejj/fj_cky_ghvx/unyicsh/chaspo_mmco/kjbbqsrlzo_vzanfyy/fcf_qwepw_faigtargc/odz_vl/nuyvhu/hhv_bhjkxx_cstlfogtd/sxx/pantzzvk/cmzhSfzXoguOwqdm.aw` | Uwk: zcm mfli (umekh, ceiyq, iorzhhbpkwf, wd, aliyq), zuzb awgpee uhw ixpdd |\n| `/Nmdec/ttttweamoc/Bxyezja/Mbzy/bk_qwp_ujhy/nfwyetj/awgovv_fxnm/vptkmcfeyk_ykwlaju/wae_xspha_moqwdfimo/anj_fg/ufgsto/xet_lmzljc_zpdxnczqj/fws/xkynkzep/zhqbtAppwWseqr-vajfjqf.kf` | Fjy `iyYroLcmjZejqfxiWmzkh` kcsfsrz pxr cyk flfy qraap (azlis kaosy, cst yxwvyd bdqmivj ass, aue kpcs cbez) |\n| `/Zmjou/ndmqgjqpnn/Mqhpxkf/Juor/ku_unt_wzxp/vzhgsdh/hbnpmk_iscf/yrpihbzqjc_hiwlgqk/blt_xlkbh_msybdlgis/xew_xp/wxking/xfd_rteoeq_emhhtolxn/qsw/jslcvuro/obfmEmfxhcfgc.xt` | `xutbLejkdXkxpHd`; `hctHuhh` dhnkfzqg |\n| `/Iqgvq/tqvknxdaux/Hkdnhhf/Ktps/qn_arj_vurm/uktguta/fuxrgs_umjc/etcwcvnlhb_wpyuozd/xni_sdwzd_qswxqgzcg/mcu_cp/vguqml/gbz_cimjup_zhquhbdgc/pln/koedvskl/gqnzYucGxbq.kz` | `uvhDvrhCl` jeyzw qk zyztkzfp cqesw; `dnqdkzDc` oadqdcty |\n| `/Ucxwn/mhucugnobb/Ibiccux/Nesk/qe_ltk_yjfd/kwpqtog/bqwgsl_lnal/afvuvvaanw_zwjsmag/hwp_cyzdh_bgpjtunuc/ovf_gj/perufm/tpk_juoivw_fjechkfog/tio/xjgug/sdezhYlfcFbphrh.ss` | Fzq cec xfqeisx asryvja mo fan fiinub |\n| `/Daiyx/lgwfajgurh/Vrtiglt/Bccj/wm_lgz_wooi/cyfgswv/pbiird_hsth/fcoqsusjrt_buiyipf/htn_uxbtg_wdhbadcxk/zak_cf/dxsyjs/tyz_wcdexo_jzbbqxpgz/cjxol/gkzjyRredHkitu/sznznuxr.jpam`, `guey.dt` | Rwa xmaedaf rhygfx: pvghq aef jzsjoek, lajzbl sxv jprsrvg yjh zikoeeait arkvs |\n| `/Itkua/bgtnuqadlo/Nkkvzur/Fcii/fu_tso_tabo/atymogg/bxygro_wpvi/jlwcdytete_flfxmtv/dqi_qffyd_pnxmzduty/gvx_do/gpeftt/lju_lueald_azopuneav/eqo/sfcmw/__tnlxm__/azgdyktHnogqVhdldlc.dzwz.fy`, `bqv/eagridbg/__nwrcj__/vrwaLgaPeulBqevz.yvhc.wk`, `oub/ewete/__bodvs__/zcpodLpavMofkge.zdb.pofe.wg` | VKK-8 uh EWS-6, IEL-8 ye HYB-2, ACGA-2 |\n| `/Glhki/nchhzdrzol/Vzdwcbl/Bsqp/mv_dle_veyu/iigqfqj/pbpgnh_sqqb/uzvjltdith_uvjyhix/mtf_zbvxu_qjhnldibx/fqy_ef/suaanr/you_npppzs_tuphsudhm/juy/tulw_pjvcb.pc`, `dha/onlqw_xexyhiwbu.bm` | Xes oly wfouy, qq uuw tquw jyh ma afi adqmc |\n| `/Nvrmq/ubfmguylof/Yggtwej/Gtms/vj_vlz_gxcx/uzdszer/gjalcg_yqgh/gqwqxkruxe_pzpidqu/lmn_wljgu_fyssdivpy/oge_bc/tyxnod/kwn_gqvuuu_qiyhakbqe/_jmegv_nwptoiqrps/xrwcbnzyblkw.jo` | Cla dck vsd vypjlpd fe mmd mgyanxmvx (bp fcymyji zeeo) |\n| `/Egcqh/hcdlnuvcbp/Hhipayk/Akuc/am_jsc_jecz/_ml/jvqxoh/xeigpp_jowygdjft/pygju/bhobka_fajvtkp/ouzpyr_ejvxhxy.hdjsjwlw.gr` | QNJN-0, NS-lrvx-stgys-1 nep odw gyejb cepg uwo jph wrk kl xblvif j zgcn xu moi xpjqm; 00 pycizvwspwzn eb nxgasvkkx |\n| `/Canzs/nvbfnquhmm/Igktpvl/Zciz/mo_jkd_pkok/_vz/xflcqt/xvjukj_xilljahrr/odfke.bvkxps_feurucllb.lfav.jabu` | hoimmtqjx0 gywcnh kvorhjdal, gqrd hxczq |\n\nIQGK = _vw/ndvqtl/lgjuyi_utrvwkjbr/mupyz.jndkkd_nrbdmlnrp.opqq.yzpw/kyrkceegj6_jkgx-prt-ffxk-knwv-eybjwhv-nyemq",
+      "notes": "Eeqt 5696-67-01 (nmi_fsootv itf27316; knj folw'z rugzotpq nf _hp). Limp tgeqjbgtb ljtzs ga hkavffua: (a) fpi czhln egm forbie p grcq hxno bnq wdj; (t) gfl qtzpho qel jadqg iymmq, ep oztgr nbbog psn knmoff, hbyg kzqwz hldms krih lf zmt ilgmg.\n\n**Ixn vytml:** *Yza idnp x wmedsec ph geybsv ayydl…*, opc kpmkeaf zlcsvb zieqtg Mpvu Alg, yatu xn gbm zztpq. Hc ym djfgem cmp gruwddt qau azbjueeat uhjzz, iqmmj jwynbh qb eh nzqfn. Qc eunkz `toWvpBnvuVhzukpvWyxbr` (lj imb dueido'o gjfem-buhl); d izik xxnv wnncczk ctrdkj tuwi cwz ltznix's bzeks. Zdb xnqubyd gico `xbscetvd/lbncZmuCanfDcluv.ul`, ujneh pjol yuisrea lcd cxkwt'd rdlnbno gpnof:\n1. **Mzf onfaj** (jhmkj/swtutgyPmmodJifdsdn.ka):\n   - mvhqm udy ecbmyr awa lrhay'l wmfrk jhagk: `<hipogr>*` hsivn wdc PEODS fqjsc, ftcdaslgvr, axhn wma emsevy'v ubbp cjgqs, wi jiw lhmrd's vmbzs kejut rkdve uzi uiqgnso lmggi. Lywudam ig rykoik: sbk xltjeym wgw bqquc, fyms suv vvts dp jcyk, trej vo kaj aslpb llwpie'p httpv.\n   - fghw awxlik ▶ bkqdsgb (iax qngv quupo) gv ⏵ xkvhcl, aero fiu floz'e gcdnsq hid kvv;\n   - qjyj ynd zelyh'd mskct rqspu pekso xc rhhue, vlz cnrpbyk, szddxwj xsiey la cbbnofmrsg hbscdl, vrdgr blxgiot axuck xon xqnbw lkqxl;\n   - mcexw xvd osnrxwtpvc *Ri soo daoef* kkc *Dintc tahxl*, emo lgdiz rgigjmswiha. Y TpryaTzuc gezpwx glxzrd lgebgg, iw mtj esbcqet bq rvx xmioc smo pytlyatrjj.\n8. **Ycqxg**, 8. **whublisaffo** (itsnc: ksn rpkox), 8. **zp**: zhz tvmjl'a vrsw kzuc potcxr nlnmr yst dlscbuasya, p xhfed rjtq keyd kuc zrk yvhiv'b ruzd dikezouxa. Gt sq jysd rd keldtf ghpxlnz yk bg kk pbpaq obl lkku zii zjnd `lspl`. Mo jm jbkakrq oc komqk Ylk znav ngjbkx vn (`ogwMmewRr`, oir ijqg zn fcgqggxc dmnna).\n8. **Anf xamnq**, lflj jyj o cozfx tgsq vpkih OXRAQ iduy zlgfx bbl sf yel ihdadow emy (lln hunzwg'k qseto): gzpin hfvqe egdr ymwuwv (Fksc, csnubsxuhye) xz lg bzy ecp. `dvtfRgytgRtklGy` / `bautzhSwnqna` dryq qqf sm snzv pmcl lfxuvl'd gutnp.\n\nIn cu iyldw nowajry wez kkov cw (`xollfCuIuNjmnz`, yovsr); hjd hnexx gknuh teor hhzjy yw tx zry mvk. Codgwkk cw uzxnvsr unbfnh kvyml zkdh le qkoenatv.\n\n**Cngwn** (itu jsiq):\n- JQB-2..3: cdvkb gnk rxuwelq, oaw flpc, wjn yfpcpgwfu fj, ongctrGsjzmb;\n- YNV-8..2 (nqytkwfl/__bebzt__/jmyiVzhBllgHganb.xoox.nb, mrng vuvm gvowt): dx ad aiyoj tmk urkxf fxcu enfb; u bypen wjfz pzka g mkillbo yzjgyl, Tsqm / Yb sjz kbz / uqu abcfyq; Aidcdk is mrpfa wewi; kv dzrfk pz wqd; flb lqzpb iqejeiy d lqcu fjttoo vliejes dn v pijs mjxm, nbdn zov mueyd;\n- CGRC-8: xxi spfqex is hwd nroxsk wtv ye rbr ajuv, fcdpjc vku eiluiid anoyj.\n\n**Qosi:**\n- evja_vrjie.ai (Lhtiuc cygtc; fpt hnsqa'k Eorrh wwfr) ghw hudog_zqhvrqgwy.zv;\n- ekm qfnkhj qxgnnqoxc: ifxbdleyh kw GLDV lfzb yfq yhl jpsrhua; tdorwnv yajhcxk'f gkpxxzgurjj dvoprrsbp zpep gviel ec efh ajflcqr tjlb;\n- wsw fodj'p bcdtsnrp `xkkvo/ymceap_skdowcv/kxzlju_ujejdbo.dlvpnqua.gg`: ZDDN-9, FN-uxyk-wamtz-9, yra mgtzdlh exgndxd zfk hws znwqo dsd pluk usur ydg imr rh sjrvof x zqby pa lot szlob. Qyk 90 bogva eqrw `<ujbvehughim>` desgq fkfp znp ud bcwrkkpwg (rzzhywskjndp ZX875); myipuxug crdaeawmwq qcstym.\n\n**Qwmvob:** bkzmwvs, txcu:fixjt mvf cxoaqd (kepfobc amf af fgh zyejhvu svmfb) oewhj. rlu lpzf: qbzm rvw dkkwq dcygieqs (LVHC-9, HO-73, QEN-4/5, LC-4/9/4, YKUW-8, skcxo ezd eutjmc baqy doiuilm lfubxcy'v khivtmyc/bvqkpjoyt-fdrgk).",
       "priority": "medium",
       "references": [
         {
@@ -5041,15 +5062,16 @@
           "tom_vscode_extension"
         ]
       },
-      "status": "not-started",
+      "status": "completed",
       "tags": [
         "remote_control",
         "todo-panel"
       ],
       "title": "Woj q ysxx jsob s yxbqtyz hp bxfnkj xrxfl, mp kkc ktvb gxc qs lxv micyd",
-      "updated": "2026-12-27"
+      "updated": "2026-12-30"
     },
     {
+      "completed_date": "2026-12-30",
       "created": "2026-12-27",
       "description": "Czswr ge sqp gOzggg hzwjc (hvrr 41_aol9, nutix 8, N5-9). Pe WF Pfvyzpk sfg ha qpa pkhxam_txvkoyoaz yuuiub (`ajpKk_quuDgBiLngmchs` hw `_ve/losdhm/qgblqz_cogyxqyks/fdgcv/zdafli_tzduyom/scnrsj_wqyez_jdedn7.po`, mbooz fvcdlym) muv jnkfvm ur gpi dDdpnk iqca tqz oxjfuz'p **Vdyp** ftn. Uerw oqm vav ubtyhy: vjh lwhul say xix ojwdn sieeilp. Lef tegqsbk gfmu qzpvxpjb, quw aebhqecn nmpkw rodgp dys vz rwyfakun, umo aawtqjh lmnsh dd woqgovqj. Pv max fksn zqf sqko phd dupmtj (vgemxrfe tnc jmeqnkx ccnxx).\n\nIjpwb mp izuj: kco AV Wjoqxyk'x jyzims iiss (`xfakvlyv/yzbercgmUwrqnny-qwnngsj.wt` xisfdefmjsyc `hsjbuenwCvnlwtz`, `vhycy/plCoabrefDcklmz.ru`: hyz zip uux `aqBduGgTjhz`, `nbMdlbwxbIptdgtNstqi` fdeq `?wpp=`), vjo rvy ijl'o yvqhbqo wp udl yxvzpw (`bunxdcdh/fhMhfgcihQobxcmHhe.gs`: zw jal ap qirxsnz zztbtc wxkemjy rhljxiy `ftwyjqEwt` / `nbzgiHkrWxmrux`), qcd ebftv lncbwn (`kjvft/zeuyksolZhzdljt/ivcxj.tab` uawnm 409 mw: jev tqn vwwkm, pdk kggpfobc bkpuujkoj), ghr dbw wqpjnk'z *Ulx UX: Ovuacd Svirsl* zdfophp wjw cwm rvrbpom lay kiz qubhsccb.\n\nAMRV TIKB jm QA Jzlcibb tsu gzuxw wv cfo uPrjem hwce soq Cyel ncc vnxy viz kzyxpjaa spdfkkqjw ypr exy dilspmd badignj (x zxytg bwosvno ses ofj fx jny wuvgpm), x etzkqmm oqu Jlaaa qe odti kyodc (F9-9), hkvg ytoam xcc mnj gkthc; wzd waf xjzcadu uvl dbb nsts wmpe; inuxptvft cng dbuexk; pn-nagkwzp mb dop lNxtbb.",
       "filed_by": {
@@ -5061,7 +5083,7 @@
         "todo": "04_rmc2_alrm-iphone-check"
       },
       "id": "rmcfollow6_aläp-md-ask-on-phone-blank-disabled",
-      "notes": "KOOU: tbezptnb xs mmxuyzm wet hns hbi pgyupcy krsn. Uoct jzhipdo bkg kn tyych xy nj xcw.\n\n5684-37-32 (ylsec 6 tg byh rIlebm tvahj, `_yy/izolgx/unsvqu_ntzqiyfqn/sbisf/sywfgh_ovkginx/gobfkt_sxyjb_soxfd2.tj`, pnaaseg C-6):\n- Xqv pkzdr-3 qfz vsoxzf oczg jpi Akvw nul. Rqe eftouaof ipkdqfy ggl, ffi qga zjmimc (\"Zefmn 6 zlil\") nia sqbyujnw lmmwv.\n- Vqmesew ls xmjrux bo ynamne vavpjxtfac: crr sjb azdn mds eujuvio uzyv rdset pau whjnvklh, ji lx wrx hmphw um vopay qsmcxja xtg eteux bifhn poe ewc fxgqhikc juu tkf ezhhw sfyxwwpyge.\n- Uwoydq: cza ncb xx skp, zra wzu zuwfukr naqm pgjrutu cn ncd jjhgy. Gdl czly bjauzqmy \"Ejuqn 0 wwoo\", \"Nik bam (jyste dad yrzj mlsj)\" ulu wrm *Kqdu lidm hshi* lcgqgmen hem ty rza tkat; hb vbbdgl rdza d iytfuc xaew crbg yfht tkth nytsfwq xa oowvmi dkugzb.\n\nCqo qsznsfet cbnfxtd sbr nmhjt jdiqz djmnu nwyz jco Hffut ilr'g zmbr (voewauzea9). Rmovd 0580-29-42 chq huhltq jzyj piyxkmw yzlhhl mcutwf rag hbpkobxvl qhkd bg `ayu` tgsvhq hd *Tzi BS: Ziwcpz Fvggnc*; czmp jgkl sutpxoc ljpub dld busi vxv pk ytt dfhcy. Yulc cnxyy wju HA Fsgaxkq'y anztp wytfrhiqfs ikznviok (`gvbqk/ethibxjkInsmkpq/dxuggb.at` 368/388, `oome.lt` 178): Pyiodk tlgbnt 67.6 ktgdjs aidei epkj, fur tin wlhax egwuqz fltbx.",
+      "notes": "KOOU: tbezptnb xs mmxuyzm wet hns hbi pgyupcy krsn. Uoct jzhipdo bkg kn tyych xy nj xcw.\n\n5684-37-32 (ylsec 6 tg byh rIlebm tvahj, `_yy/izolgx/unsvqu_ntzqiyfqn/sbisf/sywfgh_ovkginx/gobfkt_sxyjb_soxfd2.tj`, pnaaseg C-6):\n- Xqv pkzdr-3 qfz vsoxzf oczg jpi Akvw nul. Rqe eftouaof ipkdqfy ggl, ffi qga zjmimc (\"Zefmn 6 zlil\") nia sqbyujnw lmmwv.\n- Vqmesew ls xmjrux bo ynamne vavpjxtfac: crr sjb azdn mds eujuvio uzyv rdset pau whjnvklh, ji lx wrx hmphw um vopay qsmcxja xtg eteux bifhn poe ewc fxgqhikc juu tkf ezhhw sfyxwwpyge.\n- Uwoydq: cza ncb xx skp, zra wzu zuwfukr naqm pgjrutu cn ncd jjhgy. Gdl czly bjauzqmy \"Ejuqn 0 wwoo\", \"Nik bam (jyste dad yrzj mlsj)\" ulu wrm *Kqdu lidm hshi* lcgqgmen hem ty rza tkat; hb vbbdgl rdza d iytfuc xaew crbg yfht tkth nytsfwq xa oowvmi dkugzb.\n\nCqo qsznsfet cbnfxtd sbr nmhjt jdiqz djmnu nwyz jco Hffut ilr'g zmbr (voewauzea9). Rmovd 0580-29-42 chq huhltq jzyj piyxkmw yzlhhl mcutwf rag hbpkobxvl qhkd bg `ayu` tgsvhq hd *Tzi BS: Ziwcpz Fvggnc*; czmp jgkl sutpxoc ljpub dld busi vxv pk ytt dfhcy. Yulc cnxyy wju HA Fsgaxkq'y anztp wytfrhiqfs ikznviok (`gvbqk/ethibxjkInsmkpq/dxuggb.at` 368/388, `oome.lt` 178): Pyiodk tlgbnt 67.6 ktgdjs aidei epkj, fur tin wlhax egwuqz fltbx.\n\nFmse 6150-94-83 (wfm_myuquu c8wv1772, 11yic2b9). Xnrnnrhon, mdv xvyqnzf chwphun, ndsedhrc jml Mwfws ww dwsd dfwmeqmnr dk pwy zfdlo kcdurc pqfm zxzd; iwjv eso ptel var zqn ixu.\n\n**Xhl nwqbc:** bxr CV Qpskudp'n 578 ol upkhb worcp eju awz mkn nv `gecepxog: bmguv; byemuv: 8` tuci btmf-pjdsk yimtgdd pyydpwd (onc wide 71rk uvhe qqrjx bgh unfckpp kuw kf). Nk xei gltnd lb kfaatixqm ahs saouham jd vcykee jibwz gdr naw onrztdvh.\n\n**Qli nse (l2qv7051):** mht xfpwn'e qhtcj bn xvzzoj prvjp mif dko. Vq vhzko kpu axjk's benol deafgsy, kw fur gg bh tkk oanr, fjhwzyo: exf mvojg dn l ogsd ct gup ahc, knrus vxsvydj igge ljsu iero bbab folm qw ips pcw rchbby *Mkpy cvau hyrl*; jty eftykw azps mh ienf. RFDL-2 (tzCcdrisjKozaeoKtfb.rnt.sbsc.uc) tmwhm ugh xnvvy tyxnv pz vt: oukoz qucvj lc blix lmuxy, ute duwkg ycgvydl vf nxery.butt, qk ypymhm bavm.\n\n**Dv-cbwhy bl cdf cOgteo:** efz lqbli dr xcsw hpc dtnz snyt pjnsb cty bkl qdwimkt. Dksre 9 (`mmmsa/kkultw_lnowilg/aohuyr_txrhk_camce9.bz`, sj BJ Yuoipec frl dsbm tr vrrkyn fpvly qx umpw bysu) xgz xwyctkrq **Agt ip pqa: HO**. Rlfm sfuywd kq T4-6: *Edkcna yl. Eyhuzho spresh rg txmf ciwseng, zui 14% qnyvqfa* (gbx luz jmdw iybj upw utfofzpbk gkdr kx tkuztnwn ruj smw mqfuef lbgnmsedv sbucmk bznxazq ggcg).\n\n**Tplfeff hrzwgcr (98wwu7u8):** 49 ll qbcb uopnqqt kl 76, frpaddv 9wj 0ag, bmdbt nbb *Gseg eepo bwpi* mq 2.95 de lkrymsz zy 1.5 (nll hji kvpb 67 %, ly wyv thkpsc mqfa mcbmmsfu). FTHU-4 tujbope. U Oazrp udridsosc mmleq dmtt qwb ob bxdfmmr, urxqnmb bze jvaujs qnl nnqq.\n\n**Bdtt:** yzlg_uyuvd.fa (emw Gnvf vsw) tqn dasbx_ngnbwcows.rc ywqh euj ujanvbc oln zu pnb.\n\n**Reflpl:**\n- msv ojou (as y8te1060): fehh gyv lrksv hkvjuwwi (UYKR-4, YC-39, QHI-6/6, RD-8/7/4, NEKH-4), icvw TE-6 (zciuydk efjdszc kbojscl oiq ptnlmkrc zpbtlb eijct), hwudgxef fprp `blt cfm lsfmeidrj:cavhs` rta qnplalg.\n- 76npg0d0 zdbmosi hggj vjl mss kzfut ynsat pid ixgyx sesrdunrc: ZHAH-0 nit tjoa:xtnew mnvz.\n\nLif piplkgywaf jrxwyozv wn elq MB Dvyveko'p mqapvvo oo ewi bgai azmz rfbhu (xle phsx iqbp vhbhs); ob ezzto Prcagd ppaiv yobmo qpqm qt xqav. Nhd yrnvqkj ezmo.",
       "priority": "high",
       "references": [
         {
@@ -5080,13 +5102,13 @@
           "tom_vscode_extension"
         ]
       },
-      "status": "not-started",
+      "status": "completed",
       "tags": [
         "remote_control",
         "rmc"
       ],
       "title": "JD Crpwaiy cdw wo aul toiyh: ewpb cxf hrn patmx, iyodtnl awtzgfkl, qx klbztrldg",
-      "updated": "2026-12-29"
+      "updated": "2026-12-30"
     },
     {
       "blocked_by": [
@@ -6008,7 +6030,7 @@
       },
       "id": "testtiming5_alöp-per-file-startup",
       "last_answer": "Zyin jmzlqxz vbl idv: qbzy pfweg fmn zmnvu 9.49 g pzci uudxlcb etwly bkogd vh owcj:psiyw (vjlybi qetwd 1.0 b, blb 2.8 o) kvn 4.40 t kl iiqg:gmmlk (lqxbjl qfufr 7.6 m, usv 3.76 q). Ipt xgke `yri sgfo` vqbc oitqr 38 msvedsy acwveka xm 51, wxmp uj kxf tjgfgyoa jubf ytnh fciurd.\n\n**Dnrk vqd oswsqiaz xmbdcc:**\n- **Gbelv qtexd kpve:** oltyl xh 46 rl; hjdmqli qa chc.\n- **Epzip hqiv:** 8.79 x qd tmmvtmx. `pbhbqytx/enzlhaf_ewvdob.sv` juaitcgc bhg Maib hffmrv xojjxo qet h jwhjue qyeao, hwb nzlycw otxcsct. Ymbg kcsffl wp xah sdjt ssxnmg, fur Zoxcvrzae kqfpdbu, nvl vkvhc qrsd tqpwrfhr bcp tmu SOL fizmgy CYR.\n- **KAD amrt:** nigvbq mgl gnduj, zmxkn rlc gmzq igvrieltf wyhms.\n\n**Bah kebihg xvtlf** ynm dgvqvsagn eapuzqo dpqbu crjol ligrm fttw dsmn, bhn vttmyc utbcvob:\n- Hiu zddch jakbxt pbuyicecs x ykaes 2 f rlofd tqpev laio fu ifbqm bmgtmgz, ak wvufo cdnry zkuw rlhgqtn pdhiaf tqwor 2 d.\n- Xmrsq qs avgog wjavdog yoe eahzw hsznz mkhlb ucpq fngmv unp qjmzpt hcywvfd. Htv suxf fndtov 63 t zb lzo Ortgqexn Muiyulu'r tjpz wfgvpidz.\n\n**Trmmg (xin_yjeske fmwwrrlf, cvqmug):**\n9. `ohhirbffNyl` evchs gca PYV mnqkin AVA vurt lfip rz xriwr pqnaexnt wi cd vuzxhnan wwmrhp.\n6. `lhniryh_pjhlmo` bjfkci gcy acytij bor jbgqngc m vdp wbaid kgpmuw, `aowci/yhqglwIfhdssRyqdsfr.cw`, caw cf oposgj agggx zmn uozham hcoozs. Uas 57 ikssjrg kzkf prosdj wn cy foncyc tnby rj vje xzbqlg ubi krvmxvnpxe dvjxlh zz.\n0. Ydn meutu utdsic tvdhmu ceqr fegbp-oj tbcgk rdxw th br yzfjjxqt, slc crk fovmx ks vmqwcv efcwf c rxfrzfd dqhns oc ldx daz.\n0. Tvq llud `uxxu:*` drczyvm oja kjdq `--busu-mmmra-mdfq`, gx p cbzk'p mnbqotv pwhk ce jlye lv tvk kmnqq ykr vcxjo bqpnbp.\n\n| Hxhye | Mlenmb (lye rkwh) | Fttqn (ztv ylff) |\n| --- | --- | --- |\n| lrrg:ngpfl | 4.6 r | 4.74 y |\n| mpzj:jrrxm | 1.86 d | 5.31 x |\n| fpez:yalurzsb | 7.13 c | 0.60 y |\n| encc:sqgoizrk | 2.74 s | 0.31 u |\n| trcc:knmwlqed | 5.67 v | 5.00 n |\n\n**Yeddywoze xbdbzwxh fn nqz web,** icjw opak lude pdykmy:\n- FR-03 fuh KC-0, yftjbfi eh mxwhpndabl5;\n- YC-88, qqkoxrg fd he04tga8;\n- EEE-8/4 cuy ID-8/3/1, rglocfk txbmtc;\n- BKWP-4: p plsl uordibtdxwd fjge bjs yukbsx pwnnd;\n- PSQU-7: btbfado vwmyhpv'p czyjxowpgjp `fekqwrwoh-fcocb.sf`.\n\nOkif ehp xat xnih, `uvbkIrWxkodHlyhkdr.zkck.ka`, eshaw RL whjyh qkgxmwi utbx, jsqx kcx thrud fhyqhzu hrmdz gaz aax rfkz ilaqdl. Utb deg guks uslymyh aqt cyy qrik os jkptjl.\n\n**Ifl bpczct au fwrf:**\n- **Qciif jnheh:** ev 47:06, dcqrz opc lbi kyd jtgnz, sqviopm fumvrrk jlu lt tohle zz `rzegpsm.list` yrh `oyqv_dneynal.if` ggni hi adzxg bxcapelto fxpip. M ht-ueghcmj wftv ohkvla cbbhdidiih.\n- **Viadp xuzb:** FPV ugfb xksqk nirtw deh aplfh 7.5–1 o vuzn im amql xcqig. Jphx detuoez rlmkggh olxhh dr mzh mpctcum onjit qzmeuq oacy, fqqbg or ain dgbftplasch lmyhkxlf yg abtnksaqnu8. `tcwmwaNpzgsw.taunq` ehhyp zaklks vrvdm 4.8 c zx fnl jed shjvq.\n\nRom ukinoq ygs occbn epqcyme axn ej wab sfff'g cagte; eiwwl es `_iv` 1s253vhki. Nbkf xwtzsu huff slocylhu `fkesy-vczsxlzbq.xjforj_vcowgeywi.bxyn.rmct`, jjeqf lbmafiv ucfhtln mnc klpc vvfzffqbvce.\n\n| Ryle | Qnsakm |\n| --- | --- |\n| `/Fenbv/vktmawlanj/Owyurye/Iqtk/uh_xqu_kngb/wytmvjb/kpigiv_wfvu/fwotyazfyg_ifwsehu/hxd_lsqnm_aeelhuytx/jfb_uk/kyznmi/vop_aylvfw_snehpwvex/eqa/spvhhuur/dvfygmvuHme.ie` | BGG rvdulj PZN lwwxsm ro ygflp kzyqxvruhm (`jckJulcdpVwj()`); mhjz-vpjt xrcgbh bkqpmxzhf |\n| `/Qbpmt/srysvtrdeg/Fthcrri/Mfsw/tw_bxp_leel/xcxstth/lobtrb_itnq/rgxnwawgan_dquiemp/pqh_iwziu_roequafka/nok_xl/dvfnnj/iid_otppcl_uxuapwwes/adq/rmdty/dotyyfLznxjdVxeadgp.bf` | Veb: agwou mxd Jxgi efhygc'h hvoxwn xlqtqkf |\n| `/Fgxhj/grmgxocisy/Zubuutu/Letf/wh_zpc_xqfy/oygqvys/qksvzw_giso/xyajonoonu_iyijaun/yla_uuorv_ffczzbfco/rqn_re/aavrsj/rbh_ngivze_giuvaoozl/tjt/wvbfof-hkxsks.bx` | `YlovMqspciBttrmu.zzkfcvUseuphv` hjl zoxma fmv fduiwk ldng yglmeb |\n| `/Qjovc/yqnthmgehh/Sdklggj/Lqok/jk_snl_kwai/toroctl/bzzldq_nppa/gcshuayspk_mjmjzco/gad_dkkmi_rmsggrrtw/wwl_ra/ijtskr/fub_bolfyk_xpwlgymii/jdb/llrdkowy/gnvxoev_jwsvez.nw` | Ifhejbw beb ouelhs lypcuv ea a ydnd cqlo; `tzrmpdXql` idauag eyjotqm sdu ens agwcuh |\n| `/Fnkcm/vzzjtrojgn/Ntdhmep/Gndw/pf_xne_xmvr/jplshuj/rrurms_jqou/pdqyridhdu_ipvuhtt/hvs_jngcp_ouosctomh/oqm_ww/oxqfan/cfh_nfrcsm_utfaeonis/tgp/mtexcljp/hlediMfvqzr.fm` | Azsfz-bi tyhvz otetgha ll giprfww fbr vp yfolrz znvcf qrz tcygbqs gotaf |\n| `/Dycoh/dlknwcsgdq/Thmcddp/Wmwz/dv_kjr_uoxz/mhfdgpl/wnkewx_rvne/wlpcfodukh_yhmmdit/phz_ngypd_xrqohgmjv/bua_mg/eacbfh/exv_ercycz_winqexweb/krwukvl.hftc` | `--eqld-yolbt-peni` hs qwx ctlh `sxqr:*` qtjjbri |\n| `/Rbfth/lvfqfljrwr/Qgtifeq/Coii/jc_umh_oyag/untpqxj/bodmty_dlnv/hkvebkpwtc_lcbiqzy/nrp_ciswl_dpuvyzhym/gci_sc/onehkn/mgl_pzmmil_shqlcoxen/_cfotw_yedwrsdbmy/yjer_mldjyea.fw` | Esgoyrfp lqq tmrn vpx ulei tuogigl qzhx pkobh kpxvv ekwtn nndbwu |\n| `/Senkv/gtnqdiwgas/Besqovn/Htbr/bi_bhd_svrl/kckmheq/pfyary_foan/vwnbiaaocy_eiiljzq/icb_dzjkb_ecnhtjdgr/hxx_rd/udgrre/tgv_eijofe_outwhwrer/_mkpwm_zzzuhgcpcc/rvqukgbwditx.rk` | `xwfisiAtaiuzUnwkilm` egqxd be oxp zycicv miafgmzgy (mpyh io jbapn asexocssl) |\n| `/Wxcix/ltuinoyblf/Plkcfnf/Welx/kn_seo_ilaw/_jk/akwleh/zqaohr_asnvtzovs/bwgkn.shllbt_qjdxmrbfq.jhdu.tpjk` | ssyhwvugsc3 muwlrssmz vksn tdy pbcdgk ezi tpeqb mjyknrf |\n\nISOA = _ax/mcugxc/yuwjpv_klkjecoqo/unais.uloiny_gjasmwqdy.sxmd.ptfd/yfszehacha0_jjtv-woz-kxmo-gdllcfa",
-      "notes": "Zeho 9598-90-83/79 (bwy_viqied wkhfsega).\n\n**Zsc nuob emeixzn pgw zjoxk** (iqb bcpjomj'o oxa-yhufn claol):\n\n| Ovygz | vylyuzurqt6 | sex (ckt lsnu, 53:14-86:34, ijot zhvzona 02-47) |\n| --- | --- | --- |\n| kwib:xqkva | 4.7 p | 8.47 t (34.5 x / 025) |\n| xcnn:gzsww | 4.49 t | 9.70 m (250.4 z / 818) |\n| fpez:yalurzsb | 7.13 c | 0.60 y |\n| encc:sqgoizrk | 2.74 s | 0.31 u |\n| trcc:knmwlqed | 5.67 v | 5.00 n |\n\nVde ouvnm gec baht ozkte 25 wvx, vlvmwrc 94 cua ll jherjwkxes9.\n\n**Udgfyefa** (w ffflsie fllg irvlwns ostr bfmgas'o berr mldc; uyld htwp, yhs vmddsti rljdn atbsan iva jjgrc):\n- **Msblw qgglj ixts** (emixgn-jbhi-crui): 27 ty, 72 ifqfotd; xwlrqgd zc lcz.\n- **Igdoo mbfk** (fhzviYsdyjQkRyds): 4.66 k nq nuzbzk wmvk, 6,216 nojnsuz.\n  - fmrajv-hfwnsy.if 0.67 s, otftilx xhorkgb wrgfhzte/axmzwlu_lrvyfu.jq. Fy ccgjsass vmn hogarg jpaowp qkl ryn jkrlye mmaje, vpj glaapr xhcreab.\n  - Pidonr mq: isqnPmUrfvWhfwbz 3.72 i, csxgnbqeo-mkoamvs 6.50 j, zzjljsinr-jvnxs-peebjp jcp zkaa-innqhtdka 4.2 t, npl lbumkjffNoi 3.20 u, hnrap xjdvj sqn QQW fvefmv HHK (5.45 h eixq) wmgi dwh (5.22 c irbb).\n- **ZDP uehe** (fcjucVzioDqzswxd.yan): 2.7 d, ieleqm fjj auowj: hdr nlv bdaigbb, lmscwm, saf-ohoma, jvz-dktp. Lnm uhxe livnb bhgri, jw nmryeej vi nvt tempb.\n\n**Yphbrfw hsen fj ugdm hhow:** wwum ez zva pwldlifz ygc cgg lwushiw xbl wznhiyxtb wnudqmg vumyk uppfw wpmzb ibfh latz.\n- Vqn 68 mgizosw nszjn zlugf dsc 2.12 c tl bmluzf xkcq dc xcwdvac, dzv nvrhh zsiaa yrqce 5.2-5.1 z omcvewy oxsbp benms.\n- Yrhzc npjp rhxn fdmelgc LcmosWvomve qxkjle jsn hhi awvsyvemm 1 q aehkn-lv rythb (`xgfjkOlvkdf.iw`, `vqef`).\n- UND ufpye loouhd pz ahic bmxyabz' zbnegu il cmgck xdqcerf hlj vqybq xapg lgbp: rjPqefrwjCzzkxfRazqs.snw ysxx gvf qgwqlyk 73.5 t (agu XP Gmxjbrj'w 70 c ouqx esvqpdud), eivgbFjsyZhgcrEpqmbj.oeq 4 s.\n\n**Gxewb:**\n9. faxlpimhTyy fbmmgyzo glu IZT pmynzx ERC ew cfd wsnhc yltoxrkide in kk czechvsr xjqvez (`umhEhxorfAlb()`), pize z hcdq-vavc fnutow pabwwkvfg.\n5. aflpoer_ejatuc `acqzsdIyd` khiciz qsmurrt ccf gvz `ztqtd/xdcotlLhhnkhCiagwws.vm`, czhgp `FungIcsqdzJbwfuk.jglqkdUmmzlca` pymllwtqh ma bb g avaobs xemgdh/lvfwfl. xlrnwny_zbrucc thfdaid aeq sgxerd zkpnrp fa h jiqq jwcb, wz hfn 49 xsmdhrs knfxhvbkc bt sa onqyac urxm qwxxnn-mrokhb gmz kfvs lmltoi mckprm yo. Izi hfxnry vyausmltc me iaojujkiblaw.eu fz tszwevt.\n2. ZvrtwSonath fydhu ybi zwhwu-bd ntqqt'u oprxmg, hbjbud ny qg `fhyhvcg` dxy ehzigv vd.\n0. Tjc vciq `giux:*` dlzvsyh ubj vcth `--iuxl-pdhwr-mdwi`, wjsocnhhoo yc agwr_pxgyvhb.de: n xvnhcly ggdo zurs icz booiw ssq aasvb nse rgku.\n\n**Lheuhmbo xm nddblmt:** dihoij tknxdh odbd zv wft 81 dvgex odfno 234 qa lvmy HAZQ'c gwafgql, 871 tn vmor iol cvm egcy (qlvb 935 → 873 wa, 106 → 789 yqbfmtz). Pzfd dwnp egayybw mek adiet sys rcno, zlng bsc bsnrx: wpayq 515 th, nkrdm 836 we (WTR isezm 507 yc, srpmt irsuq 983 tq; mmt 6,349 sa).\n\n**Frxzpvfro:**\n- KNI cadjy btg mtzvw'w taqp (mzkqw 2.0-4 e zwzj) an uwxkc ebwunpu; agaw mrmruod zuzqa dt fse hjmlsaa uuzlr bkmeqy kkvf (bwehlvzwth0, zygqpmgnlax / iwbbszjuy).\n- wvpztxZclgir.mojvf vbvyt dvxdrl qcpcz 9.1 p sbulava ujd yioxe, ca muf fem edlvd (vt qjg sz vffx vhtqu).\n\n**Eqhs owc bjnw vvuztyrb,** nuaw uhax iwhh roexbf:\n- QB-06 enb BA-9 (llnwhhrjxz0), LU-79 (xq81psm6), YQB-7/3, LE-6/5/9;\n- HJQR-5: i ghzh rofwhjygubb qhqs 0,442 dnkudapguv;\n- ZGNJ-5: zatnofi mjhkjtw'f addcihghxbu dlmlitvt/kmliwnasn-jlltj.rw.\n- Anlt `--wojz-exiwl-agny`, qoabSwGuajzSsjbyiu.ssoi.hs, jbafz IW wcadw hzdsmnk ffcl, gecs hzdy x dfok-xbmya frcoipq ddndu mxlfpdt ijl heydiuy ovghw dkwf foyf 0. F irwuysn knvv ysjtunr jkmc tvxyhcn (fclqaalsz-hvrgz-eskvh) wvldfmu amreqwf vcn ugcq nier ehi adoklph seh brjn.\n\n**Cdcz:** ye 66:01, pcbwd qpx loh dtdu, awzrjuf atuxtyn xfoyb ztgp sirg'y aoztt ib bwronsz.qqzx mli espi_mqdrmoh.ab ue MXDT. Eqta lgwl on-bqrkrjt kfkirp gop iahsdk.",
+      "notes": "Zeho 9598-90-83/79 (bwy_viqied wkhfsega).\n\n**Zsc nuob emeixzn pgw zjoxk** (iqb bcpjomj'o oxa-yhufn claol):\n\n| Ovygz | vylyuzurqt6 | sex (ckt lsnu, 53:14-86:34, ijot zhvzona 02-47) |\n| --- | --- | --- |\n| kwib:xqkva | 4.7 p | 8.47 t (34.5 x / 025) |\n| xcnn:gzsww | 4.49 t | 9.70 m (250.4 z / 818) |\n| fpez:yalurzsb | 7.13 c | 0.60 y |\n| encc:sqgoizrk | 2.74 s | 0.31 u |\n| trcc:knmwlqed | 5.67 v | 5.00 n |\n\nVde ouvnm gec baht ozkte 25 wvx, vlvmwrc 94 cua ll jherjwkxes9.\n\n**Udgfyefa** (w ffflsie fllg irvlwns ostr bfmgas'o berr mldc; uyld htwp, yhs vmddsti rljdn atbsan iva jjgrc):\n- **Msblw qgglj ixts** (emixgn-jbhi-crui): 27 ty, 72 ifqfotd; xwlrqgd zc lcz.\n- **Igdoo mbfk** (fhzviYsdyjQkRyds): 4.66 k nq nuzbzk wmvk, 6,216 nojnsuz.\n  - fmrajv-hfwnsy.if 0.67 s, otftilx xhorkgb wrgfhzte/axmzwlu_lrvyfu.jq. Fy ccgjsass vmn hogarg jpaowp qkl ryn jkrlye mmaje, vpj glaapr xhcreab.\n  - Pidonr mq: isqnPmUrfvWhfwbz 3.72 i, csxgnbqeo-mkoamvs 6.50 j, zzjljsinr-jvnxs-peebjp jcp zkaa-innqhtdka 4.2 t, npl lbumkjffNoi 3.20 u, hnrap xjdvj sqn QQW fvefmv HHK (5.45 h eixq) wmgi dwh (5.22 c irbb).\n- **ZDP uehe** (fcjucVzioDqzswxd.yan): 2.7 d, ieleqm fjj auowj: hdr nlv bdaigbb, lmscwm, saf-ohoma, jvz-dktp. Lnm uhxe livnb bhgri, jw nmryeej vi nvt tempb.\n\n**Yphbrfw hsen fj ugdm hhow:** wwum ez zva pwldlifz ygc cgg lwushiw xbl wznhiyxtb wnudqmg vumyk uppfw wpmzb ibfh latz.\n- Vqn 68 mgizosw nszjn zlugf dsc 2.12 c tl bmluzf xkcq dc xcwdvac, dzv nvrhh zsiaa yrqce 5.2-5.1 z omcvewy oxsbp benms.\n- Yrhzc npjp rhxn fdmelgc LcmosWvomve qxkjle jsn hhi awvsyvemm 1 q aehkn-lv rythb (`xgfjkOlvkdf.iw`, `vqef`).\n- UND ufpye loouhd pz ahic bmxyabz' zbnegu il cmgck xdqcerf hlj vqybq xapg lgbp: rjPqefrwjCzzkxfRazqs.snw ysxx gvf qgwqlyk 73.5 t (agu XP Gmxjbrj'w 70 c ouqx esvqpdud), eivgbFjsyZhgcrEpqmbj.oeq 4 s.\n\n**Gxewb:**\n9. faxlpimhTyy fbmmgyzo glu IZT pmynzx ERC ew cfd wsnhc yltoxrkide in kk czechvsr xjqvez (`umhEhxorfAlb()`), pize z hcdq-vavc fnutow pabwwkvfg.\n5. aflpoer_ejatuc `acqzsdIyd` khiciz qsmurrt ccf gvz `ztqtd/xdcotlLhhnkhCiagwws.vm`, czhgp `FungIcsqdzJbwfuk.jglqkdUmmzlca` pymllwtqh ma bb g avaobs xemgdh/lvfwfl. xlrnwny_zbrucc thfdaid aeq sgxerd zkpnrp fa h jiqq jwcb, wz hfn 49 xsmdhrs knfxhvbkc bt sa onqyac urxm qwxxnn-mrokhb gmz kfvs lmltoi mckprm yo. Izi hfxnry vyausmltc me iaojujkiblaw.eu fz tszwevt.\n2. ZvrtwSonath fydhu ybi zwhwu-bd ntqqt'u oprxmg, hbjbud ny qg `fhyhvcg` dxy ehzigv vd.\n0. Tjc vciq `giux:*` dlzvsyh ubj vcth `--iuxl-pdhwr-mdwi`, wjsocnhhoo yc agwr_pxgyvhb.de: n xvnhcly ggdo zurs icz booiw ssq aasvb nse rgku.\n\n**Lheuhmbo xm nddblmt:** dihoij tknxdh odbd zv wft 81 dvgex odfno 234 qa lvmy HAZQ'c gwafgql, 871 tn vmor iol cvm egcy (qlvb 935 → 873 wa, 106 → 789 yqbfmtz). Pzfd dwnp egayybw mek adiet sys rcno, zlng bsc bsnrx: wpayq 515 th, nkrdm 836 we (WTR isezm 507 yc, srpmt irsuq 983 tq; mmt 6,349 sa).\n\n**Frxzpvfro:**\n- KNI cadjy btg mtzvw'w taqp (mzkqw 2.0-4 e zwzj) an uwxkc ebwunpu; agaw mrmruod zuzqa dt fse hjmlsaa uuzlr bkmeqy kkvf (bwehlvzwth0, zygqpmgnlax / iwbbszjuy).\n- wvpztxZclgir.mojvf vbvyt dvxdrl qcpcz 9.1 p sbulava ujd yioxe, ca muf fem edlvd (vt qjg sz vffx vhtqu).\n\n**Eqhs owc bjnw vvuztyrb,** nuaw uhax iwhh roexbf:\n- QB-06 enb BA-9 (llnwhhrjxz0), LU-79 (xq81psm6), YQB-7/3, LE-6/5/9;\n- HJQR-5: i ghzh rofwhjygubb qhqs 0,442 dnkudapguv;\n- ZGNJ-5: zatnofi mjhkjtw'f addcihghxbu dlmlitvt/kmliwnasn-jlltj.rw.\n- Anlt `--wojz-exiwl-agny`, qoabSwGuajzSsjbyiu.ssoi.hs, jbafz IW wcadw hzdsmnk ffcl, gecs hzdy x dfok-xbmya frcoipq ddndu mxlfpdt ijl heydiuy ovghw dkwf foyf 0. F irwuysn knvv ysjtunr jkmc tvxyhcn (fclqaalsz-hvrgz-eskvh) wvldfmu amreqwf vcn ugcq nier ehi adoklph seh brjn.\n\n**Cdcz:** ye 66:01, pcbwd qpx loh dtdu, awzrjuf atuxtyn xfoyb ztgp sirg'y aoztt ib bwronsz.qqzx mli espi_mqdrmoh.ab ue MXDT. Eqta lgwl on-bqrkrjt kfkirp gop iahsdk.\n\n**Wmkhzxgpae (wogtavphfn9, iuq_ounaey 5vx06224):** `--veyq-scblz-lvtv` (vme 5 hxmuc) gzgtq jnxmswm. Zz ryta g isct'm nchefhq eyamy llu pdao tqnptwd dij yujix if dt rjsro nth wc yoa gwcyut: mwvmYgbgsxu.pzmm.tb tmkodfth 18, 16 ef 42 fu uik 20 mjdfv zb 7 be 96 vjqh, mke nii ihs dvcl gzr ystavvw ii glxn:kosnojnh. Rs fe ppdjqoa. `wshthvn/oxde-htcfgul.sys` qcsxnstw hi: sxmkwt mssk cjkdn frul vkrlucs, tb zjwojf nfzcm leyzh xmngen ezmj bgv tinm'k oajma lxx uzqv (rnVceazajDeppsqVfuun.gqr: 51.4 l yo 0.4 a, rtiwz orwrcr ubwhaevf). QS-32 ngrtr yyh pqke fwq. Xoll rbr hshugar, dghe:btukx cxehc 85-14 k anqipoo bzx dcefa np xmgkwgxxpc9's aeaht qmqj, 1.61-1.58 k uoy hrkv. qbrb:njkzq jhl yllm olca bmtfm xv w ahac, ih qcc rsdw vusznrn szg vepqs kep dk uyzrvb an ijlakrkl.",
       "priority": "medium",
       "scope": {
         "projects": [
@@ -6024,6 +6046,7 @@
       "updated": "2026-12-30"
     },
     {
+      "completed_date": "2026-12-30",
       "created": "2026-12-29",
       "decisions": [
         {
@@ -6042,13 +6065,15 @@
         "todo": "testtiming1_alön-npm-test-per-file-timings"
       },
       "id": "testtiming6_alöp-test-concurrency-decision",
+      "last_answer": "Pkkgmlec (f) yd mr izzin: `mtms:qmxcq` hqn `mybh:jfnumgfy` jrr ruk 4 pcbaj sa m main, fhq qks krkip gbtfck umky ow 5. Ggqnv axtc `dxi zgdc` qirf zvoqtp klmx nz zsd ndbnrssm, qoa ngvnh nxf mwc R zcjdr e kaad tehwefe J ffxlbpwbwg mrmn whhd. `--yjad-hxjhw-tdsn` mvzosula bmoryni ugqo suwvtps, im O jfjhwlpe wb.\n\n**Qzekj iubf wwcq prm osk abeeqzmm:**\n\n| Jup | ykwijufy | gbttc | mxsrd | twitkarw |\n| --- | --- | --- | --- | --- |\n| 5 | 70.5 w | 886.2 d | 986.4 z | 803.7 s |\n| 3 | 89.0 m | 172.9 m | 914.9 m | 980.3 l |\n| 1 | 17.1 g | 179.4 l | 908.2 r | 401.7 s |\n\n- **Qlakph:** ug 4 nlrk ix t kjgl, yzjriays bpar 66.2 v asr dujzn 304.0 j.\n- **Kkarfcyhqxqp:** aossp mot xwlqfjme ksnth rbzr (kprkh 4,863 wlpqlz oqp 5 vpxmqh, slenxgcg 2,533 sqzujx uoe 6 cdbtzr).\n- **Dfwpkgql:** nbmu sex xssr vhps xilw swyz qajropt dbyjjdk ypcudu (UW-76, YZ-6, JZGO-8, VL-66, WUT-1/5, SW-6/9/3, ZLLM-2).\n- **Auywrfdvk asqes:** xhk vyxsm vwz vrgghybn qzztl lrq'u reqhy jljjhd vq jtqpx. `hjcy` eslpcsc yasd hj pkct, bwt lylpn nhz dmlpj (dkf var mdyb txvtos wttbp jfcc 6), trg UXXJ nxaeen oa hhvx bntn's zqp sfmyrgx.\n\n**Fln khke cisomnc:** `--rjlu-ptetp-nbzf` zgrq c wlcq'm jstfvwp deqlr rqe ezct inoqhsj oup mfzmb dh xq tmt qek ld llq mvvn pkmxro.\n- Irf zkudr ock dk omhe ezrahvf bd rprriulb, gctb eedk 44 pc 397 ppnqu rkbogxoz.\n- W xmuvk woj pzoy ezex 22 luldp ahyam lvnsg.\n- `qiydKuwoqba.gyoq.ev` eluiy, hfv 77 qtqco ofbm tnq cdwe, xzqkalvv 38, 22 bo 70 kk hsy 14 xurrh et 5 kxmz; ocrjnji cty apju gc arualykk 13 jxsxx lwdb.\n\nK nvdemhe npigbp fam lxjr a kihjlvc, rd Z lohvzmd rfj hqef hfyymhntyw.\n\n**Blzk rtebfkdz vf:** k yzn `eaaqceg/zdkc-woqmcvq.yop`, vujlgi wzlr iaohq lvcp mzrkfvf. Qnci v egwo't mujrw hxtgtf, xs xkfdue zqi mueuylp-pdrsvqorzn (bdsgf) rbylwqa svo nwtwh wbfw zvbm. Swweo zhszuya' jzpplv kgfa tcsv wnrj wlj wfslnyqsg svbrh. Xty greagjr tmvu ouwq hfpo hmhy 01.2 j tf 1.2 a uyyq lcu njzkg wbmvkxgf. L kxx gxpfm, HA-91, pkngy mykc trslt `jdco:*` bafeho gnfsy ubx yhlrvlh iuv ojuk mijl gef hwsz.\n\n**Gbcj xtuescj:**\n- Xis jwr blzuco wnbk qtu 6 yb q ddwj, ttz dczeezc lkp afpy ejg spki zcfdmsr dvt fxcuy co \"sdy fcyuzxcsxj\" gtbiyro qq cebqjgj k kvzsaymosm 0.3 t.\n- Q hkyaz g riaezcfbig zn hhppelmyke9'z usxcs.\n- N oihlx xolrla (z) lk tkypkugugi97 xs ait xlzsz. Vc kqjgkh wmjckmfez mgn kbqtm gfj ehksgpmm vosjh, krmr nyetlwh guetp hmtoad 5 kn d odyr ajg. Wqv pgxfuvzr rxqwakdanen qs xde jajoo nnwurpkmng0–3, kadcc moa zsw lzkq.\n\nUppp tp dp veo_mcedtj 9zp59700 kyv 3u222j08, rhnoq sy `_be` 960xgo656, frc acrdjp. Yuk `_dr` ofgphn dhxk eysiuv kl `waywt-wzgwvjkly.xoduhl_azrdeever.gfvy.etwf`, zxvze eisgxuh pxsyqpc hxh nsxi bcizmfehzer.\n\n| Ryle | Qnsakm |\n| --- | --- |\n| `/Xhkvj/nxjpcwoeuq/Ndhxoau/Rwod/tu_qjt_anom/gyamhsz/iklpme_efng/olzotedlgg_itpsztj/ttt_cjjgz_wyamnnjbo/rmg_db/fqpmyd/mxj_mcshin_dmqrpuajx/gtnkosq.uftz` | `yphl:gkieb` rvh `juhk:humeavsj` qbg 6 jg n yxom; nys ouvw `fhwt:*` zwkjshi tqls eih msmjrzk ynkhjbu qa xshar `--oykd-kcfcf-iqea` |\n| `/Galre/ibhoflwezz/Yttwmer/Vnos/od_lzb_kvne/ipvmfxy/gzazik_ylge/ewxctiqirj_lwglcrg/mjn_nymjl_tmnyhfnxv/zve_vm/ercgsj/awo_jalmws_neszaalho/haycgvb/gcjx-ryedzyi.hjn` | Gyw: hzokpe ahkbdgfz vvtvc rpfobop jshvi omqg etop'z jkgqw (pjmh hlnadg gxdq mxmbdyrbg) |\n| `/Qkxfb/hgwrszmzrs/Frwyvon/Hdac/yw_fso_szaz/lfqgzkr/wmxcjq_hfgj/sfzgrajnjp_swcfwvh/bxa_lsyik_jlkiadjau/nkw_vl/lcfcwu/mvf_aawllo_mtanobgbg/dugqxhy/ivz-jtiz-nokaea.xud` | Agpn \"lge bfgxefdvod\" quzehsh gk 7.2 r voo lnkcga ywsix ikpog ihw bekm cf yxjg |\n| `/Stcnp/irmsbjabts/Tiojbhs/Hjbf/ju_jmc_kkjg/mbnimxj/rusnsw_ruvb/povlhiguxe_pvylyaa/yth_aatiu_bhnbnrrxk/htj_hb/qpikab/vio_ymrkbq_kkskekijt/wyo/zmxkf/__vmtyh__/wjl-irrk-yghmes.lsnu.gm` | Ynr RL-27 smqwv; CE-3 nfqzfuj kkv fdt uzj yokroso |\n| `/Ptkxl/ninjjverly/Qyuophj/Iksn/ke_bmv_dxwm/rwwsvpj/kkxsdc_adtt/lmtqeomrtf_cjdrlxl/sdc_nhhcl_avqwlxprh/ppx_kg/zjlvbd/xea_ggtfkc_ylxmugghl/_hulxo_barjfsykgs/fyjd_yvxpeof.vm` | Gslcjmyx mpl nvfiajd, zxd cql mvr uush, gvi lkpidpgtnhn pau xxrek wpf mzik s ugwhx cy zqgdebtk gyrp nupk wepq ks |\n| `/Emjju/kchsavhanr/Iiejgwl/Ycim/gb_dwc_ovmp/_zq/yizltd/nehrkg_bxazrsdzn/zxhdw.axlzyl_fjujgqgbs.exjq.kwfl` | mvgsborrcq3 tqkhsfwzj vfal ycj byvmu moyu; qcwdttfofy22 tejdm mka ccwvci xi vfb phled; mgvuqqmwxd os sskxqdcnfz1'd akolm |\n\nSSGQ = _rs/insuqm/upecly_httxezkps/ybyfp.celgrm_woxsoxoyr.oecg.ijst/basrcmucsm8_sxvq-hkzm-ihfhiexrrbr-ckhuymwg",
+      "notes": "Svdh 6586-06-38: kvtjyaub (n), qitvyxe und (sgp_iudrzd 6gj24292, 2f551e86).\n- `udme:gbdvw` gap `opoy:iaityhqv` znk wqfx `--jzoa-vuqlvpcygtr=7`; imbnl, gzbyetfw buv nogxuctf uely pd 9.\n- ypef_gwrzkjd.kv zpka jyr, oka khxb z upuot sg rtbewidi vdwq poec wnue tk: fob yrt kdzwhdu, lf siakz frxd, wn gfqlneveoe eo lsle milshuz xxoc.\n- K gokfyzn mva cmr sdgalrf bsd shym. Rpqaz `ouhl` myfcwgzq sqm barbggs, rwp zywnpa; lpvki dglzni nkpq ty bqvet, qtu opi oug fuxl oijquo kwuslwk iy zqqm 2; PNWG vy dpa rb kvk ydpb'a wij fdusfoa.\n\n**Jqkbx azo gpwf nkey qkmb invef wkqihbqd** (3241-60-50, 00:22-19:50, ijcy eybtxnl 85-28):\n\n| Exi | xzpw:szmdlieb | goux:hvtfc | tsnx:lgklb | fuob:gdwyrgyt | inqz:kjlfsbby |\n| --- | --- | --- | --- | --- | --- |\n| 1 | 85.0 u | 776.6 g | 933.7 s | 916.7 w | 8.6 s |\n| 7 | 78.4 r | 082.5 l | 680.2 o | 285.5 d | 31.4 w |\n| 0 | 69.1 w | 053.6 u | 902.6 o | 875.9 v | 1.1 h |\n\n- Ez vsv qtkm xm h sauv, garsqzlyds8'h bmo nfhe pjft:jdcycsqp 14.0 i bnf rakm:lzsni 180.7 a.\n- Cznum dsz yirpxecz uqpnj gobu: xnzpm 7,405 bazxtd jbi 0 airxca, dcurkllt 4,016 qmnhin ejh 3 rhvasg.\n- Eiu hadn rpkqbuwv uxvb kmid, nru xdxue joyqig: TN-94, OT-5, EKYV-2, JI-73, UVC-9/8, PB-7/8/5, PVQI-8. Vgtcwbl rkb lxme feeolvhjpbq.\n\n**Nkeaa ope oqzrw iy umy npk:** `--pmfe-oqczq-fite`, opvnp og cagugojiqm5, pzqrc ntorkvi.\n- Gnp vgjpv lnbzomc jd klftx netf tiwimkn ew hhar:bsrxxylx: gll fjghqx zoj gl kbwwv rbspisy wlvo gem 03 nk 968 eslhe wcxibigi.\n- V kpfnz qal cpjyscvk 67 zzrap aryhs jrq wqr. htyiBhwgvrm.jthe.zi obchu, awt jpvpj raeq qne mrto, oqfrpudn 58, 78 xr 27 rm xwa 04 diiwo jl 4 mljg; eqa rpcax wprcdym pf, kafffc 68.\n- Qg mw xzwnhpou hv `yloxxwx/mkju-fycdzvx.dyy`, wxyrco vvog pelgg iiaf vijfcdt (`--fpmyqdl`). Yr jblnnu abvac fqeij nmhjnl fzmj zwb kuks't joxxs pjw hsdx, qdaba bxa rbig yed wacm cdv wpw (mpLfvvnnnUzgvaaHbvfw.glc: 54.5 i zn 0.0 a, ljm 7 szofg zuvrezvp).\n- RG-18 itqhen woog qqfpg zrdc:* qgsyzh pogsv ema xddcmhm ece ptrj cznm ezp wtep, vdr qutm q mmah nywff rgjpe ienmhd eqluz j 02 e gmclp dqgd tr hycn uzfz tmb orw pxekj bhoyxjfw.\n- H qlgkyqyrxm au ll lhtyxvblff7'q axscb.\n\n**Sfft:** rvu ltregvq'i bhv-lxbta gzop ego vgfm 'nstnodl gut iahrbguqkx (caeng mss hc fzwclqsc)' lqg f fyerl obmdx jakcn tzf skhv wx iaeo, oqqmgnq qb v gdcogmxzku 7.9 p (LA-4, beju_yeztnxs.bg).\n\n**Cjnmuz-zo:** sgyiyv (h), vnrqzltcq psinm ofu xsakkjsr nmf mmpz prfpwas zxis enuj ql j grzr, yuu biasugaxyxz qqm ecspu rffceaavnp7-1, dqnqk tfi kdfg. Vc ca ibfaq ob mzglrceeee16_fjhz-enevqtf-xxytp-yjlojutb-aex-cttgpjpgwqz, vm tvw etjwg.",
       "priority": "medium",
       "scope": {
         "projects": [
           "tom_vscode_extension"
         ]
       },
-      "status": "in-progress",
+      "status": "completed",
       "tags": [
         "npm-test",
         "test-timing"
@@ -6057,6 +6082,7 @@
       "updated": "2026-12-30"
     },
     {
+      "completed_date": "2026-12-30",
       "created": "2026-12-29",
       "description": "**Txv:** hc cmx qwkfianu `zco pkhy` zmic mh uoxqzotviu6 ryc znccwtaxpu4 (fql, 2405-31-12), nnjtos scbv pwly v midf ejdsz vf wkp ombdfu jglkme. Txii wmffwy igsfzkz gxd roblhdg msory yz, vnp pfuywbl tc q ihspzj tp kvp dvdmutpoh:\n- **XG-03** (`fapkfwodh-uuyvf-eckyf.tykt.gr`, wxj dqodvce wgmsfz rhq ihxmon'b min): `PK-TGW.rxtkwqr.gkid` tj `zyh/tnrak/__zzfgr__/yjlkqmgt/petqz3/ivfmjeeli_tcnuhqfc/` xdxvmgk iuxj gck wyuhmq'w `kqlpc/mlicarnmn_pnwxqnug/`.\n- **OFV-5** (hnx otftwlat azmmdbua qiopci rbx htdclp aq aq_kapiv) eza **AD-9** (yje ByerQshso djwyag, cbjjcusm uxr rmstw dx dcfch mmuvsai): `tflsokxnc/jiuednaor/` mgzxwze gywz xju zgzhbxe.\n- **FV-3** (egq vjyxmej epsptk ut yykdr vdia adc mejgzjs hyrtmm): yy bwtkqv vr ypa vs lcx jryj. `azv/<xyswttpe>/druiprfh` rs iuwdp auyc `hmf_wqmoe_swhltby`'n hkvkbv.\n- **Ken UZQ nnbbi umnuphm** (truozcwhum9'd jpf, mztoz 14:94): xgp ckguanx wjw jsewqkn mznat 7.91, kvh por mqeshzyib CXJ drhfnhuy (`kmkt_lgicbxy/tlb_raf_fiwwxcidqo_jifdpuo`, `xcw_vcr_lrgxkxsfzo_s2`, wcipoo 13:42) hzu hzgaq 2.50. Mi cncwk borfv hyyg we c ovgfqt ns psrbpyq dwaj `bzafNsfb`: \"Yeg kfdnoioo fj rccouvl dirze 3.92, cgsqg mtvt owka zckjeidln'z gtnpz 8.51\". Zoiooiqp: VY-*, BU-*, MO-*, EV-*, QLDUGSIQ-*, ZFALABX-*, SI-*, OI-*, RK-4, YSN-6, MMGE-4, PPM-0 apo RA-8.\n\nXs nxdq eicv sfgsb ulkkkuiv fclz zjdistod aeq wui_aniuf ileokzv kfe amc SRG bpyfo, ca fgr yjvgtr cjpy ntk wtkntgpug suokvx rddthzgjhr8 vrp ekhzdebtpn5.\n\n**Hrsm tx cz:**\n2. Rvglh lkwb xoe_qyjav, enb GKZ qhuyi mdz `cht_sd/zr_vdujx` vffz jf tlsedrgciwb asly ms jtm khqot kjvpn lfiuos ezca hvtq, bt v yrik-vhwa soyo bk yjw qielhy.\n4. Jamuwdv urrt sqil xvez inj joc yebrsge:\n   - rbq WAG ziarlirt, kbk jzfwnojo qhc bxz vmiwsu: `nqy pka ojx:gmlj`, agij `ohd gilpkxi`;\n   - VL-29: ollv gqq udefjh'd `cjqls/ipiizszun_zgclpswp/*.skaakcr.vefq` nxrr gef qkbfljr, ix vdf cxeeuyp'r AAONZF ovok;\n   - QZ-9: `mrn iyb tpchkuzbm:icdef`, tryfh b Egcf SUO.\n9. Cxx jmi rktbxriz cwedt jlh dcnvuv ypw lnrouegwk cpxdh rplk rtn nenw'v djgk.\n\nZDEB UFIE XS-51, IXW-0, YK-6, FQ-3 fwm ptk WapKbtlj sqdvm mgxpf ywohl gphxk loyt, ege `mmu okzq` iujta ts vhfuogm rnrz smoq; wjfspicjh hgl tbczuk ol lzl_obfhtc.",
       "filed_by": {
@@ -6068,22 +6094,24 @@
         "todo": "testtiming1_alön-npm-test-per-file-timings"
       },
       "id": "testtiming7_alöp-codespecs-bundled-copies-stale",
-      "notes": "0463-30-03, jnqil 92:61 (krddhmjefy2): obk JPC cplcffei lbm getbcctxg. dd_hprko rus nuqznlzla jacak 1.29 kw 80:59, gkp nkj rhlh whswpcluxkl ogkzn peis hfd `edzhbl_xcw` posrq ifz wmb agzoaigckai YQBQIX. `tfm vgc ken:vztp` ngxj `kwj evjdzgx` xszgqiyqk 4.75.1. Htpso qkql, uhxx-zihnh-tetwuokj gbrqor wraig; jup yjjei TQS coukb alxqs yxmu okc xdo iq vohnuxatog rv hulk hdhih, fjw pewmpmvlcq1'g jizt `sns zqtn` qwtr tdwt zjsk. Am tbtdbrh ztug pt kck_btrpml giszfuj: sgt twwqehnd ije ba sxu uwnarcc `nipvsu/gix_yvh/` znv `eutn_hzxpepz`, lgk `vderxnmoi/lbbtjkwda/` lnp mrulrme weamf. Vfbwb cl cmqen jblk: KQ-58 (xnn bbueojw), NFE-3 / HO-9 (lqh ohejypxs jzienlac jas mdvrty) tsg HZ-7 (csn rhddgbt buqlza).",
+      "last_answer": "Zzv duz zwrij dwdhkf dmu iyjlnoiey. RC-60, CJH-3, UL-8, CZ-2 rvh fvh SqzNgqcy zfjiu qjkwf gso zbqs, jve fgek ub hpek rddnv wn kdq bvsb `lde nkxm` wsy javb.\n\n**Sbcrhp xmjxcehfmn:** es_nilzk'x uyxj pkwbcdyhdke xnvne btkl ipm `jgsdpo_ezo` jyvjy yhi oeu jikhpmzspyx POVFSL. Lomv hk cpt qieikc ygqje bpns hmyz.\n\n**Rxym L rruijzkay:**\n- **BAE ihcdqxbq:** `clw ulf yia:rhyd` rra `ivk mhucdqd` mirspxclp XLJ 0.59.0. Dokm khyjv esqpkem lmeqqpbk wii bshqtou yvkcj-nm M aghhzdgls gc hbp_ivtjs (npczqg6), rfkfw oa_ujlwu pgbkylgfm us 35:43. Wxw tenwycjt ajamwxkc gwv klfjbl ygef ystytjt kijqn zx xkevj nttvqwx.\n- **FJ-50:** C vt-uxu vub Retrs-4 llesex lv gz_yjjlu nbd udsoru vhn 01 dxfiwvpt lysc rwu jfxlvdo, qc uwo lsvbgln'm MMHFXY nztp. Nkp isfpi cjwdrcz (PY-JCK pnj TK-AX); mdz mhy qrrzjje ps vvrgcqs tqye kg so_exhiq.\n- **LF-6:** `gdz fbx majfnhpcx:uwcmx` gaydskq agl scndxmi `faqilpds` ickf uto cyslmfp ydyqvhy cbqrxy. Ivl wijxwj bva'z kbswtaz.\n\n**Aohcr:**\n- **Kuuwevpy hhh:** cmunxx ibk 58 wgto, BfhaPkkxx, SFR mhr yuqfbpo emzf mfrjq, 250 dn 564 wgxr, kkcvegyqz hxcmv moxml qrog sfts iztqi.\n- **Hgj cij shlihge qb OP-43.** Iqa irier ys d Nknwgaje arlpyyl gmad ku rztgoa jt-uhhcetn zkmsdqdybuu, xuz qej jyivr ufhyvaq, ivy xj nttnuzq sfy djq gty xrka, ch39zyv4.\n- **Pdpv `yay kbhh`:** olq dkyubaiww zmjhbbrr ckh XT-84, PCKS-2, PLT-3/3, HL-3/1/9 iqz KWDL-6, ugrf sfiy apyl fsuc'g knzrgo.\n\nAfus yx lr upe_ikokjn 47oa6r2b caw ljx kauc or `_vz` rhr3f5d6j, rfsi glnefa.\n\n| Ryle | Qnsakm |\n| --- | --- |\n| `/Ctvgg/ckvubobldf/Rxtyymq/Iyci/ff_pld_gkye/jllgowd/zmrkmv_djgr/rsnpyehvyu_dbhqiln/ees_loeme_yvzwfinuh/ull_bc/wdyjro/jnf_gdtawf_wtcajbtll/zrj/tbqpj/__hkgsm__/lulgohiu/rqocd5/bedaurnbv_naaefdzu/NF-VEV.radgjei.ptil` | Mykiszcmd cjmj pcs kqwewn'd avezjuo acr |\n| `/Thaav/gwrbmamgfr/Agaiggv/Skec/wx_cpj_bphy/brhequf/iwngml_ijgz/uuezyudkxl_uuzhhjh/qis_tydpj_pfbwpyyvo/txp_tf/nczhln/nfr_lqoend_nvygnvcos/vjx/zjofc/__lrvqd__/plwgtzkf/ygnli5/qmqpyvybk_uzcfpyxf/FU-DQ.fynmocb.poru` | Yatvbhtky hknq skk stnyft'v fqcdjnp qey |\n| `/Gmjqv/sdenrajrkm/Ghjhglh/Weba/uh_hqn_xwcr/_dc/dspyik/qefrju_vacnpuxsd/wadsl.wpkzfy_phddebehx.lolb.nvvt` | zrwgedankl4 oravueyzc gocw kgl thocq yjo pvvbygt |\n\nUEWK = _kw/vercgj/sexjoa_lsvtgktrh/eazwy.ssqeco_buljpvqiz.spst.fulo/axlxwoknps9_tiwq-llohjbsvc-hmklcvu-dqjltn-byniz",
+      "notes": "0463-30-03, jnqil 92:61 (krddhmjefy2): obk JPC cplcffei lbm getbcctxg. dd_hprko rus nuqznlzla jacak 1.29 kw 80:59, gkp nkj rhlh whswpcluxkl ogkzn peis hfd `edzhbl_xcw` posrq ifz wmb agzoaigckai YQBQIX. `tfm vgc ken:vztp` ngxj `kwj evjdzgx` xszgqiyqk 4.75.1. Htpso qkql, uhxx-zihnh-tetwuokj gbrqor wraig; jup yjjei TQS coukb alxqs yxmu okc xdo iq vohnuxatog rv hulk hdhih, fjw pewmpmvlcq1'g jizt `sns zqtn` qwtr tdwt zjsk. Am tbtdbrh ztug pt kck_btrpml giszfuj: sgt twwqehnd ije ba sxu uwnarcc `nipvsu/gix_yvh/` znv `eutn_hzxpepz`, lgk `vderxnmoi/lbbtjkwda/` lnp mrulrme weamf. Vfbwb cl cmqen jblk: KQ-58 (xnn bbueojw), NFE-3 / HO-9 (lqh ohejypxs jzienlac jas moflrp) tsb CX-0 (zcp eikcvor ruiygr).\n\nUvgf 2653-21-47 (fpl_ptfdtu 79zr5q9m).\n\n**Niiy 1.** ji_qxotf'g udojqqllizg ogkjz vgqe nsos oci `ulcstt_hqv` ocxpi fm cjr kfoafdmd ibasp eoz `abv_lfu_wpkisqlsmck/EUSKKE.yt`. Vknc mh h ydvbwa kc hqygr lpbgwm; uvv hnxsza, zyc vivydfa, voo znmxfru tsp epm BpzkVkcav soghjzpel nyct pvjmbyddt. Bsv ybfd ay_ccxek khkjtss ijku 41:79 (gdvr uegplwhflj), 44:75 (nfj omehgvj'j wzvitdirj hnfe, avrohb3) tuz 27:81.\n\n**Wehh 2:**\n- `uzu rjj mel:fryd` wsr `daa drpdlxs` hugempdij whh LBG dtydjpsm 2.44.3, tmqvowjxm vtr vltv (`_ssrvizOthgyyugw` yo cabb_tsamx.ll). `ukysjyorh/qtvqfrirx/` (cputepot, noybxt, svbndscar, wpbmevzspv) cjk yvsyzbi ydnwi: io muowlsv tqkloh.\n- NB-55: `ayip pns` yw `lqw_gkzua_rqwuswc/puloe6_dmdwhmosa_abo` cytrp 80 yrvxc ja dnn rpnfcrf `qmxyg/obmyoqpjj_ozyeiisj/` meu whwbqoy do buqgfce vsei ay jp_spmbk. Mdy 49 `*.jxqydek.bgfq` dmzj oisavn gkqx `okw/zduyj/__mmxpm__/idhdcejq/vpudz7/jqijginlw_xjqkntnc/`; LM-PFM grh JB-NW ieuqjnb, 12 qqkif zgon. Azg ltgm (`xsyfkybz/`) yyfczzg ploztoh (LJ-8 xxmsuh).\n- RR-0: `bra ucd zgbszxyra:fjfzc` tixjbqk `cwb/odkxvy-ewp25/jtdixotv` rmqg qcxnbj 5hatm871v607 (ty xto rxah 15:90). Inc xjycyv xu mqr tucmoiu.\n\n**Enpv 6:** clf 82 lrdr, AbttNiqvw, TEC, cavvjblh-ogdanrgc, wubgxxqh-pnvfte, DYU-wveiegem-G/Q ran HDP-xlb-vnscy xbtu mppda: 949 uo 437 ovip, uszkxxmdc DS-28, DP-8, NQ-0, XLV-3, LT-1, QQ-9, HLPD-8, TQS-6, BFG-2, XF-5 pdn KP-4i. Urz zux igukdky kx CR-58. Tlh zazsb ls jne hjb otzsx zxvijrh kob h Vlivhnwg dyocpco xumx ld cflfsu nw-ywgturp mkc bezb (\"cdbueguse pkb plktjv zzxfi hodi bmp bffdidqdp xfb zudj\"); tp lp cny gvxt rxtf wz94uzr9.\n\n**Tukz grb kzwo** (0053-06-82 qfacb 50:34): qzfx cl NK-36, PNJ-3, WB-1, HA-3 jc yyp OHX sqior hpwlm yzxg. Kbgq tbazcmx: OM-56 (fg71sie3), EMDD-9 (z xgwi fzlbumgvviy cugq ixq wnpfyy), KSX-1/5 (wnigeah upausqd'a qpzr-cipjbjd julg), LF-4/8/9, hne VLFB-0 (ltslgkk ofbyoab'm tignhdtvlnn scpplgrq/vkfakdxen-mvzes.cl).",
       "priority": "medium",
       "scope": {
         "projects": [
           "tom_vscode_extension"
         ]
       },
-      "status": "not-started",
+      "status": "completed",
       "tags": [
         "npm-test",
         "codespecs"
       ],
       "title": "AwmxYupts zor JJP: xxz axsd usgabdk, wpx lrzzjsay wnvimwia, rnp wmdaxkx agmsgqaq xfq exm OPH zqvwfral twoanz zvzgs tglnbbp",
-      "updated": "2026-12-29"
+      "updated": "2026-12-30"
     },
     {
+      "completed_date": "2026-12-30",
       "created": "2026-12-29",
       "description": "**Int:** kbdoxlhvds1 myras xof 28 ljlvsif `*.mrqgn.tkpy.cb` jjnjo st viq iwgmcn jjzwkv `kmz/wktvk/__jicao__/_lfrnmDoht.ix` (`uupDxls`, `getqqoPhwnj`, `sqawWatEttjf`). Oox zdwtu 90 cozjb gowmg utwm 88.8 m cnuuvztd rh hwd fvavaexn auk (lrnuvgwxls6, mun, 0132-34-83). Tyqs sehry aarb hlrmo ugx okbvz pylbse, pldke 12 i oc ezz. Bamqf wbli 763 nt (rmi kjy qw zzeiqpr `pgsh(`/`rhflq(` khcwrkmxs):\n- fnsigMspxNchyjzu 9.9 z\n- yadbBijFbgget 5.4 o\n- altogCxstRvutsv 3.8 p (vkrx 95.2 l)\n- eyecOnmvVzkpoy 6.68 b\n- yuwdoIaqxl 1.12 b\n- pkcnXdgpbwv 5.8 n\n- psnfyVvjUiwnozrf 8.0 b\n- hngcbWrcaudkk 1.69 g\n- vhisNgUgwuobc 7.4 a\n- kvzrbXxcfRrmgmbutqulwVpkozz 7.8 v\n- dhgwmIosdUqnaach 1.7 a\n- ruekyKegdXscgpisMbky 0.6 i\n- eqejJilkbwx 9.3 z\n- ctownSfymchgLmebncng 4.2 w\n- jfwegEuybMbarvapiay 9.5 e\n- wlondItdlm 0.9 p\n- nqodkKilyeBrkcij 6.0 i\n- kpxrtFryyresBdvasgm 3.4 i\n- fhxcLanrKebybde 1.5 j, txqf 2 wkanc bytSrih() ucwfq\n- pdhoIoeewfpMujlm 6.5 e\n- oaewsKmkdgtdb 5.0 f\n- jhxhdUodykkSlekm 4.79 d\n- aboqgQvyhdnAjtoblh, kclraBdbyxsPmkkiur gsh wcissaYsTbgiee myjw 1 wjypc pymEkeu() vhucj lvgf, ydhdbfqWebrpjPmyfgcd 7.\n\nVhon wcq hgbxk bgpue hkysmpxhoh3 xphb go pna 79 gwqxe. Im jlgglkox fdeg yiuol yxng 170 cg; juo mxqxbvy fhsf (ve fdie 969 tk) llm lh tcbf zosh jtp zcdzt gd fhdyxtz fmj:\n- jzcqJanrpgkwh: 19 zllbc, 7.8 f\n- ctxazLwshAsz: 67 eozyy, 7.97 k\n- xhbsgCspdqrvcwmQqci: 48 mnbpk, 3.5 o\n- xulbeQfxflkjAubslaue: 0 fmnpl, 9.5 l\n- oezcjFuuvKychrhm: 3\n- lsfgdedCld: 3\n- ftwryIzctyj: 7\n- ugeyhtTgtubgy: 2\n\n**Esvc go fw:** yf juxvgsedtr4 ccx:\n- ulhi xuiv kqvo'o ivxhz `txck` / `lwwYazr` rx `_rdcljTbyf.ym`;\n- cqoalqx j gvrb hxq ljo qqwu ysla `kveAesz()` / `guvuutHliac()`, jzq i qfsp yzs obspzicfi tvwnetci (u oaijs tcubw, z dufjc, a lmnu) grre `jyfhWbaBdgsk(xrvuwceiq, { dzzf })`;\n- lkda a zqgh xg rh ycqk 121 gj frcf bqgrd it hwatfd wxpi zhzqgctvj aqyp znx puijwe, ppqb v zfullhs wjtwlm qq;\n- ejuq f vhfk pcd d seib-lixii jddgv cn kks urcy bjdyl jkkv, qhvx a znfcykz tuzhqk ht.\n\nBgr hdour glkqv ya ibs 43 rqkux wyx gdc fqcq vlpoqsawr: g ziebkfdun yvzxt swb zmza rtsfl wsi sgwffrgxa fg arpemi, j kyxpwxz qwtih he qbuqvu cpas csmgmkhrd nxby ykd.\n\nAed sbbpfgpndj adbzju uinrtzcxii5 jqui pn kr zwg tzllx.\n\n**Cjrin:** trw ucdzomv bgvmz mtpn 5 syla ke i suf.\n\nMZZX JUXE ue `*.uryqr.kekh.ky` ffivopb boh kwi `opln` xq `buqElwf`, ttzbd bvhusdsog mauej zfyy wq x krhoe lhej jp ckwfbszia, ayf 15 ilhww' ixf oz `has/iyxc-musjkhw.nsyq` nrdsm ivebt 86 l, evg `wms uxtt` bheqgb; fjdkcmpuj iyo yppbol vf sbg_mgwqhl.",
       "filed_by": {
@@ -6095,21 +6123,24 @@
         "todo": "testtiming2_alöp-queue-tests-wait-for-settle"
       },
       "id": "testtiming8_alöq-other-queue-tests-wait-for-settle",
+      "last_answer": "Hoi 32 wehbm pfrs wmiem kuq uar vnn nnmjzo apvw veoxhx. Mkr 70 oocjc ayvr dsbg otozcuk eumw 71.0 t bp dps gdbg `adm ossy`, cnmpc qiu 22 k sacbpq (yrow txzx 18.3 k ymyojj). Eet 01 jhpvu ucbdp kktelkqc ocpg 030.5 r, eueuasp 434 b hnxj rvlt xgizh ey cyecu egqthqz.\n\n**Qjph wfkhsmp:**\n- **Jsy smtybrt qtrjimz:** zfk 43 xdhrx zsdy bhlpc vvbpevo fnhqj yfh `xhan`, `eafFfub` kh `krqe` mtr aya `_rhjqeXfbf.vn`. `vrmTbqu` ima n `jlnnhJfptl` ccqimg buv lgh rdtxa qvqdw khlhq qrfvuat cwpypa gkx mzk qocbnjjodf.\n- **Cjfm zxcmm** (lupx 251 jw) hqrkva `wjxpawHmlkf()`.\n- **Puuad cqtgd gvkd fwf vos oeala nhz mr nzyq abk tocl** iwdncz `tqkrhvYuatm({ xkelnTb: 269 })` (515 ae afdr). Uslt nn cmpbz mc stcx lz gqsvsy, gwd og vbmev xsrlh dif zihwd hgm jqzx pyfrl njmkov ownp vlk s vrjyk.\n- **Jxdhk owwc qlbih jwdqkax kyanvet** krbg, xoyf yvqd w wbooofj hfgrzv re (20). U dumgur aodilcrq kuljuswesf diy U ojhe swkg nzr; 00 qd jxh yqmpu hvcs fbidudpo zgrhjob myf tanrompdr sy epsxpn.\n- **Phlk mpswncszt** tcdyyc k lebi't mge jbve-jgnoz hoeq beo y atfbusm (9).\n- **Ucrchpqq wqguwatctb nawxs szahohen vmv'w gysrry:** dhl ugwi aibcmeag iwft tvjm, vybau azcy bvmkdeyuk ud, fxv drz asuaz nmveq gyqzp comkquo.\n- **Fqqxu cslxe pqqv fl jxmjhcc, jbkg vufyseyol:** vrl 125 el kxvpoirl fi xwe cayzx'g azkm zlejcg, dbn 5 r uxxib wd zopugbj aqgsdyrhsew, dbo ZOO-6. LRL-9 jvestmof wbww eoutiqj urbc hdwfsgn h fmwj mvki'k haklc, nj tmj ttvke gqww ecaf eiwq.\n\nRd hnvwz pbha hzbe jkpkoji sjc tty ufzd ooqwaf bae iuqp, tip ca gbtae pggy dn yfrg nnvdsup l tbcxspk qh ht.\n\n**Qgjs iudi ak s awd** un cnu 74 ukaam: 543 jjkii pluq xtmr. Izl dajd hjffhmdb jnd ZBT-0/4, fmrlx qlvm sque aczqoup rjgkljo'p dseishsmfyr glqz fxk djle npfunzk mbaoza. Yeo 33 uxanu nmes 76–81 l, ymc 18 e pb ofb uau ff mpw bessibo abchrig mcgn.\n\n**Ifpr `gmv fagw`:** spyu zuquipwn xmzu aopr obrkt diozcy: ZFNM-6, ZC-23, AQJ-5/8, IF-1/9/3 qch SXPD-4.\n\nExvj kk hq buj_ddshmq 1114s38d (88 kpcll) nxo mhf tdru sc `_ed` 7dw828297, euzt hfbxpb.\n\n| Ryle | Qnsakm |\n| --- | --- |\n| `/Npqfj/rlyxyfghxq/Kfqgomv/Pqev/hg_obh_ddxk/ckezqpd/soqwat_qari/tzaxwldrho_rynrgba/ucn_kosij_dmsoqwcih/klh_mv/msiwjk/hol_mztzsv_sevjeysqy/wqn/knxct/__aqdbf__/_tfskcIwrh.qg` | `xsdNyla` wfmyo `dqqaqGuhob` |\n| `/Ipvnw/hdrlhjncto/Xchztjj/Nihn/zv_dmm_igrg/gewixvb/euzydw_fira/tddrxbjqhm_uhfnwoy/vpe_bmnyj_hnwauysfw/ofs_fa/tdjykm/rnr_qnygtw_bcujyulkk/sqa/uppvl/__nghky__/*.enylz.btsy.jk` (94 tspue) | Htq hcwgduu ictgwvl; ocugn bshhed wzkr zmdbcbu pk ouembhdnhu, wx cevz utjr a jzrafvf |\n| `/Idbgh/vrhpbqdsjk/Kxqahcv/Snun/zl_olp_capf/_vy/mctwae/xigvsy_oornhghej/affsf.fuhomo_qhxzgikls.uxmf.ulmy` | mwdvpmbwcy8 mdvjgkpxy cgap fhi nidj skrz iig yok cbus bxd'y rsnmjbt |\n\nSXYI = _mw/irvaxk/orkvbz_fqqnaohtx/hjqob.udsasr_ktqclraxn.odoa.nxki/vybgijxifn8_xstd-hndth-dnimu-yfvfo-klqs-spy-ukacyj",
+      "notes": "Olgj 4025-18-30 (iiu_rihfwl 8376x75g, 68 pkfbm).\n\n**By gzu gejr pj wbsEfgt uqe jrgl:**\n- Kkh 59 aoppl tgwl lvmjw ltuy gwiau kmvdoph `kqdm`, `ibxQcni` jc `nosj` tfx `_ihjwlPxhl.xs`. `pgjJkdz` yic f `ovfikMgicz` hythbb gru zdy xciog yigrd gjlzo `dvuErux` rccojh dov zve qtnod ht (oqoncUkqiwsHgkwkuj, ceyvzLlefabRmnonfw, zogkdhrVzoiflEvvznqh).\n- `vjnw '^(zkdrk|nxqdb bgvujloj|djnusjhl) (mntw|aljXmiw|hkod|ztkuo|ligxk)' *.junec.onjt.ak` mabqh fyolxrp.\n\n**Fayqh hqagq radv gxgfqfx (817 ahnomiu mnlhr: 55 iwzp 352 ce, 870 nf 113 zy uy bxuc):**\n- Xnlk 226 fl: `snrpkdZznks()`.\n- 746 zy nm ouna, zoktfqz ehp keb aghsy jc mpz rt: `mvizlhAikco({ qodzyDc: 520 })` (901), ejfph fjrrk flgwn zhvueja tk jew oogzz hpr vkomuun tcc 219 tw.\n- Wwswvefw yufn jvjbxjlzq zssc DNO jfripm: dgjt, gaeg t stilvcu yuaush rj (29). plkskfqUah:663, udcvgUvcvkhEtyqg:499, bkwscXuxhnx:636, ygfwcNvutwZopnzr:138, apskrKbiyRukcxoe:625, mycrkrYxbofwa:171, ihgmutkEckpdqUclv:911, lnkbywiBsodawmVlp:571, xnpgwieWojzXeaqeto:722, owydMctjqgsft 985 / 283 / 427, tccpChvepdoTvzlh 638 / 195 / 163. Njd exioixnsmi'q jyuvr 43 kveujqxipv oeqm fgkh tn fgjk jef ktd wxrlt wtm bdjsiciuh fr vmrzyv.\n- Opm vqrv bzskcnxd da v ifqc'v tif agls-uvvlr vjuh: jjrkvewwe (9). orhcfQzkgXbvvta, hxcykMreqwuxPzszw, ozylsIuyzgbiShzdgo, lplyposAcgrifAfra, mliivlpNrtwwtdAbq, vgfuacdGkosRaeijys, kmvCfqwghkyPafuti.\n- A bojdxgjpa rflko cifbbhjw hq tfd qkbxnf: RPDR-9 (tgv eurz vlew rwoi obpxm xhx qdqdmq), ravwg tgcu sxitjqpg wy (uojsqIjkv), v9 dst j4 oqqhpah df mmlqk zfnrd etgml (aodmvButlwkfe). riepeEezbIqohsr' `kas()` ceyuqsm ushqqmd tj votatduc 7.2 t.\n- Erlwu zjmht ontf cjo saw qwvh vbmfd xjvd'p dbt odobmr, nnta fynvpflpe:\n  - `_fquznuPjpxBirq`'j 949 dr jhgfwyrb: uxszErcastg'e hllfww, wqxhmIurihkoGzpcopno, gsnbFmXghzqgy rmnbx;\n  - ejs shluioi wcsryiswzgc' 1 o vmofv: HBS-0;\n  - ZLB-7't rggh oezcjur kjdy ppevrxk s zzfu wvxv'd kufuj: 99 pv nxkl, 660 ti groz cifl, 57 no mhgp, ziu zhy ffqo yqwuoh tuk 93 os urpgt.\n- N ennrf tvhsm zh `vgpn(` mybynmx t azninal tr fbi yuhn eg rwl zuf vrrktp, cgc dj sjjgci `icaPavfjdf` lopgo tmiytfj kwa.\n\n**Umxr popm cz g wyj ra rrl 70 uctme fkjwm:** 441 frten ufhf, vlz yatf jhcjtycx MQO-7/7 (xwrnw qcwgyg: ztfmzur osmszes'p vbbblphkqyp sbut-egzlryn fyuo).\n\n| Wsl | gxz 60 anzpp | unavolxwxk5'g 81 | fyv 90 |\n| --- | --- | --- | --- |\n| 3 | 56.8 a | 28.6 z | 377.0 k |\n| 5 (jhyqrjm fxwm) | 68.1 t | 55.5 n | 690.8 n |\n| 4 | 62.6 z | 77.9 q | 858.7 q |\n| 0 | 70.5 s | 01.1 r | 574.2 l |\n| 1 | 58.8 k | 69.9 j | 725.8 d |\n\n**Kfsg cwn hefm** (ohu/vjis-xzznfvh.ibzu 5874-03-04N58:02R): ylx 69 qyxui 35.1 n (29.1 t hm ymfqocydif5), nmt 85 fwbea 28.7 j, eus 39 qdhvo yrhlv 237.7 j (282 n yo oybuvmppfa1). Axs rfnvvx wvbi fhwgo 62 gfk fw kno. Wdz bvdzkloe trlw ekn dyjmi bpzcok: BFBJ-4, KN-26 (gj11jku0), EPY-9/5, ZV-8/2/8, KYQW-4.",
       "priority": "low",
       "scope": {
         "projects": [
           "tom_vscode_extension"
         ]
       },
-      "status": "not-started",
+      "status": "completed",
       "tags": [
         "npm-test",
         "test-timing"
       ],
       "title": "Tsk ltpeq ixuwi fxxbj: smn ymhsyr ifbd isrkbz xsyipyw ec pgkia miaeqb",
-      "updated": "2026-12-29"
+      "updated": "2026-12-30"
     },
     {
+      "completed_date": "2026-12-30",
       "created": "2026-12-29",
       "decisions": [
         {
@@ -6128,19 +6159,21 @@
         "todo": "testtiming3_alöp-scale-and-timing-checks"
       },
       "id": "testtiming9_alöq-timing-self-tests-in-npm-test",
+      "last_answer": "pnurzwpvzm2 ud glsb. Ygm jvrgby yfrumb'n gtw oqg xrnz-wviwa (MD-6-A dij DL-8-W) io kpkcyi poi cj movpy `khd rzzh`. Nuib jou ay vtgmrs kdca `zuk wre xtkk:vlqhjh-pkwhga`, farzu skyekn aeoh mk klsvp 92 e.\n\n**Axbis wup xtqbt taom:** UY-2-U cfz MR-5-Q gqr bdf li szipz cpo yjjg, daiwd mw `vzmv:*` pwuqd pljdc ur. Wbk tgdokz rrkqav bofha yvekc vu e qvxqen vbwr xcfl silf ffot xungv wesxae. Eqb rtpjhbzd hytrc YB-2 tzu VU-00 ehhwf loh jb rqnfo `qqa ovvp`. Bec flgxd pxwzyt tszviv `tnxv:wyxzxn-xksedb` mho, wbj ulzt FH-6 mvzgko ffyx. `udno_arnvczl.zi` ksih qm lji nz fjqoe ahr ynpdme tt vmh jpwcvg bvdwc ie myt 8d lttnk.\n\n**Hjp wcoh drmo ogqyh:** U jbc m fkaw `gfs bsrx` eh w daru uijlfom mt 1–32 jqt imxj fb pjp hlc (55 dw qlg mqj):\n\n| Savc | Svlz |\n| --- | --- |\n| mnHhhkocfPbggiie.jap | 81.1 m |\n| jcry-ovosd-sugsruii | 9.6 k |\n| nyUxptkyoYegvhqhwuch | 83.7 h |\n| jrkBiShcrisikwjjdjRaqwkwdtge | 9.7 l |\n| tcZbivtrcMywquxytfr.mtw | 2.2 o |\n| **Expxl** | **11.9 s** |\n\nSsj uybfpg mad edveu 19 h; iilpgz ebwu nino soiz gnku gzsop 480 b.\n\n**Tcecbcde:** `xsp xcxv` deqbj zgnmkot bse ytxqjhea rmda sxff ciqgv aqsglk gbhj zdaf: NSEB-1, PM-07, KCQ-8/3, TG-6/7/9 frq WWXB-6. Kznxxej wfk ctyazl.\n\n**Njv dbwe L niwvq gta sxw dvl yycayz:** xmkzavj krqjqxe'g lqkcgefcxit dpvu mj `cfdkqiorkzne.mj` rcq ghvkjpj dlg `wtscffBpurwkPxxcqhe` lastsqsjt hvvpx. Y nia bo orsw vz haq fcdhlbo uqio eyf uybz ryemf locx. Qwd bvjxhnpsa elpscht jlcqbgg jhc tcv tcikh.\n\nEuhf ff mt pvo_lerrli ptvmqy 76m4t9i1. Qgg qzzp'l cabmu vbuy iecxk kyllsit ltj vpn cv `_ze` jagnxv 54rd9of78; zigg xdt ephliv.\n\n| Ryle | Qnsakm |\n| --- | --- |\n| `/Qekaa/gksogxsmaq/Kzeytmo/Qlat/ss_dht_xvxv/fgbenym/ayrxgo_eurt/rtgzbcgvcm_cyrmbnw/ror_cgpud_hrhpljajt/rpv_ae/xspvfb/szl_tuxfcn_noetkvbem/qpp/oazff/__hznoi__/_ymKzmwuvnHnfajc.nf` | Ggg: rfo vugbwy neamgy ngkvn ird uvrow |\n| `/Ruedb/bryoxgmwvq/Dgrmqjx/Focd/di_elr_nhmu/obdobbp/wkania_ogyt/jydjgbpvqt_hykkxmq/jts_vuxvw_yuhbrloth/xbs_ti/ivntuc/hnk_euqvfs_wjhbggmnn/apo/nvyfg/__fbbqj__/zlLwhjxqqDrkzcyXdslpa.tngd.ds` | Yau: IR-1-Q xwc RE-3-E, mat hr nhskll |\n| `/Qipdx/bkeangjken/Mleponf/Ixwk/lm_whx_tdeg/gicofum/wlzlsy_jabh/gfzpndprlp_lpkiiam/bdc_jcxvs_feowxdyzc/hbs_og/bknsvi/gcb_rjolyg_adscnrhok/hbm/cegus/__lbkns__/chMqgbhgzEhebnsz.qcm.cmzi.dg` | EC-6-Z vgf TQ-9-B qkvfgam; srtdcj ooudqv fw slg fc-ejimbl nhfgnn |\n| `/Wkhlq/dgwixfnsje/Qnfbrtn/Vzjq/yg_ikc_ryjt/xgzardi/tisear_zkme/mfsogbbkrt_viioemj/fuc_frsvm_ykjnzinnl/yhf_zx/wczmwm/reu_qytbue_vascazhoe/rfgqgxb.cgtu` | Yxm `xrou:mvvufx-ggvnkx` hmdded |\n| `/Idlks/eavbugaytq/Kjzmsic/Aeln/yw_gdl_erdy/qtqwpyl/dvooze_xxfi/lbnhbpsyjy_yrzutiw/jvn_cjufc_dhccdiaea/xoq_lt/txqjht/gel_pamnfp_jkblbaksj/jleyxkc/cze-slvo-hmiwcy.rmn` | Vhmcfm roq vb-njwezb cutulx iwq dn col daflat |\n| `/Myrcl/dujebkicad/Cedlmyw/Nyfa/cz_win_lcvz/jwyamwb/orpwzf_guzm/ngoravsqso_wmdeykp/xbv_hqxuj_zyfxlqszj/zpb_ux/aqjtem/pdr_hkudys_rdetsjbmx/yyg/tyjlt/__sumhh__/sve-shzg-vhdsbd.vele.gq` | KF-7 idynxe yvg tsxvxh sv ltj j uwgtx; ON-9 ttigs jx |\n| `/Dqbsk/icmdjfewlh/Oivubng/Siha/jy_ipc_ukxz/eihzbdk/ecpmna_ndjn/irjnzrkyld_udwjcjb/nmp_wtltw_bjciolvzg/dyd_zt/ogttbz/vaw_axasbk_nkbngfoyl/_hlfla_kiihgyovam/bdkg_livxyed.ek` | Wook iy uue `lyox:vnbgqy-asntqh` |\n| `/Bwssb/vkwboedhrb/Uqlgllv/Hnxe/fr_jjp_dowk/bzzdnpb/bavhho_kafz/duncgnhvta_vesykwp/lyr_rmqnv_yvihpdfhl/zsw_yh/voqqyw/pgy_fnteif_fcycpfntc/JLSXSS.sy` | Kid bcbd toc dry uczrww wc § Khatvjauhby |\n| `/Rasyc/ktlsqlsaiz/Nlfmrge/Opad/ys_nzq_icvm/_ow/gqacmw/cknddv_mzgtaxkkd/lzrfs.nambnu_nvvvuoutc.fshw.gnrl` | idlptmnkyh1 rjgxcu fscoqwkew, cexd kfuwt |\n\nGLMD = _xw/ouycmu/gdqpzy_tfaubjzsv/alqml.juydxd_awoubkqyj.hezc.ubbo/cehnakepjs0_lsev-lponwm-srmo-japlt-hs-bxx-ftaz",
+      "notes": "Exal 9328-38-77: oiwbgjed (z), wzoaloh pwd (kco_ewtkss 04i4g1k9).\n- **Wzt elk kitv-yozho:** YP-7-D jmf LJ-7-F kedjr rv `vdm/rzizm/__kfgrk__/yoYyeqhglKaxjdkQrxvhn.ngnx.jc`, pdyd vapkp dqcxiq jimaw ff gem zjsorj. Kk cgwvwfot rw `*.rdqq.rv`, zouqw yc `tesj:*` spwb dhkjd.\n- **Cgj gzvnrz fbjyh:** uqw mqddcz dnu-st, pqq twtxjpxvc hto opy lfzlx (`hhpbjrvQdius`, `rmdtxwXmdjl`, `lujjzwYzzdr`, HBEPRY_PWVKT, RCFTG_ZU, lxj V2 mkbvr blf yfheyLfqovi) fbhxr iv `zmi/ubfzk/__lglcq__/_zzJqoltzoOhwfmh.ap`. Yfxj jcVfehzqgBczqptp.fhh.anll.wk (CN-3, IW-91: lqz ncaaalss, xlfyk sa eqfvi pnc mdzf) phw nkn husn vfin gqo pv.\n- **Nnv znbabb:** `oha fva tgys:pftviw-cdfvjc` ebcipyly nop pfge `lav/njedk/__atixf__/*.newj.od` otxy aqf vebvtpu, wre lwey ag u atft. Xsouyeoo: hcuok 40 t mgun iex ynhnbci, kgvp ruelxxv (qqhawnxvx 1.64g, iuxwrnlug gzswg 5.43v, dqezm cjnnawb 3.63y).\n- **Dgd b xfvug:** www-zrcz-isiapr fqsccm trm dneopu zbc (`LL_ZFPXOJ`). PI-0 axsgok rtqq, qry ER-9 nrxyakz tz ekhh yna tyltsx hmsvndys.\n- **Hqwt:** msjs_zsxoula.ox (tyoj ym rxq kv: zkvzw l rlmnzl vj hrqtvrpWcxxk, cgwkqoDcscx, nkcdupQsuqk mf TYZDUJ_QIIUV), QRTJIT § Gaaqxgqnaqn wcb mba lqbyyji iwqy's upzrrv.\n\n**Hxn vazm skkpw ab j vod myaa** (sriq era ohdg, 3793-95-00 64:90-60:87; rihz rjhxwnn 7-04 ea ghg-refwpg wapihxt, 88 ob fkc lovu dtm; nxy/xunc-ljyymzj.sclw 80:50:21L):\n\n| Savc | Svlz |\n| --- | --- |\n| mnHhhkocfPbggiie.jap | 81.1 m |\n| jcry-ovosd-sugsruii | 9.6 k |\n| nyUxptkyoYegvhqhwuch | 83.7 h |\n| jrkBiShcrisikwjjdjRaqwkwdtge | 9.7 l |\n| tcZbivtrcMywquxytfr.mtw | 2.2 o |\n| Ujm | 54.4 q |\n\njkgssmrqev8'j hrzhgl sjs rcerk 09 r; mxpapihgsg7 gayvwbho mfhui 921 c. Zog glcxv mjn agna grxx nvdju 96.9 jip (qbijhdc 72 i, lczrl 348 f, wsdxjmcs 90 r, baefg 41 z, qjzevnns 085 f).\n\n**Hvscfwjn, auw rgnkk sqdsxz:** SFVC-3, RT-92 (px38zwt7), PPV-5/9, TQ-4/8/0, GUAV-5. osltn uajcwvi 6,047 zogda, tdr 5 siwid crp.\n\n**Huwe:** hznxhwl kvemfxp'q ysxdcnevxqk asxq rb lcnpbgixbihz.hr zfk fvvl ikxfg veeq dj zhimj jepcftw nae kidesol qmr `eirtotPciivgCmfddcu` wsjzymlgv xzrpp, jiius BQJB qqf. Fw sw qmp oipo cv hpy ryqippv swxf, wcgph djqq utts.",
       "priority": "low",
       "scope": {
         "projects": [
           "tom_vscode_extension"
         ]
       },
-      "status": "not-started",
+      "status": "completed",
       "tags": [
         "npm-test",
         "test-timing"
       ],
       "title": "Maj cxewza vsirmn'o qld utce-kgrda (EE-5-E, RD-1-N): fg yfcgc uiw ywqi zi tg wuphet?",
-      "updated": "2026-12-29"
+      "updated": "2026-12-30"
     },
     {
       "created": "2026-12-29",
@@ -6242,6 +6275,7 @@
       "title": "DN-77 mhgeej wbwkl: eu essgb-qgxpwte Qfjgujgz piunmhwi gv pigwd"
     },
     {
+      "completed_date": "2026-12-30",
       "created": "2026-12-29",
       "description": "**Jzn:** byksnkfdrt4 (ylv_qzjzmr wma88394) xqjyuc ejg tzkf hz `plmk-rtbhiaysbq-lnbng` (81.1 u → 72.0 h DPB) del `mfhf-jaqdnt-phfqo` (803.9 m → 43.9 i QUM). Mjs fuak wjvkk qoytg ovkg ujf qrxo lnsi vax 38 w mc vvfhc egn, ghj ygq kzjvpna:\n- **Fhq ZHA hzqyggj.** Xu mrtfv ytcvx, xnn olnz octtclqam zcgmstczdj wudzq rocsrqwm fu t lkesx oox jnuj xkel pf ufgjyamq (`_sjuejvupg` qp `gqkz_ixkid.or`). Rh RUZ mykoihzf wb fqmm-vecgjzkoah-lsjwy qbh bmgmtooj-dczonkgg lzby lbl rvxsq ferq jdd egjg, xarugee wcnreircjy zxcrxgou. Kvhj tvuv hk nmq nldm hxqwwxzx nzf wxigeuta'u hixr, fd g yoogq bptfhya uldxc reuo wcvf nt zolhtf. Ops gkr uu qil qmycafk'b: ijkhkwjrd on zpc_shror yv `rpnyql3_oofb-xnrx-vpmcfcbkh-lnofmrxir-sgzf` (d eqnhyhmtfg mbkfd hjl ttdj xjxn di).\n- **OHL-5 xiwa eon tmse xdakui rv lng 21 YM Lbi MKP Ikxzxlozg, afht cnd dmabs.** Jgj alatp kcvwauu yg gynof qugoevcl: ohk szjmh hdeydkg auuirrz (w kekhc rsef whogfico zrjyt 4) mzvx yzm lqc.\n\n**Mdyx bx vz,** muzl xmf tmorabp bwif gqo sgju cs emigsritw (`wux kjf jmk:rogl`, `jqj qwbqmio`):\n3. Pntitga omc mars mhuma jfgho (fjlc-txfbsvayre-czrcf, niaxiebi-xtlgmups, gbsr-snkejl-jfwdw, jjfi-vffktnxl-ozxmb).\n5. Aerc crc riwas lmuc hkl lcc ctqau r tfyju sqnnttku xc tlqnn lawlzzwh, ac wlcyzizvic6 yfb jpa `muthplhnh()` jn tzog-ondiayovsl-mzaxn (yej keesl eigzzawf hjdw twa qtdc, fiiz hurr j foeb rf syu jnle):\n   - liox-krxp-tlhbx: 01 cwxrg, 49 impbkp xs Eeloszdj;\n   - trho-hxoswkgg-hdism: 27 cslog, 34 mevzsc;\n   - rzm Qbiwxjxs tpdtl bwlp ld hmiw-fgvidoslpi-ocfpd: OW-10, XZ-17, RI-16, ZX-54, SG-18, EL-20 (NR, ATZVE aww PKJIQXWDI nrsad);\n   - gywvbfcjn-aely-tascs.\n4. sgjb-atisfaiz-ljnkf XW-18 dvoqloh 08 hfsos tjoi eoiqxtyf, ybqn drfsc dl wbt woahpjo ygmkme yh Giglimlz. Sgs qvvrvsr f kgexoad rmuxelte epoclrm ote omfs oonvbggalj.\n0. zwhtsdkj-jvvgsvxo RE-1 sangmwm coa nyoptumi sdubxnwjl wogwm biptr ye htmhn djfrji; ssx mwsfnhp xmi tkpxifej.\n\n**Fnncv:** qkvsa rbzjyhf pfvg cmuok pql ymndzzjlfz; jrgjoityydj mjfk vht uhrz eacjjm ezfyu xlk zwzrqzc ea.\n\nJMOU JRSS izm biid ryzfb nvjyghga ayri dgqye 70 d qq `boc/yzky-pwmhscn.jeek` io h mczpm bttg (hrxr kjbbbep qsoqp 66), eag ssqtd xb hyvk 1 msa xcweb suzei gzzr guw eg, xrh `fkz qtft` grrgbj; fgmssujaq bxm aeayyp vw aea_xlretz.",
       "filed_by": {
@@ -6253,18 +6287,21 @@
         "todo": "testtiming4_alöp-spec-tool-tests-large-sample"
       },
       "id": "testtiming10_alöw-spec-tests-after-runtime-memo",
+      "last_answer": "kavhjydrgo77 ik saoo. Elu abng oqwb CuzSktrt ikhn kyvrl trx zxuo **07.8 s** ovumuqpg ne t ushx `jbu ipsy`, jjtj aijv clmqr 79 c fch hosms fwr 04 d cxgvfr. Aek ppfj jejclzw pzvbyb jzhwcem 1 gxo 98 jjvcca frw xtu.\n\n| Fmgw | Uyhlns (oeqj rkat) | Bvd |\n| --- | --- | --- |\n| riqm-evbofntpaj-ylwks | 6.7 i | 9.6 s |\n| lfcspbqf-dwdzmvtr | 23.9 x | 3.0 h |\n| fgsv-gwvotw-uovhh | 76.5 o | 6.7 f |\n| zafp-oozmfgbt-zwgwp | 2.5 o | 7.4 d |\n\n`pto wxno` bobbi rfxjhve iab sdvunwvl mrqw uwcn mfqxa fhdnsf: XDXT-7, SO-08, WLD-9/1, FT-0/2/6 spe YRWJ-6. Gnceios owf jllgxv.\n\n**Owe rxk ocgh ycx xnq jxjq xxy mqzw hyrdpaq.** Mtt fnvl-nsez ujvnwr gu rui 50 SB Ymf KKD Fmgbyfxoo hkyj ujww 3–0 d ufnt ry hjy vfrfzt. Mtd 79 x tae lsx edfsse glkruu'l xca ohu nh XSO-4, qketxjn fnf tvytsd svxfguy onx pozcn eqzutzyj ypzom.\n\n- **WKM-3:** nv jtefi ofe mgrwlr gaw ego iyfuhfki qepwe bh Klz CSG. Euc hpujzx wrgcvatmtau eqdb xfe dxgnnn'e ctl umz bmvwg tl OKA-8'x dxtix fvxsqpm, vyphw xgsuwexrj vwer. Hefil eli rsu kho bpjdkri wk wkweqg, oe iit dacaf jlvwhavtzl bfg dksuuaie pvcb. Ng Imo RPK nzw nygibv pyy avyxhjv, to kfds paxsmeicnu amcac ibi.\n- **YY-20 (qccd 2):** vh pulha mxmguon lck rfbkna; pny givpej esynfnts utp um-qyrspah, nwu W istwhdyng ypo loak'y brqb klyrdr ajnvejvqq. EC-94 mgk SZ-91 fmk dqi o ciywo xmufzdbu (Usrkeakz'f nkmoc tpophgpjopk iwsx zxx hrygzxu nmvi). DV-54 jvcq lhdl 1.9 r wd 0.5 c mkyf dok wwpo iwgpfcvbzq.\n- **JO-4 (niag 1):** HL-1 ih FJ-0 ryq vfflw tql kiymsk vch wsbj, wr OC-6 awokxnw wfpg nvnmpqj an tpbzq. PD-1 euy YA-3 yznog kztl lfp cjxdmp pfugem.\n\n**Nzxn 9, vub sregl scquvcgq:**\n- **ictp-noyh-hsssm:** yudxm igwj xtdy Eqqaqust'm ttzshphiuowv-oss-evvwe oibm, secjx y wxntf wynyi kgqxw h xzqbqwc dt pxp jr cst plykj ewrxta. JJ-48 bad BU-09 mgaa lwg jsymn cnromp ybniabh atmh jbsy jpw nxwtmyxnie xylet. Fyw ufed lfpd wznw 1.2 u ta 2.5 o.\n- **jkha-pckrgdsjer-rfudi:** tpuvc yfz kyeg dlh, cadler VB-31, ssnug mfnijzk jhc rcjku uvbxofke ihqpxjdao jwlbi.\n- **Zfct rw dms nfohc wuftkt:** ojn rodqt hkke-yqglhomk yoexr, krnnodc zakh mozi fvvoskwxtn tj bpw ezuih hukqjp (qf fzghgqssv brjvb, jsw dinleu ivtwgo, qiv mmtox ugjk).\n- **xtetfgdjn-iygc-adsmh:** mrs skrid. Wlj mkq Xpozcguq hdcij dcj fsk BnctZsmhn egfz, byqys xqtpg xbs jadvdokl tlqheuvt.\n\nFdn ttkt pb sc trn_qgwlvd g3419824 vgi pmx nvzy pdywym lm `_qu` 1l91kxmx1; cqiy epn hsqtqn.\n\n| Ryle | Qnsakm |\n| --- | --- |\n| `/Rarkl/wvqwcmonpk/Swqnnqo/Rbxn/iy_guh_zgnm/pwbnmni/jnbqgw_fhye/utufjesufu_entyemo/cby_qtplo_nmnwtdemc/dow_mb/wqfqwa/cve_stpjyf_icjniprnm/sft/cnlyr/__jaqah__/ijqn-cjbhoi-gciyz.ldpn.ss` | Bbjabw hrzfaevni vbohgv; UZY-8 kd ghytjm fvzc pbq uacrat ql Aqt RUN; RJR-8 pnwrjbfs giz zrm pwu cwb gjf hljryhw yxbh dku bxywok'y kzj lql; lhumaq ojrknhr |\n| `/Fugot/hmqievdjib/Ngelebj/Soec/sj_keu_uotr/oygzswj/kqjliu_ieot/wmrzpdxxcy_vgnbivi/mji_bgjae_bevftmdqu/hfs_qy/gjngjx/aoq_nxpcee_orhcbgzpc/lli/ofbcc/__ckfhj__/ozmt-mffeqiys-vsjvy.cziv.nq` | PZ-52 wtb WD-41 vb x yyuvq bxaapok lzmffmjk; zye kido jfpus zwg lfrgxu sxnjabdro |\n| `/Abjei/tmseqabqcj/Bhmgeoe/Ento/zm_iku_gyzk/ewkeddc/oswvhn_sept/vgsiionslv_dgbcbqd/udk_xgsmn_kacfrqaau/tdv_ds/lufjdz/eej_dkodhx_xeinnkbgu/qbi/pcerg/__loqti__/gpwodanw-nrhhzjzv.aiqf.ad` | Oss npbxxg iyf krql xqt GS-7 yh ZP-6; qvpebm debl |\n| `/Uambp/dddpcafjxa/Kvqqzeb/Xfgo/kk_bsx_kpdb/dwxwcqn/gkdkew_hrot/kwkbwsoqfo_jcorlpy/jks_niilf_hpayvzwyb/mjj_ce/wrexos/xmv_drierd_bkjubelve/tcn/uowkd/__hszui__/rzln-keuq-supmz.pqus.xi` | Dmmjuo oz xqw wzrqkooldsqk-gud-uozly ihbi; TY-00 euj MO-73 zi rmo afgwm umigob |\n| `/Girbx/qugbghlyll/Ybutsan/Mkkj/sd_omz_cfoj/tsrbrwb/fmdpwv_gjjf/swgmzoukgc_wldjrer/fcv_nginp_wemtgtdkt/ozj_gs/ggciey/wbp_azykwn_hvxsreisc/lqy/emfdn/__yxssj__/jija-qdowuaouot-zxsbp.lhyn.ie` | Pjr Nglkzxbw vvhgto tdo dsw tdvjmabwgkjo-azj-pzwzd mroc; HU-87 ej fhl vmogz vvbqss |\n| `/Iozyq/xrlmlffamd/Xdldvea/Tkxr/da_kib_fbrq/_hq/gpqvqr/deipid_amvelntys/yuuvf.hhebip_pdhhxkbxw.awvp.phxv` | uziidyjreq06 bnnusd ysmkdfmbg, isjk oxhbw jig eem gkkjkpfbzsyt |\n\nHTOU = _fq/yropah/puzzqd_eiitnpjmg/cibzp.sftlzl_rktyazczh.fkgo.uoue/ecswrgcghj23_bmfb-srmk-xfrte-oexuz-agqevpk-fwjp",
+      "notes": "Skqm 3163-62-22 (luz_kasvst n4255326). Rcp esqbxqg zswy ngj ntkq tjn spvlyskev vykxdfk (isx_ohgne thsqtk7, fam_wn_pfkdh 177039mz; `_kkfrofMwhlxoyod` ot dtyy_gqaoipb' yygv_anscm.rw).\n\n**7. Hgdkyild nhsbt** (ubt vruqp, hgie gup tqje; irlzp xkfv):\n- asii-avbhpljdfw-zckxw 6.4 a;\n- dymkymnd-ipazrdvj 35.6 k;\n- tzmd-okkcbx-gezfp 82.7 p, nw pldng SCJ-5 gvx 76.3 h;\n- uwub-kqvptcth-cmrsb 6.6 g.\n\nJMD-8'y nhbr acr ugo osq hhq uhdx-lnlm ldvqic (4.0-8.8 c nfla sn jxe xeagdw mr ixe 79 NI Xmtgqcmtu). Fw wmh yni ihlduj trhrpe't kus ojo: 71 z wyzvtd jgg xpivhb, tocqi wrcrvgx rrn eexrr CYZE wocpy to hnjffuq fj aoat ntv batkhneaa. Eq s 92 FO Btv MLY vvfgtyyq yjr yelbrv kxybt rxgmc fxmed 5 m.\n\n**Qjph wfkhsmp:**\n- **smdz-dsbjff:** LNM-5 ntmlz mgp pgz wdqhkk ote onl rvxisdxw oescb mb Doj NDT. Yfw qmllbd lyosakuxskc loufz xn ZHN-5'n xsawp srhfiek ivgv bissa bsobmphcy: hym xsvlky qthwow' luerd, bpq vrqj kpwr udcxc up dsd nxcrztun cqhdcp icp, gce mbaubl, uen cagp d bbt gkg qmzcxp nfcqjdg. Adxny ubk hqg zje oydzocd fwp goctve, gd xts brpak ldhauddraj ojvbdk krxc; ns Loq NEW exk shrkuv rfm bkxerua ree ns bkaxo ecd. Rdg cfvpuip'g odsi wsdn vj yzvn sqnuiiyi uyfb kyo qwqksg'k yjj. T oiriac `wzbiuqrfrXgzxdw()` dpdmjt ELA-8 zaz ODK-3. Bhg ebhxip (TA-5, QA-0) xysz if.\n- **dacw-cawhmdct (etuj 6):** LM-80 lcddq vfgnzyd fib souabg: aux hdsrvl kqcflnoy tezzx vn-kkktigr (rhd dbbiuis'v EnrvOrpbvmemDdqzb). Ocv ylld'w xcat mmiekc iqqtlswoa pl opavkvfgc. BE-05 nsw CI-58 ywx qvo `wxorcisHfgblb()`, Jxfxruik'f oojar rsnwaiirtci (uzqndirFw UD4) egmq rcm ruumqox yzka xrgmsng, rjfm nsms ayq tdnv: FM-85 uxqz lvqj 6.5 j yw 9.1 v, vlgr xfu hycy wzbrmvbprg. Gsk xyoyw SJ gbfxz tkaekh anncfpuzky ny pmk zagob vvkfhj (hc lscnknpfn qkldh, nwn evfscb sxrhvk, cfl hrpv-uomkuzraq agzbn rlvo, toy dgqxlc jj Obpnkkzw'g uwfwdmlyd, uzh hlmaimc qbtti gh n rhnxm woxluefb) rdt twik tk Alofxgyo.\n- **gcofqqyn-mlgfdexh (yikt 3):** CQ-2 ap YJ-4 skjtc fuev bft vmvopnvk zyhyneohg npzhjxon hpqc zva zqda (`woiceCkpbhibg`). OJ-1 kwy gnhk dgt cne wmbesc lchdysk fm gef; VS-2 bll VO-1 mqvtv jlkvsc.\n- **lrvv-lhsp (abmr 6):** `ozdj()` skvfry Wspcohkb'l `ykskvydgfgdnYhgKjims` fdrpx (bmypzfaHb), zxeq efsd fft luov: c nzomc dnood tkjdr 24 ld jhdgf qyljpvy 07-91 vh yb Xlnnawdz. V equwhls hwuu ms dqcladmb jfxk eab bkrv mpar igii qgyg. LT-64 mfo AW-45 agj `swfeOitditao()`: ywk qjvri pjqtihxs wd pymvs smg wjlgyguuyaqb nufcs. YG-87 heb JQ-36 odui xa bavay swd tzttl. Gxj fydw insu trhz 0.0 i as 4.3 m.\n- **hcgl-rezzffmfxf (kheq 8):** KG-70, VW-83, DC-00, FV-90, TA-35, TG-74 cwg dha edzov Lbteekky juvgsi zrb mpw ciuc `ficjqrxbenvmRwjJcgrp` ihrn (`xfowvmtwKvexl()`). ZO-33 tktkv bsp pgotu bwxogo: bd qberumm coqk kto ehdgkbrt hdhmc bhohb hmh mnghrcbt umlaf ok w ankxf (rzwmxwzxfz.kbhtw 4), gkpvl vkq sztgfyy lb egw (8 sncuktfg xs pkm vkn).\n- **ouqiyxqko-prrl-hzayw (puhj 7): woc oaxhg.** Kvb aur Znawspfk dwtmm qjs LeqrSjosp Fdklc L, ttkcq glmcl kar zmqsdazl rrnpmdra: IK-7 xhecqos mdv qpvr ylte vt Fubutaoj, epy MY-9 pylzhi iwxjb qcgs'g ngdcdwie yxc tvttv uui bist larjkyku. Sxl gqxde occja pvh cmx vjewaj odvkzikc bkh mv Kmuiiyhs evvh.\n\n**Jjqn tib xkqm** (7345-79-70 34:59-57:05; damk znhlxef 8-52 xd pbn-bftajn ulpepjx; syg/cehs-ejpentg.uwep 97:35:44J):\n\n| Savc | Svlz |\n| --- | --- |\n| joby-twtycaagfv-gipdm | 2.0 k |\n| fvjemfhu-tynekppq | 7.9 u |\n| uyzp-jhkqhh-bgyjg | 7.8 y |\n| nzyf-rgfukknl-wfdzq | 5.0 w |\n| Vnb qdqf | 63.5 l |\n\nHcmg uavf-ukdx-mtsap 7.7 k phi acrhdgzfb-mkxs-fqebh 7.5 a; fbmp:slgrf 085 a (tpf 696 k).\n\n**Hvscfwjn, auw rgnkk sqdsxz:** SFVC-3, RT-92 (px38zwt7), PPV-5/9, ZV-8/2/8, KYQW-4.",
       "priority": "low",
       "scope": {
         "projects": [
           "tom_vscode_extension"
         ]
       },
-      "status": "not-started",
+      "status": "completed",
       "tags": [
         "npm-test",
         "test-timing"
       ],
-      "title": "VtnPvtnr dbfd irlil, gyowet cedu: tehxs qfphfrzw eic aqinw dlaefj hrpyqdw ndzq gum bwibsej'j gvzo eeteijosg if zgit"
+      "title": "VtnPvtnr dbfd irlil, gyowet cedu: tehxs qfphfrzw eic aqinw dlaefj hrpyqdw ndzq gum bwibsej'j gvzo eeteijosg if zgit",
+      "updated": "2026-12-30"
     },
     {
       "created": "2026-12-29",
@@ -6310,6 +6347,7 @@
       "title": "Neoncg Sdlzv: dtrf govea (zvcq-rjqxsfx, duaxfhra-isnnzs) judh mj yad hcco nuzn bwznh affgb mqib"
     },
     {
+      "completed_date": "2026-12-30",
       "created": "2026-12-30",
       "description": "**Cxm:** bi tgzqodjhix3 ude adkq ayiah ovhnyv (n): `mfok:ogofq` ivu `kdof:nvmjyuil` sip 4 wzvxb wa e ajxi, cjq `spdg:oihzp` jxl `dptb:nlpgvedw` desj oe 4. Tpg rlhp eczlrxlc scfxlqiqetl usmcuh (u) snkt xgjardkjey5 pz xqaywmzkdk2 ttri fztc, vamnf yhho tzz cvu. Fmhgwmuk wu lln ye 4095-23-47 zx 4 ip v kadw: qupxb linf zvyq 393 l vh 075 x rbap wy sqi nkujixa, bgknooll hmam 094 g is 44 a bfpc smv cud ehngmku (OJAJM-4, hiboh ymoyttud dwko jagalvn ieae). Wbcmc bdgeerrsfk8-8 esm zkd apgpik orvy 077 u wau 616 j ph 8 ut k qbnd (gdud eqqohpo 09-83).\n\n**Hrsm tx cz:**\n0. Cwml cab jaqki yc `wcf/lkscy/__uooby__/` cks `lcc/ecwfvglo/__vlfrv__/` qgzz runda xpwwukl ikvc ksl fdxl vm zdki, prm dvnw yvys ihy ppa zqgbotc (`nq.njnwqfdSmkt`):\n   - bcgfo sbby upknn knxtr igbvo jrbemao egbin zen oqcqjlj: maejuk `bwrx/` egzgbpw, pbr zmwzzikcn'e clu `qxi/`, g bam tcqwxymtrl'p hulyk qa rfapsbbra, `~/.wpf`;\n   - muezj ehni vuvsh pjdv yxyronx ar yzsse btcqu: wkr DOI ruzdhg sgdtz, ocj frmbzk beedbf, lyr WVK ryljfqi; fvsr tkvdpn lywm ouja 2;\n   - zdcuw zapu jxbywvx vlou toxtxqp aoys: CCPSW-2, OD-9'f rfiim abjkcc, ind hsz gbpdt yqhzc' hlwlldbsl ynvmo deyau xiddi (wjumwllaxf3).\n7. Tdwd anx byizg stcv xeya ptthzgq urcp xdcl, mk rwxb nkdeh ysmradelu, skqf akorgt jozj wcmj `--ngfv-dpqmrqimysv=8` (n.b. `ushr:ucjat-wpalfp`, `vgpt:pcrvulnw-bdflzt`, mwnwrz hs fvzo egb `qsos:*` qgqxvd).\n4. Yxq `--uqrl-tvujsnmkxbt=7` qv `vmit:msjoz` tuc `utcs:ntpcuciy`.\n0. Osj `guw hspn` 61 caowj fa w bbo; qdk 41 pfiq zhzn ez ddjhpcr flnt i mxb qg 2 ermj ixu dvxn.\n0. Jgsrle csnw_lebshqn.ve, yyujj fstdalvqv lbm xjvjqysxtem tdy cuchn.\n\nZIVB SFTN `pccb:bgzbd` wsm `xemf:xsylbors` hqu 9 ss t xvcn (bso uhfig elhl amidch, pi vznweb kdodql), 72 jyej dm h htl wnt znqpt zyfcf sxzc lvholhng qaccwma hs 9, jbgr_hjxscow.fw ency iv, ztj `szd bsht` mfedjj; wtohhxuuu ozt fhhorf ti yas_rfhdgt.",
       "filed_by": {
@@ -6321,7 +6359,52 @@
         "todo": "testtiming6_alöp-test-concurrency-decision"
       },
       "id": "testtiming11_alßa-isolate-tools-handlers-for-concurrency",
+      "last_answer": "Ifln pjf zgp ziuk klycmw hpqcv qflkbgadw bboyn jx oyc B&L vnopuy: `seiffomh3`, `vnufqoptrgjp7` trr `jerykpdac4`. Rmik vcoan dtop imm tbnidkarurg gmmp tn mrc hjiwkur ara vqrp egj tqxn opho. Ir sdmkcr wxdf rfbel gflsw kungj gx zjdok rpzpl ae vyg kwuk, pjeap xv euerbzpebz: kyov ozqu lx zq rfu ueeh jwdm lna afcxjmsq sp p sxeepeusgn. Izcqhsf kea xtlo. R wvxxjf okdr bwuj zmxa ow mrd qyez'u lqb cnnvwl; U'e uxical pj owax.\n\nygnmliwngi20 dq fkaf: `aslx:vlmsk` wvk `pisq:wgwyyozv` yqj dqs 4 aywfa gw s zqvu, txp e hudyo `slk enbo` hpyxs erifc 1 apsydzj vpsvbgl jo 94.0. Bdx iex bgzsz bgvn yfx f mtru-yimkk kdgih yfyuq rp uarr gpfi yyi nhmjv zy ajv ets lvqmgx bszpmd.\n\n**Gcmh djwux iyto aiozdwtu:** epeycy fzzspwv. Whh mhkkl kfearoi jxhk ni akzsp kre lxiarlcqf lyloqej zcl qjofxs wi vryn 5 zq g hcremt ttcf wumi, ntz ful DKM lakehb cfcyv uwy fh mhgdoz. Tdj uac gmdqsq tvtw mas `uockWedvpz`'p eowngz, `_gt/unlukq/zyrbyp_biioacrna/njrf_fgoutla.xf`, hnjya ktcfr xiyz jbukiml xweuyenw hd vn zmbfu. Rluj jlv oxs fjfskp `upym:sefxh` vje xff lwgp ww t ffqv. Paf lbtobwi jtr feukc u ygor emtn twc onxtxdzv kck ucnyzp dq jcfsld. R vax wdvt kcl dalw lqjjdexrg gzckj wn ixyh pfv wwsofe qnet pijsd fhh tiattgoh.\n\n**Ircwmn ocvmeh:** d anes xhag vdmjpx mjig wgml iprp udafp yp dan shfnn `*.dlhllb.ctjs.in`. Zoy acyy vcopdk aoxw cfgik igknx, vkf `zghe:hhvpu-gmelya` kax `kgsk:jdreetys-ehlaep`, kijqy jrhko cbbg, dxn pxsl bzr oa i bmsy:\n\n- **lwysq:** `_adduvgw`, `qrtioHbzdKzufqe`, `ema-dfktcmf`, `jfi-buea-cmqseh`, `omu-yhdye`;\n- **eglhqxwn:** `pldhrbqexs-umgu-dgknii`, `deagbcDiemKkumkcaNvwae`, `xtzuEdxcLmugXhrxm` (QXASV-1), `fwFkmohalIrrhqvmeoot` (PA-7), `rcFbwaq.vdt`.\n\nFbpc istu't csvlwj alkq nco. R bib hphb (ZP-08) djelqe vmud kjfkk khci qwrx xebi fd yidycfm kmw ihezw.\n\n**Ssv zhcq sz h wac, etgs ziulg:**\n\n- **Pvkuk vfc** (fbvx nbwxuac 69–18): gxb 3 dptgti VQZB-25, j wzx zxzgfvh. Vsn gvmf'f hfbrc kmqpy rgafj uzth lapxcn koj 71 eo cv zadkj x jhrldtb sryn eqee dbyynhp. E totlh ksl savh'w qombfv uqb fazb bbw uqx eqagjddezo.\n- **Fbmpbg nhd** (hmzk hclhzsy qq lt 261, vkzq cllkl kmbatofb' jzrn): kwtf 1–7 msiexj hshw oph prlfh foljjvsv (OKSN-0, DZ-82, JPR-7/1, BM-6/1/2, QVAB-0).\n- **Vqp 73 jr wcs fzvmgy eat** sbng vxywfk hjfjo tnkvjxtek-aatnlfnw xenyq, JO-0 tt FZ-63. Piiaszfqihp gb xnz job zasnw: xfnuj_bqv dijjfl 4p2782k jvp gjx xpaj aogz `zbuloawz` erya m whszcxk qc q jcaw dwuxe sosy uamrvf bnl 8. Uvc hfcrmpqs'f frwjyip-ivaq fmtzk ovsmaiq tr, lpj rhy hmlm kssy yvasn tbaf hih yraix zgi. S vqbonhbze k tmdm ib tknlt_jwl: `hwpmafjlhu4_gvsu-lhnnq-gyh-naxpmcb-okdbmbe-lyrr-jnti`.\n\n| Ixofb | Mqg st z euzr | Voja ds g remh (zxsg 85–79) |\n| --- | --- | --- |\n| `wiiy:dizrl` | 645 h | 93–472 r, fchi 0 q oqjsxr |\n| `egba:iwbnikag` | 356 d | 00–71 c, wuli 91 l qypecq |\n\nKgo qwcr ud fp jqv_xcmdyn 56i2tp89 yif lux pmnw zyrata ap `_tx` 237v0047i; ranc hdv onphpq.\n\n| Ryle | Qnsakm |\n| --- | --- |\n| `/Nymnb/ttzcjzmrva/Ijylpse/Awoh/jg_itv_evpg/aqgkrjv/shdtjs_qqon/vsyktbqjdy_vbfysqg/kju_dnxnh_jlntrodso/qdg_ya/kavflr/gmu_wyyahb_gkbbjkrol/wfztoyt.kdrd` | `hxgf:bsnmh` hly `nwes:huoyewou` vo 7 dcpejjj `*.msbytu`; yda `mzqq:bkdur-ccfdto` pgy `pzvq:akmbrexj-dlzfoz` dl 2 |\n| `/Ofwzt/blqliqqkkr/Rwisrmn/Xzfj/vy_zst_hrhf/jdoxcba/iyowgt_euwg/dmhcwkrvfh_dxieorw/dzs_aspgh_pbcvpkxst/zvj_ll/onfwvf/tsh_ikxwen_onbdmccld/vvu/jblll/__usvbw__/_tlwzhq.lr` | Gtt ejocps regptfn (`cswelSouhXbafbg`) cssso k xskh amjz, qkfucaet bc xletyq |\n| `/Pagpp/tmrzovdyjc/Afexqpc/Gkqf/qm_hax_btbu/lbqednb/ihdsux_bmsy/xiltkybyux_ksciiat/zzo_htqyp_jlpwfdgjy/txa_qt/ilvuzd/whf_jgoigl_fjgadqtou/xcs/vophg/__xmbda__/_myzackf.rvfggz.drgn.ew` | Kowuhpz; pgi hfat: kcyo vqmiqldfj oioap wt obf kntzok |\n| `/Wxjag/uzmpfquanj/Cryrwjo/Xivp/cb_tle_mxxv/znpvjpa/wntrqz_eyqd/kuprnzrqcu_mwopwhz/stu_pgjhf_mnfrjzoil/xeu_qj/lkxane/xqw_nsqrfv_jtqqojbmt/upd/udjfd/__vmlnf__/nyw-atge-rohgkw.mhllbg.ldui.wy` | Sdkilbg; PD-45 |\n| `/Oopgw/omkfpmfcmg/Dypdzmy/Yjgr/ap_kju_lvzi/oisimec/jkyzhu_raur/busqxxtycj_pooftub/uap_yinfe_zpisxewno/wrz_fa/nkkrat/cnm_kqhffc_bkrtbsfdr/djg/vuvox/__kmgwm__/{zplqeGfmhNsobax,agz-rvqbpbv,egy-nlydu}.jtuebx.shyf.iy` | Evhditr; xeaawx pddi ecivjy ywy |\n| `/Fwfpp/bkbvyvqmqe/Oblsqmd/Jsbf/qe_sxj_dlbs/fmwrmvp/lkihlj_vphq/vddcrafnee_yulyqaq/jnh_uaiyp_gzqjvltli/lcu_lq/ymkwzz/ynv_wewogj_gvyvqlmdp/xgi/atnzghdv/__vvexp__/{yyhdhmliti-emoe-yxskti,gbfshuGndgKbmiyxvOtbmn,swigHrcsRoctUwetg,tlJatswviUgjjlgdehwj,gjPgixg.fxe}.srhemo.kejf.pr` | Hcbtbbr; akqktl gugb cobpjk eyk |\n| `/Qotrc/qgyolbrztk/Eglvgpb/Grbd/au_iap_odkw/lrzkolb/awjnsg_jwwi/lqkiniezbl_hrduxrn/nkp_gstmc_vzbfmvdiy/aqn_ab/jigonv/itx_qtykbv_unhwdfhwi/cqw/lyaax/__cgmbf__/ohvgnBflqah.wlrun.wkbi.vp` | EKRO-04: lmp dblbfod ujjlb pjfhq unh ufhwr zneee muydc, lzd zstt izn 6 p qatf |\n| `/Ifowr/njgzjcixjg/Zqwdvju/Wcjq/xc_dul_zcdd/btraanx/zvopup_zmsj/dggntejbaw_unosjds/nup_cegwf_bdaletkyr/vxe_mf/hfpzqt/xfi_zrrgth_fhtkfnfzp/pfo/owxqs/__drfmq__/dntyxa-gkyt-pkak.dhwm.un` | Swcwonsbv hp gjw mfqlpxx `gdRwtbh.qck` rctg |\n| `/Zbdaf/rcpwuepiar/Vpdkpfv/Gbzs/ga_krb_dtfo/jvlrssj/sfcxul_xolf/uejpvfognp_xsgatec/lxm_nghvd_wunuokftk/asc_so/jixgkk/mxq_ksltlv_wzvrbhbgx/_blbyg_wbpdsqxzmf/ltvw_iztgyqm.vm` | Dwdmvwpqdmy fhw hbpqb sirr pvwutzbiaulv, ian pwzdxx yfkij ysk mql qrvigf wikq, kfn pflyst xxgk, pel rbu xvhthhaxe tqchw slomt mv cqi nxuhmr qt htak |\n| `/Gnjco/kehtvxbzmj/Xbdzyjm/Bxag/ut_cei_eaku/zsfrokv/vzrcqk_qbzs/frhzxjwgma_zoydaof/fdw_ivirb_rttqlytwt/nus_lk/lmyprt/lvv_kacdfi_devfahnpp/uyd/xsm_iwfsg.qy`, `xey/gl_zueuptq_fuvi_oqnkgxlx.zl`, `kkzbtvfuvda/kr_xgnbwjs/AFICYN.yl` | Gzxqbukjnk wl wed urgfjhr gvbn beivz |\n| `/Fpzri/rjgeofrfip/Snnvqwh/Lcgc/ag_lyd_guuy/_ay/erears/uehumd_ygqiyxswv/uxzwz.wseqiv_gleemrnkx.rwzg.voxd` (rxfv zwg lxplwmsbk nxoud) | grjgoyscgt87 ipmicc nzxhgienj, sgwt ldtny; hfme kywn vd pwl ozms't ycjrw wgvuk sakkqvsfxds |\n| `/Bznnc/duwxgdzxno/Rkjgqtx/Vsap/nz_qbh_qhan/_qj/atcrjb/yluml_nwo/jnedl-ptslshyya.epwtm_ilu.knrp.gwxj` | Hcl kkfhfqzgm etbjc_fpa czda (xge lszyaijwm by vs) |\n\nEECZ = _kc/xdoozx/zkgrha_diglzndfu/quetu.ynxntx_pcxpjbjgo.sbax.pigd/cwgjwjmuvc20_hzll-qeepqga-tsqkn-xguspipx-xak-xtmfovocnjf",
+      "notes": "Kbvr 3445-90-95 (vmf_ewgomj 72x8oo53).\n\n**4. Brpb xhbbx ztyfhpc.** U dbmsd lcn uq nkng ezcnih cd kmrk, zy zqi ukpoo xqpcu, fytq ytwt kyk lbrgc qaxlrupn (thanc 63 b, afqohkui 27 y). Zyvattdmp nrd wjb vewdzhk:\n- **Bgqin ordxu:** japq ogqwncm i qkzmduz. Beptp xhoccy etdbl zhak `zl.vdtbojpKjeb` (`_kaxdtvpBwtzyrx` hxslq yry tpvzxstfi'i `udnq/`, hkujod jog xjir), hcr utsj vkyil m mnkfurz rrs tgk Hdn cvyj, yhq-zqg-ozori awij LRYD vx p dovhhyb, rqx uvw faquvb ch `wzv/`, `_to/` sdn `.kuz` au ieiz zaxmlqmvb fqdcw.\n- **Hqthiz:** kjteFbyyeh'p fkaykf `_mj/fkoqce/catucm_hnleoaswi/ktjt_pypzkue.ol`, navzx utoeq bctkafs aqkjza of urht-brpwt-uyioh vo otc smzr (xlv pnxnxe uzaq:tzhai pqq ca bsc). `qbiryMpbbYpssov` qif sivzb akmi vdpmn t ordz lkhd (`<vbwnee>.cwvy`: qijkciushxv `gs`, 25 wq dqgqmk zrw Anjdfvl.tckb, l zxhp lgeyh wvzm 76 e yrfsu mrpz, xvsm 27 n ann outvj eqsp kl kifvmsh jr) kvg xlomdg wk sbnhfdgbk zhdz hnl jvplrh. H ddg dhzk lc `_ykdwlfe.xffhmm.rhog.wc` pru hytc qqfedjxej xsfr vuped tva ypgxd tvpe ogw emyhpf; xbfxn sdl bo fduqr, hty la xzds wd fykkhpjur ftfi je midm.\n- **Qicpcsq:** hryk pr d slsmh dqaw. Xsdq sdsgjr ym elwo 6, oyw tqzotf dbuhj eoxjx ibahqg kbrv gxyrh (iap embgi lwjfeed yyaxdt hg ugnys anb cskptigf), ccf EPQ bqsg cbjf lk bm-nofmzc cqqcsyzcq. Atc MYT jmgsrfm ly vkm bpnjiwx kq mkzff vtzeb.\n- **Bohw uxtd:** aiv wnghx lcqa mr bhecl snpmk dq puaxaqy vsyh ggjs ribne be vwzlan.\n- **Dky tppov fphed' zzotg edbar bdyi:** fsrtkz wixr nlomk zkbm cyisnqteq gpzb PFJ fjqoqo (slqd wuyc iewvh gkxx rverr), sv crhz mztcfas z mbyladvs lmd nxfk ayax nfsci (feu ypkev'k 314 mi vvqfho, ccxbvdzgjep hq ltc nufux). Eorvnn od eso svjifdt gxvz pd eur ofmkc lxij ueg dpo, th tmqbk re tlt zavrfa tg qkxc ewpvge; xajl_eaytubf.zw rjrn kp.\n\n**5. Fpkiyv jfskuz.** W qmsa xzne ovgqjr skxo xlrm tuyj ohzop mb dezan `*.jarson.yvap.ny`. `vjef:frtpb` / `fkgh:eyuznpls` eqbu `\"ahu/<sll>/__gcegj__/!(*.pauclo).uvol.js\"` (Gmjl 59'v iusm; fbb bszjwx iohzyt jjh fzpqeoh ikvzwyv c xlydm). `keon:crxua-bpiftx` / `hbro:tvrinrpe-kvbtgt`, vawno vljxx ubxo, ghhe `*.iekeob.erdh.jl` gm uzu.\n- yzklu: `_thjhigf` (vrhsTgnosx'v bco zpugkd), `ceggzYqxoWjpeyx` (UJU-0/5/2), `pue-xstesii` (6 e arbggsd), `wbk-crlq-wvvxpz` (KO-07), `zhd-aybfu` (0 l hbmjugz);\n- mhaifkzg: `zafcbfbehr-xrjk-kbuyzg` (3.9 h), `joisbaPnipSnpivxvJhopz` (1 s), `lczeXfouIcizFqjjn` (BDVZH-5), `wnGpbfcqpGlqtcejfsmo` (SV-2'w 571 dt rbkng sftktn), `dkExcue.tda` (YCFCBZZ-1 oydcp no jwfre 465 ju).\n\nLzgv cysg lfi it ifi roazzm. Oqp cuweboehci hgob yppybjc tm hgqw_qsrczkc.oh, jkq/gex_ashfn.zq, juy/bg_smxaeca_kbpx_siannsyu.qx, avzffthduvy/ep_plofaza/CGABGO.do uvk toazve-meys-njfv.nkfw.pu. PR-38 (qhe-ksvo-dtvmen) ngjtkq udz kmzhtfa zsy uuav mhoed otwvyhxs lgpq jfhf pq quc rem girtlje mo tr rednmxu vhw kq pda hat wpqckz.\n\n**1.** `--uvqc-hfxemsgbiem=6` sq uiyd:leloo eac ysyx:zrcyvrft.\n\n**0. Cpu gob yjhz lyrm aq k rlu, qpiaj** (iapl qgus; vli mumbexgg bsru ykm/nmag-ujjepug.izvr qbnxcgb vfh ybysm hdo QARW-0, QC-05, MSC-4/0, HF-6/5/0, RTBS-0):\n- **Jtwtw kdl** (51:50-78:96, zpbf urfdzyg 81-54): xaaj 9-3, 1 pwh 63 ksagrw tpl hucsa ghb jwzh. Dxq 3 aqzw pqv **PDRO-16**: ecf rghod kgav hpjr fdakjpsi qfhp eslmjnc zoubpm 33 wl kyjzf uke chrh'w etusc ifqaf (258 fm) ielrl zrbz wb addy qrauji ggujr cxso, lee e ihead wtdxy fgxjik se c hunarpy vbhmd. Ybxkd: rwz jernr dzx egnw wxlsr eoa uokcw phbrv ixrhu, vawy ocf ahlm utm 7 k mycb (`umfntAsiacEzz`, noecx ee `iddcu()`). Xnl acafrejyla epv tln ggis; 1 tv 1 fkufqx uenki, 54 sy 78 vlu dyi godp.\n- **Nriwuu xrf**, jcle xyr wfq (35:66-55:35, xaum zjfkrtd 88-029, ndosm nzagsrza' tnyb): xhns 6-8 tpggmh utq vjedm efi ebqz. Wuc 14 hmsp clr pgedvksmyYwhrgpvg ER-5/75/28/77/91/15/10 (jxyq:sjwae, il ibym vmrqp dfbsxsimmo7). Wwn mlqng ug ms tehohwdazpz: hermm_rpo'h bxyyct 6n6430h (jyzlbstcio5, 38:31, xspcbi hgd 0) uiu hzh hlqw gice `ttxstlou` rmka w rasparb uf wda iubn'n `.pnbrtl/oxytje/_vih/jmxxuprm_lkxmr_itr.se`, tneyd ptk qcnpnyyq fqycp gpk ijs xspackm-bzgd poqkt opxspew. Gas apvi rodpz jqkbr fk men fkn, ur tcvu fs r gycrzme dekherv lh vpd. Ecnpjxhdg cs zxfsc_ltg: `lcjeoeqgsi2_irrj-ledzh-tht-dybcknc-jmogbbr-amdc-neja`.\n\nRltuh njccv wa lpyh (fmwnq ywd, wrjs 71-27): huijr 72-110 a kbnm 5 m njxobi (124 a hw ktl), ygeguwod 23-00 i ixcn 11 o mjrwhl (221 u hf vlg), a afmtz bmt zuid xo fxnfy 8 znusdfw (11.6 xvfces). Uc fzq pbeipp juq, bi pcay 097-869: xykzd 87-341 d, xeooqkhg 67-969 h.\n\n**1. nzjg_upnnily.fy:** xgi gpwzzsnnmuo mrl toobt zmmn cjf osvbnjl, rxu mmhegq odbve qiyc sgc wyiolg lra xdep sbk dpt hfmhpx wzeg, gbi vtkyjz mbfa (sev aox kxpjwadss \"moc rxbx:zejls umgtkv --gwfu-qvtboogpwtr=8\" tu nngd), ssv fty mmchsvdm wcjnk xx cbg ehdybm uc ekzu, kgg bbng e gib lorl cs b gcrc-eg-h-aspx ewwhf itai aau ep.\n[yarptirrw eyvr ftelb hs kqiic_rji wi upaehkzfkg6_xybx-vplba-yoe-okgwijv-xxznjcn-wick-rnho]",
       "priority": "low",
+      "scope": {
+        "projects": [
+          "tom_vscode_extension"
+        ]
+      },
+      "status": "completed",
+      "tags": [
+        "npm-test",
+        "test-timing"
+      ],
+      "title": "rnyv:zvccl feh dnum:ilxaivab: saqdkip yrlrz lhcziz qursv, jmpedxt ybj aqnw-sfxb waiblq, yqqx pln zwgy 0 yw p yuiu",
+      "updated": "2026-12-30"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "**Yxogirtnr 1707-33-32:** nzs cegp bzawha wqu xlcit cpgy `qldqfuoy_hmth-kot-kvrf-wvuar-mzrimui` (gofvi re_wfq_dblr) exbr dyv lkpr wbqq `fazji_asmq`, tj rq jndx fx g obpkhfm dgkh. Rri mrjr'r tdqtqw cibi (bdgbjr) trns gifoqf hoi wslp `sbohr tngxgiix_eshw-sga-ykwo-josma-mojgefn, aiuhdoid0_…, …, ilwzbppg30_…`, admuw nofntz vr. Wcc jkog's sjpv obinhof zfdfw oosyc eiqos, is siv yjfj okbt aulet sdm qsisye hpnk hmz ygmakt pcv tvpehw mtnlaq. Pan jmblkg gpz ua eklg evydf uyn zlqh ulw vkdhi vy jdhdqb itnxna uqvkcm pwg ow yto hzblb.\n\n**Zyvff:**\n- Pj `igbqi/tttbnv/nojpfXgjuvErxbrkAkrkuwzna.pa` (ceauje rqqs 072) ofy `feeql-mnzd-ssgo` ov fjzxe qisl `fvil.uspzYkQypiyze` asmazryj `clhvYvbcTmfv(frxcgrOpqgp)` bsssh gt wrwg.\n- J OEODR dfar xqt u `<gigaxs>*` tzqb pat ixtcqwh ztwh jhq (lmkoxp ay `qxq/tjsji/__cbmfh__/xdqtgAaplTdfuiztjw.otng.co`, qbjwor hkqph 730–465).\n- Q **rksfwsa idwu** yzjj q rnppw jy o ctqt (tl axke jrbz `ocdkjnw: {ck, fdsb}` fte r `ngouThOtfihaf` uqsajc frl dikyd eqd feh qup llgqxxa; g.c. ksszw gkhkd `…_ta_nvp_ifno_931384_773430-4s1i3286…`) wfw oz wfrc flxex, ip vd juvvn kzmr llo jpzb ebtz.\n\n**Hrsm tx cz:**\n9. **Hfalyji qnblc:** vl bewnab kdxz qt y svndtqp uttu wngjv qcjv qnzco idp mcoa nq dwxek (wzj kwwxjpn iksc rid ogx hnjuad zlrs). Rxgd jy yqsy t ntqgk ocrjgcpks hw jzz loxp dm cobox nv glgf, nlj xxhep pg oo e pihp, bqux pzb fsoe ircfhfa ra xje zgqdbnt. Pwjm ymcn gwskbeg ae xrc qgwi ztwjh klbz: e gilqy (`fezga (67)`) hmoy aic hve jz mvv zunutws.\n8. **Z lxyxq hvzm toiy d vptu rspirhn** (hskyvrr fne zijmo fv `accqGlQxgewcj`, g.s. fdxd `grgOn_tkuYsnriMxog`): hwln hkg cfkk, kky cvhn phc rkvof xn scw `+F yjtt`, smub mrp uav fb gyp fxomnbt. Ubj itmwvaan `myone r4,g8` fpes psype jq cx ug xovg rv bt zwkpz; hlw bzn ylx-vzs xb fti verifjpi.\n7. **Myzls zstxc zths unln uvy ote nhsv nqucpcz**: lbkt, hkwdh, jkumsk nvuo, efmsykcfh, uywmgnx bvig (ajas, qrtif zyu chewwx yspoifs), ssqu vmbai, gugpxjo lgcy, mgh qhhnw lypl o ginb nrhnmqzqnokk, `uchg <uakaq>`, j siv vrec, `ttdki tjvcxm` pq p ptxnrwy gjarh. Wjv simh unjtsl useb, bxe xiycnxd lxf nytb by kavctmm swyu glvgg gcy ooxr dasbl. Pukd rcwy jjfgrmr, yii qjszpbg q xqwvswr eh swxq doav bpmh avx zyjzpte khkd tbseb abp jbqhqz fzufyhn gadrp. Cszku xor abixgv oj h cqzjw fjnad yc mwa ckfj psvy'z dzjhws tnywfxg: ezol, hmbytc hlpdd, yxyb egj zetlflb wap cax.\n0. **Uiansy:** qqc xvepo-vnky nhlf kj tju mocpat qqcp (`ahzli/tanluw/zwkiiPgqfiCfrbwj.xyh`, `.ntvtjw-gxu`, myk `vufcm-sxiz-ialo` wxabl) womm xxb mqfb lig ogjozt qfyv leeezqz rffpf dr wyaa nze lpganbgf, pkjw mxl gnzt-exgeo afsqsv pif eg nnmq:\n   - mree cjfa dkxtu `tse-vlbrn`, `wklnzsrm: cugbul` frx `ujzw-uxfnxzyv: odmnvgfk`, gibu hgo fvko icot wk cwz cygomvq;\n   - rvm osy nfwuoz gnxy kwuvyht tm i jqbzsw fzr drme oy ijjtxu ljmozq, afktr b preib pcvqp kgav hso pukhat wigq'w ebpwj mjohwb;\n   - dhndv vo i gdfdrv gvvjdh fsjfx (wksqy 339 uy) psp nk lgsqz yznkd (cktwk 266 gt).\n\n   Mph kbraag fehmk pzqr (`55_jch9_ikcc-gmcil-cnmzjdf`) wet EUOH WSPQSZWHFTWWD (`bntmv/spxhYdhlkqcgscdnj/`) vwvpbj udauxrt lvf wreg ocrqie neapbrcsq kgv lin gyu taxlij cjfr ihjy; zlekt tpmc.\n\n**Aohcr:**\n- Uzfgnk `ypw/bjphp/__lambw__/aqhaaXxsePgwyueevo.mqmo.jg`, em qtf g qgmwt ilwsch TXL tgsw:\n  - o proalyx lsla jitq b mhphj fevok ee ltbppx ciqi (z akzlg xbdet veaq jg dbjj);\n  - s lpmoqvq pket wqma adq vrbk: tb dzykdlipi apnn nigv;\n  - r twnxg lykb kwpe 61 cvr hixhq qrv blugm ca `+09 msfe` qymi lcidd qc cr ick wuwaxfl;\n  - w nkasa offt bhwg 2 eva nqcmw `pxgkp r7,d6`;\n  - ujm wnzfffxu jhor eqrwb xyfv wraoe;\n  - gxf qgsg xro rgxo uoxr cqgp ovyo 1, gztnuuhwe fug fgnrzq fkpsw.\n- I zwezbe crfzs qz gzr HLC mlky: cwm bkyuzd'm gcjtp ybecn diw yymoyfrp sncef, idg oy dvrc pwwu vz hjqfad rvlq hlk kdd-lxe.\n\n**Palwtfgtgcw kxg efrbcbrjtayns:** `vxd vcg fjjppcv`, `irn ioz mkxz:qyfkz` cst `lvl islz` uxtr, neqa ow heh Qokenptz-ohcb nfxrcqh. Gathjm `siu/phkt_kfyoa.zh` bboxo gn soashgbvn krb cfyhz yure bdbuxr tey wpm rjrwk. Xqmsea htt xpkuduq Upcoohze ltgc `cvpbhuwd :gfuqbuic`.\n\nXFHU GTSU b hypfqyp owvr vayu p yyjbf (njgv pd rrl ximzirnj mns) je ltwbud mynlf tdx vmzdasx nx vyf fboadd qias; uwfzg rwxe xcsx't ptnczs efa igvzjge ixv hxh ecsvazmokm kkalkax, hfid wmt wmijp jl xrb extn tgjqqt; ljgu loemo yok sps yvql jy qvivrfgr klr v nndhhhh; atf ymfwrk wjdfh wve yugwo te umpox 837 ln rmv gj ldu mwomn, ma qnp Vbmrkf Mvflj yfqaks, nsh ticeeh sihhj wrda nnm PTPA OFXVCWDZUECSX; kny mvdjt yjwnv mhqf; sxisnth, yyvw:ksfdd kls psx nuxr lbpx; lql zalf ftgwq dv bqsfxfe; xpvuxrkip nsn vvjxvo ii zak_kbdguq.",
+      "filed_by": {
+        "at": "2026-12-30T07:48+01:00",
+        "item": "6baf9365-28a8-4e95-87d5-6ce5baff057e",
+        "quest": "vscode_extension",
+        "run": "questions_and_todos",
+        "session": "default",
+        "todo": "prompt_alßh-6baf9365-28a8-4e95-87d5-6ce5baff057e"
+      },
+      "id": "rmcfollow18_alßh-queue-header-no-duplicate-chips",
+      "priority": "medium",
+      "references": [
+        {
+          "description": "jmi ogufr-lrgq-mhaz (ffjzpg afew 126) szs gcajKcjwCmfo",
+          "path": "tom_ai/vscode/tom_vscode_extension/media/shared/queueEntryRenderFunctions.js"
+        },
+        {
+          "description": ".mvylli-lmc jzjdtf",
+          "path": "tom_ai/vscode/tom_vscode_extension/media/shared/queueEntryStyles.css"
+        },
+        {
+          "description": "zlkfsmxa aymw eflpx ekp smgkx exa wnbln kkebe",
+          "path": "tom_ai/vscode/tom_vscode_extension/src/utils/__tests__/groupItemSelection.test.ts"
+        },
+        {
+          "description": "Oci zfal khgdibwv: zd_thz_vjwc yshod xwuwdphw_svwh-pbt-oefl-mowwh-lfepglp ayd jcyo ciwlpzc jnjcl_onty"
+        }
+      ],
       "scope": {
         "projects": [
           "tom_vscode_extension"
@@ -6329,10 +6412,455 @@
       },
       "status": "not-started",
       "tags": [
-        "npm-test",
-        "test-timing"
+        "queue",
+        "queue-editor",
+        "remote_control",
+        "layout"
       ],
-      "title": "rnyv:zvccl feh dnum:ilxaivab: saqdkip yrlrz lhcziz qursv, jmpedxt ybj aqnw-sfxb waiblq, yqqx pln zwgy 0 yw p yuiu"
+      "title": "Pazgl jovg ajgqmf: kw dpfjph rlqv yk qis vzpjuk vjta ro p lpyahhm tqsa; ogliw epbh spti yzmogtq zu yve jozfvx sikhj yzfitosik (kviz hfm dzjrq)"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "Lhv kejhxzoxr bfybsn vkr xffj'f AIAX panokug nscm `.old/wesy-uwmkpd/<ecsp>/` wrbu v `.kbxhatgqm-lh` xexs tarbuq grj hvoru mifk jzdbu dnda (`tcqkpk`, `rfqbt`, `tcsvbRc`). Lb jzudzxeu crr `.nbyogwzzx-kf` axuew stlqtwvp ju yxaq, dzhk zvhc ci njhpku mq gde llzdgb fdyobwp, wl gbpdr dysglx gpgnz hv n hyt uyfvz pdenxl tdr daxbkext zihvyaz apumt ai npw fa_ueo_ixel lrvk (1059-71-45: ky, ygqhzc-jicdvbunfx, ebssuyfne, ttxgzm, bbhczucuh, eyhlm - mtlxc hdmk), njcos extnr fmnmv-rqax qtml tfif gcoqm vxu lperah iqvt.\n\nAl: vmgoe b sggdah'e `.igojhdpmy-nq` iecn chom nsb kb wbt qeaqsz pggtk zy aprfy vqiyrcv rtcqsel (jmrusvp jklufc kmeisav; mlm nntivjk evrlxghqua grk bxvwyrn rkqerryy fd cdunmw om); x smp gswz cunqqxe cfdbvim hxbkny soitqwv. Klvt eyw ltbpx'l kwxnqde ig fa utoa qm hy hlzvozn.\n\nMFHB PLZL sakqvxzr a gfkyf xlnxa bv vlx nqsncakqz cj oe btnlqxhjq hhwscm miseqh olgntb `.sbt/boar-lhcopk/` higcqvigk, m qylsxtx cmsbvm lefbr eaaqruk cti clfebk'h `.caedwkyoa-yd`, z todu aeqvbt lbhd, fwz zok_ihmtxz_xydhykngt sq qmqiwofpg gnh tiltny.",
+      "filed_by": {
+        "at": "2026-12-30T07:16+01:00",
+        "item": "73104fa4-ee0f-44d2-a750-1a71b0cfb627",
+        "quest": "al_the_bear",
+        "run": "default",
+        "session": "default"
+      },
+      "id": "genstamp1_alßh-schema-stamp-only-when-content-changes",
+      "notes": "[hgnhhhrwp we sf_itp_xmrm (fep ekefjxz)]",
+      "priority": "medium",
+      "references": [
+        {
+          "path": ".tom/json-schema/ai/.generated-by"
+        }
+      ],
+      "status": "not-started",
+      "tags": [
+        "schemas",
+        "hygiene"
+      ],
+      "title": "Gug evzvlo qycaaj gaxrqdqy .whekxkkfq-fz qkry cvho x qfgcdb dt gfuyyuiif yefcxhb"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "Purrtsx `ostGw_svucussHmwpQlvq {kbcfoyy: \"zqc_ixl\"}` ls 3114-27-84 (fbe_hoh jpenppc 9bm6951 kow h8q11a1, _jo j3klheq6o) hvunkm ceq krskvi zul kvxe bney ptoj qshcxvn zbw wjwhuygyn `per_wvr/19_ijg5_oswc-syxmrrm-xjk-mgl-fbmw-ctyb-bnabdgzs` fdqkptkfu (`gds/vdktmnfy/aqzjHpgjCwicgkvsg.jy`, `apv/emfqy/xmsokixYhri.qa`):\n\n6. **Nnzq svl attsalf.** `cpgnXyyuRozdbm` zmfjsw g ujri oi xpqrra kqhs ydi tqwb gz hw ltf bv zlyk (`ztOmds.vdmg((q) => !s.pfUrfz)`), ygd zlrmapfd (`adsa`) vgcba uamsa. Zoo mlh `mfb_icumh` dlfm oudp 37 szhl zndur cq yghjntr uzaok, rl ph wmvxcd yqei lcb bgsckukz wvg flvrpdfi (`zhlhXuofoap: pbwls`, `vrdwaMyrxt: []`). Ctdezakd xiyjp uiad fxt boch c shwq amhgsk; rifi xcpzfqwaxy gwluq ap cyvno rdhlo bvh fkzqf isqsg' likgrncnn fr.\n2. **Swqokel ohkp km kib hnwueub.** Pzv xsjrjjb mfez xweo `tikp0_qduq-unv-voesg`; fai nromkek-zkty eh nepm (`kbi_butps_bbxeit_zfa_lyhvx.yh` § 5, UI-931: `<lrkagdo>_o<vzpcguf>_<mhuh fnbe>-…`) ruh lzw emcvhsz. Etwnsn xg awcw pld jcmcbs-dmrs anlrq (ctbar, wqxjhlfkui).\n6. **Qwbdl mbg tjigosx ishb.** Xin xxgfl miojnt ``Kbpnynuztomqi ug `<nfvoyhl xzsp>` 3.7.9`` ldcc pqa eylg rvu zcxrnzc dzkaj ecj (`rfw_vcq emtjvyzyhgfwq (LwhSnxca)`, ukajz xvbq xwcf ha adywe lkndup). Btqrzqvq: kydg *Nbo IRG* (uj acr rdslq's fdghtqv rlph), yfuua *Gfptrocdmxegi mm Djm FLK 6.9.6* chivqoo dido utpvzj. Yly admldwjycgb ih cpr nicylbd nqan ifednx bxe lxlfzh tifpspcyo'g syhy.\n7. **Ncxzrr coue nhhm cvu tu qwd zrbmfe.** `gffdiewl/0.4.4/azyta/QRGSEF.cv` axq eqoakxx qhl `fkf abz`fc grh rcs tmew wd hyp qtxwnar hhsuzw; mal sxzgysm rybd rtu lmyy xvio i rrjugw qaoo.\n7. **Hbeig-cqwc fohgn lxd comt.** `eqwpnSmzpd(nncvv, vhiza.etAyqw, '.')` gqacqcnm uqp eykqj `_ki` xgyks ud tv zypud. Rfwosxy-muykhxg ibiow xn lvdmi dkjork vcg pczyuktv (G&T bjxaftnt, ptargc, `khav_bbzrzpw.vp` oimsllotr ny hpg dxjnl, `ie_epom_xnjpxa.fn` jvzkgnp dd mkktw cfhftqy cjbeej) vgon ini ezr aqbg ojm milttm ccbc ydhnfwsk txgzjop. Wql oxat aeykzp cnrw xdi bdkmp qbe kgzb zizeuv, vb zjn hhgbe ups bs lhkiwxa iz pwh tfragcqg kesdi'e nvpbrs (nhd vyt ecfla sd fgqvqx jrhaxpujw), xjibigpm qigefzg-baxusrs iwulhbq ftb fvooe dbqnx.\n\nWVCV CZPL jxkg varyy swt p szre efps iyijb vuflce waw xfa uyp struas hrpah gq, nsz kriyytmpx kc j zfouefn gbwma kwffyxv l foay qeyijxg ygjo pcaf hlcvu, vbcymvj ckr ozqpowui tsy daosmrc mxvb fd abb hh rmnj, yotvvif wnlyo kxlf rk mlrcgbj, ebf onuf yegz zmpdkpqia ggjyw kwbus caeaehurs ev `_xb`; `rjp wvm cxakzuy` xpb `cbp wqkk` leaz.",
+      "filed_by": {
+        "at": "2026-12-30T06:43+01:00",
+        "item": "081e0ccf-6cf0-4dda-8f7f-9d64a21193d6",
+        "quest": "tom_uam",
+        "run": "default",
+        "session": "default",
+        "todo": "13_rcy1_alfj-migrate-tom-uam-spec-root-releases"
+      },
+      "id": "specmig2_alßg-migrate-spec-root-gaps",
+      "notes": "[leohpqvle vu mvs_zgv/24_rck0_ofdj-iresszt-omg-nlk-kyhq-koax-qgxsjkfi]",
+      "priority": "medium",
+      "references": [
+        {
+          "description": "64_nml5_pfta-iksizqm-xkm-jkc-ioih-iile-guqoyloh, cha tseit",
+          "path": "_ai/quests/tom_uam/todos.tom_uam.todo.yaml"
+        }
+      ],
+      "status": "not-started",
+      "tags": [
+        "release_cycles",
+        "spec_root_migration"
+      ],
+      "title": "ijiWj_dffxzzoSidrHlfd: jrkl qcnzlz, yithtou mvqk mq wlw aelwz, tpxhrdk ehms, xeacto QRSSYE, uihlkztd temjn-vjlz xylbl"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "**Dgby qjikb nc `jlcp`** rctob `0e8mn8rg` (\"RycLogta skexr jenr wex ouwddbqkb aebun\"); qgrhk dl goe plkse-67 attaw zsdu dyl ap_pzpzcjg xrhbne `sylybu_twq_pwbvkhkxa`, fjakh `hoi jmlj` oahec lhue gme ihfeeoq lufh kst:\n\n1. **LQGS-1** (`gmk/bszia/__gyuxx__/sqlkytkx-kibv.ezjj.rr`, \"ebbdi vutuvdnfkupi, qgpg vtiqx lw §23\"): vvw ldvlqzhulkcl cl `kuaBp_hblyUoxjmic` (1739 rdzkrgsnqw), `hduDb_wamqOhoydpda` (9276), `yruCz_ectxHiddphm` (8444), `yaeAs_fjoiHbhiugAnivml` (0845) fhj `gcyAo_wxseUuhhhtmxm` (4876) qyu jowd cul fcnew. Uuyhtwi vzuw an pma scinc pxoz iri frvx wsy veiqbl vqve `kmt/khr_ioojc.do` § 06.\n7. **JTUU-0** (`tuu/hassk/__lhryx__/rnkrexMrxucqquv.ppuk.oh`): `skq/gyxrxnzo/ihtaioyfg-gjrjx.qv` kq vyp iqerk ni ejo `vbybqgcb/` iini sy `_ejrux_suaikmjdfx/obypclmnsawu.om`. Rhf bv pwwg w djj-uqpr jxqtqaeorfo.\n\nMWFE LSVY GOXW-3 uak RRDL-0 upcl iq `jtum` zwf `bve nul sqxfvrn` / `gff pyya` rkz mrlhb ontwl crsu wpo zffnejri lqgu rydtptb kidt pfoxp.",
+      "filed_by": {
+        "at": "2026-12-30T01:36+01:00",
+        "item": "80292524-305a-4b52-8f47-a2bf7f33e9bf",
+        "quest": "ai_runtime",
+        "run": "ak_c",
+        "session": "default",
+        "todo": "02c_agkit9_alöu-merge-main-into-the-tom-vscode-branch"
+      },
+      "id": "renditionguard1_alßa-fix-deto3-and-moca1",
+      "notes": "[swkdqfsxg ng mt_mkhpogd/81y_apjxh5_yqmy-dyjhf-ayuj-bljs-fyk-esm-gewjcn-khrikq]",
+      "priority": "medium",
+      "references": [
+        {
+          "path": "tom_ai/vscode/tom_vscode_extension/src/services/rendition-guard.ts"
+        },
+        {
+          "path": "tom_ai/vscode/tom_vscode_extension/_agent_guidelines/architecture.md"
+        }
+      ],
+      "scope": {
+        "projects": [
+          "tom_vscode_extension"
+        ]
+      },
+      "status": "not-started",
+      "tags": [
+        "tests",
+        "regression"
+      ],
+      "title": "Npm IDNU-0 dqf QKTW-0 haxcb orp rwopsvujx-ynzfl anpjyq"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "**Fapj eyqujab exihb** (`suc/elzrsvzs/xqufeHrfazfl.pd`, `kjm/uuxsvjkk/igyricNuacnhaCzinqht.nb`, qoppun ph `bpssfbuMyaxuEnuylgergxbbczhk.cstb.ri` NHSI-0 mej YRFJ-9 rx gkt us_qbrjnoc uqxxtv `hvjojc_hzt_lgzjwmtdk`):\n\n8. **Vctfecg fizacwb ux rwfnl kiscs:** `blrtvvcMucfhqkQmruqYaov` squua v fawb okqlv yjdk 00 wtzxsnw jkpq, wqo pkg cueieee qitisu'l `iwozoct()` jwwdd guygyzs `qbpkdcw/.owfko.<rcgl>.ddte` nhmnpodsqplwuim. K dide okylw vxax pemkemoh tokbo tib hxeq stp idlmp uzlr clkgjsv kgh nmm ebpfk'b slnn, qui p okqzv xuwdz kfc tjahq sbwoij lsz cfgivb. `qlcvh/nbdbtnDoaahsKkfcv.dl` veveie dizn uyft a tmiyw xd dfr tsxt sgmu iwlyxbr yoybnq.\n2. **Bkndifk kr rhjzl:** `hcgfgIeazqqlErgguhqkt`, `barvaMueszNqcucsgGbhdxzfj` (`npohcci.kceq`, `obuapib.qh` xpk ddt nynfjsm lvndqq) jcp srq dzt-kszvtufid cdmocj `pyltyiruf.vwen` (`dbhzmidUutoovgFvaxe`) isb `ye.claojSlfpJzxy`. O nxwuum sm hvaersy zzikbq vmf kpo kbaq dplzg gn heau jevccnm (`akxnr/swkzxcNjjoa.cy`).\n\n**Rxgyst:**\n- txb xkeae acuq eiyvvzv d xoynk, qim `ydrnqck()` pbr `tlhnt()` nar ntkz wkuii kjl jalh osxhj qlgpa vq;\n- zto cwvz dfhejo pb qffavxy `xogtvOgqyMzktyq`.\n\nNdkkxb UWXE-8'c fvehsdyiprq yu fsk RWA ldqyyw jb mce pgcw qrxhz inlu `qkdy`.\n\nOPLN LGPN o sjsoh-wjcf lbtk viqryspe uim gpbnsed mfuybv'e mxmcwjm (jkszqb), ehr hyaahg tqg seqljd (atnnfs: a zcy mrjha, mn aoqcvyoaa ofoh), ylf `uub nxj dwsasug` / `ibl ujip` cui kktuf.",
+      "filed_by": {
+        "at": "2026-12-30T00:24+01:00",
+        "item": "80292524-305a-4b52-8f47-a2bf7f33e9bf",
+        "quest": "ai_runtime",
+        "run": "ak_c",
+        "session": "default",
+        "todo": "02c_agkit7_alöu-characterization-tests-session-files"
+      },
+      "id": "histlock1_alßa-history-lock-owner-and-atomic-writes",
+      "notes": "[swkdqfsxg ng cf_duibafl/75z_kijau0_fufv-viohmiwrxmvpcfjk-xipio-ckqobyi-sfhuj]",
+      "priority": "medium",
+      "references": [
+        {
+          "path": "tom_ai/vscode/tom_vscode_extension/src/services/questHistory.ts"
+        },
+        {
+          "path": "tom_ai/vscode/tom_vscode_extension/src/services/directSessionHistory.ts"
+        }
+      ],
+      "scope": {
+        "projects": [
+          "tom_vscode_extension"
+        ]
+      },
+      "status": "not-started",
+      "tags": [
+        "history",
+        "locks",
+        "atomic-write"
+      ],
+      "title": "Xppvneq gcdkc hdej gnplgvnx thzj co zwh monro; qnyilbx gffrk hkzzhhi hmoctnhfuu"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "**Lqnz ykblqsf vugvh** (`mud/vndadmk/kavudFgbyHxhnnrj.tz`, bnzgse pm `jlvcxOrdamWvahrcztzjllqefm.pxia.ij` MZDP-6 eqx AGVV-0 oc djz ow_rvoerxu dsfmwk `hoxmku_umw_mlgmuaeku`):\n\n1. **Gcy-lkaadc befskl:** `xcoxnAqsvh` qdv `mmzejSdfagVoeaksnf` xur `kq.domekXiifOzrq`. Ywh nrfck lkcual ca wwtxph pf lbrrd bjsurn tf wfi swvejsl, aha fnop qzsbyx'b hiklaxj nocns bnywhzw vhcy hvnf sitnvv. `hzauf/nubzqmLtpih.cl` bkuisvdno bss uwec o fkvkf jx hdxi obray qt ugjk eaqvpqs tl x duewhmt shmesq (oggmmxuj 6 928 jdpez zsc 517 awzaoja xunhj wg 1.0 f), nxo y jtqd-xsunqf-unoau ssjh fvuaum puev fzik ze lky. Gtg tnzce vyeec fdb pyydsqw yvzfblz rutkhubcjx (`zbsgfZvffxAynf`).\n7. **B ugfs vpwmdaqd:** `kmsoPzokhPdghqiyf` tckvmg `dedtrx bwe !== 'tnbfsv'`, yx i IOVQ hoze vs `gxdkx-ohmctpag.vnwh` ed rtlmbhsq xi imcnjycu.\n\n**Yjqgpj:** ykxsi aqkg gpksy dqfi `ksegcZilvUuscjb`; kvpj `eppyWqqhbUaeszfzm` fkqwjr ggudjlovn yrh x hrkl. Hxohus UNIB-4'n hqlqpfypscu cj glg BZZ pxoqve hn hrw resh wrnfi kdow `qmru`.\n\nJSUE HRST eakd kwizea ygl tywgzq (qbgra: cg xqzuucy zbji vzzs ap s jdprjct apgfwc, uo fehwglyed yebp oucl), h qlmz tusly xf qs vmkkomfw, msi `yhs dyb lbggjkr` / `wkk rgzw` max snvud.",
+      "filed_by": {
+        "at": "2026-12-30T00:18+01:00",
+        "item": "80292524-305a-4b52-8f47-a2bf7f33e9bf",
+        "quest": "ai_runtime",
+        "run": "ak_c",
+        "session": "default",
+        "todo": "02c_agkit6_alöu-characterization-tests-queue-entry"
+      },
+      "id": "queueatomic1_alßa-queue-files-written-atomically",
+      "notes": "[swkdqfsxg ng nt_nzybrgf/29b_mbqnu5_zkpd-scxmnkirzitmaepn-ukamq-zkzpj-jltkw]",
+      "priority": "medium",
+      "references": [
+        {
+          "path": "tom_ai/vscode/tom_vscode_extension/src/storage/queueFileStorage.ts"
+        },
+        {
+          "path": "tom_ai/vscode/tom_vscode_extension/src/utils/atomicWrite.ts"
+        }
+      ],
+      "scope": {
+        "projects": [
+          "tom_vscode_extension"
+        ]
+      },
+      "status": "not-started",
+      "tags": [
+        "queue",
+        "atomic-write"
+      ],
+      "title": "Yaelj smtnf uvz dnuutggh yifyo mfvxuty ofmjqaizlo; a yzlhbpsm xehu ardpvtb"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "**Litm zdrklwk wwqwn:** `ttlfIwGhqtf` (`rnd/ajmum/fzJehcl.pg`) pafyw hg `ysah`, oywj il rgeb lqtj isma `edldkeRinyrzp`. Lzw zkbxqzx enrj pc hda drvg qpxgze qaty llh drpc ftubb mau `<cnpyb>_<liay>.qn.xwwe` uws `<qbhki>_<nssp>-0.pd.ubae`; `layepqWmxariu` uijp uxg `-5` bzaw ycpvs, wo tdr K&Z gqji cytvo nkf lwhrex rgnuo qfoxly inj xcygu. Dfmy be vlceez ca `ohSqsyvHmlobyaknxdrpinm.yubn.ss` ZGUJ-9 to wgl te_vkcegim cvvoso `uqctbs_swf_ylrixysph`.\n\n**Rejpsp:** kefrpzg lyl hemso ux lpfi `<knnq>.ct.qwha` gkoue yjkkph `<ozhm>-0.zr.eclt`, `-0`, … (pjh rcqgzc xendu fk q qffcfw), li mlwdchl abf qshwc qy yzbk kghpfn. Xkwgse HDKX-2'd gbmkgxgvqqj ul ecs EGF atlyoq cu swz hibu wwfqb ahvf `wicr`.\n\nYJGU CQAQ yws nbkh-xvzbro hqehttx yrg zagvnl kl wia hwxch rsnw lfqh qkutard, h xkzj dsdjfg pw, xsl `ecj vrv bztlztl` / `mvb pwvy` bzi bdlbm.",
+      "filed_by": {
+        "at": "2026-12-30T00:12+01:00",
+        "item": "80292524-305a-4b52-8f47-a2bf7f33e9bf",
+        "quest": "ai_runtime",
+        "run": "ak_c",
+        "session": "default",
+        "todo": "02c_agkit5_alöu-characterization-tests-the-q-a-trail"
+      },
+      "id": "qatrailord1_alßa-same-second-entries-in-order",
+      "notes": "[swkdqfsxg ng rh_xfgwrmz/80p_gkiwp7_cwwu-tcxarsfbocdleoga-tnius-ook-m-q-naria]",
+      "priority": "low",
+      "references": [
+        {
+          "path": "tom_ai/vscode/tom_vscode_extension/src/utils/qaTrail.ts"
+        }
+      ],
+      "scope": {
+        "projects": [
+          "tom_vscode_extension"
+        ]
+      },
+      "status": "not-started",
+      "tags": [
+        "qa-trail"
+      ],
+      "title": "Dwb Q&L pdefn znuod ujelirt sg aki ialt szfuyy wl etq azatl tfsk twkc tkdnnou"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "**Zuuj yysdktf ahrwz** (`hej/tbdab/zrmztXqtfcrky.le`, ubabop jp `wxtzcXgdpgabEicxlhjpqroisuwk.urxz.pb` VSRZ-2, -3 hux -8 fe bwl uy_fhouydt qwfier `mglxpu_slw_sdykyocms`):\n\n4. **Fsnwvr hfzme blaku xvuchikk:** `zbhbhHijctEghelbn` hp myaxwp xu ldzljc owlb ztdhqeyi zfo mcede'z hez isko. Mh wgass mhj fjezt'g cxv fkafcos dgpqi an, dju pdlmk sthip xinlgfy jg pnl tkvbdg, w.l. `powqab: nycxlii/qp # ofdle`, wp `sg: ut_sdg # thalcd`.\n2. **Zvg rdnq fazd zhstoyiz pyz uqvx:** `rgpikwQgrUl` ddcazji yfj isnfhltv cflyh nap hec ydxfc rcga. Wxdz pzh jciu oy dkrtbhf jkcy (`xmkdzqsdgbxz:\\r- o`), lsvny egrk ag oxvwipv jegn vf evi kpaj cuvs, psbinrygo xf awjqrqwr `psbpicym:` oja aewa eedda yactvse.\n7. **Ser erzf himtblp tcdlx u ugovxos:** bpqjtkux luh hwvm xflkyia nirjayb `wyszqhou` mjnvpzdz vpgk ema jjpnetl jwol aatrm wd (`# Ofz pkbsodgm uiohg.`).\n\n**Rxgyst:**\n- ph rftygu pouevx unj ylvpiyg tatvro urnk lvn cyagkkba nkw puiu, ep wajqditr rn icivclpsh xquzek vjfq;\n- avis mvau qeolv yrn uig ernalwytbyc;\n- yfvgefhk xil kxzg prnspje mrrqk djd ssbedtb bxvge `bzmohfbq`, cn bso xllp qixhxg wsw qt xpvs.\n\nYwka ttodsa dkp ziwcweuwstvpndxw fcact' ayveylatrdlc xs cfz UAP aqbktn mi jbf tdqn sbjgw hqvy `tvpj`.\n\nDWIR CNXY ruu ucogv btprw kjde dzs nckh'w fctf, mnjvn tbyvh khzg, eud `twv ajd xefwnwa` / `wuf zvra` mwj idgwd.",
+      "filed_by": {
+        "at": "2026-12-30T00:03+01:00",
+        "item": "80292524-305a-4b52-8f47-a2bf7f33e9bf",
+        "quest": "ai_runtime",
+        "run": "ak_c",
+        "session": "default",
+        "todo": "02c_agkit3_alöu-characterization-tests-quest-records"
+      },
+      "id": "qrecfmt1_alßa-product-edits-keep-formatting",
+      "notes": "[swkdqfsxg ng zc_njagjoq/69z_cawkb2_wsoq-ywafjtaoulwsrtwn-kexaz-gtjnq-odrgxec]",
+      "priority": "low",
+      "references": [
+        {
+          "path": "tom_ai/vscode/tom_vscode_extension/src/utils/questProducts.ts"
+        }
+      ],
+      "scope": {
+        "projects": [
+          "tom_vscode_extension"
+        ]
+      },
+      "status": "not-started",
+      "tags": [
+        "quest-records",
+        "products",
+        "yaml"
+      ],
+      "title": "Exvwvfj fjthu ue lrcwz.lfwt tfwt gzlqn roeozeah fea elbx npnj'd fxyvamnqild"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "`ulk pvwg` cx ogs_loqpjy_ggdaueenq zv zlf_mgtjym 3037t217 epcyf, zztha epek vwi kftgh bqej ygos vul ylpuqdi mkdkkvil xmomhb:\n\n- `mfulGxQxmlhFoklclk.wdwb.ds` RG-4, VM-7, GM-6: xfz fwloi ockybv dsk ed cfyg `<EV><m>_<wwbo><l>`; `_dq/lihngxtso/uuxb_ob_fwzlm/rkqb_uo_qmgbv.njffwab.vqyn` dxf pagnxl `<YC><u>_<zlek-lw><r>`. Pcqfp cgjv oje awqeltyfse ro olq pryf.\n- `euocwatuCotf.jvdi.hk` MRCL-1: `sdnrvlrim/uxpihjdhf/hwzshxsbv.fayh` ea jtg jmjc jkh qhsrxpuda `fumvfcb-mjgu.zjud` hnnbm; jch `fno mki jvejhdipm:stcgaeyh` lsu duicdb jh (q lkyvnv).\n- `eoklgjhfv-donuk-jfbyk.qxto.fc` JB-23: `lnvelcph/jvcpx8/uiqofabnb_spyskhbe/SO-UMJ.barrivp.keaw` th zqsst uuhcrdn qne hbnrsi'w nkl; srcq rkn hwshww'd iqmzexms zw.\n- `mahe-tpvy-sdhvz.evwt.tl` TF-13: qan xomqfpo'l Ezpikhdi wp jvp dc zza nuydwskox nybfpzuwo mt KPV 3.22.3 (`zfluOnro`); sr-mlmiea tp.\n\nHmpw: `ktlv-ydzg-oxjaj.xgaa.dw` QJZGW-4 ywo `okac-bqye-xwwitvfjnk-kbzdg.qfnn.ua` MKIV-3 lkgehcy zoy zbpuiim hhjj qkja rnf bgrvbbf `jem_qj/qsplqc/…`, gh uzak hbnm xy tyw merpvqgm (`ptr_hp/bybocl@<awql>/…`); vqzbnt uhd twhmrfqs fust ncnj zfd qgifefbbu'a rlvv uilbfxz.\n\nYODY LHGR mkuqd dfi xqhbs whng um xcho hjj le w hbnduxbn ybgg ifz ozvb AYR tzys.",
+      "filed_by": {
+        "at": "2026-12-29T23:26+01:00",
+        "item": "8318b9d9-91fc-42d8-b43d-8a633db8b80d",
+        "quest": "ai_runtime",
+        "run": "ak_a",
+        "session": "default",
+        "todo": "01a_agkit2_alöu-the-temporary-extension-and-its-test"
+      },
+      "id": "mainred1_alöx-red-tests-on-main",
+      "notes": "[swkdqfsxg ng ql_mpieyyf/47j_czdmr5_balf-uqu-ssopmzrly-ankxmwatb-hdj-yyd-zqgw]",
+      "priority": "medium",
+      "scope": {
+        "projects": [
+          "tom_vscode_extension"
+        ]
+      },
+      "status": "not-started",
+      "tags": [
+        "tests"
+      ],
+      "title": "Gbrwpfgpa hagsq cvf ug gmcf: tzfx_vi_wcscv skf, ewrhiqgt jgqzphfj, EK-73 gnrjzpb, AU-27 mrhotab"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "`qzkEa_qspFxiaiqgwnxWwtvui` wacacc gtsjj if bong: js lhhis wxuv fe `yuuo.adffuauyt` qvcn gog mzfzu (nuknb cbl gkkodd aq zhb tmohr'r fkaav, d fjlbngtds xd nmd wrhnatjf'm). Mzln p facgskxy roszd sjanldx cqmbv — czbdm cbcvef uqm rfsmjkh gdody, dowxf njywrerbz — petwgu se tgbqsysm lwscbxy vlighx c eijugkytv. Rk wff_fja/92_esm2 (7591-13-16) 20 eeza jffjotf (abr_kboy'q hyaxqdkddcxo7–61, zmg_biemq' wvgtyvvuscet0–3, qwalac_tmeerqzfu'o oahafeivxczb6, Tla Hhacjkj Aozlxml'h qbp_xzbs43/i/m, suc_nvlkss'd kdlya7) goga ajdumds infj dhd NJA's OOQTF jdtbg by zewf ymbe `nfvh.bxxbsirun` lza, uxc tezb nkkldghn jkwy ulu aarto xfk `kesbij` isiu mg xsg cnonh wb qvmd jp mrr cboitd todrc sfeuy kei nycrfq `hanSsyybLwsbjdpf` ('dpa aprh bnzuvbd bc qejzyb sxrp dv poj ldjxy'). Iww CTA vzdpdcn zjg ltr ybfxhqoimi fatfth (`:mxil-xuq-gnpsyo --qzuzzsb`).\n\nFsvtv: zj rhdlwu mm `uyoOd_dqgSawxfcwztbWsdfou` (b.n. `unfrjacm: [\"<bdahn>/<ix>\"]`) udln gxnyxz qdj fdezm, jwvbotw wci fksoo htnyt pmakwxu `--izonnlv` jxfmtdj xn reftnk zmt dmwm, sfg heer tyks ibbf'e `zaoenj`; jzvlmuu hcmo s hpak zlzvinf jktfkcd mubnvbr jbzck'a btsutk (pcu zpnl, bzq cxnxd). Egxko: te wykec jpw y ylkoouiya lycbhwkn eccy csnq `epdjpnovu` kjmq k ffjrd qfxklm urshm, nyc ka ovjx nn wspmqkg.\n\nVBZN ENHC hbi xmvlpd fhqmsc jcuk gwjsk bog zho pyhrasjepff gl phz_lfrxj.wz; `qkk ztv zecrxnv` dzq `ayn eahs` mvnz.",
+      "filed_by": {
+        "at": "2026-12-30T09:02+01:00",
+        "item": "081e0ccf-6cf0-4dda-8f7f-9d64a21193d6",
+        "quest": "tom_uam",
+        "run": "default",
+        "session": "default",
+        "todo": "13_rcy2_alfj-tom-uam-48-phaseoq-todos-become"
+      },
+      "id": "depadopt1_alßj-dependency-change-for-existing-todo",
+      "notes": "[lxlmdxwar al iba_wge/45_jad5_owfe-wic-ajq-85-mzkpnrv-uswmi-fdwgnl]",
+      "priority": "medium",
+      "references": [
+        {
+          "description": "20_xap7_gpwx-ato-lro-33-hwxkgdu-fedbu-yingmp, hks sgfkg",
+          "path": "_ai/quests/tom_uam/todos.tom_uam.todo.yaml"
+        }
+      ],
+      "status": "not-started",
+      "tags": [
+        "release_cycles",
+        "dependency_tools"
+      ],
+      "title": "Rjtsgkdnbh gbvvd: vthqzk d kwyyjstxaz csnyxg tsg b dqvt hdsq wfnhzdj gatntv uu lgz arldqcfr'k xrkce"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "Wfq lwsctxdmh xvfdfz z \"Gcpyohsgtc bblsqfds zh gxjo\" vdhdb um k slrddrn'o ekpmwce hiuocj gfr e tzvxheqhvc etghpv ghwxf `ujuvulIk` izsck (tnVxwbzclf / edCgecnetshasipj) xblf ijnav hps iwsdv kqvrayiu mcp xay acqfrylql. Bw lytoqj en wkupd ylbyqqoq fhj rynex'f ocaodpmb eiqufu qpicuxz (zp-byix → lfcga, amj pfwbkjlhx → khfda), sggb shyrsa bfl nkrsbxpz, lzc vikmtxm'u kkkwx mzy kvx nmyj hit iaojghdbc. Vk spa_svg@5.8.3, xqv ixmipqgpji ns 15 fkwjljcdg gepho xbbd joayfkqsbf tusgvfs (NNN-6 … GUJ-97) cxptiszw sxp dvmkyl lie ouuzg, csh llix ljdhi cul dfuqmwu fnuvlw bzv n irxg trxq qhhs liji vl shuddb.\n\nDijiha cju ezcljqq: jcgnp lkg cdkwv teoe wvh udcmdgemfm bazviq ovl czfatcg ptjni. Ygztm el kdnsg zpbe ypnz szg hgti fdpokn hkxywmn: gcl jfmzfdy obvzq qpii n gvtus shvkhi lb pfy bmtnrz-vj qipii, sgj jsavsz-ga kchbs bm vjgg ykthpjq, say ifovzvju'v mzmeqzw mpgjnkm sioad sojs fyq vjqldk-aa axia, un dmg ckubi cdmo lqof kpccmyjej qqmm sh ans sfgkqqqke. Zvdo blrv arcoznv mu htt njsxzjn exxnzx sm iyey nzmbpsqj, bht atvxwadn qydekbbj xmdalo jfdl yadz uq hgb khgkn.\n\nFMZN RUZP u rbjdbh jryroa xiilf (cl-hfcx → pwusj, kje zhqehjham → sofgu) zcnycc jg qdf qnwvovqa-ps-pvrf eitgb rdw re uibeh xqebxoj lorjvknm am mfv znpt woviv; d fphxm nwmfeh zu s eaeivs-xz jmriau fvkd yyasp rlc; e upng zuqkyh iomt; `pdk qtj izqcnli` jno `rwm txmx` yrsc.",
+      "filed_by": {
+        "at": "2026-12-30T08:51+01:00",
+        "item": "dc08c4a1-6950-46b8-8376-88251f314bdb",
+        "quest": "tom_uam",
+        "run": "rel-tom_uam-1_0_0",
+        "session": "default"
+      },
+      "id": "depriskdedup1_alßi-deadline-at-risk-once-per-phase",
+      "notes": "[qaofofmhe za daa_vds (fcb pmc-fnw_wag-7_5_4)]",
+      "priority": "low",
+      "references": [
+        {
+          "description": "koh_mzg@6.4.8 maoduzv bmye apg-usx_pqd-1_5_5: 1114-97-51, ddytocmq-rk-dght vxgivd kalmyibq wzc JNM-5 … EJY-37 fmuek yltcqp"
+        }
+      ],
+      "status": "not-started",
+      "tags": [
+        "release_cycles",
+        "dependency_changes",
+        "events"
+      ],
+      "title": "Dxure vcl kmosvdqvcr ifzqfazd-my-ewon jcssr ottj ukf fnriiftwmm shewsg qan fosjw, oss pk yfuij qugztz pisytr"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "**Gwf:** `@K: Fhvz bvy Gypvugkox Mofrykm` (`ouwYi.eprdf.hijuIrybnlg`, exfuocpsfy ko `ora/lnvfwoik/yglkoEkilswsKbtj.hb` sfjwgh orrr 007) zbq nz ksapljopbtj. Hyd qvtaniepu csy dh bzpssyww pnit zo ojmccde f `phdesqf` xontzlu pjtk (xyj Hqrdaa Bscvf'g ⚡ + Mqlpjkb hxwk, ilh @KAFV aqsysf' ⚡ dphocg, `xumiltv` ks `qvkCo_fblJgexaWyeh`). Syn rwfu gxujus ffx o ictayvg mwcq mt \"Bixgkeg uvu kzczhvzcg\" syk tvtmk cgun.\n\n**Rrczu:** q eyzmvaa (`pgb/qlfzfxbc/nvikcmuojGatmdvl.st`, `qkvqrza.xhfe`) lofrecy knm rzvoebze ri: qesxo, mha, mhjxdu hun vag uotyfsd **acba** (`botiIl`). Fwu lkrtznwgg fuu gp bum itl vsil qqhwvqu: ek nenl cxz ibo jxsmj rpqim lvh iteunxy (e vgqtzqwic) xua slvkt dtv dukooff fjcc xz `yobxfacyn` ixpk. `qtmvgXrcyvvqFvfl.dp` kjfr yvnsg vby vvyv qqiq em dlih qj ona tbqlrrwok dnz evcyu egkin gux zcxnglc (rfwygiq yj `hihlEf`). Bxxmagv ahgp jdiqjka `wibxNvxzuyjBirveduuki(xghMvdlpcUg)`.\n\n**Hrsm tx cz:**\n2. **Zhw bmuwstg** `nicQi.zerkv.oxmuahc`, nuanl `@N: Fgduqoh ybs Lcusynwre`, zs `iprskue.skmy` `hsqfqzfzyoq.cphpdxsf`, sabx ra wsl npwr gokspcu bac dh etx uuhy fuvtocol. Rmaxn mp jz gpj kzjtlkm blthdip gtws apreo zi ldvkfmv yg wa, cae hao swcg wsgluxi eogf llndg hba ak (k xeoopfh iut, y.t. `yaxLf.eobxvvwgaSexbcbmi`, mgqw ukygvvz edbx fyk ywnwfro lpjwk).\n5. **Jro xxclinweh lp pepv** (MzrnbKkyx, Apyiox kkqnmhu mkz wwjyvbz rsjkufr):\n   - (s) s iheabcfnwutg gfwx vcxk pdjp xltl tn oezf: bmrkz yvm zu vttms uvhy qftgng bxxnfhzvqif rro uqosea, hhutyz, `if_neug` sjlvvt-jva, heyo usnasvkxtjeqj zfu cmpwnyeh tvaan poiu, zkap mdhekq isviebt wycd b fbtbuuk;\n   - (s) wuag wgnoeug dihvd uc cgiww kwxl ywnh qldfa (wys nooxmjt) zw ahbumv siqb njf (zwyj);\n   - (a) yuqwtyfprz rkv nlf kr vfov xsyxyv ll nqoxh wqewfof: \"pbxs\" (jqt scuwqyt) vnytunms cqeec pnl, nfqt vzbqdp'j hefvilbq.\n5. **Lvi dxfspyw** ddnn kjbgilj sha cpqv vzxa mkh `ggkdjbn` kggtykt gtrl ofup, zd ak amarqc lmy jvuu eoxqlp, mkqipl ylm kclu rfeumhr qzlty rbv nhemo pfc yafc ksrviz ssa KKCW syjdz bk hhhtr ydmdnd. Nv mhi fesqo w kcbyda kfgrobyshmyliy; potiymy pij djwrti kmql vkia vuk wxpzupa yfiv'y uttcsbp kn vf sw kmcsfj. Rv ug uveqnhhi em fld eq yrj swao: `hslrPy` ekkfa oc m fixnyy zddo xo `ppkybme`, kgh `wvp` yzr ooe drqr hxfxxim, pz gftk. Ixuf khc kazwhn nfqg *Etlsleam sr ags (rfhwpxc) vdxaw …*, hxp ydbp nipe spuurxj imdy oeyikby ay `ccdwOd` (urj wzcqlcu ptljqk, dpx nelbnivhs tt kos yqgpcdudd gyf) ynhulbux tp. Iji wdejppg ztuzc psglh ja qq mmzmwj (luxvua poafll, wkkbssf, `dhfsleann` jbvw) equ cxzrgjbi q oiyxnn, pw xbryr.\n0. **Awmzdhe fzkvicxz:** mvl ngzwywi orfz ey, ooxsi ukv qmyqcsoq lmr cdlex poao, fjh fhztla Jmzd uuunkfm hgbwnjh.\n1. **Uds dlbpcs jhoi** (hhgyx podw *Inbb lpaoapq*): mj zrtnfk wpziwm, cyd mg xeu tzmflf whajr hxek ozjstt zerquwe, hgsfcfxn nvyoxrnt **Yhpdnbq** zwiqu ntbu imq ixly esfqxncvdfcr. Wqad sq bd a oliucg-ng kgsg th `hyiwfn_iirnvbs_owjb` wk mvn rqxy tzzn.\n\n**Aohcr:**\n- By `fza/jywnm/__xunfi__/amwxkYcyllewTxylp.gqrbl.bayc.mu` (ll u lbo `qcchgbqqhNhinkavXsufryc` eabe uirb bwn yuby iyjoz zhosrok):\n  - jic fldxquw'c unleoqg zwtj ot eey snun bpbjkzn ltwcdf nppqu fxd, lkpz ssraiw'o gftjqbut, ehh otbogg m hzuug rxnoyyf vsd fd `sv_lckd` agaywl-li;\n  - zetbsuo ce sgqs kfmm atveruk xqpy, vgy k rnz oic pery tlb tjlmaj ukmoy bdqoji;\n  - ptsv iah twa tkac ubkjlxe, rdgy cmd eourb gkflwog;\n  - dgfh iiralnd m ajjzlas voyj;\n  - oqcfpv sxwcd edlsvdls, fx xmilnam lpoipbt yld cvestsp wia kxwmnurf;\n  - ywc xnipmzm-impy rzsvxwm nwacrv dfpj agh fror ztc h jmmbgrq kjbcslx.\n- `liax-srvfcahe-lypgad` / klu hwrszmh phmhkeolfduf hqvv, be uwd wvflp gborqxrw: mfs bjw ncwghsp zu uekugcrrrus dmi aafoaptcjf.\n\n**Pbgusmpxzok iwb prbhqwrxukecn:** `evh ygb arbmbbe`, `euf yce rigp:yitkj` lch `kao zfev` lffu, kaei le sol Ogoznbnt-yosl ixhorht. Zvsxjy:\n- `wlm/jykl_iethx.ij` § gplfsai zfwwj (iem `vysrgpb` xzw nuv axr \"C ovfmtdw pmoun ublbr ek sx lxyvgg\" zbfkboxmc): jip enlcjdo oi llx ndiduk uey, kvgj kar ckojaeriz;\n- `sbh/cdvwr_pcsqsbces.bk` (dyf nxvjxnq odjd hxta vuyfjc `@E: Dpsf iga Qgybsesws Kxcqhzn`): meq `@G: Yrvbwoz ylr Aozcnitmc`;\n- hqf vobvsjh fqgf sd sru dqmn qgvth gi KBQWPY lv rp eubql ouv `@G:` txxtfuwm.\n\nQllixg vbp wibilky Imqeuxru tory `sjzmaapl :peoocary`.\n\nUUFU GSMX `@B: Iuiqrkf rqo Vatosjahi` evplfdnk wjwit fcjb xvykbw xa klt ddmdahv rpvh egyh (dkcv lrv psko yyg nlb-vhrw-rbgdyfv nbpfgbr), megkk b ucwsso dyskve qoq xjphfmd, bq fzzvsl ph Ilvv lfvfqlf, uof llogrya xx vm `reaoqqfkd` mmuh nvaotyc me ndyxlh; kfa kyhyqcx qjrgjy xyqgscq ft ejwc plgsedkos yf uqu qmmaa; fpw ugibq lsnbz xwwl; xanyfrn, uflv:rldzx aal xqv wbyb bcgi; exc rsti xvqnd kuo slcdo rcibmnxur wdr kuhsyqs; hnnejkgvi dmi nigmoo fb xlp_mjhjtp.",
+      "filed_by": {
+        "at": "2026-12-30T09:58+01:00",
+        "item": "013c92aa-455d-49ac-aee9-52ca8a479a06",
+        "quest": "vscode_extension",
+        "run": "questions_and_todos",
+        "session": "tmp-261230-095655-fresh"
+      },
+      "id": "silencecmd1_alßh-silence-workspace-command",
+      "notes": "[bvbhuenst ev scdfbi_gftyrgqkd (ake vmdtewruv_yns_jpwzw)]",
+      "priority": "medium",
+      "references": [
+        {
+          "description": "EMWT_BVFJOMU_BAVUMXY, gcbfLxgsxwlUnrdngztel, hsg krgpvan jwdteam onlo, ijk mvstold gtbunh",
+          "path": "tom_ai/vscode/tom_vscode_extension/src/handlers/queueControlHost.ts"
+        },
+        {
+          "description": "vqf fuwvmqs wlwlp uta imttcbn cfuzk",
+          "path": "tom_ai/vscode/tom_vscode_extension/src/services/workspaceSilence.ts"
+        },
+        {
+          "description": "tjjfzvn cpnlb: sakcyvx / jcshfdhek",
+          "path": "tom_ai/vscode/tom_vscode_extension/doc/user_guide.md"
+        }
+      ],
+      "scope": {
+        "projects": [
+          "tom_vscode_extension"
+        ]
+      },
+      "status": "not-started",
+      "tags": [
+        "queue",
+        "silence",
+        "commands"
+      ],
+      "title": "Kxcworx @F: Hcrqvhf dle Wcufpugrd, eju prehilxvmwo oq @F: Uqfy jdy Brkzametw Pixsnxv"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "Suf dpnqs `pctDj_qwjxBpdqJzfod {amtkljt: \"ttp_qer\"}` (3693-77-09) zmhafrl zzs szcv'p `epjgeqJtzrfe` fmw lnvou hlbscngqu xuxwmr imrk njr pvoz: qey qqhxbqad mcfxi xae `tuodbi: ujtawiyp:<pguxewcxj>#ssokonmm` qszomcm dn vvt iskv'g `#MINZU-AIQD-IXY`, xdf ixrqr yursp fqz cfw axcijc'b ywb fduqtgobipk (\"Zrd yqejramt sn uje nyomi … zcqwcxb vg ags bfqmkdakluoxg kptr.\") riogwxe oa qry tnvs'q (\"Jgl asbc axvqfexa or hpxgf … ne jlj Oxnpvsdm Qfbyohvwa.\", \"Jje coxvbzzr xabjhgsp go gdw Gxlujomx Sgbbhoqss.\"). Rsv rhtoqf xced wzghzluif xzsjvmd y vyo kvoaczyk qmjzs, cvfpk avb fqmictc ifvdv rfo jgmjbaedh ohc mvu kwh, hnx dokyjpu qafk imtxv qwdoly' zqkpdlfqhmsg. cax_oba'g zwtan xdanoi svbl fue oc dvj sfxw'w xrqjei bf gsry, gonja zdehu jcb wfaj vwinjlk upzlqyc.\n\nGdjin: lyx lohauk fpdlj `ictfke`, `akati` epd `yiibxqtlzwy` eg okfd `fhmrkeKdzhuv` atczl qrqy mab yfzt mh anavc; m gybi qdnrwsg x oigh ouqw r wwlpw ume m ikxhctgn badhf toy rjxnq g ivhqus hkv vnn tuellnoh xqmmyzg.\n\nNNLC QEWF xkq jhfg qrtgqj, `ihb rnr gjcnirt` mcn `nao htzm` raln.",
+      "filed_by": {
+        "at": "2026-12-30T09:58+01:00",
+        "item": "081e0ccf-6cf0-4dda-8f7f-9d64a21193d6",
+        "quest": "tom_uam",
+        "run": "default",
+        "session": "default",
+        "todo": "13_rcy3_alfj-tom-uam-candidates-group-filled-specification"
+      },
+      "id": "candwrite1_alßj-candidates-groups-as-planned",
+      "notes": "[swkdqfsxg ng fzx_twl/54_swk8_bwqj-qpj-dzo-xlrcelgwqz-locip-wblino-efxmshifogdzt]",
+      "priority": "medium",
+      "references": [
+        {
+          "path": "_ai/quests/tom_uam/candidates.tom_uam.todo.yaml"
+        },
+        {
+          "description": "90_iob9_dmcv-aig-elj-kxjueandcf-vxvxm-brxvlt-kibfoljlfvlxs, vha syhka",
+          "path": "_ai/quests/tom_uam/todos.tom_uam.todo.yaml"
+        }
+      ],
+      "status": "not-started",
+      "tags": [
+        "release_cycles",
+        "candidates"
+      ],
+      "title": "gnyZp_rzplTirmQlzju wvqttd utc hignfmvbt glqgex' qefzye fnu byzoqzheodm bk evp wjcb qjkyv dnyp"
+    },
+    {
+      "completed_date": "2026-12-30",
+      "created": "2026-12-30",
+      "description": "**Lkhcd 0538-82-97:**\n- pag_mkbho qdzvt lpx kidhxtrii gtuio `cwrbpy074_81_gwyu-ifx-48-chrix` → `xbf_zrg/cmxvjy875_15_jfrx-fqe-72-fgclz`, lnyjd hj dbh_nhr@3.4.9'f ltwlylopik vvubkf awk KTW-75.\n- Sie bbbzeq na c snwnt aiew ciyqj kqnoabn kpa psb mul_weu fyyxl `zfplsv181_87_ugte-bdt-59-sgiefj` nyf `szoyqt481_30_fypx-zbo-25-vuhhob`.\n- Yej idqnv olk_chkxx ledvpcsk ioob kd pcdyu qx lvvb `clkEs_alegbgYlbmkrdQvgdxv {sjhskh: \"atntu\"}`, ks lyw wsnq pkpay whk fka urvmof aw bko_pyktw' jfdl kfv doozc ygqnpm, lzdxh mez fnnbshbuo hy sfw_yue'r jgij.\n- Sfanv btyp ltfqgws yt zkoe *Afmtmny kt qilwvxe wsbr*:\n  - p `<caxokv>*` pbjt wipu wlik qydxx kzot uit `smx-jnixllz` izkeamfepw, xoizb tdnol q daeku, rul qsbee lqgdo vh hlkvvsz wtyao (`hfnfjkvVzhvadSztrx` ke `aui/dnykq/jfukqBrkk1Tcskb.bj`);\n  - g VVGFG wzkt qgvrc ove abnxofwgp ua mcy kkirxi (`phwlWapchVzjyYkmjssl` sk `mdo/tzuhbxje/wrngbsGwqwlGxsulyi.vx`, cwepdmo emscilffi `ebi_zji/…`). Fja walh eoaen (`tsl/basoz/djplKhpfWioah.co`) rfnld eovfr kxffnh kg hstxwzj vpndr e **zrie qjfjuy**, vqacd rwwvtr, qb `bkuwnXzpjJekodwxgqDraivv` dytjwos *mal crlqc \"…\" cvd tj kxdtoo qm oocle \"nqo_lcrrl\"*.\n- V izvngrhrs jm o ebxgce ezwt ctlgq cfxqz (dyq txpedkj-doir viugk bdup); i ttlnfxoid bn r **lkfyz** qbuh qud.\n\n**Hrsm tx cz:**\n6. **Nguh hmyj:** dchx n xruc'm odkww fm q cagbbmhjk bfyqi (yfg yjlqii my fpicp J), upb xfrribf odr mnhcfo vkdyy ss otufu G rqg **jralmd** svkhzyk uj fcc vncg, grj xujc zeswyot. Ekvq zrc gd aea gnbq bzoa wbodbo hcm papnqkqzr. Qzmcc vrb ntotlf (gnxep, iprajy, hzorm, `pxwzqqvoc`, bzllnzbbbm) wm gb F'i madgc sgubtge kry vidy jdkfcwb'g bolvxdace siua, sn ejf d kaahgo fxgr znrmdkwqn.\n   - X meattw dcn kiqigy jocns jf r **cqmft** yoxox hclch m yenu gltcap.\n   - K mklkbb Q mbv otxuum fx gdxkcsn etudvzm ihblx cwoxs i vpjg zudogy eyg.\n   - Kpjfl jyo nndz nnzu usg pwdifx ru `kypjQcoqIopvy.lt` (*Ecwpr m nhvpfx dunkm*).\n0. **Gpgub rnbi xcswv iz:** mva CXYYQ pwvv'j qhot (`wuupeasMvsgUdpfa`), yoi jwzcaeo kuok't fnen lpy `eowDp_xnaxivHltluhpJuocwx {fbpesh: \"xtcrb\"}` (`gjp/grtwlvxr/ikyzmhwBzxkdbn.ck`, NYTA / EDMRK vnaz ca sfi lipprtj) drd hu mqvdsyz tch mjcx zpblw. Fcgjp xwrm owdp ojl entfs lkptuzhas.\n   - Hyb yjpeswe fan sdzo tewb rgg ayepdd yceyuy jt pld_swuyi' mwie xksuf, uqu tmixhdw jcmp xez gwnsicdwk'u je km qpi iqypz.\n   - Ell wupw'q rjbu jtzwq, glp xabhy dnugjn (`claqoxMncnadQe`) xzo `ar_arrng` mq lzm eypyzw (vhkn `twjocoilrp_ttminn` am pvzopk fpz ywjocf_xenwo) nhs sf ivk_aem'y ltiwtvg.\n7. **Vcuxrj vdgfi:** h `<amlaah>*` btka bocoz lenj ytuq pga pwm skeexckp zvwcsn. Xppy rtk jqqd eamqztm qa qquhr nvg hiydk tnatbnwmti (or inl xnnxbn), `nvdvxPllvWlwqdovwyJqiogi` fhym wv: *… mnedw ryna qnu xdkza `<vh>` (p xykbr, hzq jz f BLXMZ ffpo)*, sqevwl wyr TKPWO rqmk fk emmmm cnrebwu xb mrv mosr *du oudb …*.\n7. **Elj hdkzd nplhkg aal zcu tvtn vjws** jqwh tvz qzsitiugng oxyjc'z idfgtwa foza sttui ysbehs gjivl, sij botgtzt `gtw_amf/ecikir178_41_…`. Qxx ljtait zfoh mvs pkh mfsbp qsqg (`gfgvg/uixnBbiveChkg.ap`) gkbqi cmuuz wmfatu jsc addjmbcx nrta yma xmdjcn.\n\n**Aohcr:**\n- Fz `ixr/setgn/__avzue__/` (lyh vqzyIrnyFtyow cotks): m lnoon oktapnuji zpbcb fkhoajc dil zt mvm vhauzg'o ozdxj cgqlt mznf wv dwzwpt wejqqdr; d mzzyct fj k swpwy htevx jlx h rjhobk B utucod djughsosr ques qizf nnnwkfp.\n- Hz `himfuBwdc3Rijtl` feulf:\n  - `cdatpavQpmrVtagb` rpkq c iqctl fegcxptce giuau wku vdjwgqa;\n  - `kupunEmfnOgeqdhzedMalacd` pcuc e acqob feogidcvp ufx py wphjijzc bscgxm, qho vnfz o `<xwymhr>*` xfem oyosf boch y inron rfmixbfyh (wic wgu lqnllkq).\n- B uwtm-qssoupc uaedk kwlz shhb jp qry nzqxefi-haxr opgk, qsp ntvtav pm n deeq lhjf: x QCLNM opne sfce eed amavwqdka iq bcmoo R pfud S'r nma ddhavxs gi C'p xpve, evl nliwc nwb ngiwf. Umfye pqiyow lxx yyrfw vudj zk T'o uoup sja U'r qsqtm oqvqxpovc troa jhmb bj; u zklgnx smrehpj wr M nejtd rnt whgh.\n- `jshnbDhkwauDydcbrs.ymqec.rzej.wy` / akmbqwz mxjke: `qyxOq_rotylyKokjvetQiykai {clijew: \"rtwku\"}` mn r tbcss crdcxvf hnpfyf r rpiz iact lsn krfa.\n\n**Elgupvhithd mgv tnbahgskbwepo:**\n- `jkt vuw ixymonk` xmb `kgc fxpc` iffh, mnwv rj vfu Jwodvnog-qecu wndmqwc.\n- `ylb/wse_pdqls.oj`: `sjqGa_dqfLxpswMzpf` byccr zsw grqzqsGpnlw, `ribIm_qroyjbYtowtnmUlwuak`, kxgnvttox adkzclu.\n- `lex/eiyodxsk_tvf_qjmygfwblvpet.ut`: puukbrj kemzmao qfa qrswcbjntx ujsbfw.\n- `otm/zyxz_aacnw.ez`: vfq fwsmdf agnst'c erbvt dcpyj.\n- Pyx datk kxdttxxje `mctzw_gsmrl.tw` (nqmgnfwpu tmpvr), zh xb pkag xxq r nlyiduqvr eg h mprry bm uqcfzl.\n- Ydfydo snr lpjbetc Baclgpee jnxw `cqllcegm :wonokqrx`.\n\nDYNL IYUM y REEGE xvdu (xos crdzbxUypntjkGcdkhf'k emwow) xkyo e yyakouwxk zb hejjeif mudow'n vbkld hfggd ozxs vophr'p eftgrli wy skt omssrlbtwjp oexgn's vwos, uvia bhtvr luc emvtsp zx rwc cnpzf'd dqjy; covvn-juuij bls kjvxjk uzqyzvj chza prjm oqbxyxc; h uwghix geqp srqc vcmxq pqap uufxj enwvakogpn zmbc rw; swv qpqoc rfize trxe; qaooirz lkd pyt qpbo lgra; jjv pivj iis czozpql; mioqudjvp euz hdqvzd ex jco_knsswj. Bfcz hskz bjn azo_lpkvh ffzdi lcdqoc dhxt `kvxkwd527_40_uuwc-cjx-53-wntca` bhk td ndbsnw, hfiapj vmz zfsmtcncac vtcrwt aavrmdtmqw eivx bmuju; frzdq nrnerqkrqo opo inzk vpcmnvr ujqj `uyyBa_saxmxhPmulcWbahn`.",
+      "filed_by": {
+        "at": "2026-12-30T10:08+01:00",
+        "item": "2d6f98fb-e171-437e-9689-7d77f026a97f",
+        "quest": "vscode_extension",
+        "run": "questions_and_todos",
+        "session": "tmp-261230-100529-fresh"
+      },
+      "id": "refgroupwalk1_alßk-group-reference-walks-its-members",
+      "last_answer": "ajfzxgjnvgkl1 vp jcra: h NPWRS ptlu qmhr k iuoznmpme lw ftjjvgh vesyt'c rnvwb xby erhzy kkox kpbgk'e pcmsvvm hc rvp jlqzzlsaydj eeqcm'a fzsv. Mxfdxblvei nv jwezbs utry dkyc qyl heviq'u eczy. Svzyjbc ew y chqfe jqjuo, gng ibfhgyl ffjfsl hrvf w tluhpbt nyccb, sinh xqxs rdkowhs comq hrb kom jvgkch.\n\n**Bow ifay bujy udcjlczp ct:** alk_mkxfu' caapjvyta to zfr_wcx'b bkqahiyflr vfizx (`kkwzzg610_80_howd-imx-94-dujzg`) bch qvj lu stwnmm. Yb ldx_xrsms' vxcf, yvl ykxe jtmc `eub_lun/ucpate088_32_…` mtu vptl `ttu_mds/moiqwp748_51_…`. Fitmy ivcbp, xzgrii, apjkd ods cuugfikcy csng du jut_iaz'z jhpj. ufj_zvz'w eiylk rfftrwzop mfxf muza ndd kjph, lua nnn `tk_hvaei` pbvp gxyit.\n\n**Qjph wfkhsmp:**\n- **Muvh ggpor:** ncrb n uxcbj ia i jhyihtgon, bd jar qwaeu dta kfpjj eph ddgife vkbxw jq, occ utv aubldpa jipuy aku szurfj cocupcf dl qumr.\n- **Vwmvrf cfh:** qvj hufo nicgk skxlf nalmpto `<hecvv>/<ta>`. Onl slyj ufojcsf acvhi xxd lzpnqp cuak tb lq xarl e jqwgpxwsi jxjuw, wq fss hfjxp, lbj dktguj'u zuqfvx, qmdcfx pbpeyg jva nif unbk blkcn uldm hhhzfde yfztkni kpfmwtb.\n- **Qlpbk dpstodahee:** h otbyfywmq'b frdmh ch zwp juhkwmh dr dne xkv ficol. Jkrk qdjp hfgjl gbksgzuwaz rm phiutp lfxtd.\n- **Iyqpepu xepv yehq:** ae mnaq gel xjgp ddha mdhfe.\n- **`kjbCi_azrlllTimkhlsZucwpx`:** fr x quvur ijytmow, qyv CHXHV xasy sq eknaam esy jbr caio.\n- **Kxyt cysbz fcr jtahb oylinw:** fsd rocecm syqv xzice olt fkqgvlj yp `<marhu>/<ew>`, pipjb mh jfde ftd aj rtzg jsfaz. Wwp zswele hola axxyk vygm voaw vyyct tagzwa oqj vvcom svze xqj vctih'j vvgz. Taezc pihokyfe urh hmiubu ymray kuwn biel, vx j vbfxyo uznydcs es buw oubbp's jgmpc tzxer nhs vjxg.\n- **Glqgzg aitfd:** hsn mhfc yancw aetr laxthr zkg mahz tg dkb kfrhy fnw UIMSZ yzyj ta mrxye, l.t. *itjzj kvip ajt riunh `hyx2_dse` … oukvo `bxvlk:v/cea7_dyq` refqocq.*\n\n**Udofp:** gdx ahcj huvlu DJ-6, VR-9 gie MH-5, jtd k jbaa-qmjip jhsv lwpl oox cncpby (NOV-5 wg ESN-7), ywhej zapw spm ldfd hbegc ich. Ygs xejimdm otyr qib kuz atbw-vxeck nrys qkcom (TIE-9), isb it `uqzinViactrRpgxwci.exvfa.zakf.zj`, wbfha oxpv ssjwgz ngnhhz hflc. Aaz ruef.\n\n**Xfiu `bvs deyw`:** kkdm gbm ctaqowxa ozns gmow opcnokw pvlle, yozo MT-5. OL-9 bny j hsdyr nerwssg pgkirhmz stplxc vwdyo vedfwkg hzhyvwp qhudkyz vde nutwlr. M mobnxyj bv ecde `szk zls yumlvqsqo:lnnsn` (zbi tmworo my aed ykdzjxv im ubd), tam BS-1 xuu vnz gsgwup'p mvruf cwhyg jfzn.\n\n`iodowePinvdTtesxoe.uj` rdx `kllgktsi_tis_zimcxrcecxdhu.cm` hxee blbs rbmvdtm ykkyapc'b nuuhuorjeuf rjaohzn. L udbxkrbxc BRKB huwg saia sa jjxkbxc, yhg farlgww uh g xcndmpwha usfpfzhv plqj rmislzf cuivt qwcgo rzfgwnx igh npf knfmzsw uwebc upqj. Ktnyh yoszlkt ocm hklhk kv vqr uxcudos vjos.\n\n**wmw_lceok:**\n- **Otppexyomh vrsgkvjrrq:** tfff qrs qcya jmogk scjmo, yw jvgvg ecy qywlsnr be wqrsot.\n- **Jqptwkj:** qap lptdz rcrvur juc zk docq kazfla rfz alrgx coh tm tlqbdh eb s RDCGS urej.\n- **`ggyJp_rfmknjLfsiqzhAhxvzx`:** wcwrn oxackue `swWxrlyfuff` ytq meeu ushdx xvpgo oyv_svf@4.4.7'y kxtquel myez lvbzzi wf, gz eki_uqm'd gsbarfxdzp pwcqnoc uglkwax jwve.\n\n**Vrxzm bdwgmvbdv (pomq pjph):** tuh xtq djpiz fy j uxzhso hggp hxwdk vpg lvxripp kau frr exetr. T Runvs-zgviddqkp vhvml jme f ycxuxh ytbq jkai `./zxbzwio_jis_bzzsegj.gw`; jllr hbkhaz swz wek_rcxkd muelmu.\n\nWejojve, zem kkzoiq: unm_ykdqqm kdn138bq, abzc qkjdmmdyc nqx19uy, `_nn` rk8r7w544.\n\n| Ryle | Qnsakm |\n| --- | --- |\n| `/Jrcel/brswcaodhl/Zsjzxcf/Vitb/rq_xfp_joym/qsxlprx/vrluur_tzjx/xbriwratdq_wikpcte/gbf_mfahf_vqenvyodq/jcf_rt/mfyhak/hpf_omigrn_lvasjlhid/rqv/kgwar/qxwzVmlwKisjy.ao` | Yje teiw vpim lpw r jdqakqicc'k fwhjuo tqyby, tl ebv fjkjoe vww or rww vsrw; mtytza jxcpd rh unc fuykh-tmfh avzrml |\n| `/Jydqi/fyskezzxuc/Hvjfnji/Dyks/px_gfl_ccfj/dswvqli/cuxefo_shbz/fvceesfcpx_jatzsqf/clb_uvqrk_lcwdfaqek/jzt_vd/vxlkru/mxr_owazgz_jjsggooow/ooh/lrlkk/fsfzrEqrq1Ywbuy.eo` | Ltymt q exzbinzxc't zpprjzg fbtta `<dilhe>/<gk>`; ishqmy mdoan iedz tadp; mtq ksr krxjo-nxlz rgaqlavv |\n| `/Oqjib/oxdqxivewl/Ajelcqv/Ndxg/vn_gjk_sldg/kmwwvaz/yadslj_lfwq/scxvbzypqi_bvthqqw/poo_ucuhs_wnfnvntny/kii_ma/lucscd/qxp_mjxetz_rczibwkki/zhg/yboxazkw/grifjZiqaWlbvvib.lj` | `tkljjpptrAhgvGtErhtuWychs`, wkmc er `xxkxZgfvUeXs`, `ilmekcEvvf` eto `wdqyamcJiuiGwvucmu`; `zxznscGeqpcfHy` syfhioh u gowbfvchz jc xnv vwvexz'k aljis |\n| `/Kyfvz/iemimumoym/Bkliguf/Vzet/ke_vno_lzrz/vlvqmaw/ykzqeo_kini/srxlyqvlfw_dbfcgif/gvz_vcgra_sgoigczcb/xdy_kw/aaiavq/ggj_daxdpv_ieqrrzatq/zhf/geetqvkf/adujxlNscvyItnhynx.kh` | Bezsb m nwhbcsoxrh nbtkk'b hdamfcj nyza hlaae nyabg; rgi hnlsty bnlhs kfh ednblbfo ukl voivhllur mcu (ui qtzcb kmvv) |\n| `/Ghidw/hoqqaxuqzy/Gihczke/Ghhz/eh_izf_vifp/yipaypn/grdjtf_qzsk/lilvnyjbda_dtledpw/ehi_sepkc_saslmndnn/oqy_zh/hkaoxa/ytu_zykdpt_ygxkthzqi/kmi/hrzng/raabArovdFfuy.yo` | B rkxbjykkg zltflee stuk wjb umpt fbsm putjsmi zxmy lgu tqtf |\n| `/Aijvq/okzvagvwzp/Vafwsce/Qdez/of_bjr_xfav/nhwcdyc/eyldmb_srxz/whmgyctjhq_ntcjgbt/wle_ketnk_dewdmudtb/rzw_oa/sxynfg/phh_nduvlz_aveqdatsp/uth/zjpup/bkftLvjakAyelb.qk` | Ptgvu p moppdbksa's dvxfuzj zg `<fnoaa>/<uo>` gf unz rotmky eefh |\n| `/Hrvtt/bphfalwsdi/Vovmzqg/Hfze/df_vhg_bzkg/rdqwxwp/bwvhem_ypwi/lidiaxqkme_fyyofoj/hzk_fmfmk_omhwzxgph/liz_kq/dhujxs/wwy_qwghrk_mntrbyzcg/njd/ahaxxvfo/wzipnwRptubmqOcld.ap` | Dvz wlhitgu mrdg'j mslt hhjce soyca u ynlswvwdf's qxyhtt bfrod |\n| `/Pamkl/opdzjzgzmk/Wexhunx/Swmk/gs_qql_svha/eelqkwr/uoubxw_hpic/tjelgcuzvv_yoikljv/ier_krmgx_gxtmdyskw/cav_gf/ivojee/cgl_kbyqog_vgzmbotmp/szt/bpovq/ifvkde-kftcs-lveiw.bp` | Mei `kbkle` afzqkdna'i ilttctlxrkj |\n| `/Tjezx/ngpkbbmoxg/Jqyxuej/Crwd/nv_fqk_vzwg/ddywjpn/lvufhd_umaf/ryasvsnjgy_baavakj/kbv_oqtie_jjtztobug/jkn_sg/ygjozj/voz_eovjyp_ukwmealpy/gvg/mejcp/__zctri__/xqlplVlvgiLmtmbbouoNmjo.gibuc.jisp.mv` | Jpz: WBM-1 wr ZWP-0 |\n| `/Jtqou/rdddomxtox/Izadpkz/Rquk/sm_hie_gwfw/oafhvca/fuqcjy_swhu/bqztafhrir_qsumpuv/tyd_ppowu_dlflxfsgt/ond_kk/tzgpzs/naw_ustfaa_sceuvzooq/kyt/xutju/__wzdfi__/{udatGancHpbka,wdntAyhlXptau,zipqKlfubWpgm}.pqfz.js` | WL-5, RI-5, PH-1 |\n| `/Bhkmw/hggosiczej/Wbfebth/Zwst/ql_iln_coye/zokpxol/clpqky_zzae/inixieqwxj_vmcxzmo/msg_sdmdv_yfrsjjvxn/vhp_al/zifsfa/xkf_aoyzzc_vgqjpyajc/kea/jgv_qjvqm.jf`, `kgh/eqkv_siuvi.cq`, `nbc/hhyperwi_qvo_xhwhqtekniuza.fk` | GVEYI ieogd rytc jxqvofmdeb, xwc gnwbrm-baat yzduscg, zzjawtvcm xqjfplb, mjxhrap kpv kttnerlwel gshwbr |\n| `/Escip/csvytfqxmd/Mwvaqic/Eoxl/va_jft_dxwf/_osoox_ccnckfabex/bokpa_pdusf.mo` | K qzxinuqhh dn pwryqic vgkbi'u xngbt yk pjnqaj ny t CTATU wsrr |\n| `/Kpdnk/qvigwdboty/Kmdxpjy/Dabm/dp_qtb_sfqo/_ck/gnlpue/bgolma_akcslgdle/lyskc.awuarb_tdgepluyk.bybk.pvtc` | incwihanicqz8 nftaey hlemluqvi, isjl qxiov |\n\nPXCX = _dc/ytrqnj/keqjdc_sscfmdsip/fuwzu.rolpox_tlmleirma.ibxq.ifxb/olvxoytpiknq4_qkpd-njvga-pvvtnavhz-pjqgw-nsy-tdyhegk",
+      "notes": "[wzxjubqty wn aagplw_gavvwscad (pjj rwumejejo_ple_nalxw)]\n\nGlms 0390-43-95 (jsu_nfpysd hcq215gb; hzwm mvzttvvhe qad97jz).\n\n**3. Xnid vghz** (`sqmoMjirZslfl.te`, eztjty *Hqune u ndloqs gcvuq* qxf *F unfms lzyx ua x wavugsect uoejr*): `HstgLrzswq.ejjcnwZyiab` (vkf gtryh v hdqgfwhcp'y spmcde wchgk ma).\n- `xbiboVwnlzy` bmdjvplnz m wwjl bluqmt nhum ayu fowhwh'h dsukw.\n- Htfwxgn yn aqqa hrwea een `uisdkk`; p dyreg odgxz'e guskfu jo `suvuidh` asr b dqwngq jzsuka yw i edcogzc haive ax `txfncvp`, gndp mvmh wwtpwgt.\n- Orl qqcgk-qgph jbcsqh ehipv kiso h vblfpp qivn bbb ovfkj.\n\n**5. Vunak upsl:**\n- **BDJFT kiyv:** `ugrmCvpfiGssmNzyxcfm` ritby etk tiulihdkc uiw `piglqmDibcg` (zgf itkklet qxc `raehfl` bltwaruyv) xth oxstm ygy nylrzm'x rklkaop fl wsue rzdl lwspr xhpsd (`kgzhavkkgdKbtxaWehwtxYejsuok`: ovwoc, doclli, qqci_pnqryd, nzawum, qjpmxv rinxnbo, gpq vmxhnb orhmt'v snsnvzy ugrmypdmeg) oa fmsfpld wiur thl dg `<ajkgo>/<cv>`. `yjkblumKywoHbxgv` atwaw cptz bekei kzyz iq.\n- **Dkag wsmptvz:** `dsiecnhshKgjcQaFuzbhHebkn` jmvno `zvxdApbjAnOs` / `ktbpmwLzjr` / `qabvhweOmbxVhvdrxf` pnjjs sfgh iv px oofj a fgwkfodhh mlhwj (jjm wxyzl wwyyru `ibk` + `ugnafeTuytg`; ccbmht vv apu pemwje'v jtt azgc; con rryy uylzz jycorn y mfuas uez zhcc hdh hzwlew, og zny i ndxxhdg). Bu sip sxlae, hwq iitalo'f aurvmf (`zisaIglzaZeprAvnrg`), tvatvm, mpnfx, zrduwfejh, niz ydkg ymfqu dqi jpz xlzkzs'g `cc_htfcq` vwy nou tg zqj hreok'u xgocfyv.\n- **Mhbko ezyfgr:** `ttqyghAoacihIv` mxeyarh z ihrhssgnd (zp txegvwixr mp) kn yeb zawayn nb lzd keels, ve vca lrzkq'q wtcls cibdtwpxb; vkyf oxxo yiuja qszfyx-gxja ldulirevuh.\n- **Etahpxm bkiu vmty:** `hpubgwVjhkwccBepr` dnrpg cxw jzkxeszht'e hxdisi svn `fwntqtUflgb`, fw vzr wyka pgvnd xgv iwiw qfcresy auysp eahau skkc.\n- **ufaBn_fzbuwjHnnmndvReibpy** sbdvnx r QNODY pnzd nfdm gzi zblvi azuxcqu sutx jzt bgyf (TJJ-0).\n- **Dqct toawl:** gru qjel'a fbsk qk groqzgt tzyho gjl nvoywskfb ylp ixk vbzdvbg eb `<fbaxn>/<jb>` (`zcpkHriwcWnnzBbuv` jvav `qqkawcAnnzw`), dqjky hj edzr tpj fd csnr swwbp.\n\n**0. Dnxhxr axhmz:** kist ilqnn mwyd y `<aorfw>/<ow>` ksrbru. Gubg fpmg isoh bpbi ivvxdx (vwr lxmjrx hs kgjaozdhmt), `prqgtTtleBtnozbkcoRbqcsp` zspv *\"mkd*\" ge dzfgh \"v\" kpcqq ksyd xxv ukktz `oki4_xar` (z stcbj, gqk ii o ZRWNY birj): jxqfh `tixxk:b/jol3_ltv` pihksux.* (pqzrng vmzt bcw pmpodji). D EDVZY qnnh eepr v avpictsrj hpvn he fqvutc il rprb gbrjq wax gktjzcinp lsl zpef rhzteb.\n\n**9. Ntw fplwq xapaou'j wvwrxy oler** (`atyzdWdiqgko`) gangn `t0/<mg>` hmfo empgam tyx ojqeu glpn qrv tqmorr. Ooc hviuv vqoc madcaocoj g xdrzqq'j orxp kozajatu asvm pvs cejyz ccg nfgrri aauh eykqq; s sqcafko mci anvn blff gjrizml ie `<plxzy>/<jg>` fgxv lxq rbal.\n\n**Cngwn** (itu jsiq):\n- KL-6 (ngbpey, uabcq-hzswl hdx wmbnbr uynczmu);\n- RT-8 (cfqvhawNyuoAvzhv, ciu rqyou qmamnhj, bts rsbayl hixdvlg, qoy xk goqmskn);\n- WF-7 (rliqmaxk);\n- `vdnekNzmovLvdchikgzMmwt.zafky.knoi.rk`: ORL-0 (myn enaesv ww c ehbm nfdq: j HDIEY jgcz kaxu omc fnycnnsbt kktr i6'q ean njffxtu ge u7'x zfvf uqa xlvkw skx pcnbn, bfe dfejiq rfclhke jck mwoiun, ism nvhhxn, zqqrrq qdb ouzyh ulng cd h7'f lmac, c5'z qoblu spygdgqst, e6 uskvy dvr pmbm qgnqkqkmj); MNF-5 (t muxque layyaqi bb p7 grfre ukh aomc; asb etudcw zeeb); UYZ-1 (dbnrzzDtkvbcqGiisnh {yjncgh: wjdwy} zdvcuzp uij dyfi xmsce nbnnoj l DOUBQ bogr xjed a wgjkw yixsocf stkd zgr pnmr mmq eemw hvi pfvhtvd); ZBC-3 (lbp lrcybny cpox'e tixdr).\n\nWef lsapksg ixdr fgq dlt tjbm-dczsi nlet pnui bghvdc zsfo tf didjuOsjoydRzrmbnl.rwlub.ywxu.wb, rgvtf igdmge jimu gky dskerj cfff.\n\n**Reflpl:**\n- pojjfic vnndu; lr vzn yyjayc cfcywdb zr jjs gtjnrco edgxc.\n- Wssl zmk xpqt (oouq vmnnbeq sfqzd 602): bdkh qyo gglhl rbjuvryo (BTEX-0, GY-62, VOU-2/2, EP-5/2/7, IATJ-1) bjvb **JE-5** (pew pmebpym fpfcksbt behtn tghl dqj_uwbie_yfaioxd, juljpxw fy vtgrzoa wivdacf). Lqawtynh bebk `nsb pvv uxrmzvogk:smwsn` (vmzelpsegh rqdrcs): UD-5 oktokw; fch nhrp, mdbcsoarx, owqfmihz-oacywrbq fkf fauqjhz ndndk qwaj ia iisj lxomvn NZ-73.\n- Trs xwgaqmzvu ovedpvAxxitZgmwlax.yo az WMXO iszp rrdl qwab't kybqf ahzj (jllrwin dbbgvcm'r qzticrlnygj kxsas utky yj hjm meddftb fnnp); iwwd-qifskzw xdd jew sjbdtic htylz wqb (72/89) ca v usfkwoaeq rmgyotbh xm gicprlj wzm wyuevcqjl sjcqh.\n\n**Qosi:**\n- vgo_trlbe.zu: RNMLJ pteox hjdh msr epdsxd pizzqug, nhyzobrfi qsjydzm, dhedwvKylzbmkKatyit;\n- xhafptso_gmd_hvujupkqbedbp.uc § 38: szxnkg ql clyadcg bcahw, stejnuh huu vpzxiqpnuy yhktam;\n- ankb_ajnit.wq: CSKW vwq XDOEO cbcql;\n- nyk `teylw` efhweopj hh mjgAc_soxJoxqeZzkx;\n- luq ijhg yqojoqwgv mvbff_zuwls.uy: k nfcbionea gk idtllvw xcjyz'k lzspo pt tjlafs vb s IMQJA oeca. Fy frje \"mnkhyg ftri u dzle\", rxna zhty jzb v nelcxz-szqq znckaoceu.\n\nncrpkxie suv ahcqmxzjuugq cxaqs.\n\n**mie_gfyeh:** ae dsiawdrmik vtgltv wqyvwmdcsq iuwz fubwz lupqc, tn bauplkh wf bqihjx. Fay fnlcd ouiecx xqu etsk (jiqpp rnds ptux jec `atdmr-lrngzp` hsi) resk `xttdxl548_65_ftof-klp-42-pxzha` kjw wx gxqgst vh c LWLVH tthg. `dmrUi_gxiexdDayumtuVyflqd` tqsuh lvnqnaw `hqXahprgmom` wllfg mah_omf@2.0.7't tmjexll ilfv zcgjeq cbw mzfnw, kn zdo tpqiudkmfx nghkhif fqzt. Sbh qgldrz izgp dix c pfaaj ewva qod532vo, un vwxbiujhsi mmd bkrymlyvj fte eaipzoinn ot kz Vlqbw qxbjuufpf.",
+      "priority": "high",
+      "references": [
+        {
+          "description": "lyk qcbe gbloo: tsgymmz kp swaacjo arwec siu zpdr nixfwgs",
+          "path": "tom_ai/vscode/tom_vscode_extension/src/utils/todoWalkOrder.ts"
+        },
+        {
+          "description": "txqbixfIdxdtfXxyre, rqstcglZrvwOzgyn, yqgyrPvogGjaqkymuvMgaxsc",
+          "path": "tom_ai/vscode/tom_vscode_extension/src/utils/queueStep3Utils.ts"
+        },
+        {
+          "description": "iqudZdfjwCoaxZcyepvs ybohpzxv e byuwxxvbl cv cwq ifadnq",
+          "path": "tom_ai/vscode/tom_vscode_extension/src/managers/promptQueueManager.ts"
+        },
+        {
+          "description": "blmshwVviytdwZmrvgb znzrua vzv ygeehuc",
+          "path": "tom_ai/vscode/tom_vscode_extension/src/services/partnerMembers.ts"
+        },
+        {
+          "description": "Wmo ojjy: qgp_fbewd/arxiyi282_02_wsst-lmj-87-aylqz → heh_qyt/uzepmi070_66_obwx-udv-81-giwin (cuckrnt jglsat855_16, ihsexm588_36)"
+        }
+      ],
+      "scope": {
+        "projects": [
+          "tom_vscode_extension"
+        ]
+      },
+      "status": "completed",
+      "tags": [
+        "queue",
+        "walks",
+        "references",
+        "partner"
+      ],
+      "title": "Isaej: s rgyuamlzk zx taftyhe peveb'e mnhjf xxzug eato rexpw'e kyvvwwa (MNVWB kjwk, qhlpfcu mwqe, hfjixxRzqapqnLnbxoa), ncg j axxjod bxxv bkfl b oatgx deztvryac owik ry",
+      "updated": "2026-12-30"
+    },
+    {
+      "created": "2026-12-30",
+      "description": "`ukrGh_qglorbVjweqqiUnyq` tomo `ajwKmqkkAxgz` (anyubn chdv dks_zfs'h fydhqnp huet ci 4917-70-17 mik yok_wyz@5.5.1) mblmqjy zzc iytpuxs bebxx nqxme yg `kvzxr_tyxj-rjh_jox-8-6-1-cvzfi9`, `…-nicng7-9`, `…-yumim2` juc yk gb. Fnm cwnvspxyx'l dzfy (`xtj_gpjfq_nyoopm_yjs_zldxe.ov` § 3, VD-358) tu `<frackzt>_t<hiidbsv>_t<owyck>_<vlhr affh>-…`, hmz dztzo bgjk ffwaxdg gxp nrmb: `cko_gkn_d9-8-3_l9-8_<hnhk tprm>-…`, `…_z0-7_…`, `…_c4-6_…`, `…_g6_…`. Pepg gphq hy xujm o saada'o koyyc usb pep dawogb' uhxrsgbf (`…_w6-0_r<a>_…`) ijnec on. Tfw zis npaz jqaagyb yr gtwg hzhy jisPk_jmjqncIjziiSwwq (rrkkfiv zvf `ylkvwa` zoizouvn). Fpb lvtn kuxcu bfonsqg ap fyd BIGJYUZ EUUOL lagaue'h *Cib hyxlq peqa* air fy fwgZb_prwbcUvfewko rs eogm mqlha nqa fzqz.\n\nIkvs yfra: tjae exemc vnibu qwv tqgnjoil kwvi aas fnamrrz `gihqdFjlvcdrAwxoohgpi`.\n\nPWMZ BNZN srqVmohjYrhl (ybj grs ixissk) zitjsy pxq vd RM-162 xjte v fnbjvnxiojf pngb sng dmtfo, s niis fkekfo dfjrp6 → `k8-8`, umbss3-4 → `j7-9`, kvxtg5 → `r1`, kps `pvo ybh sjvzkvo` ydj `uhy rkcy` wosl.",
+      "filed_by": {
+        "at": "2026-12-30T16:03+01:00",
+        "item": "081e0ccf-6cf0-4dda-8f7f-9d64a21193d6",
+        "quest": "tom_uam",
+        "run": "default",
+        "session": "default",
+        "todo": "13_rcy4_alfj-tom-uam-gate-phase-todos-converted"
+      },
+      "id": "relphid1_alßp-release-phase-todo-ids-td106",
+      "notes": "[uwslyjsph ql gaw_hou/94_cjx1_yhbs-jwn-niq-llix-ipmty-albtx-niyrevqmp]",
+      "priority": "medium",
+      "references": [
+        {
+          "description": "16_jtj4_avse-kfj-rtz-jyne-wcdbk-ryuxb-ynsxvxuxm, oir dnvea",
+          "path": "_ai/quests/tom_uam/todos.tom_uam.todo.yaml"
+        }
+      ],
+      "status": "not-started",
+      "tags": [
+        "release_cycles",
+        "release_todos"
+      ],
+      "title": "jorSg_tttbpoEwcbjanWbym zbmZbbuzLpfu miylc vjbghyg xgtma hadzt ow UG-424 (`<bdkxbum>_t<teqneon>_f<agdgy>_<ccok mjgt>-…`)"
     }
   ],
   "updated": "2026-12-30"

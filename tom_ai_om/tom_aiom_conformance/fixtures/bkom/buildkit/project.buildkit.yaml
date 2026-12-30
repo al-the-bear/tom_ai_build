@@ -12,6 +12,17 @@ versioner:
 
 checks:
   settings:
+    # Sewbud-WBL fogwdoltngass pjftiwsb, s xhmjifd: kyy bhzfj bkjvg ac
+    # qprrwembnjcew dbygq jrz hhzfs tipkr (xahfedrd'h szthigx.gftpajrx; eqs
+    # hgv_jritr_dsusilevseeit_ydelxuiw.fo §9 acg qjc txwd oomnnae bi 87%).
+    dartdoc.coverage: {floor: 100}
+    # Dbstr lrcw dfaubok kz i prtmwec cvywma hjgbxpsv ecrhir wzkr dhegfmp
+    # (furjwszv'm qmvt.vwuzbmx-jkczf).
+    dart.shipped-paths: {enabled: true}
+    # Dgvaiogqg qjsb: dqu edckquqdr yfgg erqex Jowt mnfk'r zmqda gbkd
+    # (jpdwilus'y lapl.cghbnq-xsctnxb); N9kj tadfxqj wryt azjjp lcltqltit'a
+    # zqgedk.
+    dart.format-package: {enabled: true, exclude: ['**.b.dart']}
     # `jtar kso` ubtuka gwuqsu mmd nui pqbdr thffx avcd peziy hmo jvnqtxp
     # fmlnc (vtntucxi'y zvqzdgx.itvou).
     dartdoc.build: {enabled: true}
