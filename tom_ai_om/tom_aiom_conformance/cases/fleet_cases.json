@@ -52,6 +52,16 @@
         "code": "typeMismatch",
         "path": "/version"
       }
+    },
+    {
+      "id": "fleet-reject-empty-hosts",
+      "op": "reject",
+      "fixture": "fom/fleet/reject-empty-hosts.yaml",
+      "error": {
+        "code": "minItems",
+        "path": "/hosts"
+      },
+      "description": "a fleet without hosts: only the length keywords refuse it"
     }
   ]
 }

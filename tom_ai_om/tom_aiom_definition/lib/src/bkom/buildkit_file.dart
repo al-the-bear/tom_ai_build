@@ -1909,6 +1909,8 @@ class BuildkitDartEditorBundlerBundlesItem {
   bool? includeAllPackageCompletions;
 }
 
+/// How serious a check's finding is: an error fails the run, a warning and a note do not.
 enum BuildkitCheckSeverity { error, warning, note }
 
+/// The language natures a test runner applies to (a project's nature in the workspace model).
 enum BuildkitRunnerNature { typescript, javascript, python, java, scala, go, rust, cpp, c }

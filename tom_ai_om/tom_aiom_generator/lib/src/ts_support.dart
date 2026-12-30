@@ -247,6 +247,35 @@ export function aiomValues(value: string | undefined, values: readonly string[],
     : [{ code: 'enumValue', path, message: `\${value} is none of \${values.join(', ')}` }];
 }
 
+/** A `minimum` / `maximum` issue when `value` lies below `minimum` or above `maximum`. */
+export function aiomBounds(value: number | undefined, minimum: number | null, maximum: number | null, path: string): AiomIssue[] {
+  const out: AiomIssue[] = [];
+  if (value !== undefined && minimum !== null && value < minimum) out.push({ code: 'minimum', path, message: `\${value} is below \${minimum}` });
+  if (value !== undefined && maximum !== null && value > maximum) out.push({ code: 'maximum', path, message: `\${value} is above \${maximum}` });
+  return out;
+}
+
+/**
+ * A `minLength` / `maxLength` issue when `value` has fewer than `minLength` or more than `maxLength` characters
+ * (Unicode code points, as JSON Schema counts them).
+ */
+export function aiomLength(value: string | undefined, minLength: number | null, maxLength: number | null, path: string): AiomIssue[] {
+  if (value === undefined) return [];
+  const length = [...value].length;
+  const out: AiomIssue[] = [];
+  if (minLength !== null && length < minLength) out.push({ code: 'minLength', path, message: `\${length} characters, fewer than \${minLength}` });
+  if (maxLength !== null && length > maxLength) out.push({ code: 'maxLength', path, message: `\${length} characters, more than \${maxLength}` });
+  return out;
+}
+
+/** A `minItems` / `maxItems` issue when `value` has fewer than `minItems` or more than `maxItems` items. */
+export function aiomItems(value: readonly unknown[] | undefined, minItems: number | null, maxItems: number | null, path: string): AiomIssue[] {
+  const out: AiomIssue[] = [];
+  if (value !== undefined && minItems !== null && value.length < minItems) out.push({ code: 'minItems', path, message: `\${value.length} items, fewer than \${minItems}` });
+  if (value !== undefined && maxItems !== null && value.length > maxItems) out.push({ code: 'maxItems', path, message: `\${value.length} items, more than \${maxItems}` });
+  return out;
+}
+
 /** A location of a concept's file among several: its name beside the storage. */
 export interface AiomLocation extends AiomStorage {
   /** The location's name (`own`, `archived`); null for a concept with one unnamed location. */

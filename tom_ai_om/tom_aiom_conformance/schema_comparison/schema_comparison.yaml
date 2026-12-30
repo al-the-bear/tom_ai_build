@@ -40,30 +40,6 @@ pairs:
         keyword: nullable
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no snapshot file holds a null there
-      - path: /properties/version
-        keyword: minimum
-        reason: >-
-          the vocabulary has no minimum yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
-      - path: /properties/hosts
-        keyword: minItems
-        reason: >-
-          the vocabulary has no minItems yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
-      - path: /properties/hosts/items/properties/hostnames
-        keyword: minItems
-        reason: >-
-          the vocabulary has no minItems yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
-      - path: /properties/hosts/items/properties/hostnames/items
-        keyword: minLength
-        reason: >-
-          the vocabulary has no minLength yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
-      - path: /properties/hosts/items/properties/root
-        keyword: minLength
-        reason: >-
-          the vocabulary has no minLength yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
-      - path: /properties/private_names/items
-        keyword: minLength
-        reason: >-
-          the vocabulary has no minLength yet (03b_agkit5 adds it to tom_om_generator_base, 04a_agkit9 uses it in the fleet definition and removes this entry); every snapshot file satisfies it, so no verdict changes
   - generated: pom/todo_file.schema.json
     handKept: _ai/schemas/yaml/todo.schema.json
     fixtures: [pom/todo]

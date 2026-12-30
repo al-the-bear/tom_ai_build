@@ -513,6 +513,33 @@ class _TsClass {
     return '{ ${members.join(', ')} }';
   }
 
+  /// The checks of [f]'s bounds (`minimum` / `maximum` on a number, `minLength` / `maxLength` on a string,
+  /// `minItems` / `maxItems` on a list and the element length of a list of strings), reached as [v] ([list] for a
+  /// list) at [at]; the same issue codes as the Dart model's.
+  List<String> _boundChecks(ModelField f, String v, String list, String at, String elementType) {
+    final s = f.spec;
+    String n(num? x) => x == null ? 'null' : '$x';
+    final out = <String>[];
+    if (f.isList) {
+      if (s.minItems != null || s.maxItems != null) {
+        out.add('...${_use('aiomItems')}($v, ${n(s.minItems)}, ${n(s.maxItems)}, $at)');
+      }
+      if (elementType == 'String' && (s.itemMinLength != null || s.itemMaxLength != null)) {
+        out.add(
+          '...$list.flatMap((e, i) => ${_use('aiomLength')}(e, ${n(s.itemMinLength)}, ${n(s.itemMaxLength)}, aiomPointer($at, i)))',
+        );
+      }
+    } else if (!f.isMap) {
+      if (elementType == 'String' && (s.minLength != null || s.maxLength != null)) {
+        out.add('...${_use('aiomLength')}($v, ${n(s.minLength)}, ${n(s.maxLength)}, $at)');
+      }
+      if (const {'int', 'num', 'double'}.contains(elementType) && (s.minimum != null || s.maximum != null)) {
+        out.add('...${_use('aiomBounds')}($v, ${n(s.minimum)}, ${n(s.maximum)}, $at)');
+      }
+    }
+    return out;
+  }
+
   String _validate() {
     final checks = <String>[];
     for (final f in cls.fields) {
@@ -521,6 +548,7 @@ class _TsClass {
       final isString = t == 'String';
       final v = 'this.${f.name}';
       final list = _required(f) ? v : '($v ?? [])';
+      checks.addAll(_boundChecks(f, v, list, at, t));
       if (isString && f.spec.pattern != null) {
         checks.add(
           f.isList
@@ -585,7 +613,8 @@ class _TsClass {
       ..writeln()
       ..write(
         _jsDoc(
-          'The record\'s problems (`pattern`, `enumValue`, `keyPattern`, `const`, a conditional rule\'s `rule...`),\n'
+          'The record\'s problems (`pattern`, `enumValue`, `keyPattern`, `const`, `minimum`, `maximum`, `minLength`,\n'
+          '`maxLength`, `minItems`, `maxItems`, a conditional rule\'s `rule...`),\n'
           'each at its field\'s JSON Pointer under `path`.',
           indent: '  ',
         ),
@@ -944,6 +973,40 @@ class _TsTests {
     ];
   }
 
+  /// The validation assertions of [c]'s bounds: a value just outside each bound gives the bound's issue at the
+  /// field's pointer (asserted by its own code, so a pattern on the same field does not count).
+  List<String> _boundTests(ModelClass c) {
+    final out = <String>[];
+    void expectIssue(ModelField f, Object bad, String code, String pointer) {
+      final key = jsonEncode(f.spec.key);
+      final issue = jsonEncode('$code $pointer');
+      out.add(
+        "    assert.deepEqual(${c.name}.fromJson({ ...full, $key: ${jsonEncode(bad)} }).validate().map((i) => `\${i.code} \${i.path}`).filter((x) => x === $issue), [$issue]);",
+      );
+    }
+
+    for (final f in c.fields.where((f) => !f.isOpaque && f.spec.alternatives == null && !f.isMap)) {
+      final s = f.spec;
+      final t = _elementName(f);
+      final pointer = '/${_escape(s.key)}';
+      if (f.isList) {
+        if ((s.minItems ?? 0) >= 1) expectIssue(f, <Object>[], 'minItems', pointer);
+        if (t == 'String') {
+          if (s.maxItems case final max?) expectIssue(f, List.filled(max + 1, 'sample'), 'maxItems', pointer);
+          if ((s.itemMinLength ?? 0) >= 1) expectIssue(f, [''], 'minLength', '$pointer/0');
+          if (s.itemMaxLength case final max?) expectIssue(f, ['x' * (max + 1)], 'maxLength', '$pointer/0');
+        }
+      } else if (t == 'String') {
+        if ((s.minLength ?? 0) >= 1) expectIssue(f, '', 'minLength', pointer);
+        if (s.maxLength case final max?) expectIssue(f, 'x' * (max + 1), 'maxLength', pointer);
+      } else if (t == 'int' || t == 'num' || t == 'double') {
+        if (s.minimum case final min?) expectIssue(f, min - 1, 'minimum', pointer);
+        if (s.maximum case final max?) expectIssue(f, max + 1, 'maximum', pointer);
+      }
+    }
+    return out;
+  }
+
   String _classTests(ModelClass c) {
     final full = _sample(c, full: true, depth: 0);
     final minimal = _sample(c, full: false, depth: 0);
@@ -1022,6 +1085,7 @@ class _TsTests {
           ..add('    }');
       }
     }
+    domains.addAll(_boundTests(c));
     b
       ..writeln()
       ..writeln("  test('validation', () => {")

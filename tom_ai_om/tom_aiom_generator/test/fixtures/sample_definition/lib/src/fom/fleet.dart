@@ -19,7 +19,7 @@ enum ShellKind {
 @Open()
 class FleetFile {
   /// The format version.
-  @Field(required: true)
+  @Field(required: true, minimum: 1, maximum: 9)
   int version = 1;
 
   /// The host that drives fleet runs.
@@ -27,10 +27,11 @@ class FleetFile {
   String? driver;
 
   /// Names never published.
-  @Field(key: 'private_names')
+  @Field(key: 'private_names', minItems: 1, itemMinLength: 1, itemMaxLength: 8)
   List<String>? privateNames;
 
   /// The machines.
+  @Field(minItems: 1)
   List<FleetHost>? hosts;
 }
 
@@ -39,6 +40,10 @@ class FleetHost {
   /// The host's id.
   @Field(required: true, pattern: r'^[a-z][a-z0-9]*$')
   String id = '';
+
+  /// A short alias.
+  @Field(minLength: 2, maxLength: 4)
+  String? alias;
 
   /// Its shell.
   ShellKind? shell;
@@ -52,6 +57,7 @@ class FleetHost {
 
   /// The hosts it reaches, by id.
   @RefersTo(FleetHost)
+  @Field(maxItems: 3)
   List<String>? peers;
 
   /// The repositories cloned on it.

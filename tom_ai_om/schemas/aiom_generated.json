@@ -1,6 +1,6 @@
 {
   "$comment": "Written by aiomgen from tom_aiom_definition. Do not edit.",
-  "definitionHash": "aec2701bc22e93953ed22e48fc88806b928ba4581b3be49b8dd848edf657603c",
+  "definitionHash": "afd907a01d4a1307fc09515773061449652e2c5cc7fee38341136597e417e3ea",
   "schemas": [
     "bkom/build_run_record.schema.json",
     "bkom/buildkit_file.schema.json",

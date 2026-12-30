@@ -284,6 +284,36 @@ List<AiomIssue> aiomValues(String? value, List<String> values, String path) =>
     ? const []
     : [AiomIssue('enumValue', path, '\$value is none of \${values.join(', ')}')];
 
+/// A `minimum` / `maximum` issue when [value] lies below [minimum] or above
+/// [maximum].
+List<AiomIssue> aiomBounds(num? value, num? minimum, num? maximum, String path) => [
+  if (value != null && minimum != null && value < minimum) AiomIssue('minimum', path, '\$value is below \$minimum'),
+  if (value != null && maximum != null && value > maximum) AiomIssue('maximum', path, '\$value is above \$maximum'),
+];
+
+/// A `minLength` / `maxLength` issue when [value] has fewer than [minLength]
+/// or more than [maxLength] characters (Unicode code points, as JSON Schema
+/// counts them).
+List<AiomIssue> aiomLength(String? value, int? minLength, int? maxLength, String path) {
+  if (value == null) return const [];
+  final length = value.runes.length;
+  return [
+    if (minLength != null && length < minLength)
+      AiomIssue('minLength', path, '\$length characters, fewer than \$minLength'),
+    if (maxLength != null && length > maxLength)
+      AiomIssue('maxLength', path, '\$length characters, more than \$maxLength'),
+  ];
+}
+
+/// A `minItems` / `maxItems` issue when [value] has fewer than [minItems] or
+/// more than [maxItems] items.
+List<AiomIssue> aiomItems(List<Object?>? value, int? minItems, int? maxItems, String path) => [
+  if (value != null && minItems != null && value.length < minItems)
+    AiomIssue('minItems', path, '\${value.length} items, fewer than \$minItems'),
+  if (value != null && maxItems != null && value.length > maxItems)
+    AiomIssue('maxItems', path, '\${value.length} items, more than \$maxItems'),
+];
+
 /// A location of a concept's file among several: its [name] beside the
 /// storage.
 class AiomLocation extends AiomStorage {

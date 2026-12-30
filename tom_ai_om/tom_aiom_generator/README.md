@@ -27,6 +27,8 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 | union types (`@UnionOf`) | `Object`, its JSON type checked on read (`typeMismatch`) | the union of the JSON types |
 | maps (`Map<String, T>`) | `Map<String, T>`, the key pattern checked by `validate()` (`keyPattern`) | `Record<string, T>` |
 | constants (`@Field(constValue:)`) | `validate()` reports `const` | the same |
+| bounds (`@Field(minimum:, maximum:, minLength:, maxLength:, minItems:, maxItems:, itemMinLength:, itemMaxLength:)`) | `validate()` reports `minimum`, `maximum` (a number), `minLength`, `maxLength` (a string, in Unicode code points; a list's string elements at their pointers), `minItems`, `maxItems` (a list); the generated TypeScript tests assert each bound | the same |
+| enums | the enum's doc comment on the enum (`The values of <Enum>.` only for an enum the definition leaves undocumented) | the same, on the string union |
 | media types (`@Field(mediaType:)`) | `mediaTypes`, by key | the same, as a static |
 | conditional rules (`@When` on a concept) | `validate()` reports `ruleRequired`, `ruleAbsent`, `rulePattern`, `ruleAlternative`, `ruleRefused`, the message naming the rule | the same |
 | several locations (`@StoredIn` repeated) | `locations` (name, path, base, format, tracked) beside `storage`, and `locate(name, values)` | the same, as statics |

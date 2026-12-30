@@ -727,6 +727,33 @@ class _ClassEmitter {
     return 'AiomRule(${args.join(', ')})';
   }
 
+  /// The checks of [f]'s bounds (`minimum` / `maximum` on a number, `minLength` / `maxLength` on a string,
+  /// `minItems` / `maxItems` on a list and the element length of a list of strings), reached as [v] at [at].
+  List<String> _boundChecks(ModelField f, String v, String at, String elementType) {
+    final s = f.spec;
+    String n(num? x) => x == null ? 'null' : '$x';
+    final out = <String>[];
+    if (f.isList) {
+      if (s.minItems != null || s.maxItems != null) {
+        out.add('...aiomItems($v, ${n(s.minItems)}, ${n(s.maxItems)}, $at)');
+      }
+      if (elementType == 'String' && (s.itemMinLength != null || s.itemMaxLength != null)) {
+        final list = _required(f) ? v : '$v ?? const []';
+        out.add(
+          'for (final (i, e) in ($list).indexed) ...aiomLength(e, ${n(s.itemMinLength)}, ${n(s.itemMaxLength)}, aiomPointer($at, i))',
+        );
+      }
+    } else if (!f.isMap) {
+      if (elementType == 'String' && (s.minLength != null || s.maxLength != null)) {
+        out.add('...aiomLength($v, ${n(s.minLength)}, ${n(s.maxLength)}, $at)');
+      }
+      if (const {'int', 'num', 'double'}.contains(elementType) && (s.minimum != null || s.maximum != null)) {
+        out.add('...aiomBounds($v, ${n(s.minimum)}, ${n(s.maximum)}, $at)');
+      }
+    }
+    return out;
+  }
+
   String _validate() {
     final checks = <String>[];
     for (final f in cls.fields) {
@@ -737,6 +764,7 @@ class _ClassEmitter {
       final isString = elementType == 'String';
       final pattern = f.spec.pattern;
       final values = f.spec.values;
+      checks.addAll(_boundChecks(f, v, at, elementType));
       if (f.isList) {
         final list = _required(f) ? v : '$v ?? const []';
         if (isString && pattern != null) {
@@ -800,6 +828,7 @@ class _ClassEmitter {
     final b = StringBuffer()
       ..writeln()
       ..writeln('  /// The record\'s problems (`pattern`, `enumValue`, `keyPattern`, `const`,')
+      ..writeln('  /// `minimum`, `maximum`, `minLength`, `maxLength`, `minItems`, `maxItems`,')
       ..writeln('  /// the conditional rules\' `rule...` codes), each at its field\'s JSON')
       ..writeln('  /// Pointer under [path]; empty when it is valid.');
     if (checks.isEmpty) {

@@ -22,7 +22,7 @@ enum FleetShell {
 @Open()
 class FleetFile {
   /// Format version of this file: 1 today.
-  @Field(required: true)
+  @Field(required: true, minimum: 1)
   int version = 1;
 
   /// The id of the host fleet runs (tom_full_reconcile*,
@@ -36,7 +36,7 @@ class FleetFile {
 
   /// The machines, in the order fleet runs walk them. One host is enough: a
   /// workspace on one machine lists only that one.
-  @Field(required: true)
+  @Field(required: true, minItems: 1)
   List<FleetHost> hosts = [];
 
   /// Extended regular expressions (grep -E, case-insensitive) of further
@@ -44,7 +44,7 @@ class FleetFile {
   /// the fleet - that tom_release refuses in a published file, besides what it
   /// derives from the hosts (ids, hostnames, SSH users and their networks,
   /// roots, home folder paths).
-  @Field(key: 'private_names')
+  @Field(key: 'private_names', itemMinLength: 1)
   List<String>? privateNames;
 }
 
@@ -60,7 +60,7 @@ class FleetHost {
   /// matches, e.g. `*macbook*` or `buildbox*`. The first host with a matching
   /// pattern is the machine a skill runs on; a `.tom/machine_id` file
   /// overrides it.
-  @Field(required: true)
+  @Field(required: true, minItems: 1, itemMinLength: 1)
   List<String> hostnames = [];
 
   /// A complete `user@address` destination, reachable from the driver (an
@@ -72,7 +72,7 @@ class FleetHost {
 
   /// The Tom root as that host's shell sees it (Git Bash form `/c/...` on
   /// Windows).
-  @Field(required: true)
+  @Field(required: true, minLength: 1)
   String root = '';
 
   /// How a bash command is started there: `bash` (macOS, Linux) or `gitbash`

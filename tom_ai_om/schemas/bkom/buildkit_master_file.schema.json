@@ -255,6 +255,7 @@
       "additionalProperties": false
     },
     "BuildkitCheckSeverity": {
+      "description": "How serious a check's finding is: an error fails the run, a warning and a note do not.",
       "type": "string",
       "enum": [
         "error",
@@ -1724,6 +1725,7 @@
       "additionalProperties": false
     },
     "BuildkitRunnerNature": {
+      "description": "The language natures a test runner applies to (a project's nature in the workspace model).",
       "type": "string",
       "enum": [
         "typescript",

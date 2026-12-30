@@ -8,7 +8,8 @@
   "properties": {
     "version": {
       "description": "Format version of this file: 1 today.",
-      "type": "integer"
+      "type": "integer",
+      "minimum": 1
     },
     "driver": {
       "description": "The id of the host fleet runs (tom_full_reconcile*,\ntom_create_all_binaries) are driven from; it holds an SSH key to every\nother host. The skills name it in their messages and the run report\nnames the host that drove; nothing stops a run started elsewhere, so\n'one driver at a time' is a rule the user keeps.",
@@ -20,7 +21,8 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/FleetHost"
-      }
+      },
+      "minItems": 1
     },
     "private_names": {
       "description": "Extended regular expressions (grep -E, case-insensitive) of further\nnames private to this fleet - a provider's host name, a machine outside\nthe fleet - that tom_release refuses in a published file, besides what it\nderives from the hosts (ids, hostnames, SSH users and their networks,\nroots, home folder paths).",
@@ -29,7 +31,8 @@
         "null"
       ],
       "items": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     }
   },
@@ -53,8 +56,10 @@
           "description": "Shell glob patterns (case-insensitive) the host's `hostname -s`\nmatches, e.g. `*macbook*` or `buildbox*`. The first host with a matching\npattern is the machine a skill runs on; a `.tom/machine_id` file\noverrides it.",
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
         },
         "ssh": {
           "description": "A complete `user@address` destination, reachable from the driver (an\naddress on a VPN, not an ~/.ssh/config alias, so it is the same from\nevery host). Absent on a host that is never reached over SSH (a\nsingle-machine workspace).",
@@ -66,7 +71,8 @@
         },
         "root": {
           "description": "The Tom root as that host's shell sees it (Git Bash form `/c/...` on\nWindows).",
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "shell": {
           "description": "How a bash command is started there: `bash` (macOS, Linux) or `gitbash`\n(Windows: wrapped in Git Bash). Default `bash`.",

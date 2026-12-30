@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../.tom/json-schema/fleet/fleet.schema.json
+# A fleet without hosts: only the length keywords refuse it (hosts needs at least one entry).
+version: 1
+driver: host1
+hosts: []

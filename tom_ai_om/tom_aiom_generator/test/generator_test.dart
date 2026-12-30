@@ -65,6 +65,7 @@ void main() {
           contains('class FleetFile'),
           contains('class FleetHost'),
           contains('enum ShellKind'),
+          contains("/// How a host's shell is started.\nenum ShellKind"),
           contains("import 'wsom.dart';"),
         ),
       );
@@ -129,6 +130,8 @@ void main() {
       allOf(
         contains('export class FleetFile'),
         contains("export type ShellKind = \"bash\" | \"gitbash\";"),
+        // The enum's own doc comment, not a placeholder.
+        contains("/** How a host's shell is started. */"),
         contains("import { RepositoryRef } from './wsom';"),
       ),
     );
@@ -422,6 +425,17 @@ void main() {
     },
   );
 
+  test('AIOMGEN-TS-5: the generated tests assert every bound of a field by its own code', () async {
+    final d = await AiomDefinition.read(om.definition);
+    final tests = emitTypeScript(d).files['tests/generated/fom.test.ts']!;
+    final fleet = tests.substring(tests.indexOf("describe('FleetFile'"), tests.indexOf("describe('FleetHost'"));
+    final host = tests.substring(tests.indexOf("describe('FleetHost'"));
+    expect(fleet, allOf(contains('"minimum /version"'), contains('"maximum /version"'), contains('"minItems /hosts"')));
+    expect(fleet, allOf(contains('"minItems /private_names"'), contains('"minLength /private_names/0"')));
+    expect(fleet, contains('"maxLength /private_names/0"'));
+    expect(host, allOf(contains('"minLength /alias"'), contains('"maxLength /alias"'), contains('"maxItems /peers"')));
+  });
+
   test('AIOMGEN-CMD-1: aiomgen generate and generate --check', () async {
     final generatorDir = Directory.current.path;
     Future<ProcessResult> run(List<String> args) =>
@@ -473,6 +487,14 @@ const _probeOutput = [
   'unknownField /items/0/extra',
   'own,archived quests/q1/items-archived.q1.yaml text/markdown',
   'no location',
+  'maximum at "/version"',
+  'minItems at "/private_names"',
+  'minItems at "/hosts"',
+  'minimum at "/version"',
+  'minLength at "/private_names/0"',
+  'maxLength at "/private_names/1"',
+  'minLength at "/hosts/0/alias"',
+  'maxItems at "/hosts/0/peers"',
 ];
 
 const _tsProbe = r'''
@@ -568,6 +590,14 @@ try {
   Item.locate('elsewhere', { quest: 'q1' });
 } catch {
   console.log('no location');
+}
+for (const json of [
+  { version: 12, private_names: [], hosts: [] },
+  { version: 0, private_names: ['', 'ninechars'], hosts: [{ id: 'a', alias: 'x', peers: ['a', 'b', 'c', 'd'] }] },
+]) {
+  for (const issue of FleetFile.fromJson(json).validate()) {
+    console.log(`${issue.code} at "${issue.path}"`);
+  }
 }
 ''';
 
@@ -678,6 +708,14 @@ void main() {
     Item.locate('elsewhere', {'quest': 'q1'});
   } on ArgumentError {
     print('no location');
+  }
+  for (final json in <Map<String, Object?>>[
+    {'version': 12, 'private_names': <Object?>[], 'hosts': <Object?>[]},
+    {'version': 0, 'private_names': ['', 'ninechars'], 'hosts': [{'id': 'a', 'alias': 'x', 'peers': ['a', 'b', 'c', 'd']}]},
+  ]) {
+    for (final issue in FleetFile.fromJson(json).validate()) {
+      print('${issue.code} at "${issue.path}"');
+    }
   }
 }
 ''';
