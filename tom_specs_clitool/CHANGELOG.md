@@ -2,7 +2,21 @@
 
 ## Unreleased
 
+### Added
+
+- `:spec-backfill` reviews what it carried into the Blueprint before it writes
+  (`lib/src/backfill_review.dart`): a citation of the Blueprint by its own
+  file loses the file element (`REWROTE`), every other mention of the
+  Blueprint is listed (`SELFREF`), and the nearest section above each changed
+  place that holds text of its own is listed for rereading (`REREAD`); with
+  `--json` under `review`. Tom UAM's findings F6 and F14 (tom_specs
+  uamdep100_34).
+
 ### Fixed
+
+- The tests on Tom UAM's real documents read its release layout
+  (`tom_uam/tom_specs/releases/1.0.0/`); since its spec root moved they had
+  been skipped.
 
 - `:gate-release-closure` and `:gate-release-drift` refuse a `--manifest`
   that does not exist with exit `2` and its path, instead of an uncaught

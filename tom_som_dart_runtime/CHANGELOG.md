@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- The document set's `crossReferenceDangling`: a reference field whose
+  registry the document's own roots do not reach (so its instance tier passes
+  the value over) is resolved against the declarations of every document of
+  the set, ids and headlines alike, and a value no document declares is
+  reported where it stands; a place a pair gives the document alone
+  (`detailOnly`) is left to it. The validator's declaration step is shared by
+  both (`specReferenceDeclarations`, `specReferenceValues`,
+  `specRegistryScope`, kept out of the barrel). Tom UAM's finding F11
+  (tom_specs uamdep100_34).
+- `crossCheckAuthorization` reads an operation's callers from its controls:
+  the screens from `callerScreens` (the reference field) and the use cases
+  from `callers`, the preamble's "Called by" line only where they are empty
+  (F12).
 - A place's positions (`spec_place.dart`) are kept per model rather than per
   reflection: every validation makes a reflection of its own, so the second
   validation of a document walked every scope again. No output changes.

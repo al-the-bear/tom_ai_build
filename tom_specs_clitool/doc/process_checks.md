@@ -98,6 +98,27 @@ batch pass, reports each refused document and writes the others, then exits
 What a command removes on purpose, such as a resolved comment, is never a
 loss: the YAML of record still held it when the rendition was made.
 
+## What backfill leaves to the reader
+
+`:spec-backfill` reviews what it carried into the Blueprint before it writes
+(`lib/src/backfill_review.dart`):
+
+- **A citation of the Blueprint by its file** — a code span naming the
+  Blueprint's YAML, its rendition or the older `<stem>.md`, followed by a comma
+  (`` (`tom_uam.sbp.tomspecs.md`, *Business Goals*, `INSC > GOALS`) ``) — loses
+  the file element, since the citation now names a place of the same document
+  (`REWROTE`).
+- **Every other mention of the Blueprint** — its file outside a citation, the
+  word "Blueprint" — is listed for the reader to reword (`SELFREF`): changing
+  prose is a person's decision.
+- **The sections to reread**: for each place the run wrote, the nearest
+  section above it that holds text of its own, once, unless the run wrote that
+  text itself (`REREAD`). A summary or scope text that a decided change below
+  it may have outdated needs judgement, not a count.
+
+With `--json` they are the `review` object: `rewritten`, `selfReferences`
+(`path`, `field`, `kind` `fileName` or `blueprint`, `excerpt`) and `reread`.
+
 ## References written in a text
 
 A text names far more than its reference fields. Two checks resolve what it
@@ -110,7 +131,9 @@ names:
   (`:spec-sync-report`) a bare id of another document's registry and a link
   `[ID](<file>#ID)` resolve against every document of the set
   (`crossProseReferenceDangling`). The rule: `tom_specs_model_rules.md`
-  §6.2.8.
+  §6.2.8. A reference field the instance tier passes over because its
+  registry is another document's is resolved against the set the same way
+  (`crossReferenceDangling`; `tom_specs_model_rules.md` §6.2.1).
 - **Identifiers and REST shapes, warnings.** `:spec-text-references` reads the
   code spans of every value's prose (fenced code and blockquotes left out), and
   the whole text for use-case extensions and REST shapes, and lists what a

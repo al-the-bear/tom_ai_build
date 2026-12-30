@@ -343,7 +343,7 @@ void main() {
   });
 
   group('IMP-4: the real Blueprint (copy)', () {
-    final blueprint = Directory('../../../tom_uam/tom_specs/documents');
+    final blueprint = Directory('../../../tom_uam/tom_specs/releases/1.0.0/documents');
     final yamlFile = File('${blueprint.path}/tom_uam.sbp.tomspecs.yaml');
     final scratch = Directory(
       '../../../ztmp/tom_specs_clitool_spec_checks_imp4',

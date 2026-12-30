@@ -104,10 +104,15 @@ typedef enum {
    * `[ID](<file>#ID)`) that no document of the set declares. The document's
    * own registries are checked by `validate_document`
    * (`danglingProseReference`). */
-  SPEC_SYNC_CODE_CROSS_PROSE_REFERENCE_DANGLING
+  SPEC_SYNC_CODE_CROSS_PROSE_REFERENCE_DANGLING,
+  /* A reference field of a document whose registry the document's own roots
+   * do not reach (so its instance tier skips the value) names an id no
+   * document of the set declares: a value that passes in its own document and
+   * dangles once carried into the one holding the registry. */
+  SPEC_SYNC_CODE_CROSS_REFERENCE_DANGLING
 } SpecSyncCode;
 
-#define SPEC_SYNC_CODE_COUNT 19
+#define SPEC_SYNC_CODE_COUNT 20
 
 /* The code's name as the corpus writes it (`sharedValueDiffers`, ...). */
 const char *spec_sync_code_name(SpecSyncCode code);

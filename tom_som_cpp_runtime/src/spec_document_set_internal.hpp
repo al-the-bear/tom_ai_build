@@ -146,6 +146,11 @@ public:
    * document's registries (`crossProseReferenceDangling`), at `order`;
    * `pairs` (non-null) keeps those of the documents whose root is one. */
   void crossProse(const std::set<std::string>* pairs, std::size_t order);
+  /* Adds the findings of the reference fields a document cannot check alone
+   * (`crossReferenceDangling`), resolved against the declarations of every
+   * document of the set, at `order`; `pairs` (non-null) keeps those of the
+   * documents whose root is one. */
+  void crossReferences(const std::set<std::string>* pairs, std::size_t order);
   /* Lists every value of every document that holds pending change marks. */
   void pendingScan(std::size_t order);
   /* What a marked dry run of deriveFields would do in each document: every

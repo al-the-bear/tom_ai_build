@@ -848,6 +848,134 @@ function _validateOneOfInstances(
 }
 
 /**
+ * What `doc` declares for the reference check: per registry key
+ * (`<SECTIONID>.<formField>` or `<SECTIONID>.@sectionId`) the ids its entries
+ * carry, and per `@sectionId` key the headline of each entry (the source of
+ * the references by name, rule 8). The instance tier resolves a document's
+ * references against its own; the document-set check against those of every
+ * document of the set.
+ */
+export interface SpecReferenceDeclarations {
+  /** Registry key → the ids declared under it. */
+  readonly declared: Map<string, Set<string>>;
+  /** `@sectionId` registry key → entry id → headline. */
+  readonly headlines: Map<string, Map<string, string>>;
+}
+
+/** The reference declarations of `doc` ({@link SpecReferenceDeclarations}). */
+export function specReferenceDeclarations(
+  refl: SpecReflection,
+  doc: SpecDocument,
+): SpecReferenceDeclarations {
+  return _referenceDeclarations(refl, doc, _resolvedForms(refl, doc));
+}
+
+function _referenceDeclarations(
+  refl: SpecReflection,
+  doc: SpecDocument,
+  forms: _ResolvedForm[],
+): SpecReferenceDeclarations {
+  const declared = new Map<string, Set<string>>();
+  const declare = (key: string, value: string): void => {
+    let set = declared.get(key);
+    if (set === undefined) {
+      set = new Set<string>();
+      declared.set(key, set);
+    }
+    set.add(value);
+  };
+  // The headlines of the entries of each `@sectionId` registry: id → headline.
+  const headlines = new Map<string, Map<string, string>>();
+  for (const form of forms) {
+    const sectionId = form.cls.sectionId;
+    if (!sectionId) {
+      continue;
+    }
+    for (const ff of form.field.formFields) {
+      const value = _typedValue(doc.formField(form.path, ff.name), ff);
+      if (value === null || value === undefined || value.trim() === '') {
+        continue;
+      }
+      declare(`${sectionId}.${ff.name}`, value.trim());
+    }
+  }
+
+  // 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
+  // The key is the *element class's* section id, not the `-LST` container's: a
+  // target names the entry, so `FRE.@sectionId` reads as "an id of some
+  // functional-requirement entry".
+  for (const listPath of _sorted(doc.listPaths)) {
+    const listRes = refl.resolve(listPath);
+    const listField = listRes ? listRes.field : null;
+    const pattern = listField ? listField.sectionIdPattern : null;
+    const stem = listField
+      ? listField.name
+      : (listPath.split('/').pop() as string);
+    const items = doc.listItems(listPath);
+    for (let i = 0; i < items.length; i++) {
+      const itemRes = refl.resolve(items[i]);
+      const elementClass = itemRes ? itemRes.targetClass : null;
+      const sectionId = elementClass ? elementClass.sectionId : null;
+      if (!sectionId) {
+        continue;
+      }
+      const id = effectiveListItemSectionId(doc.itemSectionId(items[i]), pattern, i + 1, stem);
+      const key = `${sectionId}.${K_SECTION_ID_SLOT}`;
+      declare(key, id);
+      let byId = headlines.get(key);
+      if (byId === undefined) {
+        byId = new Map<string, string>();
+        headlines.set(key, byId);
+      }
+      byId.set(id, applyInlineMarksText(doc.headline(items[i]) ?? '', { accept: false }));
+    }
+  }
+
+  return { declared, headlines };
+}
+
+/**
+ * One filled reference field of a document: the form's path, its field and its
+ * value as the reference check reads it.
+ */
+export interface SpecReferenceValue {
+  readonly path: string;
+  readonly field: FormFieldSpec;
+  readonly value: string;
+}
+
+/** Every filled reference (`refersTo`) form field of `doc`, in path order. */
+export function specReferenceValues(refl: SpecReflection, doc: SpecDocument): SpecReferenceValue[] {
+  const out: SpecReferenceValue[] = [];
+  for (const form of _resolvedForms(refl, doc)) {
+    for (const ff of form.field.formFields) {
+      if (ff.refersTo.length === 0) {
+        continue;
+      }
+      const v = _typedValue(doc.formField(form.path, ff.name), ff);
+      if (v === null || v === undefined || v.trim() === '') {
+        continue;
+      }
+      out.push({ path: form.path, field: ff, value: v });
+    }
+  }
+  return out;
+}
+
+/**
+ * The registry section ids in scope for `doc` ({@link _registryScope}): those
+ * of every class its roots reach.
+ */
+export function specRegistryScope(refl: SpecReflection, doc: SpecDocument): Set<string> {
+  return _registryScope(refl, doc);
+}
+
+/** The section id of the registry a `refersTo` target names. */
+export function specRegistrySectionId(target: string): string {
+  return _registrySectionId(target);
+}
+
+/**
  * The section id part of a registry key written `<SECTIONID>.<slot>`. A key with
  * no dot is malformed — the static tier reports it — and is treated whole here
  * so it simply fails to match any section id.
@@ -941,61 +1069,7 @@ function _validateReferenceInstances(
   const forms = _resolvedForms(refl, doc);
 
   // 1. Declare.
-  const declared = new Map<string, Set<string>>();
-  const declare = (key: string, value: string): void => {
-    let set = declared.get(key);
-    if (set === undefined) {
-      set = new Set<string>();
-      declared.set(key, set);
-    }
-    set.add(value);
-  };
-  // The headlines of the entries of each `@sectionId` registry: id → headline.
-  const headlines = new Map<string, Map<string, string>>();
-  for (const form of forms) {
-    const sectionId = form.cls.sectionId;
-    if (!sectionId) {
-      continue;
-    }
-    for (const ff of form.field.formFields) {
-      const value = _typedValue(doc.formField(form.path, ff.name), ff);
-      if (value === null || value === undefined || value.trim() === '') {
-        continue;
-      }
-      declare(`${sectionId}.${ff.name}`, value.trim());
-    }
-  }
-
-  // 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
-  // The key is the *element class's* section id, not the `-LST` container's: a
-  // target names the entry, so `FRE.@sectionId` reads as "an id of some
-  // functional-requirement entry".
-  for (const listPath of _sorted(doc.listPaths)) {
-    const listRes = refl.resolve(listPath);
-    const listField = listRes ? listRes.field : null;
-    const pattern = listField ? listField.sectionIdPattern : null;
-    const stem = listField
-      ? listField.name
-      : (listPath.split('/').pop() as string);
-    const items = doc.listItems(listPath);
-    for (let i = 0; i < items.length; i++) {
-      const itemRes = refl.resolve(items[i]);
-      const elementClass = itemRes ? itemRes.targetClass : null;
-      const sectionId = elementClass ? elementClass.sectionId : null;
-      if (!sectionId) {
-        continue;
-      }
-      const id = effectiveListItemSectionId(doc.itemSectionId(items[i]), pattern, i + 1, stem);
-      const key = `${sectionId}.${K_SECTION_ID_SLOT}`;
-      declare(key, id);
-      let byId = headlines.get(key);
-      if (byId === undefined) {
-        byId = new Map<string, string>();
-        headlines.set(key, byId);
-      }
-      byId.set(id, applyInlineMarksText(doc.headline(items[i]) ?? '', { accept: false }));
-    }
-  }
+  const { declared, headlines } = _referenceDeclarations(refl, doc, forms);
 
   // The aliases of a field's `@sectionId` registries (rule 8): computed over
   // the union of its targets, so a name two of them carry names neither.

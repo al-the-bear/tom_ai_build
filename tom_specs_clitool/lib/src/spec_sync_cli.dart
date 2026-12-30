@@ -45,6 +45,7 @@ import 'package:tom_som_dart_runtime/spec_checks.dart'
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
+import 'backfill_review.dart';
 import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
 import 'rendition_guard.dart';
 import 'spec_checks_cli.dart' show specDocumentRevision, specRootOf;
@@ -394,12 +395,16 @@ Future<int> runSpecBackfill(
       throw _Refused({'refused': x.toJson()}, '$x');
     }
     final name = set.set.nameOf(set.set.blueprintRoot!)!;
+    // The citations of the Blueprint the carried text now makes are rewritten
+    // before the write; the other mentions and the sections to reread are
+    // listed (backfill_review.dart).
+    final review = reviewBackfill(result, name);
     final write = result.changes.isNotEmpty && !dryRun;
     if (write) {
       set.write(name, result.blueprint, r.option('stage-folder'), onStaged);
     }
     if (r.flag('json')) {
-      o.writeln(jsonEncode(result.toJson()));
+      o.writeln(jsonEncode({...result.toJson(), 'review': review.toJson()}));
     } else {
       for (final c in result.changes) {
         o.writeln(
@@ -412,9 +417,26 @@ Future<int> runSpecBackfill(
           'LEFT     ${l.finding.code.name} ${l.finding.pair} (${l.reason})',
         );
       }
+      for (final w in review.rewritten) {
+        o.writeln(
+          'REWROTE  ${w.path}${w.field == null ? '' : ' ${w.field}'}: '
+          '${w.count} citation(s) of the Blueprint by its file',
+        );
+      }
+      for (final m in review.selfReferences) {
+        o.writeln(
+          'SELFREF  ${m.path}${m.field == null ? '' : ' ${m.field}'}: '
+          '${m.excerpt}',
+        );
+      }
+      for (final p in review.reread) {
+        o.writeln('REREAD   $p');
+      }
       o.writeln(
         'backfill: ${result.changes.length} change(s), '
-        '${result.left.length} left; '
+        '${result.left.length} left, '
+        '${review.selfReferences.length} self-reference(s) to reword, '
+        '${review.reread.length} section(s) to reread; '
         '${write
             ? 'wrote ${set.fileOf(name)}'
             : dryRun

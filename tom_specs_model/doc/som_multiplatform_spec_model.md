@@ -855,7 +855,9 @@ citations and the codec's divs masked as the normalizer masks them (§11.3):
 
 A bare id of a registry the document's roots do not reach, and a link into
 another document, are resolved by the document set
-(`crossProseReferenceDangling`).
+(`crossProseReferenceDangling`), as is a reference field whose registry the
+document's roots do not reach (`crossReferenceDangling`, outside the places a
+pair gives the document alone; `tom_specs_model_rules.md` §6.2.1).
 
 **The shape of a use case (phase 13).** Last, the use cases. They are
 recognised by the model's facts, never by class name: a **step** is a list

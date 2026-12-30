@@ -10,9 +10,10 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:tom_som_dart_runtime/spec_checks.dart';
 
-const _dir = '$_ws/tom_uam/tom_specs/documents';
-const _phase2 = '$_ws/tom_uam/tom_specs/phase2_solution_blueprint';
-const _checks = '$_ws/tom_uam/tom_specs/checks';
+const _dir = '$_ws/tom_uam/tom_specs/releases/1.0.0/documents';
+const _phase2 =
+    '$_ws/tom_uam/tom_specs/releases/1.0.0/phase2_solution_blueprint';
+const _checks = '$_ws/tom_uam/tom_specs/releases/1.0.0/checks';
 
 /// The workspace root, from the package folder `dart test` runs in
 /// (tom_ai/ai_build/tom_specs_clitool).
@@ -80,10 +81,14 @@ void main() {
       if (!_hasRealData) {
         return markTestSkipped(_noRealData);
       }
+      // The check reads the operation's controls reference field
+      // `callerScreens` (F12).
       final broken = _once(
         yaml,
-        '- **Called by:** UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`',
-        '- **Called by:** UC-29, UC-30; screens `PRESETS`',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS, SCREN-ITEM-APPLICATION-DETAIL',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS',
       );
       final r = crossCheckAuthorization(broken, config);
       expect(
@@ -102,9 +107,11 @@ void main() {
       // the inserted or new part is.
       final marked = _once(
         yaml,
-        '- **Called by:** UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`',
-        '- **Called by:** UC-29, UC-30; screens {~~`ROLES-GRANTS`~>`PRESETS`~~}'
-            '{--, `AUDIT`--}{++, `APPLICATION-DETAIL`++}',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS, SCREN-ITEM-APPLICATION-DETAIL',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                {~~SCREN-ITEM-ROLES-GRANTS~>SCREN-ITEM-PRESETS~~}'
+            '{--, SCREN-ITEM-AUDIT--}{++, SCREN-ITEM-APPLICATION-DETAIL++}',
       );
       final r = crossCheckAuthorization(marked, config);
       expect(
@@ -113,11 +120,47 @@ void main() {
       );
       final broken = _once(
         yaml,
-        '- **Called by:** UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`',
-        '- **Called by:** UC-29, UC-30; screens `PRESETS`{--, `APPLICATION-DETAIL`--}',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS, SCREN-ITEM-APPLICATION-DETAIL',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS{--, SCREN-ITEM-APPLICATION-DETAIL--}',
       );
       expect(
         crossCheckAuthorization(broken, config).findings['F called by'],
+        contains(
+          'updatePreset: screen APPLICATION-DETAIL calls it, "Called by" lacks it',
+        ),
+      );
+    });
+
+    test('BCK-1.7: the controls fields are read, the "Called by" line only '
+        'where they are empty (F12)', () {
+      if (!_hasRealData) {
+        return markTestSkipped(_noRealData);
+      }
+      // The prose line alone no longer decides: `callerScreens` still names
+      // the screen.
+      final proseOnly = _once(
+        yaml,
+        '- **Called by:** UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`',
+        '- **Called by:** UC-29, UC-30; screens `PRESETS`',
+      );
+      expect(
+        crossCheckAuthorization(
+          proseOnly,
+          config,
+        ).findings['F called by']!.where((f) => f.startsWith('updatePreset')),
+        isEmpty,
+      );
+      // With both controls fields emptied the line is read.
+      final noFields = _once(
+        proseOnly,
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS, SCREN-ITEM-APPLICATION-DETAIL\n',
+        "callerScreens: ''\n",
+      );
+      expect(
+        crossCheckAuthorization(noFields, config).findings['F called by'],
         contains(
           'updatePreset: screen APPLICATION-DETAIL calls it, "Called by" lacks it',
         ),

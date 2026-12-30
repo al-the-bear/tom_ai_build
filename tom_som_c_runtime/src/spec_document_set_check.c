@@ -12,6 +12,7 @@
 #include "spec_document_set_internal.h"
 #include "spec_links_validator.h"
 #include "spec_prose_references_internal.h"
+#include "spec_reference_declarations_internal.h"
 #include "spec_review_annotations.h"
 #include "spec_section_id.h"
 
@@ -3778,6 +3779,151 @@ static void cross_prose(SpecSetCheck *c, const SomStrList *pairs,
   som_strlist_free(&names);
 }
 
+/* The reference fields a document cannot check alone
+ * (crossReferenceDangling): a `refersTo` field whose target registries are
+ * not all in the document's scope (its instance tier skips it), resolved
+ * against the declarations of every document of the set, ids and headlines
+ * alike. Decidable only when every target registry is in the scope of some
+ * document of the set; others are left alone, and so is a place a pair gives
+ * the document alone (`detailOnly`). */
+static void cross_references(SpecSetCheck *c, const SomStrList *pairs,
+                             size_t order) {
+  SomStrList names;
+  spec_document_set_names(c->set, &names);
+  SomStrList *scopes =
+      (SomStrList *)calloc(names.len ? names.len : 1, sizeof(*scopes));
+  SomStrList set_scope;
+  som_strlist_init(&set_scope);
+  SpecReferenceDeclarations declared;
+  spec_reference_declarations_init(&declared);
+  for (size_t i = 0; i < names.len; i++) {
+    const SpecDocument *doc = spec_document_set_get(c->set, names.items[i]);
+    spec_registry_scope(&c->refl, doc, &scopes[i]);
+    for (size_t k = 0; k < scopes[i].len; k++) {
+      if (!som_strlist_contains(&set_scope, scopes[i].items[k]))
+        som_strlist_push_copy(&set_scope, scopes[i].items[k]);
+    }
+    SpecReferenceDeclarations d;
+    spec_reference_declarations(&c->refl, doc, &d);
+    spec_reference_declarations_merge(&declared, &d);
+    spec_reference_declarations_free(&d);
+  }
+
+  for (size_t ni = 0; ni < names.len; ni++) {
+    const char *name = names.items[ni];
+    const SpecDocument *doc = spec_document_set_get(c->set, name);
+    const char *root = spec_document_set_root_of(c->set, name);
+    const char *pair = name;
+    for (size_t r = 0; r < c->refl.model->roots_len; r++) {
+      const SpecRoot *sr = &c->refl.model->roots[r];
+      if (str_eq(sr->type, root)) {
+        if (has_text(sr->section_id))
+          pair = sr->section_id;
+        break;
+      }
+    }
+    if (!spec_set_in_scope(pairs, pair))
+      continue;
+    const SomStrList *own = &scopes[ni];
+    /* A place the model gives the document alone (`@SyncedWith` detailOnly)
+     * is the document's own, not a value of the Blueprint's registries. */
+    SomStrList local;
+    som_strlist_init(&local);
+    SomMap local_fields;
+    som_map_init(&local_fields);
+    for (size_t pi = 0; pi < c->set->pairs_len; pi++) {
+      const SpecSyncPair *p = &c->set->pairs[pi];
+      if (!str_eq(p->detail_root, root))
+        continue;
+      SomStrList anchors;
+      spec_expand_pattern(doc, p->detail_anchor, &anchors);
+      for (size_t k = 0; k < anchors.len; k++) {
+        SetPlaces skip;
+        places_of(c, doc, p->has_sync ? &p->sync.detail_only : NULL,
+                  anchors.items[k], &skip);
+        strlist_extend(&local, &skip.prefixes);
+        for (size_t f = 0; f < skip.fields.len; f++)
+          set_add(&local_fields, skip.fields.entries[f].key);
+        set_places_free(&skip);
+      }
+      som_strlist_free(&anchors);
+    }
+    SpecReferenceValues values;
+    spec_reference_values(&c->refl, doc, &values);
+    for (size_t vi = 0; vi < values.len; vi++) {
+      const SpecReferenceValue *v = &values.items[vi];
+      const SomStrList *targets = &v->field->refers_to;
+      char *field_key = scat(v->path, "#", v->field->name, NULL);
+      int skipped = som_map_get(&local_fields, field_key) != NULL ||
+                    set_under_any(v->path, &local);
+      free(field_key);
+      if (skipped)
+        continue;
+      int all_own = 1;
+      int all_set = 1;
+      for (size_t t = 0; t < targets->len; t++) {
+        char *rid = spec_registry_section_id(targets->items[t]);
+        if (!som_strlist_contains(own, rid))
+          all_own = 0;
+        if (!som_strlist_contains(&set_scope, rid))
+          all_set = 0;
+        free(rid);
+      }
+      if (all_own) /* its own tier decides */
+        continue;
+      if (!all_set) /* undecidable */
+        continue;
+      const SomMap *aliases =
+          spec_reference_declarations_aliases(&declared, targets);
+      SomMap seen;
+      som_map_init(&seen);
+      const char *seg = v->value;
+      while (1) {
+        const char *comma = strchr(seg, ',');
+        char *piece = comma == NULL ? som_strdup(seg)
+                                    : som_strdup_n(seg, (size_t)(comma - seg));
+        char *id = trim_dup(piece);
+        free(piece);
+        if (id[0] != '\0' && som_map_get(&seen, id) == NULL) {
+          set_add(&seen, id);
+          int resolves = som_map_get(aliases, id) != NULL;
+          for (size_t t = 0; t < targets->len && !resolves; t++)
+            resolves = spec_reference_declarations_has(&declared,
+                                                       targets->items[t], id);
+          if (!resolves) {
+            char *joined = som_strlist_join(targets, ", ");
+            SpecSyncPlace here, there;
+            place_of(c, name, v->path, v->field->name, som_strdup(id), &here);
+            place_of(c, "", "", "", som_strdup(id), &there);
+            cross(c, order, SPEC_SYNC_CODE_CROSS_REFERENCE_DANGLING, pair,
+                  &here, &there,
+                  scat("form field \"", v->field->name, "\" in ", name,
+                       " references \"", id,
+                       "\", which no document of the set declares in ", joined,
+                       NULL));
+            free(joined);
+          }
+        }
+        free(id);
+        if (comma == NULL)
+          break;
+        seg = comma + 1;
+      }
+      som_map_free(&seen);
+    }
+    spec_reference_values_free(&values);
+    som_map_free(&local_fields);
+    som_strlist_free(&local);
+  }
+
+  spec_reference_declarations_free(&declared);
+  som_strlist_free(&set_scope);
+  for (size_t i = 0; i < names.len; i++)
+    som_strlist_free(&scopes[i]);
+  free(scopes);
+  som_strlist_free(&names);
+}
+
 void spec_set_check_cross_checks(SpecSetCheck *c, const SomStrList *pairs,
                                  size_t order) {
   SomStrList names;
@@ -3828,6 +3974,7 @@ void spec_set_check_cross_checks(SpecSetCheck *c, const SomStrList *pairs,
   }
   som_strlist_free(&names);
   cross_prose(c, pairs, order);
+  cross_references(c, pairs, order);
 }
 
 /* ---- the report

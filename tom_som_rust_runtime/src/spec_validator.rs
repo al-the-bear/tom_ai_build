@@ -691,66 +691,10 @@ fn validate_reference_instances(
     let forms = resolved_forms(refl, doc);
 
     // 1. Declare.
-    let mut declared: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    // The headlines of the entries of each `@sectionId` registry: id → headline.
-    let mut headlines: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
-    for form in &forms {
-        if form.cls.section_id.is_empty() {
-            continue;
-        }
-        for ff in &form.field.form_fields {
-            let value = typed_value(doc.form_field_or(&form.path, &ff.name), ff)
-                .trim()
-                .to_string();
-            if value.is_empty() {
-                continue;
-            }
-            declared
-                .entry(format!("{}.{}", form.cls.section_id, ff.name))
-                .or_default()
-                .insert(value);
-        }
-    }
-
-    // 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
-    // The key is the *element class's* section id, not the `-LST` container's: a
-    // target names the entry, so `FRE.@sectionId` reads as "an id of some
-    // functional-requirement entry".
-    let mut list_paths = doc.list_paths();
-    list_paths.sort();
-    for list_path in list_paths {
-        let list_field = refl.resolve(&list_path).and_then(|r| r.field);
-        let pattern = list_field
-            .as_ref()
-            .map(|f| f.section_id_pattern.clone())
-            .unwrap_or_default();
-        let mut stem = list_field
-            .as_ref()
-            .map(|f| f.name.clone())
-            .unwrap_or_default();
-        if stem.is_empty() {
-            stem = list_path
-                .rsplit('/')
-                .next()
-                .unwrap_or(&list_path)
-                .to_string();
-        }
-        for (i, item_path) in doc.list_items(&list_path).iter().enumerate() {
-            let section_id = match refl.resolve(item_path).and_then(|r| r.target_class) {
-                Some(c) if !c.section_id.is_empty() => c.section_id,
-                _ => continue,
-            };
-            let stored = doc.item_section_id(item_path).cloned();
-            let id = effective_list_item_section_id(stored.as_deref(), &pattern, i + 1, &stem);
-            let key = format!("{}.{}", section_id, K_SECTION_ID_SLOT);
-            declared.entry(key.clone()).or_default().insert(id.clone());
-            let headline = doc.headline(item_path).map(String::as_str).unwrap_or("");
-            headlines
-                .entry(key)
-                .or_default()
-                .insert(id, apply_inline_marks_text(headline, false));
-        }
-    }
+    let SpecReferenceDeclarations {
+        declared,
+        headlines,
+    } = reference_declarations(refl, doc, &forms);
 
     // The aliases of a field's `@sectionId` registries (rule 8): computed over
     // the union of its targets, so a name two of them carry names neither.
@@ -1491,6 +1435,143 @@ fn resolved_forms(refl: &SpecReflection, doc: &SpecDocument) -> Vec<FormInstance
         forms.push(FormInstance { path, cls, field });
     }
     forms
+}
+
+/// What `doc` declares for the reference check: per registry key
+/// (`<SECTIONID>.<formField>` or `<SECTIONID>.@sectionId`) the ids its entries
+/// carry, and per `@sectionId` key the headline of each entry (the source of
+/// the references by name, rule 8). The instance tier resolves a document's
+/// references against its own; the document-set check against those of every
+/// document of the set.
+pub(crate) struct SpecReferenceDeclarations {
+    /// Registry key → the ids declared under it.
+    pub declared: BTreeMap<String, BTreeSet<String>>,
+    /// `@sectionId` registry key → entry id → headline.
+    pub headlines: BTreeMap<String, BTreeMap<String, String>>,
+}
+
+/// The reference declarations of `doc` ([`SpecReferenceDeclarations`]).
+pub(crate) fn spec_reference_declarations(
+    refl: &SpecReflection,
+    doc: &SpecDocument,
+) -> SpecReferenceDeclarations {
+    reference_declarations(refl, doc, &resolved_forms(refl, doc))
+}
+
+fn reference_declarations(
+    refl: &SpecReflection,
+    doc: &SpecDocument,
+    forms: &[FormInstance],
+) -> SpecReferenceDeclarations {
+    let mut declared: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    // The headlines of the entries of each `@sectionId` registry: id → headline.
+    let mut headlines: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    for form in forms {
+        if form.cls.section_id.is_empty() {
+            continue;
+        }
+        for ff in &form.field.form_fields {
+            let value = typed_value(doc.form_field_or(&form.path, &ff.name), ff)
+                .trim()
+                .to_string();
+            if value.is_empty() {
+                continue;
+            }
+            declared
+                .entry(format!("{}.{}", form.cls.section_id, ff.name))
+                .or_default()
+                .insert(value);
+        }
+    }
+
+    // 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
+    // The key is the *element class's* section id, not the `-LST` container's: a
+    // target names the entry, so `FRE.@sectionId` reads as "an id of some
+    // functional-requirement entry".
+    let mut list_paths = doc.list_paths();
+    list_paths.sort();
+    for list_path in list_paths {
+        let list_field = refl.resolve(&list_path).and_then(|r| r.field);
+        let pattern = list_field
+            .as_ref()
+            .map(|f| f.section_id_pattern.clone())
+            .unwrap_or_default();
+        let mut stem = list_field
+            .as_ref()
+            .map(|f| f.name.clone())
+            .unwrap_or_default();
+        if stem.is_empty() {
+            stem = list_path
+                .rsplit('/')
+                .next()
+                .unwrap_or(&list_path)
+                .to_string();
+        }
+        for (i, item_path) in doc.list_items(&list_path).iter().enumerate() {
+            let section_id = match refl.resolve(item_path).and_then(|r| r.target_class) {
+                Some(c) if !c.section_id.is_empty() => c.section_id,
+                _ => continue,
+            };
+            let stored = doc.item_section_id(item_path).cloned();
+            let id = effective_list_item_section_id(stored.as_deref(), &pattern, i + 1, &stem);
+            let key = format!("{}.{}", section_id, K_SECTION_ID_SLOT);
+            declared.entry(key.clone()).or_default().insert(id.clone());
+            let headline = doc.headline(item_path).map(String::as_str).unwrap_or("");
+            headlines
+                .entry(key)
+                .or_default()
+                .insert(id, apply_inline_marks_text(headline, false));
+        }
+    }
+
+    SpecReferenceDeclarations {
+        declared,
+        headlines,
+    }
+}
+
+/// One filled reference field of a document: the form's path, its field and
+/// its value as the reference check reads it.
+pub(crate) struct SpecReferenceValue {
+    pub path: String,
+    pub field: FormFieldSpec,
+    pub value: String,
+}
+
+/// Every filled reference (`refersTo`) form field of `doc`, in path order.
+pub(crate) fn spec_reference_values(
+    refl: &SpecReflection,
+    doc: &SpecDocument,
+) -> Vec<SpecReferenceValue> {
+    let mut out = Vec::new();
+    for form in resolved_forms(refl, doc) {
+        for ff in &form.field.form_fields {
+            if ff.refers_to.is_empty() {
+                continue;
+            }
+            let value = typed_value(doc.form_field_or(&form.path, &ff.name), ff);
+            if value.trim().is_empty() {
+                continue;
+            }
+            out.push(SpecReferenceValue {
+                path: form.path.clone(),
+                field: ff.clone(),
+                value,
+            });
+        }
+    }
+    out
+}
+
+/// The registry section ids in scope for `doc` ([`registry_scope`]): those of
+/// every class its roots reach.
+pub(crate) fn spec_registry_scope(refl: &SpecReflection, doc: &SpecDocument) -> BTreeSet<String> {
+    registry_scope(refl, doc)
+}
+
+/// The section id of the registry a `refersTo` target names.
+pub(crate) fn spec_registry_section_id(target: &str) -> &str {
+    registry_section_id(target)
 }
 
 /// The section id part of a registry key written `<SECTIONID>.<slot>`. A key with

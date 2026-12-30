@@ -50,9 +50,14 @@ import {
   SpecValidationError,
   specItemSectionIds,
   specProseValues,
+  specReferenceDeclarations,
+  specReferenceValues,
+  specRegistryScope,
+  specRegistrySectionId,
   specSectionIdNames,
   validateDocument,
 } from './spec_validator';
+import { specReferenceAliases } from './spec_reference_aliases';
 import { specProseReferences } from './spec_value_markdown';
 
 // ---------------------------------------------------------------------------
@@ -165,6 +170,13 @@ export const SpecSyncCode = {
    * (`danglingProseReference`).
    */
   CROSS_PROSE_REFERENCE_DANGLING: 'crossProseReferenceDangling',
+  /**
+   * A reference field of a document whose registry the document's own roots
+   * do not reach (so its instance tier skips the value) names an id no
+   * document of the set declares: a value that passes in its own document and
+   * dangles once carried into the one holding the registry.
+   */
+  CROSS_REFERENCE_DANGLING: 'crossReferenceDangling',
 } as const;
 
 export type SpecSyncCodeValue = (typeof SpecSyncCode)[keyof typeof SpecSyncCode];
@@ -2591,6 +2603,7 @@ export class SpecSetCheck {
       }
     }
     this._crossProse(pairs, order);
+    this._crossReferences(pairs, order);
   }
 
   /**
@@ -2641,6 +2654,104 @@ export class SpecSetCheck {
             this._place(name, v.path, { field: v.field, value: id }),
             this._place(null, '', { value: id }),
             `${where} in ${name} names ${id}, which no document of the set declares`,
+          );
+        }
+      }
+    }
+  }
+
+  /**
+   * The reference fields a document cannot check alone
+   * ({@link SpecSyncCode.CROSS_REFERENCE_DANGLING}): a `refersTo` field whose
+   * target registries are not all in the document's scope (its instance tier
+   * skips it), resolved against the declarations of every document of the
+   * set, ids and headlines alike. Decidable only when every target registry is
+   * in the scope of some document of the set; others are left alone, and so
+   * is a place a pair gives the document alone (`detailOnly`).
+   */
+  private _crossReferences(pairs: Set<string> | null, order: number): void {
+    const set = this.set;
+    const scopes = new Map<string, Set<string>>();
+    const setScope = new Set<string>();
+    for (const name of set.names) {
+      const scope = specRegistryScope(this.refl, set.get(name)!);
+      scopes.set(name, scope);
+      for (const id of scope) setScope.add(id);
+    }
+    const declared = new Map<string, Set<string>>();
+    const headlines = new Map<string, Map<string, string>>();
+    for (const name of set.names) {
+      const d = specReferenceDeclarations(this.refl, set.get(name)!);
+      for (const [k, v] of d.declared) {
+        let into = declared.get(k);
+        if (into === undefined) {
+          into = new Set<string>();
+          declared.set(k, into);
+        }
+        for (const id of v) into.add(id);
+      }
+      for (const [k, v] of d.headlines) {
+        let into = headlines.get(k);
+        if (into === undefined) {
+          into = new Map<string, string>();
+          headlines.set(k, into);
+        }
+        for (const [id, h] of v) into.set(id, h);
+      }
+    }
+    const aliasCache = new Map<string, Map<string, string>>();
+    for (const name of set.names) {
+      const doc = set.get(name)!;
+      const pair =
+        this.refl.model.roots.find((r) => r.type === set.rootOf(name))!.sectionId ?? name;
+      if (pairs !== null && !pairs.has(pair)) continue;
+      const own = scopes.get(name)!;
+      // A place the model gives the document alone (`@SyncedWith` detailOnly)
+      // is the document's own, not a value of the Blueprint's registries.
+      const local: string[] = [];
+      const localFields = new Set<string>();
+      for (const p of set.pairs) {
+        if (p.detailRoot !== set.rootOf(name)) continue;
+        for (const anchor of this.expand(doc, p.detailAnchor)) {
+          const skip = this.places(doc, p.sync !== null ? p.sync.detailOnly : [], anchor);
+          local.push(...skip.prefixes);
+          for (const f of skip.fields) localFields.add(f);
+        }
+      }
+      for (const r of specReferenceValues(this.refl, doc)) {
+        if (localFields.has(`${r.path}#${r.field.name}`) || SpecSetCheck.underAny(r.path, local)) {
+          continue;
+        }
+        const targets = r.field.refersTo;
+        const registries = targets.map((t) => specRegistrySectionId(t));
+        if (registries.every((id) => own.has(id))) continue; // its own tier decides
+        if (!registries.every((id) => setScope.has(id))) continue; // undecidable
+        const key = targets.join(',');
+        let aliases = aliasCache.get(key);
+        if (aliases === undefined) {
+          const union = new Map<string, string>();
+          for (const t of targets) {
+            for (const [id, h] of headlines.get(t) ?? []) union.set(id, h);
+          }
+          aliases = specReferenceAliases(union);
+          aliasCache.set(key, aliases);
+        }
+        const seen = new Set<string>();
+        for (const segment of r.value.split(',')) {
+          const id = segment.trim();
+          if (id === '' || seen.has(id)) continue;
+          seen.add(id);
+          if (targets.some((t) => declared.get(t)?.has(id) ?? false) || aliases.has(id)) {
+            continue;
+          }
+          this._cross(
+            order,
+            SpecSyncCode.CROSS_REFERENCE_DANGLING,
+            pair,
+            this._place(name, r.path, { field: r.field.name, value: id }),
+            this._place(null, '', { value: id }),
+            `form field "${r.field.name}" in ${name} references "${id}", which no ` +
+              `document of the set declares in ${targets.join(', ')}`,
           );
         }
       }

@@ -11,6 +11,7 @@
 #include "spec_place.h"
 #include "spec_prose_references_internal.h"
 #include "spec_reference_aliases_internal.h"
+#include "spec_reference_declarations_internal.h"
 #include "spec_reflection.h"
 #include "spec_review_annotations.h"
 #include "spec_section_id.h"
@@ -157,74 +158,55 @@ static const char *case_constant(const char *token) {
   return dot != NULL ? dot + 1 : token;
 }
 
-/* ---- registry map (key → set of declared values) ------------------------- */
+/* ---- reference declarations (key → set of declared values) -------------- */
 
-typedef struct {
-  char *key;
-  SomStrList values;
-} RegEntry;
-
-typedef struct {
-  RegEntry *items;
-  size_t len;
-  size_t cap;
-} RegMap;
-
-static void reg_map_init(RegMap *m) {
-  m->items = NULL;
-  m->len = 0;
-  m->cap = 0;
+void spec_reference_declarations_init(SpecReferenceDeclarations *d) {
+  d->declared = NULL;
+  d->declared_len = 0;
+  d->declared_cap = 0;
+  d->headlines.items = NULL;
+  d->headlines.len = 0;
+  d->headlines.cap = 0;
+  d->alias_cache.items = NULL;
+  d->alias_cache.len = 0;
+  d->alias_cache.cap = 0;
 }
 
-static void reg_map_add(RegMap *m, const char *key, const char *value) {
-  for (size_t i = 0; i < m->len; i++) {
-    if (strcmp(m->items[i].key, key) == 0) {
-      set_add(&m->items[i].values, value);
+static void declarations_add(SpecReferenceDeclarations *d, const char *key,
+                             const char *value) {
+  for (size_t i = 0; i < d->declared_len; i++) {
+    if (strcmp(d->declared[i].key, key) == 0) {
+      set_add(&d->declared[i].values, value);
       return;
     }
   }
-  if (m->len == m->cap) {
-    m->cap = m->cap ? m->cap * 2 : 8;
-    m->items = (RegEntry *)realloc(m->items, m->cap * sizeof(RegEntry));
+  if (d->declared_len == d->declared_cap) {
+    d->declared_cap = d->declared_cap ? d->declared_cap * 2 : 8;
+    d->declared = (SpecRefRegistryEntry *)realloc(
+        d->declared, d->declared_cap * sizeof(SpecRefRegistryEntry));
   }
-  m->items[m->len].key = som_strdup(key);
-  som_strlist_init(&m->items[m->len].values);
-  som_strlist_push_copy(&m->items[m->len].values, value);
-  m->len++;
+  d->declared[d->declared_len].key = som_strdup(key);
+  som_strlist_init(&d->declared[d->declared_len].values);
+  som_strlist_push_copy(&d->declared[d->declared_len].values, value);
+  d->declared_len++;
 }
 
-static int reg_map_has(const RegMap *m, const char *key, const char *value) {
-  for (size_t i = 0; i < m->len; i++) {
-    if (strcmp(m->items[i].key, key) == 0) {
-      return som_strlist_contains(&m->items[i].values, value);
+int spec_reference_declarations_has(const SpecReferenceDeclarations *d,
+                                    const char *key, const char *id) {
+  for (size_t i = 0; i < d->declared_len; i++) {
+    if (strcmp(d->declared[i].key, key) == 0) {
+      return som_strlist_contains(&d->declared[i].values, id);
     }
   }
   return 0;
-}
-
-static void reg_map_free(RegMap *m) {
-  for (size_t i = 0; i < m->len; i++) {
-    free(m->items[i].key);
-    som_strlist_free(&m->items[i].values);
-  }
-  free(m->items);
-  reg_map_init(m);
 }
 
 /* ---- keyed string maps (key → SomMap) ------------------------------------ */
 
 /* The headlines of each `@sectionId` registry (key → id → headline), and the
    aliases computed over a field's targets (joined targets → name → id). */
-typedef struct {
-  char *key;
-  SomMap map;
-} KeyedMap;
-
-typedef struct {
-  KeyedMap *items;
-  size_t len;
-  size_t cap;
-} KeyedMaps;
+typedef SpecRefKeyedMap KeyedMap;
+typedef SpecRefKeyedMaps KeyedMaps;
 
 static void keyed_maps_init(KeyedMaps *m) {
   m->items = NULL;
@@ -288,6 +270,39 @@ static const SomMap *aliases_of(KeyedMaps *cache, const KeyedMaps *headlines,
   }
   free(key);
   return hit;
+}
+
+const SomMap *spec_reference_declarations_aliases(SpecReferenceDeclarations *d,
+                                                  const SomStrList *targets) {
+  return aliases_of(&d->alias_cache, &d->headlines, targets);
+}
+
+void spec_reference_declarations_merge(SpecReferenceDeclarations *into,
+                                       const SpecReferenceDeclarations *from) {
+  for (size_t i = 0; i < from->declared_len; i++) {
+    const SpecRefRegistryEntry *e = &from->declared[i];
+    for (size_t k = 0; k < e->values.len; k++) {
+      declarations_add(into, e->key, e->values.items[k]);
+    }
+  }
+  for (size_t i = 0; i < from->headlines.len; i++) {
+    const SomMap *h = &from->headlines.items[i].map;
+    SomMap *to = keyed_maps_put(&into->headlines, from->headlines.items[i].key);
+    for (size_t k = 0; k < h->len; k++) {
+      som_map_set(to, h->entries[k].key, h->entries[k].val);
+    }
+  }
+}
+
+void spec_reference_declarations_free(SpecReferenceDeclarations *d) {
+  for (size_t i = 0; i < d->declared_len; i++) {
+    free(d->declared[i].key);
+    som_strlist_free(&d->declared[i].values);
+  }
+  free(d->declared);
+  keyed_maps_free(&d->headlines);
+  keyed_maps_free(&d->alias_cache);
+  spec_reference_declarations_init(d);
 }
 
 /* ---- phase 4: @OneOf/@Case instances (csmb6) ----------------------------- */
@@ -577,34 +592,18 @@ static void form_instances_free(FormInstance *forms, size_t len) {
   free(forms);
 }
 
-/* Instance-tier cross-registry reference check (csrb3): every id written into a
-   `refersTo` form field must be declared by some entry of one of its target
-   registries *in this document*. Two sweeps over the document's form sections
-   (declare, then resolve), so it costs one extra walk rather than a resolve per
-   reference. An empty value is not a dangling reference — it means "not filled
-   in yet", the schema-completeness concern this validator leaves to its
-   caller. */
-static void validate_reference_instances(const SpecReflection *refl,
-                                         const SpecDocument *doc,
-                                         SpecValidationErrors *out) {
-  SomStrList scope;
-  registry_scope(refl, doc, &scope);
-
-  /* Resolve every form path once; both sweeps read the same resolutions. */
-  FormInstance *forms = NULL;
-  size_t forms_len = 0;
-  resolved_forms(refl, doc, &forms, &forms_len);
-
-  RegMap declared;
-  reg_map_init(&declared);
-  /* The headlines of the entries of each `@sectionId` registry: id → headline.
-   */
-  KeyedMaps headlines;
-  keyed_maps_init(&headlines);
-  KeyedMaps alias_cache;
-  keyed_maps_init(&alias_cache);
-
-  /* 1. Declare: every form instance contributes `<SECTIONID>.<formField>`. */
+/* What `doc` declares for the reference check, from its resolved `forms`:
+   per registry key the ids its entries carry, and per `@sectionId` key the
+   headline of each entry (the source of the references by name, rule 8). The
+   instance tier resolves a document's references against its own; the
+   document-set check against those of every document of the set. `*out`
+   initialised here. */
+static void reference_declarations(const SpecReflection *refl,
+                                   const SpecDocument *doc,
+                                   const FormInstance *forms, size_t forms_len,
+                                   SpecReferenceDeclarations *out) {
+  spec_reference_declarations_init(out);
+  /* Every form instance contributes `<SECTIONID>.<formField>`. */
   for (size_t i = 0; i < forms_len; i++) {
     const char *section_id = forms[i].cls->section_id;
     if (section_id == NULL || section_id[0] == '\0') {
@@ -626,7 +625,7 @@ static void validate_reference_instances(const SpecReflection *refl,
         som_buf_puts(&kb, ".");
         som_buf_puts(&kb, ff->name);
         char *key = som_buf_take(&kb);
-        reg_map_add(&declared, key, value);
+        declarations_add(out, key, value);
         free(key);
       }
       free(value);
@@ -681,17 +680,110 @@ static void validate_reference_instances(const SpecReflection *refl,
       som_buf_puts(&kb, element_class->section_id);
       som_buf_puts(&kb, "." SPEC_SECTION_ID_SLOT);
       char *key = som_buf_take(&kb);
-      reg_map_add(&declared, key, item_id);
+      declarations_add(out, key, item_id);
       const char *headline = spec_document_headline(doc, item_path);
       char *applied =
           spec_apply_inline_marks_text(headline != NULL ? headline : "", 0);
-      som_map_set(keyed_maps_put(&headlines, key), item_id, applied);
+      som_map_set(keyed_maps_put(&out->headlines, key), item_id, applied);
       free(applied);
       free(key);
       free(item_id);
     }
   }
   som_strlist_free(&list_paths);
+}
+
+void spec_reference_declarations(const SpecReflection *refl,
+                                 const SpecDocument *doc,
+                                 SpecReferenceDeclarations *out) {
+  FormInstance *forms = NULL;
+  size_t forms_len = 0;
+  resolved_forms(refl, doc, &forms, &forms_len);
+  reference_declarations(refl, doc, forms, forms_len, out);
+  form_instances_free(forms, forms_len);
+}
+
+void spec_reference_values(const SpecReflection *refl, const SpecDocument *doc,
+                           SpecReferenceValues *out) {
+  out->items = NULL;
+  out->len = 0;
+  out->cap = 0;
+  FormInstance *forms = NULL;
+  size_t forms_len = 0;
+  resolved_forms(refl, doc, &forms, &forms_len);
+  for (size_t i = 0; i < forms_len; i++) {
+    for (size_t j = 0; j < forms[i].field->form_fields_len; j++) {
+      const FormFieldSpec *ff = &forms[i].field->form_fields[j];
+      if (ff->refers_to.len == 0) {
+        continue;
+      }
+      char *raw = typed_value(
+          spec_document_form_field(doc, forms[i].path, ff->name), ff);
+      if (raw == NULL) {
+        continue;
+      }
+      char *trimmed = trim_dup(raw);
+      int empty = trimmed[0] == '\0';
+      free(trimmed);
+      if (empty) {
+        free(raw);
+        continue;
+      }
+      if (out->len == out->cap) {
+        out->cap = out->cap ? out->cap * 2 : 8;
+        out->items = (SpecReferenceValue *)realloc(
+            out->items, out->cap * sizeof(SpecReferenceValue));
+      }
+      out->items[out->len].path = som_strdup(forms[i].path);
+      out->items[out->len].field = ff;
+      out->items[out->len].value = raw;
+      out->len++;
+    }
+  }
+  form_instances_free(forms, forms_len);
+}
+
+void spec_reference_values_free(SpecReferenceValues *v) {
+  for (size_t i = 0; i < v->len; i++) {
+    free(v->items[i].path);
+    free(v->items[i].value);
+  }
+  free(v->items);
+  v->items = NULL;
+  v->len = 0;
+  v->cap = 0;
+}
+
+void spec_registry_scope(const SpecReflection *refl, const SpecDocument *doc,
+                         SomStrList *out) {
+  registry_scope(refl, doc, out);
+}
+
+char *spec_registry_section_id(const char *target) {
+  return registry_section_id(target);
+}
+
+/* Instance-tier cross-registry reference check (csrb3): every id written into a
+   `refersTo` form field must be declared by some entry of one of its target
+   registries *in this document*. Two sweeps over the document's form sections
+   (declare, then resolve), so it costs one extra walk rather than a resolve per
+   reference. An empty value is not a dangling reference — it means "not filled
+   in yet", the schema-completeness concern this validator leaves to its
+   caller. */
+static void validate_reference_instances(const SpecReflection *refl,
+                                         const SpecDocument *doc,
+                                         SpecValidationErrors *out) {
+  SomStrList scope;
+  registry_scope(refl, doc, &scope);
+
+  /* Resolve every form path once; both sweeps read the same resolutions. */
+  FormInstance *forms = NULL;
+  size_t forms_len = 0;
+  resolved_forms(refl, doc, &forms, &forms_len);
+
+  /* 1. Declare. */
+  SpecReferenceDeclarations decl;
+  reference_declarations(refl, doc, forms, forms_len, &decl);
 
   /* 2. Resolve. */
   for (size_t i = 0; i < forms_len; i++) {
@@ -788,12 +880,13 @@ static void validate_reference_instances(const SpecReflection *refl,
         if (id[0] != '\0') {
           int resolves = 0;
           for (size_t t = 0; t < ff->refers_to.len && !resolves; t++) {
-            resolves = reg_map_has(&declared, ff->refers_to.items[t], id);
+            resolves = spec_reference_declarations_has(
+                &decl, ff->refers_to.items[t], id);
           }
           if (!resolves) {
-            resolves = som_map_get(
-                           aliases_of(&alias_cache, &headlines, &ff->refers_to),
-                           id) != NULL;
+            resolves = som_map_get(spec_reference_declarations_aliases(
+                                       &decl, &ff->refers_to),
+                                   id) != NULL;
           }
           if (!resolves) {
             char *targets = som_strlist_join(&ff->refers_to, ", ");
@@ -825,9 +918,7 @@ static void validate_reference_instances(const SpecReflection *refl,
   }
 
   form_instances_free(forms, forms_len);
-  reg_map_free(&declared);
-  keyed_maps_free(&headlines);
-  keyed_maps_free(&alias_cache);
+  spec_reference_declarations_free(&decl);
   som_strlist_free(&scope);
 }
 

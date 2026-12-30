@@ -11,8 +11,10 @@
 //      the step names another actor, or waits for an open question;
 //   D  the step-up default list of `SUAP` and the operations' safeguards agree;
 //   E  the four-eyes default list of `ROMA` and the safeguards agree;
-//   F  each operation's "Called by" line names exactly the screens whose
-//      actions call it, and every use case whose steps name it;
+//   F  each operation's callers name exactly the screens whose actions call
+//      it (its controls' `callerScreens` references, else the screens its
+//      callers text names) and every use case whose steps name it (its
+//      controls' `callers` field, else the preamble's "Called by" line);
 //   G  the role lists agree (warnings): the actors, the user categories and
 //      the stakeholder register name the same people; the role definitions,
 //      the role groups, the role matrix's columns and the role model's
@@ -90,8 +92,9 @@ class Operation {
     this.access,
     this.calledBy,
     this.safeguards,
-    this.preamble,
-  );
+    this.preamble, {
+    this.callerScreens = const {},
+  });
 
   /// The operation name (`operationName`).
   final String name;
@@ -99,9 +102,15 @@ class Operation {
   /// The operation's authorization requirement (its `AZREQ`).
   final Access access;
 
-  /// The text of the preamble's `**Called by:**` line, whitespace collapsed;
-  /// `''` when the line is missing.
+  /// Who calls the operation, whitespace collapsed: its controls' `callers`
+  /// field (`SVOCT`) when filled, else the preamble's `**Called by:**` line,
+  /// which says the same in prose; `''` when neither is there.
   final String calledBy;
+
+  /// The screens its controls' `callerScreens` reference field names (`SCREN`
+  /// ids without their `SCREN-ITEM-` stem); empty when the field is not
+  /// filled, and the screens are then read from [calledBy].
+  final Set<String> callerScreens;
 
   /// The text of the preamble's `**Safeguards:**` line, whitespace collapsed;
   /// `''` when the line is missing.
@@ -362,12 +371,22 @@ CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
     final content = child(v, 'content');
     final name = field(content, 'operationName');
     final pre = field(content, 'content');
+    // The structured field is read; the prose line only where it is empty
+    // (the scripted check `operation_preamble` holds the two to each other).
+    final callers = field(
+      child(v, 'SVOCT'),
+      'callers',
+    ).replaceAll(RegExp(r'\s+'), ' ').trim();
     ops[name] = Operation(
       name,
       Access.of(child(v, 'AZREQ')),
-      _line(pre, 'Called by'),
+      callers.isNotEmpty ? callers : _line(pre, 'Called by'),
       _line(pre, 'Safeguards'),
       pre,
+      callerScreens: {
+        for (final id in field(child(v, 'SVOCT'), 'callerScreens').split(','))
+          if (id.trim().isNotEmpty) id.trim().replaceFirst('SCREN-ITEM-', ''),
+      },
     );
   });
   final opNames = ops.keys.toSet();
@@ -614,10 +633,14 @@ CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
   // --- F called by ---------------------------------------------------------
   ops.forEach((name, o) {
     final cb = o.calledBy;
-    final registeredScreens = {
-      for (final m in RegExp(r'`([A-Z][A-Z0-9\-]+)`').allMatches(cb))
-        m.group(1)!,
-    };
+    // The structured reference field names the screens; the text only where
+    // the field is empty.
+    final registeredScreens = o.callerScreens.isNotEmpty
+        ? o.callerScreens
+        : {
+            for (final m in RegExp(r'`([A-Z][A-Z0-9\-]+)`').allMatches(cb))
+              m.group(1)!,
+          };
     final registeredUseCases = {
       for (final m in RegExp(r'UC-\d+').allMatches(cb)) m.group(0)!,
     };

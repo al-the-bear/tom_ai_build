@@ -17,6 +17,7 @@
 #include "spec_place.hpp"
 #include "spec_prose_references_internal.hpp"
 #include "spec_reference_aliases_internal.hpp"
+#include "spec_reference_declarations_internal.hpp"
 #include "spec_reflection.hpp"
 #include "spec_review_annotations.hpp"
 #include "spec_section_id.hpp"
@@ -260,24 +261,16 @@ std::vector<FormInstance> resolvedForms(const SpecReflection& refl,
   return forms;
 }
 
-/* Instance-tier cross-registry reference check (csrb3): every id written into a
-   `refersTo` form field must be declared by some entry of one of its target
-   registries *in this document*. Two sweeps over the document's form sections
-   (declare, then resolve), so it costs one extra walk rather than a resolve per
-   reference. An empty value is not a dangling reference — it means "not filled
-   in yet", the schema-completeness concern this validator leaves to its
-   caller. */
-std::vector<SpecValidationError>
-validateReferenceInstances(const SpecReflection& refl,
-                           const SpecDocument& doc) {
-  std::vector<SpecValidationError> errors;
-  const std::set<std::string> scope = registryScope(refl, doc);
-
-  // Resolve every form path once; both sweeps read the same resolutions.
-  const std::vector<FormInstance> forms = resolvedForms(refl, doc);
-
-  // 1. Declare: every form instance contributes `<SECTIONID>.<formField>`.
+/* What `doc` declares for the reference check (SpecReferenceDeclarations),
+   `forms` its resolved forms. 1. Declare: every form instance contributes
+   `<SECTIONID>.<formField>`. */
+SpecReferenceDeclarations
+referenceDeclarations(const SpecReflection& refl, const SpecDocument& doc,
+                      const std::vector<FormInstance>& forms) {
   std::map<std::string, std::set<std::string>> declared;
+  // The headlines of the entries of each `@sectionId` registry: id ->
+  // headline.
+  std::map<std::string, std::map<std::string, std::string>> headlines;
   for (const FormInstance& form : forms) {
     if (form.cls->sectionId.empty()) {
       continue;
@@ -297,9 +290,6 @@ validateReferenceInstances(const SpecReflection& refl,
   // target names the entry, so `FRE.@sectionId` reads as "an id of some
   // functional-requirement entry". That half is what makes a registry keeping
   // its id nowhere but the section id referenceable at all.
-  // The headlines of the entries of each `@sectionId` registry: id ->
-  // headline.
-  std::map<std::string, std::map<std::string, std::string>> headlines;
   std::vector<std::string> listPaths = doc.listPaths();
   std::sort(listPaths.begin(), listPaths.end());
   for (const std::string& listPath : listPaths) {
@@ -331,6 +321,31 @@ validateReferenceInstances(const SpecReflection& refl,
           applyInlineMarksText(headline != nullptr ? *headline : "", false);
     }
   }
+  return {std::move(declared), std::move(headlines)};
+}
+
+/* Instance-tier cross-registry reference check (csrb3): every id written into a
+   `refersTo` form field must be declared by some entry of one of its target
+   registries *in this document*. Two sweeps over the document's form sections
+   (declare, then resolve), so it costs one extra walk rather than a resolve per
+   reference. An empty value is not a dangling reference — it means "not filled
+   in yet", the schema-completeness concern this validator leaves to its
+   caller. */
+std::vector<SpecValidationError>
+validateReferenceInstances(const SpecReflection& refl,
+                           const SpecDocument& doc) {
+  std::vector<SpecValidationError> errors;
+  const std::set<std::string> scope = registryScope(refl, doc);
+
+  // Resolve every form path once; both sweeps read the same resolutions.
+  const std::vector<FormInstance> forms = resolvedForms(refl, doc);
+
+  // 1. Declare (and 1b, the per-item section ids).
+  const SpecReferenceDeclarations decl =
+      referenceDeclarations(refl, doc, forms);
+  const std::map<std::string, std::set<std::string>>& declared = decl.declared;
+  const std::map<std::string, std::map<std::string, std::string>>& headlines =
+      decl.headlines;
 
   // The aliases of a field's `@sectionId` registries (rule 8): computed over
   // the union of its targets, so a name two of them carry names neither.
@@ -1428,6 +1443,36 @@ std::vector<SpecValidationError> validateUseCases(const SpecReflection& refl,
 }
 
 } // namespace
+
+SpecReferenceDeclarations specReferenceDeclarations(const SpecReflection& refl,
+                                                    const SpecDocument& doc) {
+  return referenceDeclarations(refl, doc, resolvedForms(refl, doc));
+}
+
+std::vector<SpecReferenceValue> specReferenceValues(const SpecReflection& refl,
+                                                    const SpecDocument& doc) {
+  std::vector<SpecReferenceValue> out;
+  for (const FormInstance& form : resolvedForms(refl, doc)) {
+    for (const FormFieldSpec& ff : form.field->formFields) {
+      if (ff.refersTo.empty())
+        continue;
+      std::string value = typedValue(doc.formField(form.path, ff.name), ff);
+      if (trimmed(value).empty())
+        continue;
+      out.push_back({form.path, &ff, std::move(value)});
+    }
+  }
+  return out;
+}
+
+std::set<std::string> specRegistryScope(const SpecReflection& refl,
+                                        const SpecDocument& doc) {
+  return registryScope(refl, doc);
+}
+
+std::string specRegistrySectionId(const std::string& target) {
+  return registrySectionId(target);
+}
 
 std::vector<SpecValidationError> validateDocument(const SpecModel& model,
                                                   const SpecDocument& doc) {

@@ -962,6 +962,16 @@ this id" unsound — the id may legitimately be declared by the registry this
 document cannot see. So a reference is checked only when **every** one of its
 targets is in scope.
 
+**The document set closes the skip.** What a document's instance tier passes
+over, the document set decides (`crossReferenceDangling`): a reference whose
+targets the document's own roots do not all reach is resolved against the
+declarations of every document of the set, ids and headlines alike, when some
+document of the set reaches every target. A value that passes in its own
+document and would dangle once carried into the Blueprint (prose where an
+`ENVEN` id belongs) is reported where it stands, before backfill. A place a
+pair gives the document alone (`@SyncedWith` `detailOnly`) is the document's
+own and is not resolved against the set.
+
 **The static tier bounds the hole** (rule 7). Every target must be co-reachable
 with its referrer from at least one `@Document` root, so no declaration ends up
 unverifiable everywhere. The check walks the **whole** class map rather than the
