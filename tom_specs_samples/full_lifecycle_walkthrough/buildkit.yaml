@@ -25,3 +25,10 @@ testkit:
       each:
         - command: dart test test_records
           name: test_records/recorded_reports_test.dart
+
+checks:
+  settings:
+    # Formatted once: the formatter owns every Dart file's diffs here
+    # (buildkit's dart.format-package); D4rt bridges keep their generator's
+    # layout.
+    dart.format-package: {enabled: true, exclude: ['**.b.dart']}

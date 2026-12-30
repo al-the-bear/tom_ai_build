@@ -114,7 +114,7 @@ Future<int> runGenerateRegistryTests(
   }
 
   Directory(outDir).createSync(recursive: true);
-  // Generated Dart is written formatted, so a formatting gate in the
+  // Generated Dart is written formatted, so a formatting check in the
   // application never fails on it: the linked `dart_style` ([DartFormat]), in
   // the language version of the application package the tests go into.
   final format = DartFormat();

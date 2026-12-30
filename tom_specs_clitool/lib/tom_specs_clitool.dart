@@ -460,7 +460,6 @@ export 'src/irspecs/mappers/ts/ts_mapper.dart';
 // tom_specs_documentation_standard.md, held against reality by a walker over
 // the committed manifest, in the shape of the release-closure gate beside it.
 export 'src/doc_coverage.dart';
-export 'src/format_check.dart';
 export 'src/package_resolution.dart';
 export 'src/registry_tests/generator.dart';
 export 'src/registry_tests/registries.dart';

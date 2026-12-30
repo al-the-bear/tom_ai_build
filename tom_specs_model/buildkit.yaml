@@ -15,6 +15,10 @@ versioner:
 
 checks:
   settings:
+    # Formatted once: the formatter owns every Dart file's diffs here
+    # (buildkit's dart.format-package); D4rt bridges keep their generator's
+    # layout.
+    dart.format-package: {enabled: true, exclude: ['**.b.dart']}
     # `dart doc` builds silent and its prose links land where the package
     # chose (buildkit's dartdoc.build).
     dartdoc.build: {enabled: true}

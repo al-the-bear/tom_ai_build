@@ -338,8 +338,8 @@ answers.
 
 All CLI tools are commands of one binary, `tomspecs`, on `tom_build_base`
 (`tom_specs_clitool/bin/tomspecs.dart`, the package's only entrypoint):
-`:spec-validate`, `:codespecs-validate`, `:ir-map`, `:gate-format`,
-`:som-generate`, …; several commands in one call stop at the first failure.
+`:spec-validate`, `:codespecs-validate`, `:ir-map`, `:som-generate`, …;
+several commands in one call stop at the first failure.
 Every command runs in the binary's own process — no command starts another of
 the package's tools — and all formatting goes through the linked `dart_style`.
 The processes, the scripts, the documents and the VS Code extension call these

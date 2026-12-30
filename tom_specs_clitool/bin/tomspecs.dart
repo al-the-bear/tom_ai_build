@@ -4,7 +4,7 @@
 ///
 /// ```text
 /// dart run tom_specs_clitool:tomspecs --help
-/// dart run tom_specs_clitool:tomspecs :gate-format :gate-section-citations
+/// dart run tom_specs_clitool:tomspecs :gate-todo-citations :gate-section-citations
 /// dart run tom_specs_clitool:tomspecs :codespecs-validate --ir <dir> --json
 /// ```
 ///
@@ -52,7 +52,6 @@ import 'package:tom_specs_clitool/src/commands/editor_build.dart'
     as editor_build;
 import 'package:tom_specs_clitool/src/commands/gate_doc_coverage.dart'
     as gate_doc_coverage;
-import 'package:tom_specs_clitool/src/commands/gate_format.dart' as gate_format;
 import 'package:tom_specs_clitool/src/commands/gate_extension_bundles.dart'
     as gate_extension_bundles;
 import 'package:tom_specs_clitool/src/commands/gate_oe_citations.dart'
@@ -944,12 +943,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Build and package the TomSpecs editor',
     editor_build.buildParser,
     editor_build.runBuild,
-  ),
-  _tool(
-    'gate-format',
-    'Report every governed Dart file dart format would rewrite',
-    gate_format.checkFormatParser,
-    gate_format.runCheckFormat,
   ),
   _tool(
     'gate-doc-coverage',

@@ -347,7 +347,8 @@ Object? _plain(Object? v) => switch (v) {
 /// The Dart source of `bundled_rule_sets.g.dart` for the sets under
 /// [source]: each folder `<set>/` with its `<set>.rule-set.yaml` and the
 /// scripts it names, checked by reading them as [RuleSet]s. The source comes
-/// out as the formatter writes it (the file is inside the formatting gate).
+/// out as the formatter writes it (the file is held to `dart format`,
+/// buildkit's `dart.format-package`).
 String generateBundledRuleSets(Directory source, {required String target}) {
   final sets = <String, Map<String, String>>{};
   final folders = source.listSync().whereType<Directory>().toList()

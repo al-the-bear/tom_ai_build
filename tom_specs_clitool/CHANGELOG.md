@@ -17,6 +17,19 @@
   discard them). `:spec-normalize` reports the refused documents and writes
   the others.
 
+### Removed
+
+- The formatting gate `:gate-format` (`lib/src/format_check.dart`,
+  `tool/format_set.yaml`, `test/format_test.dart`): whether every Dart file of
+  a TomSpecs package is what `dart format` writes is now buildkit's rule
+  `dart.format-package`, switched on in each package's `buildkit.yaml`
+  (`buildkit :check --rule dart.format-package`). The last state is in
+  tom_archived (`code/261230_checksplit2-gate-format-tom_specs_clitool`).
+
+### Dependencies
+
+- `tom_aibuild_base` ^0.50.1 (was ^0.49.0).
+
 ## 0.42.0
 
 ### Changed

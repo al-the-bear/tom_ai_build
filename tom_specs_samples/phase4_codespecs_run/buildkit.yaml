@@ -85,3 +85,10 @@ test-profiles:
         program: build/sample
         sanitized: build/sample_asan
         needs: make
+
+checks:
+  settings:
+    # Formatted once: the formatter owns every Dart file's diffs here
+    # (buildkit's dart.format-package); D4rt bridges keep their generator's
+    # layout.
+    dart.format-package: {enabled: true, exclude: ['**.b.dart']}
