@@ -92,6 +92,8 @@ items:
     parameters: []               # optional: project parameters the item reads
     notApplicable: >-            # optional: a release without the item's input
       A release without a stakeholder register: …
+    advisory: >-                 # optional: the item reports, it does not block
+      Does not block the gate: …
 ```
 
 **Item ids of a split phase.** An item id carries the phase's gate, not the
@@ -126,6 +128,14 @@ was true at its commit. A later phase that changes what it describes does not
 make it a contradiction to bring up to date, and no gate asks for it to be
 rewritten; the earlier *results* (documents, guides, plans, code) are what is
 brought up to date.
+
+**Advisory items.** An item with `advisory` is run and recorded like every
+other, but its result does not decide the gate: `advisory` says so and who
+decides. The agent examines the result and shows it as `pass` or `fail` with
+its findings; the gate's human approver decides whether the gate goes on with
+the findings open, and the decision is recorded in the report's approval. Its
+criterion is marked *(advisory)* in the gate's criteria table of
+`tom_specs_project_flow.md`, and every item naming it is advisory.
 
 **Parameters** are the names of project parameters an item reads — thresholds
 and switches `tom_specs_project_flow.md` §PF-GAT-CHK rule 5 says belong to the project, set from its `QAP`
@@ -256,8 +266,12 @@ approval:                         # the human approval the gate requires
   is filed with it.
 - A **criterion** passes when every item naming it passes (`pass`,
   `not-applicable`, or `fail-tool` with its decision).
-- The gate **passes** when every criterion passes and, where the gate requires
-  one, the human approval is recorded as `approved`.
+- An **advisory** item (§3) is recorded `pass` or `fail` like the others, with
+  `advisory: true` in its report entry; its criterion is reported but does not
+  decide the result. The summary lists it under its own heading, and the
+  approval records the approver's decision on a failed one.
+- The gate **passes** when every criterion that is not advisory passes and,
+  where the gate requires one, the human approval is recorded as `approved`.
 
 The **summary** (`.gate.md`) is generated from the report: the result, a table
 of criteria and items with their status, every finding with its remediation,

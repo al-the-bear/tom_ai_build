@@ -11,7 +11,7 @@
 formatVersion: 1
 gate: G3.1
 title: Detailed Specifications Complete
-checklistVersion: 3.1.1
+checklistVersion: 3.2.0
 criteria: tom_specs_project_flow.md §PF-GAT-G3-1
 document: CLA, TOM, IFM, RSP, ISC, ATS, IIS, SAS, XDS, QAP, DRM, TRP
 items:
@@ -185,6 +185,16 @@ items:
     how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G2's gate report recorded it, and the risks that name the dependency or its subject.
     evidence: The review record — the risks added, changed and closed since G2, each dependency that changed state with the risks re-assessed for it, or "no change".
     pass: The review is recorded, and no dependency that changed state is left without a re-assessment of its risks.
+  # ── Authorization consistent (advisory) ────────────────────────────────────
+  - id: G3-AUTHZ-1
+    criterion: "Authorization consistent *(advisory)*"
+    inspect: "The operations (IFM), the role matrix and roles (SAS), the screens (XDS) and the use cases (ISC) agree on who may do what: checks A to J of the authorization cross-check, among them that every operation with an entitlement requirement has a caller screen admitting a holder of its entitlement (J)."
+    method: tool
+    how: "tomspecs :spec-authorization --spec-root <spec-root> (the release's documents/ as the set, each list read from the document that holds it; the project's role model checks/authorization_cross_check.yaml)."
+    evidence: "The command's output: the LISTS line naming the document each list came from, the findings per check A to J, the warnings of G and I, and the summary line."
+    pass: "Exit code 0: no finding on A to J (G and I report warnings only). An input holding none of the lists (nothingToCheck, exit 2) or no role model is a fail."
+    advisory: "Does not block the gate: the agent examines the result and shows it as pass or fail with the findings; the gate's human approver decides whether the gate goes on with the findings open (recorded in the report's approval)."
+    parameters: []
   # ── Change limited to its impact (release) ───────────────────────────────
   - id: G3-CHANGE-1
     criterion: "Change limited to its impact *(release)*"
