@@ -1,0 +1,3 @@
+quest: demo
+updated: 2026-12-01
+todos: [ { id: flow1_alöu-first, title: First, status: completed, description: Written into a flow list. }, { id: flow2_alöu-second, title: Second, status: not-started, description: Appended by a YAML-document writer. } ] # appended by a writer

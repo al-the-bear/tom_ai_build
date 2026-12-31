@@ -739,6 +739,51 @@
         "path": "/todos/0/tags"
       },
       "description": "tags written as one string"
+    },
+    {
+      "id": "todo-read-edge-flow-list",
+      "op": "read",
+      "fixture": "pom/todo/edge-flow-list.todo.yaml",
+      "expected": "pom/todo/edge-flow-list.todo.yaml.json",
+      "description": "todos written as a flow list"
+    },
+    {
+      "id": "todo-round-trip-edge-flow-list",
+      "op": "roundTrip",
+      "fixture": "pom/todo/edge-flow-list.todo.yaml",
+      "description": "written back byte for byte (no edit, no rewrite)"
+    },
+    {
+      "id": "todo-edit-flow-list-status",
+      "op": "edit",
+      "fixture": "pom/todo/edge-flow-list.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/1/status",
+          "value": "in-progress"
+        }
+      ],
+      "expected": "pom/todo/edge-flow-list.status-in-progress.yaml",
+      "description": "an edit of a flow list writes it as a block list first, the comment after it kept"
+    },
+    {
+      "id": "todo-edit-flow-list-archive-source",
+      "op": "edit",
+      "fixture": "pom/todo/edge-flow-list.todo.yaml",
+      "edits": [
+        {
+          "op": "archive",
+          "path": "/todos/0",
+          "value": {
+            "date": "2026-12-30",
+            "fileName": "todos.demo.todo.yaml",
+            "write": "source"
+          }
+        }
+      ],
+      "expected": "pom/todo/edge-flow-list.archive-source.yaml",
+      "description": "archive out of a flow list: the source as a block list"
     }
   ]
 }

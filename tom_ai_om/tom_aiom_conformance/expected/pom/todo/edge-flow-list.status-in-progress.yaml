@@ -1,0 +1,11 @@
+quest: demo
+updated: 2026-12-01
+todos: # appended by a writer
+  - id: flow1_alöu-first
+    title: First
+    status: completed
+    description: Written into a flow list.
+  - id: flow2_alöu-second
+    title: Second
+    status: in-progress
+    description: Appended by a YAML-document writer.

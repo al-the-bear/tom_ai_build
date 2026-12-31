@@ -28,6 +28,8 @@ export interface TodoRelation {
     readonly id: string;
     readonly blockedBy: readonly string[];
     readonly blocking: readonly string[];
+    /** A reference entry's record, `<quest>/<id>`: the relation belongs to it, never to the entry. */
+    readonly ref?: string;
 }
 
 /** A todo's place: its scope and its id. */
@@ -92,7 +94,13 @@ export function relationsOfText(context: PomContext, filePath: string, text: str
     const scope = todoScopeOf(context, filePath);
     return parsed.entries
         .filter((e) => e.id !== '')
-        .map((e) => ({ ...scope, id: e.id, blockedBy: strings(e.raw.blocked_by), blocking: strings(e.raw.blocking) }));
+        .map((e) => ({
+            ...scope,
+            id: e.id,
+            blockedBy: strings(e.raw.blocked_by),
+            blocking: strings(e.raw.blocking),
+            ...(typeof e.raw.ref === 'string' && e.raw.ref.trim() !== '' ? { ref: e.raw.ref } : {}),
+        }));
 }
 
 /**
@@ -104,13 +112,24 @@ export function blockingRefFor(blocker: Pick<TodoRelation, 'scopeKey' | 'quest' 
     return blocker.quest !== null ? `${blocker.quest}/${blocker.id}` : null;
 }
 
-/** The `blocking` list [target] should carry, from every relation in [records]. */
+/**
+ * The address [address] stands for: the record a reference entry of [records] names (`ref`), else [address] itself.
+ * A `blocked_by` naming a reference entry blocks its record.
+ */
+export function recordAddress(address: TodoAddress, records: readonly TodoRelation[]): TodoAddress {
+    const key = addressKey(address);
+    const pointer = records.find((r) => r.ref !== undefined && addressKey(r) === key);
+    return (pointer === undefined ? null : resolveTodoRef(pointer.ref as string, pointer)) ?? address;
+}
+
+/** The `blocking` list [target] should carry, from every relation in [records] (references followed to their records). */
 export function expectedBlocking(target: TodoAddress, records: readonly TodoRelation[]): string[] {
     const refs = new Set<string>();
     const key = addressKey(target);
     for (const r of records) {
         for (const ref of r.blockedBy) {
-            const named = resolveTodoRef(ref, r);
+            const resolved = resolveTodoRef(ref, r);
+            const named = resolved === null ? null : recordAddress(resolved, records);
             if (named === null || addressKey(named) !== key) continue;
             const name = blockingRefFor(r, target.scopeKey);
             if (name !== null) refs.add(name);
@@ -237,14 +256,23 @@ export function syncBlockingAfterWrite(
         }
     }
     const byFile = new Map<string, Map<string, string[]>>();
-    for (const target of targets) {
+    const schedule = (file: string, id: string, blocking: string[]) => {
+        const perFile = byFile.get(file) ?? new Map<string, string[]>();
+        perFile.set(id, blocking);
+        byFile.set(file, perFile);
+    };
+    for (const named of targets) {
+        // A reference entry carries no `blocking` (a stray one goes); the relation belongs to its record.
+        const pointer = where.get(addressKey(named));
+        if (pointer !== undefined && pointer.record.ref !== undefined && pointer.record.blocking.length > 0) {
+            schedule(pointer.file, named.id, []);
+        }
+        const target = recordAddress(named, records);
         const found = where.get(addressKey(target));
-        if (found === undefined) continue;
+        if (found === undefined || found.record.ref !== undefined) continue;
         const expected = expectedBlocking(target, records);
         if (sameRefs(found.record.blocking, expected)) continue;
-        const perFile = byFile.get(found.file) ?? new Map<string, string[]>();
-        perFile.set(target.id, expected);
-        byFile.set(found.file, perFile);
+        schedule(found.file, target.id, expected);
     }
     const changes: BlockingChange[] = [];
     for (const [file, perId] of byFile) {

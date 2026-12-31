@@ -238,6 +238,45 @@ export class TodoText {
 
     // ── Edits: each returns the new text. ────────────────────────────────────────────────────────────────────────
 
+    /** The `todos` list when it is a flow list holding entries (`todos: [ {...} ]`), else null. */
+    private get flowTodos(): YAMLSeq | null {
+        const pair = this.root.items.find((p) => keyName(p) === 'todos');
+        const value = pair?.value;
+        return isSeq(value) && (value as YAMLSeq).flow === true && (value as YAMLSeq).items.length > 0 ? (value as YAMLSeq) : null;
+    }
+
+    /**
+     * This file with its flow list of todos written as a block list: every entry a block mapping (each key as YAML
+     * gave it, in its order), the other keys of the file and a comment after the list kept; comments inside the flow
+     * list go. An entry that is no mapping cannot be written so: refused with a TodoTextFormatError.
+     */
+    private asBlockList(): TodoText {
+        const pair = this.root.items.find((p) => keyName(p) === 'todos') as Pair;
+        const value = pair.value as YAMLSeq;
+        value.items.forEach((item, i) => {
+            if (!isMap(item)) throw new TodoTextFormatError(`Entry ${i} of the flow list "todos" is no mapping; edit the file as text.`);
+        });
+        const keyLine = lineStart(this.text, startOf(pair.key));
+        const column = startOf(pair.key) - keyLine;
+        const end = lineEndAfter(this.text, contentEnd(this.text, pair.key, value));
+        const tail = this.text.slice(endOf(value), end).replace(/\r?\n$/, '');
+        const comment = /^\s+#/.test(tail) ? tail.trimEnd() : '';
+        const body = this.entries.map((e) => yamlListItem(e.raw, column + 2, this.newline)).join('');
+        return TodoText.parse(
+            `${this.text.slice(0, keyLine)}${' '.repeat(column)}todos:${comment}${this.newline}${body}${this.text.slice(end)}`,
+        );
+    }
+
+    /**
+     * [edit] applied to this file, a flow list of todos first written as a block list (no splice can keep a flow
+     * list's text); an edit that changes nothing leaves the file as it is.
+     */
+    private onBlockList(edit: (file: TodoText) => string): string {
+        const block = this.asBlockList();
+        const out = edit(block);
+        return out === block.text ? this.text : out;
+    }
+
     /**
      * The text with item [index]'s fields changed to [edited] (its item map, as `todoItemMap` gives it). Only keys
      * whose value differs are rewritten; a key the model does not know keeps its text. When the item changes at all,
@@ -249,6 +288,7 @@ export class TodoText {
         /** For a key the todo does not hold yet: the keys it goes after, the first the todo holds; else the last key. */
         anchors: Readonly<Record<string, readonly string[]>> = {},
     ): string {
+        if (this.flowTodos !== null) return this.onBlockList((f) => f.withItem(index, edited, anchors));
         const entry = this.entries[index];
         const oldMap = todoItemMap(entry.raw);
         const newMap = todoItemMap(edited);
@@ -307,6 +347,7 @@ export class TodoText {
 
     /** The text with an already-written item [block] (dash included, any indentation) inserted at [at]. */
     withInsertedBlock(block: string, at?: number): string {
+        if (this.flowTodos !== null) return this.onBlockList((f) => f.withInsertedBlock(block, at));
         const position = at ?? this.entries.length;
         const todosPair = this.root.items.find((p) => keyName(p) === 'todos');
         if (todosPair === undefined) throw new TodoTextFormatError('This file has no "todos" key.');
@@ -320,7 +361,6 @@ export class TodoText {
                 `${' '.repeat(column)}todos:${this.newline}${reindent(block, column + 2)}` +
                 this.text.slice(end);
         }
-        if (flowList) throw new TodoTextFormatError('This file writes its todos as a flow list; edit it as text.');
         const body = reindent(block, this.entries[0].dashColumn);
         if (position >= this.entries.length) {
             const offset = this.entries[this.entries.length - 1].end;
@@ -338,6 +378,7 @@ export class TodoText {
      * file still holds a list.
      */
     withoutTodo(index: number): string {
+        if (this.flowTodos !== null) return this.onBlockList((f) => f.withoutTodo(index));
         const entry = this.entries[index];
         const without = this.text.slice(0, entry.lineStart) + this.text.slice(entry.end);
         if (this.entries.length > 1) return without;
@@ -355,6 +396,7 @@ export class TodoText {
 
     /** Item [index]'s own text, dash line to last line. */
     blockOf(index: number): string {
+        if (this.flowTodos !== null) return this.asBlockList().blockOf(index);
         const entry = this.entries[index];
         let block = this.text.slice(entry.lineStart, entry.end);
         if (!block.endsWith('\n')) block += this.newline;
@@ -363,6 +405,7 @@ export class TodoText {
 
     /** Item [index]'s text with [key] set to [value]: the archive and delete stamps, written into the block. */
     blockWith(index: number, key: string, value: unknown): string {
+        if (this.flowTodos !== null) return this.asBlockList().blockWith(index, key, value);
         const rewritten = this.rewriteItem(this.entries[index], { [key]: value }, new Set(), TODO_FIELD_ORDER);
         return TodoText.parse(rewritten).blockOf(index);
     }
@@ -370,6 +413,7 @@ export class TodoText {
     /** The text with item [from] moved to position [to] (the index it has afterwards), its own text kept. */
     withMoved(from: number, to: number): string {
         if (from === to) return this.text;
+        if (this.flowTodos !== null) return this.onBlockList((f) => f.withMoved(from, to));
         const block = this.blockOf(from);
         return TodoText.parse(this.withoutTodo(from)).withInsertedBlock(block, to);
     }

@@ -1,0 +1,7 @@
+quest: demo
+updated: "2026-12-30"
+todos: # appended by a writer
+  - id: flow2_alöu-second
+    title: Second
+    status: not-started
+    description: Appended by a YAML-document writer.

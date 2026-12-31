@@ -260,3 +260,18 @@ test('AIOMTSAPI-LN-1: paths through a linked _ai are scoped and synced as the re
     assert.equal(entry(ctx, own('qa'), 'a1')?.blocking, undefined, 'an archived blocker no longer blocks');
     assert.equal(entry(ctx, own('qb'), 'b1')?.blocking, undefined);
 });
+
+test('AIOMTSAPI-BH-2: a blocked_by naming a reference entry blocks its record; the reference entry keeps no blocking', () => {
+    const ctx = workspace({
+        [own('b')]: file('b', todo('p1', 'not-started')),
+        [own('a')]: file('a',
+            '  - id: p1\n    ref: b/p1\n    blocking:\n      - x1\n',
+            todo('x1', 'not-started', '    blocked_by:\n      - p1\n')),
+    });
+    // Any write of a's file syncs the relations it names.
+    const r = updateTodo(ctx, own('a'), 'x1', { title: 'T x1, renamed' });
+    assert.equal(r.ok, true, r.error);
+    assert.deepEqual(entry(ctx, own('b'), 'p1')?.blocking, ['a/x1'], 'the record is blocked from quest a');
+    const pointer = entry(ctx, own('a'), 'p1');
+    assert.deepEqual(Object.keys(pointer ?? {}), ['id', 'ref'], 'a reference entry has exactly id and ref');
+});
