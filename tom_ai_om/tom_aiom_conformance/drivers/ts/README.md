@@ -16,6 +16,7 @@ Hand-written; it reads the fixtures and expected files, which are never edited b
 | `tom_root`, `repos`, `ai_workspace`, `build_artefacts`, `buildkit`, `buildkit_master`, `buildkit_model`, `buildkit_projects`, `run_record`, `package_types`, `workspace_aspects`, `aspect_guideline_section` | the WSOM, the FOM's build artefacts, buildkit's configuration files and output documents and the aspect files, read with the generated classes of `tom_aiom_ts` (`src/concepts/records.ts`) |
 | `host_trail`, `qa_journal`, `memory_curated`, `memory_candidates`, `review_record` | the Markdown journals (`src/concepts/journals.ts`): each file parsed by its entry grammar, strictly (a line the grammar does not allow is refused, `parse`), each entry read and checked with its generated class; an unchanged file is not rewritten |
 | `todo` | `tom_aiom_ts_api` (`file:../../../tom_aiom_ts_api`): `parseTodoFile` reads, the text splice `TodoText` and `planTodoRelocation` write; every case runs, the edits byte for byte against the expected files from `tom_todo_model` |
+| `todo_corpus_walk` | `tom_aiom_ts_api`'s `corpusFiles` (`src/concepts/corpusWalk.ts`): the fixture's tree is built in a temporary folder and walked; the file list must be the Dart side's |
 
 An implementation that does not run an operation yet says so (`supports(op)`); its cases of that operation are reported skipped (`noImplementation`), never failed.
 

@@ -1,0 +1,17 @@
+{
+  "files": {
+    "_ai/quests/demo/history/h/sessions/default@default/session-todos.todo.yaml": "todos: []\n",
+    "_ai/quests/demo/todos.demo.todo.yaml": "todos:\n  - id: base-item\n    title: Base\n    status: not-started\n    description: The base item.\n",
+    "code/clone@main/.git/HEAD": "ref: refs/heads/main\n",
+    "code/clone@main/inside.todo.yaml": "todos: []\n",
+    "code/other@thing/kept.todo.yaml": "todos: []\n",
+    "code/repo/build/z.todo.yaml": "todos:\n  - id: base-item\n    title: Base\n    status: not-started\n    description: The base item.\n",
+    "code/repo/node_modules/x/y.todo.yaml": "todos:\n  - id: base-item\n    title: Base\n    status: not-started\n    description: The base item.\n",
+    "code/repo/pkg/fixtures/b.todo.yaml": "todos:\n  - id: base-item\n    title: Base\n    status: not-started\n    description: The base item.\n",
+    "code/repo/pkg/test/c.todo.yaml": "todos:\n  - id: base-item\n    title: Base\n    status: not-started\n    description: The base item.\n",
+    "code/repo@branch/.git": "gitdir: {root}/code/repo/.git/worktrees/repo@branch\n",
+    "code/repo@branch/notes.todo.yaml": "todos:\n  - id: base-item\n    title: Base\n    status: not-started\n    description: The base item.\n",
+    "code/repo@branch/pkg/fixtures/todo/deleted.todo.yaml": "todos:\n  - id: base-item\n    title: Base\n    status: not-started\n    description: The base item.\n",
+    "ztmp/scratch.todo.yaml": "todos:\n  - id: base-item\n    title: Base\n    status: not-started\n    description: The base item.\n"
+  }
+}

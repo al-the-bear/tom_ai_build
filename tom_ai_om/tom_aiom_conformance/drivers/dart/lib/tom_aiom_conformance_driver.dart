@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'src/concepts/corpus_walk.dart';
 import 'src/concepts/fleet.dart';
 import 'src/concepts/journals.dart';
 import 'src/concepts/records.dart';
@@ -14,6 +15,7 @@ import 'src/concepts/todo.dart';
 import 'src/runner.dart';
 
 export 'src/case_table.dart';
+export 'src/concepts/corpus_walk.dart';
 export 'src/concepts/fleet.dart';
 export 'src/concepts/journals.dart';
 export 'src/concepts/pom_todo.dart';
@@ -29,6 +31,7 @@ export 'src/runner.dart';
 /// readers; the cases of a concept missing here are reported skipped.
 Map<String, ConceptImplementation> dartConceptImplementations([String? suiteRoot]) => {
   'fleet': const FleetConcept(),
+  'todo_corpus_walk': const CorpusWalkConcept(),
   ...recordConcepts,
   ...journalConcepts,
   'todo': todoConceptFor(suiteRoot ?? p.normalize(p.join(Directory.current.path, '..', '..'))),

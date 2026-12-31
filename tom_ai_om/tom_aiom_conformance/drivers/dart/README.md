@@ -17,6 +17,7 @@ Hand-written; it reads the fixtures and expected files, which are never edited b
 | `host_trail`, `qa_journal`, `memory_curated`, `memory_candidates`, `review_record` | the Markdown journals (`lib/src/concepts/journals.dart`): each file parsed by its entry grammar, strictly (a line the grammar does not allow is refused, `parse`), each entry read and checked with its generated class; an unchanged file is not rewritten |
 | `todo` | the published `tom_todo_model` (`lib/src/concepts/todo.dart`), the reference of the todo cases: `TomTodoFile` reads and writes (every edit a splice into the file's text), `tomPlanTodoRelocation` archives and deletes; a reject's code comes from the refused field's rule in the generated todo schema |
 | `todo` through the Dart POM | tom_aibuild_base's `pom.dart` (`lib/src/concepts/pom_todo.dart`, `pomTodoConceptFor`): the POM's tolerant read, its edits and its relocation plan; the same cases must give the same results as through the reference (AIOMC-POM-1). tom_aibuild_base is a path dependency on the tom_basics branch until the merge |
+| `todo_corpus_walk` | the Dart POM's corpus walk (`lib/src/concepts/corpus_walk.dart`, `Pom.corpusFiles`, tom_aibuild_base's one definition of the walk): the fixture's tree, a JSON object of root-relative paths and texts, is built in a temporary folder and walked; the file list must be the TypeScript side's |
 
 ## Writing the expected files
 

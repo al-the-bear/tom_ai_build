@@ -1,0 +1,24 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "todo_corpus_walk",
+  "cases": [
+    {
+      "id": "todo-corpus-walk-read",
+      "op": "read",
+      "fixture": "pom/todo_corpus_walk/worktrees-and-fixtures.tree.json",
+      "expected": "pom/todo_corpus_walk/worktrees-and-fixtures.tree.json.json",
+      "description": "the corpus walk below a Tom root (main's tom_aibuild_base 0.52.1 walk): fixtures/ and test/ folders, a linked worktree (an @ folder whose .git file points into .git/worktrees/), node_modules, build and ztmp left out; a session folder default@default, an @ folder without a .git and a clone@main with a .git folder kept"
+    },
+    {
+      "id": "todo-corpus-walk-reject-not-json",
+      "op": "reject",
+      "fixture": "pom/todo_corpus_walk/reject-not-json.tree.json",
+      "error": {
+        "code": "parse",
+        "path": ""
+      },
+      "description": "a tree description that is no JSON"
+    }
+  ]
+}
