@@ -3382,9 +3382,9 @@ public final class TomSomV0 {
   // process/authority/scope, the must-pass criteria, and the quality-gate
   // checklist. The full enumerated, traceable acceptance criteria are NOT
   // re-declared here — they live in the canonical [AcceptanceCriteriaList]
-  // (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-  // explicitly via [detailedCriteria]: one list of record, the summary referring
-  // to it.
+  // (ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each
+  // of them with a shortened statement: one list of record, the summary
+  // referring to it.
   public static final class AcceptanceCriteriaSummary extends SomNode {
     public AcceptanceCriteriaSummary(SpecDocument doc, String path) {
       super(doc, path);
@@ -3434,15 +3434,15 @@ public final class TomSomV0 {
       return new QualityGateChecklist(doc, path + "/qualityGateChecklist");
     }
 
-    // Canonical, enumerated acceptance criteria (the explicit link to the list
-    // of record).
+    // The acceptance criteria in short, one entry per criterion of the list of
+    // record.
     //
-    // A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
-    // seed; in the Quality & Acceptance Plan its root's acceptance criteria):
-    // it is not edited here — `deriveFields` writes it from the holder, and
-    // the rendition marks it as a copy (S1, `@SameAs`).
-    public AcceptanceCriteriaList detailedCriteria() {
-      return new AcceptanceCriteriaList(doc, path + "/detailedCriteria");
+    // The acceptance plan holds the criteria (`ACRITL`, in the Quality &
+    // Acceptance Plan at its root); each entry here names one of them by
+    // `criterionId` and says it in a shortened form, so the summary is not a
+    // copy. The list summarizes every criterion exactly once.
+    public SomList<AcceptanceCriterionSummaryEntry> criteriaSummary() {
+      return new SomList<>(doc, path + "/ACSUM-ITEM-LST", (d, p) -> new AcceptanceCriterionSummaryEntry(d, p), "ACSUM-ITEM-xxx");
     }
 
     // Acceptance test summary.
@@ -3462,6 +3462,24 @@ public final class TomSomV0 {
     // §11.4 rule 7); the field values themselves live in the section's `form`.
     public AcceptanceCriterionEntryContentForm content() {
       return new AcceptanceCriterionEntryContentForm(doc, path + "/content");
+    }
+  }
+
+  // An acceptance criterion in short (form).
+  //
+  // Names one criterion of the list of record (`DACEN-ITEM-…`) and states it
+  // in a shortened form; the criterion itself, its verification and evidence
+  // stay with the list of record.
+  public static final class AcceptanceCriterionSummaryEntry extends SomNode {
+    public AcceptanceCriterionSummaryEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public AcceptanceCriterionSummaryEntryContentForm content() {
+      return new AcceptanceCriterionSummaryEntryContentForm(doc, path + "/content");
     }
   }
 
@@ -12039,7 +12057,7 @@ public final class TomSomV0 {
   // per the public-standards order of the `@StandardReferences` below.
   public static final class D00SolutionBlueprint extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12177,7 +12195,7 @@ public final class TomSomV0 {
   // and the inventory / migration plan for the systems being replaced.
   public static final class D01CurrentLandscapeAssessment extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12302,7 +12320,7 @@ public final class TomSomV0 {
   // cross-process analysis, exception handling, and KPIs.
   public static final class D02TargetOperatingModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12438,7 +12456,7 @@ public final class TomSomV0 {
   // integrity constraints.
   public static final class D03InformationModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12630,7 +12648,7 @@ public final class TomSomV0 {
   // and coverage analysis.
   public static final class D04RequirementsSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12759,7 +12777,7 @@ public final class TomSomV0 {
   // and traceability.
   public static final class D05InteractionScenarios extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12880,7 +12898,7 @@ public final class TomSomV0 {
   // and translation handling.
   public static final class D06ArchitectureTechnologySpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13025,7 +13043,7 @@ public final class TomSomV0 {
   // migration, operational concerns, and cross-boundary error handling.
   public static final class D07IntegrationInterfaceSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13166,7 +13184,7 @@ public final class TomSomV0 {
   // compliance framework.
   public static final class D08SecurityAccessSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13304,7 +13322,7 @@ public final class TomSomV0 {
   // mockups.
   public static final class D09ExperienceDesignSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13454,7 +13472,7 @@ public final class TomSomV0 {
   // Full quality plan combining quality goals and the acceptance plan.
   public static final class D10QualityAcceptancePlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13635,7 +13653,7 @@ public final class TomSomV0 {
   // framework.
   public static final class D11DeliveryRoadmap extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13766,7 +13784,7 @@ public final class TomSomV0 {
   // transfer, and warranty/support.
   public static final class D12TransitionRolloutPlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13922,7 +13940,7 @@ public final class TomSomV0 {
   // models, the process-step interactions, and the client-side experience seed.
   public static final class D13CodeSpecsProjection extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -14177,7 +14195,7 @@ public final class TomSomV0 {
   // delivery record.
   public static final class D14ProductReleaseManagement extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.29";
+    public static final String MODEL_VERSION = "1.30";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -21956,8 +21974,8 @@ public final class TomSomV0 {
     }
 
     // The phase within its stage the feature is delivered in. The stage
-    // itself is the feature's (`FESTAS.targetStage`), reached through
-    // [content]'s `featureId`; the matrix does not restate it.
+    // itself is the feature's (`FESTAS.targetStage`); the entry's `stage` is
+    // its copy, derived through [content]'s `featureId`.
     public FeatureStageMappingAssignmentForm assignment() {
       return new FeatureStageMappingAssignmentForm(doc, path + "/FSMA");
     }
@@ -33974,7 +33992,8 @@ public final class TomSomV0 {
   // Features included in the prototype.
   //
   // Links: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`
-  // names `PFE`, one-way.
+  // names the feature register (`FPE`, or a requirement `FRE`), one-way — a
+  // feature the prototype leaves out has no prototype feature entry to name.
   public static final class PrototypeFeatureSubset extends SomNode {
     public PrototypeFeatureSubset(SpecDocument doc, String path) {
       super(doc, path);
@@ -50545,6 +50564,46 @@ public final class TomSomV0 {
 
     public void origin(String value) {
       doc.setFormField(path, "origin", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class AcceptanceCriterionSummaryEntryContentForm extends SomNode {
+    public AcceptanceCriterionSummaryEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String criterionId() {
+      String v = doc.formField(path, "criterionId");
+      return v == null ? "" : v;
+    }
+
+    public void criterionId(String value) {
+      doc.setFormField(path, "criterionId", value);
+    }
+
+    public String summary() {
+      String v = doc.formField(path, "summary");
+      return v == null ? "" : v;
+    }
+
+    public void summary(String value) {
+      doc.setFormField(path, "summary", value);
     }
   }
 
@@ -113408,6 +113467,15 @@ public final class TomSomV0 {
 
     public void featureId(String value) {
       doc.setFormField(path, "featureId", value);
+    }
+
+    public String stage() {
+      String v = doc.formField(path, "stage");
+      return v == null ? "" : v;
+    }
+
+    public void stage(String value) {
+      doc.setFormField(path, "stage", value);
     }
   }
 

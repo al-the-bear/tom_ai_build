@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.11
+
+- `@SameAs`'s documentation no longer names the acceptance criteria as its
+  example: the model's acceptance-criteria summary names its criteria by
+  reference (`@SummaryOf`) since tom_specs_model 1.30.0. A summary that
+  states its elements in short and names them is a `@SummaryOf` list, not a
+  copy.
+- Its `buildkit.yaml` switches on buildkit's `dart.format-package`.
+
 ## 0.5.10
 
 - `DerivedFrom.lookup(newest: '<row field>')`: the row whose field holds the

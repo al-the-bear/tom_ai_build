@@ -4671,7 +4671,8 @@ public final class ConformanceRunner {
     SpecSummaryOf focus = formField(model, "Blueprint", "focus", "focusScreens").summaryOf;
     check("links.LR3.summaryDocument", focus != null && "Screens".equals(focus.document), "");
 
-    // LR4: the real model — S1 has one holder in each document.
+    // LR4: the real model declares no copy — the acceptance-criteria summary
+    // names its criteria instead (S1 has no binding).
     SpecModel somModel =
         SpecModel.fromJson(
             Json.parseObject(
@@ -4688,10 +4689,7 @@ public final class ConformanceRunner {
       }
       check(
           "links.LR4[" + root + "]",
-          bindings.size() == 1
-              && bindings.get(0).className.equals("AcceptanceCriteriaList")
-              && bindings.get(0).problem == null
-              && bindings.get(0).copyPath.endsWith("/detailedCriteria"),
+          bindings.isEmpty(),
           Json.write(shown));
     }
 
@@ -5378,6 +5376,10 @@ public final class ConformanceRunner {
         return blueprintPositional(e);
       case "copyInHolderOrder":
         return copyInHolderOrder(e);
+      case "stagesDerived":
+        return stagesDerived(e);
+      case "summaryKept":
+        return summaryKept(e);
       case "within":
         {
           if (listLen(changes) == 0) {
@@ -5419,10 +5421,27 @@ public final class ConformanceRunner {
     }
   }
 
-  private static final String UAM_HOLDER =
-      "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST";
-  private static final String UAM_COPY =
-      "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST";
+  private static final String FIXTURE_HOLDER = "BLU/acceptance/criteria/CRIT-ITEM-LST";
+  private static final String FIXTURE_COPY = "BLU/criteriaSummary/criteria/CRIT-ITEM-LST";
+  private static final String UAM_SUMMARY =
+      "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria";
+  private static final String UAM_PLAN = "SBP/deliveryTransitionAndRollout/systemStagePlan";
+  private static final String UAM_FEATURES =
+      UAM_PLAN + "/featurePrioritization/featurePriorityRegister";
+  private static final String UAM_MATRIX = UAM_PLAN + "/featurePrioritization/featureStageMatrix";
+
+  /** The criterion texts of the real-model case, in the holder's order. */
+  private static final List<String> UAM_CRITERIA =
+      List.of(
+          "A tenant is set up without the vendor.",
+          "An auditor answers who could do what, when.",
+          "No administrator locks the tenant out.");
+
+  /** A criterion in short: its first three words. */
+  private static String uamShort(String text) {
+    String[] w = text.split(" ");
+    return String.join(" ", List.of(w).subList(0, Math.min(3, w.length)));
+  }
 
   /** The document of a backfill case's {@code expect.given} whose name contains {@code part}. */
   @SuppressWarnings("unchecked")
@@ -5489,10 +5508,65 @@ public final class ConformanceRunner {
    * The acceptance criteria's copy holds its holder's ids, in its order (the
    * Dart test's {@code _copyInHolderOrder}).
    */
+  @SuppressWarnings("unchecked")
   private static boolean copyInHolderOrder(Map<String, Object> e) {
-    Map<String, Object> bp = givenBlueprint(e);
-    List<String> holder = storedIds(bp, UAM_HOLDER);
-    return !holder.isEmpty() && storedIds(bp, UAM_COPY).equals(holder);
+    Map<String, Object> bp = null;
+    for (Object g : (List<Object>) e.get("given")) {
+      List<Object> pair = (List<Object>) g;
+      if ("blueprint".equals(String.valueOf(pair.get(0)))) {
+        bp = (Map<String, Object>) pair.get(1);
+        break;
+      }
+    }
+    if (bp == null) {
+      throw new IllegalStateException("no blueprint in expect.given");
+    }
+    List<String> holder = storedIds(bp, FIXTURE_HOLDER);
+    return !holder.isEmpty() && storedIds(bp, FIXTURE_COPY).equals(holder);
+  }
+
+  /**
+   * Every feature–stage matrix entry carries the target stage of the feature it
+   * names (the Dart test's {@code _stagesDerived}).
+   */
+  private static boolean stagesDerived(Map<String, Object> e) {
+    SpecDocument bp = stateDocument(givenBlueprint(e));
+    Map<String, String> stageOf = new HashMap<>();
+    for (String f : bp.listItems(UAM_FEATURES + "/FPE-ITEM-LST")) {
+      String t = bp.formField(f + "/FESTAS", "targetStage");
+      stageOf.put(bp.itemSectionId(f), t == null ? "" : t);
+    }
+    List<String> rows = bp.listItems(UAM_MATRIX + "/FSM-ITEM-LST");
+    if (rows.isEmpty()) {
+      return false;
+    }
+    for (String r : rows) {
+      String stage = bp.formField(r + "/content", "stage");
+      if (stage == null || stage.isEmpty()) {
+        return false;
+      }
+      if (!stage.equals(stageOf.get(bp.formField(r + "/content", "featureId")))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * The acceptance-criteria summary keeps the texts it was given (the Dart
+   * test's {@code _summaryKept}).
+   */
+  private static boolean summaryKept(Map<String, Object> e) {
+    SpecDocument bp = stateDocument(givenBlueprint(e));
+    List<String> kept = new ArrayList<>();
+    for (String i : bp.listItems(UAM_SUMMARY + "/ACSUM-ITEM-LST")) {
+      kept.add(bp.formField(i + "/content", "summary"));
+    }
+    List<String> want = new ArrayList<>();
+    for (int i = UAM_CRITERIA.size() - 1; i >= 0; i--) {
+      want.add(uamShort(UAM_CRITERIA.get(i)));
+    }
+    return kept.equals(want);
   }
 
   @SuppressWarnings("unchecked")

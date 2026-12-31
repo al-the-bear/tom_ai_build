@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-29T15:34:26.250883 by tom_d4rt_generator 1.86.4
+// Generated: 2026-12-31T07:45:12.519112 by tom_d4rt_generator 1.86.5
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -26,6 +26,7 @@ class SomV0Bridge {
       _createAcceptanceCriteriaListBridge(),
       _createAcceptanceCriteriaSummaryBridge(),
       _createAcceptanceCriterionEntryBridge(),
+      _createAcceptanceCriterionSummaryEntryBridge(),
       _createAcceptancePlanBridge(),
       _createAcceptanceProcessBridge(),
       _createAcceptanceStepEntryBridge(),
@@ -1323,6 +1324,7 @@ class SomV0Bridge {
       _createWorkplaceSupportResourcesBridge(),
       _createAcceptanceCriteriaSummaryAcceptanceFrameworkContentFormBridge(),
       _createAcceptanceCriterionEntryContentFormBridge(),
+      _createAcceptanceCriterionSummaryEntryContentFormBridge(),
       _createAcceptanceProcessContentFormBridge(),
       _createAcceptanceProcessDecisionFormBridge(),
       _createAcceptanceProcessDocumentationFormBridge(),
@@ -4198,6 +4200,7 @@ class SomV0Bridge {
       _createAcceptanceCriteriaList$NavBridge(),
       _createAcceptanceCriteriaSummary$NavBridge(),
       _createAcceptanceCriterionEntry$NavBridge(),
+      _createAcceptanceCriterionSummaryEntry$NavBridge(),
       _createAcceptancePlan$NavBridge(),
       _createAcceptanceProcess$NavBridge(),
       _createAcceptanceStepEntry$NavBridge(),
@@ -5495,6 +5498,7 @@ class SomV0Bridge {
       _createWorkplaceSoftwareRequirements$NavBridge(),
       _createWorkplaceSupportResources$NavBridge(),
       _createAcceptanceCriterionEntry$IdBridge(),
+      _createAcceptanceCriterionSummaryEntry$IdBridge(),
       _createAcceptanceStepEntry$IdBridge(),
       _createAccessHandlerEntry$IdBridge(),
       _createAccessLevelEntry$IdBridge(),
@@ -6062,6 +6066,7 @@ class SomV0Bridge {
       'AcceptanceCriteriaList': _createAcceptanceCriteriaListBridge,
       'AcceptanceCriteriaSummary': _createAcceptanceCriteriaSummaryBridge,
       'AcceptanceCriterionEntry': _createAcceptanceCriterionEntryBridge,
+      'AcceptanceCriterionSummaryEntry': _createAcceptanceCriterionSummaryEntryBridge,
       'AcceptancePlan': _createAcceptancePlanBridge,
       'AcceptanceProcess': _createAcceptanceProcessBridge,
       'AcceptanceStepEntry': _createAcceptanceStepEntryBridge,
@@ -7359,6 +7364,7 @@ class SomV0Bridge {
       'WorkplaceSupportResources': _createWorkplaceSupportResourcesBridge,
       'AcceptanceCriteriaSummaryAcceptanceFrameworkContentForm': _createAcceptanceCriteriaSummaryAcceptanceFrameworkContentFormBridge,
       'AcceptanceCriterionEntryContentForm': _createAcceptanceCriterionEntryContentFormBridge,
+      'AcceptanceCriterionSummaryEntryContentForm': _createAcceptanceCriterionSummaryEntryContentFormBridge,
       'AcceptanceProcessContentForm': _createAcceptanceProcessContentFormBridge,
       'AcceptanceProcessDecisionForm': _createAcceptanceProcessDecisionFormBridge,
       'AcceptanceProcessDocumentationForm': _createAcceptanceProcessDocumentationFormBridge,
@@ -10234,6 +10240,7 @@ class SomV0Bridge {
       'AcceptanceCriteriaList\$Nav': _createAcceptanceCriteriaList$NavBridge,
       'AcceptanceCriteriaSummary\$Nav': _createAcceptanceCriteriaSummary$NavBridge,
       'AcceptanceCriterionEntry\$Nav': _createAcceptanceCriterionEntry$NavBridge,
+      'AcceptanceCriterionSummaryEntry\$Nav': _createAcceptanceCriterionSummaryEntry$NavBridge,
       'AcceptancePlan\$Nav': _createAcceptancePlan$NavBridge,
       'AcceptanceProcess\$Nav': _createAcceptanceProcess$NavBridge,
       'AcceptanceStepEntry\$Nav': _createAcceptanceStepEntry$NavBridge,
@@ -11531,6 +11538,7 @@ class SomV0Bridge {
       'WorkplaceSoftwareRequirements\$Nav': _createWorkplaceSoftwareRequirements$NavBridge,
       'WorkplaceSupportResources\$Nav': _createWorkplaceSupportResources$NavBridge,
       'AcceptanceCriterionEntry\$Id': _createAcceptanceCriterionEntry$IdBridge,
+      'AcceptanceCriterionSummaryEntry\$Id': _createAcceptanceCriterionSummaryEntry$IdBridge,
       'AcceptanceStepEntry\$Id': _createAcceptanceStepEntry$IdBridge,
       'AccessHandlerEntry\$Id': _createAccessHandlerEntry$IdBridge,
       'AccessLevelEntry\$Id': _createAccessLevelEntry$IdBridge,
@@ -12097,6 +12105,7 @@ class SomV0Bridge {
       'AcceptanceCriteriaList': $tom_som_dart_v0_1.AcceptanceCriteriaList,
       'AcceptanceCriteriaSummary': $tom_som_dart_v0_1.AcceptanceCriteriaSummary,
       'AcceptanceCriterionEntry': $tom_som_dart_v0_1.AcceptanceCriterionEntry,
+      'AcceptanceCriterionSummaryEntry': $tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry,
       'AcceptancePlan': $tom_som_dart_v0_1.AcceptancePlan,
       'AcceptanceProcess': $tom_som_dart_v0_1.AcceptanceProcess,
       'AcceptanceStepEntry': $tom_som_dart_v0_1.AcceptanceStepEntry,
@@ -13394,6 +13403,7 @@ class SomV0Bridge {
       'WorkplaceSupportResources': $tom_som_dart_v0_1.WorkplaceSupportResources,
       'AcceptanceCriteriaSummaryAcceptanceFrameworkContentForm': $tom_som_dart_v0_1.AcceptanceCriteriaSummaryAcceptanceFrameworkContentForm,
       'AcceptanceCriterionEntryContentForm': $tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm,
+      'AcceptanceCriterionSummaryEntryContentForm': $tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm,
       'AcceptanceProcessContentForm': $tom_som_dart_v0_1.AcceptanceProcessContentForm,
       'AcceptanceProcessDecisionForm': $tom_som_dart_v0_1.AcceptanceProcessDecisionForm,
       'AcceptanceProcessDocumentationForm': $tom_som_dart_v0_1.AcceptanceProcessDocumentationForm,
@@ -16269,6 +16279,7 @@ class SomV0Bridge {
       'AcceptanceCriteriaList\$Nav': $tom_som_dart_v0_2.AcceptanceCriteriaList$Nav,
       'AcceptanceCriteriaSummary\$Nav': $tom_som_dart_v0_2.AcceptanceCriteriaSummary$Nav,
       'AcceptanceCriterionEntry\$Nav': $tom_som_dart_v0_2.AcceptanceCriterionEntry$Nav,
+      'AcceptanceCriterionSummaryEntry\$Nav': $tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Nav,
       'AcceptancePlan\$Nav': $tom_som_dart_v0_2.AcceptancePlan$Nav,
       'AcceptanceProcess\$Nav': $tom_som_dart_v0_2.AcceptanceProcess$Nav,
       'AcceptanceStepEntry\$Nav': $tom_som_dart_v0_2.AcceptanceStepEntry$Nav,
@@ -17566,6 +17577,7 @@ class SomV0Bridge {
       'WorkplaceSoftwareRequirements\$Nav': $tom_som_dart_v0_2.WorkplaceSoftwareRequirements$Nav,
       'WorkplaceSupportResources\$Nav': $tom_som_dart_v0_2.WorkplaceSupportResources$Nav,
       'AcceptanceCriterionEntry\$Id': $tom_som_dart_v0_2.AcceptanceCriterionEntry$Id,
+      'AcceptanceCriterionSummaryEntry\$Id': $tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Id,
       'AcceptanceStepEntry\$Id': $tom_som_dart_v0_2.AcceptanceStepEntry$Id,
       'AccessHandlerEntry\$Id': $tom_som_dart_v0_2.AccessHandlerEntry$Id,
       'AccessLevelEntry\$Id': $tom_som_dart_v0_2.AccessLevelEntry$Id,
@@ -18133,6 +18145,7 @@ class SomV0Bridge {
       'AcceptanceCriteriaList': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AcceptanceCriteriaSummary': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AcceptanceCriterionEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'AcceptanceCriterionSummaryEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AcceptancePlan': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AcceptanceProcess': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AcceptanceStepEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -19430,6 +19443,7 @@ class SomV0Bridge {
       'WorkplaceSupportResources': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AcceptanceCriteriaSummaryAcceptanceFrameworkContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AcceptanceCriterionEntryContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'AcceptanceCriterionSummaryEntryContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AcceptanceProcessContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AcceptanceProcessDecisionForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AcceptanceProcessDocumentationForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -22305,6 +22319,7 @@ class SomV0Bridge {
       'AcceptanceCriteriaList\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'AcceptanceCriteriaSummary\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'AcceptanceCriterionEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'AcceptanceCriterionSummaryEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'AcceptancePlan\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'AcceptanceProcess\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'AcceptanceStepEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -23602,6 +23617,7 @@ class SomV0Bridge {
       'WorkplaceSoftwareRequirements\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'WorkplaceSupportResources\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'AcceptanceCriterionEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'AcceptanceCriterionSummaryEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'AcceptanceStepEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'AccessHandlerEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'AccessLevelEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -24172,6 +24188,7 @@ class SomV0Bridge {
       'AcceptanceCriteriaList': ['SomNode'],
       'AcceptanceCriteriaSummary': ['SomNode'],
       'AcceptanceCriterionEntry': ['SomNode'],
+      'AcceptanceCriterionSummaryEntry': ['SomNode'],
       'AcceptancePlan': ['SomNode'],
       'AcceptanceProcess': ['SomNode'],
       'AcceptanceStepEntry': ['SomNode'],
@@ -25469,6 +25486,7 @@ class SomV0Bridge {
       'WorkplaceSupportResources': ['SomNode'],
       'AcceptanceCriteriaSummaryAcceptanceFrameworkContentForm': ['SomNode'],
       'AcceptanceCriterionEntryContentForm': ['SomNode'],
+      'AcceptanceCriterionSummaryEntryContentForm': ['SomNode'],
       'AcceptanceProcessContentForm': ['SomNode'],
       'AcceptanceProcessDecisionForm': ['SomNode'],
       'AcceptanceProcessDocumentationForm': ['SomNode'],
@@ -28343,6 +28361,7 @@ class SomV0Bridge {
       'AcceptanceCriteriaList\$Nav': ['SomMetaRef'],
       'AcceptanceCriteriaSummary\$Nav': ['SomMetaRef'],
       'AcceptanceCriterionEntry\$Nav': ['SomMetaRef'],
+      'AcceptanceCriterionSummaryEntry\$Nav': ['SomMetaRef'],
       'AcceptancePlan\$Nav': ['SomMetaRef'],
       'AcceptanceProcess\$Nav': ['SomMetaRef'],
       'AcceptanceStepEntry\$Nav': ['SomMetaRef'],
@@ -29640,6 +29659,7 @@ class SomV0Bridge {
       'WorkplaceSoftwareRequirements\$Nav': ['SomMetaRef'],
       'WorkplaceSupportResources\$Nav': ['SomMetaRef'],
       'AcceptanceCriterionEntry\$Id': ['SomMetaRef'],
+      'AcceptanceCriterionSummaryEntry\$Id': ['SomMetaRef'],
       'AcceptanceStepEntry\$Id': ['SomMetaRef'],
       'AccessHandlerEntry\$Id': ['SomMetaRef'],
       'AccessLevelEntry\$Id': ['SomMetaRef'],
@@ -31169,7 +31189,7 @@ BridgedClass _createAcceptanceCriteriaSummaryBridge() {
       'acceptanceFrameworkContent': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriteriaSummary>(target, 'AcceptanceCriteriaSummary').acceptanceFrameworkContent,
       'mustPassCriteria': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriteriaSummary>(target, 'AcceptanceCriteriaSummary').mustPassCriteria,
       'qualityGateChecklist': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriteriaSummary>(target, 'AcceptanceCriteriaSummary').qualityGateChecklist,
-      'detailedCriteria': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriteriaSummary>(target, 'AcceptanceCriteriaSummary').detailedCriteria,
+      'criteriaSummary': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriteriaSummary>(target, 'AcceptanceCriteriaSummary').criteriaSummary,
       'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriteriaSummary>(target, 'AcceptanceCriteriaSummary').doc,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriteriaSummary>(target, 'AcceptanceCriteriaSummary').path,
       'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriteriaSummary>(target, 'AcceptanceCriteriaSummary').isEmpty,
@@ -31199,7 +31219,7 @@ BridgedClass _createAcceptanceCriteriaSummaryBridge() {
       'acceptanceFrameworkContent': 'AcceptanceCriteriaSummaryAcceptanceFrameworkContentForm get acceptanceFrameworkContent',
       'mustPassCriteria': 'MustPassCriteria get mustPassCriteria',
       'qualityGateChecklist': 'QualityGateChecklist get qualityGateChecklist',
-      'detailedCriteria': 'AcceptanceCriteriaList get detailedCriteria',
+      'criteriaSummary': 'SomList<AcceptanceCriterionSummaryEntry> get criteriaSummary',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -31262,6 +31282,68 @@ BridgedClass _createAcceptanceCriterionEntryBridge() {
     },
     getterSignatures: {
       'content': 'AcceptanceCriterionEntryContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// AcceptanceCriterionSummaryEntry Bridge
+// =============================================================================
+
+BridgedClass _createAcceptanceCriterionSummaryEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry,
+    name: 'AcceptanceCriterionSummaryEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'AcceptanceCriterionSummaryEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(positional, 0, 'doc', 'AcceptanceCriterionSummaryEntry');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'AcceptanceCriterionSummaryEntry');
+        return $tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').content,
+      'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').doc,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').path,
+      'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').isEmpty,
+      'canHaveContent': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').canHaveContent,
+      '\$sectionId': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').$sectionId,
+      '\$headline': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').$headline,
+      '\$codeSpec': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').$codeSpec,
+      '\$units': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
+      '\$headline': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').$headline = D4.extractBridgedArgOrNull<String>(value, '\\\$headline'),
+      '\$codeSpec': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').$codeSpec = D4.extractBridgedArgOrNull<String>(value, '\\\$codeSpec'),
+      '\$units': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntry>(target, 'AcceptanceCriterionSummaryEntry').$units = D4.extractBridgedArgOrNull<String>(value, '\\\$units'),
+    },
+    constructorSignatures: {
+      '': 'AcceptanceCriterionSummaryEntry(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'AcceptanceCriterionSummaryEntryContentForm get content',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -120951,6 +121033,81 @@ BridgedClass _createAcceptanceCriterionEntryContentFormBridge() {
       'priority': 'set priority(ImportanceBand? value)',
       'status': 'set status(String value)',
       'origin': 'set origin(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// AcceptanceCriterionSummaryEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createAcceptanceCriterionSummaryEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm,
+    name: 'AcceptanceCriterionSummaryEntryContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'AcceptanceCriterionSummaryEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(positional, 0, 'doc', 'AcceptanceCriterionSummaryEntryContentForm');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'AcceptanceCriterionSummaryEntryContentForm');
+        return $tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').canHaveContent,
+      'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').content,
+      'criterionId': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').criterionId,
+      'summary': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').summary,
+      'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').doc,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').path,
+      'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').isEmpty,
+      '\$sectionId': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').$sectionId,
+      '\$headline': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').$headline,
+      '\$codeSpec': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').$codeSpec,
+      '\$units': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').$units,
+    },
+    setters: {
+      'content': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').content = D4.extractBridgedArg<String>(value, 'content'),
+      'criterionId': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').criterionId = D4.extractBridgedArg<String>(value, 'criterionId'),
+      'summary': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').summary = D4.extractBridgedArg<String>(value, 'summary'),
+      '\$sectionId': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
+      '\$headline': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').$headline = D4.extractBridgedArgOrNull<String>(value, '\\\$headline'),
+      '\$codeSpec': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').$codeSpec = D4.extractBridgedArgOrNull<String>(value, '\\\$codeSpec'),
+      '\$units': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionSummaryEntryContentForm>(target, 'AcceptanceCriterionSummaryEntryContentForm').$units = D4.extractBridgedArgOrNull<String>(value, '\\\$units'),
+    },
+    constructorSignatures: {
+      '': 'AcceptanceCriterionSummaryEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'criterionId': 'String get criterionId',
+      'summary': 'String get summary',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'criterionId': 'set criterionId(String value)',
+      'summary': 'set summary(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -211821,6 +211978,7 @@ BridgedClass _createFeatureStageMappingContentFormBridge() {
       'canHaveContent': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').canHaveContent,
       'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').content,
       'featureId': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').featureId,
+      'stage': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').stage,
       'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').doc,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').path,
       'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').isEmpty,
@@ -211834,6 +211992,8 @@ BridgedClass _createFeatureStageMappingContentFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').content = D4.extractBridgedArg<String>(value, 'content'),
       'featureId': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').featureId = D4.extractBridgedArg<String>(value, 'featureId'),
+      'stage': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').stage = D4.extractBridgedArg<String>(value, 'stage'),
       '\$sectionId': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.FeatureStageMappingContentForm>(target, 'FeatureStageMappingContentForm').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
       '\$headline': (visitor, target, value) => 
@@ -211850,6 +212010,7 @@ BridgedClass _createFeatureStageMappingContentFormBridge() {
       'canHaveContent': 'bool get canHaveContent',
       'content': 'String get content',
       'featureId': 'String get featureId',
+      'stage': 'String get stage',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -211861,6 +212022,7 @@ BridgedClass _createFeatureStageMappingContentFormBridge() {
     setterSignatures: {
       'content': 'set content(String value)',
       'featureId': 'set featureId(String value)',
+      'stage': 'set stage(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -368191,7 +368353,7 @@ BridgedClass _createAcceptanceCriteriaSummary$NavBridge() {
       'acceptanceOverview': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriteriaSummary$Nav>(target, 'AcceptanceCriteriaSummary\$Nav').acceptanceOverview,
       'mustPassCriteria': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriteriaSummary$Nav>(target, 'AcceptanceCriteriaSummary\$Nav').mustPassCriteria,
       'qualityGateChecklist': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriteriaSummary$Nav>(target, 'AcceptanceCriteriaSummary\$Nav').qualityGateChecklist,
-      'detailedCriteria': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriteriaSummary$Nav>(target, 'AcceptanceCriteriaSummary\$Nav').detailedCriteria,
+      'criteriaSummary': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriteriaSummary$Nav>(target, 'AcceptanceCriteriaSummary\$Nav').criteriaSummary,
       'acceptanceTestSummary': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriteriaSummary$Nav>(target, 'AcceptanceCriteriaSummary\$Nav').acceptanceTestSummary,
       'tree': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriteriaSummary$Nav>(target, 'AcceptanceCriteriaSummary\$Nav').tree,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriteriaSummary$Nav>(target, 'AcceptanceCriteriaSummary\$Nav').path,
@@ -368206,7 +368368,7 @@ BridgedClass _createAcceptanceCriteriaSummary$NavBridge() {
       'acceptanceOverview': 'SomMetaRef get acceptanceOverview',
       'mustPassCriteria': 'MustPassCriteria\$Nav get mustPassCriteria',
       'qualityGateChecklist': 'QualityGateChecklist\$Nav get qualityGateChecklist',
-      'detailedCriteria': 'AcceptanceCriteriaList\$Nav get detailedCriteria',
+      'criteriaSummary': 'SomListMetaRef<AcceptanceCriterionSummaryEntry\$Nav> get criteriaSummary',
       'acceptanceTestSummary': 'SomMetaRef get acceptanceTestSummary',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
@@ -368241,6 +368403,42 @@ BridgedClass _createAcceptanceCriterionEntry$NavBridge() {
     },
     constructorSignatures: {
       '': 'AcceptanceCriterionEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// AcceptanceCriterionSummaryEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createAcceptanceCriterionSummaryEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Nav,
+    name: 'AcceptanceCriterionSummaryEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'AcceptanceCriterionSummaryEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(positional, 0, 'tree', 'AcceptanceCriterionSummaryEntry\$Nav');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'AcceptanceCriterionSummaryEntry\$Nav');
+        return $tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Nav>(target, 'AcceptanceCriterionSummaryEntry\$Nav').content,
+      'tree': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Nav>(target, 'AcceptanceCriterionSummaryEntry\$Nav').tree,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Nav>(target, 'AcceptanceCriterionSummaryEntry\$Nav').path,
+      'meta': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Nav>(target, 'AcceptanceCriterionSummaryEntry\$Nav').meta,
+    },
+    constructorSignatures: {
+      '': 'AcceptanceCriterionSummaryEntry\$Nav(SomMetaTree tree, String path)',
     },
     getterSignatures: {
       'content': 'SomMetaRef get content',
@@ -422912,6 +423110,40 @@ BridgedClass _createAcceptanceCriterionEntry$IdBridge() {
 }
 
 // =============================================================================
+// AcceptanceCriterionSummaryEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createAcceptanceCriterionSummaryEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Id,
+    name: 'AcceptanceCriterionSummaryEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'AcceptanceCriterionSummaryEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(positional, 0, 'tree', 'AcceptanceCriterionSummaryEntry\$Id');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'AcceptanceCriterionSummaryEntry\$Id');
+        return $tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Id>(target, 'AcceptanceCriterionSummaryEntry\$Id').tree,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Id>(target, 'AcceptanceCriterionSummaryEntry\$Id').path,
+      'meta': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.AcceptanceCriterionSummaryEntry$Id>(target, 'AcceptanceCriterionSummaryEntry\$Id').meta,
+    },
+    constructorSignatures: {
+      '': 'AcceptanceCriterionSummaryEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // AcceptanceStepEntry$Id Bridge
 // =============================================================================
 
@@ -427871,13 +428103,13 @@ BridgedClass _createD00SolutionBlueprint$IdBridge() {
       'MSTPCR_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').MSTPCR_ITEM_LST,
       'QUGACH_CHEC': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').QUGACH_CHEC,
       'QGCHK_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').QGCHK_ITEM_LST,
-      'DACEN_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').DACEN_ITEM_LST,
+      'ACSUM_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').ACSUM_ITEM_LST,
       'TSLVL_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').TSLVL_LST,
       'DLVEN_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').DLVEN_ITEM_LST,
       'DLVEN_ITEM_LST_2': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').DLVEN_ITEM_LST_2,
       'DLVEN_ITEM_LST_3': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').DLVEN_ITEM_LST_3,
       'DLVEN_ITEM_LST_4': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').DLVEN_ITEM_LST_4,
-      'DACEN_ITEM_LST_2': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').DACEN_ITEM_LST_2,
+      'DACEN_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').DACEN_ITEM_LST,
       'ACPROV': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').ACPROV,
       'ACPRPA': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').ACPRPA,
       'ACPRTI': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').ACPRTI,
@@ -429227,13 +429459,13 @@ BridgedClass _createD00SolutionBlueprint$IdBridge() {
       'MSTPCR_ITEM_LST': 'SomListMetaRef<MustPassCriterionEntry\$Id> get MSTPCR_ITEM_LST',
       'QUGACH_CHEC': 'SomMetaRef get QUGACH_CHEC',
       'QGCHK_ITEM_LST': 'SomListMetaRef<QualityGateCheckEntry\$Id> get QGCHK_ITEM_LST',
-      'DACEN_ITEM_LST': 'SomListMetaRef<DeliveryAcceptanceCriterionEntry\$Id> get DACEN_ITEM_LST',
+      'ACSUM_ITEM_LST': 'SomListMetaRef<AcceptanceCriterionSummaryEntry\$Id> get ACSUM_ITEM_LST',
       'TSLVL_LST': 'SomListMetaRef<TestLevelEntry\$Id> get TSLVL_LST',
       'DLVEN_ITEM_LST': 'SomListMetaRef<DeliverableEntry\$Id> get DLVEN_ITEM_LST',
       'DLVEN_ITEM_LST_2': 'SomListMetaRef<DeliverableEntry\$Id> get DLVEN_ITEM_LST_2',
       'DLVEN_ITEM_LST_3': 'SomListMetaRef<DeliverableEntry\$Id> get DLVEN_ITEM_LST_3',
       'DLVEN_ITEM_LST_4': 'SomListMetaRef<DeliverableEntry\$Id> get DLVEN_ITEM_LST_4',
-      'DACEN_ITEM_LST_2': 'SomListMetaRef<DeliveryAcceptanceCriterionEntry\$Id> get DACEN_ITEM_LST_2',
+      'DACEN_ITEM_LST': 'SomListMetaRef<DeliveryAcceptanceCriterionEntry\$Id> get DACEN_ITEM_LST',
       'ACPROV': 'SomMetaRef get ACPROV',
       'ACPRPA': 'SomMetaRef get ACPRPA',
       'ACPRTI': 'SomMetaRef get ACPRTI',
@@ -431726,9 +431958,9 @@ BridgedClass _createD10QualityAcceptancePlan$IdBridge() {
       'MSTPCR_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').MSTPCR_ITEM_LST,
       'QUGACH_CHEC': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').QUGACH_CHEC,
       'QGCHK_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').QGCHK_ITEM_LST,
-      'DACEN_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').DACEN_ITEM_LST,
+      'ACSUM_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').ACSUM_ITEM_LST,
       'TSLVL_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').TSLVL_LST,
-      'DACEN_ITEM_LST_2': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').DACEN_ITEM_LST_2,
+      'DACEN_ITEM_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').DACEN_ITEM_LST,
       'ACPROV': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').ACPROV,
       'ACPRPA': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').ACPRPA,
       'ACPRTI': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D10QualityAcceptancePlan$Id>(target, 'D10QualityAcceptancePlan\$Id').ACPRTI,
@@ -431852,9 +432084,9 @@ BridgedClass _createD10QualityAcceptancePlan$IdBridge() {
       'MSTPCR_ITEM_LST': 'SomListMetaRef<MustPassCriterionEntry\$Id> get MSTPCR_ITEM_LST',
       'QUGACH_CHEC': 'SomMetaRef get QUGACH_CHEC',
       'QGCHK_ITEM_LST': 'SomListMetaRef<QualityGateCheckEntry\$Id> get QGCHK_ITEM_LST',
-      'DACEN_ITEM_LST': 'SomListMetaRef<DeliveryAcceptanceCriterionEntry\$Id> get DACEN_ITEM_LST',
+      'ACSUM_ITEM_LST': 'SomListMetaRef<AcceptanceCriterionSummaryEntry\$Id> get ACSUM_ITEM_LST',
       'TSLVL_LST': 'SomListMetaRef<TestLevelEntry\$Id> get TSLVL_LST',
-      'DACEN_ITEM_LST_2': 'SomListMetaRef<DeliveryAcceptanceCriterionEntry\$Id> get DACEN_ITEM_LST_2',
+      'DACEN_ITEM_LST': 'SomListMetaRef<DeliveryAcceptanceCriterionEntry\$Id> get DACEN_ITEM_LST',
       'ACPROV': 'SomMetaRef get ACPROV',
       'ACPRPA': 'SomMetaRef get ACPRPA',
       'ACPRTI': 'SomMetaRef get ACPRTI',

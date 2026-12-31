@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.45.0
+
+### Changed
+
+- On tom_specs_model 1.30.0 and tom_som_dart_v0 1.30.0 (Tom UAM's DEP-33,
+  tom_specs uamdep100_35): `PFSS.excludedFeatures` names the feature
+  register, `FSM.stage` is derived from the feature's target stage, and the
+  acceptance-criteria summary (`ACSUM-ITEM-LST`) names each criterion with a
+  shortened text instead of holding a copy. The model-json snapshots of the
+  reviewer and the document editor are refreshed.
+- On tom_aibuild_base ^0.53.0, tom_specs_core ^0.5.11 and
+  tom_som_dart_runtime ^1.39.1.
+
 ## 0.44.1
 
 ### Changed

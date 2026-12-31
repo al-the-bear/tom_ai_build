@@ -1265,14 +1265,20 @@ MustPassCriteria AcceptanceCriteriaSummary::mustPassCriteria() const {
 QualityGateChecklist AcceptanceCriteriaSummary::qualityGateChecklist() const {
   return QualityGateChecklist(doc(), som::joinPath(path(), "qualityGateChecklist"));
 }
-AcceptanceCriteriaList AcceptanceCriteriaSummary::detailedCriteria() const {
-  return AcceptanceCriteriaList(doc(), som::joinPath(path(), "detailedCriteria"));
+som::SomList AcceptanceCriteriaSummary::criteriaSummary() const {
+  return som::SomList(doc(), som::joinPath(path(), "ACSUM-ITEM-LST"), "ACSUM-ITEM-xxx");
 }
 
 AcceptanceCriterionEntry::AcceptanceCriterionEntry(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 AcceptanceCriterionEntryContentForm AcceptanceCriterionEntry::content() const {
   return AcceptanceCriterionEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+
+AcceptanceCriterionSummaryEntry::AcceptanceCriterionSummaryEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+AcceptanceCriterionSummaryEntryContentForm AcceptanceCriterionSummaryEntry::content() const {
+  return AcceptanceCriterionSummaryEntryContentForm(doc(), som::joinPath(path(), "content"));
 }
 
 AcceptancePlan::AcceptancePlan(som::SpecDocument& doc, std::string path)
@@ -21943,6 +21949,27 @@ std::string AcceptanceCriterionEntryContentForm::origin() const {
 }
 void AcceptanceCriterionEntryContentForm::setOrigin(const std::string& value) {
   doc().setFormField(path(), "origin", value);
+}
+
+AcceptanceCriterionSummaryEntryContentForm::AcceptanceCriterionSummaryEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string AcceptanceCriterionSummaryEntryContentForm::content() const {
+  return doc().content(path());
+}
+void AcceptanceCriterionSummaryEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string AcceptanceCriterionSummaryEntryContentForm::criterionId() const {
+  return doc().formField(path(), "criterionId");
+}
+void AcceptanceCriterionSummaryEntryContentForm::setCriterionId(const std::string& value) {
+  doc().setFormField(path(), "criterionId", value);
+}
+std::string AcceptanceCriterionSummaryEntryContentForm::summary() const {
+  return doc().formField(path(), "summary");
+}
+void AcceptanceCriterionSummaryEntryContentForm::setSummary(const std::string& value) {
+  doc().setFormField(path(), "summary", value);
 }
 
 AcceptanceProcessContentForm::AcceptanceProcessContentForm(som::SpecDocument& doc, std::string path)
@@ -58351,6 +58378,12 @@ std::string FeatureStageMappingContentForm::featureId() const {
 }
 void FeatureStageMappingContentForm::setFeatureId(const std::string& value) {
   doc().setFormField(path(), "featureId", value);
+}
+std::string FeatureStageMappingContentForm::stage() const {
+  return doc().formField(path(), "stage");
+}
+void FeatureStageMappingContentForm::setStage(const std::string& value) {
+  doc().setFormField(path(), "stage", value);
 }
 
 FeatureStageMappingDependenciesForm::FeatureStageMappingDependenciesForm(som::SpecDocument& doc, std::string path)

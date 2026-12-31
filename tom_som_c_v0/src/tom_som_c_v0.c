@@ -780,10 +780,10 @@ QualityGateChecklist acceptance_criteria_summary_quality_gate_checklist(const Ac
   free(path);
   return out;
 }
-AcceptanceCriteriaList acceptance_criteria_summary_detailed_criteria(const AcceptanceCriteriaSummary *self) {
-  char *path = spec_path_join(self->node.path, "detailedCriteria");
-  AcceptanceCriteriaList out;
-  acceptance_criteria_list_init(&out, self->node.doc, path);
+SomList acceptance_criteria_summary_criteria_summary(const AcceptanceCriteriaSummary *self) {
+  char *path = spec_path_join(self->node.path, "ACSUM-ITEM-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "ACSUM-ITEM-xxx");
   free(path);
   return out;
 }
@@ -802,6 +802,24 @@ AcceptanceCriterionEntryContentForm acceptance_criterion_entry_content(const Acc
   char *path = spec_path_join(self->node.path, "content");
   AcceptanceCriterionEntryContentForm out;
   acceptance_criterion_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void acceptance_criterion_summary_entry_init(AcceptanceCriterionSummaryEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void acceptance_criterion_summary_entry_free(AcceptanceCriterionSummaryEntry *self) {
+  som_node_free(&self->node);
+}
+int acceptance_criterion_summary_entry_can_have_content(const AcceptanceCriterionSummaryEntry *self) {
+  (void)self;
+  return 0;
+}
+AcceptanceCriterionSummaryEntryContentForm acceptance_criterion_summary_entry_content(const AcceptanceCriterionSummaryEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  AcceptanceCriterionSummaryEntryContentForm out;
+  acceptance_criterion_summary_entry_content_form_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -52690,6 +52708,34 @@ void acceptance_criterion_entry_content_form_set_origin(AcceptanceCriterionEntry
   spec_document_set_form_field(self->node.doc, self->node.path, "origin", value);
 }
 
+void acceptance_criterion_summary_entry_content_form_init(AcceptanceCriterionSummaryEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void acceptance_criterion_summary_entry_content_form_free(AcceptanceCriterionSummaryEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *acceptance_criterion_summary_entry_content_form_content(const AcceptanceCriterionSummaryEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void acceptance_criterion_summary_entry_content_form_set_content(AcceptanceCriterionSummaryEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *acceptance_criterion_summary_entry_content_form_criterion_id(const AcceptanceCriterionSummaryEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "criterionId");
+  return som_strdup(v != NULL ? v : "");
+}
+void acceptance_criterion_summary_entry_content_form_set_criterion_id(AcceptanceCriterionSummaryEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "criterionId", value);
+}
+char *acceptance_criterion_summary_entry_content_form_summary(const AcceptanceCriterionSummaryEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "summary");
+  return som_strdup(v != NULL ? v : "");
+}
+void acceptance_criterion_summary_entry_content_form_set_summary(AcceptanceCriterionSummaryEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "summary", value);
+}
+
 void acceptance_process_content_form_init(AcceptanceProcessContentForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -98178,6 +98224,13 @@ char *feature_stage_mapping_content_form_feature_id(const FeatureStageMappingCon
 }
 void feature_stage_mapping_content_form_set_feature_id(FeatureStageMappingContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "featureId", value);
+}
+char *feature_stage_mapping_content_form_stage(const FeatureStageMappingContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "stage");
+  return som_strdup(v != NULL ? v : "");
+}
+void feature_stage_mapping_content_form_set_stage(FeatureStageMappingContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "stage", value);
 }
 
 void feature_stage_mapping_dependencies_form_init(FeatureStageMappingDependenciesForm *self, SpecDocument *doc, const char *path) {

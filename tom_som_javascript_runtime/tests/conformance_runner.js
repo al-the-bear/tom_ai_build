@@ -3443,16 +3443,14 @@ function testLinkReaders() {
     ff('Blueprint', 'focus', 'focusScreens').summaryOf?.document === 'Screens',
   );
 
-  // LR4: the real model — S1 has one holder in each document.
+  // LR4: the real model declares no copy — the acceptance-criteria summary
+  // names its criteria instead (S1 has no binding).
   const realRefl = new SpecReflection(_loadSomModel());
   for (const root of ['D00SolutionBlueprint', 'D10QualityAcceptancePlan']) {
     const bindings = specSameAsBindings(realRefl, root);
     _check(
       `links.LR4[${root}]`,
-      bindings.length === 1 &&
-        bindings[0].className === 'AcceptanceCriteriaList' &&
-        bindings[0].problem === null &&
-        bindings[0].copyPath.endsWith('/detailedCriteria'),
+      bindings.length === 0,
       JSON.stringify(bindings.map((b) => b.toJson())),
     );
   }
@@ -3884,6 +3882,10 @@ function _backfillIntentHolds(token, c) {
       return _blueprintPositional(e);
     case 'copyInHolderOrder':
       return _copyInHolderOrder(e);
+    case 'stagesDerived':
+      return _stagesDerived(e);
+    case 'summaryKept':
+      return _summaryKept(e);
     case 'within':
       return (
         changes.length > 0 &&
@@ -3906,10 +3908,24 @@ function _backfillIntentHolds(token, c) {
   }
 }
 
-const _UAM_HOLDER =
-  'SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST';
-const _UAM_COPY =
-  'SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST';
+// The fixture Blueprint's acceptance criteria and their @SameAs copy.
+const _LINKS_HOLDER = 'BLU/acceptance/criteria/CRIT-ITEM-LST';
+const _LINKS_COPY = 'BLU/criteriaSummary/criteria/CRIT-ITEM-LST';
+
+// Tom UAM's Blueprint places the stage and summary intents read.
+const _UAM_SUMMARY = 'SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria';
+const _UAM_PLAN = 'SBP/deliveryTransitionAndRollout/systemStagePlan';
+const _UAM_FEATURES = `${_UAM_PLAN}/featurePrioritization/featurePriorityRegister`;
+const _UAM_MATRIX = `${_UAM_PLAN}/featurePrioritization/featureStageMatrix`;
+
+// A criterion in short: its first three words.
+const _uamShort = (text) => text.split(' ').slice(0, 3).join(' ');
+
+const _UAM_CRITERIA = [
+  ['SELF-SERVICE-TENANT', 'A tenant is set up without the vendor.'],
+  ['AUDIT-ANSWER', 'An auditor answers who could do what, when.'],
+  ['NO-LOCKOUT', 'No administrator locks the tenant out.'],
+];
 
 // The Blueprint after a backfill case (the Dart test's `_blueprintPositional`):
 // every list numbered `<list>-1 … <list>-n` with its counter at n, and its YAML
@@ -3962,7 +3978,7 @@ function _blueprintValue(e, path, field) {
 }
 
 function _copyInHolderOrder(e) {
-  const bp = e.given.find((g) => String(g[0]).includes('.sbp.'))[1];
+  const bp = e.given.find((g) => String(g[0]) === 'blueprint')[1];
   const ids = (list) => {
     const spec = bp.lists[list];
     if (spec === undefined) {
@@ -3971,8 +3987,43 @@ function _copyInHolderOrder(e) {
     const stored = spec.ids ?? {};
     return spec.items.map((i) => String(stored[i]));
   };
-  const holder = ids(_UAM_HOLDER);
-  return holder.length > 0 && JSON.stringify(ids(_UAM_COPY)) === JSON.stringify(holder);
+  const holder = ids(_LINKS_HOLDER);
+  return holder.length > 0 && JSON.stringify(ids(_LINKS_COPY)) === JSON.stringify(holder);
+}
+
+// The real model's Blueprint after the case (the Dart test's
+// `_givenUamBlueprint`).
+function _givenUamBlueprint(e) {
+  return _docOf(e.given.find((g) => String(g[0]).includes('.sbp.'))[1]);
+}
+
+// Every feature–stage matrix entry carries the target stage of the feature it
+// names (the Dart test's `_stagesDerived`).
+function _stagesDerived(e) {
+  const bp = _givenUamBlueprint(e);
+  const stageOf = new Map();
+  for (const f of bp.listItems(`${_UAM_FEATURES}/FPE-ITEM-LST`)) {
+    stageOf.set(bp.itemSectionId(f), bp.formField(`${f}/FESTAS`, 'targetStage') ?? '');
+  }
+  const rows = bp.listItems(`${_UAM_MATRIX}/FSM-ITEM-LST`);
+  return (
+    rows.length > 0 &&
+    rows.every((r) => {
+      const stage = bp.formField(`${r}/content`, 'stage') ?? '';
+      return stage !== '' && stage === stageOf.get(bp.formField(`${r}/content`, 'featureId'));
+    })
+  );
+}
+
+// The acceptance-criteria summary keeps the texts it was given (the Dart
+// test's `_summaryKept`).
+function _summaryKept(e) {
+  const bp = _givenUamBlueprint(e);
+  const got = bp
+    .listItems(`${_UAM_SUMMARY}/ACSUM-ITEM-LST`)
+    .map((i) => bp.formField(`${i}/content`, 'summary') ?? null);
+  const want = [..._UAM_CRITERIA].reverse().map(([, s]) => _uamShort(s));
+  return JSON.stringify(got) === JSON.stringify(want);
 }
 
 // `prefill_cases.json` and `backfill_cases.json`: every case reproduced from

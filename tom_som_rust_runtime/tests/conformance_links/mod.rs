@@ -499,17 +499,15 @@ pub fn test_link_readers(c: &mut Checker) {
         "",
     );
 
-    // LR4: the real model — S1 has one holder in each document.
+    // LR4: the real model declares no copy — the acceptance-criteria
+    // summary names its criteria instead (S1 has no binding).
     let real = load_som_model();
     let real_refl = SpecReflection::new(&real);
     for root in ["D00SolutionBlueprint", "D10QualityAcceptancePlan"] {
         let bindings = spec_same_as_bindings(&real_refl, root);
         c.check(
             &format!("links.LR4[{}]", root),
-            bindings.len() == 1
-                && bindings[0].class_name == "AcceptanceCriteriaList"
-                && bindings[0].problem.is_empty()
-                && bindings[0].copy_path.ends_with("/detailedCriteria"),
+            bindings.is_empty(),
             &format!("{:?}", bindings),
         );
     }

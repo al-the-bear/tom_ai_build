@@ -1576,40 +1576,41 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.29"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.30"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.29"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.30"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.29"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.30"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.29"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.30"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.29"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.30"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.29"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.30"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.29"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.30"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.29"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.30"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.29"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.30"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.29"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.30"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.29"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.30"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.29"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.30"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.29"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.30"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.29"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.30"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.29"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.30"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
 typedef struct { SomNode node; } AcceptanceCriteriaSummary;
 typedef struct { SomNode node; } AcceptanceCriterionEntry;
+typedef struct { SomNode node; } AcceptanceCriterionSummaryEntry;
 typedef struct { SomNode node; } AcceptancePlan;
 typedef struct { SomNode node; } AcceptanceProcess;
 typedef struct { SomNode node; } AcceptanceStepEntry;
@@ -2907,6 +2908,7 @@ typedef struct { SomNode node; } WorkplaceSoftwareRequirements;
 typedef struct { SomNode node; } WorkplaceSupportResources;
 typedef struct { SomNode node; } AcceptanceCriteriaSummaryAcceptanceFrameworkContentForm;
 typedef struct { SomNode node; } AcceptanceCriterionEntryContentForm;
+typedef struct { SomNode node; } AcceptanceCriterionSummaryEntryContentForm;
 typedef struct { SomNode node; } AcceptanceProcessContentForm;
 typedef struct { SomNode node; } AcceptanceProcessDecisionForm;
 typedef struct { SomNode node; } AcceptanceProcessDocumentationForm;
@@ -5800,9 +5802,9 @@ SomList acceptance_criteria_list_items(const AcceptanceCriteriaList *self);
 // process/authority/scope, the must-pass criteria, and the quality-gate
 // checklist. The full enumerated, traceable acceptance criteria are NOT
 // re-declared here — they live in the canonical [AcceptanceCriteriaList]
-// (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-// explicitly via [detailedCriteria]: one list of record, the summary referring
-// to it.
+// (ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each
+// of them with a shortened statement: one list of record, the summary
+// referring to it.
 // Binds a AcceptanceCriteriaSummary facade to a document and a path (path copied).
 void acceptance_criteria_summary_init(AcceptanceCriteriaSummary *self, SpecDocument *doc, const char *path);
 void acceptance_criteria_summary_free(AcceptanceCriteriaSummary *self);
@@ -5830,14 +5832,15 @@ AcceptanceCriteriaSummaryAcceptanceFrameworkContentForm acceptance_criteria_summ
 MustPassCriteria acceptance_criteria_summary_must_pass_criteria(const AcceptanceCriteriaSummary *self);
 // 11.7.2. Quality Gate Checklist.
 QualityGateChecklist acceptance_criteria_summary_quality_gate_checklist(const AcceptanceCriteriaSummary *self);
-// Canonical, enumerated acceptance criteria (the explicit link to the list
-// of record).
+// The acceptance criteria in short, one entry per criterion of the list of
+// record.
 //
-// A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
-// seed; in the Quality & Acceptance Plan its root's acceptance criteria):
-// it is not edited here — `deriveFields` writes it from the holder, and
-// the rendition marks it as a copy (S1, `@SameAs`).
-AcceptanceCriteriaList acceptance_criteria_summary_detailed_criteria(const AcceptanceCriteriaSummary *self);
+// The acceptance plan holds the criteria (`ACRITL`, in the Quality &
+// Acceptance Plan at its root); each entry here names one of them by
+// `criterionId` and says it in a shortened form, so the summary is not a
+// copy. The list summarizes every criterion exactly once.
+// Returns the list view; element type: AcceptanceCriterionSummaryEntry (construct from item paths).
+SomList acceptance_criteria_summary_criteria_summary(const AcceptanceCriteriaSummary *self);
 // Acceptance test summary.
 // (skipped: acceptanceTestSummary has no target type)
 
@@ -5853,6 +5856,21 @@ int acceptance_criterion_entry_can_have_content(const AcceptanceCriterionEntry *
 // form's **preamble** — the free text before the first field line (SOM
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 AcceptanceCriterionEntryContentForm acceptance_criterion_entry_content(const AcceptanceCriterionEntry *self);
+
+// An acceptance criterion in short (form).
+//
+// Names one criterion of the list of record (`DACEN-ITEM-…`) and states it
+// in a shortened form; the criterion itself, its verification and evidence
+// stay with the list of record.
+// Binds a AcceptanceCriterionSummaryEntry facade to a document and a path (path copied).
+void acceptance_criterion_summary_entry_init(AcceptanceCriterionSummaryEntry *self, SpecDocument *doc, const char *path);
+void acceptance_criterion_summary_entry_free(AcceptanceCriterionSummaryEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int acceptance_criterion_summary_entry_can_have_content(const AcceptanceCriterionSummaryEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+AcceptanceCriterionSummaryEntryContentForm acceptance_criterion_summary_entry_content(const AcceptanceCriterionSummaryEntry *self);
 
 // 14.2. Acceptance Plan. Seeds → QAP.
 // Binds a AcceptancePlan facade to a document and a path (path copied).
@@ -16848,8 +16866,8 @@ int feature_stage_mapping_can_have_content(const FeatureStageMapping *self);
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 FeatureStageMappingContentForm feature_stage_mapping_content(const FeatureStageMapping *self);
 // The phase within its stage the feature is delivered in. The stage
-// itself is the feature's (`FESTAS.targetStage`), reached through
-// [content]'s `featureId`; the matrix does not restate it.
+// itself is the feature's (`FESTAS.targetStage`); the entry's `stage` is
+// its copy, derived through [content]'s `featureId`.
 FeatureStageMappingAssignmentForm feature_stage_mapping_assignment(const FeatureStageMapping *self);
 // Readiness and confidence.
 FeatureStageMappingReadinessForm feature_stage_mapping_readiness(const FeatureStageMapping *self);
@@ -24088,7 +24106,8 @@ PrototypeFeatureEntryContentForm prototype_feature_entry_content(const Prototype
 // Features included in the prototype.
 //
 // Links: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`
-// names `PFE`, one-way.
+// names the feature register (`FPE`, or a requirement `FRE`), one-way — a
+// feature the prototype leaves out has no prototype feature entry to name.
 // Binds a PrototypeFeatureSubset facade to a document and a path (path copied).
 void prototype_feature_subset_init(PrototypeFeatureSubset *self, SpecDocument *doc, const char *path);
 void prototype_feature_subset_free(PrototypeFeatureSubset *self);
@@ -33963,6 +33982,17 @@ char *acceptance_criterion_entry_content_form_status(const AcceptanceCriterionEn
 void acceptance_criterion_entry_content_form_set_status(AcceptanceCriterionEntryContentForm *self, const char *value);
 char *acceptance_criterion_entry_content_form_origin(const AcceptanceCriterionEntryContentForm *self);
 void acceptance_criterion_entry_content_form_set_origin(AcceptanceCriterionEntryContentForm *self, const char *value);
+
+// AcceptanceCriterionSummaryEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void acceptance_criterion_summary_entry_content_form_init(AcceptanceCriterionSummaryEntryContentForm *self, SpecDocument *doc, const char *path);
+void acceptance_criterion_summary_entry_content_form_free(AcceptanceCriterionSummaryEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *acceptance_criterion_summary_entry_content_form_content(const AcceptanceCriterionSummaryEntryContentForm *self);
+void acceptance_criterion_summary_entry_content_form_set_content(AcceptanceCriterionSummaryEntryContentForm *self, const char *value);
+char *acceptance_criterion_summary_entry_content_form_criterion_id(const AcceptanceCriterionSummaryEntryContentForm *self);
+void acceptance_criterion_summary_entry_content_form_set_criterion_id(AcceptanceCriterionSummaryEntryContentForm *self, const char *value);
+char *acceptance_criterion_summary_entry_content_form_summary(const AcceptanceCriterionSummaryEntryContentForm *self);
+void acceptance_criterion_summary_entry_content_form_set_summary(AcceptanceCriterionSummaryEntryContentForm *self, const char *value);
 
 // AcceptanceProcessContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void acceptance_process_content_form_init(AcceptanceProcessContentForm *self, SpecDocument *doc, const char *path);
@@ -50111,6 +50141,8 @@ char *feature_stage_mapping_content_form_content(const FeatureStageMappingConten
 void feature_stage_mapping_content_form_set_content(FeatureStageMappingContentForm *self, const char *value);
 char *feature_stage_mapping_content_form_feature_id(const FeatureStageMappingContentForm *self);
 void feature_stage_mapping_content_form_set_feature_id(FeatureStageMappingContentForm *self, const char *value);
+char *feature_stage_mapping_content_form_stage(const FeatureStageMappingContentForm *self);
+void feature_stage_mapping_content_form_set_stage(FeatureStageMappingContentForm *self, const char *value);
 
 // FeatureStageMappingDependenciesForm is the generated section facade for the `dependencies` @Form section: its own `content` text followed by one typed member per form field.
 void feature_stage_mapping_dependencies_form_init(FeatureStageMappingDependenciesForm *self, SpecDocument *doc, const char *path);

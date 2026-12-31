@@ -2025,9 +2025,10 @@ share is linked by an entry of the shared sections register instead (§9.7.1).
   `deriveFields` writes it from the holder, the validator reports a copy that
   differs, and the Markdown rendition marks the copy, so the MD Browser shows
   it read-only and leads to the holder (or edits both through `tomspecs`).
-  Example: the acceptance criteria (`ACRITL`) inside their summary
-  (`ACCRSU.detailedCriteria`) are a copy of those under the acceptance plan
-  (in the Quality & Acceptance Plan, the root's acceptance criteria).
+  No member of the model carries it today: a summary that states its
+  elements in short and names them is a `@SummaryOf` list (the
+  acceptance-criteria summary's `ACSUM-ITEM-LST` names each criterion of
+  `DACEN-ITEM-LST` by `criterionId`), not a copy.
 - **`@DerivedFrom`** — the value is derived, in one of three shapes
   (`DerivationKind`): `copy(source)` (another place's value); `rows(source,
   {where, key, by, take, map})` (the places `take` of the rows of `source`
@@ -2330,12 +2331,10 @@ section the Blueprint holds that only the Phase 3 document carries. Only the
 four requirement pairs have them. The holder of every pair is the Phase 3
 document. A `@DetailedIn` on the element class of a list (`CUOPME`, `DAENT`,
 `STAGE`, …) makes each element a section of the Phase 3 document.
-`AcceptanceCriteriaList` (`ACRITL`) is reached at two places on each side and
-lies inside `AcceptanceCriteriaSummary` (`ACCRSU`), a pair of its own; its
-positions pair by their path (invariant `SHARED-ANCHOR`), and `ACCRSU`'s
-`@SyncedWith` leaves it to the inner pair. That its two positions in one
-document hold the same values is not stated yet: the link vocabulary has no
-annotation for a section reached twice in one document.
+`AcceptanceCriteriaList` (`ACRITL`) and `AcceptanceCriteriaSummary`
+(`ACCRSU`) are pairs of their own, each reached once on each side; the
+summary's `ACSUM-ITEM-LST` names every criterion of the list by reference
+(`@SummaryOf`, `relation: equal`) and states it in short.
 
 The 133 pairs, by document and by their place in the Blueprint:
 
@@ -2439,7 +2438,7 @@ The 133 pairs, by document and by their place in the Blueprint:
 | `USACTE` | UserAcceptanceTesting | QAP | `qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/userAcceptanceTesting` | — |
 | `WATE` | WarrantyTerms | QAP | `qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/warranty` | — |
 | `ACCRSU` | AcceptanceCriteriaSummary | QAP | `qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria` | — |
-| `ACRITL` | AcceptanceCriteriaList | QAP | `qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria` and `qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria` | — |
+| `ACRITL` | AcceptanceCriteriaList | QAP | `qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria` | — |
 | `CMPT` | CompatibilityCharacteristic | QAP | `qualityAndAcceptanceModel/systemQualityGoals/compatibility` | — |
 | `DOQUCR` | DocumentationQualityCriteria | QAP | `qualityAndAcceptanceModel/systemQualityGoals/documentationQuality` | — |
 | `FLXC` | FlexibilityCharacteristic | QAP | `qualityAndAcceptanceModel/systemQualityGoals/flexibility` | — |

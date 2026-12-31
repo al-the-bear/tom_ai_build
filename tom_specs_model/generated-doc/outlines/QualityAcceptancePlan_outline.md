@@ -110,10 +110,8 @@
     - content, checklistOverviewContent, overview @text
     - items: `QualityGateCheckEntry`[]
       - content @Form(checkItem, verificationMethod), definition, verification, execution, status, blocking
-  - detailedCriteria: `AcceptanceCriteriaList`
-    - content
-    - items: `DeliveryAcceptanceCriterionEntry`[]
-      - content @Form(criterion, category), definition, verification, traceability, ownership, status
+  - criteriaSummary: `AcceptanceCriterionSummaryEntry`[]
+    - content @Form(criterionId, summary)
 - `TestStrategy`
   - content
   - testLevels: `TestLevelEntry`[]

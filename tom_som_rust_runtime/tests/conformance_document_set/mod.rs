@@ -633,6 +633,8 @@ fn backfill_intent_holds(token: &str, cc: &Json) -> Option<bool> {
         }
         "positional" => blueprint_positional(e),
         "copyInHolderOrder" => copy_in_holder_order(e),
+        "stagesDerived" => stages_derived(e),
+        "summaryKept" => summary_kept(e),
         "within" => {
             let within: Vec<String> = cc
                 .get("within")
@@ -665,10 +667,25 @@ fn backfill_intent_holds(token: &str, cc: &Json) -> Option<bool> {
     })
 }
 
-const UAM_HOLDER: &str =
-    "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST";
-const UAM_COPY: &str =
-    "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST";
+const COPY_HOLDER: &str = "BLU/acceptance/criteria/CRIT-ITEM-LST";
+const COPY_LIST: &str = "BLU/criteriaSummary/criteria/CRIT-ITEM-LST";
+const UAM_SUMMARY: &str = "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria";
+const UAM_FEATURES: &str =
+    "SBP/deliveryTransitionAndRollout/systemStagePlan/featurePrioritization/featurePriorityRegister";
+const UAM_MATRIX: &str =
+    "SBP/deliveryTransitionAndRollout/systemStagePlan/featurePrioritization/featureStageMatrix";
+
+/// The criteria of the real-model Blueprint case, in holder order.
+const UAM_CRITERIA: [&str; 3] = [
+    "A tenant is set up without the vendor.",
+    "An auditor answers who could do what, when.",
+    "No administrator locks the tenant out.",
+];
+
+/// A criterion in short: its first three words.
+fn uam_short(text: &str) -> String {
+    text.split(' ').take(3).collect::<Vec<_>>().join(" ")
+}
 
 /// Every row the run added stores an id no position can mean (not
 /// `<prefix><number>`).
@@ -786,10 +803,20 @@ fn blueprint_positional(e: &Json) -> bool {
     }
 }
 
-/// The acceptance criteria's copy holds its holder's ids, in its order (the
+/// The fixture Blueprint's copy holds its holder's ids, in its order (the
 /// Dart test's `_copyInHolderOrder`).
 fn copy_in_holder_order(e: &Json) -> bool {
-    let bp = match given_blueprint(e) {
+    let bp = e.get("given").and_then(|g| g.as_array()).and_then(|g| {
+        g.iter().find_map(|g| {
+            let pair = g.as_array()?;
+            if pair.first()?.as_str()? == "blueprint" {
+                pair.get(1)
+            } else {
+                None
+            }
+        })
+    });
+    let bp = match bp {
         Some(bp) => bp,
         None => return false,
     };
@@ -813,8 +840,51 @@ fn copy_in_holder_order(e: &Json) -> bool {
             })
             .collect()
     };
-    let holder = ids(UAM_HOLDER);
-    !holder.is_empty() && ids(UAM_COPY) == holder
+    let holder = ids(COPY_HOLDER);
+    !holder.is_empty() && ids(COPY_LIST) == holder
+}
+
+/// Every feature–stage matrix entry carries the target stage of the feature
+/// it names (the Dart test's `_stagesDerived`).
+fn stages_derived(e: &Json) -> bool {
+    let bp = match given_blueprint(e) {
+        Some(bp) => state_document(bp),
+        None => return false,
+    };
+    let stage_of: std::collections::HashMap<String, String> = bp
+        .list_items(&format!("{}/FPE-ITEM-LST", UAM_FEATURES))
+        .iter()
+        .map(|f| {
+            (
+                bp.item_section_id_or(f),
+                bp.form_field_or(&format!("{}/FESTAS", f), "targetStage"),
+            )
+        })
+        .collect();
+    let rows = bp.list_items(&format!("{}/FSM-ITEM-LST", UAM_MATRIX));
+    !rows.is_empty()
+        && rows.iter().all(|r| {
+            let content = format!("{}/content", r);
+            let stage = bp.form_field_or(&content, "stage");
+            !stage.is_empty()
+                && stage_of.get(&bp.form_field_or(&content, "featureId")) == Some(&stage)
+        })
+}
+
+/// The acceptance-criteria summary keeps the texts it was given (the Dart
+/// test's `_summaryKept`).
+fn summary_kept(e: &Json) -> bool {
+    let bp = match given_blueprint(e) {
+        Some(bp) => state_document(bp),
+        None => return false,
+    };
+    let kept: Vec<String> = bp
+        .list_items(&format!("{}/ACSUM-ITEM-LST", UAM_SUMMARY))
+        .iter()
+        .map(|i| bp.form_field_or(&format!("{}/content", i), "summary"))
+        .collect();
+    let want: Vec<String> = UAM_CRITERIA.iter().rev().map(|t| uam_short(t)).collect();
+    kept == want
 }
 
 pub fn test_prefill_backfill(c: &mut Checker) {

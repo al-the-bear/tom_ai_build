@@ -765,7 +765,8 @@ static void test_link_readers(Checker *c) {
             strcmp(focus->document, "Screens") == 0,
         "");
 
-  /* LR4: the real model — S1 has one holder in each document. */
+  /* LR4: the real model declares no copy — the acceptance-criteria summary
+   * names its criteria instead (S1 has no binding). */
   SpecModel *real =
       lk_load_meta("../../tom_som_dart_v0/meta/spec_model.meta.json");
   SpecReflection real_refl = spec_reflection_make(real);
@@ -775,17 +776,7 @@ static void test_link_readers(Checker *c) {
     SpecSameAsBindingList bindings;
     spec_same_as_bindings(&real_refl, roots[r], &bindings);
     snprintf(tag, sizeof(tag), "links.LR4[%s]", roots[r]);
-    size_t n = strlen("/detailedCriteria");
-    check(c, tag,
-          bindings.len == 1 &&
-              strcmp(bindings.items[0].class_name, "AcceptanceCriteriaList") ==
-                  0 &&
-              bindings.items[0].problem == NULL &&
-              strlen(bindings.items[0].copy_path) >= n &&
-              strcmp(bindings.items[0].copy_path +
-                         strlen(bindings.items[0].copy_path) - n,
-                     "/detailedCriteria") == 0,
-          "");
+    check(c, tag, bindings.len == 0, "");
     spec_same_as_binding_list_free(&bindings);
   }
   spec_model_free(real);

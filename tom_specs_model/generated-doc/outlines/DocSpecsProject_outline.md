@@ -2888,10 +2888,8 @@
           - content, checklistOverviewContent, overview @text
           - items: `QualityGateCheckEntry`[]
             - content @Form(checkItem, verificationMethod), definition, verification, execution, status, blocking
-        - detailedCriteria: `AcceptanceCriteriaList`
-          - content
-          - items: `DeliveryAcceptanceCriterionEntry`[]
-            - content @Form(criterion, category), definition, verification, traceability, ownership, status
+        - criteriaSummary: `AcceptanceCriterionSummaryEntry`[]
+          - content @Form(criterionId, summary)
       - `TestStrategy`
         - content
         - testLevels: `TestLevelEntry`[]
@@ -3018,7 +3016,7 @@
           - content @Form(totalMappedFeatures, unmappedFeatures, stageCapacityUtilization, crossStageDependencyCount, matrixLastUpdated, matrixApprovedBy),
             matrixNarrative @text
           - items: `FeatureStageMapping`[]
-            - content @Form(featureId), assignment, readiness, dependencies, acceptance
+            - content @Form(featureId, stage), assignment, readiness, dependencies, acceptance
         - `FeatureDependencies`
           - content @Form(totalDependencyCount, crossStageDependencyCount, criticalPathLength, circularDependenciesDetected, dependencyMapLastUpdated),
             dependencyAnalysis @text
@@ -3806,10 +3804,8 @@
       - content, checklistOverviewContent, overview @text
       - items: `QualityGateCheckEntry`[]
         - content @Form(checkItem, verificationMethod), definition, verification, execution, status, blocking
-    - detailedCriteria: `AcceptanceCriteriaList`
-      - content
-      - items: `DeliveryAcceptanceCriterionEntry`[]
-        - content @Form(criterion, category), definition, verification, traceability, ownership, status
+    - criteriaSummary: `AcceptanceCriterionSummaryEntry`[]
+      - content @Form(criterionId, summary)
   - `TestStrategy`
     - content
     - testLevels: `TestLevelEntry`[]
@@ -4276,7 +4272,7 @@
       - content @Form(totalMappedFeatures, unmappedFeatures, stageCapacityUtilization, crossStageDependencyCount, matrixLastUpdated, matrixApprovedBy),
         matrixNarrative @text
       - items: `FeatureStageMapping`[]
-        - content @Form(featureId), assignment, readiness, dependencies, acceptance
+        - content @Form(featureId, stage), assignment, readiness, dependencies, acceptance
     - `FeatureDependencies`
       - content @Form(totalDependencyCount, crossStageDependencyCount, criticalPathLength, circularDependenciesDetected, dependencyMapLastUpdated),
         dependencyAnalysis @text

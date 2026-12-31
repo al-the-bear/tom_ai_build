@@ -3409,14 +3409,30 @@ class FeatureStageMapping extends DocSpecsSection {
       required: true,
       refersTo: ['FPE.@sectionId'],
     ),
+    Field(
+      'stage',
+      String,
+      'Stage',
+      hint:
+          'Derived from the feature\'s target stage (FESTAS.targetStage); '
+          'change the stage at the feature, not here.',
+      refersTo: ['STAGE.@sectionId'],
+      derivedFrom: DerivedFrom.lookup(
+        'FPE',
+        key: 'FPE.@sectionId',
+        by: 'FSM.featureId',
+        take: ['FESTAS.targetStage'],
+        note: 'the feature holds its stage; the matrix shows it',
+      ),
+    ),
   ])
   @override
   @SerializationOrder(0)
   String? content;
 
   /// The phase within its stage the feature is delivered in. The stage
-  /// itself is the feature's (`FESTAS.targetStage`), reached through
-  /// [content]'s `featureId`; the matrix does not restate it.
+  /// itself is the feature's (`FESTAS.targetStage`); the entry's `stage` is
+  /// its copy, derived through [content]'s `featureId`.
   @SectionId('FSMA')
   @StandardReferences(
     [

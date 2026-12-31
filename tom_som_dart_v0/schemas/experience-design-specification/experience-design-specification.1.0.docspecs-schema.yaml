@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: experience-design-specification/1.29
+# Schema: experience-design-specification/1.30
 
 title-format: "# <!--[XDS]--> Experience Design Specification"
 section-types:
@@ -5321,7 +5321,7 @@ form-types:
       - fieldname: includedFeatures
         description: "Features in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated"
       - fieldname: excludedFeatures
-        description: "Features not in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated"
+        description: "Features not in the prototype — feature register section ids (FPE-ITEM-…), comma-separated"
       - fieldname: partialFeatures
         description: Features partially implemented
   pfsf-form:

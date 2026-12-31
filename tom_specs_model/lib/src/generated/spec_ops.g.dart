@@ -248,11 +248,12 @@ void registerSpecOps() {
             label: 'qualityGateChecklist',
             sectionId: 'QUGACH',
           ),
-          SpecSlot.node(
-            () => n.detailedCriteria,
-            (v) => n.detailedCriteria = v as AcceptanceCriteriaList,
-            label: 'detailedCriteria',
-            sectionId: 'ACRITL',
+          SpecSlot.list(
+            () => n.criteriaSummary,
+            (v) =>
+                n.criteriaSummary = v.cast<AcceptanceCriterionSummaryEntry>(),
+            label: 'criteriaSummary',
+            sectionId: 'ACSUM-ITEM-LST',
           ),
           SpecSlot.node(
             () => n.acceptanceTestSummary,
@@ -269,7 +270,7 @@ void registerSpecOps() {
           ..acceptanceOverview = n.acceptanceOverview
           ..mustPassCriteria = n.mustPassCriteria
           ..qualityGateChecklist = n.qualityGateChecklist
-          ..detailedCriteria = n.detailedCriteria
+          ..criteriaSummary = n.criteriaSummary
           ..acceptanceTestSummary = n.acceptanceTestSummary;
       },
       yamlScalar: (o) => (o as AcceptanceCriteriaSummary).content,
@@ -284,6 +285,17 @@ void registerSpecOps() {
         return AcceptanceCriterionEntry()..content = n.content;
       },
       yamlScalar: (o) => (o as AcceptanceCriterionEntry).content,
+    ),
+  );
+  SpecRegistry.register(
+    AcceptanceCriterionSummaryEntry,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as AcceptanceCriterionSummaryEntry;
+        return AcceptanceCriterionSummaryEntry()..content = n.content;
+      },
+      yamlScalar: (o) => (o as AcceptanceCriterionSummaryEntry).content,
     ),
   );
   SpecRegistry.register(

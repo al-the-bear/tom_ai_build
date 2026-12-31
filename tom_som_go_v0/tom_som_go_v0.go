@@ -20,7 +20,7 @@ import (
 // Version is the semantic version of this generated facade module, matching the
 // object-model version it was generated against (vMAJOR.MINOR.PATCH). It is the
 // in-source counterpart of the VCS tag used to pin the module (SOM §4.2).
-const Version = "v1.29.0"
+const Version = "v1.30.0"
 
 // ActionTriggerKind is the generated named type for `ActionTriggerKind` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
@@ -2559,9 +2559,9 @@ func (x *AcceptanceCriteriaList) Items() *som.SomList[*DeliveryAcceptanceCriteri
 // process/authority/scope, the must-pass criteria, and the quality-gate
 // checklist. The full enumerated, traceable acceptance criteria are NOT
 // re-declared here — they live in the canonical [AcceptanceCriteriaList]
-// (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-// explicitly via [detailedCriteria]: one list of record, the summary referring
-// to it.
+// (ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each
+// of them with a shortened statement: one list of record, the summary
+// referring to it.
 type AcceptanceCriteriaSummary struct {
 	som.SomNode
 }
@@ -2615,15 +2615,17 @@ func (x *AcceptanceCriteriaSummary) QualityGateChecklist() *QualityGateChecklist
 	return NewQualityGateChecklist(x.Doc(), x.Path()+"/qualityGateChecklist")
 }
 
-// Canonical, enumerated acceptance criteria (the explicit link to the list
-// of record).
+// The acceptance criteria in short, one entry per criterion of the list of
+// record.
 //
-// A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
-// seed; in the Quality & Acceptance Plan its root's acceptance criteria):
-// it is not edited here — `deriveFields` writes it from the holder, and
-// the rendition marks it as a copy (S1, `@SameAs`).
-func (x *AcceptanceCriteriaSummary) DetailedCriteria() *AcceptanceCriteriaList {
-	return NewAcceptanceCriteriaList(x.Doc(), x.Path()+"/detailedCriteria")
+// The acceptance plan holds the criteria (`ACRITL`, in the Quality &
+// Acceptance Plan at its root); each entry here names one of them by
+// `criterionId` and says it in a shortened form, so the summary is not a
+// copy. The list summarizes every criterion exactly once.
+func (x *AcceptanceCriteriaSummary) CriteriaSummary() *som.SomList[*AcceptanceCriterionSummaryEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/ACSUM-ITEM-LST", func(d *som.SpecDocument, p string) *AcceptanceCriterionSummaryEntry {
+		return NewAcceptanceCriterionSummaryEntry(d, p)
+	}, "ACSUM-ITEM-xxx")
 }
 
 // Acceptance test summary.
@@ -2646,6 +2648,27 @@ func NewAcceptanceCriterionEntry(doc *som.SpecDocument, path string) *Acceptance
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 func (x *AcceptanceCriterionEntry) Content() *AcceptanceCriterionEntryContentForm {
 	return NewAcceptanceCriterionEntryContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// An acceptance criterion in short (form).
+//
+// Names one criterion of the list of record (`DACEN-ITEM-…`) and states it
+// in a shortened form; the criterion itself, its verification and evidence
+// stay with the list of record.
+type AcceptanceCriterionSummaryEntry struct {
+	som.SomNode
+}
+
+// NewAcceptanceCriterionSummaryEntry binds a AcceptanceCriterionSummaryEntry facade to a document and a path.
+func NewAcceptanceCriterionSummaryEntry(doc *som.SpecDocument, path string) *AcceptanceCriterionSummaryEntry {
+	return &AcceptanceCriterionSummaryEntry{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *AcceptanceCriterionSummaryEntry) Content() *AcceptanceCriterionSummaryEntryContentForm {
+	return NewAcceptanceCriterionSummaryEntryContentForm(x.Doc(), x.Path()+"/content")
 }
 
 // 14.2. Acceptance Plan. Seeds → QAP.
@@ -12176,7 +12199,7 @@ type D00SolutionBlueprint struct {
 
 // D00SolutionBlueprintModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D00SolutionBlueprintModelVersion = "1.29"
+const D00SolutionBlueprintModelVersion = "1.30"
 
 // NewD00SolutionBlueprint creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12326,7 +12349,7 @@ type D01CurrentLandscapeAssessment struct {
 
 // D01CurrentLandscapeAssessmentModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D01CurrentLandscapeAssessmentModelVersion = "1.29"
+const D01CurrentLandscapeAssessmentModelVersion = "1.30"
 
 // NewD01CurrentLandscapeAssessment creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12467,7 +12490,7 @@ type D02TargetOperatingModel struct {
 
 // D02TargetOperatingModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D02TargetOperatingModelModelVersion = "1.29"
+const D02TargetOperatingModelModelVersion = "1.30"
 
 // NewD02TargetOperatingModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12621,7 +12644,7 @@ type D03InformationModel struct {
 
 // D03InformationModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D03InformationModelModelVersion = "1.29"
+const D03InformationModelModelVersion = "1.30"
 
 // NewD03InformationModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12837,7 +12860,7 @@ type D04RequirementsSpecification struct {
 
 // D04RequirementsSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D04RequirementsSpecificationModelVersion = "1.29"
+const D04RequirementsSpecificationModelVersion = "1.30"
 
 // NewD04RequirementsSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12981,7 +13004,7 @@ type D05InteractionScenarios struct {
 
 // D05InteractionScenariosModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D05InteractionScenariosModelVersion = "1.29"
+const D05InteractionScenariosModelVersion = "1.30"
 
 // NewD05InteractionScenarios creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13118,7 +13141,7 @@ type D06ArchitectureTechnologySpecification struct {
 
 // D06ArchitectureTechnologySpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D06ArchitectureTechnologySpecificationModelVersion = "1.29"
+const D06ArchitectureTechnologySpecificationModelVersion = "1.30"
 
 // NewD06ArchitectureTechnologySpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13277,7 +13300,7 @@ type D07IntegrationInterfaceSpecification struct {
 
 // D07IntegrationInterfaceSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D07IntegrationInterfaceSpecificationModelVersion = "1.29"
+const D07IntegrationInterfaceSpecificationModelVersion = "1.30"
 
 // NewD07IntegrationInterfaceSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13440,7 +13463,7 @@ type D08SecurityAccessSpecification struct {
 
 // D08SecurityAccessSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D08SecurityAccessSpecificationModelVersion = "1.29"
+const D08SecurityAccessSpecificationModelVersion = "1.30"
 
 // NewD08SecurityAccessSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13592,7 +13615,7 @@ type D09ExperienceDesignSpecification struct {
 
 // D09ExperienceDesignSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D09ExperienceDesignSpecificationModelVersion = "1.29"
+const D09ExperienceDesignSpecificationModelVersion = "1.30"
 
 // NewD09ExperienceDesignSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13756,7 +13779,7 @@ type D10QualityAcceptancePlan struct {
 
 // D10QualityAcceptancePlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D10QualityAcceptancePlanModelVersion = "1.29"
+const D10QualityAcceptancePlanModelVersion = "1.30"
 
 // NewD10QualityAcceptancePlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13951,7 +13974,7 @@ type D11DeliveryRoadmap struct {
 
 // D11DeliveryRoadmapModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D11DeliveryRoadmapModelVersion = "1.29"
+const D11DeliveryRoadmapModelVersion = "1.30"
 
 // NewD11DeliveryRoadmap creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14098,7 +14121,7 @@ type D12TransitionRolloutPlan struct {
 
 // D12TransitionRolloutPlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D12TransitionRolloutPlanModelVersion = "1.29"
+const D12TransitionRolloutPlanModelVersion = "1.30"
 
 // NewD12TransitionRolloutPlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14268,7 +14291,7 @@ type D13CodeSpecsProjection struct {
 
 // D13CodeSpecsProjectionModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D13CodeSpecsProjectionModelVersion = "1.29"
+const D13CodeSpecsProjectionModelVersion = "1.30"
 
 // NewD13CodeSpecsProjection creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14535,7 +14558,7 @@ type D14ProductReleaseManagement struct {
 
 // D14ProductReleaseManagementModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D14ProductReleaseManagementModelVersion = "1.29"
+const D14ProductReleaseManagementModelVersion = "1.30"
 
 // NewD14ProductReleaseManagement creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -23137,8 +23160,8 @@ func (x *FeatureStageMapping) Content() *FeatureStageMappingContentForm {
 }
 
 // The phase within its stage the feature is delivered in. The stage
-// itself is the feature's (`FESTAS.targetStage`), reached through
-// [content]'s `featureId`; the matrix does not restate it.
+// itself is the feature's (`FESTAS.targetStage`); the entry's `stage` is
+// its copy, derived through [content]'s `featureId`.
 func (x *FeatureStageMapping) Assignment() *FeatureStageMappingAssignmentForm {
 	return NewFeatureStageMappingAssignmentForm(x.Doc(), x.Path()+"/FSMA")
 }
@@ -36564,7 +36587,8 @@ func (x *PrototypeFeatureEntry) Content() *PrototypeFeatureEntryContentForm {
 // Features included in the prototype.
 //
 // Links: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`
-// names `PFE`, one-way.
+// names the feature register (`FPE`, or a requirement `FRE`), one-way — a
+// feature the prototype leaves out has no prototype feature entry to name.
 type PrototypeFeatureSubset struct {
 	som.SomNode
 }
@@ -54971,6 +54995,48 @@ func (x *AcceptanceCriterionEntryContentForm) Origin() string {
 
 func (x *AcceptanceCriterionEntryContentForm) SetOrigin(value string) {
 	x.Doc().SetFormField(x.Path(), "origin", value)
+}
+
+// AcceptanceCriterionSummaryEntryContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type AcceptanceCriterionSummaryEntryContentForm struct {
+	som.SomNode
+}
+
+// NewAcceptanceCriterionSummaryEntryContentForm binds a AcceptanceCriterionSummaryEntryContentForm facade to a document and a path.
+func NewAcceptanceCriterionSummaryEntryContentForm(doc *som.SpecDocument, path string) *AcceptanceCriterionSummaryEntryContentForm {
+	return &AcceptanceCriterionSummaryEntryContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *AcceptanceCriterionSummaryEntryContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *AcceptanceCriterionSummaryEntryContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *AcceptanceCriterionSummaryEntryContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *AcceptanceCriterionSummaryEntryContentForm) CriterionId() string {
+	return x.Doc().FormFieldOr(x.Path(), "criterionId")
+}
+
+func (x *AcceptanceCriterionSummaryEntryContentForm) SetCriterionId(value string) {
+	x.Doc().SetFormField(x.Path(), "criterionId", value)
+}
+
+func (x *AcceptanceCriterionSummaryEntryContentForm) Summary() string {
+	return x.Doc().FormFieldOr(x.Path(), "summary")
+}
+
+func (x *AcceptanceCriterionSummaryEntryContentForm) SetSummary(value string) {
+	x.Doc().SetFormField(x.Path(), "summary", value)
 }
 
 // AcceptanceProcessContentForm is the generated section facade for the `content` @Form section: its own
@@ -122121,6 +122187,14 @@ func (x *FeatureStageMappingContentForm) FeatureId() string {
 
 func (x *FeatureStageMappingContentForm) SetFeatureId(value string) {
 	x.Doc().SetFormField(x.Path(), "featureId", value)
+}
+
+func (x *FeatureStageMappingContentForm) Stage() string {
+	return x.Doc().FormFieldOr(x.Path(), "stage")
+}
+
+func (x *FeatureStageMappingContentForm) SetStage(value string) {
+	x.Doc().SetFormField(x.Path(), "stage", value)
 }
 
 // FeatureStageMappingDependenciesForm is the generated section facade for the `dependencies` @Form section: its own

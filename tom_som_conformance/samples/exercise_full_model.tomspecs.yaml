@@ -9302,23 +9302,11 @@ document:
                   content: Exercise form preamble.
                 QGCEB blocking:
                   content: Exercise form preamble.
-          ACRITL detailedCriteria:
-            content: Exercise text.
-            DACEN-ITEM-LST items:
-              DACEN-ITEM-1:
-                content:
-                  content: Exercise form preamble.
-                  criterion: "Exercise value."
-                DACED definition:
-                  content: Exercise form preamble.
-                DACEV verification:
-                  content: Exercise form preamble.
-                DACET traceability:
-                  content: Exercise form preamble.
-                DACEOW ownership:
-                  content: Exercise form preamble.
-                DACES status:
-                  content: Exercise form preamble.
+          ACSUM-ITEM-LST criteriaSummary:
+            ACSUM-ITEM-1:
+              content:
+                content: Exercise form preamble.
+                criterionId: "DACEN-ITEM-1"
           acceptanceTestSummary:
             content: Exercise text.
         TEST testStrategy:

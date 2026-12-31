@@ -498,15 +498,12 @@ func testLinkReaders(c *checker, t *testing.T) {
 	focus := ff("Blueprint", "focus", "focusScreens").SummaryOf
 	c.check("links.LR3.summaryDocument", focus != nil && focus.Document == "Screens", "")
 
-	// LR4: the real model — S1 has one holder in each document.
+	// LR4: the real model declares no copy — the acceptance-criteria summary
+	// names its criteria instead (S1 has no binding).
 	realRefl := som.NewSpecReflection(loadSomModel(t))
 	for _, root := range []string{"D00SolutionBlueprint", "D10QualityAcceptancePlan"} {
 		bindings := som.SpecSameAsBindings(realRefl, root)
-		c.check("links.LR4["+root+"]", len(bindings) == 1 &&
-			bindings[0].ClassName == "AcceptanceCriteriaList" &&
-			bindings[0].Problem == "" &&
-			strings.HasSuffix(bindings[0].CopyPath, "/detailedCriteria"),
-			canonJSON(t, bindings))
+		c.check("links.LR4["+root+"]", len(bindings) == 0, canonJSON(t, bindings))
 	}
 
 	// CO1–CO2: countOf reads the filter, `|` included.

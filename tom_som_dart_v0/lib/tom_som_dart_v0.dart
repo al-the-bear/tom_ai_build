@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, unused_import, document_ignores
 
 /// The generated typed object model for the TomSpecs specification documents
-/// (`v0`), model version `1.29`.
+/// (`v0`), model version `1.30`.
 ///
 /// **Generated — do not edit.** Regenerate with `tomspecs :som-generate`; a hand
 /// edit is overwritten by the next run. The generator is
@@ -2391,9 +2391,9 @@ class AcceptanceCriteriaList extends SomNode {
 /// process/authority/scope, the must-pass criteria, and the quality-gate
 /// checklist. The full enumerated, traceable acceptance criteria are NOT
 /// re-declared here — they live in the canonical [AcceptanceCriteriaList]
-/// (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-/// explicitly via [detailedCriteria]: one list of record, the summary referring
-/// to it.
+/// (ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each
+/// of them with a shortened statement: one list of record, the summary
+/// referring to it.
 class AcceptanceCriteriaSummary extends SomNode {
   /// Names the `AcceptanceCriteriaSummary` section at [path] inside [doc].
   ///
@@ -2409,7 +2409,7 @@ class AcceptanceCriteriaSummary extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   ///
-  /// **Authoring guidance.** Introduce the acceptance framework before the must-pass, quality-gate and detailed-criteria subsections below. Cover who accepts, and on what evidence.
+  /// **Authoring guidance.** Introduce the acceptance framework before the must-pass, quality-gate and criteria-summary subsections below. Cover who accepts, and on what evidence.
   String get content => doc.content('$path/content') ?? '';
   set content(String value) => doc.setContent('$path/content', value);
 
@@ -2436,14 +2436,16 @@ class AcceptanceCriteriaSummary extends SomNode {
   /// 11.7.2. Quality Gate Checklist.
   QualityGateChecklist get qualityGateChecklist => QualityGateChecklist(doc, '$path/qualityGateChecklist');
 
-  /// Canonical, enumerated acceptance criteria (the explicit link to the list
-  /// of record).
+  /// The acceptance criteria in short, one entry per criterion of the list of
+  /// record.
   /// 
-  /// A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
-  /// seed; in the Quality & Acceptance Plan its root's acceptance criteria):
-  /// it is not edited here — `deriveFields` writes it from the holder, and
-  /// the rendition marks it as a copy (S1, `@SameAs`).
-  AcceptanceCriteriaList get detailedCriteria => AcceptanceCriteriaList(doc, '$path/detailedCriteria');
+  /// The acceptance plan holds the criteria (`ACRITL`, in the Quality &
+  /// Acceptance Plan at its root); each entry here names one of them by
+  /// `criterionId` and says it in a shortened form, so the summary is not a
+  /// copy. The list summarizes every criterion exactly once.
+  ///
+  /// **Authoring guidance.** Add one entry per acceptance criterion of the list of record, naming it and stating it in short.
+  SomList<AcceptanceCriterionSummaryEntry> get criteriaSummary => SomList<AcceptanceCriterionSummaryEntry>(doc, '$path/ACSUM-ITEM-LST', (d, p) => AcceptanceCriterionSummaryEntry(d, p), pattern: 'ACSUM-ITEM-xxx');
 
   /// Acceptance test summary.
   ///
@@ -2466,6 +2468,25 @@ class AcceptanceCriterionEntry extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   AcceptanceCriterionEntryContentForm get content => AcceptanceCriterionEntryContentForm(doc, '$path/content');
+}
+
+/// An acceptance criterion in short (form).
+/// 
+/// Names one criterion of the list of record (`DACEN-ITEM-…`) and states it
+/// in a shortened form; the criterion itself, its verification and evidence
+/// stay with the list of record.
+class AcceptanceCriterionSummaryEntry extends SomNode {
+  /// Names the `AcceptanceCriterionSummaryEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  AcceptanceCriterionSummaryEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  AcceptanceCriterionSummaryEntryContentForm get content => AcceptanceCriterionSummaryEntryContentForm(doc, '$path/content');
 }
 
 /// 14.2. Acceptance Plan. Seeds → QAP.
@@ -10811,7 +10832,7 @@ class CutoverProcedure extends SomNode {
 /// per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10904,7 +10925,7 @@ class D00SolutionBlueprint extends SomNode {
 /// and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10994,7 +11015,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 /// cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11091,7 +11112,7 @@ class D02TargetOperatingModel extends SomNode {
 /// integrity constraints.
 class D03InformationModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11232,7 +11253,7 @@ class D03InformationModel extends SomNode {
 /// and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11324,7 +11345,7 @@ class D04RequirementsSpecification extends SomNode {
 /// and traceability.
 class D05InteractionScenarios extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11412,7 +11433,7 @@ class D05InteractionScenarios extends SomNode {
 /// and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11514,7 +11535,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 /// migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11614,7 +11635,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 /// compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11715,7 +11736,7 @@ class D08SecurityAccessSpecification extends SomNode {
 /// mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11820,7 +11841,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 /// Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11944,7 +11965,7 @@ class D10QualityAcceptancePlan extends SomNode {
 /// framework.
 class D11DeliveryRoadmap extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12038,7 +12059,7 @@ class D11DeliveryRoadmap extends SomNode {
 /// transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12149,7 +12170,7 @@ class D12TransitionRolloutPlan extends SomNode {
 /// models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12355,7 +12376,7 @@ class D13CodeSpecsProjection extends SomNode {
 /// delivery record.
 class D14ProductReleaseManagement extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.29';
+  static const String modelVersion = '1.30';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -19628,8 +19649,8 @@ class FeatureStageMapping extends SomNode {
   FeatureStageMappingContentForm get content => FeatureStageMappingContentForm(doc, '$path/content');
 
   /// The phase within its stage the feature is delivered in. The stage
-  /// itself is the feature's (`FESTAS.targetStage`), reached through
-  /// [content]'s `featureId`; the matrix does not restate it.
+  /// itself is the feature's (`FESTAS.targetStage`); the entry's `stage` is
+  /// its copy, derived through [content]'s `featureId`.
   FeatureStageMappingAssignmentForm get assignment => FeatureStageMappingAssignmentForm(doc, '$path/FSMA');
 
   /// Readiness and confidence.
@@ -31155,7 +31176,8 @@ class PrototypeFeatureEntry extends SomNode {
 /// Features included in the prototype.
 /// 
 /// Links: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`
-/// names `PFE`, one-way.
+/// names the feature register (`FPE`, or a requirement `FRE`), one-way — a
+/// feature the prototype leaves out has no prototype feature entry to name.
 class PrototypeFeatureSubset extends SomNode {
   /// Names the `PrototypeFeatureSubset` section at [path] inside [doc].
   ///
@@ -46771,6 +46793,34 @@ class AcceptanceCriterionEntryContentForm extends SomNode {
   /// Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.
   String get origin => doc.formField(path, 'origin') ?? '';
   set origin(String value) => doc.setFormField(path, 'origin', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class AcceptanceCriterionSummaryEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  AcceptanceCriterionSummaryEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Criterion.
+  ///
+  /// The acceptance criterion this entry summarizes — a criterion section id of the list of record (DACEN-ITEM-…)
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get criterionId => doc.formField(path, 'criterionId') ?? '';
+  set criterionId(String value) => doc.setFormField(path, 'criterionId', value);
+
+  /// Summary.
+  ///
+  /// The criterion in short; the full statement stays with it
+  String get summary => doc.formField(path, 'summary') ?? '';
+  set summary(String value) => doc.setFormField(path, 'summary', value);
 }
 
 /// Generated section facade for the `content` `@Form` section:
@@ -88105,6 +88155,12 @@ class FeatureStageMappingContentForm extends SomNode {
   /// **Required** — a document that leaves this empty fails validation.
   String get featureId => doc.formField(path, 'featureId') ?? '';
   set featureId(String value) => doc.setFormField(path, 'featureId', value);
+
+  /// Stage.
+  ///
+  /// Derived from the feature's target stage (FESTAS.targetStage); change the stage at the feature, not here.
+  String get stage => doc.formField(path, 'stage') ?? '';
+  set stage(String value) => doc.setFormField(path, 'stage', value);
 }
 
 /// Generated section facade for the `dependencies` `@Form` section:
@@ -117974,7 +118030,7 @@ class PrototypeFeatureSubsetScopeForm extends SomNode {
 
   /// Excluded Features.
   ///
-  /// Features not in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated
+  /// Features not in the prototype — feature register section ids (FPE-ITEM-…), comma-separated
   String get excludedFeatures => doc.formField(path, 'excludedFeatures') ?? '';
   set excludedFeatures(String value) => doc.setFormField(path, 'excludedFeatures', value);
 

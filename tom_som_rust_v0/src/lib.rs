@@ -5540,9 +5540,9 @@ impl AcceptanceCriteriaList {
 /// process/authority/scope, the must-pass criteria, and the quality-gate
 /// checklist. The full enumerated, traceable acceptance criteria are NOT
 /// re-declared here — they live in the canonical [AcceptanceCriteriaList]
-/// (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-/// explicitly via [detailedCriteria]: one list of record, the summary referring
-/// to it.
+/// (ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each
+/// of them with a shortened statement: one list of record, the summary
+/// referring to it.
 pub struct AcceptanceCriteriaSummary {
     pub node: som::SomNode,
 }
@@ -5599,15 +5599,20 @@ impl AcceptanceCriteriaSummary {
         QualityGateChecklist::new(self.node.doc(), format!("{}/{}", self.node.path(), "qualityGateChecklist"))
     }
 
-    /// Canonical, enumerated acceptance criteria (the explicit link to the list
-    /// of record).
+    /// The acceptance criteria in short, one entry per criterion of the list of
+    /// record.
     ///
-    /// A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
-    /// seed; in the Quality & Acceptance Plan its root's acceptance criteria):
-    /// it is not edited here — `deriveFields` writes it from the holder, and
-    /// the rendition marks it as a copy (S1, `@SameAs`).
-    pub fn detailed_criteria(&self) -> AcceptanceCriteriaList {
-        AcceptanceCriteriaList::new(self.node.doc(), format!("{}/{}", self.node.path(), "detailedCriteria"))
+    /// The acceptance plan holds the criteria (`ACRITL`, in the Quality &
+    /// Acceptance Plan at its root); each entry here names one of them by
+    /// `criterionId` and says it in a shortened form, so the summary is not a
+    /// copy. The list summarizes every criterion exactly once.
+    pub fn criteria_summary(&self) -> som::SomList<AcceptanceCriterionSummaryEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "ACSUM-ITEM-LST"),
+            Box::new(AcceptanceCriterionSummaryEntry::new),
+            "ACSUM-ITEM-xxx".to_string(),
+        )
     }
 
     // Acceptance test summary.
@@ -5639,6 +5644,36 @@ impl AcceptanceCriterionEntry {
     /// §11.4 rule 7); the field values themselves live in the section's `form`.
     pub fn content(&self) -> AcceptanceCriterionEntryContentForm {
         AcceptanceCriterionEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
+/// An acceptance criterion in short (form).
+///
+/// Names one criterion of the list of record (`DACEN-ITEM-…`) and states it
+/// in a shortened form; the criterion itself, its verification and evidence
+/// stay with the list of record.
+pub struct AcceptanceCriterionSummaryEntry {
+    pub node: som::SomNode,
+}
+
+impl AcceptanceCriterionSummaryEntry {
+    /// Binds a AcceptanceCriterionSummaryEntry facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> AcceptanceCriterionSummaryEntry {
+        AcceptanceCriterionSummaryEntry { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> AcceptanceCriterionSummaryEntryContentForm {
+        AcceptanceCriterionSummaryEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
 }
 
@@ -17374,7 +17409,7 @@ pub struct D00SolutionBlueprint {
 }
 
 /// D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.29";
+pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.30";
 
 impl D00SolutionBlueprint {
     /// Creates the typed facade at the document root and verifies the
@@ -17519,7 +17554,7 @@ pub struct D01CurrentLandscapeAssessment {
 }
 
 /// D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.29";
+pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.30";
 
 impl D01CurrentLandscapeAssessment {
     /// Creates the typed facade at the document root and verifies the
@@ -17661,7 +17696,7 @@ pub struct D02TargetOperatingModel {
 }
 
 /// D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.29";
+pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.30";
 
 impl D02TargetOperatingModel {
     /// Creates the typed facade at the document root and verifies the
@@ -17819,7 +17854,7 @@ pub struct D03InformationModel {
 }
 
 /// D03_INFORMATION_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.29";
+pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.30";
 
 impl D03InformationModel {
     /// Creates the typed facade at the document root and verifies the
@@ -18048,7 +18083,7 @@ pub struct D04RequirementsSpecification {
 }
 
 /// D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.29";
+pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.30";
 
 impl D04RequirementsSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18194,7 +18229,7 @@ pub struct D05InteractionScenarios {
 }
 
 /// D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.29";
+pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.30";
 
 impl D05InteractionScenarios {
     /// Creates the typed facade at the document root and verifies the
@@ -18332,7 +18367,7 @@ pub struct D06ArchitectureTechnologySpecification {
 }
 
 /// D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.29";
+pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.30";
 
 impl D06ArchitectureTechnologySpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18489,7 +18524,7 @@ pub struct D07IntegrationInterfaceSpecification {
 }
 
 /// D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.29";
+pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.30";
 
 impl D07IntegrationInterfaceSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18662,7 +18697,7 @@ pub struct D08SecurityAccessSpecification {
 }
 
 /// D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.29";
+pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.30";
 
 impl D08SecurityAccessSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18812,7 +18847,7 @@ pub struct D09ExperienceDesignSpecification {
 }
 
 /// D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.29";
+pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.30";
 
 impl D09ExperienceDesignSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18974,7 +19009,7 @@ pub struct D10QualityAcceptancePlan {
 }
 
 /// D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.29";
+pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.30";
 
 impl D10QualityAcceptancePlan {
     /// Creates the typed facade at the document root and verifies the
@@ -19167,7 +19202,7 @@ pub struct D11DeliveryRoadmap {
 }
 
 /// D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.29";
+pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.30";
 
 impl D11DeliveryRoadmap {
     /// Creates the typed facade at the document root and verifies the
@@ -19315,7 +19350,7 @@ pub struct D12TransitionRolloutPlan {
 }
 
 /// D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.29";
+pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.30";
 
 impl D12TransitionRolloutPlan {
     /// Creates the typed facade at the document root and verifies the
@@ -19483,7 +19518,7 @@ pub struct D13CodeSpecsProjection {
 }
 
 /// D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.29";
+pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.30";
 
 impl D13CodeSpecsProjection {
     /// Creates the typed facade at the document root and verifies the
@@ -19745,7 +19780,7 @@ pub struct D14ProductReleaseManagement {
 }
 
 /// D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.29";
+pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.30";
 
 impl D14ProductReleaseManagement {
     /// Creates the typed facade at the document root and verifies the
@@ -30187,8 +30222,8 @@ impl FeatureStageMapping {
     }
 
     /// The phase within its stage the feature is delivered in. The stage
-    /// itself is the feature's (`FESTAS.targetStage`), reached through
-    /// [content]'s `featureId`; the matrix does not restate it.
+    /// itself is the feature's (`FESTAS.targetStage`); the entry's `stage` is
+    /// its copy, derived through [content]'s `featureId`.
     pub fn assignment(&self) -> FeatureStageMappingAssignmentForm {
         FeatureStageMappingAssignmentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "FSMA"))
     }
@@ -46796,7 +46831,8 @@ impl PrototypeFeatureEntry {
 /// Features included in the prototype.
 ///
 /// Links: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`
-/// names `PFE`, one-way.
+/// names the feature register (`FPE`, or a requirement `FRE`), one-way — a
+/// feature the prototype leaves out has no prototype feature entry to name.
 pub struct PrototypeFeatureSubset {
     pub node: som::SomNode,
 }
@@ -69365,6 +69401,54 @@ impl AcceptanceCriterionEntryContentForm {
     pub fn set_origin(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "origin", value);
+    }
+}
+
+/// AcceptanceCriterionSummaryEntryContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct AcceptanceCriterionSummaryEntryContentForm {
+    pub node: som::SomNode,
+}
+
+impl AcceptanceCriterionSummaryEntryContentForm {
+    /// Binds a AcceptanceCriterionSummaryEntryContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> AcceptanceCriterionSummaryEntryContentForm {
+        AcceptanceCriterionSummaryEntryContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn criterion_id(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "criterionId")
+    }
+
+    pub fn set_criterion_id(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "criterionId", value);
+    }
+
+    pub fn summary(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "summary")
+    }
+
+    pub fn set_summary(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "summary", value);
     }
 }
 
@@ -141228,6 +141312,15 @@ impl FeatureStageMappingContentForm {
     pub fn set_feature_id(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "featureId", value);
+    }
+
+    pub fn stage(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "stage")
+    }
+
+    pub fn set_stage(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "stage", value);
     }
 }
 

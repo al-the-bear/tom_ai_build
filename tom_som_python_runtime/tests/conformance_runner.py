@@ -3371,16 +3371,14 @@ def test_link_readers() -> None:
     focus = ff("Blueprint", "focus", "focusScreens").summary_of
     _check("links.LR3.summaryDocument", focus is not None and focus.document == "Screens")
 
-    # LR4: the real model — S1 has one holder in each document.
+    # LR4: the real model declares no copy — the acceptance-criteria summary
+    # names its criteria instead (S1 has no binding).
     real_refl = SpecReflection(_load_som_model())
     for root in ("D00SolutionBlueprint", "D10QualityAcceptancePlan"):
         bindings = spec_same_as_bindings(real_refl, root)
         _check(
             f"links.LR4[{root}]",
-            len(bindings) == 1
-            and bindings[0].class_name == "AcceptanceCriteriaList"
-            and bindings[0].problem is None
-            and bindings[0].copy_path.endswith("/detailedCriteria"),
+            len(bindings) == 0,
             json.dumps([b.to_json() for b in bindings]),
         )
 
@@ -3877,6 +3875,10 @@ def _backfill_intent_holds(token: str, c: dict):
         return _blueprint_positional(e)
     if token == "copyInHolderOrder":
         return _copy_in_holder_order(e)
+    if token == "stagesDerived":
+        return _stages_derived(e)
+    if token == "summaryKept":
+        return _summary_kept(e)
     if token == "within":
         return len(changes) > 0 and all(
             any(x["path"].startswith(w) for w in c["within"]) for x in changes
@@ -3915,14 +3917,25 @@ def _blueprint_value(e: dict, path: str, field: str) -> str:
     return _given_blueprint_document(e).form_field(path, field) or ""
 
 
-_UAM_HOLDER = (
-    "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/"
-    "acceptanceCriteria/DACEN-ITEM-LST"
+_FIXTURE_HOLDER = "BLU/acceptance/criteria/CRIT-ITEM-LST"
+_FIXTURE_COPY = "BLU/criteriaSummary/criteria/CRIT-ITEM-LST"
+
+_UAM_SUMMARY = "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria"
+_UAM_PLAN = "SBP/deliveryTransitionAndRollout/systemStagePlan"
+_UAM_FEATURES = f"{_UAM_PLAN}/featurePrioritization/featurePriorityRegister"
+_UAM_MATRIX = f"{_UAM_PLAN}/featurePrioritization/featureStageMatrix"
+
+_UAM_CRITERIA = (
+    ("SELF-SERVICE-TENANT", "A tenant is set up without the vendor."),
+    ("AUDIT-ANSWER", "An auditor answers who could do what, when."),
+    ("NO-LOCKOUT", "No administrator locks the tenant out."),
 )
-_UAM_COPY = (
-    "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/"
-    "detailedCriteria/DACEN-ITEM-LST"
-)
+
+
+def _uam_short(text: str) -> str:
+    """A criterion in short: its first three words (the Dart test's
+    ``_uamShort``)."""
+    return " ".join(text.split(" ")[:3])
 
 
 def _given_blueprint(e: dict) -> dict:
@@ -3949,9 +3962,10 @@ def _blueprint_positional(e: dict) -> bool:
 
 
 def _copy_in_holder_order(e: dict) -> bool:
-    """The acceptance criteria's copy holds its holder's ids, in its order
-    (the Dart test's ``_copyInHolderOrder``)."""
-    lists = _given_blueprint(e).get("lists") or {}
+    """The fixture Blueprint's criteria copy holds its holder's ids, in its
+    order (the Dart test's ``_copyInHolderOrder``)."""
+    bp = next(g for g in e["given"] if str(g[0]) == "blueprint")[1]
+    lists = bp.get("lists") or {}
 
     def ids(lst: str) -> list[str]:
         spec = lists.get(lst)
@@ -3960,8 +3974,46 @@ def _copy_in_holder_order(e: dict) -> bool:
         stored = spec.get("ids") or {}
         return [str(stored.get(i)) for i in spec["items"]]
 
-    holder = ids(_UAM_HOLDER)
-    return len(holder) > 0 and ids(_UAM_COPY) == holder
+    holder = ids(_FIXTURE_HOLDER)
+    return len(holder) > 0 and ids(_FIXTURE_COPY) == holder
+
+
+def _given_uam_blueprint(e: dict) -> SpecDocument:
+    """The real model's Blueprint after the case (the Dart test's
+    ``_givenUamBlueprint``)."""
+    doc = SpecDocument()
+    doc.load_json(_given_blueprint(e))
+    return doc
+
+
+def _stages_derived(e: dict) -> bool:
+    """Every feature–stage matrix entry carries the target stage of the
+    feature it names (the Dart test's ``_stagesDerived``)."""
+    bp = _given_uam_blueprint(e)
+    stage_of = {
+        bp.item_section_id(f): bp.form_field(f"{f}/FESTAS", "targetStage") or ""
+        for f in bp.list_items(f"{_UAM_FEATURES}/FPE-ITEM-LST")
+    }
+    rows = bp.list_items(f"{_UAM_MATRIX}/FSM-ITEM-LST")
+
+    def holds(r: str) -> bool:
+        stage = bp.form_field(f"{r}/content", "stage") or ""
+        return stage != "" and stage == stage_of.get(
+            bp.form_field(f"{r}/content", "featureId")
+        )
+
+    return len(rows) > 0 and all(holds(r) for r in rows)
+
+
+def _summary_kept(e: dict) -> bool:
+    """The acceptance-criteria summary keeps the texts it was given (the Dart
+    test's ``_summaryKept``)."""
+    bp = _given_uam_blueprint(e)
+    got = [
+        bp.form_field(f"{i}/content", "summary")
+        for i in bp.list_items(f"{_UAM_SUMMARY}/ACSUM-ITEM-LST")
+    ]
+    return got == [_uam_short(t) for _, t in reversed(_UAM_CRITERIA)]
 
 
 def test_prefill_backfill() -> None:

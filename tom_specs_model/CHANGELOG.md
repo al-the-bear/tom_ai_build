@@ -8,6 +8,23 @@
   todos of Phase <N>.2's release phase todo (`G<N>-PARKED-1`) instead of the
   todos collected for other quests; Phase <N>.2 plans two standard todos.
 
+## 1.30.0
+
+- `PFSS.excludedFeatures` refers to the feature register
+  (`FPE.@sectionId`, `FRE.@sectionId`), as `PFE.featureId` does: a feature
+  the prototype leaves out has no prototype feature entry to name.
+- `FeatureStageMapping` (`FSM`) carries `stage`, the feature's target stage
+  (`FESTAS.targetStage`) derived through `featureId`
+  (`DerivedFrom.lookup`): the matrix shows one entry per feature with its
+  stage, the feature stays the place the stage is edited.
+- The acceptance-criteria summary (`ACCRSU`) no longer holds a copy of the
+  criteria: `detailedCriteria` (an `ACRITL` under `@SameAs`) is replaced by
+  `criteriaSummary` (`ACSUM-ITEM-LST`), one `AcceptanceCriterionSummaryEntry`
+  (`ACSUM`) per criterion of the list of record, naming it by `criterionId`
+  (`refersTo DACEN.@sectionId`) with a shortened `summary`;
+  `@SummaryOf('DACEN-ITEM-LST', relation: equal)` holds the summary to every
+  criterion exactly once.
+
 ## 1.29.0
 
 - A server operation's item error codes (`ServerOperationEntry.itemErrorCodes`,

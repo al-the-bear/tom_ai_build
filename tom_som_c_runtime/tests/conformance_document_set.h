@@ -948,22 +948,22 @@ static void ds_list_ids(const SomJson *bp, const char *list, SomStrList *out) {
   }
 }
 
-/* The acceptance criteria's copy holds its holder's ids, in its order (the
+/* The fixture Blueprint's copy holds its holder's ids, in its order (the
  * Dart test's `_copyInHolderOrder`). */
 static int ds_copy_in_holder_order(const SomJson *e) {
-  const SomJson *bp = ds_given_blueprint(e);
+  const SomJson *bp = NULL;
+  const SomJson *given = som_json_get(e, "given");
+  for (size_t i = 0; i < som_json_array_len(given) && bp == NULL; i++) {
+    const SomJson *g = som_json_array_at(given, i);
+    const char *name = som_json_as_str(som_json_array_at(g, 0));
+    if (name != NULL && strcmp(name, "blueprint") == 0)
+      bp = som_json_array_at(g, 1);
+  }
   if (bp == NULL)
     return 0;
   SomStrList holder, copy;
-  ds_list_ids(bp,
-              "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/"
-              "acceptanceCriteria/DACEN-ITEM-LST",
-              &holder);
-  ds_list_ids(
-      bp,
-      "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/"
-      "detailedCriteria/DACEN-ITEM-LST",
-      &copy);
+  ds_list_ids(bp, "BLU/acceptance/criteria/CRIT-ITEM-LST", &holder);
+  ds_list_ids(bp, "BLU/criteriaSummary/criteria/CRIT-ITEM-LST", &copy);
   int same = holder.len > 0 && holder.len == copy.len;
   for (size_t k = 0; same && k < holder.len; k++) {
     same = strcmp(holder.items[k], copy.items[k]) == 0;
@@ -971,6 +971,86 @@ static int ds_copy_in_holder_order(const SomJson *e) {
   som_strlist_free(&holder);
   som_strlist_free(&copy);
   return same;
+}
+
+#define DS_UAM_PLAN "SBP/deliveryTransitionAndRollout/systemStagePlan"
+#define DS_UAM_FEATURES                                                        \
+  DS_UAM_PLAN "/featurePrioritization/featurePriorityRegister/FPE-ITEM-LST"
+#define DS_UAM_MATRIX                                                          \
+  DS_UAM_PLAN "/featurePrioritization/featureStageMatrix/FSM-ITEM-LST"
+#define DS_UAM_SUMMARY                                                         \
+  "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/"       \
+  "ACSUM-ITEM-LST"
+
+/* A form field of a Blueprint's JSON form at `<item>/<sub>`, "" when unset. */
+static const char *ds_item_form(const SomJson *bp, const char *item,
+                                const char *sub, const char *field) {
+  char path[1024];
+  snprintf(path, sizeof(path), "%s/%s", item, sub);
+  const char *v = som_json_as_str(
+      som_json_get(som_json_get(som_json_get(bp, "forms"), path), field));
+  return v != NULL ? v : "";
+}
+
+/* Every feature–stage matrix entry carries the target stage of the feature it
+ * names (the Dart test's `_stagesDerived`). */
+static int ds_stages_derived(const SomJson *e) {
+  const SomJson *bp = ds_given_blueprint(e);
+  if (bp == NULL)
+    return 0;
+  const SomJson *lists = som_json_get(bp, "lists");
+  const SomJson *features = som_json_get(lists, DS_UAM_FEATURES);
+  const SomJson *fitems = som_json_get(features, "items");
+  const SomJson *fids = som_json_get(features, "ids");
+  const SomJson *rows =
+      som_json_get(som_json_get(lists, DS_UAM_MATRIX), "items");
+  if (som_json_array_len(rows) == 0)
+    return 0;
+  for (size_t r = 0; r < som_json_array_len(rows); r++) {
+    const char *row = som_json_as_str(som_json_array_at(rows, r));
+    if (row == NULL)
+      return 0;
+    const char *stage = ds_item_form(bp, row, "content", "stage");
+    const char *feature = ds_item_form(bp, row, "content", "featureId");
+    const char *want = NULL;
+    for (size_t f = 0; f < som_json_array_len(fitems) && want == NULL; f++) {
+      const char *item = som_json_as_str(som_json_array_at(fitems, f));
+      const char *id =
+          item != NULL ? som_json_as_str(som_json_get(fids, item)) : NULL;
+      if (id != NULL && strcmp(id, feature) == 0)
+        want = ds_item_form(bp, item, "FESTAS", "targetStage");
+    }
+    if (stage[0] == '\0' || want == NULL || strcmp(stage, want) != 0)
+      return 0;
+  }
+  return 1;
+}
+
+/* The acceptance-criteria summary keeps the texts it was given (the Dart
+ * test's `_summaryKept`): the first three words of each criterion, in the
+ * reversed order of `_uamCriteria`. */
+static int ds_summary_kept(const SomJson *e) {
+  static const char *const want[3] = {"No administrator locks",
+                                      "An auditor answers", "A tenant is"};
+  const SomJson *bp = ds_given_blueprint(e);
+  if (bp == NULL)
+    return 0;
+  const SomJson *items = som_json_get(
+      som_json_get(som_json_get(bp, "lists"), DS_UAM_SUMMARY), "items");
+  if (som_json_array_len(items) != 3)
+    return 0;
+  for (size_t k = 0; k < 3; k++) {
+    const char *item = som_json_as_str(som_json_array_at(items, k));
+    if (item == NULL)
+      return 0;
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/content", item);
+    const char *v = som_json_as_str(
+        som_json_get(som_json_get(som_json_get(bp, "forms"), path), "summary"));
+    if (v == NULL || strcmp(v, want[k]) != 0)
+      return 0;
+  }
+  return 1;
 }
 
 /* The document of a backfill case's `expect.given` whose name holds `part`,
@@ -1094,6 +1174,10 @@ static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
     return ds_blueprint_positional(e);
   if (strcmp(token, "copyInHolderOrder") == 0)
     return ds_copy_in_holder_order(e);
+  if (strcmp(token, "stagesDerived") == 0)
+    return ds_stages_derived(e);
+  if (strcmp(token, "summaryKept") == 0)
+    return ds_summary_kept(e);
   return -1;
 }
 

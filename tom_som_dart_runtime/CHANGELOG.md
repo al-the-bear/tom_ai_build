@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.39.1
+
+- Tests on tom_specs_model 1.30.0: the real model declares no `@SameAs`
+  any more (LR4); the real-model backfill case derives the feature–stage
+  matrix's stages from its features (a lookup whose `take` place is in a
+  member section of the matched row, `FESTAS.targetStage`) and keeps the
+  acceptance-criteria summary's own words (`stagesDerived`, `summaryKept`);
+  the copy put in its holder's order is a links-fixture case
+  (`copyInHolderOrder`). `spec_model_feature_and_acceptance_test.dart`
+  (SMF-1..4) checks the three changed places of the model.
+
 ## 1.39.0
 
 - The document set's `crossReferenceDangling`: a reference field whose
