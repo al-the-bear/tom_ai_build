@@ -146,6 +146,11 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
+  tom_specs_clitool: >-
+    Since 0.50.0: its frozen-lock guard test is retired onto buildkit's
+    locks.current (the README's gate table names the rule) and the package is
+    on tom_aibuild_base ^0.60.0 (tom_specs checksplit10); no code change.
+    Published with the package's next release.
   tom_specs_model: >-
     Since 1.31.0: the SOM document (§11.11) states the `Held only here, not
     in <ROOT>` pair note a set rendition writes for an element the other

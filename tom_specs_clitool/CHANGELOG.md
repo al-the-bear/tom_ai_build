@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+
+- `test/scc45_resolution_guard_test.dart`, the repository's frozen-lock
+  guard: buildkit's `locks.current` (tom_aibuild_base 0.60.0) with the
+  settings `everyLock`, `undeclaredPaths` and `floors`, configured for the
+  scope `tom_ai/ai_build` in the workspace's `buildkit_master.yaml`, asks its
+  three questions against pub.dev (tom_specs checksplit10).
+
+### Changed
+
+- On `tom_aibuild_base: ^0.60.0`.
+
 ## 0.50.0
 
 ### Removed
