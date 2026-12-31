@@ -57,8 +57,6 @@ import 'package:tom_specs_clitool/src/commands/gate_oe_citations.dart'
 import 'package:tom_specs_clitool/src/commands/gate_section_citations.dart'
     as gate_section_citations;
 import 'package:tom_specs_clitool/src/commands/som_parity.dart' as som_parity;
-import 'package:tom_specs_clitool/src/commands/gate_spec_tree_duplication.dart'
-    as gate_spec_tree_duplication;
 import 'package:tom_specs_clitool/src/commands/gate_todo_citations.dart'
     as gate_todo_citations;
 import 'package:tom_specs_clitool/src/commands/spec_impact_walk.dart'
@@ -959,12 +957,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     "Report the extension's bundled copies of ai_build behind its HEAD",
     gate_extension_bundles.checkExtensionBundlesParser,
     gate_extension_bundles.runCheckExtensionBundles,
-  ),
-  _tool(
-    'gate-spec-tree-duplication',
-    'Report doc lines newly stated in both spec-tree surfaces',
-    gate_spec_tree_duplication.checkSpecTreeDuplicationParser,
-    gate_spec_tree_duplication.runCheckSpecTreeDuplication,
   ),
 ];
 

@@ -125,7 +125,6 @@ const _tsb7 = [
   'gate-section-citations',
   'gate-todo-citations',
   'gate-extension-bundles',
-  'gate-spec-tree-duplication',
 ];
 
 Future<(int, String, String)> _run(

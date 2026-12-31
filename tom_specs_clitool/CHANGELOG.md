@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+
+- The gate `:gate-spec-tree-duplication`, its library and test: buildkit's
+  rule `code.duplicated-doc-lines` (tom_aibuild_base 0.56.0), configured in
+  `tom_specs_reviewer/buildkit.yaml`, holds the doc lines both spec trees
+  state to the baseline, which moved to
+  `tom_specs_reviewer/spec_tree_shared_docs.txt`. The barrel no longer
+  exports `spec_tree_duplication.dart` (tom_specs checksplit6).
+
 ## 0.49.0
 
 ### Removed

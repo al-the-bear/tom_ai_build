@@ -14,3 +14,10 @@ checks:
     # (buildkit's dart.format-package); D4rt bridges keep their generator's
     # layout.
     dart.format-package: {enabled: true, exclude: ['**.b.dart']}
+    # The doc lines this tree and tom_specs_editor's state alike, a ratchet
+    # that may shrink and never grow (buildkit's code.duplicated-doc-lines):
+    # the reviewer is documentation-gated, the editor is not, so a forked
+    # explanation drifts on the editor's side unseen.
+    code.duplicated-doc-lines:
+      files: [lib, ../../modules_forge/tom_specs_editor/lib]
+      baseline: spec_tree_shared_docs.txt
