@@ -15,6 +15,7 @@
 typedef struct { SomMetaRef ref; } som_nav_acceptance_criteria_list;
 typedef struct { SomMetaRef ref; } som_nav_acceptance_criteria_summary;
 typedef struct { SomMetaRef ref; } som_nav_acceptance_criterion_entry;
+typedef struct { SomMetaRef ref; } som_nav_acceptance_criterion_summary_entry;
 typedef struct { SomMetaRef ref; } som_nav_acceptance_plan;
 typedef struct { SomMetaRef ref; } som_nav_acceptance_process;
 typedef struct { SomMetaRef ref; } som_nav_acceptance_step_entry;
@@ -1315,6 +1316,7 @@ typedef struct { SomMetaRef ref; } som_nav_workplace_support_resources;
 /* The same tree keyed by section id (`-` → `_`). `.ref.path` and the metadata */
 /* node agree with the dot-notation surface for every position. */
 typedef struct { SomMetaRef ref; } som_id_acceptance_criterion_entry;
+typedef struct { SomMetaRef ref; } som_id_acceptance_criterion_summary_entry;
 typedef struct { SomMetaRef ref; } som_id_acceptance_step_entry;
 typedef struct { SomMetaRef ref; } som_id_access_handler_entry;
 typedef struct { SomMetaRef ref; } som_id_access_level_entry;
@@ -1878,9 +1880,10 @@ SomMetaRef acceptance_criteria_summary_nav_acceptance_framework_content(som_nav_
 SomMetaRef acceptance_criteria_summary_nav_acceptance_overview(som_nav_acceptance_criteria_summary x);
 som_nav_must_pass_criteria acceptance_criteria_summary_nav_must_pass_criteria(som_nav_acceptance_criteria_summary x);
 som_nav_quality_gate_checklist acceptance_criteria_summary_nav_quality_gate_checklist(som_nav_acceptance_criteria_summary x);
-som_nav_acceptance_criteria_list acceptance_criteria_summary_nav_detailed_criteria(som_nav_acceptance_criteria_summary x);
+SomListMetaRef acceptance_criteria_summary_nav_criteria_summary(som_nav_acceptance_criteria_summary x);
 SomMetaRef acceptance_criteria_summary_nav_acceptance_test_summary(som_nav_acceptance_criteria_summary x);
 SomMetaRef acceptance_criterion_entry_nav_content(som_nav_acceptance_criterion_entry x);
+SomMetaRef acceptance_criterion_summary_entry_nav_content(som_nav_acceptance_criterion_summary_entry x);
 SomMetaRef acceptance_plan_nav_content(som_nav_acceptance_plan x);
 som_nav_acceptance_criteria_list acceptance_plan_nav_acceptance_criteria(som_nav_acceptance_plan x);
 som_nav_acceptance_process acceptance_plan_nav_acceptance_process(som_nav_acceptance_plan x);
@@ -8636,13 +8639,13 @@ SomMetaRef d00_solution_blueprint_id_mupacr_must(som_id_d00_solution_blueprint x
 SomListMetaRef d00_solution_blueprint_id_mstpcr_item_lst(som_id_d00_solution_blueprint x);
 SomMetaRef d00_solution_blueprint_id_qugach_chec(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_qgchk_item_lst(som_id_d00_solution_blueprint x);
-SomListMetaRef d00_solution_blueprint_id_dacen_item_lst(som_id_d00_solution_blueprint x);
+SomListMetaRef d00_solution_blueprint_id_acsum_item_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_tslvl_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_dlven_item_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_dlven_item_lst_2(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_dlven_item_lst_3(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_dlven_item_lst_4(som_id_d00_solution_blueprint x);
-SomListMetaRef d00_solution_blueprint_id_dacen_item_lst_2(som_id_d00_solution_blueprint x);
+SomListMetaRef d00_solution_blueprint_id_dacen_item_lst(som_id_d00_solution_blueprint x);
 SomMetaRef d00_solution_blueprint_id_acprov(som_id_d00_solution_blueprint x);
 SomMetaRef d00_solution_blueprint_id_acprpa(som_id_d00_solution_blueprint x);
 SomMetaRef d00_solution_blueprint_id_acprti(som_id_d00_solution_blueprint x);
@@ -9819,9 +9822,9 @@ SomMetaRef d10_quality_acceptance_plan_id_mupacr_must(som_id_d10_quality_accepta
 SomListMetaRef d10_quality_acceptance_plan_id_mstpcr_item_lst(som_id_d10_quality_acceptance_plan x);
 SomMetaRef d10_quality_acceptance_plan_id_qugach_chec(som_id_d10_quality_acceptance_plan x);
 SomListMetaRef d10_quality_acceptance_plan_id_qgchk_item_lst(som_id_d10_quality_acceptance_plan x);
-SomListMetaRef d10_quality_acceptance_plan_id_dacen_item_lst(som_id_d10_quality_acceptance_plan x);
+SomListMetaRef d10_quality_acceptance_plan_id_acsum_item_lst(som_id_d10_quality_acceptance_plan x);
 SomListMetaRef d10_quality_acceptance_plan_id_tslvl_lst(som_id_d10_quality_acceptance_plan x);
-SomListMetaRef d10_quality_acceptance_plan_id_dacen_item_lst_2(som_id_d10_quality_acceptance_plan x);
+SomListMetaRef d10_quality_acceptance_plan_id_dacen_item_lst(som_id_d10_quality_acceptance_plan x);
 SomMetaRef d10_quality_acceptance_plan_id_acprov(som_id_d10_quality_acceptance_plan x);
 SomMetaRef d10_quality_acceptance_plan_id_acprpa(som_id_d10_quality_acceptance_plan x);
 SomMetaRef d10_quality_acceptance_plan_id_acprti(som_id_d10_quality_acceptance_plan x);

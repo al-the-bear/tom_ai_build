@@ -20,6 +20,7 @@ namespace tom_som_v0_meta {
 struct NavAcceptanceCriteriaList { som::SomMetaRef ref; };
 struct NavAcceptanceCriteriaSummary { som::SomMetaRef ref; };
 struct NavAcceptanceCriterionEntry { som::SomMetaRef ref; };
+struct NavAcceptanceCriterionSummaryEntry { som::SomMetaRef ref; };
 struct NavAcceptancePlan { som::SomMetaRef ref; };
 struct NavAcceptanceProcess { som::SomMetaRef ref; };
 struct NavAcceptanceStepEntry { som::SomMetaRef ref; };
@@ -1320,6 +1321,7 @@ struct NavWorkplaceSupportResources { som::SomMetaRef ref; };
 // The same tree keyed by section id. `.ref.path` and the metadata node agree
 // with the dot-notation surface for every position.
 struct IdAcceptanceCriterionEntry { som::SomMetaRef ref; };
+struct IdAcceptanceCriterionSummaryEntry { som::SomMetaRef ref; };
 struct IdAcceptanceStepEntry { som::SomMetaRef ref; };
 struct IdAccessHandlerEntry { som::SomMetaRef ref; };
 struct IdAccessLevelEntry { som::SomMetaRef ref; };
@@ -1883,9 +1885,10 @@ som::SomMetaRef navAcceptanceCriteriaSummary_acceptanceFrameworkContent(NavAccep
 som::SomMetaRef navAcceptanceCriteriaSummary_acceptanceOverview(NavAcceptanceCriteriaSummary x);
 NavMustPassCriteria navAcceptanceCriteriaSummary_mustPassCriteria(NavAcceptanceCriteriaSummary x);
 NavQualityGateChecklist navAcceptanceCriteriaSummary_qualityGateChecklist(NavAcceptanceCriteriaSummary x);
-NavAcceptanceCriteriaList navAcceptanceCriteriaSummary_detailedCriteria(NavAcceptanceCriteriaSummary x);
+som::SomListMetaRef navAcceptanceCriteriaSummary_criteriaSummary(NavAcceptanceCriteriaSummary x);
 som::SomMetaRef navAcceptanceCriteriaSummary_acceptanceTestSummary(NavAcceptanceCriteriaSummary x);
 som::SomMetaRef navAcceptanceCriterionEntry_content(NavAcceptanceCriterionEntry x);
+som::SomMetaRef navAcceptanceCriterionSummaryEntry_content(NavAcceptanceCriterionSummaryEntry x);
 som::SomMetaRef navAcceptancePlan_content(NavAcceptancePlan x);
 NavAcceptanceCriteriaList navAcceptancePlan_acceptanceCriteria(NavAcceptancePlan x);
 NavAcceptanceProcess navAcceptancePlan_acceptanceProcess(NavAcceptancePlan x);
@@ -8641,13 +8644,13 @@ som::SomMetaRef idD00SolutionBlueprint_MUPACR_MUST(IdD00SolutionBlueprint x);
 som::SomListMetaRef idD00SolutionBlueprint_MSTPCR_ITEM_LST(IdD00SolutionBlueprint x);
 som::SomMetaRef idD00SolutionBlueprint_QUGACH_CHEC(IdD00SolutionBlueprint x);
 som::SomListMetaRef idD00SolutionBlueprint_QGCHK_ITEM_LST(IdD00SolutionBlueprint x);
-som::SomListMetaRef idD00SolutionBlueprint_DACEN_ITEM_LST(IdD00SolutionBlueprint x);
+som::SomListMetaRef idD00SolutionBlueprint_ACSUM_ITEM_LST(IdD00SolutionBlueprint x);
 som::SomListMetaRef idD00SolutionBlueprint_TSLVL_LST(IdD00SolutionBlueprint x);
 som::SomListMetaRef idD00SolutionBlueprint_DLVEN_ITEM_LST(IdD00SolutionBlueprint x);
 som::SomListMetaRef idD00SolutionBlueprint_DLVEN_ITEM_LST_2(IdD00SolutionBlueprint x);
 som::SomListMetaRef idD00SolutionBlueprint_DLVEN_ITEM_LST_3(IdD00SolutionBlueprint x);
 som::SomListMetaRef idD00SolutionBlueprint_DLVEN_ITEM_LST_4(IdD00SolutionBlueprint x);
-som::SomListMetaRef idD00SolutionBlueprint_DACEN_ITEM_LST_2(IdD00SolutionBlueprint x);
+som::SomListMetaRef idD00SolutionBlueprint_DACEN_ITEM_LST(IdD00SolutionBlueprint x);
 som::SomMetaRef idD00SolutionBlueprint_ACPROV(IdD00SolutionBlueprint x);
 som::SomMetaRef idD00SolutionBlueprint_ACPRPA(IdD00SolutionBlueprint x);
 som::SomMetaRef idD00SolutionBlueprint_ACPRTI(IdD00SolutionBlueprint x);
@@ -9824,9 +9827,9 @@ som::SomMetaRef idD10QualityAcceptancePlan_MUPACR_MUST(IdD10QualityAcceptancePla
 som::SomListMetaRef idD10QualityAcceptancePlan_MSTPCR_ITEM_LST(IdD10QualityAcceptancePlan x);
 som::SomMetaRef idD10QualityAcceptancePlan_QUGACH_CHEC(IdD10QualityAcceptancePlan x);
 som::SomListMetaRef idD10QualityAcceptancePlan_QGCHK_ITEM_LST(IdD10QualityAcceptancePlan x);
-som::SomListMetaRef idD10QualityAcceptancePlan_DACEN_ITEM_LST(IdD10QualityAcceptancePlan x);
+som::SomListMetaRef idD10QualityAcceptancePlan_ACSUM_ITEM_LST(IdD10QualityAcceptancePlan x);
 som::SomListMetaRef idD10QualityAcceptancePlan_TSLVL_LST(IdD10QualityAcceptancePlan x);
-som::SomListMetaRef idD10QualityAcceptancePlan_DACEN_ITEM_LST_2(IdD10QualityAcceptancePlan x);
+som::SomListMetaRef idD10QualityAcceptancePlan_DACEN_ITEM_LST(IdD10QualityAcceptancePlan x);
 som::SomMetaRef idD10QualityAcceptancePlan_ACPROV(IdD10QualityAcceptancePlan x);
 som::SomMetaRef idD10QualityAcceptancePlan_ACPRPA(IdD10QualityAcceptancePlan x);
 som::SomMetaRef idD10QualityAcceptancePlan_ACPRTI(IdD10QualityAcceptancePlan x);

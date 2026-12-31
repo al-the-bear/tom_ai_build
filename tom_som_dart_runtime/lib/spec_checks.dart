@@ -32,7 +32,8 @@ export 'src/spec_checks/authorization_cross_check.dart'
         Screen,
         Step,
         UseCase,
-        crossCheckAuthorization;
+        crossCheckAuthorization,
+        crossCheckAuthorizationSet;
 export 'src/spec_checks/data_model_check.dart'
     show
         DataModelFinding,

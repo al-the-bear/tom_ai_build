@@ -1,8 +1,13 @@
-// The authorization cross-check of a Solution Blueprint (in a project's
-// requirements): the operation
-// registry, the role matrix, the screens and the use cases must agree.
+// The authorization cross-check of a project's specification: the operation
+// registry, the role matrix, the screens and the use cases must agree. It
+// reads a Solution Blueprint, or a document set, each list from the document
+// that holds it: in Phase 3 the operations from the Information Model, the
+// screens from the Experience Design Specification, the use cases from the
+// Interaction Scenarios and the roles, entitlements and role matrix from the
+// Security & Access Specification (a Phase 3 document holds a pair's section
+// directly under its root); the Blueprint where no document of the set does.
 //
-// Nine checks, each answering one question:
+// Ten checks, each answering one question:
 //
 //   A  every operation is reachable by some role, and every custom handler an
 //      operation names is in the handler table of `INDM > SVOPR` (and back);
@@ -11,8 +16,10 @@
 //      the step names another actor, or waits for an open question;
 //   D  the step-up default list of `SUAP` and the operations' safeguards agree;
 //   E  the four-eyes default list of `ROMA` and the safeguards agree;
-//   F  each operation's "Called by" line names exactly the screens whose
-//      actions call it, and every use case whose steps name it;
+//   F  each operation's callers name exactly the screens whose actions call
+//      it (its controls' `callerScreens` references, else the screens its
+//      callers text names) and every use case whose steps name it (its
+//      controls' `callers` field, else the preamble's "Called by" line);
 //   G  the role lists agree (warnings): the actors, the user categories and
 //      the stakeholder register name the same people; the role definitions,
 //      the role groups, the role matrix's columns and the role model's
@@ -21,9 +28,15 @@
 //      the role matrix's text name is an entitlement of the list (or a sub-key
 //      of one), and the role matrix's key table names exactly the list;
 //   I  every process role's title names an actor, a user category, a
-//      stakeholder or a role (warnings).
+//      stakeholder or a role (warnings);
+//   J  every operation with an entitlement requirement has at least one
+//      caller screen whose access requirement admits a holder of that
+//      entitlement: a screen of another access kind, or one whose patterns
+//      share a key path with the operation's (one covers the other).
 //
-// G, H and I report by document path.
+// G, H and I report by document path. An input that holds none of the lists
+// the checks read is reported as such ([CrossCheckReport.nothingToCheck]),
+// never as a clean result.
 //
 // The role model the check reads the Blueprint with — which keys each role
 // can hold, which roles a custom handler admits, which roles an actor acts
@@ -90,8 +103,9 @@ class Operation {
     this.access,
     this.calledBy,
     this.safeguards,
-    this.preamble,
-  );
+    this.preamble, {
+    this.callerScreens = const {},
+  });
 
   /// The operation name (`operationName`).
   final String name;
@@ -99,9 +113,15 @@ class Operation {
   /// The operation's authorization requirement (its `AZREQ`).
   final Access access;
 
-  /// The text of the preamble's `**Called by:**` line, whitespace collapsed;
-  /// `''` when the line is missing.
+  /// Who calls the operation, whitespace collapsed: its controls' `callers`
+  /// field (`SVOCT`) when filled, else the preamble's `**Called by:**` line,
+  /// which says the same in prose; `''` when neither is there.
   final String calledBy;
+
+  /// The screens its controls' `callerScreens` reference field names (`SCREN`
+  /// ids without their `SCREN-ITEM-` stem); empty when the field is not
+  /// filled, and the screens are then read from [calledBy].
+  final Set<String> callerScreens;
 
   /// The text of the preamble's `**Safeguards:**` line, whitespace collapsed;
   /// `''` when the line is missing.
@@ -192,6 +212,16 @@ class CrossCheckReport {
   /// The number of use cases in the use-case catalogue.
   int useCases = 0;
 
+  /// The lists the input held, each with the document it was read from
+  /// (`operations` -> `IFM`), in the order the check reads them; empty when
+  /// the input holds none of them.
+  final Map<String, String> sources = {};
+
+  /// Whether the input holds none of the lists the checks read (operations,
+  /// screens, use cases, roles, entitlements, the role matrix): the checks
+  /// then compare nothing, and a clean result would read like a pass.
+  bool get nothingToCheck => sources.isEmpty;
+
   /// The names of the checks that report findings, in report order.
   static const checks = [
     'A operations reachable',
@@ -201,6 +231,7 @@ class CrossCheckReport {
     'E four-eyes',
     'F called by',
     'H entitlements',
+    'J screen access',
   ];
 
   /// The names of the checks that report warnings, in report order.
@@ -350,46 +381,120 @@ void _serverOperations(Object? node, Set<String> into) {
   }
 }
 
+/// The documents the check reads, each section looked up in the document
+/// that holds it.
+class _Documents {
+  _Documents(Iterable<String> yamlTexts)
+    : _roots = [for (final t in yamlTexts) _root(t)]
+        ..sort((a, b) => (a.path == 'SBP' ? 1 : 0) - (b.path == 'SBP' ? 1 : 0));
+
+  /// The roots, the Phase 3 documents' before the Blueprint's.
+  final List<SbpNode> _roots;
+
+  static SbpNode _root(String yamlText) {
+    final doc = (loadYaml(yamlText) as YamlMap)['document'] as YamlMap;
+    final entry = doc.entries.first;
+    return SbpNode(entry.value, '${entry.key}'.split(' ').first);
+  }
+
+  /// The section at the Blueprint path [sbpPath]: a Phase 3 document holds a
+  /// pair's section directly under its root, so a tail of the path is looked
+  /// up there (the longest first), and the whole path in the Blueprint; null
+  /// when no document holds it.
+  SbpNode? at(List<String> sbpPath) {
+    for (final r in _roots) {
+      if (r.path == 'SBP') {
+        final n = r.at(sbpPath);
+        if (n != null) return n;
+        continue;
+      }
+      for (var i = 0; i < sbpPath.length; i++) {
+        final n = r.at(sbpPath.sublist(i));
+        if (n != null) return n;
+      }
+    }
+    return null;
+  }
+
+  /// The id of the document [node]'s path starts with.
+  static String documentOf(SbpNode node) => node.path.split('/').first;
+}
+
 /// Runs the checks over the Blueprint in [yamlText] with the role model in
 /// [configYaml].
-CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
-  final d = sbpRoot(yamlText);
+CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) =>
+    crossCheckAuthorizationSet([yamlText], configYaml);
+
+/// Runs the checks over a document set ([yamlTexts]: a Blueprint, Phase 3
+/// documents, or both) with the role model in [configYaml]; each list is read
+/// from the document that holds it, a Phase 3 document before the Blueprint.
+CrossCheckReport crossCheckAuthorizationSet(
+  Iterable<String> yamlTexts,
+  String configYaml,
+) {
+  final docs = _Documents(yamlTexts);
+  Object? held(List<String> path) => docs.at(path)?.node;
   final report = CrossCheckReport();
+  void source(String list, List<String> path) {
+    final n = docs.at(path);
+    if (n != null && entriesOf(n.node).isNotEmpty) {
+      report.sources[list] = _Documents.documentOf(n);
+    }
+  }
+
+  source('operations', ['INDM', 'SVOPR', 'SVOPE-OPER-LST']);
+  source('screens', ['XID', 'XCS', 'SCRDZ', 'SCRINV', 'SCREN-ITEM-LST']);
+  source('use cases', ['TOMC', 'PSAAI', 'INCA', 'INEN-INTE-LST']);
+  source('roles', ['SAAM', 'ACCM', 'USAU', 'AZRO-ROLE-LST']);
+  source('entitlements', ['SAAM', 'ACCM', 'USAU', 'ENT-ENTI-LST']);
+  source('role matrix', ['SAAM', 'ACCM', 'ROMA']);
+  if (report.nothingToCheck) return report;
 
   // --- the registries ------------------------------------------------------
   final ops = <String, Operation>{};
-  entriesOf(at(d, ['INDM', 'SVOPR', 'SVOPE-OPER-LST'])).forEach((_, v) {
+  entriesOf(held(['INDM', 'SVOPR', 'SVOPE-OPER-LST'])).forEach((_, v) {
     final content = child(v, 'content');
     final name = field(content, 'operationName');
     final pre = field(content, 'content');
+    // The structured field is read; the prose line only where it is empty
+    // (the scripted check `operation_preamble` holds the two to each other).
+    final callers = field(
+      child(v, 'SVOCT'),
+      'callers',
+    ).replaceAll(RegExp(r'\s+'), ' ').trim();
     ops[name] = Operation(
       name,
       Access.of(child(v, 'AZREQ')),
-      _line(pre, 'Called by'),
+      callers.isNotEmpty ? callers : _line(pre, 'Called by'),
       _line(pre, 'Safeguards'),
       pre,
+      callerScreens: {
+        for (final id in field(child(v, 'SVOCT'), 'callerScreens').split(','))
+          if (id.trim().isNotEmpty) id.trim().replaceFirst('SCREN-ITEM-', ''),
+      },
     );
   });
   final opNames = ops.keys.toSet();
 
   final screens = <String, Screen>{};
-  entriesOf(at(d, ['XID', 'XCS', 'SCRDZ', 'SCRINV', 'SCREN-ITEM-LST'])).forEach(
-    (k, v) {
-      final actions = <String, Set<String>>{};
-      entriesOf(at(v, ['SCAC', 'SCRAC-ITEM-LST'])).forEach((ak, av) {
-        final description = field(child(av, 'content'), 'description');
-        actions[ak] = {
-          for (final m in _word.allMatches(description))
-            if (opNames.contains(m.group(1))) m.group(1)!,
-        };
-      });
-      final name = k.replaceFirst('SCREN-ITEM-', '');
-      screens[name] = Screen(name, Access.of(child(v, 'AZREQ')), actions);
-    },
-  );
+  entriesOf(held(['XID', 'XCS', 'SCRDZ', 'SCRINV', 'SCREN-ITEM-LST'])).forEach((
+    k,
+    v,
+  ) {
+    final actions = <String, Set<String>>{};
+    entriesOf(at(v, ['SCAC', 'SCRAC-ITEM-LST'])).forEach((ak, av) {
+      final description = field(child(av, 'content'), 'description');
+      actions[ak] = {
+        for (final m in _word.allMatches(description))
+          if (opNames.contains(m.group(1))) m.group(1)!,
+      };
+    });
+    final name = k.replaceFirst('SCREN-ITEM-', '');
+    screens[name] = Screen(name, Access.of(child(v, 'AZREQ')), actions);
+  });
 
   final useCases = <String, UseCase>{};
-  entriesOf(at(d, ['TOMC', 'PSAAI', 'INCA', 'INEN-INTE-LST'])).forEach((k, v) {
+  entriesOf(held(['TOMC', 'PSAAI', 'INCA', 'INEN-INTE-LST'])).forEach((k, v) {
     final all = <String>{};
     _serverOperations(v, all);
     final steps = <Step>[];
@@ -439,7 +544,7 @@ CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
       report.findings[check]!.add(message);
 
   // --- A operations --------------------------------------------------------
-  final svopr = textOf(child(at(d, ['INDM', 'SVOPR']), 'content'));
+  final svopr = textOf(child(held(['INDM', 'SVOPR']), 'content'));
   final handlerTable = svopr.contains('**Custom authorization handlers')
       ? svopr
             .split('**Custom authorization handlers')[1]
@@ -549,10 +654,7 @@ CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
 
   // --- D step-up -----------------------------------------------------------
   final suap = textOf(
-    child(
-      at(d, ['SAAM', 'ACCM', 'IDAUT', 'AUTHEN', 'AUFL', 'SUAP']),
-      'content',
-    ),
+    child(held(['SAAM', 'ACCM', 'IDAUT', 'AUTHEN', 'AUFL', 'SUAP']), 'content'),
   );
   final suapList = suap.contains('| Default step-up')
       ? suap.split('| Default step-up')[1].split('\n\n').first
@@ -583,7 +685,7 @@ CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
   });
 
   // --- E four-eyes ---------------------------------------------------------
-  final roma = textOf(child(at(d, ['SAAM', 'ACCM', 'ROMA']), 'content'));
+  final roma = textOf(child(held(['SAAM', 'ACCM', 'ROMA']), 'content'));
   if (roma.contains('**Step-up and four-eyes by default.**')) {
     final para = roma
         .split('**Step-up and four-eyes by default.**')[1]
@@ -614,10 +716,14 @@ CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
   // --- F called by ---------------------------------------------------------
   ops.forEach((name, o) {
     final cb = o.calledBy;
-    final registeredScreens = {
-      for (final m in RegExp(r'`([A-Z][A-Z0-9\-]+)`').allMatches(cb))
-        m.group(1)!,
-    };
+    // The structured reference field names the screens; the text only where
+    // the field is empty.
+    final registeredScreens = o.callerScreens.isNotEmpty
+        ? o.callerScreens
+        : {
+            for (final m in RegExp(r'`([A-Z][A-Z0-9\-]+)`').allMatches(cb))
+              m.group(1)!,
+          };
     final registeredUseCases = {
       for (final m in RegExp(r'UC-\d+').allMatches(cb)) m.group(0)!,
     };
@@ -658,9 +764,39 @@ CrossCheckReport crossCheckAuthorization(String yamlText, String configYaml) {
     }
   });
 
-  _roleLists(SbpNode.root(yamlText), model, report);
-  _entitlements(SbpNode.root(yamlText), model, report);
+  // --- J screen access ----------------------------------------------------
+  ops.forEach((name, o) {
+    if (o.access.kind != 'entitlement' || o.access.keys.isEmpty) return;
+    final callers = <String>{
+      ...o.callerScreens,
+      for (final e in screens.entries)
+        if (e.value.actions.values.any((s) => s.contains(name))) e.key,
+    }.where(screens.containsKey).toList()..sort();
+    if (callers.isEmpty) return;
+    if (callers.any((s) => _admits(screens[s]!.access, o.access.keys))) return;
+    finding(
+      'J screen access',
+      '$name (${o.access.describe()}): no caller screen admits a holder of '
+          'its entitlement — ${[for (final s in callers) '$s (${screens[s]!.access.describe()})'].join(', ')}',
+    );
+  });
+
+  _roleLists(docs, model, report);
+  _entitlements(docs, model, report);
   return report;
+}
+
+/// Whether a screen with [access] admits a holder of one of the operation's
+/// entitlement [keys]: an access of another kind leaves the key alone; an
+/// entitlement access admits it when a pattern and a key share a key path
+/// (equal, or one a sub-key of the other; a trailing `.*` or `*` is read as
+/// the key it widens).
+bool _admits(Access access, List<String> keys) {
+  if (access.kind != 'entitlement') return true;
+  String bare(String p) => p.replaceFirst(RegExp(r'\.?\*$'), '');
+  bool related(String a, String b) =>
+      a == b || a.startsWith('$b.') || b.startsWith('$a.');
+  return access.keys.any((p) => keys.any((k) => related(bare(p), bare(k))));
 }
 
 /// A text field as written (not trimmed), `''` when absent — the step texts
@@ -716,7 +852,7 @@ List<String> _tableFirstColumn(String text) {
 final RegExp _keyShape = RegExp(r'[a-z][a-z0-9-]*(?:\.[A-Za-z0-9-]+)+');
 
 /// Checks G (role lists) and I (process roles), as warnings by path.
-void _roleLists(SbpNode root, RoleModel model, CrossCheckReport report) {
+void _roleLists(_Documents root, RoleModel model, CrossCheckReport report) {
   void warn(String check, String message) =>
       report.warnings[check]!.add(message);
   const g = 'G role lists';
@@ -883,7 +1019,7 @@ Iterable<String> _alternatives(String title) => {
 };
 
 /// Check H (entitlements), as findings by path.
-void _entitlements(SbpNode root, RoleModel model, CrossCheckReport report) {
+void _entitlements(_Documents root, RoleModel model, CrossCheckReport report) {
   const h = 'H entitlements';
   void finding(String message) => report.findings[h]!.add(message);
   final list =

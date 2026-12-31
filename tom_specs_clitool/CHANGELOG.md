@@ -1,8 +1,57 @@
 # Changelog
 
-## Unreleased
+## 0.46.0
+
+### Changed
+
+- `:spec-authorization` takes a document set: several files, or
+  `--spec-root <dir>` without a file for every `*.tomspecs.yaml` of its
+  `documents/`; each list is read from the document that holds it, and the
+  output's `LISTS` line names it. Check J reports an operation none of whose
+  caller screens admits a holder of its entitlement. An input holding none of
+  the lists is refused with `nothingToCheck` (exit 2) instead of a clean
+  result (tom_specs specauthz1). On tom_som_dart_runtime ^1.40.0.
+
+## 0.45.0
+
+### Changed
+
+- On tom_specs_model 1.30.0 and tom_som_dart_v0 1.30.0 (Tom UAM's DEP-33,
+  tom_specs uamdep100_35): `PFSS.excludedFeatures` names the feature
+  register, `FSM.stage` is derived from the feature's target stage, and the
+  acceptance-criteria summary (`ACSUM-ITEM-LST`) names each criterion with a
+  shortened text instead of holding a copy. The model-json snapshots of the
+  reviewer and the document editor are refreshed.
+- On tom_aibuild_base ^0.53.0, tom_specs_core ^0.5.11 and
+  tom_som_dart_runtime ^1.39.1.
+
+## 0.44.1
+
+### Changed
+
+- `:som-generate` writes `[profile.dev] incremental = false` into the
+  generated `tom_som_rust_v0/Cargo.toml`: each change of the large generated
+  crate left another set of incremental files behind, and its `target/`
+  reached 25 GB on one machine (al_the_bear diskcare5). The generator test
+  asserts the setting.
+
+## 0.44.0
+
+### Added
+
+- `:spec-backfill` reviews what it carried into the Blueprint before it writes
+  (`lib/src/backfill_review.dart`): a citation of the Blueprint by its own
+  file loses the file element (`REWROTE`), every other mention of the
+  Blueprint is listed (`SELFREF`), and the nearest section above each changed
+  place that holds text of its own is listed for rereading (`REREAD`); with
+  `--json` under `review`. Tom UAM's findings F6 and F14 (tom_specs
+  uamdep100_34).
 
 ### Fixed
+
+- The tests on Tom UAM's real documents read its release layout
+  (`tom_uam/tom_specs/releases/1.0.0/`); since its spec root moved they had
+  been skipped.
 
 - `:gate-release-closure` and `:gate-release-drift` refuse a `--manifest`
   that does not exist with exit `2` and its path, instead of an uncaught
@@ -27,7 +76,8 @@
 
 ### Dependencies
 
-- `tom_aibuild_base` ^0.52.0 (was ^0.50.1).
+- `tom_aibuild_base` ^0.52.0 (was ^0.50.1); `tom_som_dart_runtime` ^1.39.0
+  (was ^1.38.0).
 
 ## 0.43.0
 

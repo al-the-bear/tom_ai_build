@@ -1768,6 +1768,7 @@ struct UserAttributePlacement {
 class AcceptanceCriteriaList;
 class AcceptanceCriteriaSummary;
 class AcceptanceCriterionEntry;
+class AcceptanceCriterionSummaryEntry;
 class AcceptancePlan;
 class AcceptanceProcess;
 class AcceptanceStepEntry;
@@ -3065,6 +3066,7 @@ class WorkplaceSoftwareRequirements;
 class WorkplaceSupportResources;
 class AcceptanceCriteriaSummaryAcceptanceFrameworkContentForm;
 class AcceptanceCriterionEntryContentForm;
+class AcceptanceCriterionSummaryEntryContentForm;
 class AcceptanceProcessContentForm;
 class AcceptanceProcessDecisionForm;
 class AcceptanceProcessDocumentationForm;
@@ -5961,9 +5963,9 @@ class AcceptanceCriteriaList : public som::SomNode {
 // process/authority/scope, the must-pass criteria, and the quality-gate
 // checklist. The full enumerated, traceable acceptance criteria are NOT
 // re-declared here — they live in the canonical [AcceptanceCriteriaList]
-// (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-// explicitly via [detailedCriteria]: one list of record, the summary referring
-// to it.
+// (ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each
+// of them with a shortened statement: one list of record, the summary
+// referring to it.
 class AcceptanceCriteriaSummary : public som::SomNode {
  public:
   AcceptanceCriteriaSummary(som::SpecDocument& doc, std::string path);
@@ -5989,14 +5991,15 @@ class AcceptanceCriteriaSummary : public som::SomNode {
   MustPassCriteria mustPassCriteria() const;
   // 11.7.2. Quality Gate Checklist.
   QualityGateChecklist qualityGateChecklist() const;
-  // Canonical, enumerated acceptance criteria (the explicit link to the list
-  // of record).
+  // The acceptance criteria in short, one entry per criterion of the list of
+  // record.
   //
-  // A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
-  // seed; in the Quality & Acceptance Plan its root's acceptance criteria):
-  // it is not edited here — `deriveFields` writes it from the holder, and
-  // the rendition marks it as a copy (S1, `@SameAs`).
-  AcceptanceCriteriaList detailedCriteria() const;
+  // The acceptance plan holds the criteria (`ACRITL`, in the Quality &
+  // Acceptance Plan at its root); each entry here names one of them by
+  // `criterionId` and says it in a shortened form, so the summary is not a
+  // copy. The list summarizes every criterion exactly once.
+  // Returns the list view; element type: AcceptanceCriterionSummaryEntry (construct from item paths).
+  som::SomList criteriaSummary() const;
   // Acceptance test summary.
   // (skipped: acceptanceTestSummary has no target type)
   // This section type declares the standard `content` text leaf (SOM §21):
@@ -6015,6 +6018,20 @@ class AcceptanceCriterionEntry : public som::SomNode {
   // form's **preamble** — the free text before the first field line (SOM
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   AcceptanceCriterionEntryContentForm content() const;
+};
+
+// An acceptance criterion in short (form).
+//
+// Names one criterion of the list of record (`DACEN-ITEM-…`) and states it
+// in a shortened form; the criterion itself, its verification and evidence
+// stay with the list of record.
+class AcceptanceCriterionSummaryEntry : public som::SomNode {
+ public:
+  AcceptanceCriterionSummaryEntry(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  AcceptanceCriterionSummaryEntryContentForm content() const;
 };
 
 // 14.2. Acceptance Plan. Seeds → QAP.
@@ -11196,7 +11213,7 @@ class CutoverProcedure : public som::SomNode {
 class D00SolutionBlueprint : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11265,7 +11282,7 @@ class D00SolutionBlueprint : public som::SomNode {
 class D01CurrentLandscapeAssessment : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11332,7 +11349,7 @@ class D01CurrentLandscapeAssessment : public som::SomNode {
 class D02TargetOperatingModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11405,7 +11422,7 @@ class D02TargetOperatingModel : public som::SomNode {
 class D03InformationModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11517,7 +11534,7 @@ class D03InformationModel : public som::SomNode {
 class D04RequirementsSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11587,7 +11604,7 @@ class D04RequirementsSpecification : public som::SomNode {
 class D05InteractionScenarios : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11653,7 +11670,7 @@ class D05InteractionScenarios : public som::SomNode {
 class D06ArchitectureTechnologySpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11727,7 +11744,7 @@ class D06ArchitectureTechnologySpecification : public som::SomNode {
 class D07IntegrationInterfaceSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11804,7 +11821,7 @@ class D07IntegrationInterfaceSpecification : public som::SomNode {
 class D08SecurityAccessSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11880,7 +11897,7 @@ class D08SecurityAccessSpecification : public som::SomNode {
 class D09ExperienceDesignSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11956,7 +11973,7 @@ class D09ExperienceDesignSpecification : public som::SomNode {
 class D10QualityAcceptancePlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12045,7 +12062,7 @@ class D10QualityAcceptancePlan : public som::SomNode {
 class D11DeliveryRoadmap : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12115,7 +12132,7 @@ class D11DeliveryRoadmap : public som::SomNode {
 class D12TransitionRolloutPlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12197,7 +12214,7 @@ class D12TransitionRolloutPlan : public som::SomNode {
 class D13CodeSpecsProjection : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12374,7 +12391,7 @@ class D13CodeSpecsProjection : public som::SomNode {
 class D14ProductReleaseManagement : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.29";
+  static constexpr const char* kModelVersion = "1.30";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -17159,8 +17176,8 @@ class FeatureStageMapping : public som::SomNode {
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   FeatureStageMappingContentForm content() const;
   // The phase within its stage the feature is delivered in. The stage
-  // itself is the feature's (`FESTAS.targetStage`), reached through
-  // [content]'s `featureId`; the matrix does not restate it.
+  // itself is the feature's (`FESTAS.targetStage`); the entry's `stage` is
+  // its copy, derived through [content]'s `featureId`.
   FeatureStageMappingAssignmentForm assignment() const;
   // Readiness and confidence.
   FeatureStageMappingReadinessForm readiness() const;
@@ -24513,7 +24530,8 @@ class PrototypeFeatureEntry : public som::SomNode {
 // Features included in the prototype.
 //
 // Links: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`
-// names `PFE`, one-way.
+// names the feature register (`FPE`, or a requirement `FRE`), one-way — a
+// feature the prototype leaves out has no prototype feature entry to name.
 class PrototypeFeatureSubset : public som::SomNode {
  public:
   PrototypeFeatureSubset(som::SpecDocument& doc, std::string path);
@@ -34544,6 +34562,20 @@ class AcceptanceCriterionEntryContentForm : public som::SomNode {
   void setStatus(const std::string& value);
   std::string origin() const;
   void setOrigin(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class AcceptanceCriterionSummaryEntryContentForm : public som::SomNode {
+ public:
+  AcceptanceCriterionSummaryEntryContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string criterionId() const;
+  void setCriterionId(const std::string& value);
+  std::string summary() const;
+  void setSummary(const std::string& value);
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
@@ -53884,6 +53916,8 @@ class FeatureStageMappingContentForm : public som::SomNode {
   void setContent(const std::string& value);
   std::string featureId() const;
   void setFeatureId(const std::string& value);
+  std::string stage() const;
+  void setStage(const std::string& value);
 };
 
 // Generated section facade for the `dependencies` @Form section: its own `content` text followed by one typed member per form field.

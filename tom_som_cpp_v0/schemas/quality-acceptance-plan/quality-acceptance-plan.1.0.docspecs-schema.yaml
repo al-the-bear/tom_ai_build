@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: quality-acceptance-plan/1.29
+# Schema: quality-acceptance-plan/1.30
 
 title-format: "# <!--[QAP]--> Quality & Acceptance Plan"
 section-types:
@@ -35,6 +35,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per warranty service element.
+  acsum-item-lst:
+    prefix: ACSUM_ITEM_LST
+    subsection-types:
+      acsum-item:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one entry per acceptance criterion of the list of record, naming it and stating it in short."
   dacen-item-lst:
     prefix: DACEN_ITEM_LST
     subsection-types:
@@ -184,6 +192,12 @@ section-types:
     prefix: ACCRSU_ACCE
     format: accrsu-acce-form
     description: "The shape of acceptance: who signs, over what scope, in which environment,"
+  acsum-item:
+    prefix: ACSUM_ITEM_
+    pattern-check-id:
+      pattern: ^ACSUM-ITEM-.+$
+      error-message: IDs of this section must match ACSUM-ITEM-xxx
+    description: "Add one entry per acceptance criterion of the list of record, naming it and stating it in short."
   dacen-item:
     prefix: DACEN_ITEM_
     subsection-types:
@@ -419,7 +433,7 @@ section-types:
         max-count: 1
       qugach:
         max-count: 1
-      acritl:
+      acsum-item-lst:
         max-count: 1
     description: Acceptance criteria summary.
   acprde:

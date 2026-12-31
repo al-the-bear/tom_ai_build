@@ -579,6 +579,119 @@ def _validate_one_of_instances(
     return errors
 
 
+class SpecReferenceDeclarations(NamedTuple):
+    """What a document declares for the reference check: per registry key
+    (``<SECTIONID>.<formField>`` or ``<SECTIONID>.@sectionId``) the ids its
+    entries carry, and per ``@sectionId`` key the headline of each entry (the
+    source of the references by name, rule 8). The instance tier resolves a
+    document's references against its own; the document-set check against
+    those of every document of the set."""
+
+    #: Registry key -> the ids declared under it.
+    declared: dict[str, set[str]]
+    #: ``@sectionId`` registry key -> entry id -> headline.
+    headlines: dict[str, dict[str, str]]
+
+
+def spec_reference_declarations(
+    refl: SpecReflection, doc: SpecDocument
+) -> SpecReferenceDeclarations:
+    """The reference declarations of *doc* (:class:`SpecReferenceDeclarations`)."""
+    return _reference_declarations(refl, doc, _resolved_forms(refl, doc))
+
+
+def _reference_declarations(
+    refl: SpecReflection,
+    doc: SpecDocument,
+    forms: list[tuple[str, SpecClass, SpecField]],
+) -> SpecReferenceDeclarations:
+    # Imported here: spec_review_annotations imports this module.
+    from .spec_review_annotations import apply_inline_marks_text
+
+    declared: dict[str, set[str]] = {}
+    # The headlines of the entries of each `@sectionId` registry: id → headline.
+    headlines: dict[str, dict[str, str]] = {}
+    for form_path, cls, field in forms:
+        section_id = cls.section_id
+        if not section_id:
+            continue
+        for ff in field.form_fields:
+            value = _typed_value(doc.form_field(form_path, ff.name), ff)
+            if value is None or not value.strip():
+                continue
+            declared.setdefault(f"{section_id}.{ff.name}", set()).add(value.strip())
+
+    # 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
+    # The key is the *element class's* section id, not the `-LST` container's:
+    # a target names the entry, so `FRE.@sectionId` reads as "an id of some
+    # functional-requirement entry".
+    for list_path in sorted(doc.list_paths):
+        list_res = refl.resolve(list_path)
+        list_field = list_res.field if list_res is not None else None
+        pattern = list_field.section_id_pattern if list_field is not None else None
+        stem = (
+            list_field.name
+            if list_field is not None
+            else list_path.split("/")[-1]
+        )
+        items = doc.list_items(list_path)
+        for i, item_path in enumerate(items):
+            item_res = refl.resolve(item_path)
+            element_class = item_res.target_class if item_res is not None else None
+            section_id = element_class.section_id if element_class is not None else None
+            if not section_id:
+                continue
+            id_ = effective_list_item_section_id(
+                stored_id=doc.item_section_id(item_path),
+                pattern=pattern,
+                position=i + 1,
+                fallback_stem=stem,
+            )
+            key = f"{section_id}.{K_SECTION_ID_SLOT}"
+            declared.setdefault(key, set()).add(id_)
+            headlines.setdefault(key, {})[id_] = apply_inline_marks_text(
+                doc.headline(item_path) or "", accept=False
+            )
+
+    return SpecReferenceDeclarations(declared, headlines)
+
+
+class SpecReferenceValue(NamedTuple):
+    """One filled reference field of a document: the form's path, its field
+    and its value as the reference check reads it."""
+
+    path: str
+    field: FormFieldSpec
+    value: str
+
+
+def spec_reference_values(
+    refl: SpecReflection, doc: SpecDocument
+) -> list[SpecReferenceValue]:
+    """Every filled reference (``refersTo``) form field of *doc*, in path
+    order."""
+    out: list[SpecReferenceValue] = []
+    for form_path, _cls, field in _resolved_forms(refl, doc):
+        for ff in field.form_fields:
+            if not ff.refers_to:
+                continue
+            v = _typed_value(doc.form_field(form_path, ff.name), ff)
+            if v is not None and v.strip():
+                out.append(SpecReferenceValue(form_path, ff, v))
+    return out
+
+
+def spec_registry_scope(refl: SpecReflection, doc: SpecDocument) -> set[str]:
+    """The registry section ids in scope for *doc* (:func:`_registry_scope`):
+    those of every class its roots reach."""
+    return _registry_scope(refl, doc)
+
+
+def spec_registry_section_id(target: str) -> str:
+    """The section id of the registry a ``refersTo`` target names."""
+    return _registry_section_id(target)
+
+
 def _registry_section_id(target: str) -> str:
     """The section id part of a registry key written ``<SECTIONID>.<slot>``. A
     key with no dot is malformed — the static tier reports it — and is treated
@@ -667,9 +780,6 @@ def _validate_reference_instances(
     document's own root cannot reach is skipped rather than reported; see
     :func:`_registry_scope`.
     """
-    # Imported here: spec_review_annotations imports this module.
-    from .spec_review_annotations import apply_inline_marks_text
-
     errors: list[SpecValidationError] = []
     scope = _registry_scope(refl, doc)
 
@@ -681,50 +791,7 @@ def _validate_reference_instances(
     forms = _resolved_forms(refl, doc)
 
     # 1. Declare.
-    declared: dict[str, set[str]] = {}
-    # The headlines of the entries of each `@sectionId` registry: id → headline.
-    headlines: dict[str, dict[str, str]] = {}
-    for form_path, cls, field in forms:
-        section_id = cls.section_id
-        if not section_id:
-            continue
-        for ff in field.form_fields:
-            value = _typed_value(doc.form_field(form_path, ff.name), ff)
-            if value is None or not value.strip():
-                continue
-            declared.setdefault(f"{section_id}.{ff.name}", set()).add(value.strip())
-
-    # 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
-    # The key is the *element class's* section id, not the `-LST` container's:
-    # a target names the entry, so `FRE.@sectionId` reads as "an id of some
-    # functional-requirement entry".
-    for list_path in sorted(doc.list_paths):
-        list_res = refl.resolve(list_path)
-        list_field = list_res.field if list_res is not None else None
-        pattern = list_field.section_id_pattern if list_field is not None else None
-        stem = (
-            list_field.name
-            if list_field is not None
-            else list_path.split("/")[-1]
-        )
-        items = doc.list_items(list_path)
-        for i, item_path in enumerate(items):
-            item_res = refl.resolve(item_path)
-            element_class = item_res.target_class if item_res is not None else None
-            section_id = element_class.section_id if element_class is not None else None
-            if not section_id:
-                continue
-            id_ = effective_list_item_section_id(
-                stored_id=doc.item_section_id(item_path),
-                pattern=pattern,
-                position=i + 1,
-                fallback_stem=stem,
-            )
-            key = f"{section_id}.{K_SECTION_ID_SLOT}"
-            declared.setdefault(key, set()).add(id_)
-            headlines.setdefault(key, {})[id_] = apply_inline_marks_text(
-                doc.headline(item_path) or "", accept=False
-            )
+    declared, headlines = _reference_declarations(refl, doc, forms)
 
     # The aliases of a field's `@sectionId` registries (rule 8): computed over
     # the union of its targets, so a name two of them carry names neither.

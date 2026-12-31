@@ -10,13 +10,16 @@
 /// (or edits both through `tomspecs`).
 ///
 /// It stands on a member whose type is a section class reached at more than
-/// one position of a document, as the acceptance criteria are inside their
-/// summary and under the acceptance plan:
+/// one position of a document, for instance a list of criteria shown again
+/// inside a summary:
 ///
 /// ```dart
-/// @SameAs(note: 'The acceptance plan holds the criteria; this is its copy.')
-/// AcceptanceCriteriaList detailedCriteria = AcceptanceCriteriaList();
+/// @SameAs(note: 'The plan holds the criteria; this is its copy.')
+/// CriteriaList criteria = CriteriaList();
 /// ```
+///
+/// A summary that states its elements in short and names them is a
+/// `@SummaryOf` list instead, not a copy.
 class SameAs {
   /// The holder position: the section ids of the path from the document root
   /// to it, `/`-joined, as far as needed to name it (`ACPLN/ACRITL`). Null:

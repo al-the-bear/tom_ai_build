@@ -16599,7 +16599,8 @@ class PrototypeGoalEntry extends DocSpecsSection {
 /// Features included in the prototype.
 ///
 /// Links: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`
-/// names `PFE`, one-way.
+/// names the feature register (`FPE`, or a requirement `FRE`), one-way — a
+/// feature the prototype leaves out has no prototype feature entry to name.
 @StandardReferences([
   'ISO 9241-210:2019 — a representative subset of features is prototyped so the riskiest and most valuable parts are evaluated first',
 ], 'The set of features selected for inclusion in the prototype.')
@@ -16672,9 +16673,9 @@ class PrototypeFeatureSubset extends DocSpecsSection {
       String,
       'Excluded Features',
       hint:
-          'Features not in the prototype — prototype feature section ids '
-          '(PFE-FEAT-…), comma-separated',
-      refersTo: ['PFE.@sectionId'],
+          'Features not in the prototype — feature register section ids '
+          '(FPE-ITEM-…), comma-separated',
+      refersTo: ['FPE.@sectionId', 'FRE.@sectionId'],
       multiple: true,
     ),
     Field(

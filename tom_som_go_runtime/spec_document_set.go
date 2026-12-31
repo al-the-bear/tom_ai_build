@@ -116,6 +116,12 @@ const (
 	// set declares. The document's own registries are checked by
 	// ValidateDocument (`danglingProseReference`).
 	SpecSyncCodeCrossProseReferenceDangling = "crossProseReferenceDangling"
+	// SpecSyncCodeCrossReferenceDangling: a reference field of a document
+	// whose registry the document's own roots do not reach (so its instance
+	// tier skips the value) names an id no document of the set declares: a
+	// value that passes in its own document and dangles once carried into the
+	// one holding the registry.
+	SpecSyncCodeCrossReferenceDangling = "crossReferenceDangling"
 )
 
 // SpecSyncCodes is every SpecSyncCode, in declaration order.
@@ -139,6 +145,7 @@ var SpecSyncCodes = []string{
 	SpecSyncCodeSharedValueDiffersInNotation,
 	SpecSyncCodeSharedValueBlueprintSaysMore,
 	SpecSyncCodeCrossProseReferenceDangling,
+	SpecSyncCodeCrossReferenceDangling,
 }
 
 // SpecSyncCodeIndex is the position of code in the declaration order (-1 when
@@ -2735,6 +2742,7 @@ func (c *SpecSetCheck) CrossChecks(pairs map[string]bool, order int) {
 		}
 	}
 	c.crossProse(pairs, order)
+	c.crossReferences(pairs, order)
 }
 
 // crossProse adds the section ids a value's prose names in another
@@ -2802,6 +2810,136 @@ func (c *SpecSetCheck) crossProse(pairs map[string]bool, order int) {
 					c.place(name, v.path, v.field, setStrPtr(id)),
 					c.place("", "", "", setStrPtr(id)),
 					where+" in "+name+" names "+id+", which no document of the set declares")
+			}
+		}
+	}
+}
+
+// crossReferences adds the reference fields a document cannot check alone
+// (SpecSyncCodeCrossReferenceDangling): a `refersTo` field whose target
+// registries are not all in the document's scope (its instance tier skips
+// it), resolved against the declarations of every document of the set, ids
+// and headlines alike. Decidable only when every target registry is in the
+// scope of some document of the set; others are left alone, and so is a place
+// a pair gives the document alone (`detailOnly`).
+func (c *SpecSetCheck) crossReferences(pairs map[string]bool, order int) {
+	scopes := map[string]map[string]bool{}
+	setScope := map[string]bool{}
+	declared := map[string]map[string]bool{}
+	headlines := map[string]map[string]string{}
+	for _, name := range c.Set.Names() {
+		doc := c.Set.Get(name)
+		scopes[name] = registryScope(c.Refl, doc)
+		for id := range scopes[name] {
+			setScope[id] = true
+		}
+		d, h := referenceDeclarations(c.Refl, doc, resolvedForms(c.Refl, doc))
+		for k, v := range d {
+			if declared[k] == nil {
+				declared[k] = map[string]bool{}
+			}
+			for id := range v {
+				declared[k][id] = true
+			}
+		}
+		for k, v := range h {
+			if headlines[k] == nil {
+				headlines[k] = map[string]string{}
+			}
+			for id, headline := range v {
+				headlines[k][id] = headline
+			}
+		}
+	}
+	aliasCache := map[string]map[string]string{}
+	for _, name := range c.Set.Names() {
+		doc := c.Set.Get(name)
+		root := c.Set.RootOf(name)
+		pair := name
+		for _, r := range c.Refl.Model.Roots {
+			if r.Type == root {
+				if r.SectionID != "" {
+					pair = r.SectionID
+				}
+				break
+			}
+		}
+		if pairs != nil && !pairs[pair] {
+			continue
+		}
+		own := scopes[name]
+		// A place the model gives the document alone (`@SyncedWith` detailOnly)
+		// is the document's own, not a value of the Blueprint's registries.
+		var local []string
+		localFields := map[string]bool{}
+		for _, p := range c.Set.Pairs() {
+			if p.DetailRoot != root {
+				continue
+			}
+			var detailOnly []string
+			if p.Sync != nil {
+				detailOnly = p.Sync.DetailOnly
+			}
+			for _, anchor := range c.Expand(doc, p.DetailAnchor) {
+				skip := c.places(doc, detailOnly, anchor)
+				local = append(local, skip.prefixes...)
+				for f := range skip.fields {
+					localFields[f] = true
+				}
+			}
+		}
+		for _, r := range specReferenceValues(c.Refl, doc) {
+			if localFields[r.path+"#"+r.field.Name] || setUnderAny(r.path, local) {
+				continue
+			}
+			targets := r.field.RefersTo
+			allOwn, allSet := true, true
+			for _, t := range targets {
+				reg := registrySectionID(t)
+				if !own[reg] {
+					allOwn = false
+				}
+				if !setScope[reg] {
+					allSet = false
+				}
+			}
+			if allOwn || !allSet {
+				continue // its own tier decides, or undecidable
+			}
+			key := strings.Join(targets, ",")
+			aliases, ok := aliasCache[key]
+			if !ok {
+				union := map[string]string{}
+				for _, t := range targets {
+					for id, headline := range headlines[t] {
+						union[id] = headline
+					}
+				}
+				aliases = specReferenceAliases(union)
+				aliasCache[key] = aliases
+			}
+			seen := map[string]bool{}
+			for _, segment := range strings.Split(r.value, ",") {
+				id := strings.TrimSpace(segment)
+				if id == "" || seen[id] {
+					continue
+				}
+				seen[id] = true
+				found := false
+				for _, t := range targets {
+					if declared[t][id] {
+						found = true
+						break
+					}
+				}
+				if _, alias := aliases[id]; found || alias {
+					continue
+				}
+				c.cross(order, SpecSyncCodeCrossReferenceDangling, pair,
+					c.place(name, r.path, r.field.Name, setStrPtr(id)),
+					c.place("", "", "", setStrPtr(id)),
+					`form field "`+r.field.Name+`" in `+name+` references "`+id+
+						`", which no document of the set declares in `+strings.Join(targets, ", "))
 			}
 		}
 	}

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The document set's `crossReferenceDangling`, as the Dart runtime has it: a
+  reference field whose registry the document's own roots do not reach (so its
+  instance tier passes the value over) is resolved against the declarations
+  of every document of the set, ids and headlines alike, and a value no
+  document declares is reported where it stands; a place a pair gives the
+  document alone (`detailOnly`) is left to it (tom_specs uamdep100_34).
+
 - A place's positions (`spec_place.ts`) are walked once per model and scope
   and kept: `validateLinks` resolves a place per link, and every validation
   made the walk again for each, under a reflection of its own. Positions are

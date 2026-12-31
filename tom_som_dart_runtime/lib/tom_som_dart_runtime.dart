@@ -160,4 +160,10 @@ export 'src/spec_validator.dart'
         specProseFormField,
         SpecProseValue,
         specProseValues,
-        specItemSectionIds;
+        specItemSectionIds,
+        SpecReferenceDeclarations,
+        specReferenceDeclarations,
+        SpecReferenceValue,
+        specReferenceValues,
+        specRegistryScope,
+        specRegistrySectionId;

@@ -22,6 +22,7 @@ import 'spec_place.dart';
 import 'spec_reflection.dart';
 import 'spec_review_annotations.dart';
 import 'spec_section_id.dart';
+import 'spec_reference_aliases.dart';
 import 'spec_validator.dart';
 import 'spec_value_markdown.dart' show specProseReferences;
 
@@ -128,6 +129,12 @@ enum SpecSyncCode {
   /// own registries are checked by `validateDocument`
   /// (`danglingProseReference`).
   crossProseReferenceDangling,
+
+  /// A reference field of a document whose registry the document's own roots
+  /// do not reach (so its instance tier skips the value) names an id no
+  /// document of the set declares: a value that passes in its own document
+  /// and dangles once carried into the one holding the registry.
+  crossReferenceDangling,
 }
 
 /// How a finding of the set is resolved.
@@ -2173,6 +2180,7 @@ class _SetCheck {
       }
     }
     _crossProse(pairs, order);
+    _crossReferences(pairs, order);
   }
 
   /// The section ids a value's prose names in another document's registries
@@ -2223,6 +2231,85 @@ class _SetCheck {
             _place(name, v.path, field: v.field, value: id),
             _place(null, '', value: id),
             '$where in $name names $id, which no document of the set declares',
+          );
+        }
+      }
+    }
+  }
+
+  /// The reference fields a document cannot check alone
+  /// ([SpecSyncCode.crossReferenceDangling]): a `refersTo` field whose target
+  /// registries are not all in the document's scope (its instance tier skips
+  /// it), resolved against the declarations of every document of the set, ids
+  /// and headlines alike. Decidable only when every target registry is in the
+  /// scope of some document of the set; others are left alone, and so is a
+  /// place a pair gives the document alone (`detailOnly`).
+  void _crossReferences(Set<String>? pairs, int order) {
+    final scopes = {
+      for (final name in set.names) name: specRegistryScope(refl, set[name]!),
+    };
+    final setScope = {for (final s in scopes.values) ...s};
+    final declared = <String, Set<String>>{};
+    final headlines = <String, Map<String, String>>{};
+    for (final name in set.names) {
+      final d = specReferenceDeclarations(refl, set[name]!);
+      d.declared.forEach((k, v) => declared.putIfAbsent(k, () => {}).addAll(v));
+      d.headlines.forEach(
+        (k, v) => headlines.putIfAbsent(k, () => {}).addAll(v),
+      );
+    }
+    final aliasCache = <String, Map<String, String>>{};
+    for (final name in set.names) {
+      final doc = set[name]!;
+      final pair =
+          refl.model.roots
+              .firstWhere((r) => r.type == set.rootOf(name))
+              .sectionId ??
+          name;
+      if (pairs != null && !pairs.contains(pair)) continue;
+      final own = scopes[name]!;
+      // A place the model gives the document alone (`@SyncedWith` detailOnly)
+      // is the document's own, not a value of the Blueprint's registries.
+      final local = <String>[];
+      final localFields = <String>{};
+      for (final p in set.pairs) {
+        if (p.detailRoot != set.rootOf(name)) continue;
+        for (final anchor in _expand(doc, p.detailAnchor)) {
+          final skip = _places(doc, p.sync?.detailOnly ?? const [], anchor);
+          local.addAll(skip.prefixes);
+          localFields.addAll(skip.fields);
+        }
+      }
+      for (final r in specReferenceValues(refl, doc)) {
+        if (localFields.contains('${r.path}#${r.field.name}') ||
+            _underAny(r.path, local)) {
+          continue;
+        }
+        final targets = r.field.refersTo;
+        final registries = [for (final t in targets) specRegistrySectionId(t)];
+        if (registries.every(own.contains)) continue; // its own tier decides
+        if (!registries.every(setScope.contains)) continue; // undecidable
+        final aliases = aliasCache.putIfAbsent(
+          targets.join(','),
+          () =>
+              specReferenceAliases({for (final t in targets) ...?headlines[t]}),
+        );
+        final seen = <String>{};
+        for (final segment in r.value.split(',')) {
+          final id = segment.trim();
+          if (id.isEmpty || !seen.add(id)) continue;
+          if (targets.any((t) => declared[t]?.contains(id) ?? false) ||
+              aliases.containsKey(id)) {
+            continue;
+          }
+          _cross(
+            order,
+            SpecSyncCode.crossReferenceDangling,
+            pair,
+            _place(name, r.path, field: r.field.name, value: id),
+            _place(null, '', value: id),
+            'form field "${r.field.name}" in $name references "$id", which no '
+            'document of the set declares in ${targets.join(', ')}',
           );
         }
       }

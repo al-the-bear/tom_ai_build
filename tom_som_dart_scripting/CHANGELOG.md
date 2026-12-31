@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- The SOM runtime's bridges regenerated on tom_som_dart_runtime 1.40.0 (its
+  authorization cross-check over a document set, tom_specs specauthz1);
+  `buildkit.yaml` switches on buildkit's `dart.format-package`.
+
 ## 0.1.1
 
 - No code change. The archive ships the package's tests (`test/`), which

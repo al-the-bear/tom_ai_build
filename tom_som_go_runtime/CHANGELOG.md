@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The document set's `crossReferenceDangling`, as the Dart runtime has it: a
+  reference field whose registry the document's own roots do not reach (so its
+  instance tier passes the value over) is resolved against the declarations
+  of every document of the set, ids and headlines alike, and a value no
+  document declares is reported where it stands; a place a pair gives the
+  document alone (`detailOnly`) is left to it (tom_specs uamdep100_34).
+
 - Embedded YAML sections, the DocSpecs side (SOM §11.3 rule 7): a section
   type with `format: yaml` takes a `content:` block (`media-type`, `schema`,
   `shape`, `item-key`; `DocSpecsSectionType.Content`), and the validator

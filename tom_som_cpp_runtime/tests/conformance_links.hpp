@@ -556,7 +556,7 @@ static void test_link_readers(Checker& c) {
               focus->summaryOf->document.value_or("") == "Screens",
           "");
 
-  // LR4: the real model — S1 has one holder in each document.
+  // LR4: the real model — no @SameAs copy in either document.
   {
     const std::string path =
         g_corpus_dir + "/../../tom_som_dart_v0/meta/spec_model.meta.json";
@@ -571,14 +571,7 @@ static void test_link_readers(Checker& c) {
       for (const char* root :
            {"D00SolutionBlueprint", "D10QualityAcceptancePlan"}) {
         const auto bindings = som::specSameAsBindings(realRefl, root);
-        const std::string tail = "/detailedCriteria";
-        const bool ok = bindings.size() == 1 &&
-                        bindings[0].className == "AcceptanceCriteriaList" &&
-                        bindings[0].problem.empty() &&
-                        bindings[0].copyPath.size() >= tail.size() &&
-                        bindings[0].copyPath.compare(
-                            bindings[0].copyPath.size() - tail.size(),
-                            tail.size(), tail) == 0;
+        const bool ok = bindings.empty();
         std::string detail;
         for (const auto& b : bindings)
           detail += b.toJson();

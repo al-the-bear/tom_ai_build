@@ -2552,9 +2552,9 @@ export class AcceptanceCriteriaList extends SomNode {
 // process/authority/scope, the must-pass criteria, and the quality-gate
 // checklist. The full enumerated, traceable acceptance criteria are NOT
 // re-declared here — they live in the canonical [AcceptanceCriteriaList]
-// (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-// explicitly via [detailedCriteria]: one list of record, the summary referring
-// to it.
+// (ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each
+// of them with a shortened statement: one list of record, the summary
+// referring to it.
 export class AcceptanceCriteriaSummary extends SomNode {
   constructor(doc: SpecDocument, path: string) {
     super(doc, path);
@@ -2602,15 +2602,15 @@ export class AcceptanceCriteriaSummary extends SomNode {
     return new QualityGateChecklist(this.doc, this.path + "/qualityGateChecklist");
   }
 
-  // Canonical, enumerated acceptance criteria (the explicit link to the list
-  // of record).
+  // The acceptance criteria in short, one entry per criterion of the list of
+  // record.
   //
-  // A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
-  // seed; in the Quality & Acceptance Plan its root's acceptance criteria):
-  // it is not edited here — `deriveFields` writes it from the holder, and
-  // the rendition marks it as a copy (S1, `@SameAs`).
-  get detailedCriteria(): AcceptanceCriteriaList {
-    return new AcceptanceCriteriaList(this.doc, this.path + "/detailedCriteria");
+  // The acceptance plan holds the criteria (`ACRITL`, in the Quality &
+  // Acceptance Plan at its root); each entry here names one of them by
+  // `criterionId` and says it in a shortened form, so the summary is not a
+  // copy. The list summarizes every criterion exactly once.
+  get criteriaSummary(): SomList<AcceptanceCriterionSummaryEntry> {
+    return new SomList(this.doc, this.path + "/ACSUM-ITEM-LST", (d: SpecDocument, p: string) => new AcceptanceCriterionSummaryEntry(d, p), "ACSUM-ITEM-xxx");
   }
 
   // Acceptance test summary.
@@ -2630,6 +2630,24 @@ export class AcceptanceCriterionEntry extends SomNode {
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   get content(): AcceptanceCriterionEntryContentForm {
     return new AcceptanceCriterionEntryContentForm(this.doc, this.path + "/content");
+  }
+}
+
+// An acceptance criterion in short (form).
+//
+// Names one criterion of the list of record (`DACEN-ITEM-…`) and states it
+// in a shortened form; the criterion itself, its verification and evidence
+// stay with the list of record.
+export class AcceptanceCriterionSummaryEntry extends SomNode {
+  constructor(doc: SpecDocument, path: string) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content(): AcceptanceCriterionSummaryEntryContentForm {
+    return new AcceptanceCriterionSummaryEntryContentForm(this.doc, this.path + "/content");
   }
 }
 
@@ -11052,7 +11070,7 @@ export class CutoverProcedure extends SomNode {
 // per the public-standards order of the `@StandardReferences` below.
 export class D00SolutionBlueprint extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11182,7 +11200,7 @@ export class D00SolutionBlueprint extends SomNode {
 // and the inventory / migration plan for the systems being replaced.
 export class D01CurrentLandscapeAssessment extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11299,7 +11317,7 @@ export class D01CurrentLandscapeAssessment extends SomNode {
 // cross-process analysis, exception handling, and KPIs.
 export class D02TargetOperatingModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11427,7 +11445,7 @@ export class D02TargetOperatingModel extends SomNode {
 // integrity constraints.
 export class D03InformationModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11611,7 +11629,7 @@ export class D03InformationModel extends SomNode {
 // and coverage analysis.
 export class D04RequirementsSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11731,7 +11749,7 @@ export class D04RequirementsSpecification extends SomNode {
 // and traceability.
 export class D05InteractionScenarios extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11844,7 +11862,7 @@ export class D05InteractionScenarios extends SomNode {
 // and translation handling.
 export class D06ArchitectureTechnologySpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11981,7 +11999,7 @@ export class D06ArchitectureTechnologySpecification extends SomNode {
 // migration, operational concerns, and cross-boundary error handling.
 export class D07IntegrationInterfaceSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12114,7 +12132,7 @@ export class D07IntegrationInterfaceSpecification extends SomNode {
 // compliance framework.
 export class D08SecurityAccessSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12244,7 +12262,7 @@ export class D08SecurityAccessSpecification extends SomNode {
 // mockups.
 export class D09ExperienceDesignSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12386,7 +12404,7 @@ export class D09ExperienceDesignSpecification extends SomNode {
 // Full quality plan combining quality goals and the acceptance plan.
 export class D10QualityAcceptancePlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12559,7 +12577,7 @@ export class D10QualityAcceptancePlan extends SomNode {
 // framework.
 export class D11DeliveryRoadmap extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12682,7 +12700,7 @@ export class D11DeliveryRoadmap extends SomNode {
 // transfer, and warranty/support.
 export class D12TransitionRolloutPlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12830,7 +12848,7 @@ export class D12TransitionRolloutPlan extends SomNode {
 // models, the process-step interactions, and the client-side experience seed.
 export class D13CodeSpecsProjection extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -13077,7 +13095,7 @@ export class D13CodeSpecsProjection extends SomNode {
 // delivery record.
 export class D14ProductReleaseManagement extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.29";
+  static readonly MODEL_VERSION: string = "1.30";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -20703,8 +20721,8 @@ export class FeatureStageMapping extends SomNode {
   }
 
   // The phase within its stage the feature is delivered in. The stage
-  // itself is the feature's (`FESTAS.targetStage`), reached through
-  // [content]'s `featureId`; the matrix does not restate it.
+  // itself is the feature's (`FESTAS.targetStage`); the entry's `stage` is
+  // its copy, derived through [content]'s `featureId`.
   get assignment(): FeatureStageMappingAssignmentForm {
     return new FeatureStageMappingAssignmentForm(this.doc, this.path + "/FSMA");
   }
@@ -32472,7 +32490,8 @@ export class PrototypeFeatureEntry extends SomNode {
 // Features included in the prototype.
 //
 // Links: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`
-// names `PFE`, one-way.
+// names the feature register (`FPE`, or a requirement `FRE`), one-way — a
+// feature the prototype leaves out has no prototype feature entry to name.
 export class PrototypeFeatureSubset extends SomNode {
   constructor(doc: SpecDocument, path: string) {
     super(doc, path);
@@ -48694,6 +48713,41 @@ export class AcceptanceCriterionEntryContentForm extends SomNode {
 
   set origin(value: string) {
     this.doc.setFormField(this.path, "origin", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+export class AcceptanceCriterionSummaryEntryContentForm extends SomNode {
+  constructor(doc: SpecDocument, path: string) {
+    super(doc, path);
+  }
+
+  get canHaveContent(): boolean {
+    return true;
+  }
+
+  get content(): string {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value: string) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get criterionId(): string {
+    return this.doc.formField(this.path, "criterionId") || '';
+  }
+
+  set criterionId(value: string) {
+    this.doc.setFormField(this.path, "criterionId", value);
+  }
+
+  get summary(): string {
+    return this.doc.formField(this.path, "summary") || '';
+  }
+
+  set summary(value: string) {
+    this.doc.setFormField(this.path, "summary", value);
   }
 }
 
@@ -104076,6 +104130,14 @@ export class FeatureStageMappingContentForm extends SomNode {
 
   set featureId(value: string) {
     this.doc.setFormField(this.path, "featureId", value);
+  }
+
+  get stage(): string {
+    return this.doc.formField(this.path, "stage") || '';
+  }
+
+  set stage(value: string) {
+    this.doc.setFormField(this.path, "stage", value);
   }
 }
 

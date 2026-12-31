@@ -61,7 +61,7 @@ List<SomMetaNode> _mc$AcceptanceCriteriaSummary(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 0,
           contentType: SomContentTypeMeta(type: 'text', description: ''),
-          contentHelp: 'Introduce the acceptance framework before the must-pass, quality-gate and detailed-criteria subsections below. Cover who accepts, and on what evidence.',
+          contentHelp: 'Introduce the acceptance framework before the must-pass, quality-gate and criteria-summary subsections below. Cover who accepts, and on what evidence.',
           docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.'),
        SomMetaNode(
           className: 'AcceptanceCriteriaSummary',
@@ -103,19 +103,18 @@ List<SomMetaNode> _mc$AcceptanceCriteriaSummary(Set<String> s) => [
           classDocComment: '11.7.2. Quality Gate Checklist.\n\nQuality gate checklist used during acceptance.',
           recursive: r,
           children: c)),
-       _cx('AcceptanceCriteriaList', s, _mc$AcceptanceCriteriaList, (r, c) => SomMetaNode(
-          className: 'AcceptanceCriteriaList',
-          memberName: 'detailedCriteria',
-          classSectionId: 'ACRITL',
-          kind: SomMetaKind.complex,
-          typeName: 'AcceptanceCriteriaList',
+       SomMetaNode(
+          className: 'AcceptanceCriteriaSummary',
+          memberName: 'criteriaSummary',
+          sectionId: 'ACSUM-ITEM-LST',
+          sectionIdPattern: 'ACSUM-ITEM-xxx',
+          kind: SomMetaKind.list,
+          typeName: 'AcceptanceCriterionSummaryEntry',
           serializationOrder: 5,
-          docComment: 'Canonical, enumerated acceptance criteria (the explicit link to the list\nof record).\n\nA copy of the acceptance criteria the acceptance plan holds (the QAP-CRI\nseed; in the Quality & Acceptance Plan its root\'s acceptance criteria):\nit is not edited here — `deriveFields` writes it from the holder, and\nthe rendition marks it as a copy (S1, `@SameAs`).',
-          classDocComment: '14.2.1. Acceptance Criteria.',
-          detailedIn: 'D10QualityAcceptancePlan',
-          extra: [SomMetaExtra(annotation: 'SameAs', args: {'note': 'S1: the acceptance plan holds the acceptance criteria; the summary carries their copy.'})],
-          recursive: r,
-          children: c)),
+          contentHelp: 'Add one entry per acceptance criterion of the list of record, naming it and stating it in short.',
+          docComment: 'The acceptance criteria in short, one entry per criterion of the list of\nrecord.\n\nThe acceptance plan holds the criteria (`ACRITL`, in the Quality &\nAcceptance Plan at its root); each entry here names one of them by\n`criterionId` and says it in a shortened form, so the summary is not a\ncopy. The list summarizes every criterion exactly once.',
+          extra: [SomMetaExtra(annotation: 'StandardReferences', args: {'standards': ['ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria'], 'connotation': 'Lists every acceptance criterion in short, each naming its criterion of record.'}), SomMetaExtra(annotation: 'SummaryOf', args: {'detail': 'DACEN-ITEM-LST', 'match': 'ACSUM.criterionId', 'relation': 'LinkRelation.equal', 'repeats': {}, 'note': 'the summary names every acceptance criterion of the list of record'})],
+          elementNode: _cx('AcceptanceCriterionSummaryEntry', s, _mc$AcceptanceCriterionSummaryEntry, (r, c) => SomMetaNode(className: 'AcceptanceCriterionSummaryEntry', classSectionId: 'ACSUM', kind: SomMetaKind.complex, typeName: 'AcceptanceCriterionSummaryEntry', docComment: 'An acceptance criterion in short (form).\n\nNames one criterion of the list of record (`DACEN-ITEM-…`) and states it\nin a shortened form; the criterion itself, its verification and evidence\nstay with the list of record.', classDocComment: 'An acceptance criterion in short (form).\n\nNames one criterion of the list of record (`DACEN-ITEM-…`) and states it\nin a shortened form; the criterion itself, its verification and evidence\nstay with the list of record.', recursive: r, children: c))),
        SomMetaNode(
           className: 'AcceptanceCriteriaSummary',
           memberName: 'acceptanceTestSummary',
@@ -136,6 +135,17 @@ List<SomMetaNode> _mc$AcceptanceCriterionEntry(Set<String> s) => [
           serializationOrder: 0,
           docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.',
           form: SomFormMeta(fields: [SomFormFieldMeta(name: 'statement', typeName: 'String', description: 'Statement', hint: 'The rule the criterion checks, in one or two sentences; given, when and then illustrate it with one case.', order: 0, multiParagraph: true), SomFormFieldMeta(name: 'given', typeName: 'String', description: 'Given (precondition/context)', hint: 'Precondition or context that holds before the action', order: 1), SomFormFieldMeta(name: 'when', typeName: 'String', description: 'When (action/trigger)', hint: 'Action or trigger that occurs', order: 2), SomFormFieldMeta(name: 'then', typeName: 'String', description: 'Then (expected outcome)', required: true, hint: 'Expected outcome after the action', order: 3), SomFormFieldMeta(name: 'and', typeName: 'String', description: 'And (additional outcomes)', hint: 'Any additional expected outcomes', order: 4), SomFormFieldMeta(name: 'verificationMethod', typeName: 'String', description: 'Verification Method (Manual, Automated, Inspection, Demo)', hint: 'Manual, Automated, Inspection, or Demo', order: 5), SomFormFieldMeta(name: 'testType', typeName: 'String', description: 'Test Type (Unit, Integration, System, Acceptance, UAT)', hint: 'Unit, Integration, System, Acceptance, or UAT', order: 6), SomFormFieldMeta(name: 'priority', typeName: 'ImportanceBand', description: 'Priority', hint: 'Qualitative priority band.', order: 7, enumValues: ['critical', 'high', 'medium', 'low']), SomFormFieldMeta(name: 'status', typeName: 'String', description: 'Status (Draft, Ready, Passed, Failed, Blocked)', hint: 'Draft, Ready, Passed, Failed, or Blocked', order: 8), SomFormFieldMeta(name: 'origin', typeName: 'String', description: 'Origin', hint: 'Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.', order: 9)])),
+    ];
+
+List<SomMetaNode> _mc$AcceptanceCriterionSummaryEntry(Set<String> s) => [
+       SomMetaNode(
+          className: 'AcceptanceCriterionSummaryEntry',
+          memberName: 'content',
+          kind: SomMetaKind.form,
+          typeName: 'String',
+          serializationOrder: 0,
+          docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.',
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'criterionId', typeName: 'String', description: 'Criterion', required: true, hint: 'The acceptance criterion this entry summarizes — a criterion section id of the list of record (DACEN-ITEM-…)', order: 0, refersTo: ['DACEN.@sectionId']), SomFormFieldMeta(name: 'summary', typeName: 'String', description: 'Summary', hint: 'The criterion in short; the full statement stays with it', order: 1)])),
     ];
 
 List<SomMetaNode> _mc$AcceptancePlan(Set<String> s) => [
@@ -12632,7 +12642,7 @@ List<SomMetaNode> _mc$D10QualityAcceptancePlan(Set<String> s) => [
           typeName: 'AcceptanceCriteriaSummary',
           serializationOrder: 15,
           docComment: 'Acceptance criteria summary.',
-          classDocComment: '11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.',
+          classDocComment: '11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each\nof them with a shortened statement: one list of record, the summary\nreferring to it.',
           detailedIn: 'D10QualityAcceptancePlan',
           recursive: r,
           children: c)),
@@ -22508,7 +22518,7 @@ List<SomMetaNode> _mc$FeatureStageMapping(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 0,
           docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.',
-          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'featureId', typeName: 'String', description: 'Feature ID', required: true, hint: 'The feature this entry stages — a feature section id declared by the Feature Priority Register (FPE-ITEM-…)', order: 0, refersTo: ['FPE.@sectionId'])])),
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'featureId', typeName: 'String', description: 'Feature ID', required: true, hint: 'The feature this entry stages — a feature section id declared by the Feature Priority Register (FPE-ITEM-…)', order: 0, refersTo: ['FPE.@sectionId']), SomFormFieldMeta(name: 'stage', typeName: 'String', description: 'Stage', hint: 'Derived from the feature\'s target stage (FESTAS.targetStage); change the stage at the feature, not here.', order: 1, refersTo: ['STAGE.@sectionId'])])),
        SomMetaNode(
           className: 'FeatureStageMapping',
           memberName: 'assignment',
@@ -22516,7 +22526,7 @@ List<SomMetaNode> _mc$FeatureStageMapping(Set<String> s) => [
           kind: SomMetaKind.form,
           typeName: 'String',
           serializationOrder: 1,
-          docComment: 'The phase within its stage the feature is delivered in. The stage\nitself is the feature\'s (`FESTAS.targetStage`), reached through\n[content]\'s `featureId`; the matrix does not restate it.',
+          docComment: 'The phase within its stage the feature is delivered in. The stage\nitself is the feature\'s (`FESTAS.targetStage`); the entry\'s `stage` is\nits copy, derived through [content]\'s `featureId`.',
           form: SomFormMeta(fields: [SomFormFieldMeta(name: 'stagePhase', typeName: 'String', description: 'Stage Phase', hint: 'Sub-phase within the stage — Alpha / Beta / GA / Full rollout', order: 0)]),
           extra: [SomMetaExtra(annotation: 'StandardReferences', args: {'standards': ['PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance covers scope prioritization and delivery sequencing', 'ISO 21502:2020 — the guidance on project management defines scope, delivery-sequence, and stage management'], 'connotation': 'Captures the phase within its stage a feature is delivered in; the stage itself is held by the feature.'})]),
        SomMetaNode(
@@ -36758,7 +36768,7 @@ List<SomMetaNode> _mc$Prototype(Set<String> s) => [
           typeName: 'PrototypeFeatureSubset',
           serializationOrder: 7,
           docComment: '10.13.2. Selected Feature Subset.',
-          classDocComment: '10.13.2. Selected Feature Subset.\n\nFeatures included in the prototype.\n\nLinks: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`\nnames `PFE`, one-way.',
+          classDocComment: '10.13.2. Selected Feature Subset.\n\nFeatures included in the prototype.\n\nLinks: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`\nnames the feature register (`FPE`, or a requirement `FRE`), one-way — a\nfeature the prototype leaves out has no prototype feature entry to name.',
           recursive: r,
           children: c)),
        _cx('PrototypeType', s, _mc$PrototypeType, (r, c) => SomMetaNode(
@@ -36821,7 +36831,7 @@ List<SomMetaNode> _mc$PrototypeFeatureSubset(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 2,
           docComment: 'Included and excluded feature scope.',
-          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'includedFeatures', typeName: 'String', description: 'Included Features', hint: 'Features in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated', order: 0, refersTo: ['PFE.@sectionId']), SomFormFieldMeta(name: 'excludedFeatures', typeName: 'String', description: 'Excluded Features', hint: 'Features not in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated', order: 1, refersTo: ['PFE.@sectionId']), SomFormFieldMeta(name: 'partialFeatures', typeName: 'String', description: 'Partial Features', hint: 'Features partially implemented', order: 2)]),
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'includedFeatures', typeName: 'String', description: 'Included Features', hint: 'Features in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated', order: 0, refersTo: ['PFE.@sectionId']), SomFormFieldMeta(name: 'excludedFeatures', typeName: 'String', description: 'Excluded Features', hint: 'Features not in the prototype — feature register section ids (FPE-ITEM-…), comma-separated', order: 1, refersTo: ['FPE.@sectionId', 'FRE.@sectionId']), SomFormFieldMeta(name: 'partialFeatures', typeName: 'String', description: 'Partial Features', hint: 'Features partially implemented', order: 2)]),
           extra: [SomMetaExtra(annotation: 'StandardReferences', args: {'standards': ['ISO 9241-210:2019 — the scope of the prototype is bounded by stating which features are included, excluded, or partial'], 'connotation': 'The included, excluded, and partially implemented features of the prototype.'})]),
        SomMetaNode(
           className: 'PrototypeFeatureSubset',
@@ -49337,7 +49347,7 @@ List<SomMetaNode> _mc$SystemQualityGoals(Set<String> s) => [
           typeName: 'AcceptanceCriteriaSummary',
           serializationOrder: 22,
           docComment: '11.7. Acceptance Criteria Summary.',
-          classDocComment: '11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.',
+          classDocComment: '11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each\nof them with a shortened statement: one list of record, the summary\nreferring to it.',
           detailedIn: 'D10QualityAcceptancePlan',
           recursive: r,
           children: c)),
@@ -56864,7 +56874,7 @@ class AcceptanceCriteriaSummary$Nav extends SomMetaRef {
   SomMetaRef get acceptanceOverview => SomMetaRef(tree, '$path/acceptanceOverview');
   MustPassCriteria$Nav get mustPassCriteria => MustPassCriteria$Nav(tree, '$path/mustPassCriteria');
   QualityGateChecklist$Nav get qualityGateChecklist => QualityGateChecklist$Nav(tree, '$path/qualityGateChecklist');
-  AcceptanceCriteriaList$Nav get detailedCriteria => AcceptanceCriteriaList$Nav(tree, '$path/detailedCriteria');
+  SomListMetaRef<AcceptanceCriterionSummaryEntry$Nav> get criteriaSummary => SomListMetaRef(tree, '$path/ACSUM-ITEM-LST', AcceptanceCriterionSummaryEntry$Nav.new);
   SomMetaRef get acceptanceTestSummary => SomMetaRef(tree, '$path/acceptanceTestSummary');
 }
 
@@ -56874,6 +56884,15 @@ class AcceptanceCriteriaSummary$Nav extends SomMetaRef {
 /// document positions while `.meta` throws (the metadata tree ends there).
 class AcceptanceCriterionEntry$Nav extends SomMetaRef {
   AcceptanceCriterionEntry$Nav(super.tree, super.path);
+  SomMetaRef get content => SomMetaRef(tree, '$path/content');
+}
+
+/// Dot-notation accessors of `AcceptanceCriterionSummaryEntry` (SOM §8). Every getter is one
+/// navigable position: `.path` is the absolute document path, `.meta` the
+/// metadata node. Past a recursive re-entry `.path` chains remain valid
+/// document positions while `.meta` throws (the metadata tree ends there).
+class AcceptanceCriterionSummaryEntry$Nav extends SomMetaRef {
+  AcceptanceCriterionSummaryEntry$Nav(super.tree, super.path);
   SomMetaRef get content => SomMetaRef(tree, '$path/content');
 }
 
@@ -72535,6 +72554,13 @@ class AcceptanceCriterionEntry$Id extends SomMetaRef {
   AcceptanceCriterionEntry$Id(super.tree, super.path);
 }
 
+/// ID-tree accessors of `AcceptanceCriterionSummaryEntry` (SOM §8): getters named by section
+/// id (`-` → `_`), hoisted through id-less members so every reachable id is
+/// one step. `.path` and `.meta` agree with the dot-notation surface.
+class AcceptanceCriterionSummaryEntry$Id extends SomMetaRef {
+  AcceptanceCriterionSummaryEntry$Id(super.tree, super.path);
+}
+
 /// ID-tree accessors of `AcceptanceStepEntry` (SOM §8): getters named by section
 /// id (`-` → `_`), hoisted through id-less members so every reachable id is
 /// one step. `.path` and `.meta` agree with the dot-notation surface.
@@ -74685,13 +74711,13 @@ class D00SolutionBlueprint$Id extends SomMetaRef {
   SomListMetaRef<MustPassCriterionEntry$Id> get MSTPCR_ITEM_LST => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/mustPassCriteria/MSTPCR-ITEM-LST', MustPassCriterionEntry$Id.new);
   SomMetaRef get QUGACH_CHEC => SomMetaRef(tree, '$path/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/qualityGateChecklist/QUGACH-CHEC');
   SomListMetaRef<QualityGateCheckEntry$Id> get QGCHK_ITEM_LST => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/qualityGateChecklist/QGCHK-ITEM-LST', QualityGateCheckEntry$Id.new);
-  SomListMetaRef<DeliveryAcceptanceCriterionEntry$Id> get DACEN_ITEM_LST => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST', DeliveryAcceptanceCriterionEntry$Id.new);
+  SomListMetaRef<AcceptanceCriterionSummaryEntry$Id> get ACSUM_ITEM_LST => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/ACSUM-ITEM-LST', AcceptanceCriterionSummaryEntry$Id.new);
   SomListMetaRef<TestLevelEntry$Id> get TSLVL_LST => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/systemQualityGoals/testStrategy/TSLVL-LST', TestLevelEntry$Id.new);
   SomListMetaRef<DeliverableEntry$Id> get DLVEN_ITEM_LST => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/deliveryAcceptance/deliveryScope/softwareDeliverables/DLVEN-ITEM-LST', DeliverableEntry$Id.new);
   SomListMetaRef<DeliverableEntry$Id> get DLVEN_ITEM_LST_2 => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/deliveryAcceptance/deliveryScope/documentationDeliverables/DLVEN-ITEM-LST', DeliverableEntry$Id.new);
   SomListMetaRef<DeliverableEntry$Id> get DLVEN_ITEM_LST_3 => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/deliveryAcceptance/deliveryScope/trainingDeliverables/DLVEN-ITEM-LST', DeliverableEntry$Id.new);
   SomListMetaRef<DeliverableEntry$Id> get DLVEN_ITEM_LST_4 => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/deliveryAcceptance/deliveryScope/supportDeliverables/DLVEN-ITEM-LST', DeliverableEntry$Id.new);
-  SomListMetaRef<DeliveryAcceptanceCriterionEntry$Id> get DACEN_ITEM_LST_2 => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST', DeliveryAcceptanceCriterionEntry$Id.new);
+  SomListMetaRef<DeliveryAcceptanceCriterionEntry$Id> get DACEN_ITEM_LST => SomListMetaRef(tree, '$path/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST', DeliveryAcceptanceCriterionEntry$Id.new);
   SomMetaRef get ACPROV => SomMetaRef(tree, '$path/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceProcess/ACPROV');
   SomMetaRef get ACPRPA => SomMetaRef(tree, '$path/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceProcess/ACPRPA');
   SomMetaRef get ACPRTI => SomMetaRef(tree, '$path/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceProcess/ACPRTI');
@@ -75938,9 +75964,9 @@ class D10QualityAcceptancePlan$Id extends SomMetaRef {
   SomListMetaRef<MustPassCriterionEntry$Id> get MSTPCR_ITEM_LST => SomListMetaRef(tree, '$path/acceptanceCriteriaSummary/mustPassCriteria/MSTPCR-ITEM-LST', MustPassCriterionEntry$Id.new);
   SomMetaRef get QUGACH_CHEC => SomMetaRef(tree, '$path/acceptanceCriteriaSummary/qualityGateChecklist/QUGACH-CHEC');
   SomListMetaRef<QualityGateCheckEntry$Id> get QGCHK_ITEM_LST => SomListMetaRef(tree, '$path/acceptanceCriteriaSummary/qualityGateChecklist/QGCHK-ITEM-LST', QualityGateCheckEntry$Id.new);
-  SomListMetaRef<DeliveryAcceptanceCriterionEntry$Id> get DACEN_ITEM_LST => SomListMetaRef(tree, '$path/acceptanceCriteriaSummary/detailedCriteria/DACEN-ITEM-LST', DeliveryAcceptanceCriterionEntry$Id.new);
+  SomListMetaRef<AcceptanceCriterionSummaryEntry$Id> get ACSUM_ITEM_LST => SomListMetaRef(tree, '$path/acceptanceCriteriaSummary/ACSUM-ITEM-LST', AcceptanceCriterionSummaryEntry$Id.new);
   SomListMetaRef<TestLevelEntry$Id> get TSLVL_LST => SomListMetaRef(tree, '$path/testStrategy/TSLVL-LST', TestLevelEntry$Id.new);
-  SomListMetaRef<DeliveryAcceptanceCriterionEntry$Id> get DACEN_ITEM_LST_2 => SomListMetaRef(tree, '$path/acceptanceCriteria/DACEN-ITEM-LST', DeliveryAcceptanceCriterionEntry$Id.new);
+  SomListMetaRef<DeliveryAcceptanceCriterionEntry$Id> get DACEN_ITEM_LST => SomListMetaRef(tree, '$path/acceptanceCriteria/DACEN-ITEM-LST', DeliveryAcceptanceCriterionEntry$Id.new);
   SomMetaRef get ACPROV => SomMetaRef(tree, '$path/acceptanceProcess/ACPROV');
   SomMetaRef get ACPRPA => SomMetaRef(tree, '$path/acceptanceProcess/ACPRPA');
   SomMetaRef get ACPRTI => SomMetaRef(tree, '$path/acceptanceProcess/ACPRTI');

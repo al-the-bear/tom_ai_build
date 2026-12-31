@@ -7,7 +7,7 @@
 # every byte of output is under our control (see jsJSONString parity).
 [package]
 name = "tom_som_rust_runtime"
-version = "1.29.0"
+version = "1.30.0"
 edition = "2021"
 description = "Generic TomSpecs object-model runtime (Rust port)."
 license = "BSD-3-Clause"
@@ -19,3 +19,9 @@ name = "tom_som_rust_runtime"
 path = "src/lib.rs"
 
 [dependencies]
+
+# No incremental build (al_the_bear diskcare5): each change left another set of
+# incremental files in target/debug/incremental, which grew without limit. The
+# test profile inherits it.
+[profile.dev]
+incremental = false

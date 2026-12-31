@@ -61,6 +61,7 @@ static SomMetaTree *must_meta_tree(SomMetaNode *root) {
 static SomMetaNode **meta_children_acceptance_criteria_list(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_acceptance_criteria_summary(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_acceptance_criterion_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_acceptance_criterion_summary_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_acceptance_plan(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_acceptance_process(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_acceptance_step_entry(SomStrList *stack, size_t *len);
@@ -1364,9 +1365,11 @@ static void meta_build_acceptance_criteria_summary_acceptance_framework_content(
 static void meta_build_acceptance_criteria_summary_acceptance_overview(SomMetaNode *n);
 static void meta_build_acceptance_criteria_summary_must_pass_criteria(SomMetaNode *n);
 static void meta_build_acceptance_criteria_summary_quality_gate_checklist(SomMetaNode *n);
-static void meta_build_acceptance_criteria_summary_detailed_criteria(SomMetaNode *n);
+static void meta_build_acceptance_criteria_summary_criteria_summary(SomMetaNode *n);
+static void meta_build_acceptance_criteria_summary_criteria_summary_elem(SomMetaNode *n);
 static void meta_build_acceptance_criteria_summary_acceptance_test_summary(SomMetaNode *n);
 static void meta_build_acceptance_criterion_entry_content(SomMetaNode *n);
+static void meta_build_acceptance_criterion_summary_entry_content(SomMetaNode *n);
 static void meta_build_acceptance_plan_content(SomMetaNode *n);
 static void meta_build_acceptance_plan_acceptance_criteria(SomMetaNode *n);
 static void meta_build_acceptance_plan_acceptance_process(SomMetaNode *n);
@@ -7245,6 +7248,11 @@ static void *meta_nav_factory_acceptance_criterion_entry(const SomMetaTree *tree
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_acceptance_criterion_summary_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_acceptance_criterion_summary_entry *r = (som_nav_acceptance_criterion_summary_entry *)malloc(sizeof(som_nav_acceptance_criterion_summary_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_acceptance_step_entry(const SomMetaTree *tree, const char *path) {
   som_nav_acceptance_step_entry *r = (som_nav_acceptance_step_entry *)malloc(sizeof(som_nav_acceptance_step_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -9942,6 +9950,11 @@ static void *meta_nav_factory_workplace_description_entry(const SomMetaTree *tre
 }
 static void *meta_id_factory_acceptance_criterion_entry(const SomMetaTree *tree, const char *path) {
   som_id_acceptance_criterion_entry *r = (som_id_acceptance_criterion_entry *)malloc(sizeof(som_id_acceptance_criterion_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_acceptance_criterion_summary_entry(const SomMetaTree *tree, const char *path) {
+  som_id_acceptance_criterion_summary_entry *r = (som_id_acceptance_criterion_summary_entry *)malloc(sizeof(som_id_acceptance_criterion_summary_entry));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -12689,7 +12702,7 @@ static void meta_build_acceptance_criteria_summary_content(SomMetaNode *n) {
   n->content_type = (SomContentTypeMeta *)calloc(1, sizeof(SomContentTypeMeta));
   n->content_type->type = som_strdup("text");
   n->content_type->description = som_strdup("");
-  meta_set(&n->content_help, "Introduce the acceptance framework before the must-pass, quality-gate and detailed-criteria subsections below. Cover who accepts, and on what evidence.");
+  meta_set(&n->content_help, "Introduce the acceptance framework before the must-pass, quality-gate and criteria-summary subsections below. Cover who accepts, and on what evidence.");
   meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
 }
 static void meta_build_acceptance_criteria_summary_acceptance_framework_content(SomMetaNode *n) {
@@ -12782,21 +12795,31 @@ static void meta_build_acceptance_criteria_summary_quality_gate_checklist(SomMet
   meta_set(&n->doc_comment, "11.7.2. Quality Gate Checklist.");
   meta_set(&n->class_doc_comment, "11.7.2. Quality Gate Checklist.\n\nQuality gate checklist used during acceptance.");
 }
-static void meta_build_acceptance_criteria_summary_detailed_criteria(SomMetaNode *n) {
-  meta_set(&n->class_name, "AcceptanceCriteriaList");
-  meta_set(&n->member_name, "detailedCriteria");
-  meta_set(&n->class_section_id, "ACRITL");
-  n->kind = SOM_META_KIND_COMPLEX;
-  meta_set(&n->type_name, "AcceptanceCriteriaList");
+static void meta_build_acceptance_criteria_summary_criteria_summary(SomMetaNode *n) {
+  meta_set(&n->class_name, "AcceptanceCriteriaSummary");
+  meta_set(&n->member_name, "criteriaSummary");
+  meta_set(&n->section_id, "ACSUM-ITEM-LST");
+  meta_set(&n->section_id_pattern, "ACSUM-ITEM-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "AcceptanceCriterionSummaryEntry");
   n->has_serialization_order = 1;
   n->serialization_order = 5;
-  meta_set(&n->doc_comment, "Canonical, enumerated acceptance criteria (the explicit link to the list\nof record).\n\nA copy of the acceptance criteria the acceptance plan holds (the QAP-CRI\nseed; in the Quality & Acceptance Plan its root's acceptance criteria):\nit is not edited here — `deriveFields` writes it from the holder, and\nthe rendition marks it as a copy (S1, `@SameAs`).");
-  meta_set(&n->class_doc_comment, "14.2.1. Acceptance Criteria.");
-  meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
-  n->extra_len = 1;
-  n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
-  n->extra[0].annotation = som_strdup("SameAs");
-  n->extra[0].args = som_json_parse("{\"note\":\"S1: the acceptance plan holds the acceptance criteria; the summary carries their copy.\"}", NULL);
+  meta_set(&n->content_help, "Add one entry per acceptance criterion of the list of record, naming it and stating it in short.");
+  meta_set(&n->doc_comment, "The acceptance criteria in short, one entry per criterion of the list of\nrecord.\n\nThe acceptance plan holds the criteria (`ACRITL`, in the Quality &\nAcceptance Plan at its root); each entry here names one of them by\n`criterionId` and says it in a shortened form, so the summary is not a\ncopy. The list summarizes every criterion exactly once.");
+  n->extra_len = 2;
+  n->extra = (SomMetaExtra *)calloc(2, sizeof(SomMetaExtra));
+  n->extra[0].annotation = som_strdup("StandardReferences");
+  n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria\"],\"connotation\":\"Lists every acceptance criterion in short, each naming its criterion of record.\"}", NULL);
+  n->extra[1].annotation = som_strdup("SummaryOf");
+  n->extra[1].args = som_json_parse("{\"detail\":\"DACEN-ITEM-LST\",\"match\":\"ACSUM.criterionId\",\"relation\":\"LinkRelation.equal\",\"repeats\":{},\"note\":\"the summary names every acceptance criterion of the list of record\"}", NULL);
+}
+static void meta_build_acceptance_criteria_summary_criteria_summary_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "AcceptanceCriterionSummaryEntry");
+  meta_set(&n->class_section_id, "ACSUM");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "AcceptanceCriterionSummaryEntry");
+  meta_set(&n->doc_comment, "An acceptance criterion in short (form).\n\nNames one criterion of the list of record (`DACEN-ITEM-…`) and states it\nin a shortened form; the criterion itself, its verification and evidence\nstay with the list of record.");
+  meta_set(&n->class_doc_comment, "An acceptance criterion in short (form).\n\nNames one criterion of the list of record (`DACEN-ITEM-…`) and states it\nin a shortened form; the criterion itself, its verification and evidence\nstay with the list of record.");
 }
 static void meta_build_acceptance_criteria_summary_acceptance_test_summary(SomMetaNode *n) {
   meta_set(&n->class_name, "AcceptanceCriteriaSummary");
@@ -12889,6 +12912,33 @@ static void meta_build_acceptance_criterion_entry_content(SomMetaNode *n) {
   n->form->fields[9].required = 0;
   n->form->fields[9].hint = som_strdup("Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.");
   n->form->fields[9].order = 9;
+}
+static void meta_build_acceptance_criterion_summary_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "AcceptanceCriterionSummaryEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 2;
+  n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("criterionId");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Criterion");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The acceptance criterion this entry summarizes — a criterion section id of the list of record (DACEN-ITEM-…)");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("DACEN.@sectionId");
+  n->form->fields[1].name = som_strdup("summary");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Summary");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("The criterion in short; the full statement stays with it");
+  n->form->fields[1].order = 1;
 }
 static void meta_build_acceptance_plan_content(SomMetaNode *n) {
   meta_set(&n->class_name, "AcceptancePlan");
@@ -44765,7 +44815,7 @@ static void meta_build_d10_quality_acceptance_plan_acceptance_criteria_summary(S
   n->has_serialization_order = 1;
   n->serialization_order = 15;
   meta_set(&n->doc_comment, "Acceptance criteria summary.");
-  meta_set(&n->class_doc_comment, "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.");
+  meta_set(&n->class_doc_comment, "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each\nof them with a shortened statement: one list of record, the summary\nreferring to it.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_test_strategy(SomMetaNode *n) {
@@ -70890,8 +70940,8 @@ static void meta_build_feature_stage_mapping_content(SomMetaNode *n) {
   n->serialization_order = 0;
   meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 1;
-  n->form->fields = (SomFormFieldMeta *)calloc(1, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 2;
+  n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("featureId");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Feature ID");
@@ -70901,6 +70951,15 @@ static void meta_build_feature_stage_mapping_content(SomMetaNode *n) {
   n->form->fields[0].refers_to_len = 1;
   n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
   n->form->fields[0].refers_to[0] = som_strdup("FPE.@sectionId");
+  n->form->fields[1].name = som_strdup("stage");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Stage");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("Derived from the feature's target stage (FESTAS.targetStage); change the stage at the feature, not here.");
+  n->form->fields[1].order = 1;
+  n->form->fields[1].refers_to_len = 1;
+  n->form->fields[1].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[1].refers_to[0] = som_strdup("STAGE.@sectionId");
 }
 static void meta_build_feature_stage_mapping_assignment(SomMetaNode *n) {
   meta_set(&n->class_name, "FeatureStageMapping");
@@ -70910,7 +70969,7 @@ static void meta_build_feature_stage_mapping_assignment(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 1;
-  meta_set(&n->doc_comment, "The phase within its stage the feature is delivered in. The stage\nitself is the feature's (`FESTAS.targetStage`), reached through\n[content]'s `featureId`; the matrix does not restate it.");
+  meta_set(&n->doc_comment, "The phase within its stage the feature is delivered in. The stage\nitself is the feature's (`FESTAS.targetStage`); the entry's `stage` is\nits copy, derived through [content]'s `featureId`.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 1;
   n->form->fields = (SomFormFieldMeta *)calloc(1, sizeof(SomFormFieldMeta));
@@ -111161,7 +111220,7 @@ static void meta_build_prototype_feature_subset(SomMetaNode *n) {
   n->has_serialization_order = 1;
   n->serialization_order = 7;
   meta_set(&n->doc_comment, "10.13.2. Selected Feature Subset.");
-  meta_set(&n->class_doc_comment, "10.13.2. Selected Feature Subset.\n\nFeatures included in the prototype.\n\nLinks: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`\nnames `PFE`, one-way.");
+  meta_set(&n->class_doc_comment, "10.13.2. Selected Feature Subset.\n\nFeatures included in the prototype.\n\nLinks: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`\nnames the feature register (`FPE`, or a requirement `FRE`), one-way — a\nfeature the prototype leaves out has no prototype feature entry to name.");
 }
 static void meta_build_prototype_prototype_type(SomMetaNode *n) {
   meta_set(&n->class_name, "PrototypeType");
@@ -111329,11 +111388,12 @@ static void meta_build_prototype_feature_subset_scope(SomMetaNode *n) {
   n->form->fields[1].type_name = som_strdup("String");
   n->form->fields[1].description = som_strdup("Excluded Features");
   n->form->fields[1].required = 0;
-  n->form->fields[1].hint = som_strdup("Features not in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated");
+  n->form->fields[1].hint = som_strdup("Features not in the prototype — feature register section ids (FPE-ITEM-…), comma-separated");
   n->form->fields[1].order = 1;
-  n->form->fields[1].refers_to_len = 1;
-  n->form->fields[1].refers_to = (char **)calloc(1, sizeof(char *));
-  n->form->fields[1].refers_to[0] = som_strdup("PFE.@sectionId");
+  n->form->fields[1].refers_to_len = 2;
+  n->form->fields[1].refers_to = (char **)calloc(2, sizeof(char *));
+  n->form->fields[1].refers_to[0] = som_strdup("FPE.@sectionId");
+  n->form->fields[1].refers_to[1] = som_strdup("FRE.@sectionId");
   n->form->fields[2].name = som_strdup("partialFeatures");
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Partial Features");
@@ -147976,7 +148036,7 @@ static void meta_build_system_quality_goals_acceptance_criteria(SomMetaNode *n) 
   n->has_serialization_order = 1;
   n->serialization_order = 22;
   meta_set(&n->doc_comment, "11.7. Acceptance Criteria Summary.");
-  meta_set(&n->class_doc_comment, "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.");
+  meta_set(&n->class_doc_comment, "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each\nof them with a shortened statement: one list of record, the summary\nreferring to it.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_test_strategy(SomMetaNode *n) {
@@ -168120,7 +168180,12 @@ static SomMetaNode **meta_children_acceptance_criteria_summary(SomStrList *stack
   }
   meta_push(&arr, len, &cap, meta_cx("MustPassCriteria", stack, meta_children_must_pass_criteria, meta_build_acceptance_criteria_summary_must_pass_criteria));
   meta_push(&arr, len, &cap, meta_cx("QualityGateChecklist", stack, meta_children_quality_gate_checklist, meta_build_acceptance_criteria_summary_quality_gate_checklist));
-  meta_push(&arr, len, &cap, meta_cx("AcceptanceCriteriaList", stack, meta_children_acceptance_criteria_list, meta_build_acceptance_criteria_summary_detailed_criteria));
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_acceptance_criteria_summary_criteria_summary(ln);
+    ln->element_node = meta_cx("AcceptanceCriterionSummaryEntry", stack, meta_children_acceptance_criterion_summary_entry, meta_build_acceptance_criteria_summary_criteria_summary_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
   {
     SomMetaNode *n = som_meta_node_new();
     meta_build_acceptance_criteria_summary_acceptance_test_summary(n);
@@ -168137,6 +168202,19 @@ static SomMetaNode **meta_children_acceptance_criterion_entry(SomStrList *stack,
   {
     SomMetaNode *n = som_meta_node_new();
     meta_build_acceptance_criterion_entry_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_acceptance_criterion_summary_entry(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_acceptance_criterion_summary_entry_content(n);
     meta_push(&arr, len, &cap, n);
   }
   return arr;
@@ -201969,10 +202047,10 @@ som_nav_quality_gate_checklist acceptance_criteria_summary_nav_quality_gate_chec
   free(path);
   return out;
 }
-som_nav_acceptance_criteria_list acceptance_criteria_summary_nav_detailed_criteria(som_nav_acceptance_criteria_summary x) {
-  som_nav_acceptance_criteria_list out;
-  char *path = spec_path_join(x.ref.path, "detailedCriteria");
-  som_meta_ref_init(&out.ref, x.ref.tree, path);
+SomListMetaRef acceptance_criteria_summary_nav_criteria_summary(som_nav_acceptance_criteria_summary x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "ACSUM-ITEM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_acceptance_criterion_summary_entry);
   free(path);
   return out;
 }
@@ -201984,6 +202062,13 @@ SomMetaRef acceptance_criteria_summary_nav_acceptance_test_summary(som_nav_accep
   return out;
 }
 SomMetaRef acceptance_criterion_entry_nav_content(som_nav_acceptance_criterion_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef acceptance_criterion_summary_entry_nav_content(som_nav_acceptance_criterion_summary_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
   som_meta_ref_init(&out, x.ref.tree, path);
@@ -249262,10 +249347,10 @@ SomListMetaRef d00_solution_blueprint_id_qgchk_item_lst(som_id_d00_solution_blue
   free(path);
   return out;
 }
-SomListMetaRef d00_solution_blueprint_id_dacen_item_lst(som_id_d00_solution_blueprint x) {
+SomListMetaRef d00_solution_blueprint_id_acsum_item_lst(som_id_d00_solution_blueprint x) {
   SomListMetaRef out;
-  char *path = spec_path_join(x.ref.path, "qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST");
-  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_delivery_acceptance_criterion_entry);
+  char *path = spec_path_join(x.ref.path, "qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/ACSUM-ITEM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_acceptance_criterion_summary_entry);
   free(path);
   return out;
 }
@@ -249304,7 +249389,7 @@ SomListMetaRef d00_solution_blueprint_id_dlven_item_lst_4(som_id_d00_solution_bl
   free(path);
   return out;
 }
-SomListMetaRef d00_solution_blueprint_id_dacen_item_lst_2(som_id_d00_solution_blueprint x) {
+SomListMetaRef d00_solution_blueprint_id_dacen_item_lst(som_id_d00_solution_blueprint x) {
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_delivery_acceptance_criterion_entry);
@@ -257543,10 +257628,10 @@ SomListMetaRef d10_quality_acceptance_plan_id_qgchk_item_lst(som_id_d10_quality_
   free(path);
   return out;
 }
-SomListMetaRef d10_quality_acceptance_plan_id_dacen_item_lst(som_id_d10_quality_acceptance_plan x) {
+SomListMetaRef d10_quality_acceptance_plan_id_acsum_item_lst(som_id_d10_quality_acceptance_plan x) {
   SomListMetaRef out;
-  char *path = spec_path_join(x.ref.path, "acceptanceCriteriaSummary/detailedCriteria/DACEN-ITEM-LST");
-  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_delivery_acceptance_criterion_entry);
+  char *path = spec_path_join(x.ref.path, "acceptanceCriteriaSummary/ACSUM-ITEM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_acceptance_criterion_summary_entry);
   free(path);
   return out;
 }
@@ -257557,7 +257642,7 @@ SomListMetaRef d10_quality_acceptance_plan_id_tslvl_lst(som_id_d10_quality_accep
   free(path);
   return out;
 }
-SomListMetaRef d10_quality_acceptance_plan_id_dacen_item_lst_2(som_id_d10_quality_acceptance_plan x) {
+SomListMetaRef d10_quality_acceptance_plan_id_dacen_item_lst(som_id_d10_quality_acceptance_plan x) {
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "acceptanceCriteria/DACEN-ITEM-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_delivery_acceptance_criterion_entry);

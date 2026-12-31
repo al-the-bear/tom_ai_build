@@ -651,59 +651,7 @@ func validateReferenceInstances(refl *SpecReflection, doc *SpecDocument) []SpecV
 	forms := resolvedForms(refl, doc)
 
 	// 1. Declare.
-	declared := map[string]map[string]bool{}
-	declare := func(key, value string) {
-		if declared[key] == nil {
-			declared[key] = map[string]bool{}
-		}
-		declared[key][value] = true
-	}
-	// The headlines of the entries of each `@sectionId` registry: id → headline.
-	headlines := map[string]map[string]string{}
-	for _, form := range forms {
-		if form.cls.SectionID == "" {
-			continue
-		}
-		for _, ff := range form.field.FormFields {
-			value := strings.TrimSpace(typedValue(doc.FormFieldOr(form.path, ff.Name), ff))
-			if value == "" {
-				continue
-			}
-			declare(form.cls.SectionID+"."+ff.Name, value)
-		}
-	}
-
-	// 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
-	// The key is the *element class's* section id, not the `-LST` container's: a
-	// target names the entry, so `FRE.@sectionId` reads as "an id of some
-	// functional-requirement entry".
-	for _, listPath := range sortedCopy(doc.ListPaths()) {
-		listRes := refl.Resolve(listPath)
-		pattern := ""
-		stem := ""
-		if listRes != nil && listRes.Field != nil {
-			pattern = listRes.Field.SectionIDPattern
-			stem = listRes.Field.Name
-		}
-		if stem == "" {
-			segs := strings.Split(listPath, "/")
-			stem = segs[len(segs)-1]
-		}
-		for i, itemPath := range doc.ListItems(listPath) {
-			itemRes := refl.Resolve(itemPath)
-			if itemRes == nil || itemRes.TargetClass == nil || itemRes.TargetClass.SectionID == "" {
-				continue
-			}
-			storedID, hasStored := doc.ItemSectionID(itemPath)
-			key := itemRes.TargetClass.SectionID + "." + KSectionIDSlot
-			id := EffectiveListItemSectionID(storedID, hasStored, pattern, i+1, stem)
-			declare(key, id)
-			if headlines[key] == nil {
-				headlines[key] = map[string]string{}
-			}
-			headlines[key][id] = ApplyInlineMarksText(doc.HeadlineOr(itemPath), false)
-		}
-	}
+	declared, headlines := referenceDeclarations(refl, doc, forms)
 
 	// The aliases of a field's `@sectionId` registries (rule 8): computed over
 	// the union of its targets, so a name two of them carry names neither.
@@ -1504,6 +1452,97 @@ func PreambleProseFindings(model *SpecModel, doc *SpecDocument) []SpecPreamblePr
 			continue
 		}
 		out = append(out, SpecPreambleProse{Path: path, Text: text})
+	}
+	return out
+}
+
+// referenceDeclarations is what doc declares for the reference check: per
+// registry key (`<SECTIONID>.<formField>` or `<SECTIONID>.@sectionId`) the ids
+// its entries carry, and per `@sectionId` key the headline of each entry (the
+// source of the references by name, rule 8); forms are doc's resolved forms.
+// The instance tier resolves a document's references against its own; the
+// document-set check against those of every document of the set.
+func referenceDeclarations(refl *SpecReflection, doc *SpecDocument, forms []formInstance) (map[string]map[string]bool, map[string]map[string]string) {
+	declared := map[string]map[string]bool{}
+	declare := func(key, value string) {
+		if declared[key] == nil {
+			declared[key] = map[string]bool{}
+		}
+		declared[key][value] = true
+	}
+	// The headlines of the entries of each `@sectionId` registry: id → headline.
+	headlines := map[string]map[string]string{}
+	for _, form := range forms {
+		if form.cls.SectionID == "" {
+			continue
+		}
+		for _, ff := range form.field.FormFields {
+			value := strings.TrimSpace(typedValue(doc.FormFieldOr(form.path, ff.Name), ff))
+			if value == "" {
+				continue
+			}
+			declare(form.cls.SectionID+"."+ff.Name, value)
+		}
+	}
+
+	// 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
+	// The key is the *element class's* section id, not the `-LST` container's: a
+	// target names the entry, so `FRE.@sectionId` reads as "an id of some
+	// functional-requirement entry".
+	for _, listPath := range sortedCopy(doc.ListPaths()) {
+		listRes := refl.Resolve(listPath)
+		pattern := ""
+		stem := ""
+		if listRes != nil && listRes.Field != nil {
+			pattern = listRes.Field.SectionIDPattern
+			stem = listRes.Field.Name
+		}
+		if stem == "" {
+			segs := strings.Split(listPath, "/")
+			stem = segs[len(segs)-1]
+		}
+		for i, itemPath := range doc.ListItems(listPath) {
+			itemRes := refl.Resolve(itemPath)
+			if itemRes == nil || itemRes.TargetClass == nil || itemRes.TargetClass.SectionID == "" {
+				continue
+			}
+			storedID, hasStored := doc.ItemSectionID(itemPath)
+			key := itemRes.TargetClass.SectionID + "." + KSectionIDSlot
+			id := EffectiveListItemSectionID(storedID, hasStored, pattern, i+1, stem)
+			declare(key, id)
+			if headlines[key] == nil {
+				headlines[key] = map[string]string{}
+			}
+			headlines[key][id] = ApplyInlineMarksText(doc.HeadlineOr(itemPath), false)
+		}
+	}
+
+	return declared, headlines
+}
+
+// specReferenceValue is one filled reference field of a document: the form's
+// path, its field and its value as the reference check reads it.
+type specReferenceValue struct {
+	path  string
+	field *FormFieldSpec
+	value string
+}
+
+// specReferenceValues is every filled reference (`refersTo`) form field of
+// doc, in path order.
+func specReferenceValues(refl *SpecReflection, doc *SpecDocument) []specReferenceValue {
+	var out []specReferenceValue
+	for _, form := range resolvedForms(refl, doc) {
+		for _, ff := range form.field.FormFields {
+			if len(ff.RefersTo) == 0 {
+				continue
+			}
+			v := typedValue(doc.FormFieldOr(form.path, ff.Name), ff)
+			if strings.TrimSpace(v) == "" {
+				continue
+			}
+			out = append(out, specReferenceValue{path: form.path, field: ff, value: v})
+		}
 	}
 	return out
 }

@@ -39,6 +39,7 @@ std::unique_ptr<som::SomMetaNode> metaCx(const std::string& cls,
 void buildAcceptanceCriteriaListChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildAcceptanceCriteriaSummaryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildAcceptanceCriterionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildAcceptanceCriterionSummaryEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildAcceptancePlanChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildAcceptanceProcessChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildAcceptanceStepEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -1387,7 +1388,7 @@ void buildAcceptanceCriteriaSummaryChildren(som::SomMetaNode& parent, std::vecto
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 0;
     (*n).contentType = som::SomContentTypeMeta{"text", ""};
-    (*n).contentHelp = "Introduce the acceptance framework before the must-pass, quality-gate and detailed-criteria subsections below. Cover who accepts, and on what evidence.";
+    (*n).contentHelp = "Introduce the acceptance framework before the must-pass, quality-gate and criteria-summary subsections below. Cover who accepts, and on what evidence.";
     (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
     parent.addChild(std::move(n));
   }
@@ -1457,22 +1458,30 @@ void buildAcceptanceCriteriaSummaryChildren(som::SomMetaNode& parent, std::vecto
     parent.addChild(std::move(n));
   }
   {
-    auto n = metaCx("AcceptanceCriteriaList", stack,
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "AcceptanceCriteriaSummary";
+    (*ln).memberName = "criteriaSummary";
+    (*ln).sectionId = "ACSUM-ITEM-LST";
+    (*ln).sectionIdPattern = "ACSUM-ITEM-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "AcceptanceCriterionSummaryEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 5;
+    (*ln).contentHelp = "Add one entry per acceptance criterion of the list of record, naming it and stating it in short.";
+    (*ln).docComment = "The acceptance criteria in short, one entry per criterion of the list of\nrecord.\n\nThe acceptance plan holds the criteria (`ACRITL`, in the Quality &\nAcceptance Plan at its root); each entry here names one of them by\n`criterionId` and says it in a shortened form, so the summary is not a\ncopy. The list summarizes every criterion exactly once.";
+    (*ln).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria\"],\"connotation\":\"Lists every acceptance criterion in short, each naming its criterion of record.\"}", nullptr)});
+    (*ln).extra.push_back(som::SomMetaExtra{"SummaryOf", som::jsonParse("{\"detail\":\"DACEN-ITEM-LST\",\"match\":\"ACSUM.criterionId\",\"relation\":\"LinkRelation.equal\",\"repeats\":{},\"note\":\"the summary names every acceptance criterion of the list of record\"}", nullptr)});
+    ln->elementNode = metaCx("AcceptanceCriterionSummaryEntry", stack,
       [](som::SomMetaNode& n) {
-        n.className = "AcceptanceCriteriaList";
-        n.memberName = "detailedCriteria";
-        n.classSectionId = "ACRITL";
+        n.className = "AcceptanceCriterionSummaryEntry";
+        n.classSectionId = "ACSUM";
         n.kind = som::kSomMetaKindComplex;
-        n.typeName = "AcceptanceCriteriaList";
-        n.hasSerializationOrder = true;
-        n.serializationOrder = 5;
-        n.docComment = "Canonical, enumerated acceptance criteria (the explicit link to the list\nof record).\n\nA copy of the acceptance criteria the acceptance plan holds (the QAP-CRI\nseed; in the Quality & Acceptance Plan its root's acceptance criteria):\nit is not edited here — `deriveFields` writes it from the holder, and\nthe rendition marks it as a copy (S1, `@SameAs`).";
-        n.classDocComment = "14.2.1. Acceptance Criteria.";
-        n.detailedIn = "D10QualityAcceptancePlan";
-        n.extra.push_back(som::SomMetaExtra{"SameAs", som::jsonParse("{\"note\":\"S1: the acceptance plan holds the acceptance criteria; the summary carries their copy.\"}", nullptr)});
+        n.typeName = "AcceptanceCriterionSummaryEntry";
+        n.docComment = "An acceptance criterion in short (form).\n\nNames one criterion of the list of record (`DACEN-ITEM-…`) and states it\nin a shortened form; the criterion itself, its verification and evidence\nstay with the list of record.";
+        n.classDocComment = "An acceptance criterion in short (form).\n\nNames one criterion of the list of record (`DACEN-ITEM-…`) and states it\nin a shortened form; the criterion itself, its verification and evidence\nstay with the list of record.";
       },
-      buildAcceptanceCriteriaListChildren);
-    parent.addChild(std::move(n));
+      buildAcceptanceCriterionSummaryEntryChildren);
+    parent.addChild(std::move(ln));
   }
   {
     auto n = std::make_unique<som::SomMetaNode>();
@@ -1511,6 +1520,24 @@ void buildAcceptanceCriterionEntryChildren(som::SomMetaNode& parent, std::vector
     (*n).form->fields.push_back(som::SomFormFieldMeta{"priority", "ImportanceBand", "Priority", false, "Qualitative priority band.", 7, std::vector<std::string>{"critical", "high", "medium", "low"}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"status", "String", "Status (Draft, Ready, Passed, Failed, Blocked)", false, "Draft, Ready, Passed, Failed, or Blocked", 8, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 9, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    parent.addChild(std::move(n));
+  }
+}
+
+void buildAcceptanceCriterionSummaryEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "AcceptanceCriterionSummaryEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"criterionId", "String", "Criterion", true, "The acceptance criterion this entry summarizes — a criterion section id of the list of record (DACEN-ITEM-…)", 0, std::vector<std::string>{}, std::vector<std::string>{"DACEN.@sectionId"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"summary", "String", "Summary", false, "The criterion in short; the full statement stays with it", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     parent.addChild(std::move(n));
   }
 }
@@ -22713,7 +22740,7 @@ void buildD10QualityAcceptancePlanChildren(som::SomMetaNode& parent, std::vector
         n.hasSerializationOrder = true;
         n.serializationOrder = 15;
         n.docComment = "Acceptance criteria summary.";
-        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.";
+        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each\nof them with a shortened statement: one list of record, the summary\nreferring to it.";
         n.detailedIn = "D10QualityAcceptancePlan";
       },
       buildAcceptanceCriteriaSummaryChildren);
@@ -39299,6 +39326,7 @@ void buildFeatureStageMappingChildren(som::SomMetaNode& parent, std::vector<std:
     (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"featureId", "String", "Feature ID", true, "The feature this entry stages — a feature section id declared by the Feature Priority Register (FPE-ITEM-…)", 0, std::vector<std::string>{}, std::vector<std::string>{"FPE.@sectionId"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"stage", "String", "Stage", false, "Derived from the feature's target stage (FESTAS.targetStage); change the stage at the feature, not here.", 1, std::vector<std::string>{}, std::vector<std::string>{"STAGE.@sectionId"}, false, false, std::nullopt, false});
     parent.addChild(std::move(n));
   }
   {
@@ -39310,7 +39338,7 @@ void buildFeatureStageMappingChildren(som::SomMetaNode& parent, std::vector<std:
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 1;
-    (*n).docComment = "The phase within its stage the feature is delivered in. The stage\nitself is the feature's (`FESTAS.targetStage`), reached through\n[content]'s `featureId`; the matrix does not restate it.";
+    (*n).docComment = "The phase within its stage the feature is delivered in. The stage\nitself is the feature's (`FESTAS.targetStage`); the entry's `stage` is\nits copy, derived through [content]'s `featureId`.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"stagePhase", "String", "Stage Phase", false, "Sub-phase within the stage — Alpha / Beta / GA / Full rollout", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance covers scope prioritization and delivery sequencing\",\"ISO 21502:2020 — the guidance on project management defines scope, delivery-sequence, and stage management\"],\"connotation\":\"Captures the phase within its stage a feature is delivered in; the stage itself is held by the feature.\"}", nullptr)});
@@ -63911,7 +63939,7 @@ void buildPrototypeChildren(som::SomMetaNode& parent, std::vector<std::string>& 
         n.hasSerializationOrder = true;
         n.serializationOrder = 7;
         n.docComment = "10.13.2. Selected Feature Subset.";
-        n.classDocComment = "10.13.2. Selected Feature Subset.\n\nFeatures included in the prototype.\n\nLinks: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`\nnames `PFE`, one-way.";
+        n.classDocComment = "10.13.2. Selected Feature Subset.\n\nFeatures included in the prototype.\n\nLinks: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`\nnames the feature register (`FPE`, or a requirement `FRE`), one-way — a\nfeature the prototype leaves out has no prototype feature entry to name.";
       },
       buildPrototypeFeatureSubsetChildren);
     parent.addChild(std::move(n));
@@ -64013,7 +64041,7 @@ void buildPrototypeFeatureSubsetChildren(som::SomMetaNode& parent, std::vector<s
     (*n).docComment = "Included and excluded feature scope.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"includedFeatures", "String", "Included Features", false, "Features in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated", 0, std::vector<std::string>{}, std::vector<std::string>{"PFE.@sectionId"}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"excludedFeatures", "String", "Excluded Features", false, "Features not in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated", 1, std::vector<std::string>{}, std::vector<std::string>{"PFE.@sectionId"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"excludedFeatures", "String", "Excluded Features", false, "Features not in the prototype — feature register section ids (FPE-ITEM-…), comma-separated", 1, std::vector<std::string>{}, std::vector<std::string>{"FPE.@sectionId", "FRE.@sectionId"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"partialFeatures", "String", "Partial Features", false, "Features partially implemented", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO 9241-210:2019 — the scope of the prototype is bounded by stating which features are included, excluded, or partial\"],\"connotation\":\"The included, excluded, and partially implemented features of the prototype.\"}", nullptr)});
     parent.addChild(std::move(n));
@@ -85816,7 +85844,7 @@ void buildSystemQualityGoalsChildren(som::SomMetaNode& parent, std::vector<std::
         n.hasSerializationOrder = true;
         n.serializationOrder = 22;
         n.docComment = "11.7. Acceptance Criteria Summary.";
-        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.";
+        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each\nof them with a shortened statement: one list of record, the summary\nreferring to it.";
         n.detailedIn = "D10QualityAcceptancePlan";
       },
       buildAcceptanceCriteriaSummaryChildren);
@@ -98121,6 +98149,9 @@ void* metaLeafFactory(const som::SomMetaTree* tree, const std::string& path) {
 void* metaNavFactoryAcceptanceCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavAcceptanceCriterionEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryAcceptanceCriterionSummaryEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavAcceptanceCriterionSummaryEntry{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactoryAcceptanceStepEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavAcceptanceStepEntry{som::SomMetaRef(tree, path)};
 }
@@ -99740,6 +99771,9 @@ void* metaNavFactoryWorkplaceDescriptionEntry(const som::SomMetaTree* tree, cons
 }
 void* metaIdFactoryAcceptanceCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdAcceptanceCriterionEntry{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryAcceptanceCriterionSummaryEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdAcceptanceCriterionSummaryEntry{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactoryAcceptanceStepEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdAcceptanceStepEntry{som::SomMetaRef(tree, path)};
@@ -101818,13 +101852,16 @@ NavMustPassCriteria navAcceptanceCriteriaSummary_mustPassCriteria(NavAcceptanceC
 NavQualityGateChecklist navAcceptanceCriteriaSummary_qualityGateChecklist(NavAcceptanceCriteriaSummary x) {
   return NavQualityGateChecklist{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "qualityGateChecklist"))};
 }
-NavAcceptanceCriteriaList navAcceptanceCriteriaSummary_detailedCriteria(NavAcceptanceCriteriaSummary x) {
-  return NavAcceptanceCriteriaList{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "detailedCriteria"))};
+som::SomListMetaRef navAcceptanceCriteriaSummary_criteriaSummary(NavAcceptanceCriteriaSummary x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "ACSUM-ITEM-LST"), metaNavFactoryAcceptanceCriterionSummaryEntry);
 }
 som::SomMetaRef navAcceptanceCriteriaSummary_acceptanceTestSummary(NavAcceptanceCriteriaSummary x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "acceptanceTestSummary"));
 }
 som::SomMetaRef navAcceptanceCriterionEntry_content(NavAcceptanceCriterionEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomMetaRef navAcceptanceCriterionSummaryEntry_content(NavAcceptanceCriterionSummaryEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
 som::SomMetaRef navAcceptancePlan_content(NavAcceptancePlan x) {
@@ -122087,8 +122124,8 @@ som::SomMetaRef idD00SolutionBlueprint_QUGACH_CHEC(IdD00SolutionBlueprint x) {
 som::SomListMetaRef idD00SolutionBlueprint_QGCHK_ITEM_LST(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/qualityGateChecklist/QGCHK-ITEM-LST"), metaIdFactoryQualityGateCheckEntry);
 }
-som::SomListMetaRef idD00SolutionBlueprint_DACEN_ITEM_LST(IdD00SolutionBlueprint x) {
-  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST"), metaIdFactoryDeliveryAcceptanceCriterionEntry);
+som::SomListMetaRef idD00SolutionBlueprint_ACSUM_ITEM_LST(IdD00SolutionBlueprint x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/ACSUM-ITEM-LST"), metaIdFactoryAcceptanceCriterionSummaryEntry);
 }
 som::SomListMetaRef idD00SolutionBlueprint_TSLVL_LST(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "qualityAndAcceptanceModel/systemQualityGoals/testStrategy/TSLVL-LST"), metaIdFactoryTestLevelEntry);
@@ -122105,7 +122142,7 @@ som::SomListMetaRef idD00SolutionBlueprint_DLVEN_ITEM_LST_3(IdD00SolutionBluepri
 som::SomListMetaRef idD00SolutionBlueprint_DLVEN_ITEM_LST_4(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "qualityAndAcceptanceModel/deliveryAcceptance/deliveryScope/supportDeliverables/DLVEN-ITEM-LST"), metaIdFactoryDeliverableEntry);
 }
-som::SomListMetaRef idD00SolutionBlueprint_DACEN_ITEM_LST_2(IdD00SolutionBlueprint x) {
+som::SomListMetaRef idD00SolutionBlueprint_DACEN_ITEM_LST(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST"), metaIdFactoryDeliveryAcceptanceCriterionEntry);
 }
 som::SomMetaRef idD00SolutionBlueprint_ACPROV(IdD00SolutionBlueprint x) {
@@ -125636,13 +125673,13 @@ som::SomMetaRef idD10QualityAcceptancePlan_QUGACH_CHEC(IdD10QualityAcceptancePla
 som::SomListMetaRef idD10QualityAcceptancePlan_QGCHK_ITEM_LST(IdD10QualityAcceptancePlan x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "acceptanceCriteriaSummary/qualityGateChecklist/QGCHK-ITEM-LST"), metaIdFactoryQualityGateCheckEntry);
 }
-som::SomListMetaRef idD10QualityAcceptancePlan_DACEN_ITEM_LST(IdD10QualityAcceptancePlan x) {
-  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "acceptanceCriteriaSummary/detailedCriteria/DACEN-ITEM-LST"), metaIdFactoryDeliveryAcceptanceCriterionEntry);
+som::SomListMetaRef idD10QualityAcceptancePlan_ACSUM_ITEM_LST(IdD10QualityAcceptancePlan x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "acceptanceCriteriaSummary/ACSUM-ITEM-LST"), metaIdFactoryAcceptanceCriterionSummaryEntry);
 }
 som::SomListMetaRef idD10QualityAcceptancePlan_TSLVL_LST(IdD10QualityAcceptancePlan x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "testStrategy/TSLVL-LST"), metaIdFactoryTestLevelEntry);
 }
-som::SomListMetaRef idD10QualityAcceptancePlan_DACEN_ITEM_LST_2(IdD10QualityAcceptancePlan x) {
+som::SomListMetaRef idD10QualityAcceptancePlan_DACEN_ITEM_LST(IdD10QualityAcceptancePlan x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "acceptanceCriteria/DACEN-ITEM-LST"), metaIdFactoryDeliveryAcceptanceCriterionEntry);
 }
 som::SomMetaRef idD10QualityAcceptancePlan_ACPROV(IdD10QualityAcceptancePlan x) {

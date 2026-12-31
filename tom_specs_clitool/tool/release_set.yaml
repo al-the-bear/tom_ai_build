@@ -144,23 +144,6 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
-  tom_specs_clitool: >-
-    Since 0.43.0: the shipped-script path gate :gate-shipped-paths is
-    retired, buildkit's dart.shipped-paths governs the release members
-    (tom_specs checksplit3); the documentation-coverage gate
-    :gate-doc-coverage and its manifest are retired, buildkit's
-    dartdoc.coverage holds each package to the floor of its buildkit.yaml,
-    and the clitool resolves tom_aibuild_base ^0.52.0 (tom_specs
-    checksplit4).
-    Published with the clitool's next release.
-  tom_som_dart_v0: >-
-    Since 1.29.0: its buildkit.yaml switches on buildkit's dart.format-package
-    for the conformance scripts it runs (tom_specs checksplit2); no code or
-    API change. Published with the facade's next release.
-  tom_specs_core: >-
-    Since its published version: its buildkit.yaml switches on buildkit's
-    dart.format-package (tom_specs checksplit2); no code or API change.
-    Published with the package's next release.
   tom_doc_scanner: >-
     Since its published version: its buildkit.yaml switches on buildkit's
     dart.format-package (tom_specs checksplit2); no code or API change.
@@ -173,39 +156,13 @@ unpublished_drift:
     Since its published version: its buildkit.yaml switches on buildkit's
     dart.format-package (tom_specs checksplit2); no code or API change.
     Published with the package's next release.
-  tom_som_dart_scripting: >-
-    Since its published version: its buildkit.yaml switches on buildkit's
-    dart.format-package (tom_specs checksplit2); no code or API change.
-    Published with the package's next release.
-  tom_som_dart_runtime: >-
-    Since 1.38.0: test names and comments, and one validation message's
-    comment, name the document a § cites (tom_specs secrefs1); a place's
-    positions are kept per model, not per reflection (tom_specs sompos1); no
-    API or output change. Published with the runtime's next release.
-  tom_specs_model: >-
-    Since 1.29.0: line comments in the model source name the document a §
-    of an annotation note cites (no token of the model changed, so no
-    regeneration), and two citations in doc/ moved onto the line naming
-    their document (tom_specs secrefs1); the generic G3.2–G6.2 checklists and
-    the project flow's gates check dependency changes and the Phase N.2
-    release phase todo (tom_specs rcystems7); the tooling document no longer
-    names the retired :gate-format (tom_specs checksplit2); the rules state
-    when a baseline becomes a revision entry (tom_specs checksplit2a); the
-    documentation standard names buildkit's dartdoc.coverage as the check of
-    the coverage bar (tom_specs checksplit4). Published with the model's next
-    release.
   tom_code_specs: >-
     Since 0.20.1: the README's diagram and four test names name the
     document a § cites (tom_specs secrefs1). Published with the package's
     next release.
 
 published_from:
-  tom_specs_core: {version: '0.5.10', commit: 'becaec52'}
   tom_doc_scanner: {version: '0.3.3', commit: 'becaec52'}
   tom_doc_specs: {version: '0.5.5', commit: 'becaec52'}
-  tom_specs_model: {version: '1.29.0', commit: 'c5299859'}
-  tom_som_dart_runtime: {version: '1.38.0', commit: 'c5299859'}
-  tom_som_dart_v0: {version: '1.29.0', commit: 'c5299859'}
-  tom_som_dart_scripting: {version: '0.1.1', commit: 'becaec52'}
   tom_code_specs: {version: '0.20.1', commit: 'becaec52'}
   tom_core_codespecs: {version: '0.14.6', commit: 'c5299859'}

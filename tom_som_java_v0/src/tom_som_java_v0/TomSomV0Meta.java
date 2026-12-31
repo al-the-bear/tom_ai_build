@@ -134,7 +134,7 @@ public final class TomSomV0Meta {
         n.memberName = "content";
         n.serializationOrder = 0;
         n.contentType = new SomContentTypeMeta("text", "");
-        n.contentHelp = "Introduce the acceptance framework before the must-pass, quality-gate and detailed-criteria subsections below. Cover who accepts, and on what evidence.";
+        n.contentHelp = "Introduce the acceptance framework before the must-pass, quality-gate and criteria-summary subsections below. Cover who accepts, and on what evidence.";
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         out.add(n);
       }
@@ -185,19 +185,26 @@ public final class TomSomV0Meta {
         n.children = c;
         return n;
       }));
-      out.add(metaCx("AcceptanceCriteriaList", s, AcceptanceCriteriaListNav::metaChildren, (r, c) -> {
-        SomMetaNode n = new SomMetaNode("AcceptanceCriteriaList", SomMetaKind.COMPLEX, "AcceptanceCriteriaList");
-        n.memberName = "detailedCriteria";
-        n.classSectionId = "ACRITL";
+      {
+        SomMetaNode n = new SomMetaNode("AcceptanceCriteriaSummary", SomMetaKind.LIST, "AcceptanceCriterionSummaryEntry");
+        n.memberName = "criteriaSummary";
+        n.sectionId = "ACSUM-ITEM-LST";
+        n.sectionIdPattern = "ACSUM-ITEM-xxx";
         n.serializationOrder = 5;
-        n.docComment = "Canonical, enumerated acceptance criteria (the explicit link to the list\nof record).\n\nA copy of the acceptance criteria the acceptance plan holds (the QAP-CRI\nseed; in the Quality & Acceptance Plan its root's acceptance criteria):\nit is not edited here — `deriveFields` writes it from the holder, and\nthe rendition marks it as a copy (S1, `@SameAs`).";
-        n.classDocComment = "14.2.1. Acceptance Criteria.";
-        n.detailedIn = "D10QualityAcceptancePlan";
-        n.extra = Arrays.asList(new SomMetaExtra("SameAs", metaArgs("note", "S1: the acceptance plan holds the acceptance criteria; the summary carries their copy.")));
-        n.recursive = r;
-        n.children = c;
-        return n;
-      }));
+        n.contentHelp = "Add one entry per acceptance criterion of the list of record, naming it and stating it in short.";
+        n.docComment = "The acceptance criteria in short, one entry per criterion of the list of\nrecord.\n\nThe acceptance plan holds the criteria (`ACRITL`, in the Quality &\nAcceptance Plan at its root); each entry here names one of them by\n`criterionId` and says it in a shortened form, so the summary is not a\ncopy. The list summarizes every criterion exactly once.";
+        n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria"), "connotation", "Lists every acceptance criterion in short, each naming its criterion of record.")), new SomMetaExtra("SummaryOf", metaArgs("detail", "DACEN-ITEM-LST", "match", "ACSUM.criterionId", "relation", "LinkRelation.equal", "repeats", metaArgs(), "note", "the summary names every acceptance criterion of the list of record")));
+        n.elementNode = metaCx("AcceptanceCriterionSummaryEntry", s, AcceptanceCriterionSummaryEntryNav::metaChildren, (r, c) -> {
+          SomMetaNode e = new SomMetaNode("AcceptanceCriterionSummaryEntry", SomMetaKind.COMPLEX, "AcceptanceCriterionSummaryEntry");
+          e.classSectionId = "ACSUM";
+          e.docComment = "An acceptance criterion in short (form).\n\nNames one criterion of the list of record (`DACEN-ITEM-…`) and states it\nin a shortened form; the criterion itself, its verification and evidence\nstay with the list of record.";
+          e.classDocComment = "An acceptance criterion in short (form).\n\nNames one criterion of the list of record (`DACEN-ITEM-…`) and states it\nin a shortened form; the criterion itself, its verification and evidence\nstay with the list of record.";
+          e.recursive = r;
+          e.children = c;
+          return e;
+        });
+        out.add(n);
+      }
       {
         SomMetaNode n = new SomMetaNode("AcceptanceCriteriaSummary", SomMetaKind.SECTION, "String");
         n.memberName = "acceptanceTestSummary";
@@ -230,8 +237,8 @@ public final class TomSomV0Meta {
       return new QualityGateChecklistNav(tree, path + "/qualityGateChecklist");
     }
 
-    public AcceptanceCriteriaListNav detailedCriteria() {
-      return new AcceptanceCriteriaListNav(tree, path + "/detailedCriteria");
+    public SomListMetaRef<AcceptanceCriterionSummaryEntryNav> criteriaSummary() {
+      return new SomListMetaRef<>(tree, path + "/ACSUM-ITEM-LST", (t, p) -> new AcceptanceCriterionSummaryEntryNav(t, p));
     }
 
     public SomMetaRef acceptanceTestSummary() {
@@ -268,6 +275,37 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("priority", "ImportanceBand", "Priority", false, "Qualitative priority band.", 7, java.util.List.of("critical", "high", "medium", "low")),
             new SomFormFieldMeta("status", "String", "Status (Draft, Ready, Passed, Failed, Blocked)", false, "Draft, Ready, Passed, Failed, or Blocked", 8),
             new SomFormFieldMeta("origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 9)));
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
+    }
+  }
+
+  // AcceptanceCriterionSummaryEntryNav holds the dot-notation accessors of `AcceptanceCriterionSummaryEntry` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class AcceptanceCriterionSummaryEntryNav extends SomMetaRef {
+    public AcceptanceCriterionSummaryEntryNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `AcceptanceCriterionSummaryEntry` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("AcceptanceCriterionSummaryEntry", SomMetaKind.FORM, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        n.form = new SomFormMeta(Arrays.asList(
+            new SomFormFieldMeta("criterionId", "String", "Criterion", true, "The acceptance criterion this entry summarizes — a criterion section id of the list of record (DACEN-ITEM-…)", 0, java.util.List.of(), java.util.List.of("DACEN.@sectionId")),
+            new SomFormFieldMeta("summary", "String", "Summary", false, "The criterion in short; the full statement stays with it", 1)));
         out.add(n);
       }
       return out;
@@ -24390,7 +24428,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "ACCRSU";
         n.serializationOrder = 15;
         n.docComment = "Acceptance criteria summary.";
-        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.";
+        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each\nof them with a shortened statement: one list of record, the summary\nreferring to it.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -43798,7 +43836,8 @@ public final class TomSomV0Meta {
         n.serializationOrder = 0;
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("featureId", "String", "Feature ID", true, "The feature this entry stages — a feature section id declared by the Feature Priority Register (FPE-ITEM-…)", 0, java.util.List.of(), java.util.List.of("FPE.@sectionId"))));
+            new SomFormFieldMeta("featureId", "String", "Feature ID", true, "The feature this entry stages — a feature section id declared by the Feature Priority Register (FPE-ITEM-…)", 0, java.util.List.of(), java.util.List.of("FPE.@sectionId")),
+            new SomFormFieldMeta("stage", "String", "Stage", false, "Derived from the feature's target stage (FESTAS.targetStage); change the stage at the feature, not here.", 1, java.util.List.of(), java.util.List.of("STAGE.@sectionId"))));
         out.add(n);
       }
       {
@@ -43806,7 +43845,7 @@ public final class TomSomV0Meta {
         n.memberName = "assignment";
         n.sectionId = "FSMA";
         n.serializationOrder = 1;
-        n.docComment = "The phase within its stage the feature is delivered in. The stage\nitself is the feature's (`FESTAS.targetStage`), reached through\n[content]'s `featureId`; the matrix does not restate it.";
+        n.docComment = "The phase within its stage the feature is delivered in. The stage\nitself is the feature's (`FESTAS.targetStage`); the entry's `stage` is\nits copy, derived through [content]'s `featureId`.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("stagePhase", "String", "Stage Phase", false, "Sub-phase within the stage — Alpha / Beta / GA / Full rollout", 0)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance covers scope prioritization and delivery sequencing", "ISO 21502:2020 — the guidance on project management defines scope, delivery-sequence, and stage management"), "connotation", "Captures the phase within its stage a feature is delivered in; the stage itself is held by the feature.")));
@@ -72865,7 +72904,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "PRFESU";
         n.serializationOrder = 7;
         n.docComment = "10.13.2. Selected Feature Subset.";
-        n.classDocComment = "10.13.2. Selected Feature Subset.\n\nFeatures included in the prototype.\n\nLinks: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`\nnames `PFE`, one-way.";
+        n.classDocComment = "10.13.2. Selected Feature Subset.\n\nFeatures included in the prototype.\n\nLinks: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`\nnames the feature register (`FPE`, or a requirement `FRE`), one-way — a\nfeature the prototype leaves out has no prototype feature entry to name.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -73013,7 +73052,7 @@ public final class TomSomV0Meta {
         n.docComment = "Included and excluded feature scope.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("includedFeatures", "String", "Included Features", false, "Features in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated", 0, java.util.List.of(), java.util.List.of("PFE.@sectionId")),
-            new SomFormFieldMeta("excludedFeatures", "String", "Excluded Features", false, "Features not in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated", 1, java.util.List.of(), java.util.List.of("PFE.@sectionId")),
+            new SomFormFieldMeta("excludedFeatures", "String", "Excluded Features", false, "Features not in the prototype — feature register section ids (FPE-ITEM-…), comma-separated", 1, java.util.List.of(), java.util.List.of("FPE.@sectionId", "FRE.@sectionId")),
             new SomFormFieldMeta("partialFeatures", "String", "Partial Features", false, "Features partially implemented", 2)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("ISO 9241-210:2019 — the scope of the prototype is bounded by stating which features are included, excluded, or partial"), "connotation", "The included, excluded, and partially implemented features of the prototype.")));
         out.add(n);
@@ -98301,7 +98340,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "ACCRSU";
         n.serializationOrder = 22;
         n.docComment = "11.7. Acceptance Criteria Summary.";
-        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.";
+        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each\nof them with a shortened statement: one list of record, the summary\nreferring to it.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -112785,6 +112824,16 @@ public final class TomSomV0Meta {
     }
   }
 
+  // AcceptanceCriterionSummaryEntryId holds the ID-tree accessors of `AcceptanceCriterionSummaryEntry` (SOM §8): methods
+  // named by section id (`-` → `_`), hoisted through id-less members so every
+  // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
+  // surface.
+  public static final class AcceptanceCriterionSummaryEntryId extends SomMetaRef {
+    public AcceptanceCriterionSummaryEntryId(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+  }
+
   // AcceptanceStepEntryId holds the ID-tree accessors of `AcceptanceStepEntry` (SOM §8): methods
   // named by section id (`-` → `_`), hoisted through id-less members so every
   // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
@@ -119682,8 +119731,8 @@ public final class TomSomV0Meta {
       return new SomListMetaRef<>(tree, path + "/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/qualityGateChecklist/QGCHK-ITEM-LST", (t, p) -> new QualityGateCheckEntryId(t, p));
     }
 
-    public SomListMetaRef<DeliveryAcceptanceCriterionEntryId> DACEN_ITEM_LST() {
-      return new SomListMetaRef<>(tree, path + "/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST", (t, p) -> new DeliveryAcceptanceCriterionEntryId(t, p));
+    public SomListMetaRef<AcceptanceCriterionSummaryEntryId> ACSUM_ITEM_LST() {
+      return new SomListMetaRef<>(tree, path + "/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/ACSUM-ITEM-LST", (t, p) -> new AcceptanceCriterionSummaryEntryId(t, p));
     }
 
     public SomListMetaRef<TestLevelEntryId> TSLVL_LST() {
@@ -119706,7 +119755,7 @@ public final class TomSomV0Meta {
       return new SomListMetaRef<>(tree, path + "/qualityAndAcceptanceModel/deliveryAcceptance/deliveryScope/supportDeliverables/DLVEN-ITEM-LST", (t, p) -> new DeliverableEntryId(t, p));
     }
 
-    public SomListMetaRef<DeliveryAcceptanceCriterionEntryId> DACEN_ITEM_LST_2() {
+    public SomListMetaRef<DeliveryAcceptanceCriterionEntryId> DACEN_ITEM_LST() {
       return new SomListMetaRef<>(tree, path + "/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST", (t, p) -> new DeliveryAcceptanceCriterionEntryId(t, p));
     }
 
@@ -124514,15 +124563,15 @@ public final class TomSomV0Meta {
       return new SomListMetaRef<>(tree, path + "/acceptanceCriteriaSummary/qualityGateChecklist/QGCHK-ITEM-LST", (t, p) -> new QualityGateCheckEntryId(t, p));
     }
 
-    public SomListMetaRef<DeliveryAcceptanceCriterionEntryId> DACEN_ITEM_LST() {
-      return new SomListMetaRef<>(tree, path + "/acceptanceCriteriaSummary/detailedCriteria/DACEN-ITEM-LST", (t, p) -> new DeliveryAcceptanceCriterionEntryId(t, p));
+    public SomListMetaRef<AcceptanceCriterionSummaryEntryId> ACSUM_ITEM_LST() {
+      return new SomListMetaRef<>(tree, path + "/acceptanceCriteriaSummary/ACSUM-ITEM-LST", (t, p) -> new AcceptanceCriterionSummaryEntryId(t, p));
     }
 
     public SomListMetaRef<TestLevelEntryId> TSLVL_LST() {
       return new SomListMetaRef<>(tree, path + "/testStrategy/TSLVL-LST", (t, p) -> new TestLevelEntryId(t, p));
     }
 
-    public SomListMetaRef<DeliveryAcceptanceCriterionEntryId> DACEN_ITEM_LST_2() {
+    public SomListMetaRef<DeliveryAcceptanceCriterionEntryId> DACEN_ITEM_LST() {
       return new SomListMetaRef<>(tree, path + "/acceptanceCriteria/DACEN-ITEM-LST", (t, p) -> new DeliveryAcceptanceCriterionEntryId(t, p));
     }
 

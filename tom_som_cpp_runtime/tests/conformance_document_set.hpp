@@ -650,12 +650,16 @@ static std::string ds_backfill_case(const som::SpecModel& model,
          "},\"given\":" + given + "}";
 }
 
-static const char* const kDsUamHolder =
-    "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/"
-    "acceptanceCriteria/DACEN-ITEM-LST";
-static const char* const kDsUamCopy =
-    "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/"
-    "detailedCriteria/DACEN-ITEM-LST";
+static const char* const kDsHolder = "BLU/acceptance/criteria/CRIT-ITEM-LST";
+static const char* const kDsCopy = "BLU/criteriaSummary/criteria/CRIT-ITEM-LST";
+static const char* const kDsUamSummary =
+    "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria";
+static const char* const kDsUamFeatures =
+    "SBP/deliveryTransitionAndRollout/systemStagePlan/featurePrioritization/"
+    "featurePriorityRegister";
+static const char* const kDsUamMatrix =
+    "SBP/deliveryTransitionAndRollout/systemStagePlan/featurePrioritization/"
+    "featureStageMatrix";
 
 /* The Blueprint's state after a backfill case: the `given` entry whose name
  * holds `.sbp.`, or null. */
@@ -710,10 +714,18 @@ static bool ds_blueprint_positional(const som::JsonRef& e) {
          som::specDocumentStoresJson(doc);
 }
 
-/* The acceptance criteria's copy holds its holder's ids, in its order (the
- * Dart test's `_copyInHolderOrder`). */
+/* The fixture Blueprint's acceptance criteria copy holds its holder's ids, in
+ * its order (the Dart test's `_copyInHolderOrder`): the given document named
+ * exactly `blueprint`. */
 static bool ds_copy_in_holder_order(const som::JsonRef& e) {
-  const som::JsonRef bp = ds_given_blueprint(e);
+  som::JsonRef bp = nullptr;
+  const som::JsonRef given = som::jsonGet(e, "given");
+  for (std::size_t i = 0; i < ds_len(given) && bp == nullptr; i++) {
+    const som::JsonRef g = som::jsonArrayAt(given, i);
+    const std::string* name = som::jsonAsStr(som::jsonArrayAt(g, 0));
+    if (name != nullptr && *name == "blueprint")
+      bp = som::jsonArrayAt(g, 1);
+  }
   if (bp == nullptr)
     return false;
   const som::JsonRef lists = som::jsonGet(bp, "lists");
@@ -733,8 +745,52 @@ static bool ds_copy_in_holder_order(const som::JsonRef& e) {
     }
     return out;
   };
-  const std::vector<std::string> holder = ids(kDsUamHolder);
-  return !holder.empty() && ids(kDsUamCopy) == holder;
+  const std::vector<std::string> holder = ids(kDsHolder);
+  return !holder.empty() && ids(kDsCopy) == holder;
+}
+
+/* Every feature-stage matrix entry of the real model's Blueprint carries the
+ * target stage of the feature it names (the Dart test's `_stagesDerived`). */
+static bool ds_stages_derived(const som::JsonRef& e) {
+  const som::JsonRef bp = ds_given_blueprint(e);
+  if (bp == nullptr)
+    return false;
+  const som::SpecDocument doc = ds_state_document(bp);
+  std::map<std::string, std::string> stageOf;
+  for (const std::string& f :
+       doc.listItems(std::string(kDsUamFeatures) + "/FPE-ITEM-LST")) {
+    stageOf[doc.itemSectionId(f)] = doc.formField(f + "/FESTAS", "targetStage");
+  }
+  const std::vector<std::string> rows =
+      doc.listItems(std::string(kDsUamMatrix) + "/FSM-ITEM-LST");
+  if (rows.empty())
+    return false;
+  for (const std::string& r : rows) {
+    const std::string stage = doc.formField(r + "/content", "stage");
+    const auto it = stageOf.find(doc.formField(r + "/content", "featureId"));
+    if (stage.empty() || it == stageOf.end() || stage != it->second)
+      return false;
+  }
+  return true;
+}
+
+/* The real model's acceptance-criteria summary keeps the texts it was given:
+ * each criterion's first three words, in reversed order (the Dart test's
+ * `_summaryKept`). */
+static bool ds_summary_kept(const som::JsonRef& e) {
+  const som::JsonRef bp = ds_given_blueprint(e);
+  if (bp == nullptr)
+    return false;
+  const som::SpecDocument doc = ds_state_document(bp);
+  std::vector<std::string> got;
+  for (const std::string& i :
+       doc.listItems(std::string(kDsUamSummary) + "/ACSUM-ITEM-LST")) {
+    const std::string* s = doc.formFieldOpt(i + "/content", "summary");
+    got.push_back(s != nullptr ? *s : std::string("\x01unset"));
+  }
+  const std::vector<std::string> want{"No administrator locks",
+                                      "An auditor answers", "A tenant is"};
+  return got == want;
 }
 
 /* The document of a backfill case's `expect.given` whose name holds `part`,
@@ -844,6 +900,10 @@ static std::optional<bool> ds_backfill_intent_holds(const std::string& token,
     return ds_blueprint_positional(e);
   if (token == "copyInHolderOrder")
     return ds_copy_in_holder_order(e);
+  if (token == "stagesDerived")
+    return ds_stages_derived(e);
+  if (token == "summaryKept")
+    return ds_summary_kept(e);
   return std::nullopt;
 }
 

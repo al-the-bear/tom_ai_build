@@ -285,6 +285,12 @@ SomRustGenerationResult writeSomRustProject({
 }
 
 String _cargoToml(String crateName, String runtimeRel, String version) {
+  // `[profile.dev] incremental = false` (al_the_bear diskcare5): the generated
+  // facade is ~376,000 lines, and every change left a new set of incremental
+  // files in target/debug/incremental (20 GB on one machine). The test profile
+  // inherits it. A build started from a sample sets it in its own
+  // configuration (a dependency's profile is not read there).
+  //
   // The runtime is declared in `[dependencies]` (the generated `lib.rs` uses it)
   // *and* in `[dev-dependencies]` so the committed integration test under
   // `tests/` can name `tom_som_rust_runtime` directly — a package's regular
@@ -316,5 +322,11 @@ String _cargoToml(String crateName, String runtimeRel, String version) {
       '$runtimeDep\n'
       '\n'
       '[dev-dependencies]\n'
-      '$runtimeDep\n';
+      '$runtimeDep\n'
+      '\n'
+      '# No incremental build: the crate is generated and large, and each change\n'
+      '# left another set of incremental files behind (target/ grew without\n'
+      '# limit). Its full rebuild costs little more.\n'
+      '[profile.dev]\n'
+      'incremental = false\n';
 }

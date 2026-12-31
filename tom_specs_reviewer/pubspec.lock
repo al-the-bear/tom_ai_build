@@ -235,14 +235,14 @@ packages:
       path: "../tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.38.0"
+    version: "1.40.0"
   tom_specs_core:
     dependency: "direct main"
     description:
       path: "../tom_specs_core"
       relative: true
     source: path
-    version: "0.5.10"
+    version: "0.5.11"
   vector_math:
     dependency: transitive
     description:

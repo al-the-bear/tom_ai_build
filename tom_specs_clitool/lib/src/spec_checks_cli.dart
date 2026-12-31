@@ -109,8 +109,10 @@ const Map<String, String> specChecksCommands = {
       "the requirements' coverage of the Project Idea "
       '(checks/project_idea_coverage.yaml)',
   'authorization':
-      'authorization <sbp.tomspecs.yaml> — operations, role matrix, screens '
-      'and use cases agree (checks/authorization_cross_check.yaml)',
+      'authorization <document.tomspecs.yaml>... (or --spec-root <dir>: its '
+      'documents/) — operations, role matrix, screens and use cases agree, '
+      'each list read from the document that holds it '
+      '(checks/authorization_cross_check.yaml)',
   'coverage':
       'coverage <sample.tomspecs.yaml> <sbp.tomspecs.yaml> [<old.tomspecs.yaml>] '
       '[--tsv <out.tsv>] — how much of the model the document fills '
@@ -1284,15 +1286,47 @@ int _projectIdeaCoverage(
 }
 
 int _authorization(List<String> args, String? specRoot, IOSink o, IOSink e) {
-  if (args.length != 1) throw _Usage();
-  final root = specRootOf(args[0], specRoot);
+  // The documents: the files named, else every `*.tomspecs.yaml` in the
+  // spec root's `documents/` (a document set, each list read from the
+  // document that holds it).
+  final files = [...args];
+  if (files.isEmpty) {
+    if (specRoot == null) throw _Usage();
+    final dir = Directory('$specRoot/documents');
+    if (dir.existsSync()) {
+      files.addAll(
+        [
+          for (final f in dir.listSync())
+            if (f is File && f.path.endsWith('.tomspecs.yaml')) f.path,
+        ]..sort(),
+      );
+    }
+    if (files.isEmpty) {
+      e.writeln('nothingToCheck: $specRoot/documents holds no *.tomspecs.yaml');
+      return 2;
+    }
+  }
+  final root = specRootOf(files.first, specRoot);
   final config = _checkData(root, 'authorization_cross_check.yaml');
   if (config == null) {
     throw _Usage(
       'the role model is the project\'s: $root/checks/authorization_cross_check.yaml',
     );
   }
-  final report = crossCheckAuthorization(_read(args[0]), config);
+  final report = crossCheckAuthorizationSet([
+    for (final f in files) _read(f),
+  ], config);
+  if (report.nothingToCheck) {
+    // A clean result over nothing would read like a pass.
+    e.writeln(
+      'nothingToCheck: the input holds none of the lists the checks read '
+      '(operations, screens, use cases, roles, entitlements, the role matrix)',
+    );
+    return 2;
+  }
+  o.writeln(
+    'LISTS ${[for (final x in report.sources.entries) '${x.key} from ${x.value}'].join(', ')}',
+  );
   for (final check in CrossCheckReport.checks) {
     final list = report.findings[check]!;
     o.writeln('## $check: ${list.length} finding(s)');

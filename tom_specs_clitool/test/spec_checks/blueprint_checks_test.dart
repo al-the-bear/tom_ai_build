@@ -10,9 +10,10 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:tom_som_dart_runtime/spec_checks.dart';
 
-const _dir = '$_ws/tom_uam/tom_specs/documents';
-const _phase2 = '$_ws/tom_uam/tom_specs/phase2_solution_blueprint';
-const _checks = '$_ws/tom_uam/tom_specs/checks';
+const _dir = '$_ws/tom_uam/tom_specs/releases/1.0.0/documents';
+const _phase2 =
+    '$_ws/tom_uam/tom_specs/releases/1.0.0/phase2_solution_blueprint';
+const _checks = '$_ws/tom_uam/tom_specs/releases/1.0.0/checks';
 
 /// The workspace root, from the package folder `dart test` runs in
 /// (tom_ai/ai_build/tom_specs_clitool).
@@ -66,24 +67,50 @@ void main() {
       config = _read('$_checks/authorization_cross_check.yaml');
     });
 
-    test('BCK-1.1: the Blueprint has no finding', () {
+    test('BCK-1.1: the release\'s documents of record have no finding', () {
       if (!_hasRealData) {
         return markTestSkipped(_noRealData);
       }
-      final r = crossCheckAuthorization(yaml, config);
+      // In Phase 3 the lists are the Phase 3 documents' (IFM, XDS, ISC, SAS);
+      // the Blueprint is brought level with them in Phase 3.2, so it is read
+      // only for what none of them holds.
+      final r = crossCheckAuthorizationSet([
+        yaml,
+        for (final d in ['ifm', 'xds', 'isc', 'sas'])
+          _read('$_dir/tom_uam.$d.tomspecs.yaml'),
+      ], config);
       expect(r.findings.values.expand((l) => l), isEmpty);
+      expect(r.sources['operations'], 'IFM');
+      expect(r.sources['screens'], 'XDS');
       expect(r.operations, greaterThan(150));
       expect(r.screens, greaterThan(40));
+    });
+
+    test('BCK-1.1b: the Blueprint alone agrees on checks A to H', () {
+      if (!_hasRealData) {
+        return markTestSkipped(_noRealData);
+      }
+      // Check J may still report the screens Phase 3 corrected in the XDS
+      // until Phase 3.2 brings the Blueprint level.
+      final r = crossCheckAuthorization(yaml, config);
+      expect([
+        for (final e in r.findings.entries)
+          if (e.key != 'J screen access') ...e.value,
+      ], isEmpty);
     });
 
     test('BCK-1.2: a screen missing from "Called by" is reported (F)', () {
       if (!_hasRealData) {
         return markTestSkipped(_noRealData);
       }
+      // The check reads the operation's controls reference field
+      // `callerScreens` (F12).
       final broken = _once(
         yaml,
-        '- **Called by:** UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`',
-        '- **Called by:** UC-29, UC-30; screens `PRESETS`',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS, SCREN-ITEM-APPLICATION-DETAIL',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS',
       );
       final r = crossCheckAuthorization(broken, config);
       expect(
@@ -102,9 +129,11 @@ void main() {
       // the inserted or new part is.
       final marked = _once(
         yaml,
-        '- **Called by:** UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`',
-        '- **Called by:** UC-29, UC-30; screens {~~`ROLES-GRANTS`~>`PRESETS`~~}'
-            '{--, `AUDIT`--}{++, `APPLICATION-DETAIL`++}',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS, SCREN-ITEM-APPLICATION-DETAIL',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                {~~SCREN-ITEM-ROLES-GRANTS~>SCREN-ITEM-PRESETS~~}'
+            '{--, SCREN-ITEM-AUDIT--}{++, SCREN-ITEM-APPLICATION-DETAIL++}',
       );
       final r = crossCheckAuthorization(marked, config);
       expect(
@@ -113,11 +142,47 @@ void main() {
       );
       final broken = _once(
         yaml,
-        '- **Called by:** UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`',
-        '- **Called by:** UC-29, UC-30; screens `PRESETS`{--, `APPLICATION-DETAIL`--}',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS, SCREN-ITEM-APPLICATION-DETAIL',
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS{--, SCREN-ITEM-APPLICATION-DETAIL--}',
       );
       expect(
         crossCheckAuthorization(broken, config).findings['F called by'],
+        contains(
+          'updatePreset: screen APPLICATION-DETAIL calls it, "Called by" lacks it',
+        ),
+      );
+    });
+
+    test('BCK-1.7: the controls fields are read, the "Called by" line only '
+        'where they are empty (F12)', () {
+      if (!_hasRealData) {
+        return markTestSkipped(_noRealData);
+      }
+      // The prose line alone no longer decides: `callerScreens` still names
+      // the screen.
+      final proseOnly = _once(
+        yaml,
+        '- **Called by:** UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`',
+        '- **Called by:** UC-29, UC-30; screens `PRESETS`',
+      );
+      expect(
+        crossCheckAuthorization(
+          proseOnly,
+          config,
+        ).findings['F called by']!.where((f) => f.startsWith('updatePreset')),
+        isEmpty,
+      );
+      // With both controls fields emptied the line is read.
+      final noFields = _once(
+        proseOnly,
+        'callers: |2-\n                UC-29, UC-30; screens `PRESETS`, `APPLICATION-DETAIL`\n'
+            '              callerScreens: |2-\n                SCREN-ITEM-PRESETS, SCREN-ITEM-APPLICATION-DETAIL\n',
+        "callerScreens: ''\n",
+      );
+      expect(
+        crossCheckAuthorization(noFields, config).findings['F called by'],
         contains(
           'updatePreset: screen APPLICATION-DETAIL calls it, "Called by" lacks it',
         ),

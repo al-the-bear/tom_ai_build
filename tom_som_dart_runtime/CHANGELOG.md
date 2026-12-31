@@ -1,7 +1,46 @@
 # Changelog
 
-## Unreleased
+## 1.40.0
 
+- The authorization cross-check reads a document set
+  (`crossCheckAuthorizationSet`): each list from the document that holds it,
+  a Phase 3 document before the Blueprint (operations from the Information
+  Model, screens from the Experience Design Specification, use cases from the
+  Interaction Scenarios, roles, entitlements, role matrix and step-up list
+  from the Security & Access Specification). `CrossCheckReport.sources` names
+  the document each list came from.
+- Check J (`J screen access`): every operation with an entitlement
+  requirement has a caller screen whose access admits a holder of that
+  entitlement (another access kind, or a pattern sharing the key path).
+- `CrossCheckReport.nothingToCheck`: an input holding none of the lists the
+  checks read is reported as such, never as clean.
+
+## 1.39.1
+
+- Tests on tom_specs_model 1.30.0: the real model declares no `@SameAs`
+  any more (LR4); the real-model backfill case derives the feature–stage
+  matrix's stages from its features (a lookup whose `take` place is in a
+  member section of the matched row, `FESTAS.targetStage`) and keeps the
+  acceptance-criteria summary's own words (`stagesDerived`, `summaryKept`);
+  the copy put in its holder's order is a links-fixture case
+  (`copyInHolderOrder`). `spec_model_feature_and_acceptance_test.dart`
+  (SMF-1..4) checks the three changed places of the model.
+
+## 1.39.0
+
+- The document set's `crossReferenceDangling`: a reference field whose
+  registry the document's own roots do not reach (so its instance tier passes
+  the value over) is resolved against the declarations of every document of
+  the set, ids and headlines alike, and a value no document declares is
+  reported where it stands; a place a pair gives the document alone
+  (`detailOnly`) is left to it. The validator's declaration step is shared by
+  both (`specReferenceDeclarations`, `specReferenceValues`,
+  `specRegistryScope`, kept out of the barrel). Tom UAM's finding F11
+  (tom_specs uamdep100_34).
+- `crossCheckAuthorization` reads an operation's callers from its controls:
+  the screens from `callerScreens` (the reference field) and the use cases
+  from `callers`, the preamble's "Called by" line only where they are empty
+  (F12).
 - A place's positions (`spec_place.dart`) are kept per model rather than per
   reflection: every validation makes a reflection of its own, so the second
   validation of a document walked every scope again. No output changes.

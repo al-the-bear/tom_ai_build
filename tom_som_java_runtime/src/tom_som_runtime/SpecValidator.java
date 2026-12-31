@@ -464,58 +464,9 @@ public final class SpecValidator {
     List<FormInstance> forms = resolvedForms(refl, doc);
 
     // 1. Declare.
-    Map<String, Set<String>> declared = new HashMap<>();
-    // The headlines of the entries of each `@sectionId` registry: id → headline.
-    Map<String, Map<String, String>> headlines = new HashMap<>();
-    for (FormInstance form : forms) {
-      String sectionId = form.cls.sectionId;
-      if (sectionId == null || sectionId.isEmpty()) {
-        continue;
-      }
-      for (FormFieldSpec ff : form.field.formFields) {
-        String value = typedValue(doc.formField(form.path, ff.name), ff);
-        if (value == null || value.trim().isEmpty()) {
-          continue;
-        }
-        declared
-            .computeIfAbsent(sectionId + "." + ff.name, k -> new HashSet<>())
-            .add(value.trim());
-      }
-    }
-
-    // 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
-    // The key is the *element class's* section id, not the `-LST` container's:
-    // a target names the entry, so `FRE.@sectionId` reads as "an id of some
-    // functional-requirement entry".
-    for (String listPath : new TreeSet<>(doc.listPaths())) {
-      SpecResolution listRes = refl.resolve(listPath);
-      SpecField listField = listRes == null ? null : listRes.field;
-      String pattern = listField == null ? null : listField.sectionIdPattern;
-      String stem = listField == null ? null : listField.name;
-      if (stem == null) {
-        String[] segs = listPath.split("/", -1);
-        stem = segs[segs.length - 1];
-      }
-      List<String> items = doc.listItems(listPath);
-      for (int i = 0; i < items.size(); i++) {
-        SpecResolution itemRes = refl.resolve(items.get(i));
-        SpecClass elementClass = itemRes == null ? null : itemRes.targetClass;
-        String sectionId = elementClass == null ? null : elementClass.sectionId;
-        if (sectionId == null || sectionId.isEmpty()) {
-          continue;
-        }
-        String id =
-            SpecSectionId.effectiveListItemSectionId(
-                doc.itemSectionId(items.get(i)), pattern, i + 1, stem);
-        String key = sectionId + "." + SpecSectionId.K_SECTION_ID_SLOT;
-        declared.computeIfAbsent(key, k -> new HashSet<>()).add(id);
-        String headline = doc.headline(items.get(i));
-        headlines
-            .computeIfAbsent(key, k -> new LinkedHashMap<>())
-            .put(id, SpecReviewAnnotations.applyInlineMarksText(
-                headline == null ? "" : headline, false));
-      }
-    }
+    ReferenceDeclarations decl = referenceDeclarations(refl, doc, forms);
+    Map<String, Set<String>> declared = decl.declared;
+    Map<String, Map<String, String>> headlines = decl.headlines;
 
     // The aliases of a field's `@sectionId` registries (rule 8): computed over
     // the union of its targets, so a name two of them carry names neither.
@@ -1055,6 +1006,134 @@ public final class SpecValidator {
       forms.add(new FormInstance(path, cls, res.field));
     }
     return forms;
+  }
+
+  /**
+   * What a document declares for the reference check: per registry key
+   * ({@code <SECTIONID>.<formField>} or {@code <SECTIONID>.@sectionId}) the ids
+   * its entries carry, and per {@code @sectionId} key the headline of each entry
+   * (the source of the references by name, rule 8). The instance tier resolves a
+   * document's references against its own; the document-set check against those
+   * of every document of the set.
+   */
+  static final class ReferenceDeclarations {
+    /** Registry key → the ids declared under it. */
+    final Map<String, Set<String>> declared;
+
+    /** {@code @sectionId} registry key → entry id → headline. */
+    final Map<String, Map<String, String>> headlines;
+
+    ReferenceDeclarations(
+        Map<String, Set<String>> declared, Map<String, Map<String, String>> headlines) {
+      this.declared = declared;
+      this.headlines = headlines;
+    }
+  }
+
+  /** The reference declarations of {@code doc} ({@link ReferenceDeclarations}). */
+  static ReferenceDeclarations specReferenceDeclarations(SpecReflection refl, SpecDocument doc) {
+    return referenceDeclarations(refl, doc, resolvedForms(refl, doc));
+  }
+
+  private static ReferenceDeclarations referenceDeclarations(
+      SpecReflection refl, SpecDocument doc, List<FormInstance> forms) {
+    Map<String, Set<String>> declared = new HashMap<>();
+    // The headlines of the entries of each `@sectionId` registry: id → headline.
+    Map<String, Map<String, String>> headlines = new HashMap<>();
+    for (FormInstance form : forms) {
+      String sectionId = form.cls.sectionId;
+      if (sectionId == null || sectionId.isEmpty()) {
+        continue;
+      }
+      for (FormFieldSpec ff : form.field.formFields) {
+        String value = typedValue(doc.formField(form.path, ff.name), ff);
+        if (value == null || value.trim().isEmpty()) {
+          continue;
+        }
+        declared
+            .computeIfAbsent(sectionId + "." + ff.name, k -> new HashSet<>())
+            .add(value.trim());
+      }
+    }
+
+    // 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
+    // The key is the *element class's* section id, not the `-LST` container's:
+    // a target names the entry, so `FRE.@sectionId` reads as "an id of some
+    // functional-requirement entry".
+    for (String listPath : new TreeSet<>(doc.listPaths())) {
+      SpecResolution listRes = refl.resolve(listPath);
+      SpecField listField = listRes == null ? null : listRes.field;
+      String pattern = listField == null ? null : listField.sectionIdPattern;
+      String stem = listField == null ? null : listField.name;
+      if (stem == null) {
+        String[] segs = listPath.split("/", -1);
+        stem = segs[segs.length - 1];
+      }
+      List<String> items = doc.listItems(listPath);
+      for (int i = 0; i < items.size(); i++) {
+        SpecResolution itemRes = refl.resolve(items.get(i));
+        SpecClass elementClass = itemRes == null ? null : itemRes.targetClass;
+        String sectionId = elementClass == null ? null : elementClass.sectionId;
+        if (sectionId == null || sectionId.isEmpty()) {
+          continue;
+        }
+        String id =
+            SpecSectionId.effectiveListItemSectionId(
+                doc.itemSectionId(items.get(i)), pattern, i + 1, stem);
+        String key = sectionId + "." + SpecSectionId.K_SECTION_ID_SLOT;
+        declared.computeIfAbsent(key, k -> new HashSet<>()).add(id);
+        String headline = doc.headline(items.get(i));
+        headlines
+            .computeIfAbsent(key, k -> new LinkedHashMap<>())
+            .put(id, SpecReviewAnnotations.applyInlineMarksText(
+                headline == null ? "" : headline, false));
+      }
+    }
+
+    return new ReferenceDeclarations(declared, headlines);
+  }
+
+  /**
+   * One filled reference field of a document: the form's path, its field and its
+   * value as the reference check reads it.
+   */
+  static final class ReferenceValue {
+    final String path;
+    final FormFieldSpec field;
+    final String value;
+
+    ReferenceValue(String path, FormFieldSpec field, String value) {
+      this.path = path;
+      this.field = field;
+      this.value = value;
+    }
+  }
+
+  /** Every filled reference ({@code refersTo}) form field of {@code doc}, in path order. */
+  static List<ReferenceValue> specReferenceValues(SpecReflection refl, SpecDocument doc) {
+    List<ReferenceValue> out = new ArrayList<>();
+    for (FormInstance form : resolvedForms(refl, doc)) {
+      for (FormFieldSpec ff : form.field.formFields) {
+        if (ff.refersTo.isEmpty()) {
+          continue;
+        }
+        String v = typedValue(doc.formField(form.path, ff.name), ff);
+        if (v != null && !v.trim().isEmpty()) {
+          out.add(new ReferenceValue(form.path, ff, v));
+        }
+      }
+    }
+    return out;
+  }
+
+  /** The registry section ids in scope for {@code doc} ({@link #registryScope}). */
+  static Set<String> specRegistryScope(SpecReflection refl, SpecDocument doc) {
+    return registryScope(refl, doc);
+  }
+
+  /** The section id of the registry a {@code refersTo} target names. */
+  static String specRegistrySectionId(String target) {
+    return registrySectionId(target);
   }
 
   /**

@@ -4465,9 +4465,9 @@ class TradeOffDecisionEntry extends DocSpecsSection {
 /// process/authority/scope, the must-pass criteria, and the quality-gate
 /// checklist. The full enumerated, traceable acceptance criteria are NOT
 /// re-declared here — they live in the canonical [AcceptanceCriteriaList]
-/// (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-/// explicitly via [detailedCriteria]: one list of record, the summary referring
-/// to it.
+/// (ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each
+/// of them with a shortened statement: one list of record, the summary
+/// referring to it.
 @StandardReferences(
   [
     'ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria',
@@ -4487,7 +4487,7 @@ class TradeOffDecisionEntry extends DocSpecsSection {
 class AcceptanceCriteriaSummary extends DocSpecsSection {
   @ContentHelp(
     'Introduce the acceptance framework before the must-pass, quality-gate '
-    'and detailed-criteria subsections below. Cover who accepts, and on '
+    'and criteria-summary subsections below. Cover who accepts, and on '
     'what evidence.',
   )
   @override
@@ -4571,25 +4571,71 @@ class AcceptanceCriteriaSummary extends DocSpecsSection {
   @SerializationOrder(4)
   QualityGateChecklist qualityGateChecklist = QualityGateChecklist();
 
-  /// Canonical, enumerated acceptance criteria (the explicit link to the list
-  /// of record).
+  /// The acceptance criteria in short, one entry per criterion of the list of
+  /// record.
   ///
-  /// A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
-  /// seed; in the Quality & Acceptance Plan its root's acceptance criteria):
-  /// it is not edited here — `deriveFields` writes it from the holder, and
-  /// the rendition marks it as a copy (S1, `@SameAs`).
-  @SameAs(
-    note:
-        'S1: the acceptance plan holds the acceptance criteria; the summary '
-        'carries their copy.',
+  /// The acceptance plan holds the criteria (`ACRITL`, in the Quality &
+  /// Acceptance Plan at its root); each entry here names one of them by
+  /// `criterionId` and says it in a shortened form, so the summary is not a
+  /// copy. The list summarizes every criterion exactly once.
+  @StandardReferences(
+    [
+      'ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria',
+    ],
+    'Lists every acceptance criterion in short, each naming its criterion of record.',
+  )
+  @SectionId('ACSUM-ITEM-LST')
+  @SectionIdPattern('ACSUM-ITEM-xxx')
+  @ContentHelp(
+    'Add one entry per acceptance criterion of the list of record, naming it '
+    'and stating it in short.',
+  )
+  @SummaryOf(
+    'DACEN-ITEM-LST',
+    match: 'ACSUM.criterionId',
+    relation: LinkRelation.equal,
+    note: 'the summary names every acceptance criterion of the list of record',
   )
   @SerializationOrder(5)
-  AcceptanceCriteriaList detailedCriteria = AcceptanceCriteriaList();
+  List<AcceptanceCriterionSummaryEntry> criteriaSummary = [];
 
   /// Acceptance test summary.
   @ContentHelp('Summary of acceptance test plan and expected outcomes.')
   @SerializationOrder(6)
   TextSection acceptanceTestSummary = TextSection();
+}
+
+/// An acceptance criterion in short (form).
+///
+/// Names one criterion of the list of record (`DACEN-ITEM-…`) and states it
+/// in a shortened form; the criterion itself, its verification and evidence
+/// stay with the list of record.
+@StandardReferences([
+  'ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria',
+], 'States one acceptance criterion in short, naming the criterion of record.')
+@SectionId('ACSUM')
+class AcceptanceCriterionSummaryEntry extends DocSpecsSection {
+  @Form([
+    Field(
+      'criterionId',
+      String,
+      'Criterion',
+      hint:
+          'The acceptance criterion this entry summarizes — a criterion '
+          'section id of the list of record (DACEN-ITEM-…)',
+      required: true,
+      refersTo: ['DACEN.@sectionId'],
+    ),
+    Field(
+      'summary',
+      String,
+      'Summary',
+      hint: 'The criterion in short; the full statement stays with it',
+    ),
+  ])
+  @override
+  @SerializationOrder(0)
+  String? content;
 }
 
 /// 11.7.1. Must-Pass Criteria.

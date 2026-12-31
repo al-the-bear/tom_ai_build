@@ -1,5 +1,5 @@
 /// Tom UAM's scripted checks (tom_specs spchk16) on fixtures: each check of
-/// `tom_uam/tom_specs/checks/scripted_checks.yaml` — a bundled rule set's
+/// `tom_uam/tom_specs/releases/1.0.0/checks/scripted_checks.yaml` — a bundled rule set's
 /// script with the parameters Tom UAM gives it — runs on the Meridian sample
 /// with one lead provoked, and reports it, and nothing on the clean case.
 /// Skipped when Tom UAM is not cloned beside this tool.
@@ -15,7 +15,7 @@ import 'package:tom_specs_clitool/src/spec_check_runner.dart';
 
 const _meridian =
     '../tom_som_dart_v0/documents/meridian_order_management.tomspecs.yaml';
-const _config = '../../../tom_uam/tom_specs/checks/scripted_checks.yaml';
+const _config = '../../../tom_uam/tom_specs/releases/1.0.0/checks/scripted_checks.yaml';
 
 const _ops = 'SBP/informationAndDataModel/serverOperationRegistry';
 const _entities = 'SBP/informationAndDataModel/dataModel/DAENT-ENTI-LST';

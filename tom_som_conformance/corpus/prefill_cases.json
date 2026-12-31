@@ -1202,6 +1202,10 @@
             [
               "crossSummaryMismatch",
               2
+            ],
+            [
+              "crossReferenceDangling",
+              4
             ]
           ],
           "notStartedPairs": []

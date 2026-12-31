@@ -654,6 +654,10 @@ func backfillIntentHolds(models *setModels, token string, cc setCase) (holds, kn
 		return blueprintPositional(models, e), true
 	case "copyInHolderOrder":
 		return copyInHolderOrder(e), true
+	case "stagesDerived":
+		return stagesDerived(models.t, e), true
+	case "summaryKept":
+		return summaryKept(models.t, e), true
 	case "within":
 		within, _ := cc["within"].([]any)
 		if len(changes) == 0 {
@@ -701,11 +705,30 @@ func givenBlueprintDocument(t *testing.T, e map[string]any) *som.SpecDocument {
 }
 
 const (
-	uamHolder = "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/" +
-		"acceptanceCriteria/DACEN-ITEM-LST"
-	uamCopy = "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/" +
-		"detailedCriteria/DACEN-ITEM-LST"
+	linkHolder  = "BLU/acceptance/criteria/CRIT-ITEM-LST"
+	linkCopy    = "BLU/criteriaSummary/criteria/CRIT-ITEM-LST"
+	uamSummary  = "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria"
+	uamPlan     = "SBP/deliveryTransitionAndRollout/systemStagePlan"
+	uamFeatures = uamPlan + "/featurePrioritization/featurePriorityRegister"
+	uamMatrix   = uamPlan + "/featurePrioritization/featureStageMatrix"
 )
+
+// uamCriteria are the acceptance criteria of the real-model backfill case
+// (the Dart test's `_uamCriteria`), in the holder's order.
+var uamCriteria = []string{
+	"A tenant is set up without the vendor.",
+	"An auditor answers who could do what, when.",
+	"No administrator locks the tenant out.",
+}
+
+// uamShort is a criterion in short: its first three words.
+func uamShort(text string) string {
+	words := strings.Split(text, " ")
+	if len(words) > 3 {
+		words = words[:3]
+	}
+	return strings.Join(words, " ")
+}
 
 // givenBlueprint is the Blueprint's JSON form after a backfill case.
 func givenBlueprint(e map[string]any) map[string]any {
@@ -759,10 +782,18 @@ func blueprintPositional(models *setModels, e map[string]any) bool {
 	return string(a) == string(b)
 }
 
-// copyInHolderOrder: the acceptance criteria's copy holds its holder's ids, in
-// its order (the Dart test's `_copyInHolderOrder`).
+// copyInHolderOrder: the fixture's copy holds its holder's ids, in its order
+// (the Dart test's `_copyInHolderOrder`; the given document `blueprint`).
 func copyInHolderOrder(e map[string]any) bool {
-	bp := givenBlueprint(e)
+	var bp map[string]any
+	given, _ := e["given"].([]any)
+	for _, g := range given {
+		pair := g.([]any)
+		if fmt.Sprint(pair[0]) == "blueprint" {
+			bp, _ = pair[1].(map[string]any)
+			break
+		}
+	}
 	if bp == nil {
 		return false
 	}
@@ -779,8 +810,55 @@ func copyInHolderOrder(e map[string]any) bool {
 		}
 		return out
 	}
-	holder := ids(uamHolder)
-	return len(holder) > 0 && reflect.DeepEqual(ids(uamCopy), holder)
+	holder := ids(linkHolder)
+	return len(holder) > 0 && reflect.DeepEqual(ids(linkCopy), holder)
+}
+
+// givenUamBlueprint is the real model's Blueprint after the case (its name
+// holds `.sbp.`).
+func givenUamBlueprint(t *testing.T, e map[string]any) *som.SpecDocument {
+	bp := givenBlueprint(e)
+	if bp == nil {
+		return som.NewSpecDocument()
+	}
+	return stateDocument(t, bp)
+}
+
+// stagesDerived: every feature–stage matrix entry carries the target stage
+// of the feature it names (the Dart test's `_stagesDerived`).
+func stagesDerived(t *testing.T, e map[string]any) bool {
+	bp := givenUamBlueprint(t, e)
+	stageOf := map[string]string{}
+	for _, f := range bp.ListItems(uamFeatures + "/FPE-ITEM-LST") {
+		stageOf[bp.ItemSectionIDOr(f)] = bp.FormFieldOr(f+"/FESTAS", "targetStage")
+	}
+	rows := bp.ListItems(uamMatrix + "/FSM-ITEM-LST")
+	if len(rows) == 0 {
+		return false
+	}
+	for _, r := range rows {
+		stage := bp.FormFieldOr(r+"/content", "stage")
+		want, ok := stageOf[bp.FormFieldOr(r+"/content", "featureId")]
+		if stage == "" || !ok || stage != want {
+			return false
+		}
+	}
+	return true
+}
+
+// summaryKept: the acceptance-criteria summary keeps the texts it was given,
+// in reversed order (the Dart test's `_summaryKept`).
+func summaryKept(t *testing.T, e map[string]any) bool {
+	bp := givenUamBlueprint(t, e)
+	var got []string
+	for _, i := range bp.ListItems(uamSummary + "/ACSUM-ITEM-LST") {
+		got = append(got, bp.FormFieldOr(i+"/content", "summary"))
+	}
+	var want []string
+	for i := len(uamCriteria) - 1; i >= 0; i-- {
+		want = append(want, uamShort(uamCriteria[i]))
+	}
+	return reflect.DeepEqual(got, want)
 }
 
 func testPrefillBackfill(c *checker, t *testing.T, models *setModels) {

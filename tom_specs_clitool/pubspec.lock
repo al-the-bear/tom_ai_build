@@ -613,10 +613,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_aibuild_base
-      sha256: "4977a65422d17c6f9705f570b3a230aa0069e4f13d8d02de2779f0d8045ab41b"
+      sha256: "96810b5e16d21838a546e486123fda8aa2fa5b0597981498e18d5739a9907b7c"
       url: "https://pub.dev"
     source: hosted
-    version: "0.52.1"
+    version: "0.53.1"
   tom_analyzer_shared:
     dependency: "direct main"
     description:
@@ -679,43 +679,43 @@ packages:
       path: "../tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.38.0"
+    version: "1.40.0"
   tom_som_dart_scripting:
     dependency: "direct main"
     description:
       path: "../tom_som_dart_scripting"
       relative: true
     source: path
-    version: "0.1.1"
+    version: "0.1.2"
   tom_som_dart_v0:
     dependency: "direct main"
     description:
       path: "../tom_som_dart_v0"
       relative: true
     source: path
-    version: "1.29.0"
+    version: "1.31.0"
   tom_specs_core:
     dependency: "direct main"
     description:
       path: "../tom_specs_core"
       relative: true
     source: path
-    version: "0.5.10"
+    version: "0.5.11"
   tom_specs_model:
     dependency: "direct main"
     description:
       path: "../tom_specs_model"
       relative: true
     source: path
-    version: "1.29.0"
+    version: "1.31.0"
   tom_todo_model:
     dependency: "direct main"
     description:
       name: tom_todo_model
-      sha256: "81764fef5377013680bc325c6f7dddf0ebf228a975e09585eb9dd9c1db2685c4"
+      sha256: b9f2c261b31b7ed551827c4c7b8b5844faea641f340393e0b625c33b7f3d4820
       url: "https://pub.dev"
     source: hosted
-    version: "8.2.0"
+    version: "8.6.0"
   typed_data:
     dependency: transitive
     description:

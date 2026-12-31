@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: solution-blueprint/1.29
+# Schema: solution-blueprint/1.30
 
 title-format: "# <!--[SBP]--> Solution Blueprint"
 section-types:
@@ -1469,6 +1469,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per access restriction.
+  acsum-item-lst:
+    prefix: ACSUM_ITEM_LST
+    subsection-types:
+      acsum-item:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one entry per acceptance criterion of the list of record, naming it and stating it in short."
   aprec-aprv-lst:
     prefix: APREC_APRV_LST
     subsection-types:
@@ -6509,6 +6517,12 @@ section-types:
       pattern: ^ACRSE-ACCE-.+$
       error-message: IDs of this section must match ACRSE-ACCE-xxx
     description: Add one entry per access restriction.
+  acsum-item:
+    prefix: ACSUM_ITEM_
+    pattern-check-id:
+      pattern: ^ACSUM-ITEM-.+$
+      error-message: IDs of this section must match ACSUM-ITEM-xxx
+    description: "Add one entry per acceptance criterion of the list of record, naming it and stating it in short."
   aprec-aprv:
     prefix: APREC_APRV_
     pattern-check-id:
@@ -12369,7 +12383,7 @@ section-types:
         max-count: 1
       qugach:
         max-count: 1
-      acritl:
+      acsum-item-lst:
         max-count: 1
     description: 11.7. Acceptance Criteria Summary.
   acdiov:
@@ -45964,7 +45978,7 @@ form-types:
       - fieldname: includedFeatures
         description: "Features in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated"
       - fieldname: excludedFeatures
-        description: "Features not in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated"
+        description: "Features not in the prototype — feature register section ids (FPE-ITEM-…), comma-separated"
       - fieldname: partialFeatures
         description: Features partially implemented
   pfsf-form:
@@ -47020,44 +47034,6 @@ form-types:
         description: Does failure block acceptance
       - fieldname: blockingRationale
         description: Why this check blocks
-  daced-form:
-    fields:
-      - fieldname: priority
-        description: MustPass / ShouldPass / NiceToPass — relative importance
-      - fieldname: description
-        description: Extended explanation including context and boundaries
-  dacev-form:
-    fields:
-      - fieldname: verificationMethod
-        description: Testing / Demonstration / Inspection / Analysis / Review / CertificatePresentation
-      - fieldname: verificationProcedure
-        description: Steps to verify — brief procedure description
-      - fieldname: acceptanceThreshold
-        description: "Quantitative threshold — e.g. response < 2s, uptime >= 99.9%"
-      - fieldname: measurementTool
-        description: "Tool used to measure — e.g. JMeter, Lighthouse, manual checklist"
-      - fieldname: evidenceRequired
-        description: "Documentation of proof — test report, screenshot, certificate"
-  dacet-form:
-    fields:
-      - fieldname: requirementRef
-        description: "Requirement ids, comma-separated — each is a requirement section id (FRE-REQU-… / TERQ-REQU-… / SECRQ-REQU-… / ORRQ-REQU-…)"
-      - fieldname: deliverableRef
-        description: "The linked deliverables — deliverable section ids (DLVEN-ITEM-…), comma-separated"
-      - fieldname: testScenarioRef
-        description: "The UAT scenarios that validate this criterion — test scenario section ids (TSSC-TEST-…), comma-separated; each scenario names this criterion back in its acceptanceCriterionRef"
-  daceow-form:
-    fields:
-      - fieldname: verifier
-        description: Role or person who performs verification
-      - fieldname: approver
-        description: Role or person who confirms acceptance
-  daces-form:
-    fields:
-      - fieldname: currentStatus
-        description: NotTested / Passed / Failed / Conditional / Deferred
-      - fieldname: notes
-        description: "Clarifications, exceptions, or conditions"
   dlvid-form:
     fields:
       - fieldname: category
@@ -47122,6 +47098,44 @@ form-types:
         description: Yes / No — whether release notes accompany delivery
       - fieldname: notes
         description: Additional context or special instructions
+  daced-form:
+    fields:
+      - fieldname: priority
+        description: MustPass / ShouldPass / NiceToPass — relative importance
+      - fieldname: description
+        description: Extended explanation including context and boundaries
+  dacev-form:
+    fields:
+      - fieldname: verificationMethod
+        description: Testing / Demonstration / Inspection / Analysis / Review / CertificatePresentation
+      - fieldname: verificationProcedure
+        description: Steps to verify — brief procedure description
+      - fieldname: acceptanceThreshold
+        description: "Quantitative threshold — e.g. response < 2s, uptime >= 99.9%"
+      - fieldname: measurementTool
+        description: "Tool used to measure — e.g. JMeter, Lighthouse, manual checklist"
+      - fieldname: evidenceRequired
+        description: "Documentation of proof — test report, screenshot, certificate"
+  dacet-form:
+    fields:
+      - fieldname: requirementRef
+        description: "Requirement ids, comma-separated — each is a requirement section id (FRE-REQU-… / TERQ-REQU-… / SECRQ-REQU-… / ORRQ-REQU-…)"
+      - fieldname: deliverableRef
+        description: "The linked deliverables — deliverable section ids (DLVEN-ITEM-…), comma-separated"
+      - fieldname: testScenarioRef
+        description: "The UAT scenarios that validate this criterion — test scenario section ids (TSSC-TEST-…), comma-separated; each scenario names this criterion back in its acceptanceCriterionRef"
+  daceow-form:
+    fields:
+      - fieldname: verifier
+        description: Role or person who performs verification
+      - fieldname: approver
+        description: Role or person who confirms acceptance
+  daces-form:
+    fields:
+      - fieldname: currentStatus
+        description: NotTested / Passed / Failed / Conditional / Deferred
+      - fieldname: notes
+        description: "Clarifications, exceptions, or conditions"
   acprov-form:
     fields:
       - fieldname: processDescription

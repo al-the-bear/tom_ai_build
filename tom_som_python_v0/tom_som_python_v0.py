@@ -2172,9 +2172,9 @@ class AcceptanceCriteriaSummary(SomNode):
     process/authority/scope, the must-pass criteria, and the quality-gate
     checklist. The full enumerated, traceable acceptance criteria are NOT
     re-declared here — they live in the canonical [AcceptanceCriteriaList]
-    (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-    explicitly via [detailedCriteria]: one list of record, the summary referring
-    to it.
+    (ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each
+    of them with a shortened statement: one list of record, the summary
+    referring to it.
     """
     def __init__(self, doc, path):
         super().__init__(doc, path)
@@ -2223,16 +2223,16 @@ class AcceptanceCriteriaSummary(SomNode):
     def qualityGateChecklist(self):
         return QualityGateChecklist(self.doc, f"{self.path}/qualityGateChecklist")
 
-    # Canonical, enumerated acceptance criteria (the explicit link to the list
-    # of record).
+    # The acceptance criteria in short, one entry per criterion of the list of
+    # record.
     #
-    # A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
-    # seed; in the Quality & Acceptance Plan its root's acceptance criteria):
-    # it is not edited here — `deriveFields` writes it from the holder, and
-    # the rendition marks it as a copy (S1, `@SameAs`).
+    # The acceptance plan holds the criteria (`ACRITL`, in the Quality &
+    # Acceptance Plan at its root); each entry here names one of them by
+    # `criterionId` and says it in a shortened form, so the summary is not a
+    # copy. The list summarizes every criterion exactly once.
     @property
-    def detailedCriteria(self):
-        return AcceptanceCriteriaList(self.doc, f"{self.path}/detailedCriteria")
+    def criteriaSummary(self):
+        return SomList(self.doc, f"{self.path}/ACSUM-ITEM-LST", lambda d, p: AcceptanceCriterionSummaryEntry(d, p), pattern="ACSUM-ITEM-xxx")
 
     # Acceptance test summary.
     @property
@@ -2253,6 +2253,23 @@ class AcceptanceCriterionEntry(SomNode):
     @property
     def content(self):
         return AcceptanceCriterionEntryContentForm(self.doc, f"{self.path}/content")
+
+class AcceptanceCriterionSummaryEntry(SomNode):
+    """An acceptance criterion in short (form).
+    
+    Names one criterion of the list of record (`DACEN-ITEM-…`) and states it
+    in a shortened form; the criterion itself, its verification and evidence
+    stay with the list of record.
+    """
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return AcceptanceCriterionSummaryEntryContentForm(self.doc, f"{self.path}/content")
 
 class AcceptancePlan(SomNode):
     """14.2. Acceptance Plan. Seeds → QAP."""
@@ -10454,7 +10471,7 @@ class D00SolutionBlueprint(SomNode):
     per the public-standards order of the `@StandardReferences` below.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SBP")
@@ -10581,7 +10598,7 @@ class D01CurrentLandscapeAssessment(SomNode):
     and the inventory / migration plan for the systems being replaced.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CLA")
@@ -10695,7 +10712,7 @@ class D02TargetOperatingModel(SomNode):
     cross-process analysis, exception handling, and KPIs.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TOM")
@@ -10820,7 +10837,7 @@ class D03InformationModel(SomNode):
     integrity constraints.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IFM")
@@ -11005,7 +11022,7 @@ class D04RequirementsSpecification(SomNode):
     and coverage analysis.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "RSP")
@@ -11122,7 +11139,7 @@ class D05InteractionScenarios(SomNode):
     and traceability.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ISC")
@@ -11232,7 +11249,7 @@ class D06ArchitectureTechnologySpecification(SomNode):
     and translation handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ATS")
@@ -11366,7 +11383,7 @@ class D07IntegrationInterfaceSpecification(SomNode):
     migration, operational concerns, and cross-boundary error handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IIS")
@@ -11496,7 +11513,7 @@ class D08SecurityAccessSpecification(SomNode):
     compliance framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SAS")
@@ -11623,7 +11640,7 @@ class D09ExperienceDesignSpecification(SomNode):
     mockups.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "XDS")
@@ -11762,7 +11779,7 @@ class D10QualityAcceptancePlan(SomNode):
     Full quality plan combining quality goals and the acceptance plan.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "QAP")
@@ -11932,7 +11949,7 @@ class D11DeliveryRoadmap(SomNode):
     framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "DRM")
@@ -12052,7 +12069,7 @@ class D12TransitionRolloutPlan(SomNode):
     transfer, and warranty/support.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TRP")
@@ -12197,7 +12214,7 @@ class D13CodeSpecsProjection(SomNode):
     models, the process-step interactions, and the client-side experience seed.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CGP")
@@ -12441,7 +12458,7 @@ class D14ProductReleaseManagement(SomNode):
     delivery record.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.29'
+    model_version = '1.30'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "PRM")
@@ -19830,8 +19847,8 @@ class FeatureStageMapping(SomNode):
         return FeatureStageMappingContentForm(self.doc, f"{self.path}/content")
 
     # The phase within its stage the feature is delivered in. The stage
-    # itself is the feature's (`FESTAS.targetStage`), reached through
-    # [content]'s `featureId`; the matrix does not restate it.
+    # itself is the feature's (`FESTAS.targetStage`); the entry's `stage` is
+    # its copy, derived through [content]'s `featureId`.
     @property
     def assignment(self):
         return FeatureStageMappingAssignmentForm(self.doc, f"{self.path}/FSMA")
@@ -31259,7 +31276,8 @@ class PrototypeFeatureSubset(SomNode):
     Features included in the prototype.
     
     Links: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`
-    names `PFE`, one-way.
+    names the feature register (`FPE`, or a requirement `FRE`), one-way — a
+    feature the prototype leaves out has no prototype feature entry to name.
     """
     def __init__(self, doc, path):
         super().__init__(doc, path)
@@ -47033,6 +47051,39 @@ class AcceptanceCriterionEntryContentForm(SomNode):
     @origin.setter
     def origin(self, value):
         self.doc.set_form_field(self.path, "origin", value)
+
+class AcceptanceCriterionSummaryEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def criterionId(self) -> str:
+        return self.doc.form_field(self.path, "criterionId") or ""
+
+    @criterionId.setter
+    def criterionId(self, value):
+        self.doc.set_form_field(self.path, "criterionId", value)
+
+    @property
+    def summary(self) -> str:
+        return self.doc.form_field(self.path, "summary") or ""
+
+    @summary.setter
+    def summary(self, value):
+        self.doc.set_form_field(self.path, "summary", value)
 
 class AcceptanceProcessContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
@@ -100647,6 +100698,14 @@ class FeatureStageMappingContentForm(SomNode):
     @featureId.setter
     def featureId(self, value):
         self.doc.set_form_field(self.path, "featureId", value)
+
+    @property
+    def stage(self) -> str:
+        return self.doc.form_field(self.path, "stage") or ""
+
+    @stage.setter
+    def stage(self, value):
+        self.doc.set_form_field(self.path, "stage", value)
 
 class FeatureStageMappingDependenciesForm(SomNode):
     """Generated section facade for the `dependencies` @Form section: its own content text followed by one typed member per form field."""

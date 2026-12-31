@@ -33,13 +33,15 @@ use crate::spec_place::{
     SpecSameAsBinding, SpecSectionPosition, SPEC_PLACE_KIND_CONTENT, SPEC_PLACE_KIND_FORM_FIELD,
     SPEC_PLACE_KIND_HEADLINE, SPEC_PLACE_KIND_LIST, SPEC_PLACE_KIND_SECTION_ID,
 };
+use crate::spec_reference_aliases::spec_reference_aliases;
 use crate::spec_reflection::{
     SpecReflection, SPEC_NODE_KIND_LIST_ITEM_COMPLEX, SPEC_NODE_KIND_LIST_ITEM_SCALAR,
 };
 use crate::spec_review_annotations::{apply_inline_marks_text, K_SPEC_HEADLINE_FIELD};
 use crate::spec_section_id::K_SECTION_ID_SLOT;
 use crate::spec_validator::{
-    spec_item_section_ids, spec_prose_values, spec_section_id_names, validate_document,
+    spec_item_section_ids, spec_prose_values, spec_reference_declarations, spec_reference_values,
+    spec_registry_scope, spec_registry_section_id, spec_section_id_names, validate_document,
     SpecValidationError, SPEC_VALIDATION_CODE_UNMARKABLE,
 };
 use crate::spec_value_markdown::spec_prose_references;
@@ -156,11 +158,16 @@ pub enum SpecSyncCode {
     /// document's own registries are checked by `validate_document`
     /// (`danglingProseReference`).
     CrossProseReferenceDangling,
+    /// A reference field of a document whose registry the document's own
+    /// roots do not reach (so its instance tier skips the value) names an id
+    /// no document of the set declares: a value that passes in its own
+    /// document and dangles once carried into the one holding the registry.
+    CrossReferenceDangling,
 }
 
 impl SpecSyncCode {
     /// Every code, in declaration order.
-    pub const ALL: [SpecSyncCode; 19] = [
+    pub const ALL: [SpecSyncCode; 20] = [
         SpecSyncCode::SharedValueDiffers,
         SpecSyncCode::SharedValueMissing,
         SpecSyncCode::SharedValueOnlyInBlueprint,
@@ -180,6 +187,7 @@ impl SpecSyncCode {
         SpecSyncCode::SharedValueDiffersInNotation,
         SpecSyncCode::SharedValueBlueprintSaysMore,
         SpecSyncCode::CrossProseReferenceDangling,
+        SpecSyncCode::CrossReferenceDangling,
     ];
 
     /// The code's name as the corpus writes it (`sharedValueDiffers`, …).
@@ -204,6 +212,7 @@ impl SpecSyncCode {
             SpecSyncCode::SharedValueDiffersInNotation => "sharedValueDiffersInNotation",
             SpecSyncCode::SharedValueBlueprintSaysMore => "sharedValueBlueprintSaysMore",
             SpecSyncCode::CrossProseReferenceDangling => "crossProseReferenceDangling",
+            SpecSyncCode::CrossReferenceDangling => "crossReferenceDangling",
         }
     }
 
@@ -3314,6 +3323,7 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
             }
         }
         self.cross_prose(pairs, order);
+        self.cross_references(pairs, order);
     }
 
     /// The section ids a value's prose names in another document's registries
@@ -3383,6 +3393,137 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                         format!(
                             "{} in {} names {}, which no document of the set declares",
                             where_, name, id
+                        ),
+                    );
+                }
+            }
+        }
+    }
+
+    /// The reference fields a document cannot check alone
+    /// ([`SpecSyncCode::CrossReferenceDangling`]): a `refersTo` field whose
+    /// target registries are not all in the document's scope (its instance
+    /// tier skips it), resolved against the declarations of every document of
+    /// the set, ids and headlines alike. Decidable only when every target
+    /// registry is in the scope of some document of the set; others are left
+    /// alone, and so is a place a pair gives the document alone
+    /// (`detailOnly`).
+    fn cross_references(&mut self, pairs: Option<&HashSet<String>>, order: usize) {
+        let set = self.set;
+        let names = set.names();
+        let mut scopes: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for name in &names {
+            scopes.insert(
+                name.clone(),
+                spec_registry_scope(&self.refl, &set.documents[name]),
+            );
+        }
+        let set_scope: BTreeSet<String> = scopes.values().flatten().cloned().collect();
+        let mut declared: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let mut headlines: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+        for name in &names {
+            let d = spec_reference_declarations(&self.refl, &set.documents[name]);
+            for (k, v) in d.declared {
+                declared.entry(k).or_default().extend(v);
+            }
+            for (k, v) in d.headlines {
+                headlines.entry(k).or_default().extend(v);
+            }
+        }
+        let mut alias_cache: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+        for name in &names {
+            let doc = &set.documents[name];
+            let root = set.root_of(name);
+            let pair = self
+                .refl
+                .model
+                .roots
+                .iter()
+                .find(|r| r.type_ == root)
+                .map(|r| r.section_id.clone())
+                .filter(|id| !id.is_empty())
+                .unwrap_or_else(|| name.clone());
+            if pairs.is_some_and(|p| !p.contains(&pair)) {
+                continue;
+            }
+            let own = &scopes[name];
+            // A place the model gives the document alone (`@SyncedWith`
+            // detailOnly) is the document's own, not a value of the
+            // Blueprint's registries.
+            let mut local: Vec<String> = Vec::new();
+            let mut local_fields: HashSet<String> = HashSet::new();
+            for p in set.pairs() {
+                if p.detail_root != root {
+                    continue;
+                }
+                let detail_only: Vec<String> = p
+                    .sync
+                    .as_ref()
+                    .map(|s| s.detail_only.clone())
+                    .unwrap_or_default();
+                for anchor in self.expand(doc, &p.detail_anchor) {
+                    let skip = self.places(doc, &detail_only, &anchor);
+                    local.extend(skip.prefixes);
+                    local_fields.extend(skip.fields);
+                }
+            }
+            for r in spec_reference_values(&self.refl, doc) {
+                if local_fields.contains(&format!("{}#{}", r.path, r.field.name))
+                    || set_under_any(&r.path, &local)
+                {
+                    continue;
+                }
+                let targets = &r.field.refers_to;
+                let registries: Vec<&str> = targets
+                    .iter()
+                    .map(|t| spec_registry_section_id(t))
+                    .collect();
+                if registries.iter().all(|g| own.contains(*g)) {
+                    continue; // its own tier decides
+                }
+                if !registries.iter().all(|g| set_scope.contains(*g)) {
+                    continue; // undecidable
+                }
+                let aliases = alias_cache.entry(targets.join(",")).or_insert_with(|| {
+                    let mut union = BTreeMap::new();
+                    for t in targets {
+                        if let Some(h) = headlines.get(t) {
+                            union.extend(h.iter().map(|(k, v)| (k.clone(), v.clone())));
+                        }
+                    }
+                    spec_reference_aliases(&union)
+                });
+                let mut seen: BTreeSet<String> = BTreeSet::new();
+                let mut dangling: Vec<String> = Vec::new();
+                for segment in r.value.split(',') {
+                    let id = segment.trim();
+                    if id.is_empty() || !seen.insert(id.to_string()) {
+                        continue;
+                    }
+                    if targets
+                        .iter()
+                        .any(|t| declared.get(t).is_some_and(|ids| ids.contains(id)))
+                        || aliases.contains_key(id)
+                    {
+                        continue;
+                    }
+                    dangling.push(id.to_string());
+                }
+                for id in dangling {
+                    let here = self.place_of(name, &r.path, &r.field.name, Some(id.clone()));
+                    let there = self.place_of("", "", "", Some(id.clone()));
+                    self.cross(
+                        order,
+                        SpecSyncCode::CrossReferenceDangling,
+                        &pair,
+                        here,
+                        there,
+                        format!(
+                            "form field \"{}\" in {} references \"{}\", which no document of the set declares in {}",
+                            r.field.name,
+                            name,
+                            id,
+                            targets.join(", ")
                         ),
                     );
                 }

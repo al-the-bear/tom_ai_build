@@ -39,9 +39,14 @@ from .spec_validator import (
     SpecValidationError,
     spec_item_section_ids,
     spec_prose_values,
+    spec_reference_declarations,
+    spec_reference_values,
+    spec_registry_scope,
+    spec_registry_section_id,
     spec_section_id_names,
     validate_document,
 )
+from .spec_reference_aliases import spec_reference_aliases
 from .spec_value_markdown import spec_prose_references
 
 # ---------------------------------------------------------------------------
@@ -132,6 +137,11 @@ class SpecSyncCode:
     #: document's own registries are checked by ``validate_document``
     #: (``danglingProseReference``).
     CROSS_PROSE_REFERENCE_DANGLING = "crossProseReferenceDangling"
+    #: A reference field of a document whose registry the document's own
+    #: roots do not reach (so its instance tier skips the value) names an id
+    #: no document of the set declares: a value that passes in its own
+    #: document and dangles once carried into the one holding the registry.
+    CROSS_REFERENCE_DANGLING = "crossReferenceDangling"
 
     #: Every code, in declaration order.
     ALL = (
@@ -154,6 +164,7 @@ class SpecSyncCode:
         SHARED_VALUE_DIFFERS_IN_NOTATION,
         SHARED_VALUE_BLUEPRINT_SAYS_MORE,
         CROSS_PROSE_REFERENCE_DANGLING,
+        CROSS_REFERENCE_DANGLING,
     )
 
 
@@ -2232,6 +2243,7 @@ class SpecSetCheck:
                         if ff.inverse_of is not None and not ff.inverse_of.symmetric:
                             self._cross_inverse(order, pair_id, name, doc, member, ff)
         self._cross_prose(pairs, order)
+        self._cross_references(pairs, order)
 
     def _cross_prose(self, pairs: Optional[set[str]], order: int) -> None:
         """The section ids a value's prose names in another document's
@@ -2283,6 +2295,90 @@ class SpecSetCheck:
                         self._place(None, "", value=id_),
                         f"{where} in {name} names {id_}, which no document of the "
                         "set declares",
+                    )
+
+    def _cross_references(self, pairs: Optional[set[str]], order: int) -> None:
+        """The reference fields a document cannot check alone
+        (:attr:`SpecSyncCode.CROSS_REFERENCE_DANGLING`): a ``refersTo`` field
+        whose target registries are not all in the document's scope (its
+        instance tier skips it), resolved against the declarations of every
+        document of the set, ids and headlines alike. Decidable only when
+        every target registry is in the scope of some document of the set;
+        others are left alone, and so is a place a pair gives the document
+        alone (``detailOnly``)."""
+        scopes = {
+            name: spec_registry_scope(self.refl, self.set.get(name))
+            for name in self.set.names
+        }
+        set_scope: set[str] = set()
+        for s in scopes.values():
+            set_scope |= s
+        declared: dict[str, set[str]] = {}
+        headlines: dict[str, dict[str, str]] = {}
+        for name in self.set.names:
+            d = spec_reference_declarations(self.refl, self.set.get(name))
+            for k, v in d.declared.items():
+                declared.setdefault(k, set()).update(v)
+            for k, v in d.headlines.items():
+                headlines.setdefault(k, {}).update(v)
+        alias_cache: dict[str, dict[str, str]] = {}
+        for name in self.set.names:
+            doc = self.set.get(name)
+            root = self.set.root_of(name)
+            assert doc is not None and root is not None
+            pair = next(
+                (r.section_id for r in self.refl.model.roots if r.type == root), None
+            ) or name
+            if pairs is not None and pair not in pairs:
+                continue
+            own = scopes[name]
+            # A place the model gives the document alone (`@SyncedWith`
+            # detailOnly) is the document's own, not a value of the
+            # Blueprint's registries.
+            local: list[str] = []
+            local_fields: set[str] = set()
+            for p in self.set.pairs:
+                if p.detail_root != root:
+                    continue
+                for anchor in self.expand(doc, p.detail_anchor):
+                    skip = self.places(
+                        doc, p.sync.detail_only if p.sync is not None else [], anchor
+                    )
+                    local.extend(skip.prefixes)
+                    local_fields |= skip.fields
+            for r in spec_reference_values(self.refl, doc):
+                if f"{r.path}#{r.field.name}" in local_fields or _under_any(r.path, local):
+                    continue
+                targets = list(r.field.refers_to)
+                registries = [spec_registry_section_id(t) for t in targets]
+                if all(x in own for x in registries):
+                    continue  # its own tier decides
+                if not all(x in set_scope for x in registries):
+                    continue  # undecidable
+                key = ",".join(targets)
+                aliases = alias_cache.get(key)
+                if aliases is None:
+                    union: dict[str, str] = {}
+                    for t in targets:
+                        union.update(headlines.get(t, {}))
+                    aliases = spec_reference_aliases(union)
+                    alias_cache[key] = aliases
+                seen: set[str] = set()
+                for segment in r.value.split(","):
+                    id_ = segment.strip()
+                    if not id_ or id_ in seen:
+                        continue
+                    seen.add(id_)
+                    if any(id_ in declared.get(t, ()) for t in targets) or id_ in aliases:
+                        continue
+                    self._cross(
+                        order,
+                        SpecSyncCode.CROSS_REFERENCE_DANGLING,
+                        pair,
+                        self._place(name, r.path, fld=r.field.name, value=id_),
+                        self._place(None, "", value=id_),
+                        f'form field "{r.field.name}" in {name} references "{id_}", '
+                        f"which no document of the set declares in {', '.join(targets)}",
                     )
 
     def _cross_detail(self, s: Any) -> Optional[tuple[str, SpecDocument, dict[str, str]]]:

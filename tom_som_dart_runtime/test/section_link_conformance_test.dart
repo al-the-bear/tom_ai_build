@@ -1001,7 +1001,8 @@ void main() {
       );
     });
 
-    test('LR4: the real model — S1 has one holder in each document', () {
+    test('LR4: the real model declares no copy — the acceptance-criteria '
+        'summary names its criteria instead (S1 has no binding)', () {
       final real = SpecModel.fromJson(
         jsonDecode(
               File(
@@ -1013,11 +1014,7 @@ void main() {
       );
       final refl = SpecReflection(real);
       for (final root in ['D00SolutionBlueprint', 'D10QualityAcceptancePlan']) {
-        final bindings = specSameAsBindings(refl, root);
-        expect(bindings, hasLength(1), reason: root);
-        expect(bindings.single.className, 'AcceptanceCriteriaList');
-        expect(bindings.single.problem, isNull, reason: root);
-        expect(bindings.single.copyPath, endsWith('/detailedCriteria'));
+        expect(specSameAsBindings(refl, root), isEmpty, reason: root);
       }
     });
   });
@@ -2808,20 +2805,22 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
       kase(
         'the real model: a write whose YAML reads back as itself — an '
         'element only in the Blueprint, at the head of its list, left for '
-        'the agent while the one only in the RSP comes in, the acceptance '
-        'criteria\'s copy put in its holder\'s order, every list numbered '
-        '<list>-1 … <list>-n',
+        'the agent while the one only in the RSP comes in, the feature–stage '
+        'matrix\'s stages derived from its features\' target stages, the '
+        'acceptance-criteria summary kept in its own words, every list '
+        'numbered <list>-1 … <list>-n',
         [
           'agent',
           'elementAdded',
           'derived',
           'positional',
-          'copyInHolderOrder',
+          'stagesDerived',
+          'summaryKept',
           'idempotent',
         ],
         (d) {
           _uamShapes(d);
-          _uamAcceptanceCopy(d);
+          _uamStagesAndSummary(d);
         },
         som: true,
       ),
@@ -2844,6 +2843,17 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
         null,
         som: true,
         documents: _uamInverseEnds,
+      ),
+      kase(
+        'a @SameAs copy holding its holder\'s criteria in another '
+        'order is written in its holder\'s order when the run writes '
+        '(04_sau16)',
+        ['value', 'derived', 'copyInHolderOrder', 'idempotent'],
+        (d) {
+          final bp = d['blueprint']!;
+          bp.moveListItem(model, bp.listItems(_copy).last, 0);
+          statusDone(d);
+        },
       ),
       kase('a set that agrees: nothing written, no revision entry', [
         'nothing',
@@ -3076,6 +3086,8 @@ bool _backfillIntentHolds(String token, Map<String, dynamic> c) {
     'unchanged' => jsonEncode(e['given']) == jsonEncode(c['documents']),
     'positional' => _blueprintPositional(e),
     'copyInHolderOrder' => _copyInHolderOrder(e),
+    'stagesDerived' => _stagesDerived(e),
+    'summaryKept' => _summaryKept(e),
     'within' =>
       changes.isNotEmpty &&
           changes.every(
@@ -3142,7 +3154,7 @@ String _blueprintValue(Map<String, dynamic> e, String path, String field) {
 
 bool _copyInHolderOrder(Map<String, dynamic> e) {
   final given = (e['given'] as List).cast<List>();
-  final bp = given.firstWhere((g) => '${g[0]}'.contains('.sbp.'))[1] as Map;
+  final bp = given.firstWhere((g) => '${g[0]}' == 'blueprint')[1] as Map;
   final lists = bp['lists'] as Map;
   List<String> ids(String list) {
     final spec = lists[list] as Map?;
@@ -3151,8 +3163,42 @@ bool _copyInHolderOrder(Map<String, dynamic> e) {
     return [for (final i in spec['items'] as List) '${stored[i]}'];
   }
 
-  final holder = ids(_uamHolder);
-  return holder.isNotEmpty && jsonEncode(ids(_uamCopy)) == jsonEncode(holder);
+  final holder = ids(_holder);
+  return holder.isNotEmpty && jsonEncode(ids(_copy)) == jsonEncode(holder);
+}
+
+/// The real model's Blueprint after the case.
+SpecDocument _givenUamBlueprint(Map<String, dynamic> e) {
+  final given = (e['given'] as List).cast<List>();
+  return SpecDocument()
+    ..loadJson(given.firstWhere((g) => '${g[0]}'.contains('.sbp.'))[1] as Map);
+}
+
+/// Every feature–stage matrix entry carries the target stage of the feature
+/// it names.
+bool _stagesDerived(Map<String, dynamic> e) {
+  final bp = _givenUamBlueprint(e);
+  final stageOf = {
+    for (final f in bp.listItems('$_uamFeatures/FPE-ITEM-LST'))
+      bp.itemSectionId(f): bp.formField('$f/FESTAS', 'targetStage') ?? '',
+  };
+  final rows = bp.listItems('$_uamMatrix/FSM-ITEM-LST');
+  return rows.isNotEmpty &&
+      rows.every((r) {
+        final stage = bp.formField('$r/content', 'stage') ?? '';
+        return stage.isNotEmpty &&
+            stage == stageOf[bp.formField('$r/content', 'featureId')];
+      });
+}
+
+/// The acceptance-criteria summary keeps the texts it was given.
+bool _summaryKept(Map<String, dynamic> e) {
+  final bp = _givenUamBlueprint(e);
+  return jsonEncode([
+        for (final i in bp.listItems('$_uamSummary/ACSUM-ITEM-LST'))
+          bp.formField('$i/content', 'summary'),
+      ]) ==
+      jsonEncode([for (final (_, s) in _uamCriteria.reversed) _uamShort(s)]);
 }
 
 // ---------------------------------------------------------------------------
@@ -3337,33 +3383,52 @@ void _uamShapes(Map<String, SpecDocument> d) {
 const _uamHolder =
     'SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/'
     'acceptanceCriteria/DACEN-ITEM-LST';
-const _uamCopy =
-    'SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/'
-    'detailedCriteria/DACEN-ITEM-LST';
+const _uamSummary =
+    'SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria';
+const _uamPlan = 'SBP/deliveryTransitionAndRollout/systemStagePlan';
+const _uamFeatures = '$_uamPlan/featurePrioritization/featurePriorityRegister';
+const _uamMatrix = '$_uamPlan/featurePrioritization/featureStageMatrix';
+
+/// A criterion in short: its first three words.
+String _uamShort(String text) => text.split(' ').take(3).join(' ');
+
+const _uamCriteria = [
+  ('SELF-SERVICE-TENANT', 'A tenant is set up without the vendor.'),
+  ('AUDIT-ANSWER', 'An auditor answers who could do what, when.'),
+  ('NO-LOCKOUT', 'No administrator locks the tenant out.'),
+];
 
 /// Tom UAM's Blueprint in the shape whose backfill could not be written
-/// (04_sau16): the acceptance criteria's `@SameAs` copy holds its own ids
-/// (`DACEN-ITEM-SUMMARY-*`), so `deriveFields` rewrites it from the holder —
-/// whose order is not the ids' alphabetical order —, and a requirement only
-/// the Blueprint holds sits at the head of its list, which backfill leaves
-/// for the agent while it adds the requirement only the RSP holds. Before
-/// positional numbering the result held paths its YAML does not
-/// (`DACEN-ITEM-LST-4` … for a list of three) and the copy in id order.
-void _uamAcceptanceCopy(Map<String, SpecDocument> d) {
+/// (04_sau16), with a stage plan: a requirement only the Blueprint holds sits
+/// at the head of its list, which backfill leaves for the agent while it adds
+/// the requirement only the RSP holds; the features name their target stages
+/// and the feature–stage matrix names the features without their stages,
+/// which `deriveFields` writes from each feature (DEP-33); the
+/// acceptance-criteria summary names each criterion in its own words, in
+/// another order. Before positional numbering the result held paths its YAML
+/// does not (`…-LST-4` … for a list of three).
+void _uamStagesAndSummary(Map<String, SpecDocument> d) {
   final bp = d['tom_uam.sbp.tomspecs.yaml']!;
-  const criteria = [
-    ('SELF-SERVICE-TENANT', 'A tenant is set up without the vendor.'),
-    ('AUDIT-ANSWER', 'An auditor answers who could do what, when.'),
-    ('NO-LOCKOUT', 'No administrator locks the tenant out.'),
-  ];
-  for (final (id, text) in criteria) {
+  for (final (id, text) in _uamCriteria) {
     final h = bp.addListItem(_uamHolder, sectionId: 'DACEN-ITEM-$id');
     bp.setFormField('$h/content', 'criterion', text);
   }
-  // The copy holds the same criteria in another order.
-  for (final (id, text) in criteria.reversed) {
-    final c = bp.addListItem(_uamCopy, sectionId: 'DACEN-ITEM-$id');
-    bp.setFormField('$c/content', 'criterion', text);
+  for (final (id, text) in _uamCriteria.reversed) {
+    final s = bp.addListItem('$_uamSummary/ACSUM-ITEM-LST');
+    bp.setFormField('$s/content', 'criterionId', 'DACEN-ITEM-$id');
+    bp.setFormField('$s/content', 'summary', _uamShort(text));
+  }
+  for (final s in ['STAGE-STAG-MVP', 'STAGE-STAG-GA']) {
+    bp.addListItem('$_uamPlan/STAGE-STAG-LST', sectionId: s);
+  }
+  for (final (f, stage) in [
+    ('FPE-ITEM-LOGIN', 'STAGE-STAG-MVP'),
+    ('FPE-ITEM-AUDIT', 'STAGE-STAG-GA'),
+  ]) {
+    final item = bp.addListItem('$_uamFeatures/FPE-ITEM-LST', sectionId: f);
+    bp.setFormField('$item/FESTAS', 'targetStage', stage);
+    final row = bp.addListItem('$_uamMatrix/FSM-ITEM-LST');
+    bp.setFormField('$row/content', 'featureId', f);
   }
   final only = bp.addListItem(
     '$_uamFr/FRE-REQU-LST',

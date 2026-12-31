@@ -30,7 +30,7 @@ build label for humans — never branch on it.
 
 SNAPSHOT CHECK (`checkStamp`), against a fixed clock:
   age                 : 3 days (aged: false)
-  classes  declared/actual : 1299/1299  disagrees: false
+  classes  declared/actual : 1300/1300  disagrees: false
   roots    declared/actual : 15/15  disagrees: false
   Declared-vs-actual is not redundant: the declared value is what
   the exporter recorded, the actual value is what survived to the
@@ -38,7 +38,7 @@ SNAPSHOT CHECK (`checkStamp`), against a fixed clock:
 
 SHAPE:
   document roots : 15
-  classes        : 1299
+  classes        : 1300
   container root : DocSpecsProject — the one true tree root, which is not itself a document
 
 FIELDS of D00SolutionBlueprint (15 total, first 4):
@@ -138,7 +138,7 @@ a JSON-Schema validator will not find one, because the artifact the
 schema governs is not JSON.
 
   root section id : SBP
-  section types   : 3976
+  section types   : 3978
 
   That count is large because a Solution Blueprint SEEDS the twelve
   Phase-3 documents: its own section classes ARE those documents'
@@ -228,10 +228,10 @@ and answering it means walking the model and asking the document.
   SBP.11 Solution Architecture & Techno…     0 /  2542    0%
   SBP.12 Security & Access Model             0 /  1085    0%
   SBP.13 Experience & Interface Design       0 /   488    0%
-  SBP.14 Quality & Acceptance Model          0 /   518    0%
+  SBP.14 Quality & Acceptance Model          0 /   517    0%
   SBP.15 Delivery, Transition & Rollout      0 /   372    0%
   -------------------------------------- -------------------
-  TOTAL                                      4 /  6221    0%
+  TOTAL                                      4 /  6220    0%
 
   SBP.11 offers 2542 positions because a Solution Blueprint SEEDS
   the twelve Phase-3 documents: its section classes ARE those
@@ -242,6 +242,6 @@ and answering it means walking the model and asking the document.
 
   Required-and-missing, from the schema tier, for contrast:
     1 missing required field(s) — the only gaps a validator
-    will name, out of 6217 unwritten positions.
+    will name, out of 6216 unwritten positions.
 
 That gap between the two numbers is the tool's reason to exist.

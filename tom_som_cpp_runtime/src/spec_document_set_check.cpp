@@ -13,6 +13,8 @@
 #include "spec_document_set_internal.hpp"
 #include "spec_links_validator.hpp"
 #include "spec_prose_references_internal.hpp"
+#include "spec_reference_aliases_internal.hpp"
+#include "spec_reference_declarations_internal.hpp"
 #include "spec_review_annotations.hpp"
 #include "spec_section_id.hpp"
 
@@ -1741,6 +1743,7 @@ void SpecSetCheck::crossChecks(const std::set<std::string>* pairs,
     }
   }
   crossProse(pairs, order);
+  crossReferences(pairs, order);
 }
 
 /* The section ids a value's prose names in another document's registries
@@ -1801,6 +1804,121 @@ void SpecSetCheck::crossProse(const std::set<std::string>* pairs,
               placeOf("", "", "", id),
               where + " in " + name + " names " + id +
                   ", which no document of the set declares");
+      }
+    }
+  }
+}
+
+/* The reference fields a document cannot check alone (crossReferenceDangling):
+ * a `refersTo` field whose target registries are not all in the document's
+ * scope (its instance tier skips it), resolved against the declarations of
+ * every document of the set, ids and headlines alike. Decidable only when
+ * every target registry is in the scope of some document of the set; others
+ * are left alone, and so is a place a pair gives the document alone
+ * (`detailOnly`). */
+void SpecSetCheck::crossReferences(const std::set<std::string>* pairs,
+                                   std::size_t order) {
+  const SpecDocumentSet& set = *set_;
+  const std::vector<std::string> names = set.names();
+  std::map<std::string, std::set<std::string>> scopes;
+  std::set<std::string> setScope;
+  std::map<std::string, std::set<std::string>> declared;
+  std::map<std::string, std::map<std::string, std::string>> headlines;
+  for (const std::string& name : names) {
+    const SpecDocument& doc = *set.get(name);
+    std::set<std::string> scope = specRegistryScope(refl_, doc);
+    setScope.insert(scope.begin(), scope.end());
+    scopes.emplace(name, std::move(scope));
+    const SpecReferenceDeclarations d = specReferenceDeclarations(refl_, doc);
+    for (const auto& [k, v] : d.declared)
+      declared[k].insert(v.begin(), v.end());
+    for (const auto& [k, v] : d.headlines) {
+      for (const auto& [id, headline] : v)
+        headlines[k][id] = headline;
+    }
+  }
+  std::map<std::string, std::map<std::string, std::string>> aliasCache;
+  for (const std::string& name : names) {
+    const SpecDocument& doc = *set.get(name);
+    std::string pair = name;
+    for (const SpecRoot& r : refl_.model().roots) {
+      if (r.type == set.rootOf(name)) {
+        if (!r.sectionId.empty())
+          pair = r.sectionId;
+        break;
+      }
+    }
+    if (pairs != nullptr && pairs->count(pair) == 0)
+      continue;
+    const std::set<std::string>& own = scopes.at(name);
+    // A place the model gives the document alone (`@SyncedWith` detailOnly)
+    // is the document's own, not a value of the Blueprint's registries.
+    std::vector<std::string> local;
+    std::unordered_set<std::string> localFields;
+    for (const SpecSyncPair& p : set.pairs()) {
+      if (p.detailRoot != set.rootOf(name))
+        continue;
+      for (const std::string& anchor : expand(doc, p.detailAnchor)) {
+        const SpecSetPlaces skip = places(
+            doc, p.sync ? p.sync->detailOnly : std::vector<std::string>(),
+            anchor);
+        local.insert(local.end(), skip.prefixes.begin(), skip.prefixes.end());
+        localFields.insert(skip.fields.begin(), skip.fields.end());
+      }
+    }
+    for (const SpecReferenceValue& r : specReferenceValues(refl_, doc)) {
+      if (localFields.count(r.path + "#" + r.field->name) != 0 ||
+          underAny(r.path, local)) {
+        continue;
+      }
+      const std::vector<std::string>& targets = r.field->refersTo;
+      bool allOwn = true;
+      bool allInSet = true;
+      for (const std::string& t : targets) {
+        const std::string registry = specRegistrySectionId(t);
+        if (own.count(registry) == 0)
+          allOwn = false;
+        if (setScope.count(registry) == 0)
+          allInSet = false;
+      }
+      if (allOwn)
+        continue; // its own tier decides
+      if (!allInSet)
+        continue; // undecidable
+      const std::string targetKey = join(targets, ",");
+      auto hit = aliasCache.find(targetKey);
+      if (hit == aliasCache.end()) {
+        std::map<std::string, std::string> all;
+        for (const std::string& t : targets) {
+          const auto h = headlines.find(t);
+          if (h == headlines.end())
+            continue;
+          for (const auto& [id, headline] : h->second)
+            all[id] = headline;
+        }
+        hit = aliasCache.emplace(targetKey, specReferenceAliases(all)).first;
+      }
+      const std::map<std::string, std::string>& aliases = hit->second;
+      std::set<std::string> seen;
+      for (const std::string& segment : splitOn(r.value, ',')) {
+        const std::string id = trimmed(segment);
+        if (id.empty() || !seen.insert(id).second)
+          continue;
+        bool found = aliases.count(id) != 0;
+        for (const std::string& t : targets) {
+          if (found)
+            break;
+          const auto d = declared.find(t);
+          found = d != declared.end() && d->second.count(id) != 0;
+        }
+        if (found)
+          continue;
+        cross(order, SpecSyncCode::CrossReferenceDangling, pair,
+              placeOf(name, r.path, r.field->name, id), placeOf("", "", "", id),
+              "form field \"" + r.field->name + "\" in " + name +
+                  " references \"" + id +
+                  "\", which no document of the set declares in " +
+                  join(targets, ", "));
       }
     }
   }

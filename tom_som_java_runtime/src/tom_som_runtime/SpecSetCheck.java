@@ -1695,6 +1695,7 @@ public final class SpecSetCheck {
       }
     }
     crossProse(pairs, order);
+    crossReferences(pairs, order);
   }
 
   /**
@@ -1762,6 +1763,125 @@ public final class SpecSetCheck {
               place(name, v.path, v.field, id),
               place(null, "", null, id),
               where + " in " + name + " names " + id + ", which no document of the set declares");
+        }
+      }
+    }
+  }
+
+  /**
+   * The reference fields a document cannot check alone
+   * ({@link SpecSyncCode#CROSS_REFERENCE_DANGLING}): a {@code refersTo} field
+   * whose target registries are not all in the document's scope (its instance
+   * tier skips it), resolved against the declarations of every document of the
+   * set, ids and headlines alike. Decidable only when every target registry is
+   * in the scope of some document of the set; others are left alone, and so is
+   * a place a pair gives the document alone ({@code detailOnly}).
+   */
+  private void crossReferences(Set<String> pairs, int order) {
+    Map<String, Set<String>> scopes = new HashMap<>();
+    Set<String> setScope = new HashSet<>();
+    for (String name : set.names()) {
+      Set<String> s = SpecValidator.specRegistryScope(refl, set.get(name));
+      scopes.put(name, s);
+      setScope.addAll(s);
+    }
+    Map<String, Set<String>> declared = new HashMap<>();
+    Map<String, Map<String, String>> headlines = new HashMap<>();
+    for (String name : set.names()) {
+      SpecValidator.ReferenceDeclarations d =
+          SpecValidator.specReferenceDeclarations(refl, set.get(name));
+      d.declared.forEach((k, v) -> declared.computeIfAbsent(k, x -> new HashSet<>()).addAll(v));
+      d.headlines.forEach(
+          (k, v) -> headlines.computeIfAbsent(k, x -> new java.util.LinkedHashMap<>()).putAll(v));
+    }
+    Map<String, Map<String, String>> aliasCache = new HashMap<>();
+    for (String name : set.names()) {
+      SpecDocument doc = set.get(name);
+      String pair = null;
+      for (SpecRoot r : refl.model.roots) {
+        if (r.type.equals(set.rootOf(name))) {
+          pair = r.sectionId;
+          break;
+        }
+      }
+      if (pair == null) {
+        pair = name;
+      }
+      if (pairs != null && !pairs.contains(pair)) {
+        continue;
+      }
+      Set<String> own = scopes.get(name);
+      // A place the model gives the document alone (`@SyncedWith` detailOnly)
+      // is the document's own, not a value of the Blueprint's registries.
+      List<String> local = new ArrayList<>();
+      Set<String> localFields = new HashSet<>();
+      for (SpecSyncPair p : set.pairs()) {
+        if (!p.detailRoot.equals(set.rootOf(name))) {
+          continue;
+        }
+        for (String anchor : expand(doc, p.detailAnchor)) {
+          Places skip = places(doc, p.sync != null ? p.sync.detailOnly : List.of(), anchor);
+          local.addAll(skip.prefixes);
+          localFields.addAll(skip.fields);
+        }
+      }
+      for (SpecValidator.ReferenceValue r : SpecValidator.specReferenceValues(refl, doc)) {
+        if (localFields.contains(r.path + "#" + r.field.name) || underAny(r.path, local)) {
+          continue;
+        }
+        List<String> targets = r.field.refersTo;
+        boolean allOwn = true;
+        boolean allSet = true;
+        for (String t : targets) {
+          String reg = SpecValidator.specRegistrySectionId(t);
+          allOwn &= own.contains(reg);
+          allSet &= setScope.contains(reg);
+        }
+        if (allOwn) {
+          continue; // its own tier decides
+        }
+        if (!allSet) {
+          continue; // undecidable
+        }
+        Map<String, String> aliases =
+            aliasCache.computeIfAbsent(
+                String.join(",", targets),
+                k -> {
+                  Map<String, String> union = new java.util.LinkedHashMap<>();
+                  for (String t : targets) {
+                    Map<String, String> h = headlines.get(t);
+                    if (h != null) {
+                      union.putAll(h);
+                    }
+                  }
+                  return SpecReferenceAliases.specReferenceAliases(union);
+                });
+        Set<String> seen = new HashSet<>();
+        for (String segment : r.value.split(",", -1)) {
+          String id = segment.trim();
+          if (id.isEmpty() || !seen.add(id)) {
+            continue;
+          }
+          boolean resolves = aliases.containsKey(id);
+          for (String t : targets) {
+            Set<String> ids = declared.get(t);
+            if (ids != null && ids.contains(id)) {
+              resolves = true;
+              break;
+            }
+          }
+          if (resolves) {
+            continue;
+          }
+          cross(
+              order,
+              SpecSyncCode.CROSS_REFERENCE_DANGLING,
+              pair,
+              place(name, r.path, r.field.name, id),
+              place(null, "", null, id),
+              "form field \"" + r.field.name + "\" in " + name + " references \"" + id
+                  + "\", which no document of the set declares in "
+                  + String.join(", ", targets));
         }
       }
     }

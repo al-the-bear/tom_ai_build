@@ -828,47 +828,9 @@ List<SpecValidationError> _validateReferenceInstances(
   final forms = _resolvedForms(refl, doc);
 
   // 1. Declare.
-  final declared = <String, Set<String>>{};
-  // The headlines of the entries of each `@sectionId` registry: id → headline.
-  final headlines = <String, Map<String, String>>{};
-  for (final form in forms) {
-    final sectionId = form.cls.sectionId;
-    if (sectionId == null || sectionId.isEmpty) continue;
-    for (final ff in form.field.formFields) {
-      final value = _typedValue(doc.formField(form.path, ff.name), ff);
-      if (value == null || value.trim().isEmpty) continue;
-      declared
-          .putIfAbsent('$sectionId.${ff.name}', () => <String>{})
-          .add(value.trim());
-    }
-  }
-
-  // 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
-  // The key is the *element class's* section id, not the `-LST` container's:
-  // a target names the entry, so `FRE.@sectionId` reads as "an id of some
-  // functional-requirement entry".
-  for (final listPath in doc.listPaths.toList()..sort()) {
-    final listRes = refl.resolve(listPath);
-    final pattern = listRes?.field?.sectionIdPattern;
-    final stem = listRes?.field?.name ?? listPath.split('/').last;
-    final items = doc.listItems(listPath);
-    for (var i = 0; i < items.length; i++) {
-      final elementClass = refl.resolve(items[i])?.targetClass;
-      final sectionId = elementClass?.sectionId;
-      if (sectionId == null || sectionId.isEmpty) continue;
-      final id = effectiveListItemSectionId(
-        storedId: doc.itemSectionId(items[i]),
-        pattern: pattern,
-        position: i + 1,
-        fallbackStem: stem,
-      );
-      declared
-          .putIfAbsent('$sectionId.$kSectionIdSlot', () => <String>{})
-          .add(id);
-      headlines.putIfAbsent('$sectionId.$kSectionIdSlot', () => {})[id] =
-          applyInlineMarksText(doc.headline(items[i]) ?? '', accept: false);
-    }
-  }
+  final decl = _referenceDeclarations(refl, doc, forms);
+  final declared = decl.declared;
+  final headlines = decl.headlines;
 
   // The aliases of a field's `@sectionId` registries (rule 8): computed over
   // the union of its targets, so a name two of them carry names neither.
@@ -1452,6 +1414,105 @@ List<({String path, SpecClass cls, SpecField field})> _resolvedForms(
   }
   return forms;
 }
+
+/// What [doc] declares for the reference check: per registry key
+/// (`<SECTIONID>.<formField>` or `<SECTIONID>.@sectionId`) the ids its entries
+/// carry, and per `@sectionId` key the headline of each entry (the source of
+/// the references by name, rule 8). The instance tier resolves a document's
+/// references against its own; the document-set check against those of every
+/// document of the set.
+class SpecReferenceDeclarations {
+  /// Registry key → the ids declared under it.
+  final Map<String, Set<String>> declared;
+
+  /// `@sectionId` registry key → entry id → headline.
+  final Map<String, Map<String, String>> headlines;
+
+  /// Both maps.
+  const SpecReferenceDeclarations(this.declared, this.headlines);
+}
+
+/// The reference declarations of [doc] ([SpecReferenceDeclarations]);
+/// [forms] its resolved forms, when the caller has them.
+SpecReferenceDeclarations specReferenceDeclarations(
+  SpecReflection refl,
+  SpecDocument doc,
+) => _referenceDeclarations(refl, doc, _resolvedForms(refl, doc));
+
+SpecReferenceDeclarations _referenceDeclarations(
+  SpecReflection refl,
+  SpecDocument doc,
+  List<({String path, SpecClass cls, SpecField field})> forms,
+) {
+  final declared = <String, Set<String>>{};
+  // The headlines of the entries of each `@sectionId` registry: id → headline.
+  final headlines = <String, Map<String, String>>{};
+  for (final form in forms) {
+    final sectionId = form.cls.sectionId;
+    if (sectionId == null || sectionId.isEmpty) continue;
+    for (final ff in form.field.formFields) {
+      final value = _typedValue(doc.formField(form.path, ff.name), ff);
+      if (value == null || value.trim().isEmpty) continue;
+      declared
+          .putIfAbsent('$sectionId.${ff.name}', () => <String>{})
+          .add(value.trim());
+    }
+  }
+
+  // 1b. Declare the per-item section ids under the reserved `@sectionId` slot.
+  // The key is the *element class's* section id, not the `-LST` container's:
+  // a target names the entry, so `FRE.@sectionId` reads as "an id of some
+  // functional-requirement entry".
+  for (final listPath in doc.listPaths.toList()..sort()) {
+    final listRes = refl.resolve(listPath);
+    final pattern = listRes?.field?.sectionIdPattern;
+    final stem = listRes?.field?.name ?? listPath.split('/').last;
+    final items = doc.listItems(listPath);
+    for (var i = 0; i < items.length; i++) {
+      final elementClass = refl.resolve(items[i])?.targetClass;
+      final sectionId = elementClass?.sectionId;
+      if (sectionId == null || sectionId.isEmpty) continue;
+      final id = effectiveListItemSectionId(
+        storedId: doc.itemSectionId(items[i]),
+        pattern: pattern,
+        position: i + 1,
+        fallbackStem: stem,
+      );
+      declared
+          .putIfAbsent('$sectionId.$kSectionIdSlot', () => <String>{})
+          .add(id);
+      headlines.putIfAbsent('$sectionId.$kSectionIdSlot', () => {})[id] =
+          applyInlineMarksText(doc.headline(items[i]) ?? '', accept: false);
+    }
+  }
+
+  return SpecReferenceDeclarations(declared, headlines);
+}
+
+/// One filled reference field of a document: the form's path, its field and
+/// its value as the reference check reads it.
+typedef SpecReferenceValue = ({String path, FormFieldSpec field, String value});
+
+/// Every filled reference (`refersTo`) form field of [doc], in path order.
+List<SpecReferenceValue> specReferenceValues(
+  SpecReflection refl,
+  SpecDocument doc,
+) => [
+  for (final form in _resolvedForms(refl, doc))
+    for (final ff in form.field.formFields)
+      if (ff.refersTo.isNotEmpty)
+        if (_typedValue(doc.formField(form.path, ff.name), ff) case final v?
+            when v.trim().isNotEmpty)
+          (path: form.path, field: ff, value: v),
+];
+
+/// The registry section ids in scope for [doc] (`_registryScope`): those of
+/// every class its roots reach.
+Set<String> specRegistryScope(SpecReflection refl, SpecDocument doc) =>
+    _registryScope(refl, doc);
+
+/// The section id of the registry a `refersTo` target names.
+String specRegistrySectionId(String target) => _registrySectionId(target);
 
 /// The section id part of a registry key written `<SECTIONID>.<slot>`. A key
 /// with no dot is malformed — the static tier reports it — and is treated whole

@@ -124,6 +124,7 @@ const std::vector<SpecSyncCode>& specSyncCodes() {
       SpecSyncCode::SharedValueDiffersInNotation,
       SpecSyncCode::SharedValueBlueprintSaysMore,
       SpecSyncCode::CrossProseReferenceDangling,
+      SpecSyncCode::CrossReferenceDangling,
   };
   return all;
 }
@@ -168,6 +169,8 @@ const char* specSyncCodeName(SpecSyncCode code) {
     return "sharedValueBlueprintSaysMore";
   case SpecSyncCode::CrossProseReferenceDangling:
     return "crossProseReferenceDangling";
+  case SpecSyncCode::CrossReferenceDangling:
+    return "crossReferenceDangling";
   }
   return "";
 }

@@ -112,10 +112,15 @@ enum class SpecSyncCode {
    * `[ID](<file>#ID)`) that no document of the set declares. The document's
    * own registries are checked by `validateDocument`
    * (`danglingProseReference`). */
-  CrossProseReferenceDangling
+  CrossProseReferenceDangling,
+  /* A reference field of a document whose registry the document's own roots
+   * do not reach (so its instance tier skips the value) names an id no
+   * document of the set declares: a value that passes in its own document
+   * and dangles once carried into the one holding the registry. */
+  CrossReferenceDangling
 };
 
-inline constexpr std::size_t kSpecSyncCodeCount = 19;
+inline constexpr std::size_t kSpecSyncCodeCount = 20;
 
 /* Every code, in declaration order. */
 const std::vector<SpecSyncCode>& specSyncCodes();

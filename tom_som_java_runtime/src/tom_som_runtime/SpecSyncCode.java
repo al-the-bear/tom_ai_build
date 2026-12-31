@@ -100,7 +100,14 @@ public enum SpecSyncCode {
    * document's own registries are checked by {@code validateDocument}
    * ({@code danglingProseReference}).
    */
-  CROSS_PROSE_REFERENCE_DANGLING("crossProseReferenceDangling");
+  CROSS_PROSE_REFERENCE_DANGLING("crossProseReferenceDangling"),
+  /**
+   * A reference field of a document whose registry the document's own roots do
+   * not reach (so its instance tier skips the value) names an id no document of
+   * the set declares: a value that passes in its own document and dangles once
+   * carried into the one holding the registry.
+   */
+  CROSS_REFERENCE_DANGLING("crossReferenceDangling");
 
   public final String value;
 

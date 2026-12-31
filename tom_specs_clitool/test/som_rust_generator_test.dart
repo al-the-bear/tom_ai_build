@@ -121,6 +121,9 @@ void main() {
     );
     expect(cargo, contains('license = "BSD-3-Clause"'));
     expect(cargo, contains('repository = '));
+    // No incremental build (al_the_bear diskcare5): the generated crate's
+    // incremental files made target/ grow without limit.
+    expect(cargo, contains('[profile.dev]\nincremental = false\n'));
 
     // Cargo.toml records a *relative* runtime `path` dependency (portable across
     // checkouts) that resolves back to the rust runtime crate, and pins the
