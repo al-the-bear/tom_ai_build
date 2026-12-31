@@ -1,0 +1,14 @@
+# The demo quest's todos
+# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json
+quest: demo
+created: 2026-12-01
+updated: 2026-12-01
+todos:
+  - id: only1_alöu-the-only-todo
+    title: The only todo
+    status: completed
+    notes: |+
+      Kept as written.
+
+    completed_date: 2026-12-20
+    description: The file's only todo; the schema line is its second comment line.

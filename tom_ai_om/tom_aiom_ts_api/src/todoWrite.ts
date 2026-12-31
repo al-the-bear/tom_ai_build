@@ -4,8 +4,8 @@
  * change. A write is refused when the todo changed since the caller read it. Every write reports what it changed and
  * calls the host's listener (decision DP-part-ts-api-2); the API runs no reaction itself.
  *
- * Delete and archive are moves to the file's `-deleted` / `-archived` sibling, stamped with the date; an archived
- * todo with decisions is recorded in the quest's decisions journal, in the format the workspace's tooling writes.
+ * Delete and archive are moves to the file's `-deleted` / `-archived` sibling, stamped with the date. The moved todo
+ * keeps its decisions: no decisions journal is written (the decisions are read from the todo files).
  */
 
 import * as fs from 'fs';
@@ -16,7 +16,7 @@ import { AiomFormatError, TodoRecord } from 'tom_aiom_ts';
 import { PomContext, resolvePomPath } from './context';
 import { readQuestTodos, todoFileNameOf } from './todoRead';
 import { plainEquals, TodoText, TodoTextFormatError, todoItemMap } from './todoText';
-import { yamlScalar } from './yamlLines';
+import { yamlLeadingSchemaRefOf, yamlScalar } from './yamlLines';
 import { BlockingCache, BlockingChange, sharedBlockingCache, syncBlockingAfterWrite } from './todoBlocking';
 import { writeFileAtomic } from './files';
 
@@ -61,65 +61,22 @@ export function todoRelocationRefusal(
     return null;
 }
 
-/** The decisions journal's file name for [quest]. */
-export function decisionsJournalName(quest: string): string {
-    return `decisions.${quest}.md`;
-}
-
-/** The preamble a new decisions journal starts with. */
-export function decisionsJournalHeader(quest: string): string {
-    return [
-        `# Decisions — ${quest}`,
-        '',
-        'What was decided on the todos of this quest, copied here when each todo',
-        'was archived so the reasoning outlives the todo. Only todos that reached',
-        '`completed` are recorded — one archived half-done was abandoned, not',
-        'concluded. Entries that say _(not decided)_ were archived with the',
-        'question still open.',
-        'Appended to: the newest entry is at the bottom.',
-        '',
-        '',
-    ].join('\n');
-}
-
-const inline = (text: string): string => text.replace(/\r\n/g, '\n').trim().split('\n').join('\n     ');
-
-/** One journal entry for the todo [raw] archived at [at], ending in one newline, or `''` without decisions. */
-export function decisionJournalEntry(raw: Readonly<Record<string, unknown>>, at: Date): string {
-    const decisions = Array.isArray(raw.decisions) ? (raw.decisions as Array<Record<string, unknown>>) : [];
-    if (decisions.length === 0) return '';
-    const headline = typeof raw.title === 'string' ? raw.title : '';
-    const title = (headline.trim() !== '' ? headline : typeof raw.description === 'string' ? raw.description : '').trim();
-    const heading = title === '' ? `\`${String(raw.id)}\`` : `\`${String(raw.id)}\` — ${title}`;
-    const lines = [`## ${at.toISOString()} — ${heading}`, ''];
-    decisions.forEach((d, i) => {
-        lines.push(`${i + 1}. **${String(d.summary ?? '')}**`);
-        const needed = typeof d.decision_needed === 'string' ? d.decision_needed : '';
-        if (needed.trim() !== '') lines.push(`   - **Needed:** ${inline(needed)}`);
-        const decision = typeof d.decision === 'string' ? d.decision : '';
-        lines.push(decision.trim() !== '' ? `   - **Decided:** ${inline(decision)}` : '   - **Decided:** _(not decided)_');
-    });
-    lines.push('');
-    return lines.join('\n');
-}
-
 /** A calendar date `YYYY-MM-DD` of [date] in UTC. */
 export function utcDate(date: Date): string {
     return date.toISOString().slice(0, 10);
 }
 
-/** The three files after todo [index] of [source] moves by [kind]; `targetText` and `sourceText` always. */
+/** The two files after todo [index] of [source] moves by [kind]. */
 export interface TodoRelocationPlan {
     readonly targetText: string;
     readonly sourceText: string;
-    /** The journal's text with the entry, or null when no entry is written. */
-    readonly journalText: string | null;
 }
 
 /**
- * The texts after todo [index] of [source] moves by [kind] on [date] (`YYYY-MM-DD`), the journal stamped [now].
- * [target] is the sibling's current text (null: a new sibling); [journal] the journal's (null: a new one). The sibling
- * is keyed by id, so a run again after an interruption replaces the todo there. Throws when the move is refused.
+ * The texts after todo [index] of [source] moves by [kind] on [date] (`YYYY-MM-DD`). [target] is the sibling's current
+ * text (null: a new sibling). The sibling is keyed by id: every copy of the id it holds already (a run again after an
+ * interruption, or the duplicates an older writer left) goes, and the moved todo takes the first copy's position.
+ * Throws when the move is refused.
  */
 export function planTodoRelocation(options: {
     readonly source: TodoText;
@@ -127,12 +84,10 @@ export function planTodoRelocation(options: {
     readonly index: number;
     readonly kind: TodoRelocationKind;
     readonly date: string;
-    readonly now: Date;
     readonly target?: string | null;
-    readonly journal?: string | null;
     readonly anyStatus?: boolean;
 }): TodoRelocationPlan {
-    const { source, fileName, index, kind, date, now } = options;
+    const { source, fileName, index, kind, date } = options;
     const refused = todoRelocationRefusal(source, fileName, index, kind, options.anyStatus === true);
     if (refused !== null) throw new Error(refused);
     const entry = source.entries[index];
@@ -143,33 +98,21 @@ export function planTodoRelocation(options: {
         targetText = newSibling(source, date) + block;
     } else {
         let file = TodoText.parse(options.target);
-        const existing = file.entryFor(entry.id);
-        let at = file.entries.length;
-        if (existing !== null) {
-            at = existing.index;
-            file = TodoText.parse(file.withoutTodo(existing.index));
-        }
+        const copies = file.entries.filter((e) => e.id === entry.id).map((e) => e.index);
+        const at = copies.length > 0 ? copies[0] : file.entries.length;
+        // From the last copy back, so the first copy's index still names its position.
+        for (const i of [...copies].reverse()) file = TodoText.parse(file.withoutTodo(i));
         file = TodoText.parse(file.withInsertedBlock(block, at));
         targetText = file.withFileKey('updated', date);
     }
-
-    let journalText: string | null = null;
-    const quest = journalQuest(source, fileName, index, kind);
-    if (quest !== null) {
-        journalText = (options.journal ?? decisionsJournalHeader(quest)) + decisionJournalEntry(entry.raw, now);
-    }
     const sourceText = TodoText.parse(source.withoutTodo(index)).withFileKey('updated', date);
-    return { targetText, sourceText, journalText };
+    return { targetText, sourceText };
 }
 
-function journalQuest(source: TodoText, fileName: string, index: number, kind: TodoRelocationKind): string | null {
-    const decisions = source.entries[index].raw.decisions;
-    if (kind !== 'archive' || !Array.isArray(decisions) || decisions.length === 0) return null;
-    const quest = source.quest ?? todoFileNameOf(fileName).quest;
-    return quest === null || quest === '' ? null : quest;
-}
-
-/** The header of a new todo file beside [source] on [date]: its schema line, its quest, `created`, `updated`, `todos:`. */
+/**
+ * The header of a new todo file beside [source] on [date]: its schema line (from its leading comment lines), its quest,
+ * `created`, `updated`, `todos:`.
+ */
 export function newTodoFileText(source: TodoText, date: string): string {
     return newSibling(source, date);
 }
@@ -177,7 +120,8 @@ export function newTodoFileText(source: TodoText, date: string): string {
 function newSibling(source: TodoText, date: string): string {
     const nl = source.newline;
     let out = '';
-    if (source.schemaRef !== null) out += `# yaml-language-server: $schema=${source.schemaRef}${nl}`;
+    const schema = yamlLeadingSchemaRefOf(source.text);
+    if (schema !== null) out += `# yaml-language-server: $schema=${schema}${nl}`;
     if (source.quest !== null) out += `quest: ${yamlScalar(source.quest)}${nl}`;
     out += `created: ${yamlScalar(date)}${nl}`;
     out += `updated: ${yamlScalar(date)}${nl}`;
@@ -254,6 +198,20 @@ export function readTextOrNull(filePath: string): string | null {
         return fs.readFileSync(filePath, 'utf8');
     } catch {
         return null;
+    }
+}
+
+/**
+ * Why the todo file [filePath] with [text] cannot be worked on — `<file>: <parser message>` with the line, as the
+ * parser names it — or null when it parses (or does not exist: null text).
+ */
+export function malformedTodoFile(filePath: string, text: string | null): string | null {
+    if (text === null) return null;
+    try {
+        TodoText.parse(text);
+        return null;
+    } catch (e) {
+        return `${filePath}: ${(e as Error).message}`;
     }
 }
 
@@ -484,8 +442,7 @@ export function deleteTodo(
 
 /**
  * Moves todo [id] of [filePath] to its `-archived` / `-deleted` sibling, stamped with [date] (default: [now]'s UTC
- * date); an archived todo with decisions is recorded in the quest's decisions journal. Written in the tooling's order:
- * the sibling, the journal, then the source.
+ * date). Written in the order that cannot lose a todo: the sibling, then the source.
  */
 export function relocateTodo(
     context: PomContext,
@@ -512,9 +469,8 @@ export function relocateTodo(
     const date = options.date ?? utcDate(now);
     const targetFile = todoSiblingName(file, kind);
     const targetBefore = readTextOrNull(targetFile);
-    const quest = source.quest ?? todoFileNameOf(file).quest;
-    const journalFile = quest === null ? null : path.join(path.dirname(file), decisionsJournalName(quest));
-    const journalBefore = journalFile === null ? null : readTextOrNull(journalFile);
+    const malformed = malformedTodoFile(targetFile, targetBefore);
+    if (malformed !== null) return refused('invalid', malformed, before);
     let plan: TodoRelocationPlan;
     try {
         plan = planTodoRelocation({
@@ -523,9 +479,7 @@ export function relocateTodo(
             index: entry.index,
             kind,
             date,
-            now,
             target: targetBefore,
-            journal: journalBefore,
             anyStatus: options.anyStatus,
         });
     } catch (e) {
@@ -537,14 +491,6 @@ export function relocateTodo(
     if (target.files.length === 0) return refused('check', target.error ?? 'not written', before);
     const files = [...target.files];
     const blocking = [...target.blocking];
-    if (plan.journalText !== null && journalFile !== null) {
-        try {
-            writeFileAtomic(journalFile, plan.journalText);
-        } catch (e) {
-            return { ...refused('io', `${journalFile}: ${(e as Error).message}`, before), files };
-        }
-        files.push({ path: journalFile, before: journalBefore, after: plan.journalText });
-    }
     const source2 = commitTodoText(context, file, text, plan.sourceText, (back) => back.entryFor(id) === null, options);
     return finish(
         { error: target.error ?? source2.error, files: [...files, ...source2.files], blocking: [...blocking, ...source2.blocking] },

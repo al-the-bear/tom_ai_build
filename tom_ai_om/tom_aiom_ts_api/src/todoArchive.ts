@@ -3,10 +3,11 @@
  * of todos of one file in one call, with a skip and its reason per id; archive every completed todo, delete every
  * cancelled one; restore todos from an `-archived` / `-deleted` sibling into their live file.
  *
- * Each is one splice per file: the target written first, then the decisions journal, then the source — the order that
- * cannot lose a todo (an interruption leaves it in both files, and running the move again replaces the copy in the
- * target, keyed by id). Every write is read back, keeps `blocking` in step, reports the files it changed and the todos
- * that left the live corpus, and calls the host's listener (DP-part-ts-api-2).
+ * Each is one splice per file: the target written first, then the source — the order that cannot lose a todo (an
+ * interruption leaves it in both files, and running the move again replaces the copy in the target, keyed by id). The
+ * moved todos keep their decisions; no decisions journal is written. Every write is read back, keeps `blocking` in
+ * step, reports the files it changed and the todos that left the live corpus, and calls the host's listener
+ * (DP-part-ts-api-2).
  */
 
 import * as path from 'path';
@@ -14,12 +15,11 @@ import * as path from 'path';
 import { PomContext } from './context';
 import { readQuestTodos, todoFileNameOf } from './todoRead';
 import { TodoText, todoItemMap } from './todoText';
-import { writeFileAtomic } from './files';
 import { BlockingChange } from './todoBlocking';
 import {
     absoluteTodoPath,
     commitTodoText,
-    decisionsJournalName,
+    malformedTodoFile,
     newTodoFileText,
     planTodoRelocation,
     readTextOrNull,
@@ -193,9 +193,8 @@ function moveTodos(context: PomContext, file: string, spec: MoveSpec, options: T
     const date = options.date ?? utcDate(now);
     const targetFile = todoSiblingName(file, spec.kind);
     const targetBefore = readTextOrNull(targetFile);
-    const quest = source.quest ?? sourceName.quest;
-    const journalFile = quest === null ? null : path.join(path.dirname(file), decisionsJournalName(quest));
-    const journalBefore = journalFile === null ? null : readTextOrNull(journalFile);
+    const malformed = malformedTodoFile(targetFile, targetBefore);
+    if (malformed !== null) return moveRefused('invalid', malformed, asked, `Todo file is malformed: ${targetFile}`);
 
     const wanted = spec.ids === undefined ? null : new Set(spec.ids);
     const skipped: TodoMoveSkip[] = [];
@@ -217,8 +216,6 @@ function moveTodos(context: PomContext, file: string, spec: MoveSpec, options: T
     const replaced: string[] = [];
     const retired: RetiredTodo[] = [];
     let targetText: string | null = targetBefore;
-    let journalText: string | null = journalBefore;
-    let journalChanged = false;
     try {
         for (const id of chosen) {
             source = prepared(source, id, spec.kind, date, options);
@@ -231,16 +228,11 @@ function moveTodos(context: PomContext, file: string, spec: MoveSpec, options: T
             }
             if (targetText !== null && TodoText.parse(targetText).entryFor(id) !== null) replaced.push(id);
             const plan = planTodoRelocation({
-                source, fileName: file, index: entry.index, kind: spec.kind, date, now,
-                target: targetText, journal: journalText, anyStatus: true,
+                source, fileName: file, index: entry.index, kind: spec.kind, date, target: targetText, anyStatus: true,
             });
             const leaving = retiredTodoOf(file, entry.raw, spec.kind);
             if (leaving !== null) retired.push(leaving);
             targetText = plan.targetText;
-            if (plan.journalText !== null) {
-                journalText = plan.journalText;
-                journalChanged = true;
-            }
             source = TodoText.parse(plan.sourceText);
             moved.push(id);
         }
@@ -256,18 +248,6 @@ function moveTodos(context: PomContext, file: string, spec: MoveSpec, options: T
     }
     const files = [...target.files];
     const blocking = [...target.blocking];
-    if (journalChanged && journalFile !== null && journalText !== null) {
-        try {
-            writeFileAtomic(journalFile, journalText);
-            files.push({ path: journalFile, before: journalBefore, after: journalText });
-        } catch (e) {
-            const result: TodoMoveResult = {
-                ...base, ok: false, code: 'io', error: `${journalFile}: ${(e as Error).message}`, files, blocking, retired: [],
-            };
-            options.listener?.(result);
-            return result;
-        }
-    }
     const written = commitTodoText(context, file, text, source.text, (back) => moved.every((id) => back.entryFor(id) === null), options);
     files.push(...written.files);
     blocking.push(...written.blocking);

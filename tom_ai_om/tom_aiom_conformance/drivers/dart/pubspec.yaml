@@ -21,7 +21,7 @@ dependencies:
     path: ../../../../../basics@api_migration/tom_aibuild_base
   # The reference of the todo cases (DP-part-generated-models-3): the
   # published item model and todo file codec.
-  tom_todo_model: ^8.3.0
+  tom_todo_model: ^8.4.0
   yaml: ^3.1.2
 
 dev_dependencies:

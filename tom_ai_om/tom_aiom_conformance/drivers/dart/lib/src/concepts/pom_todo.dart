@@ -142,7 +142,6 @@ class _PomTodoDocument implements ConceptDocument {
     })();
     _written = switch (value['write'] ?? 'source') {
       'sibling' => plan.targetText,
-      'journal' => plan.journalText ?? '',
       _ => plan.sourceText,
     };
   }

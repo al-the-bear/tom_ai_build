@@ -2,7 +2,7 @@
  * The `todo` concept (`*.todo.yaml`, the POM) on the TypeScript side: read with tom_aiom_ts_api's `parseTodoFile`,
  * written with its text splice (`TodoText`, `planTodoRelocation`). The edits mean what the Dart driver's mean (see
  * the suite's README): `set`, `remove` and `append` on a todo's key or a file key; `addNote`, `addBlockedBy`,
- * `moveProcess`; `archive` and `delete`, which write the file `value.write` names (`source`, `sibling`, `journal`).
+ * `moveProcess`; `archive` and `delete`, which write the file `value.write` names (`source`, `sibling`).
  */
 
 import { parseTodoFile, planTodoRelocation, TodoText, todoFileJson, todoItemMap } from 'tom_aiom_ts_api';
@@ -76,11 +76,9 @@ class TodoDocument implements ConceptDocument {
             index,
             kind: edit.op === 'archive' ? 'archive' : 'delete',
             date: date.slice(0, 10),
-            // A date or a time without an offset is read as UTC, as the Dart driver reads it.
-            now: new Date(/[zZ]|[+-]\d\d:\d\d$/.test(date) ? date : `${date.length === 10 ? `${date}T00:00:00` : date}Z`),
         });
         const write = value.write ?? 'source';
-        this.written = write === 'sibling' ? plan.targetText : write === 'journal' ? plan.journalText ?? '' : plan.sourceText;
+        this.written = write === 'sibling' ? plan.targetText : plan.sourceText;
     }
 }
 

@@ -85,12 +85,13 @@ test('AIOMTSAPI-AR-1: archiveTodos moves completed todos in one call, with a ski
     assert.deepEqual(ids(ctx, archived('qa')), ['a1', 'a3', 'w1']);
     assert.equal(entry(ctx, archived('qa'), 'a1')?.archived, '2026-12-30');
     assert.equal(r.targetFile, path.join(ctx.aiFolder, archived('qa')));
-    assert.ok(read(ctx, 'quests/qa/decisions.qa.md').includes('`a3` — T a3'), 'a decided todo is journalled');
+    assert.deepEqual(entry(ctx, archived('qa'), 'a3')?.decisions, [{ summary: 'S', decision: '(a)' }], 'its decisions go along');
+    assert.equal(fs.existsSync(path.join(ctx.aiFolder, 'quests/qa/decisions.qa.md')), false, 'no decisions journal');
     assert.deepEqual(r.retired.map((t) => [t.quest, t.id, t.kind, t.processes.length]), [
         ['qa', 'a1', 'archived', 1], ['qa', 'a3', 'archived', 0], ['qa', 'w1', 'archived', 0],
     ]);
     assert.equal(reports.length, 1, 'one report for the whole move');
-    assert.deepEqual(r.files.map((f) => path.basename(f.path)), ['todos-archived.qa.todo.yaml', 'decisions.qa.md', 'todos.qa.todo.yaml']);
+    assert.deepEqual(r.files.map((f) => path.basename(f.path)), ['todos-archived.qa.todo.yaml', 'todos.qa.todo.yaml']);
 });
 
 test('AIOMTSAPI-AR-2: anyStatus, last_answer dropped and an undated completion dated; a re-run replaces in place', () => {

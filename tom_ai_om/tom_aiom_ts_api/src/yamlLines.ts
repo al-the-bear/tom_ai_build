@@ -85,7 +85,8 @@ function yamlValue(value: unknown, indent: number, nl: string): string {
     if (value === null || value === undefined) return ` null${nl}`;
     if (typeof value === 'string') {
         if (!literalBlock(value)) return ` ${yamlScalar(value)}${nl}`;
-        const chomp = value.endsWith('\n') ? '' : '-';
+        // Strip (`|-`) without a final line break, clip (`|`) with one, keep (`|+`) with blank lines after it.
+        const chomp = value.endsWith('\n\n') ? '+' : value.endsWith('\n') ? '' : '-';
         const body = value.endsWith('\n') ? value.slice(0, -1) : value;
         let out = ` |${chomp}${nl}`;
         for (const line of body.split('\n')) {
@@ -130,4 +131,21 @@ const schemaComment = /^#\s*yaml-language-server:\s*\$schema=(\S+)/m;
 /** The schema [text] names in a `# yaml-language-server: $schema=` comment, or null when it names none. */
 export function yamlSchemaRefOf(text: string): string | null {
     return schemaComment.exec(text)?.[1] ?? null;
+}
+
+const schemaLine = /^#\s*yaml-language-server:\s*\$schema=(\S+)/;
+
+/**
+ * The schema a `# yaml-language-server: $schema=` comment names among the leading comment lines of [text] (before its
+ * first YAML line), or null: a schema comment further down is no header a new sibling takes over.
+ */
+export function yamlLeadingSchemaRefOf(text: string): string | null {
+    for (const raw of text.split('\n')) {
+        const line = raw.replace(/\r$/, '');
+        if (line.trim() === '') continue;
+        if (!line.startsWith('#')) return null;
+        const m = schemaLine.exec(line);
+        if (m !== null) return m[1];
+    }
+    return null;
 }

@@ -81,10 +81,17 @@ function lineEndAfter(text: string, offset: number): number {
     return nl === -1 ? text.length : nl + 1;
 }
 
-/** The last offset a value occupies: a block scalar runs on over the blank lines after it; they are not its. */
+/** A block scalar header with keep chomping (`|+`, `>+`, `|2+`, `|+2`): its trailing blank lines are its content. */
+const keepHeader = /^[|>](?:[1-9]?\+|\+[1-9])/;
+
+/**
+ * The last offset a value occupies: a block scalar runs on over the blank lines after it; they are not its — unless
+ * it keeps them (keep chomping), when they are its last lines.
+ */
 function contentEnd(text: string, key: unknown, value: unknown): number {
     let end = value === null || value === undefined ? endOf(key) : endOf(value);
     if (end <= endOf(key)) return endOf(key);
+    if (isScalar(value) && keepHeader.test(text.slice(startOf(value), startOf(value) + 3))) return end;
     while (end > 0 && ' \t\r\n'.includes(text[end - 1])) end--;
     return end;
 }
@@ -168,7 +175,8 @@ export class TodoText {
     /** Parses [text]; throws a TodoTextFormatError when it is not a todo file at all. */
     static parse(text: string): TodoText {
         const doc = parseDocument(text, { uniqueKeys: true });
-        if (doc.errors.length > 0) throw new TodoTextFormatError(doc.errors[0].message);
+        // The parser's first line names the problem and its line; the code frame under it is left out.
+        if (doc.errors.length > 0) throw new TodoTextFormatError(doc.errors[0].message.split('\n')[0].replace(/:$/, ''));
         const root = doc.contents;
         if (!isMap(root)) throw new TodoTextFormatError('A todo file is a mapping with a "todos" list.');
         const plain = (doc.toJS({ maxAliasCount: -1 }) ?? {}) as Record<string, unknown>;
@@ -317,10 +325,24 @@ export class TodoText {
         return this.text.slice(0, offset) + body + this.text.slice(offset);
     }
 
-    /** The text with item [index] removed; the comment lines around it stay. */
+    /**
+     * The text with item [index] removed; the comment lines around it stay. The last todo leaves `todos: []`, so the
+     * file still holds a list.
+     */
     withoutTodo(index: number): string {
         const entry = this.entries[index];
-        return this.text.slice(0, entry.lineStart) + this.text.slice(entry.end);
+        const without = this.text.slice(0, entry.lineStart) + this.text.slice(entry.end);
+        if (this.entries.length > 1) return without;
+        const todosPair = this.root.items.find((p) => keyName(p) === 'todos') as Pair;
+        const keyLine = lineStart(this.text, startOf(todosPair.key));
+        const value = todosPair.value as YAMLSeq;
+        if (value.flow === true || entry.lineStart < lineEndAfter(this.text, endOf(todosPair.key))) {
+            // A flow list, or an item on the key's own line: the whole value becomes `[]`.
+            const end = lineEndAfter(this.text, contentEnd(this.text, todosPair.key, value));
+            return `${this.text.slice(0, keyLine)}${' '.repeat(startOf(todosPair.key) - keyLine)}todos: []${this.newline}${this.text.slice(end)}`;
+        }
+        const colon = this.text.indexOf(':', endOf(todosPair.key)) + 1;
+        return `${without.slice(0, colon)} []${without.slice(colon)}`;
     }
 
     /** Item [index]'s own text, dash line to last line. */

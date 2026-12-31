@@ -160,7 +160,7 @@ test('AIOMTSAPI-WR-3: create checks the id against the pattern and every id of t
     assert.ok(read(ctx, 'quests/demo/issues.demo.todo.yaml').startsWith('todos:\n  - id: AB-alßtxy\n'), 'a new file');
 });
 
-test('AIOMTSAPI-WR-4: archive and delete move the todo to the stamped sibling; an archived decision is journalled', () => {
+test('AIOMTSAPI-WR-4: archive and delete move the todo to the stamped sibling, its decisions with it; no journal', () => {
     const ctx = workspace();
     const now = new Date('2026-12-30T00:00:00Z');
     assert.equal(archiveTodo(ctx, OWN, 'a1_alöu-first', { now }).code, 'refused', 'only a completed todo is archived');
@@ -168,22 +168,22 @@ test('AIOMTSAPI-WR-4: archive and delete move the todo to the stamped sibling; a
 
     const archived = archiveTodo(ctx, OWN, 'a2_alöu-second', { now });
     assert.equal(archived.ok, true, archived.error);
-    assert.equal(archived.files.length, 3);
+    assert.equal(archived.files.length, 2, 'the sibling and the source, no journal');
     assert.equal(archived.after?.archived, '2026-12-30');
     const sibling = read(ctx, 'quests/demo/todos-archived.demo.todo.yaml');
     assert.ok(sibling.startsWith('# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json\nquest: demo\n'));
     assert.ok(sibling.includes('    archived: "2026-12-30"\n'));
     assert.ok(!read(ctx, OWN).includes('a2_alöu-second'));
     assert.ok(read(ctx, OWN).includes('updated: "2026-12-30"'));
-    const journal = read(ctx, 'quests/demo/decisions.demo.md');
-    assert.ok(journal.startsWith('# Decisions — demo\n'));
-    assert.ok(journal.includes('## 2026-12-30T00:00:00.000Z — `a2_alöu-second` — Second\n\n1. **Which**\n   - **Needed:** (a) or (b)\n   - **Decided:** (a)\n'));
+    assert.deepEqual(archived.after?.decisions, [{ summary: 'Which', decision_needed: '(a) or (b)', decision: '(a)' }]);
+    assert.equal(fs.existsSync(path.join(ctx.aiFolder, 'quests/demo/decisions.demo.md')), false, 'no decisions journal');
 
     const deleted = deleteTodo(ctx, OWN, 'a1_alöu-first', { now });
     assert.equal(deleted.ok, true, deleted.error);
-    assert.equal(deleted.files.length, 2, 'no journal for a deleted todo');
+    assert.equal(deleted.files.length, 2);
     assert.ok(read(ctx, 'quests/demo/todos-deleted.demo.todo.yaml').includes('    deleted: "2026-12-30"\n'));
     assert.equal(TodoText.parse(read(ctx, OWN)).entries.length, 0);
+    assert.match(read(ctx, OWN), /\ntodos: \[\]\n/, 'the last todo leaves an empty list');
 
     assert.equal(todoSiblingName('/x/todos.q.todo.yaml', 'archive'), '/x/todos-archived.q.todo.yaml');
     const again = archiveTodo(ctx, 'quests/demo/todos-archived.demo.todo.yaml', 'a2_alöu-second', { now });

@@ -557,9 +557,9 @@
       "description": "archive a completed todo: the sibling afterwards"
     },
     {
-      "id": "todo-edit-archive-journal",
+      "id": "todo-edit-archive-one-sibling",
       "op": "edit",
-      "fixture": "pom/todo/edge-relocation.todo.yaml",
+      "fixture": "pom/todo/edge-relocation-one.todo.yaml",
       "edits": [
         {
           "op": "archive",
@@ -567,12 +567,44 @@
           "value": {
             "date": "2026-12-30",
             "fileName": "todos.demo.todo.yaml",
-            "write": "journal"
+            "write": "sibling"
           }
         }
       ],
-      "expected": "pom/todo/edge-relocation.archive-journal.md",
-      "description": "archive a completed todo: the journal afterwards"
+      "expected": "pom/todo/edge-relocation-one.archive-sibling.yaml",
+      "description": "archive into a new sibling: the schema line of the source's leading comments is its first line"
+    },
+    {
+      "id": "todo-edit-archive-one-source",
+      "op": "edit",
+      "fixture": "pom/todo/edge-relocation-one.todo.yaml",
+      "edits": [
+        {
+          "op": "archive",
+          "path": "/todos/0",
+          "value": {
+            "date": "2026-12-30",
+            "fileName": "todos.demo.todo.yaml",
+            "write": "source"
+          }
+        }
+      ],
+      "expected": "pom/todo/edge-relocation-one.archive-source.yaml",
+      "description": "archive the last todo: the source keeps an empty list, todos: []"
+    },
+    {
+      "id": "todo-edit-notes-trailing-blank-lines",
+      "op": "edit",
+      "fixture": "pom/todo/edge-relocation-one.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/0/notes",
+          "value": "Kept as written.\n\n"
+        }
+      ],
+      "expected": "pom/todo/edge-relocation-one.notes-keep.yaml",
+      "description": "a text ending in a blank line is written as a keep block (|+) and reads back equal"
     },
     {
       "id": "todo-edit-delete-source",

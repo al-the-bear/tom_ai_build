@@ -21,8 +21,7 @@
 ///   position}`) sets that process entry's position; `archive` and `delete`
 ///   (`value`: `{date, fileName, write}`) relocate the todo as
 ///   `tomPlanTodoRelocation` does into a new sibling, and the document then
-///   writes the file `write` names: `source` (default), `sibling` or
-///   `journal`.
+///   writes the file `write` names: `source` (default) or `sibling`.
 library;
 
 import 'dart:convert';
@@ -182,13 +181,12 @@ class _TodoDocument implements ConceptDocument {
     );
     _written = switch (value['write'] ?? 'source') {
       'sibling' => plan.targetText,
-      'journal' => plan.journalText ?? '',
       _ => plan.sourceText,
     };
   }
 
   /// [text] as a UTC moment: a date or a time without an offset is read as
-  /// UTC, so the journal's timestamps are the same on every machine.
+  /// UTC, so the stamped date is the same on every machine.
   static DateTime _utc(String text) {
     final d = DateTime.parse(text);
     return d.isUtc ? d : DateTime.utc(d.year, d.month, d.day, d.hour, d.minute, d.second);

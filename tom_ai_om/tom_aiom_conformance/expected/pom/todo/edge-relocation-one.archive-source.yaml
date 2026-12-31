@@ -1,0 +1,6 @@
+# The demo quest's todos
+# yaml-language-server: $schema=../../schemas/yaml/todo.schema.json
+quest: demo
+created: 2026-12-01
+updated: "2026-12-30"
+todos: []
