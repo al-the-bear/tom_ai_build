@@ -152,7 +152,9 @@ unpublished_drift:
     on tom_aibuild_base ^0.61.0 (tom_specs checksplit10, 11); the command
     :gate-extension-bundles and its library are removed, buildkit's
     release.bundled-copies holds the extension's copies (tom_specs
-    checksplit11).
+    checksplit11); the README says why buildkit starts the sample
+    validation, gains its gate row and states no invariant count (tom_specs
+    checksplit12).
     Published with the package's next release.
   tom_specs_model: >-
     Since 1.31.0: the SOM document (§11.11) states the `Held only here, not
@@ -166,8 +168,9 @@ unpublished_drift:
     command table (tom_specs checksplit7); the documents and the README name
     buildkit's citation rules for the retired citation gates (tom_specs
     checksplit8); the model rules name `buildkit :md-links` and
-    `:md-relink` (tom_specs checksplit9). Published with the model's next
-    release.
+    `:md-relink` (tom_specs checksplit9); the README and the section-class
+    guide state no invariant count (tom_specs checksplit12). Published with
+    the model's next release.
   tom_specs_core: >-
     Since its published version: the README's ecosystem table no longer names
     the retired citation gates (tom_specs checksplit8); no code change.

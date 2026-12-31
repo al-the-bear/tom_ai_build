@@ -124,7 +124,7 @@ dart run bin/tomspecs.dart :<command>
 | --- | --- | --- |
 | Class-tree outlines | `tomspecs :model-outline` | A compact outline of the model from any of the 15 document roots, or from the container root |
 | Class-graph export | `tomspecs :model-json` | `spec_model.json` — the resolved graph the editor and reviewer apps browse |
-| Static validation | `SpecModelValidator` (`lib/src/validator.dart`) | Field-type rules, `@ContentType` compatibility, cycle detection, the `content: String?` override, and all twenty-seven `tom_specs_model_rules.md` §10.2 structural invariants, the link-vocabulary ones in `lib/src/link_invariants.dart` |
+| Static validation | `SpecModelValidator` (`lib/src/validator.dart`) | Field-type rules, `@ContentType` compatibility, cycle detection, the `content: String?` override, and every `tom_specs_model_rules.md` §10.2 structural invariant, the link-vocabulary ones in `lib/src/link_invariants.dart` |
 
 ### Gates
 
@@ -135,7 +135,13 @@ a project's specification documents, other products' specifications, the model
 they are written in and its nine language runtimes — and nothing else.
 **buildkit** checks projects in general, the tomspecs packages included: their
 code, formatting, documentation, dependencies and releases; no specification
-rule is part of it. *Owner* names the side a check belongs to. A check owned by
+rule is part of it. buildkit may still *start* a tomspecs check: the five
+`tools:` rules `som.sample-schema.*` of the scope `tom_ai/ai_build` in the
+workspace's `buildkit_master.yaml` run `tomspecs :spec-validate` on each shared
+sample specification, so `buildkit :check` stays the one command that checks
+the repository; what a specification is checked against is tomspecs' alone,
+and buildkit only names the binary, the document and its inputs. *Owner* names
+the side a check belongs to. A check owned by
 buildkit but marked *still run here* is still implemented in this package until
 it moves into a buildkit rule.
 
@@ -148,6 +154,7 @@ it moves into a buildkit rule.
 | Section citations | Every `§` citation resolves to a real heading under `index.md`'s convention, and every citing file of the TomSpecs packages is in the corpus | `buildkit :check --rule docs.section-refs` (`convention: [default, index-md]` and `indexMd` for the scope `tom_ai/ai_build`) | buildkit |
 | `OE-` citations | Every cited open-ends id has a register row | `buildkit :check --rule docs.register-ids` (configured for the scope `tom_ai/modules_forge`, the editor's repository) | buildkit |
 | Frozen locks | No package in `tom_ai/ai_build` — libraries, samples and nested fixtures included — resolves a `tom_*` version behind the newest on pub.dev its constraint allows, no direct `tom_*` dependency resolves from a path its pubspec does not declare, and no sample or example declares a release-1 chain package below its newest release | `buildkit :check --rule locks.current` (`everyLock`, `undeclaredPaths` and `floors` for the scope `tom_ai/ai_build` in the workspace's `buildkit_master.yaml`) | buildkit |
+| Sample specifications | Every shared sample specification (`tom_som_conformance/samples/exercise_full_model.tomspecs.yaml`, `tom_uam_release.prm.tomspecs.yaml`, `uam_access_hub.tomspecs.yaml`, `tom_som_dart_v0/documents/meridian_order_management.tomspecs.yaml` and its rendition) passes `tomspecs :spec-validate` on its three tiers | `buildkit :check --rule som.sample-schema` (one `tools:` rule per document for the scope `tom_ai/ai_build` in the workspace's `buildkit_master.yaml`, each starting `tomspecs :spec-validate`) | tomspecs (started by buildkit) |
 | Nine-plane parity | Every capability the contract names is carried by all nine language runtimes | `tomspecs :som-parity`, `test/som_parity_test.dart` | tomspecs |
 | Release closure | The release-1 package set is dependency-closed | `buildkit :check --rule release.closure` (`release.closure: {manifest: tom_specs_clitool/tool/release_set.yaml}` for the scope `tom_ai/ai_build` in the workspace's `buildkit_master.yaml`; this package's `test/release_set_manifest_test.dart` holds the manifest's content) | buildkit |
 | Release drift | Every release member is at its published tree, or says why not | `buildkit :check --rule release.drift` (the same setting) | buildkit |
@@ -848,7 +855,7 @@ tom_specs_clitool
 | [som_generator_config.md](../tom_specs_model/doc/som_generator_config.md) | The `tom-spec-object-model` config block — languages, output roots, version label, document roots |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | The per-language build and verify toolchains, and running the Dart host with no installed SDK |
 | [tom_specs_model_meta_schema.md](../tom_specs_model/doc/tom_specs_model_meta_schema.md) | The on-disk schema of the emitted `spec_model.meta.json`, its two version stamps, and the committed-asset refresh procedure |
-| [tom_specs_model_rules.md](../tom_specs_model/doc/tom_specs_model_rules.md) | The model-authoring rules, the twenty-seven structural invariants the validator enforces, and the outliner |
+| [tom_specs_model_rules.md](../tom_specs_model/doc/tom_specs_model_rules.md) | The model-authoring rules, the structural invariants the validator enforces, and the outliner |
 | [codespecs_derivation_contract.md](../tom_core_codespecs/doc/codespecs_derivation_contract.md) | What `tomspecs :codespecs-validate` checks, and why each corroborating input is needed |
 | [codespecs_mapping.md](../tom_core_codespecs/doc/codespecs_mapping.md) | The parts catalogue `tomspecs :codespecs-areas` transcribes |
 
