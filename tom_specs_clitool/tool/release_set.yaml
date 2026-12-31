@@ -150,7 +150,9 @@ unpublished_drift:
     Since 0.49.0: the gate `:gate-spec-tree-duplication` is retired for
     buildkit's rule `code.duplicated-doc-lines` and its baseline moved to
     tom_specs_reviewer, and the constraint is tom_aibuild_base ^0.56.0
-    (tom_specs checksplit6). Published with the package's next release.
+    (tom_specs checksplit6); the README-against-options test is retired for
+    buildkit's rule `docs.cli-options` (tom_specs checksplit7). Published with
+    the package's next release.
   tom_specs_model: >-
     Since 1.31.0: the SOM document (§11.11) states the `Held only here, not
     in <ROOT>` pair note a set rendition writes for an element the other
@@ -158,8 +160,10 @@ unpublished_drift:
     the advisory item G3-AUTHZ-1, the checklist format the `advisory` key and
     the project flow the advisory criterion (tom_specs specauthz4); no model
     change; a test comment names buildkit's rule `release.closure` for the
-    retired closure gate (tom_specs checksplit5). Published with the model's
-    next release.
+    retired closure gate (tom_specs checksplit5); the documentation
+    standard's checklist names buildkit's `docs.cli-options` for the clitool's
+    command table (tom_specs checksplit7). Published with the model's next
+    release.
   tom_doc_scanner: >-
     Since its published version: its buildkit.yaml switches on buildkit's
     dart.format-package (tom_specs checksplit2); no code or API change.

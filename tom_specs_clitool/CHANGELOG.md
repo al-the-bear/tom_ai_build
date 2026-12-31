@@ -10,6 +10,10 @@
   state to the baseline, which moved to
   `tom_specs_reviewer/spec_tree_shared_docs.txt`. The barrel no longer
   exports `spec_tree_duplication.dart` (tom_specs checksplit6).
+- `test/entrypoint_options_test.dart`: buildkit's rule `docs.cli-options`
+  (tom_aibuild_base 0.57.0), configured in this package's `buildkit.yaml`,
+  holds the README's command table against `tomspecs --dump-definitions`
+  (tom_specs checksplit7).
 
 ## 0.49.0
 

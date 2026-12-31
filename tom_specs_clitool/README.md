@@ -143,7 +143,7 @@ it moves into a buildkit rule.
 | --- | --- | --- | --- |
 | Model freshness | The nine generated packages against a fingerprint of the model **source** | `test/model_freshness_test.dart`, default suite | tomspecs |
 | Invariant correspondence | `tom_specs_model_rules.md` §10.2's invariant list against the validator's implementation, in both directions | `test/invariant_correspondence_test.dart` | tomspecs |
-| Command options | This README's `tomspecs` command table against each command's declared options, in both directions | `test/entrypoint_options_test.dart` | buildkit (still run here) |
+| Command options | This README's `tomspecs` command table against each command's declared options, in both directions | `buildkit :check --rule docs.cli-options` (`docs.cli-options` in this package's `buildkit.yaml`, against `tomspecs --dump-definitions`) | buildkit |
 | Todo citations | Every cited quest-todo id resolves to exactly one open todo | `tomspecs :gate-todo-citations`, `test/todo_citations_test.dart` | buildkit (still run here) |
 | Section citations | Every `§` citation resolves to a real heading under `index.md`'s convention | `tomspecs :gate-section-citations`, `test/section_citations_test.dart` | buildkit (still run here) |
 | `OE-` citations | Every cited open-ends id has a register row | `tomspecs :gate-oe-citations`, `test/oe_citations_test.dart` | buildkit (still run here) |
@@ -358,8 +358,8 @@ In one call, the commands after the first take their documents from the call
 on the Blueprint 15 s, `:spec-operations` 3.6 s, `:spec-sync-report` 24 s.
 
 The **Options** column is each command's whole option surface bar `--help`, and
-`test/entrypoint_options_test.dart` holds it against the command's declared
-options in both directions — an option added without a mention here fails, and
+buildkit's rule `docs.cli-options` holds it against the commands' declared
+options (`tomspecs --dump-definitions`) in both directions — an option added without a mention here fails, and
 an option named here that no longer exists fails. It is enumerated rather than
 summarised because the rows that drifted did so by summarising: one described
 nine inputs as "two", and a reader who trusted it ran the checks over four
@@ -936,7 +936,7 @@ tom_specs_clitool
     ├── outline_writer.dart   the class-tree outline renderer
     ├── model_json_exporter   the class graph the editor and reviewer browse
     ├── model_freshness.dart  the model-source fingerprint behind the stamp
-    ├── {todo,section,oe}_citations.dart · entrypoint_options.dart
+    ├── {todo,section,oe}_citations.dart
     └── codespecs/            the CodeSpecs derivation-contract checks
 
    tom_specs_model ──ModelReader──▶ ModelClass graph ──▶ meta tree
