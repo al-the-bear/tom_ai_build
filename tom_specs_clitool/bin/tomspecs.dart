@@ -30,7 +30,6 @@ import 'package:tom_specs_clitool/src/bundled_schemas.dart';
 import 'package:tom_specs_clitool/src/spec_check_runner.dart';
 import 'package:tom_specs_clitool/src/spec_load_cache.dart';
 import 'package:tom_specs_clitool/src/spec_checks_cli.dart';
-import 'package:tom_specs_clitool/src/md_links_cli.dart';
 import 'package:tom_specs_clitool/src/spec_release_cli.dart';
 import 'package:tom_specs_clitool/src/spec_sync_cli.dart';
 import 'package:tom_specs_clitool/src/spec_status_cli.dart';
@@ -799,18 +798,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Record a passed synchronization point and its agreed versions',
     specSyncAgreeParser,
     runSpecSyncAgree,
-  ),
-  _tool(
-    'md-links',
-    'List the links of Markdown files, the ones that do not resolve marked',
-    mdLinksParser,
-    runMdLinks,
-  ),
-  _tool(
-    'md-relink',
-    'Rewrite links to a moved document by a mapping',
-    mdRelinkParser,
-    runMdRelink,
   ),
   _tool(
     'spec-answers',

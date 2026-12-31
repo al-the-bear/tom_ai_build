@@ -1,7 +1,8 @@
 /// A rendition written by a command links its document set: the documents
 /// beside it, by their file names alone, and only to sections they hold
-/// (spec_rendition_set.dart, sauvoc1a). `:md-links` and `:md-relink` list and
-/// move those links.
+/// (spec_rendition_set.dart, sauvoc1a). tom_aibuild_base's link library
+/// (behind `buildkit :md-links` and `:md-relink`) lists and moves them, as
+/// the clitool's commands do for a step folder's copy.
 library;
 
 import 'dart:io';
@@ -10,7 +11,8 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
-import 'package:tom_specs_clitool/src/md_links_cli.dart';
+import 'package:tom_aibuild_base/tom_aibuild_base.dart'
+    show MdRelinkMapping, readMdLinks, relinkMarkdown;
 import 'package:tom_specs_clitool/tom_specs_clitool.dart';
 
 final String _meridian = p.normalize(
@@ -80,9 +82,12 @@ void main() {
       'acme.rsp.tomspecs.md',
     }, reason: 'the RSP by its file name, no path, no stem guessed');
     expect(text, contains('](acme.rsp.tomspecs.md#FRE-REQU-ORDER-CAPTURE)'));
-    // Every link resolves: `:md-links --dead` finds none.
-    final out = StringBuffer();
-    expect(await runMdLinks([sbpMd, '--dead'], out: out), 0, reason: '$out');
+    // Every link resolves: none is dead (what `buildkit :md-links --dead`
+    // reports).
+    expect([
+      for (final l in readMdLinks(File(sbpMd)))
+        if (l.isDead) '${l.line} ${l.target}#${l.anchor} ${l.dead}',
+    ], isEmpty);
   });
 
   test('SRS-2: a counterpart missing: a requirement the RSP does not hold '
@@ -112,7 +117,7 @@ void main() {
     expect(_links(File(md).readAsStringSync()), isEmpty);
   });
 
-  group(':md-links and :md-relink', () {
+  group('the link listing and relinking the clitool uses', () {
     late String record, copy;
     setUp(() {
       record = _put(
@@ -144,16 +149,19 @@ void main() {
       );
     });
 
-    test('MDL-2: <name>=<location> moves every link to that name', () async {
-      final out = StringBuffer();
-      expect(
-        await runMdRelink([
-          '--map',
-          'acme.rsp.tomspecs.md=$record',
-          copy,
-        ], out: out),
-        0,
+    /// Relinks [file] in place, as `buildkit :md-relink` does.
+    int relink(String file, List<String> maps) {
+      final (text, n) = relinkMarkdown(
+        File(file),
+        File(file).readAsStringSync(),
+        [for (final m in maps) MdRelinkMapping.parse(m)],
       );
+      File(file).writeAsStringSync(text);
+      return n;
+    }
+
+    test('MDL-2: <name>=<location> moves every link to that name', () async {
+      expect(relink(copy, ['acme.rsp.tomspecs.md=$record']), 1);
       expect(
         File(copy).readAsStringSync(),
         'See [RSP](../../documents/acme.rsp.tomspecs.md#RSP) and '
@@ -169,7 +177,7 @@ void main() {
         'acme.rsp.tomspecs.md',
         '# <!--[RSP]--> <a id="RSP"></a> RSP\n',
       );
-      await runMdRelink(['--map', '$record=$moved', copy], out: StringBuffer());
+      expect(relink(copy, ['$record=$moved']), 1);
       expect(
         File(copy).readAsStringSync(),
         'See [RSP](acme.rsp.tomspecs.md#RSP) and '

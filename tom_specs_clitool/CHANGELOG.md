@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.50.0
 
 ### Removed
 
@@ -23,6 +23,13 @@
   the corpus closure) and `docs.register-ids` (tom_aibuild_base 0.58.0) hold
   the TomSpecs documentation set's citations, configured in the workspace's
   `buildkit_master.yaml` (tom_specs checksplit8).
+- The commands `:md-links` and `:md-relink` and their library
+  `md_links_cli.dart`: `buildkit :md-links` and `buildkit :md-relink`
+  (tom_build_kit 1.120.5) do what they did, on tom_aibuild_base 0.59.0's
+  `markdown_links.dart`, whose verdicts are now the link rules' own (an
+  anchor is matched without case, as `links.anchor` matches it). The
+  clitool's step-folder relinking and `:spec-root-migrate` use that library
+  (tom_specs checksplit9).
 
 ## 0.49.0
 

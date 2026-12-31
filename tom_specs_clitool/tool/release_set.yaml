@@ -146,15 +146,6 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
-  tom_specs_clitool: >-
-    Since 0.49.0: the gate `:gate-spec-tree-duplication` is retired for
-    buildkit's rule `code.duplicated-doc-lines` and its baseline moved to
-    tom_specs_reviewer, and the constraint is tom_aibuild_base ^0.58.0
-    (tom_specs checksplit6); the README-against-options test is retired for
-    buildkit's rule `docs.cli-options` (tom_specs checksplit7); the citation
-    gates are retired for buildkit's docs.todo-citations, docs.section-refs
-    and docs.register-ids (tom_specs checksplit8). Published with the
-    package's next release.
   tom_specs_model: >-
     Since 1.31.0: the SOM document (§11.11) states the `Held only here, not
     in <ROOT>` pair note a set rendition writes for an element the other
@@ -166,7 +157,9 @@ unpublished_drift:
     standard's checklist names buildkit's `docs.cli-options` for the clitool's
     command table (tom_specs checksplit7); the documents and the README name
     buildkit's citation rules for the retired citation gates (tom_specs
-    checksplit8). Published with the model's next release.
+    checksplit8); the model rules name `buildkit :md-links` and
+    `:md-relink` (tom_specs checksplit9). Published with the model's next
+    release.
   tom_specs_core: >-
     Since its published version: the README's ecosystem table no longer names
     the retired citation gates (tom_specs checksplit8); no code change.

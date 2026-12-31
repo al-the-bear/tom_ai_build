@@ -39,8 +39,10 @@ import 'package:yaml/yaml.dart';
 
 import 'bundled_schemas.dart';
 import 'dep_check_todos.dart';
-import 'md_links_cli.dart'
+
+import 'package:tom_aibuild_base/tom_aibuild_base.dart'
     show MdRelinkMapping, MdRelinked, readMdLinks, relinkMarkdown;
+
 import 'rendition_guard.dart';
 import 'spec_checks_cli.dart' show specDocumentRevision;
 import 'spec_prm_migrate.dart' show kPrmReleaseForm, migrateReleaseFields;

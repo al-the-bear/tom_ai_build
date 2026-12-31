@@ -39,9 +39,7 @@ import '../bin/tomspecs.dart';
 /// and the dependency update `spec-dep-update` with the candidates sync
 /// `spec-candidates-sync`,
 /// the consolidation `spec-consolidate` and the agreed-version writer
-/// `spec-sync-agree`, then
-/// the link commands `md-links` and `md-relink` (a document set's renditions and
-/// their copies), and the gate `gate-extension-bundles` (the extension's
+/// `spec-sync-agree`, then the gate `gate-extension-bundles` (the extension's
 /// bundled copies of ai_build) after `editor-build`.
 const _tsb7 = [
   'spec-validate',
@@ -101,8 +99,6 @@ const _tsb7 = [
   'spec-trace',
   'spec-major-baseline',
   'spec-sync-agree',
-  'md-links',
-  'md-relink',
   'spec-answers',
   'codespecs-validate',
   'codespecs-areas',

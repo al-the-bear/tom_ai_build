@@ -10,7 +10,7 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
-import 'package:tom_specs_clitool/src/md_links_cli.dart';
+import 'package:tom_aibuild_base/tom_aibuild_base.dart' show readMdLinks;
 import 'package:tom_specs_clitool/src/spec_checks_cli.dart';
 import 'package:tom_specs_clitool/src/spec_sync_cli.dart';
 
