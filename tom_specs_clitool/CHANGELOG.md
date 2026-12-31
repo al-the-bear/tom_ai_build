@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.44.1
+
+### Changed
+
+- `:som-generate` writes `[profile.dev] incremental = false` into the
+  generated `tom_som_rust_v0/Cargo.toml`: each change of the large generated
+  crate left another set of incremental files behind, and its `target/`
+  reached 25 GB on one machine (al_the_bear diskcare5). The generator test
+  asserts the setting.
+
 ## 0.44.0
 
 ### Added

@@ -19,3 +19,9 @@ name = "tom_som_rust_runtime"
 path = "src/lib.rs"
 
 [dependencies]
+
+# No incremental build (al_the_bear diskcare5): each change left another set of
+# incremental files in target/debug/incremental, which grew without limit. The
+# test profile inherits it.
+[profile.dev]
+incremental = false

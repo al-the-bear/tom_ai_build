@@ -3,3 +3,6 @@
 # Relative to this folder's parent: <tom_specs_samples>/target/rust.
 [build]
 target-dir = "../../target/rust"
+# No incremental build (al_the_bear diskcare5): the shared target compiles the
+# generated facade, whose incremental files grew without limit.
+incremental = false
