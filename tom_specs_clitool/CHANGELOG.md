@@ -9,10 +9,16 @@
   settings `everyLock`, `undeclaredPaths` and `floors`, configured for the
   scope `tom_ai/ai_build` in the workspace's `buildkit_master.yaml`, asks its
   three questions against pub.dev (tom_specs checksplit10).
+- The gate `:gate-extension-bundles`, its library `extension_bundles.dart`
+  (no longer exported) and its test: buildkit's rule `release.bundled-copies`
+  (tom_aibuild_base 0.61.0), configured in the VS Code extension's
+  `buildkit.yaml`, reports which of the extension's copies of ai_build are
+  behind ai_build's HEAD, with the repack command of each (tom_specs
+  checksplit11).
 
 ### Changed
 
-- On `tom_aibuild_base: ^0.60.0`.
+- On `tom_aibuild_base: ^0.61.0`.
 
 ## 0.50.0
 

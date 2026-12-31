@@ -49,8 +49,6 @@ import 'package:tom_specs_clitool/tom_specs_clitool.dart'
 
 import 'package:tom_specs_clitool/src/commands/editor_build.dart'
     as editor_build;
-import 'package:tom_specs_clitool/src/commands/gate_extension_bundles.dart'
-    as gate_extension_bundles;
 import 'package:tom_specs_clitool/src/commands/som_parity.dart' as som_parity;
 import 'package:tom_specs_clitool/src/commands/spec_impact_walk.dart'
     as spec_impact_walk;
@@ -914,12 +912,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Build and package the TomSpecs editor',
     editor_build.buildParser,
     editor_build.runBuild,
-  ),
-  _tool(
-    'gate-extension-bundles',
-    "Report the extension's bundled copies of ai_build behind its HEAD",
-    gate_extension_bundles.checkExtensionBundlesParser,
-    gate_extension_bundles.runCheckExtensionBundles,
   ),
 ];
 

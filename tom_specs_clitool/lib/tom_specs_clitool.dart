@@ -318,7 +318,6 @@ export 'src/codespecs/cs_check_table.dart'
         compareCsCheckTable;
 // The extension-bundles gate — which of the VS Code extension's bundled copies
 // of ai_build are behind its HEAD.
-export 'src/extension_bundles.dart';
 // The Phase-4 area catalogue — codespecs_mapping.md §4.1 + §4.4.3 + §4.4.6
 // transcribed into the input `spec_codespecs_extract` reads in all nine
 // runtimes.

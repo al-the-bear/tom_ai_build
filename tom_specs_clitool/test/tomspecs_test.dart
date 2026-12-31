@@ -39,8 +39,7 @@ import '../bin/tomspecs.dart';
 /// and the dependency update `spec-dep-update` with the candidates sync
 /// `spec-candidates-sync`,
 /// the consolidation `spec-consolidate` and the agreed-version writer
-/// `spec-sync-agree`, then the gate `gate-extension-bundles` (the extension's
-/// bundled copies of ai_build) after `editor-build`.
+/// `spec-sync-agree`, then `editor-build`.
 const _tsb7 = [
   'spec-validate',
   'spec-impact-walk',
@@ -117,7 +116,6 @@ const _tsb7 = [
   'app-registry-tests',
   'editor-summaries',
   'editor-build',
-  'gate-extension-bundles',
 ];
 
 Future<(int, String, String)> _run(
@@ -205,12 +203,12 @@ void main() {
               ':som-parity',
               ':spec-render',
               'doc.yaml',
-              ':gate-extension-bundles',
+              ':editor-build',
             ],
             overrides: {
               'som-parity': record('som-parity', 0),
               'spec-render': record('spec-render', failing),
-              'gate-extension-bundles': record('gate-extension-bundles', 0),
+              'editor-build': record('editor-build', 0),
             },
           );
           expect(code, failing);
@@ -222,9 +220,9 @@ void main() {
     test('all clean: every command runs, exit 0', () async {
       final ran = <String>[];
       final (code, _, _) = await _run(
-        [':som-parity', ':gate-extension-bundles'],
+        [':som-parity', ':editor-build'],
         overrides: {
-          for (final n in ['som-parity', 'gate-extension-bundles'])
+          for (final n in ['som-parity', 'editor-build'])
             n: (a) async {
               ran.add(n);
               return 0;
@@ -232,7 +230,7 @@ void main() {
         },
       );
       expect(code, 0);
-      expect(ran, ['som-parity', 'gate-extension-bundles']);
+      expect(ran, ['som-parity', 'editor-build']);
     });
   });
 
