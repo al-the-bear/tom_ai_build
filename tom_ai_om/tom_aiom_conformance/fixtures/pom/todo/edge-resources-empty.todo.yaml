@@ -1,0 +1,11 @@
+quest: demo
+todos:
+  - id: nolease1_alöu-runs-without-a-lease
+    title: Runs without a lease
+    status: not-started
+    description: Its empty resources list claims nothing; it is kept on every edit.
+    resources: []
+  - id: plain2_alöu-claims-its-packages
+    title: Claims its packages
+    status: not-started
+    description: Without a resources key it claims what its packages name.

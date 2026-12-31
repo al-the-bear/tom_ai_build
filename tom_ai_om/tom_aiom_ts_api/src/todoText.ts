@@ -108,7 +108,15 @@ function inlineComment(text: string, key: unknown, value: unknown): string | nul
     return /^[ \t]+#[^\r]*/.exec(tail)?.[0] ?? null;
 }
 
-function isEmptyValue(value: unknown): boolean {
+/**
+ * The keys whose empty list is a value, not the absence of one (tom_todo_model's flat form): `resources: []` claims
+ * nothing (a todo that runs without any lease), `item_types: []` is an item with no stored type.
+ */
+export const TODO_KEPT_EMPTY_LISTS: readonly string[] = ['resources', 'item_types'];
+
+/** Whether [value] of [key] is no value: null, `''`, `{}`, or `[]` except under a key of TODO_KEPT_EMPTY_LISTS. */
+function isEmptyValue(key: string, value: unknown): boolean {
+    if (Array.isArray(value) && value.length === 0 && TODO_KEPT_EMPTY_LISTS.includes(key)) return false;
     return (
         value === null ||
         value === undefined ||
@@ -137,12 +145,12 @@ export function plainEquals(a: unknown, b: unknown): boolean {
 
 /**
  * A todo's item map as the model holds it: the keys of [TODO_FIELD_ORDER] it has, without the ones that hold no value
- * (null, `''`, `[]`, `{}`).
+ * (null, `''`, `[]`, `{}`) — an empty `resources` or `item_types` list is a value and stays.
  */
 export function todoItemMap(raw: Readonly<Record<string, unknown>>): Record<string, unknown> {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(raw)) {
-        if (TODO_FIELD_ORDER.includes(k) && !isEmptyValue(v)) out[k] = v;
+        if (TODO_FIELD_ORDER.includes(k) && !isEmptyValue(k, v)) out[k] = v;
     }
     return out;
 }
@@ -253,7 +261,7 @@ export class TodoText {
         }
         if (Object.keys(set).length === 0 && remove.size === 0) return this.text;
         for (const [k, v] of Object.entries(entry.raw)) {
-            if (TODO_FIELD_ORDER.includes(k) && !(k in newMap) && isEmptyValue(v)) remove.add(k);
+            if (TODO_FIELD_ORDER.includes(k) && !(k in newMap) && isEmptyValue(k, v)) remove.add(k);
         }
         return this.rewriteItem(entry, set, remove, TODO_FIELD_ORDER, anchors);
     }

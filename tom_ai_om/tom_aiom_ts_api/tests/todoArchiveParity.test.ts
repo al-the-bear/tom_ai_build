@@ -1,8 +1,8 @@
 /**
  * The archive behaviour of the extension, ported (AIOMTSAPI-AP-*): the cases of the extension's `todoArchive.test.ts`
  * (decisions of archived todos; an archive already holding duplicates; the schema line of a new sibling; a malformed
- * source or target), `questTodoStringRoundTrip.test.ts` (SRT-2) and `todoPanelScope.test.ts` (TOPASC-8 Restore), each on
- * a temporary folder.
+ * source or target), `questTodoStringRoundTrip.test.ts` (SRT-2), `todoPanelScope.test.ts` (TOPASC-8 Restore) and
+ * `questTodoReleaseModel.test.ts` (TRM-1, `resources: []`), each on a temporary folder.
  */
 
 import test from 'node:test';
@@ -328,4 +328,35 @@ test('AIOMTSAPI-AP-6 (TOPASC-8): Restore; moving the last todo out leaves `todos
     write(ctx, DELETED, 'quest: vx\ntodos: [] # none left\n');
     assert.deepEqual(deleteTodos(ctx, LIVE, ['a1']).moved, ['a1']);
     assert.deepEqual(plainIds(DELETED), ['a1']);
+});
+
+test('AIOMTSAPI-AP-7: an empty `resources` list claims nothing and is kept: created, edited around, read back', () => {
+    const rel = 'quests/rq/todos.rq.todo.yaml';
+    const ctx = workspace();
+    fs.mkdirSync(path.dirname(abs(ctx, rel)), { recursive: true });
+    write(ctx, rel, 'quest: rq\ntodos:\n');
+    const created = createTodo(ctx, rel, { id: 'r1', title: 'Runs without a lease', status: 'not-started', description: 'D', resources: [] }, { syncBlocking: false });
+    assert.equal(created.ok, true, created.error);
+    assert.deepEqual(created.after?.resources, []);
+    assert.match(read(ctx, rel), /\n {4}resources: \[\]\n/, 'written in its place');
+    assert.deepEqual(parseProblems(read(ctx, rel)), []);
+
+    const edited = updateTodo(ctx, rel, 'r1', { status: 'in-progress', notes: 'edited' }, { syncBlocking: false });
+    assert.equal(edited.ok, true, edited.error);
+    assert.deepEqual(raw(ctx, rel, 'r1').resources, [], 'kept on an edit of another field');
+    assert.deepEqual(edited.after?.resources, []);
+    assert.equal(raw(ctx, rel, 'r1').status, 'in-progress');
+
+    // Set on an existing todo, then removed with null.
+    write(ctx, rel, 'quest: rq\ntodos:\n  - id: r2\n    title: T\n    status: not-started\n    description: D\n');
+    assert.equal(updateTodo(ctx, rel, 'r2', { resources: [] }, { syncBlocking: false }).ok, true);
+    assert.deepEqual(raw(ctx, rel, 'r2').resources, []);
+    assert.equal(updateTodo(ctx, rel, 'r2', { resources: null }, { syncBlocking: false }).ok, true);
+    assert.equal('resources' in raw(ctx, rel, 'r2'), false, 'null removes it');
+
+    // `item_types: []` (an item with no stored type) is kept too; other empty values still go on an edit.
+    write(ctx, rel, 'quest: rq\ntodos:\n  - id: r3\n    item_types: []\n    title: T\n    status: not-started\n    description: D\n    tags: []\n    notes: ""\n');
+    const r3 = updateTodo(ctx, rel, 'r3', { title: 'U' }, { syncBlocking: false });
+    assert.equal(r3.ok, true, r3.error);
+    assert.equal(read(ctx, rel), 'quest: rq\ntodos:\n  - id: r3\n    item_types: []\n    title: U\n    status: not-started\n    description: D\n');
 });

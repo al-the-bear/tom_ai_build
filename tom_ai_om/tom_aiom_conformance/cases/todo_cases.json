@@ -607,6 +607,34 @@
       "description": "a text ending in a blank line is written as a keep block (|+) and reads back equal"
     },
     {
+      "id": "todo-edit-resources-empty-kept",
+      "op": "edit",
+      "fixture": "pom/todo/edge-resources-empty.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/0/status",
+          "value": "in-progress"
+        }
+      ],
+      "expected": "pom/todo/edge-resources-empty.status-in-progress.yaml",
+      "description": "an edit of another field keeps an empty resources list (it claims nothing)"
+    },
+    {
+      "id": "todo-edit-resources-empty-set",
+      "op": "edit",
+      "fixture": "pom/todo/edge-resources-empty.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/1/resources",
+          "value": []
+        }
+      ],
+      "expected": "pom/todo/edge-resources-empty.resources-set.yaml",
+      "description": "an empty resources list is written as resources: [] in its place"
+    },
+    {
       "id": "todo-edit-delete-source",
       "op": "edit",
       "fixture": "pom/todo/edge-relocation.todo.yaml",
