@@ -122,7 +122,7 @@ void main() {
       'the governed set made unformatted', () async {
     final files = [
       'lib/src/dart_format.dart',
-      'lib/src/todo_citations.dart',
+      'lib/src/extension_bundles.dart',
       'bin/tomspecs.dart',
       '../tom_specs_model/lib/src/generated/spec_ops.g.dart',
       '../tom_som_dart_runtime/lib/src/spec_codespecs_extract.dart',

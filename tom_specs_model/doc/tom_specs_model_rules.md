@@ -1933,10 +1933,11 @@ time rather than surfacing later as a documentation-build warning.
 
 **Use `§` only for a TomSpecs document.** An external standard's clause is
 written out — "ISO/IEC 25010:2023, section 4.2", never "ISO/IEC 25010 §4.2".
-The section-citation gate reads every `///` comment in the model and resolves
-`§N` against the TomSpecs doc set, so a section mark aimed at an external
-standard is a gate failure. The `@StandardReferences` entries use `§` freely
-because they are annotation *arguments*, which the gate does not read — but see
+The section-citation check (buildkit's `docs.section-refs`) reads every `///`
+comment in the model and resolves `§N` against the TomSpecs doc set, so a
+section mark aimed at an external standard is a check failure. The
+`@StandardReferences` entries use `§` freely because they are annotation
+*arguments*, which the check does not read — but see
 SOM §10.2: text that the emitter renders into generated source *is* read, so
 this constraint follows the text, not the carrier.
 

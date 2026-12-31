@@ -1,10 +1,12 @@
 # TomSpecs CLI Tool — The Gates
 
-The checks in `bin/` guard properties that decay silently: citations that stop
-resolving, a release set that acquires a dependency, an API summary that quotes
-a signature the code no longer has, a generated CodeSpecs trio that drifts from
-its contract. This guide covers running each, reading its
-report, and what a failure actually means. What each gate *enforces* is decided
+The checks over this package and its documentation guard properties that decay
+silently: citations that stop resolving, a release set that acquires a
+dependency, an API summary that quotes a signature the code no longer has, a
+generated CodeSpecs trio that drifts from its contract. Most are rules of
+`buildkit :check`; the CodeSpecs validator is a command of `bin/`. This guide
+covers running each, reading its report, and what a failure actually means.
+What each check *enforces* is decided
 elsewhere — `index.md`'s citation convention, the release-set manifest,
 [`codespecs_derivation_contract.md`](../../tom_core_codespecs/doc/codespecs_derivation_contract.md)
 §6 — and is cited here, never restated.
@@ -14,30 +16,27 @@ elsewhere — `index.md`'s citation convention, the release-set manifest,
 - [Overview](#overview)
 - [Quick Start](#quick-start)
 - [Core Components](#core-components)
-  - [The three citation gates](#the-three-citation-gates)
+  - [The citation rules: buildkit rules](#the-citation-rules-buildkit-rules)
   - [The release set: buildkit rules](#the-release-set-buildkit-rules)
   - [The documentation build: a buildkit rule](#the-documentation-build-a-buildkit-rule)
   - [Formatting: a buildkit rule](#formatting-a-buildkit-rule)
   - [The CodeSpecs validator](#the-codespecs-validator)
 - [Reading a citation failure](#reading-a-citation-failure)
-- [Scan sets are closed](#scan-sets-are-closed)
+- [The citation corpus is closed](#the-citation-corpus-is-closed)
 - [Error Handling](#error-handling)
 - [Best Practices](#best-practices)
 
 ## Overview
 
-Each gate answers one question, exits `0` when the answer is yes, and names
+Each check answers one question, passes when the answer is yes, and names
 every offender when it is not.
 
-| Gate | Asks | Runs in the default `dart test`? |
+| Check | Asks | Runs as |
 | --- | --- | --- |
-| `:gate-section-citations` | Does every `§` citation resolve to a real heading? | yes |
-| `:gate-todo-citations` | Does every cited quest-todo id name exactly one open todo? | yes |
-| `:gate-oe-citations` | Does every cited `OE-` id have a register row? | yes |
-| `:codespecs-validate` | Does a generated CodeSpecs trio satisfy the `codespecs_derivation_contract.md` §6 checks? | no — needs a trio |
-
-The ones that run in the suite are those with a fixed subject. The CodeSpecs
-validator needs a generated trio to point at, so it is invoked per Phase-4 run.
+| `docs.section-refs` (`index-md` convention) | Does every `§` citation of the doc set resolve to a real heading, and is every citing file in the corpus? | `buildkit :check` |
+| `docs.todo-citations` | Does every cited quest-todo id name exactly one open todo? | `buildkit :check` |
+| `docs.register-ids` | Does every cited `OE-` id have a register row? | `buildkit :check` |
+| `:codespecs-validate` | Does a generated CodeSpecs trio satisfy the `codespecs_derivation_contract.md` §6 checks? | a command, per Phase-4 run — it needs a trio |
 
 All of these check that a claim's *machinery* still holds — that a citation
 resolves, that an edge stays inside the set. None checks that the claim is still
@@ -46,73 +45,40 @@ silence.
 
 ## Quick Start
 
-```bash
-cd tom_ai/ai_build/tom_specs_clitool
-
-dart run bin/tomspecs.dart :gate-section-citations
-dart run bin/tomspecs.dart :gate-todo-citations
-dart run bin/tomspecs.dart :gate-oe-citations
-```
-
-Or all three as rules of `buildkit :check` (from the container root; never
-cached, since what they read is spread over the tree):
+The three citation rules, from the container root (never cached, since what
+they read is spread over the tree):
 
 ```bash
-buildkit :check --rule tomspecs
+buildkit :check --rule docs.section-refs,docs.todo-citations,docs.register-ids
 ```
 
 ## Core Components
 
-### The three citation gates
+### The citation rules: buildkit rules
 
-Each reports counts, then a verdict.
+The TomSpecs documentation set's citations are held by three rules of
+`buildkit :check`, each configured for the set in the workspace's
+`buildkit_master.yaml` (paths relative to the workspace folder):
 
-**`:gate-section-citations`** resolves every `§` against `index.md`'s
-convention — a bare `§N` means *this* document:
-
-```text
-Scanned 320 file(s) against 15 document(s) in tom_ai/ai_build/tom_specs_model/doc; 3744 citation(s).
-  self          1952
-  cross-document 1766
-  unverifiable  11
-  dangling      15
-  no such section 0
-  exhibit       15
-OK — every § citation resolves to a heading, and every exhibit marker covers one that cannot.
-```
-
-Read `no such section` first — it is the failure count. `dangling` and
-`unverifiable` are *not* defects: a dangling citation is one whose document name
-cannot be determined mechanically, and an `exhibit` marker covers a citation a
-document has to *show* rather than make (a file documenting the convention must
-exhibit its syntax).
-
-**`:gate-todo-citations`** resolves every cited quest-todo id:
-
-```text
-Scanned 24 document(s) from tom_ai/ai_build/tom_specs_model/doc and the cited READMEs against 2514 todo stem(s) from 6 file(s).
-  open       0
-  closed     0
-  ambiguous  0
-  unresolved 0
-OK — every cited todo id resolves to one open todo.
-```
-
-All four counters are failure counters here. `ambiguous` is the subtle one: ids
-are `<stem>_<datecode>-<slug>`, so a bare stem can name several todos, and that
-is a violation whatever their statuses — the fix is to write the date code.
-
-**`:gate-oe-citations`** resolves every `OE-` id against the register:
-
-```text
-Scanned 96 file(s) against 35 registered id(s) from tom_ai/ai_build/tom_specs_model/doc/tom_specs_editor_specification.md.
-  citations  89 (23 distinct id(s))
-  undefined  0
-OK — every cited OE id resolves to a register row.
-```
-
-This one runs **cited → defined only**. An id is allocated once and a retired row
-is what reserves its number, so an unused row is not an error.
+- **`docs.section-refs`**, with `convention: [default, index-md]` and `indexMd`
+  for the scope `tom_ai/ai_build`, resolves every `§` against `index.md`'s
+  convention — a bare `§N` means *this* document. Its finding
+  `.no-such-section` is the defect; a citation whose document name cannot be
+  determined mechanically (*dangling*) or names a document outside the set
+  (*unverifiable*) is not judged, and an `exhibit` marker covers a citation a
+  document has to *show* rather than make (a file documenting the convention
+  must exhibit its syntax). An exhibit id that covers nothing is `.stale-exhibit`.
+- **`docs.todo-citations`**, for the scope `tom_ai/ai_build`, resolves every
+  cited quest-todo id against the `tom_specs` and `tom_core` quests: `.closed`,
+  `.ambiguous` and `.unresolved` are all findings. `ambiguous` is the subtle
+  one: ids are `<stem>_<datecode>-<slug>`, so a bare stem can name several
+  todos, and that is a finding whatever their statuses — the fix is to write
+  the date code. Words of the id shape that are no todo ids (`arm64`) are the
+  setting `vocabulary`, one token each.
+- **`docs.register-ids`**, for the scope `tom_ai/modules_forge` (the editor's
+  repository), resolves every `OE-` id against the Open-Ends Register
+  (`.undefined`). It runs **cited → defined only**: an id is allocated once and
+  a retired row is what reserves its number, so an unused row is not an error.
 
 ### The release set: buildkit rules
 
@@ -280,14 +246,14 @@ tier, over one document or several fragments. See
 
 ## Reading a citation failure
 
-A broken `§` citation reports the file, the line, the citation and the fix:
+A broken `§` citation is a `docs.section-refs.no-such-section` finding naming
+the file, the line, the citation and the fix:
 
 ```text
-1 citation(s) resolve to no heading:
-  tom_ai/ai_build/tom_specs_model/doc/index.md:187: §99.4 — DANGLING — bare, and index.md declares no §99.4. A bare citation means this document, so name the one it belongs to: `<file>.md §99.4`
+error docs.section-refs.no-such-section …/tom_specs_model/doc/index.md:187: tom_ai/ai_build/tom_specs_model/doc/index.md:187: §99.4 — NO SUCH SECTION — bare, and index.md declares no §99.4. A bare citation means this document, so name the one it belongs to: `<file>.md §99.4`
 ```
 
-Exit `1`. The message states the rule it applied, which is usually the whole
+The message states the rule it applied, which is usually the whole
 diagnosis: **a bare `§N` resolves against the citing document's own headings**.
 Nearly every failure is a cross-document citation that lost its document name,
 and the fix is to write the name — `` `<file>.md` §99.4 `` — not to add a <!-- section-cite: exhibit 99.4 -->
@@ -298,62 +264,48 @@ ways, and the one that bites is a line break: in a blockquote the `>` marker
 stops a leading name from reaching the next line's `§N`. Keep the file name on
 the same line as the `§` it qualifies.
 
-## Scan sets are closed
+## The citation corpus is closed
 
-Every gate's default corpus is **enumerated in source**, not discovered by
+Every rule's corpus is **enumerated in its settings**, not discovered by
 sweeping the workspace:
 
-| Gate | Default corpus | Where |
+| Rule | Corpus | Settings |
 | --- | --- | --- |
-| Section citations | The doc folder + every TomSpecs README + every package `doc/` folder + the comments of the citing source trees — each package's `lib/`, `bin/`, `test/` and `tool/` | `defaultCitedReadmes`, `defaultCitedDocFolders`, `defaultCitedSourceRoots` |
-| Todo citations | The doc folder + the same READMEs + the same `doc/` folders | `defaultCitedReadmes`, `defaultCitedDocFolders` |
-| OE citations | The editor project + the doc folder + the quest bookkeeping | `defaultCitingRoots` |
+| `docs.section-refs` (`index-md`) | The doc folder + every TomSpecs README + every package `doc/` folder + the comments of the citing source trees — each package's `lib/`, `bin/`, `test/` and `tool/` | `indexMd`: `index`, `readmes`, `docFolders`, `sources` |
+| `docs.todo-citations` | The doc folder + the same READMEs + the same `doc/` folders | `docFolders`, `documents`, `markdownFolders` |
+| `docs.register-ids` | The editor project + the doc folder + the quest bookkeeping | `roots` |
 
 A source tree's comments are read **per kind**: Dart's `///` through a parse —
-a line scan reads a test fixture's string literal as a doc comment, which is
-what kept `test/` out of the sets — `#` in the shell, Python and YAML that
-`tool/` is made of, and `//` in the C family the eight non-Dart SOM planes are
-written in. A citation in a form no lift reads is outside every gate; the four
-roots in that position are named beside `defaultCitedSourceRoots`.
+a line scan reads a test fixture's string literal as a doc comment — `#` in
+the shell, Python and YAML that `tool/` is made of, and `//` in the C family
+the eight non-Dart SOM planes are written in.
 
-The consequence to know: **a newly documented package that cites `§` sections is
-not held by any gate until it is added to those lists.** Until then, run it
-through explicitly:
-
-```bash
-dart run bin/tomspecs.dart :gate-section-citations --extra ../tom_specs_core/doc/annotations.md
-```
-
-`--extra` resolves against the **current working directory**, not the container
-root, so paths are relative to `tom_specs_clitool`. A container-relative path
-silently scans nothing — compare the `Scanned N file(s)` line against a baseline
-run to be sure the extras landed.
-
-Within an enumerated *root*, files are discovered, so a new file under a listed
-source root is gated the day it is written.
+A closed corpus fixes today and not tomorrow, so `indexMd.closure` names the
+TomSpecs packages, and **a citing README, `doc/` folder or source tree of one
+of them that no list reaches is `.uncovered`**. A newly documented package is
+held the day it cites: add it to the matching list. Within a listed folder,
+files are discovered, so a new file under a listed root is checked the day it
+is written.
 
 ## Error Handling
 
 | Situation | Result |
 | --- | --- |
-| A `§` citation resolving to no heading | `no such section` non-zero; exit `1` naming file, line and rule |
-| A cited todo id that is closed, missing, or ambiguous | The matching counter non-zero; exit `1` |
-| A cited `OE-` id with no register row | `undefined` non-zero; exit `1` |
-| A register defining one id twice | Exit `1` — an id is allocated once |
+| A `§` citation resolving to no heading | `docs.section-refs.no-such-section`, naming file, line and rule |
+| A citing file of a TomSpecs package outside the corpus | `docs.section-refs.uncovered` |
+| A cited todo id that is closed, missing, or ambiguous | `docs.todo-citations.closed` / `.unresolved` / `.ambiguous` |
+| A cited `OE-` id with no register row | `docs.register-ids.undefined` |
+| A register defining one id twice | `docs.register-ids.duplicate` — an id is allocated once |
 | `:codespecs-validate` missing a trio option | Usage printed; exit `2` |
 | `:codespecs-validate` with a corroborating input absent | The unrun checks named on stdout; the rest still run |
-| An `--extra` path that resolves to nothing | **Silently scans nothing** — check the file count |
-
-The last row is the one operational trap in this set, and the reason the file
-count is printed at all.
+| A corpus folder that does not exist | `.bad-setting`, never a clean pass over nothing |
 
 ## Best Practices
 
-- **Run `buildkit :check --rule tomspecs` after any documentation pass.** It
-  runs all three citation gates, which is cheaper than finding out from a failed
-  suite.
-- **Read `no such section`, not `dangling`.** Only the first is a defect;
-  `dangling` and `unverifiable` are classifications, not failures.
+- **Run `buildkit :check --rule docs.section-refs,docs.todo-citations,docs.register-ids`
+  after any documentation pass.** It is cheaper than finding out later.
+- **Read `no-such-section`, not dangling.** Only the first is a defect;
+  dangling and unverifiable citations are classifications, not failures.
 - **Write the date code in a todo citation.** A bare stem is `ambiguous`
   whenever a campaign renumbered per prompt, and that is a violation regardless
   of the statuses behind it.
@@ -361,8 +313,6 @@ count is printed at all.
   inside a blockquote, where the `>` marker breaks the qualifier's reach.
 - **Give `:codespecs-validate` the whole extract tree or none.** A partial
   one makes check 35 pass a gap it cannot see.
-- **Compare `Scanned N file(s)` when using `--extra`.** A path that resolves to
-  nothing reports success just as loudly as one that passed.
 
 ---
 

@@ -42,7 +42,7 @@ import '../bin/tomspecs.dart';
 /// `spec-sync-agree`, then
 /// the link commands `md-links` and `md-relink` (a document set's renditions and
 /// their copies), and the gate `gate-extension-bundles` (the extension's
-/// bundled copies of ai_build) after `gate-todo-citations`.
+/// bundled copies of ai_build) after `editor-build`.
 const _tsb7 = [
   'spec-validate',
   'spec-impact-walk',
@@ -121,9 +121,6 @@ const _tsb7 = [
   'app-registry-tests',
   'editor-summaries',
   'editor-build',
-  'gate-oe-citations',
-  'gate-section-citations',
-  'gate-todo-citations',
   'gate-extension-bundles',
 ];
 
@@ -184,14 +181,10 @@ void main() {
           'no_such_document.tomspecs.yaml',
         );
         final (code, _, _) = await _run(
-          [
-            ':spec-validate',
-            missing,
-            ':gate-section-citations',
-          ],
+          [':spec-validate', missing, ':spec-render'],
           overrides: {
-            'gate-section-citations': (a) async {
-              ran.add('gate-section-citations');
+            'spec-render': (a) async {
+              ran.add('spec-render');
               return 0;
             },
           },
@@ -213,19 +206,19 @@ void main() {
               };
           final (code, _, _) = await _run(
             [
-              ':gate-todo-citations',
+              ':som-parity',
               ':spec-render',
               'doc.yaml',
               ':gate-extension-bundles',
             ],
             overrides: {
-              'gate-todo-citations': record('gate-todo-citations', 0),
+              'som-parity': record('som-parity', 0),
               'spec-render': record('spec-render', failing),
               'gate-extension-bundles': record('gate-extension-bundles', 0),
             },
           );
           expect(code, failing);
-          expect(ran, ['gate-todo-citations', 'spec-render']);
+          expect(ran, ['som-parity', 'spec-render']);
         },
       );
     }
@@ -233,9 +226,9 @@ void main() {
     test('all clean: every command runs, exit 0', () async {
       final ran = <String>[];
       final (code, _, _) = await _run(
-        [':gate-todo-citations', ':gate-extension-bundles'],
+        [':som-parity', ':gate-extension-bundles'],
         overrides: {
-          for (final n in ['gate-todo-citations', 'gate-extension-bundles'])
+          for (final n in ['som-parity', 'gate-extension-bundles'])
             n: (a) async {
               ran.add(n);
               return 0;
@@ -243,7 +236,7 @@ void main() {
         },
       );
       expect(code, 0);
-      expect(ran, ['gate-todo-citations', 'gate-extension-bundles']);
+      expect(ran, ['som-parity', 'gate-extension-bundles']);
     });
   });
 

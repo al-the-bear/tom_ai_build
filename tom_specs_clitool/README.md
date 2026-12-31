@@ -69,8 +69,8 @@ stale the moment the model moves, and a documentation claim goes stale the momen
 what it describes moves — silently, in both cases. So every claim this package
 and its documents make is held by something that fails: a model fingerprint for
 the nine packages, an invariant-id cross-check for the validator, an
-`ArgParser` cross-check for the entrypoint table below, and three citation gates
-for the ids the TomSpecs documents cite inline.
+buildkit rule holding the entrypoint table below to the commands' options, and
+buildkit's citation rules for the ids the TomSpecs documents cite inline.
 
 ## Installation
 
@@ -144,9 +144,9 @@ it moves into a buildkit rule.
 | Model freshness | The nine generated packages against a fingerprint of the model **source** | `test/model_freshness_test.dart`, default suite | tomspecs |
 | Invariant correspondence | `tom_specs_model_rules.md` §10.2's invariant list against the validator's implementation, in both directions | `test/invariant_correspondence_test.dart` | tomspecs |
 | Command options | This README's `tomspecs` command table against each command's declared options, in both directions | `buildkit :check --rule docs.cli-options` (`docs.cli-options` in this package's `buildkit.yaml`, against `tomspecs --dump-definitions`) | buildkit |
-| Todo citations | Every cited quest-todo id resolves to exactly one open todo | `tomspecs :gate-todo-citations`, `test/todo_citations_test.dart` | buildkit (still run here) |
-| Section citations | Every `§` citation resolves to a real heading under `index.md`'s convention | `tomspecs :gate-section-citations`, `test/section_citations_test.dart` | buildkit (still run here) |
-| `OE-` citations | Every cited open-ends id has a register row | `tomspecs :gate-oe-citations`, `test/oe_citations_test.dart` | buildkit (still run here) |
+| Todo citations | Every cited quest-todo id resolves to exactly one open todo | `buildkit :check --rule docs.todo-citations` (configured for the scope `tom_ai/ai_build` in the workspace's `buildkit_master.yaml`) | buildkit |
+| Section citations | Every `§` citation resolves to a real heading under `index.md`'s convention, and every citing file of the TomSpecs packages is in the corpus | `buildkit :check --rule docs.section-refs` (`convention: [default, index-md]` and `indexMd` for the scope `tom_ai/ai_build`) | buildkit |
+| `OE-` citations | Every cited open-ends id has a register row | `buildkit :check --rule docs.register-ids` (configured for the scope `tom_ai/modules_forge`, the editor's repository) | buildkit |
 | Frozen locks | No package in `tom_ai/ai_build` — samples and nested fixtures included — resolves a `tom_*` version behind one already in the pub cache, and no sample declares a chain floor below it. The repo's own copy of the d4rt model guard, run here because this is the suite the repo runs routinely and `test/` is not shipped | `test/scc45_resolution_guard_test.dart` | buildkit (still run here) |
 | Nine-plane parity | Every capability the contract names is carried by all nine language runtimes | `tomspecs :som-parity`, `test/som_parity_test.dart` | tomspecs |
 | Release closure | The release-1 package set is dependency-closed | `buildkit :check --rule release.closure` (`release.closure: {manifest: tom_specs_clitool/tool/release_set.yaml}` for the scope `tom_ai/ai_build` in the workspace's `buildkit_master.yaml`; this package's `test/release_set_manifest_test.dart` holds the manifest's content) | buildkit |
@@ -185,8 +185,8 @@ buildkit :regenerate --only docs
 # → 17 outlines under ../tom_specs_model/generated-doc/outlines/, each step run
 #   when the model or the outliner changed
 
-# The three citation gates, rules of buildkit :check (from the container root).
-buildkit :check --rule tomspecs
+# The citation rules of the TomSpecs documentation set (from the container root).
+buildkit :check --rule docs.todo-citations,docs.section-refs,docs.register-ids
 # → fails when a cited todo id, § section or OE- id has gone stale
 ```
 
@@ -311,7 +311,7 @@ runtime's bridges of `tom_som_dart_scripting` added to it:
 dart run tom_specs_clitool:tomspecs --help
 dart run tom_specs_clitool:tomspecs :<command> --help
 dart run tom_specs_clitool:tomspecs --version
-dart run tom_specs_clitool:tomspecs :gate-todo-citations :gate-section-citations
+dart run tom_specs_clitool:tomspecs :spec-validate doc.tomspecs.yaml :spec-render doc.tomspecs.yaml
 ```
 
 - **Several commands per call.** Commands run in order, and the first that
@@ -444,9 +444,6 @@ inputs fewer than they take.
 | `:app-registry-tests` | Derive the registry part of an application's test suite | `--out` `--harness-import` `--check` |
 | `:editor-summaries` | Generate the analyzer summaries for one consumer | `--package` `--out-dir` `--sdk-only` |
 | `:editor-build` | Build and package the TomSpecs editor | `--os` `--model` `--editor` `--summaries` `--generate-summaries` `--buildkit` `--no-flutter-build` |
-| `:gate-oe-citations` | Check that every cited OE- id is defined | `--register` `--root` `--verbose` |
-| `:gate-section-citations` | Resolve every § citation of the TomSpecs documents | `--doc` `--extra` `--default-readmes` `--doc-folder` `--default-doc-folders` `--source` `--default-sources` `--verbose` |
-| `:gate-todo-citations` | Check that every cited quest-todo id still resolves | `--doc` `--extra` `--default-readmes` `--doc-folder` `--default-doc-folders` `--quest` `--vocabulary` `--verbose` |
 | `:gate-extension-bundles` | Report the extension's bundled copies of ai_build behind its HEAD | `--ai-build` `--extension` `--json` `--verbose` |
 
 ### What each command does
@@ -459,9 +456,6 @@ of the table above.
 | `:som-generate` | Generate the per-language `tom_som_<slug>_<label>` projects ("Running the generator" above). |
 | `:model-json` | Export the resolved meta-data class graph alone. Refresh either **committed** asset with `--target editor` / `--target reviewer` — the target owns both the path and the version stamp, which the two assets pin differently (`tom_specs_model/doc/tom_specs_model_meta_schema.md`, "Refreshing the committed assets"). `--package` + `--output` is for ad-hoc exports elsewhere, and `--model-version` / `--model-label` override the stamp it writes. |
 | `:model-outline` | Render a class-tree outline of the model from any document root. `--root-type` picks the root; the two `--show-schema-annotations` / `--stop-at-detailed-in` flags set how much of each class is rendered, and `--max-line-length` wraps it. |
-| `:gate-todo-citations` | Check that every quest-todo id cited inline in `tom_specs_model/doc` and in the cited project READMEs still names **exactly one open** todo. Exits `1` on a citation of closed or non-existent work, and on a bare stem that several todos answer to. `--no-default-readmes` scans the doc folder alone; `--doc` retargets it, `--extra` adds a file, `--doc-folder` adds a package `doc/` tree (`--no-default-doc-folders` drops the default ones), `--quest` names the todo corpora to resolve against and `--vocabulary` the token allowlist; `--verbose` lists every resolution. Run by the rule `tomspecs.todo-citations` of `buildkit :check` and by `test/todo_citations_test.dart` (see below). |
-| `:gate-section-citations` | Resolve every `§` citation in `tom_specs_model/doc` against `index.md`'s citation convention — a bare `§N` means *this* document. Exits `1` on a citation that resolves to no heading. The gate is **closed**: its default corpus is the doc folder, every TomSpecs README (`defaultCitedReadmes`), every package `doc/` folder (`defaultCitedDocFolders`) and the comments of every citing source tree (`defaultCitedSourceRoots` — each package's `lib/`, `bin/`, `test/` and `tool/`). The last two enumerate *roots* and discover the files beneath them, so a guide or a source file added tomorrow is gated the day it is written. Comments are read per kind: Dart's `///` through a **parse** (a line scan reads a test fixture's string literal as a doc comment), `#` in shell/Python/YAML, `//` in the C family the eight non-Dart SOM planes are written in. `--extra <file>` adds one more file to that corpus, `--doc-folder <dir>` adds a package `doc/` tree, `--doc` retargets the doc folder and `--source` the source roots, and `--no-default-readmes` / `--no-default-doc-folders` / `--no-default-sources` drop any default set; `--verbose` lists every resolution. |
-| `:gate-oe-citations` | Resolve every `OE-` id cited in the editor project, the doc folder and the quest's bookkeeping against the Open-Ends Register (`tom_specs_editor_specification.md` §22). Exits `1` on a citation with no register row, and on a register that defines one id twice. `--root` / `--register` retarget it; `--verbose` lists every resolution. |
 | `:som-parity` | Report a capability the shared **contract** names that some language plane does not carry — the question the conformance corpus cannot ask, since it proves the nine ports agree about what they SHARE and is blind to what only one of them has. The vocabulary is the lowerCamelCase tokens of the conformance corpus filtered to what the **reference plane** (Dart) implements: taking it from Dart's sources alone reported 185 one-plane tokens, almost all local names, and a check whose first run reports 185 things is one nobody runs twice. Matching is by **containment over normalised identifiers**, which folds `enumValueUnknown` / `ENUM_VALUE_UNKNOWN` / `EnumValueUnknown` together and folds C's prefixed spelling (`som_doc_add_list_item` contains `addlistitem`) — without it, 26 of the first run's 31 findings were C being C. Acknowledged asymmetries live in `tool/som_parity_exceptions.yaml`, and an entry covers only the planes it measured, so the same gap spreading to one more plane goes red. An entry that outlived its gap is reported too. Exits `1` on either. `test/som_parity_test.dart` runs the same walk in the default `dart test`. |
 | `:gate-extension-bundles` | Report which of the VS Code extension's bundled copies of ai_build are behind ai_build's committed **HEAD**, and the command that repacks each — run by hand after an ai_build change, in place of finding out from the extension's failing tests. Three copies, each against its own record: the **SOM TypeScript packages** (`vendor/tom_som/*.tgz`; `versions.json` records the versions, the `modelHash` and `aiBuild.head` / `dirty`, the commit `npm run som:pack` packed) are stale when a file of either package outside its tests changed since that commit, when the pack held uncommitted changes, or when HEAD's versions or `modelHash` differ — a record without the commit is *unmeasured*; the **CodeSpecs resources** (`resources/codespecs/*`) are compared byte for byte with their five source files at HEAD; the **`tomspecs` binary** (`bin/<platform>/tomspecs`; its stamp `tomspecs.build.json` records `clitool.head` / `dirty`) is stale when one of the files it is built from — the clitool's `lib/**.dart`, `bin/tomspecs.dart`, `pubspec.yaml`, `pubspec_overrides.yaml`, and `lib/**.dart` / `pubspec.yaml` of every sibling the overrides name — changed since. HEAD is the reference because a repack takes the committed state (`--from-head`), so another session's uncommitted edit is never reported as a due repack. The repack commands, run in the extension folder: `npm run som:pack -- --from-head` (the packages and the resources), `node scripts/build-som-packages.cjs --catalog-only --from-head` (the resources alone), `npm run codespecs:build -- --from-head` (the binary, compiled from an export of HEAD and stamped with that commit, `dirty: false`). `--ai-build` / `--extension` relocate, `--json` prints the report (format `extension-bundles`), `--verbose` lists every changed file. Exits `0` when every copy is fresh, `1` when one is stale, unmeasured or missing, `2` on a usage error. `test/extension_bundles_test.dart`. |
 | `:model-stamp-order` | Re-stamp `@SerializationOrder(n)` on every model member in source declaration order (SOM §5.2). Run this on `tom_specs_model` after editing the model (`--package`), before regenerating; `--dry-run` reports what it would rewrite. |
@@ -517,8 +511,7 @@ scratch file: one-shot census and codemod tooling is deleted once its campaign
 closes, because a program that reads a shape the model no longer has is worse
 than absent — it still looks runnable. What is run by hand goes through
 `buildkit`: the committed outlines and generated sources are `regenerate:` steps
-(`buildkit :regenerate`), the citation gates rules (`buildkit :check --rule
-tomspecs`), the API references pipelines (`buildkit :pipeline api-references`),
+(`buildkit :regenerate`), the API references pipelines (`buildkit :pipeline api-references`),
 the published tests `buildkit :publish --verify`.
 
 | Entry | Purpose | Re-run when |
@@ -529,7 +522,6 @@ the published tests `buildkit :publish --verify`.
 | `release_set.yaml` | Data, not a script: the committed manifest of the release-1 package set — the ten-package Dart chain, the source-only non-Dart runtime directories, the approved published crossings each with its required reason, the `unpublished_drift:` acknowledgements, and the `published_from:` record of which commit each member was published from. `.pubignore`d, because it describes this workspace's releases rather than anything a consumer runs. Read by buildkit's release-set rules (`release.closure`, `release.drift`, `release.archive-ignores`), whose setting `manifest` names it, and by `test/release_set_manifest_test.dart`. | The release scope changes, a crossing is approved, or a member is knowingly left behind its published version. |
 | `model_surface.stamp.json` | Data, not a script: the model fingerprint a canonical `:som-generate` run writes, against which `test/model_freshness_test.dart` checks in the default suite. | Written by the generator; commit it with the regenerated packages. |
 | `som_parity_exceptions.yaml` | Data, not a script: the committed record of accepted nine-plane asymmetries and known unported capabilities, read by `:som-parity` and `test/som_parity_test.dart`. Its header states the difference between the two kinds, which is the whole point of the file: an ACCEPTED asymmetry is the planes legitimately differing (each language spells a date in its own type system), a KNOWN GAP is a capability that really has not been ported and is written down only so it stops masking the next one. | A gap is closed, or a new asymmetry is measured and accepted. |
-| `todo_citation_vocabulary.txt` | Data, not a script: the token allowlist that keeps ordinary technical terms from colliding with the discovered todo-id shapes. A **token** list, never a path list. | A false positive appears — add the one token. |
 
 ### What is generated (per language)
 
@@ -762,158 +754,30 @@ Each provides the same triplet — `a_typed_access`, `b_generic_document`,
 `c_reflection_metadata` (the three access paths above) — building the same
 document shape so the three paths visibly converge across every language.
 
-### The three citation gates
+### The citation rules
 
 The TomSpecs documents cite each other, the quest's todos and the editor's
-open-ends register by inline id. Every such citation decays **silently**: what
-it points at is renamed, archived or deleted, and the sentence goes on reading
-as if it were still true. Three commands close that, and each is also a test, so
-the corpus is held at zero violations in the default `dart test` run.
+open-ends register by inline id, and every such citation decays **silently**:
+what it points at is renamed, archived or deleted, and the sentence goes on
+reading as if it were still true. buildkit's citation rules hold them, each
+configured for this documentation set in the workspace's `buildkit_master.yaml`
+rather than knowing TomSpecs:
 
-**Todo citations.** A quest-todo id is cited to say who owns an open question.
-`tomspecs :gate-todo-citations` resolves every backticked id-shaped token in
-`tom_specs_model/doc` — **plus every TomSpecs README and every package `doc/`
-folder** (`defaultCitedReadmes` + `defaultCitedDocFolders`, the same closed sets
-the section gate holds) — against
-the active, archived and deleted todo files of the quests those documents cite
-(`defaultCitedQuests` — `tom_specs` and `tom_core`).
+- `docs.todo-citations` — every quest-todo id the doc set, its READMEs and the
+  package `doc/` folders cite names exactly one open todo of the `tom_specs` and
+  `tom_core` quests (closed and ambiguous stems are findings; the inline
+  `todo-cite` exemptions; a token vocabulary for words of the id shape).
+- `docs.section-refs` with the `index-md` convention — every `§` citation of
+  the doc set, the READMEs, the `doc/` folders and the source trees' comments
+  resolves under `index.md`'s convention (`SOM` the short name of
+  `som_multiplatform_spec_model.md`), and a citing file of a TomSpecs package
+  that no list reaches is reported.
+- `docs.register-ids` — every `OE-` id cited in the editor, the doc set and
+  the quest's files has a row of the Open-Ends Register
+  (`tom_specs_editor_specification.md` §22).
 
-Four things about it are deliberate:
-
-- **Id shapes are discovered, not enumerated.** The stems come from the todo
-  files themselves, so a citation of *another* quest's corpus resolves rather
-  than going invisible — and a series nobody remembered to add to a list is
-  still checked. The price of a shape rule is that ordinary technical terms
-  collide with it; `tool/todo_citation_vocabulary.txt` is that price, paid one
-  token at a time. It is a **token** list, never a path list.
-- **Two exemptions, both inline**, so an exemption travels with the line rather
-  than blanket-exempting a file. `<!-- todo-cite: provenance -->` allows a
-  closed citation *only when the same line also cites an open todo* — the
-  legitimate case is a provenance note ("`<landed prerequisite>` landed —
-  restated by `<open todo>`"), where the raiser is history and what it raised is
-  open. The example is written schematically on purpose: an earlier version
-  named a real pair, and each todo that closed had to re-point it at the next
-  one, which then closed in its turn. A
-  `<!-- todo-cite: history -->` standing alone on its own line exempts the whole
-  document, for a changelog.
-- **A citation must name exactly one todo.** Ids are `<stem>_<datecode>-<slug>`
-  and several campaigns renumber their follow-ups from 1 per prompt, using the
-  date code to tell them apart — so a stem can carry many todos, and a bare-stem
-  citation names all of them. That is the `ambiguous` verdict, a violation
-  whatever the statuses behind it: answering with the first open record would
-  make a stem whose *older* todo closed and whose *newer* one is open read as
-  healthy forever, while a reader following it lands on either. The report names
-  every id the stem matched, because the fix is always to write more of the id —
-  and a citation carrying the date code resolves **exactly**, against ids equal
-  to it or extending it at a `-` or `_` boundary, so a truncated date code reads
-  as the typo it is. Neither exemption applies: both excuse a citation of
-  *finished* work, and ambiguity is not a question about status.
-- **It checks citations, not claims.** That a cited id still *exists and is
-  open* is mechanical; that what the document says *about* it is still true is a
-  semantic judgement and stays with a human reading pass.
-
-The check runs from two places, because a citation goes stale from two sides: a
-documentation pass trips it through `buildkit :check --rule tomspecs`, and a todo
-archive trips it through `test/todo_citations_test.dart`, which runs in the
-default `dart test`.
-
-**Section citations.** The same documents cite each other's *sections*
-far more often than they cite todos, and `tomspecs :gate-section-citations` resolves
-those. `index.md` owns the convention; this is its decision procedure. A bare
-`§N` means **this** document — that carve-out is what makes the rule decidable at
-all, since intra-document self-reference is how the documents overwhelmingly
-cite. A document name overrides it in exactly five ways: standing in front of the
-citation (across a soft line wrap, and as the tail of a markdown link), standing
-behind it (`§N of <file>.md`), inherited within a run (`§N / §M / §K`),
-document-map **table-row scope**, and its transpose **table-column scope** — a
-column headed `` `<file>.md` § `` governs the numbers beneath it. Every
-illustration here is written with metavariables: a real section number in an
-unqualified example would be read by the checker as a citation of a section of
-*this* README, which has none.
-
-Three things about it are deliberate:
-
-- **Resolution is exact.** `§N.M.K` resolves only against a heading `N.M.K`,
-  never through its parent. The relaxation was tried and hides real defects: it
-  excuses a hundred citations belonging to another document, and nothing a parser
-  can see separates those from the genuine case of a citation naming a numbered
-  *rule* inside a section. So such a citation says so in words — "rule 6 of
-  §N.M" — and a citation written as a section number has to be one.
-- **What counts as a citation is decided by the id's shape**, a dotted number or
-  an upper-case symbolic id (`PF-FLW-OVE`), not by an exception list. `§oneof`,
-  `§item` and the convention's own metavariable `§N` fall out for free, and a
-  document that coins a new section-type name is covered on the day it is
-  written.
-- **The three narrow clauses are narrow on purpose.** The run joiner admits only
-  separators and joining words, so a name mentioned two clauses back cannot vouch
-  for an unrelated citation; table-row scope fires only when the row's first cell
-  holds a document reference *and nothing else*, because a table that cites
-  another document in column one and its own sections in column two is not a
-  document map; and a table-*column* header must carry a trailing `§`, which is
-  what makes it say the column holds sections rather than merely mention a file.
-
-Five verdicts come out — `self`, `crossDocument`, `dangling`, `wrongSection`,
-`unverifiable` — of which only `dangling` and `wrongSection` fail the run. A
-citation naming a document outside the scanned corpus is `unverifiable`, not a
-defect: the checker cannot see the file, which is not the same as the citation
-being wrong.
-
-**One exemption, and it is narrow by construction.** A file that *documents* this
-convention has to exhibit its syntax, and an exhibit is a metavariable rather
-than a reference — nothing a parser can see tells the two apart, because they are
-deliberately identical. Where a metavariable will not serve, because the point
-being made is about particular numbers, the line carries
-`<!-- section-cite: exhibit … -->`, listing the ids it exhibits **without** the
-`§` sign. The marker is **line-scoped and id-scoped**: it excuses exactly those
-ids on exactly that line, and there is deliberately no document-level blanket,
-since the file the mechanism exists for also carries real citations two lines
-away. Markers inside fences are inert, and an id no citation on the line uses is
-reported as a *stale exemption* and fails the run — an exemption that excuses
-nothing is the register decaying in the other direction.
-
-`test/section_citations_test.dart` fixes the rule against hand-written fixtures
-**and closes the gate**: its last tests hold the live corpus at *zero* violations
-and *zero* stale exemptions. The corpus is the doc folder, every TomSpecs
-README (`defaultCitedReadmes`), every package `doc/` folder
-(`defaultCitedDocFolders`) and the citing source trees' `///` comments
-(`defaultCitedSourceRoots`) — which is also what
-`tomspecs :gate-section-citations` scans by default, so the command and the gate
-cover the same files and neither list can drift from the other. Anti-vacuity is
-asserted **per root** rather than in aggregate, so a root that resolved to an
-empty directory cannot hide behind the five that did not. Pass
-`--no-default-readmes` / `--no-default-sources` to narrow the scan.
-
-A Dart source is held to the same convention with **one difference that decides
-its whole house style**: a source file declares no sections, so it is scanned
-with an empty set of its own headings and the bare-`§N` carve-out has nothing to
-resolve against. Every citation in source must therefore name its document.
-
-**`OE-` citations.** The third gate differs from the other two in where the
-*citing* side lives: `OE-` ids are cited from **shipped source** — comments in
-`tom_specs_editor`'s `lib/` and `test/`, notes in its `pubspec.yaml` and
-`buildkit.yaml` — as durable handles on seams and drop-in points, and they
-resolve against the Open-Ends Register in `tom_specs_editor_specification.md`
-§22. That register was once a pair of quest documents, and consolidating the
-editor specification deleted them without folding them in; 71 citations across
-16 ids went on resolving to nothing until someone tried one, and three
-deferred-work notes paid for it by restating in prose what an id
-meant. `tomspecs :gate-oe-citations` makes the next such deletion fail a build step.
-
-Two things about it are deliberate:
-
-- **A row *defines* its id by carrying it in the row's first inline-code span**,
-  and nowhere else. One place to read, and no id can be defined by accident in
-  running prose. In the register's own document that first token is therefore
-  suppressed as a citation — but every other mention in the file, including the
-  `OE-` a row's own prose cross-references, is checked normally.
-- **It runs in one direction only: cited → defined.** An id is allocated once
-  and never reused, so the register deliberately keeps rows nothing cites any
-  more — a retired row is what reserves its number. Checking the reverse
-  direction would turn that invariant into a failure.
-
-`test/oe_citations_test.dart` fixes the parse and match rules against fixtures
-**and closes the gate**: its last test holds the live corpus at zero violations
-over the same roots the command scans by default (`defaultCitingRoots`).
+What each verdict means and how to repair it: [doc/gates.md](doc/gates.md);
+the rules and their settings: tom_aibuild_base's `doc/check_runner.md`.
 
 ## Architecture
 
@@ -936,7 +800,6 @@ tom_specs_clitool
     ├── outline_writer.dart   the class-tree outline renderer
     ├── model_json_exporter   the class graph the editor and reviewer browse
     ├── model_freshness.dart  the model-source fingerprint behind the stamp
-    ├── {todo,section,oe}_citations.dart
     └── codespecs/            the CodeSpecs derivation-contract checks
 
    tom_specs_model ──ModelReader──▶ ModelClass graph ──▶ meta tree
@@ -955,7 +818,6 @@ tom_specs_clitool
 | `SpecOpsGenerator` | `spec_ops.g.dart` — every class's snapshot/serialization contract, keyed by section id rather than Dart field name, plus each projection root's `connect:` binding. |
 | `ModelJsonExporter` | The `spec_model.json` class graph the editor and reviewer apps browse. |
 | `ModelSurfaceFingerprint` (`model_freshness.dart`) | Fingerprints the model **source**, never the generated output — fingerprinting the output would let a stale package match a stamp taken over its own stale self. |
-| `TodoCitations` / `SectionCitations` / `OeCitations` | The three inline-citation resolvers, each with a closed default corpus so the command and the test cover the same files. |
 
 ## Ecosystem
 
@@ -985,7 +847,7 @@ tom_specs_clitool
 
 | Document | Authority for |
 | --- | --- |
-| [index.md](../tom_specs_model/doc/index.md) | The catalogue of the whole TomSpecs document set, and the `§` citation convention the gates here resolve |
+| [index.md](../tom_specs_model/doc/index.md) | The catalogue of the whole TomSpecs document set, and the `§` citation convention buildkit's `docs.section-refs` resolves |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | The nine-language generation, the metadata tree, the generated/runtime/meta classes, serialization, schema generation, the embedded validator and language packaging |
 | [som_generator_config.md](../tom_specs_model/doc/som_generator_config.md) | The `tom-spec-object-model` config block — languages, output roots, version label, document roots |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | The per-language build and verify toolchains, and running the Dart host with no installed SDK |
@@ -1002,7 +864,7 @@ tom_specs_clitool
 | [doc/generating.md](doc/generating.md) | The canonical regeneration, stamping, the ad-hoc entry points and the freshness stamp |
 | [doc/inspecting_the_model.md](doc/inspecting_the_model.md) | The outliner, the JSON exporter, and reading an outline's notation |
 | [doc/release_tools.md](doc/release_tools.md) | The release commands on a product's release folders: creating a release folder from its base, ending a review round |
-| [doc/gates.md](doc/gates.md) | Running each gate, reading a citation failure, and why the scan sets are closed |
+| [doc/gates.md](doc/gates.md) | Running each check, reading a citation failure, and why the citation corpus is closed |
 | [doc/api/api_summary_index.md](doc/api/api_summary_index.md) | The per-module API summaries |
 
 **Siblings** — packages you will reach for next:

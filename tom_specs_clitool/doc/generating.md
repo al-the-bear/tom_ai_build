@@ -230,9 +230,9 @@ impossible.
 - **Regenerate the bridges when the note appears.** The generator tells you; the
   engine's own freshness test will otherwise tell you later and less kindly.
 - **Re-run the outliner after any model-shape change.** `buildkit :regenerate
-  --only docs` rewrites the outlines whose inputs moved; `buildkit :check --rule
-  tomspecs` (from the container root) then runs all three citation gates, the
-  cheapest way to find out you broke one.
+  --only docs` rewrites the outlines whose inputs moved; `buildkit :check --rule docs.section-refs,docs.todo-citations,docs.register-ids`
+  (from the container root) then runs the citation rules, the cheapest way to
+  find out you broke one.
 
 ---
 

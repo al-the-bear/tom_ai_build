@@ -6,10 +6,9 @@ exported from the single barrel
 entry points and tests import.
 
 | Module | Summary | Covers |
-|--------|---------|--------|
+| --- | --- | --- |
 | Model reading | [api_summary_model_reading.md](api_summary_model_reading.md) | The analyzer-backed reader, the outline writer, the JSON exporter, the static validator, the version stamps and the freshness fingerprint |
 | Generation | [api_summary_generation.md](api_summary_generation.md) | The config block, the metadata tree, the schema and ops generators, and the per-language packaging renderers |
-| Gates | [api_summary_gates.md](api_summary_gates.md) | The three citation gates and the release-set closure walker |
 | CodeSpecs | [api_summary_codespecs.md](api_summary_codespecs.md) | The Phase-4 trio reader, the resolved model, the forty-seven checks and the area catalogue |
 | IR Specs | [api_summary_irspecs.md](api_summary_irspecs.md) | The IR of a trio: the document model, the area index, the codec, the YAML file form and the `tomspecs :ir-*` commands |
 

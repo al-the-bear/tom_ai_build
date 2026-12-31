@@ -300,7 +300,7 @@ visibly apart in the one folder that hosts both:
 | Package | What it is |
 | --- | --- |
 | [tom_specs_core](../tom_specs_core) | The annotation vocabulary this model is written in |
-| [tom_specs_clitool](../tom_specs_clitool) | The generator, validator, outliner and citation gates that read this model |
+| [tom_specs_clitool](../tom_specs_clitool) | The generator, validator and outliner that read this model |
 | [tom_som_dart_v0](../tom_som_dart_v0) | The generated Dart facade — what a Dart consumer actually depends on |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The generic Dart runtime behind that facade |
 | [tom_som_conformance](../tom_som_conformance) | The harness proving the nine generated runtimes agree |

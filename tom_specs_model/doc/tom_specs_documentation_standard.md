@@ -148,10 +148,10 @@ attribution first.
 blockquote is the densest concentration of citations in a README, and it is the
 one place where the natural line break silently breaks one. `index.md`'s
 convention lets a leading document name govern the citations that follow it, but
-`tomspecs :gate-section-citations` recognises that qualifier only across `)`, a
+`docs.section-refs` (its `index-md` convention) recognises that qualifier only across `)`, a
 backtick and whitespace — **not across the `>` blockquote marker**. So a name
 ending one line does not reach a `§N` opening the next, and that `§N` resolves
-against the README's own (nonexistent) headings and fails the gate. Rewrap so
+against the README's own (nonexistent) headings and fails the check. Rewrap so
 that name and section sit together; repeating the file name on each line is
 correct and costs nothing.
 
@@ -309,8 +309,8 @@ Two closure rules, both checkable by reading:
    `§` citation of a subject-matter document resolves to a real section of that
    document. The citation convention is [`index.md`](index.md)'s, including its
    bare-`§N`-means-this-document rule; package documents are inside the corpus
-   that `tomspecs :gate-section-citations` scans, so a
-   dangling citation fails a gate rather than merely misleading a reader.
+   that buildkit's `docs.section-refs` scans, so a
+   dangling citation fails a check rather than merely misleading a reader.
 
 ---
 
@@ -727,7 +727,7 @@ noted as not applicable.
 - [ ] Ecosystem diagram places the package among its real siblings
 - [ ] Further-documentation table has all three parts (§2.4) and links `index.md`
 - [ ] All links relative; all links resolve
-- [ ] Every `§` citation resolves; `tomspecs :gate-section-citations` passes. Its default corpus is **closed over the package tier**: every TomSpecs README (`defaultCitedReadmes`), every package `doc/` folder (`defaultCitedDocFolders`) and every citing source tree (`defaultCitedSourceRoots` — a package's `lib/`, `bin/`, `test/` and `tool/`, in Dart and in the shell / Python / YAML / C-family the last of those is written in). A newly documented package is gated the moment its folder is added to that list, and not before
+- [ ] Every `§` citation resolves; `buildkit :check --rule docs.section-refs` passes. Its corpus (`indexMd` in the workspace's `buildkit_master.yaml`) is **closed over the package tier**: every TomSpecs README (`readmes`), every package `doc/` folder (`docFolders`) and every citing source tree (`sources` — a package's `lib/`, `bin/`, `test/` and `tool/`, in Dart and in the shell / Python / YAML / C-family the last of those is written in). A citing file of a TomSpecs package (`closure`) that no list reaches is `.uncovered`: add the package's folder to its list
 - [ ] Content the package's own tests hold is unchanged — grep `test/` for `README` before reshaping any table or list. One is known: every public declaration of `tom_core_codespecs` (`gap_class_inventory_test.dart`); grep rather than trust the list. A README a buildkit rule holds is the same case: `tom_specs_clitool`'s command table is held by `docs.cli-options` (its `buildkit.yaml`)
 - [ ] `## Status` version matches the manifest and test count matches a run — or, for a generated README, carries the verify command in place of a count (§2.5)
 
@@ -738,7 +738,7 @@ noted as not applicable.
 - [ ] Each file follows the §3.3 order, with a working Table of Contents
 - [ ] Every code example complete, runnable, with expected output; no non-deterministic values
 - [ ] Nothing restates a subject-matter document — each such fact is a citation (§1.2)
-- [ ] Every `§` citation resolves; `tomspecs :gate-section-citations` passes
+- [ ] Every `§` citation resolves; `buildkit :check --rule docs.section-refs` passes
 - [ ] No review annotation left — no comment block, question block or inline mark outside code (§3.5)
 - [ ] `doc/api/api_summary_<module>.md` present per module
 
@@ -752,4 +752,4 @@ noted as not applicable.
 **Corpus:**
 
 - [ ] `index.md`'s catalogue is consistent with what the folder holds
-- [ ] The default test run is green, citation gates included
+- [ ] The default test run is green, and buildkit's citation rules (`docs.section-refs`, `docs.todo-citations`, `docs.register-ids`) pass

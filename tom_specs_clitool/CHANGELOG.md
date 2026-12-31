@@ -14,6 +14,15 @@
   (tom_aibuild_base 0.57.0), configured in this package's `buildkit.yaml`,
   holds the README's command table against `tomspecs --dump-definitions`
   (tom_specs checksplit7).
+- The citation gates `:gate-todo-citations`, `:gate-section-citations` and
+  `:gate-oe-citations`, their libraries (`todo_citations.dart`,
+  `section_citations.dart`, `oe_citations.dart`, `scan_set_coverage.dart`),
+  tests, the token vocabulary `tool/todo_citation_vocabulary.txt` and the API
+  summary `doc/api/api_summary_gates.md`: buildkit's general rules
+  `docs.todo-citations`, `docs.section-refs` (its `index-md` convention, with
+  the corpus closure) and `docs.register-ids` (tom_aibuild_base 0.58.0) hold
+  the TomSpecs documentation set's citations, configured in the workspace's
+  `buildkit_master.yaml` (tom_specs checksplit8).
 
 ## 0.49.0
 

@@ -1289,7 +1289,7 @@ not free prose. Both add a fact; neither restates a name.
 
 **Emitted model text is gated like any other citation.** Rendering `help` and
 `hint` into a generated facade carries the *model author's* prose into a source
-file, where `tomspecs :gate-section-citations` reads it. A bare `§N` that was
+file, where buildkit's `docs.section-refs` reads it. A bare `§N` that was
 unambiguous inside a model doc comment resolves to nothing once emitted, so the
 model's text has to name its document. That is a constraint on model authoring,
 not on the emitter.

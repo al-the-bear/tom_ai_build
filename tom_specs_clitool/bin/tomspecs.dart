@@ -4,7 +4,7 @@
 ///
 /// ```text
 /// dart run tom_specs_clitool:tomspecs --help
-/// dart run tom_specs_clitool:tomspecs :gate-todo-citations :gate-section-citations
+/// dart run tom_specs_clitool:tomspecs :spec-validate doc.tomspecs.yaml :spec-render doc.tomspecs.yaml
 /// dart run tom_specs_clitool:tomspecs :codespecs-validate --ir <dir> --json
 /// ```
 ///
@@ -52,13 +52,7 @@ import 'package:tom_specs_clitool/src/commands/editor_build.dart'
     as editor_build;
 import 'package:tom_specs_clitool/src/commands/gate_extension_bundles.dart'
     as gate_extension_bundles;
-import 'package:tom_specs_clitool/src/commands/gate_oe_citations.dart'
-    as gate_oe_citations;
-import 'package:tom_specs_clitool/src/commands/gate_section_citations.dart'
-    as gate_section_citations;
 import 'package:tom_specs_clitool/src/commands/som_parity.dart' as som_parity;
-import 'package:tom_specs_clitool/src/commands/gate_todo_citations.dart'
-    as gate_todo_citations;
 import 'package:tom_specs_clitool/src/commands/spec_impact_walk.dart'
     as spec_impact_walk;
 import 'package:tom_specs_clitool/src/commands/codespecs_areas.dart'
@@ -933,24 +927,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Build and package the TomSpecs editor',
     editor_build.buildParser,
     editor_build.runBuild,
-  ),
-  _tool(
-    'gate-oe-citations',
-    'Check that every cited OE- id is defined',
-    gate_oe_citations.checkOeCitationsParser,
-    gate_oe_citations.runCheckOeCitations,
-  ),
-  _tool(
-    'gate-section-citations',
-    'Resolve every § citation of the TomSpecs documents',
-    gate_section_citations.checkSectionCitationsParser,
-    gate_section_citations.runCheckSectionCitations,
-  ),
-  _tool(
-    'gate-todo-citations',
-    'Check that every cited quest-todo id still resolves',
-    gate_todo_citations.checkTodoCitationsParser,
-    gate_todo_citations.runCheckTodoCitations,
   ),
   _tool(
     'gate-extension-bundles',

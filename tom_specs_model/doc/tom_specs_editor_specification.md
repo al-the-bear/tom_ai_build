@@ -766,7 +766,7 @@ the seams, drop-in points and decisions the code cannot restate at every
 occurrence. "Fill the marked call site; that is `OE-3a`" is only useful if
 `OE-3a` can be looked up, and this table is where it is looked up. A citation
 that resolves to nothing promises a register that does not exist, so
-`tomspecs :gate-oe-citations` fails on one rather than letting
+buildkit's rule `docs.register-ids` fails on one rather than letting
 it pass unseen.
 
 **An id is allocated once and is never reused, renumbered or deleted.** It
