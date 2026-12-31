@@ -14,6 +14,11 @@ dependencies:
   # with (same worktree, no published version yet).
   tom_aiom_dart:
     path: ../../../tom_aiom_dart
+  # The Dart POM (tom_aibuild_base's `pom.dart`): the todo cases run through
+  # it as through the reference. By path on the tom_basics branch until the
+  # merge (MIGRATION_PATH_DEPS.md).
+  tom_aibuild_base:
+    path: ../../../../../basics@api_migration/tom_aibuild_base
   # The reference of the todo cases (DP-part-generated-models-3): the
   # published item model and todo file codec.
   tom_todo_model: ^8.3.0

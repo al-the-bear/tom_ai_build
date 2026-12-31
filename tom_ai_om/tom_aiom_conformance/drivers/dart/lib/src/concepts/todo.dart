@@ -87,39 +87,7 @@ class TodoConcept implements ConceptImplementation {
     return ConformanceRejection('invalid', at, entry.error!);
   }
 
-  String _code(String key, Object? value) {
-    final defs = (_schema[r'$defs'] as Map?) ?? const {};
-    Map<Object?, Object?> resolve(Object? s) {
-      var node = s is Map ? s : const <Object?, Object?>{};
-      final ref = node[r'$ref'];
-      if (ref is String) node = (defs[ref.split('/').last] as Map?) ?? const {};
-      final anyOf = node['anyOf'];
-      if (anyOf is List) {
-        final nonNull = anyOf.where((b) => !(b is Map && b['type'] == 'null')).toList();
-        if (nonNull.length == 1) return resolve(nonNull.single);
-      }
-      return node;
-    }
-
-    final record = (defs['TodoRecord'] as Map?) ?? const {};
-    final rule = resolve((record['properties'] as Map?)?[key]);
-    final types = rule['type'] is List ? (rule['type'] as List).toSet() : {rule['type']};
-    final type = switch (value) {
-      String() => 'string',
-      bool() => 'boolean',
-      int() => 'integer',
-      num() => 'number',
-      List() => 'array',
-      _ => 'object',
-    };
-    final typeOk = rule['type'] == null || types.contains(type) || (type == 'integer' && types.contains('number'));
-    if (!typeOk) return 'typeMismatch';
-    final values = rule['enum'];
-    if (values is List && !values.contains(value)) return 'enumValue';
-    final pattern = rule['pattern'];
-    if (pattern is String && value is String && !RegExp(pattern).hasMatch(value)) return 'pattern';
-    return 'invalid';
-  }
+  String _code(String key, Object? value) => todoSchemaCode(_schema, key, value);
 }
 
 class _TodoDocument implements ConceptDocument {
@@ -133,17 +101,8 @@ class _TodoDocument implements ConceptDocument {
   @override
   Object? toJson() => {
     for (final e in file.header.entries) e.key: e.value,
-    'todos': [for (final entry in file.entries) _entryJson(entry)],
+    'todos': [for (final entry in file.entries) todoEntryJson(entry)],
   };
-
-  static Map<String, Object?> _entryJson(TomTodoFileEntry entry) {
-    final map = entry.item!.toMap();
-    if (!entry.raw.containsKey('title') && map['title'] == '') map.remove('title');
-    for (final key in entry.unknownKeys) {
-      map[key] = entry.raw[key];
-    }
-    return map;
-  }
 
   @override
   void applyEdit(CaseEdit edit) {
@@ -243,3 +202,53 @@ class _TodoDocument implements ConceptDocument {
 /// [suiteRoot] (`tom_aiom_conformance/`).
 TodoConcept todoConceptFor(String suiteRoot) =>
     TodoConcept(p.normalize(p.join(suiteRoot, '..', 'schemas', 'pom', 'todo_file.schema.json')));
+
+/// The JSON form of a todo [entry] the model reads: its flat form
+/// (`TomItem.toMap`) with every key the model does not know kept as written;
+/// a todo without a title reads without one (the codec fills an empty
+/// headline only for its own use).
+Map<String, Object?> todoEntryJson(TomTodoFileEntry entry) {
+  final map = entry.item!.toMap();
+  if (!entry.raw.containsKey('title') && map['title'] == '') map.remove('title');
+  for (final key in entry.unknownKeys) {
+    map[key] = entry.raw[key];
+  }
+  return map;
+}
+
+/// The shared reject code of a todo field [key] holding [value] that the
+/// item model refuses, from the field's rule in the generated todo [schema]:
+/// `typeMismatch`, `enumValue`, `pattern`, else `invalid`.
+String todoSchemaCode(Map<String, Object?> schema, String key, Object? value) {
+  final defs = (schema[r'$defs'] as Map?) ?? const {};
+  Map<Object?, Object?> resolve(Object? s) {
+    var node = s is Map ? s : const <Object?, Object?>{};
+    final ref = node[r'$ref'];
+    if (ref is String) node = (defs[ref.split('/').last] as Map?) ?? const {};
+    final anyOf = node['anyOf'];
+    if (anyOf is List) {
+      final nonNull = anyOf.where((b) => !(b is Map && b['type'] == 'null')).toList();
+      if (nonNull.length == 1) return resolve(nonNull.single);
+    }
+    return node;
+  }
+
+  final record = (defs['TodoRecord'] as Map?) ?? const {};
+  final rule = resolve((record['properties'] as Map?)?[key]);
+  final types = rule['type'] is List ? (rule['type'] as List).toSet() : {rule['type']};
+  final type = switch (value) {
+    String() => 'string',
+    bool() => 'boolean',
+    int() => 'integer',
+    num() => 'number',
+    List() => 'array',
+    _ => 'object',
+  };
+  final typeOk = rule['type'] == null || types.contains(type) || (type == 'integer' && types.contains('number'));
+  if (!typeOk) return 'typeMismatch';
+  final values = rule['enum'];
+  if (values is List && !values.contains(value)) return 'enumValue';
+  final pattern = rule['pattern'];
+  if (pattern is String && value is String && !RegExp(pattern).hasMatch(value)) return 'pattern';
+  return 'invalid';
+}

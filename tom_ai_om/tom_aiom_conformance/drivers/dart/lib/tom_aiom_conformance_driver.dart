@@ -16,6 +16,7 @@ import 'src/runner.dart';
 export 'src/case_table.dart';
 export 'src/concepts/fleet.dart';
 export 'src/concepts/journals.dart';
+export 'src/concepts/pom_todo.dart';
 export 'src/concepts/records.dart';
 export 'src/concepts/todo.dart';
 export 'src/runner.dart';

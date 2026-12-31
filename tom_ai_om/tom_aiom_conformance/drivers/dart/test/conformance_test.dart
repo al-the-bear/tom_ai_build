@@ -136,6 +136,19 @@ void main() {
       expect(report.invalidTables, isEmpty, reason: report.toJsonLines());
       expect(report.count(CaseResult.fail), 0, reason: report.toJsonLines());
     });
+
+    test('AIOMC-POM-1: the todo cases pass through the Dart POM as through tom_todo_model', () {
+      final suite = ConformanceSuite(_suite);
+      final pom = suite.run({'todo': pomTodoConceptFor(_suite)});
+      final reference = suite.run({'todo': todoConceptFor(_suite)});
+      List<String> todoCases(ConformanceReport r) => [
+        for (final c in r.cases)
+          if (c.result != CaseResult.skipped) '${c.caseId} ${c.result.name}',
+      ];
+      expect(todoCases(pom), hasLength(64), reason: 'every todo case runs');
+      expect(pom.count(CaseResult.fail), 0, reason: pom.toJsonLines());
+      expect(todoCases(pom), todoCases(reference));
+    });
   });
 }
 
