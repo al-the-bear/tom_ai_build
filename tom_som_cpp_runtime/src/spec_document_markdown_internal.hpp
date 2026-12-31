@@ -134,6 +134,10 @@ std::string mdFileOfRoot(MdCodec& c, const SpecRoot& root);
  * codec's link targets, else only when they hold the root and its anchor. */
 bool mdHasTarget(const MdCodec& c, const SpecRoot& root,
                  const std::string& anchor);
+/* Whether the codec's link targets hold `root` but not its `anchor`: the
+ * element is not in the other document's rendition. */
+bool mdLacksTarget(const MdCodec& c, const SpecRoot& root,
+                   const std::string& anchor);
 
 /* ---- the navigation (spec_document_markdown_linked.cpp) ------------------ */
 

@@ -486,6 +486,10 @@ class _Navigation {
         ? held
         : `${held} except ${s.sync.heldHere.join(', ')}`;
     };
+    const alsoIn = (s, anchor) =>
+      this.codec._lacksTarget(s.other, anchor)
+        ? `Held only here, not in ${s.other.sectionId ?? s.other.type}`
+        : `Also in ${this._link(w.headingId, anchor, s.other)}, ${note(s)}`;
 
     for (const s of this.sides) {
       if (s.mine !== pattern) continue;
@@ -493,7 +497,7 @@ class _Navigation {
         inTree: this.codec._treeFor(s.other.type),
         ids: w.itemIds,
       });
-      out.push(`Also in ${this._link(w.headingId, there.anchor, s.other)}, ${note(s)}`);
+      out.push(alsoIn(s, there.anchor));
     }
     const item = this._itemParts(path);
     if (item !== null) {
@@ -505,7 +509,7 @@ class _Navigation {
           inTree: this.codec._treeFor(s.other.type),
           ids: w.itemIds,
         });
-        out.push(`Also in ${this._link(w.headingId, there.anchor, s.other)}, ${note(s)}`);
+        out.push(alsoIn(s, there.anchor));
       }
 
       // Summary of (@SummaryOf on the list).

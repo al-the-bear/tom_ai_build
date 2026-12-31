@@ -1235,6 +1235,19 @@ bool hasTarget(const MdCodec& c, const SpecRoot& root,
   return it != c.linkTargets->end() && it->second.count(anchor) != 0;
 }
 
+/* Whether the set holds `root` but its rendition lacks `anchor`: false
+ * without the codec's link targets or when the set does not hold the root. */
+bool lacksTarget(const MdCodec& c, const SpecRoot& root,
+                 const std::string& anchor) {
+  if (c.linkTargets == nullptr)
+    return false;
+  auto it =
+      c.linkTargets->find(!root.sectionId.empty() ? root.sectionId : root.type);
+  if (it == c.linkTargets->end())
+    it = c.linkTargets->find(root.type);
+  return it != c.linkTargets->end() && it->second.count(anchor) == 0;
+}
+
 /* The root a reference to `className` points into: the root other than the
  * current one that reaches the class, the most specific (fewest classes)
  * first; the CodeSpecs projection is never a target. */
@@ -4827,6 +4840,11 @@ std::string mdFileOfRoot(MdCodec& c, const SpecRoot& root) {
 bool mdHasTarget(const MdCodec& c, const SpecRoot& root,
                  const std::string& anchor) {
   return hasTarget(c, root, anchor);
+}
+
+bool mdLacksTarget(const MdCodec& c, const SpecRoot& root,
+                   const std::string& anchor) {
+  return lacksTarget(c, root, anchor);
 }
 
 } // namespace mdi

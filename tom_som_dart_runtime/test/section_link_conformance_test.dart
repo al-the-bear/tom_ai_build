@@ -5451,9 +5451,9 @@ Map<String, Object?> buildSetRenditionCases(Map<String, dynamic> meta) {
       ),
       kase(
         'a counterpart missing: the Blueprint keeps REQ-PURGE, the detail '
-        'document does not, so the Blueprint names it as plain text where it '
-        'would link it',
-        ['namedFiles', 'noDeadLinks', 'plainWhereMissing'],
+        'document does not, so its pair note says it is held only here and '
+        'names no copy there, linked or plain',
+        ['namedFiles', 'noDeadLinks', 'heldOnlyHere'],
         ['blueprint', 'detail', 'screens'],
         (d) => d['detail']!.removeListItem('$_det-3'),
       ),
@@ -5491,6 +5491,9 @@ bool _setRenditionIntentHolds(String token, Map<String, dynamic> c) {
     'plainWhereMissing' =>
       r['acme.blu.tomspecs.md']!.contains('DET REQ-PURGE') &&
           !r['acme.blu.tomspecs.md']!.contains('[DET REQ-PURGE]'),
+    'heldOnlyHere' =>
+      r['acme.blu.tomspecs.md']!.contains('[Held only here, not in DET') &&
+          !r['acme.blu.tomspecs.md']!.contains('DET REQ-PURGE'),
     'noForeignLinks' => links.isEmpty,
     _ => false,
   };

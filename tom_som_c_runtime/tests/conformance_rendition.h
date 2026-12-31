@@ -623,6 +623,10 @@ static int sr_intent_holds(const char *token, const SomJson *cc) {
     const char *blu = som_json_as_str(som_json_get(r, "acme.blu.tomspecs.md"));
     holds = blu != NULL && strstr(blu, "DET REQ-PURGE") != NULL &&
             strstr(blu, "[DET REQ-PURGE]") == NULL;
+  } else if (strcmp(token, "heldOnlyHere") == 0) {
+    const char *blu = som_json_as_str(som_json_get(r, "acme.blu.tomspecs.md"));
+    holds = blu != NULL && strstr(blu, "[Held only here, not in DET") != NULL &&
+            strstr(blu, "DET REQ-PURGE") == NULL;
   } else if (strcmp(token, "noForeignLinks") == 0) {
     holds = links.len == 0;
   } else {

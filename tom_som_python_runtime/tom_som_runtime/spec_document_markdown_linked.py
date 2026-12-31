@@ -521,15 +521,23 @@ class Navigation:
                 return held
             return f"{held} except {', '.join(s.sync.held_here)}"
 
+        def also_in(s: _Side, anchor: str) -> str:
+            # The other document is in the set but its rendition lacks the
+            # element: it is held only here.
+            if self.codec._lacks_target(s.other, anchor):
+                other = s.other.section_id
+                if other is None:
+                    other = s.other.type
+                return f"Held only here, not in {other}"
+            return f"Also in {self._link(w.heading_id, anchor, s.other)}, {note(s)}"
+
         for s in self.sides:
             if s.mine != pattern:
                 continue
             there = self.walk(
                 s.theirs, in_tree=self.codec._tree_for(s.other.type), ids=w.item_ids
             )
-            out.append(
-                f"Also in {self._link(w.heading_id, there.anchor, s.other)}, {note(s)}"
-            )
+            out.append(also_in(s, there.anchor))
         item = self.item_parts(path)
         if item is not None:
             list_pattern = _list_pattern_of(pattern)
@@ -541,10 +549,7 @@ class Navigation:
                     in_tree=self.codec._tree_for(side.other.type),
                     ids=w.item_ids,
                 )
-                out.append(
-                    f"Also in {self._link(w.heading_id, there.anchor, side.other)}, "
-                    f"{note(side)}"
-                )
+                out.append(also_in(side, there.anchor))
 
             # Summary of (@SummaryOf on the list).
             summary = self.summary_of_list(item[0])

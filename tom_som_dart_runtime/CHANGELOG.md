@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.42.0
+
+- A set rendition's pair note for an element the other document of the set
+  lacks (its rendition has no such anchor) reads `Held only here, not in
+  <ROOT>` instead of `Also in <ROOT> <id>, held there`: it names no copy
+  there, linked or plain (SOM §11.11; tom_specs specauthz3).
+
 ## 1.41.0
 
 - The candidates sync (`planCandidatesSync`): a feature a release in work

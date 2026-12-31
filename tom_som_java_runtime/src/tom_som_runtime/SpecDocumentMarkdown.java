@@ -562,6 +562,23 @@ public final class SpecDocumentMarkdown {
     return anchors != null && anchors.contains(anchor);
   }
 
+  /**
+   * Whether the set holds {@code root} but its rendition lacks {@code anchor}:
+   * false without {@link #linkTargets} or when the set does not hold
+   * {@code root}.
+   */
+  boolean lacksTarget(SpecRoot root, String anchor) {
+    if (linkTargets == null) {
+      return false;
+    }
+    Set<String> anchors =
+        linkTargets.get(root.sectionId != null ? root.sectionId : root.type);
+    if (anchors == null) {
+      anchors = linkTargets.get(root.type);
+    }
+    return anchors != null && !anchors.contains(anchor);
+  }
+
   /** Computes the Blueprint's root and the model's anchor pairs once. */
   private void computeSyncPairs() {
     if (syncDone) {

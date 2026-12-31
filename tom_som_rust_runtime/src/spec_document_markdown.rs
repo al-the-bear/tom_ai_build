@@ -1244,6 +1244,24 @@ impl<'a> SpecDocumentMarkdown<'a> {
             .is_some_and(|anchors| anchors.contains(anchor))
     }
 
+    /// Whether the set holds `root` but its rendition lacks `anchor`: the
+    /// element is not there. False without
+    /// [`link_targets`](Self::link_targets) or when `root` is not in the set.
+    pub(crate) fn lacks_target(&self, root: &SpecRoot, anchor: &str) -> bool {
+        let Some(targets) = &self.link_targets else {
+            return false;
+        };
+        let key = if root.section_id.is_empty() {
+            &root.type_
+        } else {
+            &root.section_id
+        };
+        targets
+            .get(key)
+            .or_else(|| targets.get(&root.type_))
+            .is_some_and(|anchors| !anchors.contains(anchor))
+    }
+
     /// The codec writing the `linked` markers (SOM §11.11) and the generated
     /// parts (SOM §11.12), or not.
     pub fn with_navigation(

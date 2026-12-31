@@ -620,6 +620,18 @@ func (n *mdNavigation) entries(path string, sectionTable bool) []string {
 		}
 		return held + " except " + strings.Join(s.sync.HeldHere, ", ")
 	}
+	// The other document is in the set but lacks the element: it is held
+	// only here, and no copy there is named.
+	alsoIn := func(s *mdSide, anchor string) string {
+		if n.codec.lacksTarget(s.other, anchor) {
+			name := s.other.SectionID
+			if name == "" {
+				name = s.other.Type
+			}
+			return "Held only here, not in " + name
+		}
+		return "Also in " + n.link(w.headingID, anchor, s.other) + ", " + note(s)
+	}
 	for _, s := range n.allSides() {
 		if s.mine != pattern {
 			continue
@@ -629,7 +641,7 @@ func (n *mdNavigation) entries(path string, sectionTable bool) []string {
 			continue
 		}
 		there := n.walk(s.theirs, otherTree, nil, w.itemIDs)
-		out = append(out, "Also in "+n.link(w.headingID, there.anchor, s.other)+", "+note(s))
+		out = append(out, alsoIn(s, there.anchor))
 	}
 	if listPath, _, ok := n.itemParts(path); ok {
 		listPattern := mdListPatternOf(pattern)
@@ -637,7 +649,7 @@ func (n *mdNavigation) entries(path string, sectionTable bool) []string {
 			if otherTree, err := n.codec.treeFor(side.other.Type); err == nil {
 				rel := listPattern[len(side.mine):]
 				there := n.walk(side.theirs+rel+"-*", otherTree, nil, w.itemIDs)
-				out = append(out, "Also in "+n.link(w.headingID, there.anchor, side.other)+", "+note(side))
+				out = append(out, alsoIn(side, there.anchor))
 			}
 		}
 

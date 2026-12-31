@@ -503,6 +503,12 @@ std::vector<std::string> MdNav::entries(MdCodec& c, const std::string& path,
       return held;
     return held + " except " + joinWith(s.sync.heldHere, ", ");
   };
+  // A counterpart the set's other document lacks: held only here.
+  auto alsoIn = [&](const Side& s, const std::string& anchor) {
+    if (mdLacksTarget(c, *s.other, anchor))
+      return "Held only here, not in " + rootName(*s.other);
+    return "Also in " + link(c, w->headingId, anchor, s.other) + ", " + note(s);
+  };
   for (const Side& s : allSides(c)) {
     if (s.mine != pattern)
       continue;
@@ -512,8 +518,7 @@ std::vector<std::string> MdNav::entries(MdCodec& c, const std::string& path,
       continue;
     const std::shared_ptr<const MdWalk> there =
         walk(c, s.theirs, otherTree, w->itemIds);
-    out.push_back("Also in " + link(c, w->headingId, there->anchor, s.other) +
-                  ", " + note(s));
+    out.push_back(alsoIn(s, there->anchor));
   }
   if (const std::optional<std::string> listPath = itemListPath(path)) {
     const std::string listPattern = listPatternOf(pattern);
@@ -523,9 +528,7 @@ std::vector<std::string> MdNav::entries(MdCodec& c, const std::string& path,
         const std::string rel = listPattern.substr(side->mine.size());
         const std::shared_ptr<const MdWalk> there =
             walk(c, side->theirs + rel + "-*", otherTree, w->itemIds);
-        out.push_back("Also in " +
-                      link(c, w->headingId, there->anchor, side->other) + ", " +
-                      note(*side));
+        out.push_back(alsoIn(*side, there->anchor));
       }
     }
 

@@ -4310,6 +4310,9 @@ def _set_rendition_intent_holds(token: str, c: dict) -> bool:
     if token == "plainWhereMissing":
         blu = r["acme.blu.tomspecs.md"]
         return "DET REQ-PURGE" in blu and "[DET REQ-PURGE]" not in blu
+    if token == "heldOnlyHere":
+        blu = r["acme.blu.tomspecs.md"]
+        return "[Held only here, not in DET" in blu and "DET REQ-PURGE" not in blu
     if token == "noForeignLinks":
         return not links
     return False

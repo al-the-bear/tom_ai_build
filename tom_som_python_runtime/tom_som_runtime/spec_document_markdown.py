@@ -1454,6 +1454,19 @@ class SpecDocumentMarkdown:
             anchors = targets.get(root.type)
         return anchors is not None and anchor in anchors
 
+    def _lacks_target(self, root: SpecRoot, anchor: str) -> bool:
+        """Whether the set holds *root* but its rendition lacks *anchor*:
+        never without :attr:`link_targets` or when *root* is not in the
+        set."""
+        targets = self.link_targets
+        if targets is None:
+            return False
+        key = root.section_id if root.section_id is not None else root.type
+        anchors = targets.get(key)
+        if anchors is None:
+            anchors = targets.get(root.type)
+        return anchors is not None and anchor not in anchors
+
     def _class_by_section_id(self, section_id: str) -> Optional[str]:
         for c in self.model.classes.values():
             if c.section_id == section_id:

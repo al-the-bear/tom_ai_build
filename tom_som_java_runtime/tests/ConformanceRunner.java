@@ -5939,6 +5939,12 @@ public final class ConformanceRunner {
         String blu = (String) r.get("acme.blu.tomspecs.md");
         return blu != null && blu.contains("DET REQ-PURGE") && !blu.contains("[DET REQ-PURGE]");
       }
+      case "heldOnlyHere": {
+        String blu = (String) r.get("acme.blu.tomspecs.md");
+        return blu != null
+            && blu.contains("[Held only here, not in DET")
+            && !blu.contains("DET REQ-PURGE");
+      }
       case "noForeignLinks":
         return links.isEmpty();
       default:

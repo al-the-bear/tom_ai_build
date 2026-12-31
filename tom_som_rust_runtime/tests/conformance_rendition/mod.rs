@@ -444,6 +444,9 @@ fn set_rendition_intent_holds(token: &str, cc: &Json) -> Option<bool> {
         "crossLinks" => links.iter().any(|(k, f, _)| *k != f.as_str()),
         "plainWhereMissing" => md_of("acme.blu.tomspecs.md")
             .is_some_and(|md| md.contains("DET REQ-PURGE") && !md.contains("[DET REQ-PURGE]")),
+        "heldOnlyHere" => md_of("acme.blu.tomspecs.md").is_some_and(|md| {
+            md.contains("[Held only here, not in DET") && !md.contains("DET REQ-PURGE")
+        }),
         "noForeignLinks" => links.is_empty(),
         _ => return None,
     })

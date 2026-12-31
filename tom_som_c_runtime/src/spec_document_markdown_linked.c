@@ -789,8 +789,31 @@ static char *held_note(const MdSide *s) {
   return som_buf_take(&b);
 }
 
+/* Whether the set's link targets hold `root`'s rendition and it lacks
+ * `anchor`: the element is not there. 0 without link targets or when `root`
+ * is not in the set. */
+static int lacks_target(const MdCodec *c, const SpecRoot *root,
+                        const char *anchor) {
+  if (c->link_targets == NULL)
+    return 0;
+  const SomMap *anchors =
+      spec_link_targets_get(c->link_targets, root_name(root));
+  if (anchors == NULL)
+    anchors = spec_link_targets_get(c->link_targets, root->type);
+  return anchors != NULL && som_map_get(anchors, anchor) == NULL;
+}
+
+/* `Also in <link>, held here|there[ except ...]`; `Held only here, not in
+ * <other root>` when the other document's rendition lacks the element. */
 static char *also_in(MdCodec *c, const char *id, const char *anchor,
                      const MdSide *s) {
+  if (lacks_target(c, s->other, anchor)) {
+    SomBuf h;
+    som_buf_init(&h);
+    som_buf_puts(&h, "Held only here, not in ");
+    som_buf_puts(&h, root_name(s->other));
+    return som_buf_take(&h);
+  }
   char *link = link_to_anchor(c, id, anchor, s->other);
   char *note = held_note(s);
   SomBuf b;

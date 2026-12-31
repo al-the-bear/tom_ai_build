@@ -1651,6 +1651,23 @@ func (c *SpecDocumentMarkdown) hasTarget(root *SpecRoot, anchor string) bool {
 	return ok && anchors[anchor]
 }
 
+// lacksTarget reports whether the set holds root but its rendition lacks
+// anchor: false without LinkTargets or when root is not in the set.
+func (c *SpecDocumentMarkdown) lacksTarget(root *SpecRoot, anchor string) bool {
+	if c.LinkTargets == nil {
+		return false
+	}
+	key := root.SectionID
+	if key == "" {
+		key = root.Type
+	}
+	anchors, ok := c.LinkTargets[key]
+	if !ok {
+		anchors, ok = c.LinkTargets[root.Type]
+	}
+	return ok && !anchors[anchor]
+}
+
 // classBySectionID returns the name of the class carrying sectionID, the
 // first by name when several do; "" when none does.
 func (c *SpecDocumentMarkdown) classBySectionID(sectionID string) string {

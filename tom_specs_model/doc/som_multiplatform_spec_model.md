@@ -3826,7 +3826,7 @@ it is stored.
 
 | Entry | Written at | Links to |
 | --- | --- | --- |
-| `Also in <link>, held here` / `held there` | the section of a `@SyncedWith` pair (the anchor pairs of the document set), and every element of a shared list of it: a list beneath the anchor, not below an item of it, not beneath a `detailOnly` place or a `@SameAs` copy; a list beneath a nested pair's anchor is that pair's | the same place in the other document |
+| `Also in <link>, held here` / `held there`; `Held only here, not in <ROOT>` | the section of a `@SyncedWith` pair (the anchor pairs of the document set), and every element of a shared list of it: a list beneath the anchor, not below an item of it, not beneath a `detailOnly` place or a `@SameAs` copy; a list beneath a nested pair's anchor is that pair's | the same place in the other document |
 | `Summary of <link>, …` | an element of a list carrying `@SummaryOf` | its detail elements: the ids its `match` field holds, else its own id |
 | `Summarised in <link>, …` | an element of a detail list a `@SummaryOf` of this document names | the summary elements naming it |
 | `Derived from <link>, …: <field>, …` | a form holding a derived field (`derivedFrom`, `countOf`, `productOf`, `rankOf`), the heading of a member carrying `@DerivedFrom`, and the nearest heading above both when they have none (a transparent form or member, §11.6, or a child of a section table, named `<CHILD>.<field>`) | each source: the place a derivation reads, the list a count counts, the form of a product's operand (the heading itself for an operand of the same form), the list whose elements a rank ranks |
@@ -3853,7 +3853,9 @@ it is stored.
   anchor; otherwise the entry keeps its text, `<ROOT> <id>`, unlinked, and a
   summary row's `Id` cell its id. A document alone links nothing outside
   itself. An element in one document only is reported by the document set
-  (`sharedElementMissing`). Without `linkTargets` every link the model
+  (`sharedElementMissing`); its `Also in` entry, when the other document is in
+  the set and its rendition lacks the place, reads `Held only here, not in
+  <ROOT>` instead, naming no copy there, linked or plain. Without `linkTargets` every link the model
   implies into another document is written. Within the document a link is
   written only to an anchor the rendition has (a list with no items writes no
   heading); otherwise the entry keeps its id as text. Every command and tool that writes a rendition renders

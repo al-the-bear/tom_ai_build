@@ -707,6 +707,24 @@ impl<'a> MdNavigation<'a> {
                 format!("{} except {}", held, s.sync.held_here.join(", "))
             }
         };
+        // The element missing from the other document's rendition in the
+        // set: held only here, no copy there to name.
+        let also_in = |s: &MdSide, anchor: &str| -> String {
+            if c.lacks_target(&s.other, anchor) {
+                let other = if s.other.section_id.is_empty() {
+                    &s.other.type_
+                } else {
+                    &s.other.section_id
+                };
+                format!("Held only here, not in {}", other)
+            } else {
+                format!(
+                    "Also in {}, {}",
+                    self.link(c, &w.heading_id, anchor, Some(&s.other)),
+                    note(s)
+                )
+            }
+        };
         for s in self.all_sides(c) {
             if s.mine != pattern {
                 continue;
@@ -715,11 +733,7 @@ impl<'a> MdNavigation<'a> {
                 continue;
             };
             let there = self.walk(c, &s.theirs, Some(&other_tree), &w.item_ids);
-            out.push(format!(
-                "Also in {}, {}",
-                self.link(c, &w.heading_id, &there.anchor, Some(&s.other)),
-                note(s)
-            ));
+            out.push(also_in(s, &there.anchor));
         }
         if let Some(list_path) = self.item_list_path(path) {
             let list_pattern = md_list_pattern_of(pattern);
@@ -732,11 +746,7 @@ impl<'a> MdNavigation<'a> {
                         Some(&other_tree),
                         &w.item_ids,
                     );
-                    out.push(format!(
-                        "Also in {}, {}",
-                        self.link(c, &w.heading_id, &there.anchor, Some(&side.other)),
-                        note(side)
-                    ));
+                    out.push(also_in(side, &there.anchor));
                 }
             }
 

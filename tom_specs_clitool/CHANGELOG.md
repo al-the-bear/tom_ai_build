@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.48.0
+
+### Changed
+
+- On tom_som_dart_runtime ^1.42.0: a rendition written with its set says
+  `Held only here, not in <ROOT>` for a shared element the other document
+  lacks, instead of naming a copy there (tom_specs specauthz3).
+
 ## 0.47.0
 
 ### Changed

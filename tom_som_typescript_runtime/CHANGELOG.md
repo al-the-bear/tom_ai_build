@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A set rendition's pair note for an element the other document lacks reads
+  `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The candidates sync, as the Dart runtime has it (1.41.0): a feature in the
   scope of a release in work is no candidate; a deferred item linked to its
   feature (`DFSCP.feature`) gives one candidate, the feature's

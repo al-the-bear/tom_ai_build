@@ -85,12 +85,18 @@ void main() {
     expect(await runMdLinks([sbpMd, '--dead'], out: out), 0, reason: '$out');
   });
 
-  test('SRS-2: a counterpart missing: a requirement the RSP does not hold is '
-      'named as plain text, not linked', () async {
+  test('SRS-2: a counterpart missing: a requirement the RSP does not hold '
+      'is held only here; the note names no copy in the RSP, linked or '
+      'plain', () async {
     final text = File(p.join(_tmp.path, 'set', 'acme.sbp.tomspecs.md'))
         .readAsStringSync();
-    expect(text, contains('RSP FRE-REQU-SYNC-PRICING'));
-    expect(text, isNot(contains('[RSP FRE-REQU-SYNC-PRICING]')));
+    final heading = text.indexOf('<a id="FRE-REQU-SYNC-PRICING"></a>');
+    expect(heading, greaterThan(0));
+    expect(
+      text.substring(heading).split('\n').skip(2).first,
+      startsWith('[Held only here, not in RSP'),
+    );
+    expect(text, isNot(contains('RSP FRE-REQU-SYNC-PRICING')));
     expect(text, isNot(contains('rsp.tomspecs.md#FRE-REQU-SYNC-PRICING')));
   });
 
