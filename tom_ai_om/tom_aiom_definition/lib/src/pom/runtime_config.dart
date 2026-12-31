@@ -1,6 +1,7 @@
 // The POM runtime state, part one: the quest configuration layers, the legacy process-state files, release-todo runs
-// and partner placements (04a_agkit5). The running-state concepts are written with `WriteMode.lockFile` until the
-// vocabulary's `lockedRevision` (atomic write, lock file, content-hash revision check) lands (04a_agkit14).
+// and partner placements (04a_agkit5). The running-state concepts are written with `WriteMode.lockedRevision`: under
+// the lock file, a content-hash revision check, an atomic write (decision DP-part-ts-api-4); the legacy process-state
+// files are a migration input, rewritten whole.
 // ignore_for_file: public_member_api_docs, unintended_html_in_doc_comment
 
 import 'package:tom_om_generator_base/annotations.dart';
@@ -208,7 +209,7 @@ class QuestChatQuestionsSettings {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('quests/{quest}/config/extension_config.{quest}.yaml')
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 @Open()
 class QuestExtensionConfig {
   /// The quest layer of the extension configuration: keys of `tom_vscode_extension.json` for this quest.
@@ -292,7 +293,7 @@ class QuestHostHeartbeatSetup {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('quests/{quest}/config/extension_config.{host}.{quest}.yaml')
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 @Open()
 class QuestHostExtensionConfig {
   /// The quest layer of the extension configuration for this host: keys of `tom_vscode_extension.json`.
@@ -763,7 +764,7 @@ class ReleaseTodoRunLaneEntry {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('quests/{quest}/config/release-todo-run.{todo}.yaml')
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 @Open()
 class ReleaseTodoRunRecord {
   /// The release phase todo queued (`group_kind: release_phase`).
@@ -874,7 +875,7 @@ class PartnerPlacementEntry {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('quests/{quest}/config/partner-placements.{quest}.yaml')
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 class PartnerPlacements {
   /// The placements.
   @Field(required: true)

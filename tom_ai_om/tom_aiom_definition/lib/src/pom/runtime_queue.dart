@@ -1,6 +1,6 @@
 // The POM runtime state, part two: queue entries, the queue settings and the quest inbox (04a_agkit5). Queue entries
-// and settings are running state, written with `WriteMode.lockFile` until the vocabulary's `lockedRevision` (atomic
-// write, lock file, content-hash revision check) lands (04a_agkit14); the inbox is created atomically and claimed by
+// and settings are running state, written with `WriteMode.lockedRevision` (under the lock file, a content-hash
+// revision check, an atomic write: decision DP-part-ts-api-4); the inbox is created atomically and claimed by
 // renaming. The queue entry mirrors the hand-kept `_ai/schemas/yaml/queue-entry.schema.json` (the schema comparison).
 // ignore_for_file: public_member_api_docs, unintended_html_in_doc_comment
 
@@ -1488,7 +1488,7 @@ class QueueExecutionStateWarning {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('queue/{host}_{workspace}_{stamp}-{token}_{quest}.{laneKind}.entry.queue.yaml', tracked: false)
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 @SchemaIdentity('https://tom.ai/schemas/yaml/queue-entry.schema.json', version: '1')
 class QueueEntry {
   /// File-level metadata
@@ -1653,7 +1653,7 @@ class QueueReloadPromptSetting {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('queue/queue-settings.yaml', tracked: false)
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 @Open()
 class QueueSettings {
   /// The old shared queue settings of each process run, keyed like the run settings; read by a quest without an

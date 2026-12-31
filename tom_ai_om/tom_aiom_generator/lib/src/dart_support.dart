@@ -61,6 +61,12 @@ enum AiomWriteMode {
   /// A write under the lock file `<file>.lock` (stale after 5 s).
   lockFile,
 
+  /// Running state, read-modify-write: under the lock file `<file>.lock`
+  /// (stale after 5 s) the file's content hash (sha-256 of its bytes) is
+  /// compared with the hash the writer read, the write refused when they
+  /// differ (the writer reads again), and the file written atomically.
+  lockedRevision,
+
   /// Append-only, one writer per host.
   appendOnlyPerHost,
 

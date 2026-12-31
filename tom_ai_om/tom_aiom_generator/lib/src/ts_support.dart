@@ -33,6 +33,7 @@ export type AiomWriteMode =
   | 'documentEdit'
   | 'atomicReread'
   | 'lockFile'
+  | 'lockedRevision'
   | 'appendOnlyPerHost'
   | 'atomicCreateRename'
   | 'gitCompareAndSwap'

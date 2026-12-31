@@ -429,6 +429,25 @@ void main() {
     expect(report.written, contains('schemas/fom/fleet_report.schema.json'));
   });
 
+  test('AIOMGEN-RUN-7: the write mode lockedRevision reaches the Dart and TypeScript storage metadata', () async {
+    File(p.join(om.definition, 'lib', 'src', 'fom', 'running.dart')).writeAsStringSync(
+      "import 'package:tom_om_generator_base/annotations.dart';\n\n"
+      '/// Running state written by read-modify-write.\n'
+      "@StoredIn('running.yaml')\n@WriteDiscipline(WriteMode.lockedRevision)\n"
+      'class FleetRunning {\n  /// A counter.\n  int? count;\n}\n',
+    );
+    final report = await generate(omRoot: om.omRoot, definitionPath: om.definition);
+    expect(report.problems, isEmpty);
+    final dart = File(p.join(om.omRoot, 'tom_aiom_dart', 'lib', 'fom.dart')).readAsStringSync();
+    final support = File(p.join(om.omRoot, 'tom_aiom_dart', 'lib', 'src', 'aiom_support.dart')).readAsStringSync();
+    final ts = File(p.join(om.omRoot, 'tom_aiom_ts', 'src', 'fom.ts')).readAsStringSync();
+    final tsSupport = File(p.join(om.omRoot, 'tom_aiom_ts', 'src', 'aiom_support.ts')).readAsStringSync();
+    expect(dart, contains('static const AiomWriteMode writeMode = AiomWriteMode.lockedRevision;'));
+    expect(support, contains('  lockedRevision,'));
+    expect(ts, contains("'lockedRevision'"));
+    expect(tsSupport, contains("| 'lockedRevision'"));
+  });
+
   test('AIOMGEN-DART-3: a field named like validate\'s parameter (`path`) is validated, not the pointer', () async {
     File(p.join(om.definition, 'lib', 'src', 'fom', 'located.dart')).writeAsStringSync(
       "import 'package:tom_om_generator_base/annotations.dart';\n\n"

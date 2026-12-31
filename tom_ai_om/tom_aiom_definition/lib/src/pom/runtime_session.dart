@@ -1,7 +1,7 @@
 // The POM runtime state, part three: sessions, chat variables and the panels' files in `local/` (prompt panels, the
 // chat variables panel, timed requests, window state) (04a_agkit5). The running-state concepts are written with
-// `WriteMode.lockFile` until the vocabulary's `lockedRevision` (atomic write, lock file, content-hash revision check)
-// lands (04a_agkit14).
+// `WriteMode.lockedRevision`: under the lock file, a content-hash revision check, an atomic write (decision
+// DP-part-ts-api-4).
 // ignore_for_file: public_member_api_docs, unintended_html_in_doc_comment
 
 import 'package:tom_om_generator_base/annotations.dart';
@@ -38,7 +38,7 @@ class SessionIteration {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('quests/{quest}/history/{host}/{session}.session.json', format: FileFormat.json)
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 class Session {
   /// The Agent SDK session this session continues; absent until its first prompt.
   @Field(minLength: 1)
@@ -115,7 +115,7 @@ class ChatVariableChange {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('chat_variables/{workspace}.{host}.chatvariable.yaml', tracked: false)
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 class ChatVariablesWindowSet {
   /// The active quest.
   @Field(required: true)
@@ -151,7 +151,7 @@ class ChatVariablesWindowSet {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('chat_variables/{workspace}.{host}.{run}.chatvariable.yaml', tracked: false)
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 class ChatVariablesRunSet {
   /// The run whose custom variables the file holds.
   @Field(required: true, minLength: 1)
@@ -180,7 +180,7 @@ const hhmmPattern = r'^\d{2}:\d{2}$';
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('local/{workspace}.{section}.prompt-panel.yaml', tracked: false)
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 @Open()
 class PromptPanelState {
   @Field(key: r'$schema')
@@ -237,7 +237,7 @@ class PromptPanelState {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('local/{workspace}.chatvars.yaml', tracked: false)
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 class ChatVariablesPanelState {
   /// JSON Schema reference
   @Field(key: r'$schema')
@@ -436,7 +436,7 @@ class TimedRequestEntry {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('local/{host}_{workspace}.timed.yaml', tracked: false)
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 @Open()
 class TimedRequestStore {
   @Field(key: r'$schema')
@@ -828,7 +828,7 @@ class WindowRun {
 /// Running state (DP-part-ts-api-4): written atomically under its lock file, the revision (the file's content hash)
 /// compared before the write so a stale writer is refused and reads again.
 @StoredIn('local/{window}.window-state.json', format: FileFormat.json, tracked: false)
-@WriteDiscipline(WriteMode.lockFile)
+@WriteDiscipline(WriteMode.lockedRevision)
 @Open()
 class WindowState {
   /// Unique window identifier: sessionId(8)_machineId(8)
