@@ -47304,6 +47304,12 @@ std::string DeferredScopeItemEntryContentForm::category() const {
 void DeferredScopeItemEntryContentForm::setCategory(const std::string& value) {
   doc().setFormField(path(), "category", value);
 }
+std::string DeferredScopeItemEntryContentForm::feature() const {
+  return doc().formField(path(), "feature");
+}
+void DeferredScopeItemEntryContentForm::setFeature(const std::string& value) {
+  doc().setFormField(path(), "feature", value);
+}
 std::string DeferredScopeItemEntryContentForm::targetPhase() const {
   return doc().formField(path(), "targetPhase");
 }

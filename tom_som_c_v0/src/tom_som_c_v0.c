@@ -84306,6 +84306,13 @@ char *deferred_scope_item_entry_content_form_category(const DeferredScopeItemEnt
 void deferred_scope_item_entry_content_form_set_category(DeferredScopeItemEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "category", value);
 }
+char *deferred_scope_item_entry_content_form_feature(const DeferredScopeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "feature");
+  return som_strdup(v != NULL ? v : "");
+}
+void deferred_scope_item_entry_content_form_set_feature(DeferredScopeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "feature", value);
+}
 char *deferred_scope_item_entry_content_form_target_phase(const DeferredScopeItemEntryContentForm *self) {
   const char *v = spec_document_form_field(self->node.doc, self->node.path, "targetPhase");
   return som_strdup(v != NULL ? v : "");

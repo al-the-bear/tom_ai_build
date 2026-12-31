@@ -1351,6 +1351,16 @@ class DeferredScopeItemEntry extends DocSpecsSection {
       hint: 'Feature, Process, etc.',
     ),
     Field(
+      'feature',
+      String,
+      'Feature (when the item is a feature of the register)',
+      hint:
+          'The feature of the feature register this deferred item is, when '
+          'it is one (FPE-ITEM-…); the candidates sync then files one '
+          'candidate for both',
+      refersTo: ['FPE.@sectionId'],
+    ),
+    Field(
       'targetPhase',
       String,
       'Target Phase (when this will be addressed)',

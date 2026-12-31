@@ -1253,21 +1253,35 @@ A product's candidates group holds what its releases may take
 (`tom_specs_release_cycles.md` §RCY-CAN-GRP). Its source *the
 specification's open scope* is kept level by this command
 (`tom_specs_release_cycles.md` §RCY-CAN-PRO): it reads the release's working copy of the Solution
-Blueprint (`--blueprint`), the product's released release documents
-(`--prm`, repeatable) and every quest's todo files (`--quests-root`, with
+Blueprint (`--blueprint`), the product's release documents (`--prm`,
+repeatable: the released ones and the one in work) and every quest's todo
+files (`--quests-root`, with
 `tom_todo_model`, archived and deleted siblings included), and writes a plan
 the extension applies through its todo writers (`tomAi_syncSpecTodos`). It
 writes nothing else.
 
 ### What becomes a candidate
 
-- **Every deferred feature** (`DFSCP`, the scope's deferred items).
+- **Every deferred feature** (`DFSCP`, the scope's deferred items), unless
+  it is a feature of the register: a deferred item whose `feature` names a
+  feature (`FPE-…`) is no candidate of its own while that feature is one. The
+  feature's candidate then carries the deferred item's text (*Deferred item
+  `<id>`: …*) and its dependency changes. When the feature is delivered or in
+  the scope of the release in work, the deferred item follows it. Linked to a
+  feature outside the stage plan, it stays a candidate. A `feature` naming no
+  feature of the register is the finding `unknownFeature`, and the item stays
+  a candidate.
 - **Every feature of the stage plan** (`FPE` with a target stage — its
   `targetStage`, else the stage whose `includedFeatures` names it) whose
-  target stage no released `PRM` delivered (`stagesDelivered`) and that no
+  target stage no released `PRM` delivered (`stagesDelivered`), that no
   released `PRM` delivered (its delivery status `Delivered`, or a change item
-  linking it that is `delivered` or recorded delivered). A `PRM` that is not
-  released counts for nothing. A feature in no stage is not a candidate.
+  linking it that is `delivered` or recorded delivered), and that no release
+  in work has in its scope: the delivery record of a `PRM` with status
+  `inWork` lists the feature (`FEDLST`) with any status other than `Not in
+  this release` (compared ignoring case, spaces and punctuation). Such a
+  feature is taken by that release, so its candidate is cancelled with the
+  note *it is in the scope of `<product>@<version>`, in work*. A feature in
+  no stage is not a candidate.
 
 They are grouped as DP-part-dependency-sync-3 decided: one group per stage,
 its features as members, and one group for all deferred features, all inside
@@ -1292,8 +1306,9 @@ phase and deferral reason), `source: tomspecs:<blueprint>#<feature id>`
   group), has been taken into a release. It is never touched, moved or put
   back, and its feature gets no new candidate. A completed candidate is left
   alone too.
-- **Removed or delivered:** a feature removed from the specification, out of
-  the stage plan, or delivered gets its candidate cancelled with a note
+- **Removed, delivered or in work:** a feature removed from the
+  specification, out of the stage plan, delivered, or in the scope of the
+  release in work gets its candidate cancelled with a note
   (`Cancelled by the candidates sync: …`), never deleted. A group left without
   an open member is cancelled the same way.
 - **Blocked:** a feature's `dependencyChanges` (`<prm path>#DEP-<n>`) name

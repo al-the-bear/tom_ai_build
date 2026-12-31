@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.47.0
+
+### Changed
+
+- `:spec-candidates-sync` on tom_som_dart_runtime 1.41.0 and
+  tom_specs_model 1.31.0: `--prm` takes the release in work too, whose
+  delivery record's scope is no candidate; a deferred item linked to its
+  feature (`DFSCP.feature`) gives one candidate (tom_specs specauthz2).
+
 ## 0.46.0
 
 ### Changed

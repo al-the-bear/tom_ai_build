@@ -405,8 +405,12 @@ person.
 The synced open scope (`tomspecs :spec-candidates-sync`, `tom_specs_clitool`'s
 `doc/release_tools.md`; the agents' `tomAi_syncSpecTodos`) is one way, from
 the specification to the todos: a feature
-removed from the specification, or delivered, cancels its candidate with a
-note; it is never deleted. A blocked feature's candidate names the todos that
+removed from the specification, delivered by a released release, or in the
+scope of the release in work (its delivery record lists the feature with any
+status other than *Not in this release*) cancels its candidate with a note;
+it is never deleted. A deferred item that names the feature of the register
+it is (`DFSCP.feature`) gives no candidate of its own while the feature is
+one: the feature's candidate carries it. A blocked feature's candidate names the todos that
 block it in `blocked_by` and returns to `not-started` by itself when they are
 done.
 

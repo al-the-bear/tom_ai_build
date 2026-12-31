@@ -13,7 +13,14 @@
 ///
 /// - **What becomes a candidate:** every deferred feature (`DFSCP`), and
 ///   every feature of the stage plan (`FPE` with a target stage) whose target
-///   stage no released `PRM` delivered and that no released `PRM` delivered.
+///   stage no released `PRM` delivered, that no released `PRM` delivered and
+///   that no release in work has in its scope: its delivery record lists the
+///   feature with another status than `Not in this release`.
+/// - **A deferred feature that is a feature of the register** (its `feature`
+///   names it) is no candidate of its own while the feature is one: the
+///   feature's candidate carries the deferred item's text; delivered or in a
+///   release in work, it follows the feature. Linked to a feature outside
+///   the stage plan, it stays a candidate.
 /// - **Groups:** one group per stage holding its features, one group for all
 ///   deferred features, both inside the product's candidates group.
 /// - **One way for the content:** a changed feature updates its candidate's
@@ -283,6 +290,25 @@ class _Sync {
         }
       }
     }
+    // What a release in work has in its scope: every feature its delivery
+    // record lists with another status than `Not in this release`.
+    final inWorkFeatures = <String, String>{};
+    for (final r in releases) {
+      if (r.release.status != 'inWork' || r.release.product != product) {
+        continue;
+      }
+      for (final f in r.deliveryRecord.featureStatus) {
+        final status = (f.status ?? '').toLowerCase().replaceAll(
+          RegExp('[^a-z]'),
+          '',
+        );
+        if (f.feature != null &&
+            status.isNotEmpty &&
+            status != 'notinthisrelease') {
+          inWorkFeatures.putIfAbsent(f.feature!, () => r.label);
+        }
+      }
+    }
 
     // --- The candidates the specification asks for, and why the others
     // are not.
@@ -310,6 +336,10 @@ class _Sync {
             'it was delivered by ${featureDelivered ?? stageDelivered}';
         continue;
       }
+      if (inWorkFeatures[f.id] case final inWork?) {
+        notWanted[f.id] = 'it is in the scope of $inWork, in work';
+        continue;
+      }
       if (!stageIds.contains(target)) {
         _finding(
           'unknownStage',
@@ -328,6 +358,7 @@ class _Sync {
         ),
       );
     }
+    final featureIds = {for (final f in features) f.id};
     for (final d in deferred) {
       final delivered = deliveredFeatures[d.id];
       if (delivered != null) {
@@ -335,6 +366,43 @@ class _Sync {
         continue;
       }
       final text = _field(d.path, 'itemDescription');
+      final linked = _field(d.path, 'feature');
+      if (linked != null && !featureIds.contains(linked)) {
+        _finding(
+          'unknownFeature',
+          'the deferred item names $linked, no feature of the register',
+          item: d.id,
+        );
+      } else if (linked != null) {
+        final i = wanted.indexWhere((w) => w.id == linked);
+        if (i >= 0) {
+          // One candidate: the feature's, carrying the deferred item.
+          final w = wanted[i];
+          final deferredText = _deferredDescription(d.path, text);
+          wanted[i] = _Wanted(
+            kind: w.kind,
+            id: w.id,
+            title: w.title,
+            description: [
+              ?w.description,
+              if (deferredText != null) 'Deferred item ${d.id}: $deferredText',
+            ].join('\n\n'),
+            group: w.group,
+            dependencies: [
+              ...w.dependencies,
+              for (final x in _list(_field(d.path, 'dependencyChanges')))
+                if (!w.dependencies.contains(x)) x,
+            ],
+          );
+          notWanted[d.id] = 'it is the feature $linked, whose candidate it is';
+          continue;
+        }
+        if (notWanted[linked] case final why?
+            when !why.startsWith('it is no longer')) {
+          notWanted[d.id] = 'it is the feature $linked: $why';
+          continue;
+        }
+      }
       wanted.add(
         _Wanted(
           kind: 'deferred',

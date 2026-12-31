@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The candidates sync, as the Dart runtime has it (1.41.0): a feature in the
+  scope of a release in work is no candidate; a deferred item linked to its
+  feature (`DFSCP.feature`) gives one candidate, the feature's
+  (tom_specs specauthz2).
 - The document set's `crossReferenceDangling`, as the Dart runtime has it: a
   reference field whose registry the document's own roots do not reach (so its
   instance tier passes the value over) is resolved against the declarations

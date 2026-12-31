@@ -43,6 +43,11 @@ const candidatesSyncPrm100File =
 const candidatesSyncPrm110File =
     'candidates_sync/candidates_sync_110.prm.tomspecs.yaml';
 
+/// The `PRM` 1.1.0 in work whose delivery record lists features in its
+/// scope: Invoice export in development, Audit feed not in this release.
+const candidatesSyncPrm110ScopeFile =
+    'candidates_sync/candidates_sync_110_scope.prm.tomspecs.yaml';
+
 const _sbp = 'candidates_sync.sbp.tomspecs.yaml';
 const _prm100 = 'candidates_sync_100.prm.tomspecs.yaml';
 const _quest = 'tom_uam';
@@ -151,6 +156,7 @@ Map<String, Object?> candidatesSyncMeta() {
     'fields': _ordered([
       _form('content', [
         _ff('itemDescription'),
+        _ff('feature', refersTo: ['FPE.@sectionId']),
         _ff('targetPhase'),
         _ff('deferralReason'),
         _ff('dependencyChanges'),
@@ -256,7 +262,12 @@ SpecDocument candidatesSyncBlueprint() {
   return d;
 }
 
-SpecDocument _prm(String version, String status, {required bool delivered}) {
+SpecDocument _prm(
+  String version,
+  String status, {
+  required bool delivered,
+  bool scope = false,
+}) {
   final d = SpecDocument();
   d.setContent('PRM/content', 'Tom UAM $version.');
   for (final MapEntry(:key, :value) in {
@@ -297,6 +308,14 @@ SpecDocument _prm(String version, String status, {required bool delivered}) {
       'stagesDelivered',
       'STAGE-STAG-3',
     );
+    if (scope) {
+      _item(d, 'PRM/deliveryRecord/FEDLST-FEAT-LST', {
+        'content': {'feature': 'FPE-ITEM-2', 'status': 'InDevelopment'},
+      });
+      _item(d, 'PRM/deliveryRecord/FEDLST-FEAT-LST', {
+        'content': {'feature': 'FPE-ITEM-3', 'status': 'Not in this release'},
+      });
+    }
   }
   return d;
 }
@@ -322,6 +341,10 @@ Map<String, String> candidatesSyncCorpusFiles() {
       _prm('1.1.0', 'inWork', delivered: false),
       'D14ProductReleaseManagement',
     ),
+    candidatesSyncPrm110ScopeFile: yaml(
+      _prm('1.1.0', 'inWork', delivered: false, scope: true),
+      'D14ProductReleaseManagement',
+    ),
   };
 }
 
@@ -341,6 +364,17 @@ Map<String, Object?> _form2(
   'field': field,
   'value': value,
 };
+
+const _scopeReleases = [
+  {
+    'documents': [candidatesSyncPrm100File],
+    'edits': <Object?>[],
+  },
+  {
+    'documents': [candidatesSyncPrm110ScopeFile],
+    'edits': <Object?>[],
+  },
+];
 
 const _releases = [
   {
@@ -653,6 +687,58 @@ List<Map<String, Object?>> candidatesSyncCaseInputs() {
           'source': 'tomspecs:$_depPrm#DEP-1',
         },
       ],
+    ),
+
+    // --- A release in work has features in its scope (its delivery record
+    // lists them, other than 'Not in this release'): they are no candidates
+    // at the first sync, and a candidate of one is cancelled once it is.
+    _case('in-work-scope-first-sync', todos: open, releases: _scopeReleases),
+    _case('in-work-scope', todos: level, releases: _scopeReleases),
+
+    // --- A deferred item that is a feature of the register: one candidate,
+    // the feature's, carrying the deferred item; the deferred candidate is
+    // cancelled.
+    _case(
+      'deferred-linked-feature',
+      todos: level,
+      edits: [_form2('SBP/DFSCP-DEFE-LST-1/content', 'feature', 'FPE-ITEM-3')],
+    ),
+    _case(
+      'deferred-linked-first-sync',
+      todos: open,
+      edits: [_form2('SBP/DFSCP-DEFE-LST-1/content', 'feature', 'FPE-ITEM-3')],
+    ),
+
+    // --- Linked to a feature a released release delivered: it follows the
+    // feature.
+    _case(
+      'deferred-linked-delivered',
+      todos: level,
+      edits: [_form2('SBP/DFSCP-DEFE-LST-1/content', 'feature', 'FPE-ITEM-5')],
+    ),
+
+    // --- Linked to a feature in the scope of the release in work: it
+    // follows the feature.
+    _case(
+      'deferred-linked-in-work',
+      todos: level,
+      releases: _scopeReleases,
+      edits: [_form2('SBP/DFSCP-DEFE-LST-1/content', 'feature', 'FPE-ITEM-2')],
+    ),
+
+    // --- Linked to a feature outside the stage plan: it stays a candidate.
+    _case(
+      'deferred-linked-unstaged',
+      todos: level,
+      edits: [_form2('SBP/DFSCP-DEFE-LST-1/content', 'feature', 'FPE-ITEM-6')],
+    ),
+
+    // --- Linked to no feature of the register: a finding, the candidate
+    // stays.
+    _case(
+      'deferred-linked-unknown',
+      todos: level,
+      edits: [_form2('SBP/DFSCP-DEFE-LST-1/content', 'feature', 'FPE-ITEM-99')],
     ),
 
     // --- The Blueprint of the next release folder: every source follows.

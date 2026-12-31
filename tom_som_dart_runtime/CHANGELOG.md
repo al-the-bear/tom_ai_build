@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.41.0
+
+- The candidates sync (`planCandidatesSync`): a feature a release in work
+  has in its scope (its delivery record lists it with another status than
+  `Not in this release`) is no candidate; its candidate is cancelled with
+  the note *it is in the scope of `<release>`, in work*. A deferred item that
+  names the feature of the register it is (`DFSCP.feature`, tom_specs_model
+  1.31.0) gives no candidate of its own while the feature is one: the
+  feature's candidate carries its text and dependency changes; delivered or
+  in work, it follows the feature; a `feature` naming no feature of the
+  register is the finding `unknownFeature` (tom_specs specauthz2).
+
 ## 1.40.0
 
 - The authorization cross-check reads a document set

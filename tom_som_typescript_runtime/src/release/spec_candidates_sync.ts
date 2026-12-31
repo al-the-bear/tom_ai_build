@@ -13,7 +13,14 @@
  *
  * - **What becomes a candidate:** every deferred feature (`DFSCP`), and every
  *   feature of the stage plan (`FPE` with a target stage) whose target stage
- *   no released `PRM` delivered and that no released `PRM` delivered.
+ *   no released `PRM` delivered, that no released `PRM` delivered and that no
+ *   release in work has in its scope: its delivery record lists the feature
+ *   with another status than `Not in this release`.
+ * - **A deferred feature that is a feature of the register** (its `feature`
+ *   names it) is no candidate of its own while the feature is one: the
+ *   feature's candidate carries the deferred item's text; delivered or in a
+ *   release in work, it follows the feature. Linked to a feature outside the
+ *   stage plan, it stays a candidate.
  * - **Groups:** one group per stage holding its features, one group for all
  *   deferred features, both inside the product's candidates group.
  * - **One way for the content:** a changed feature updates its candidate's
@@ -254,6 +261,18 @@ class Sync {
         for (const f of i.features) putIfAbsent(deliveredFeatures, f, label);
       }
     }
+    // What a release in work has in its scope: every feature its delivery
+    // record lists with another status than `Not in this release`.
+    const inWorkFeatures = new Map<string, string>();
+    for (const r of this.releases) {
+      if (r.release.status !== 'inWork' || r.release.product !== this.product) continue;
+      for (const f of r.deliveryRecord.featureStatus) {
+        const status = (f.status ?? '').toLowerCase().replace(/[^a-z]/g, '');
+        if (f.feature !== null && status !== '' && status !== 'notinthisrelease') {
+          putIfAbsent(inWorkFeatures, f.feature, r.label);
+        }
+      }
+    }
 
     // --- The candidates the specification asks for, and why the others are
     // not.
@@ -279,6 +298,11 @@ class Sync {
         notWanted.set(f.id, `it was delivered by ${featureDelivered ?? stageDelivered}`);
         continue;
       }
+      const inWork = inWorkFeatures.get(f.id);
+      if (inWork !== undefined) {
+        notWanted.set(f.id, `it is in the scope of ${inWork}, in work`);
+        continue;
+      }
       if (!stageIds.has(target)) {
         this.finding('unknownStage', `the target stage ${target} names no stage of the stage plan`, f.id);
       }
@@ -291,6 +315,7 @@ class Sync {
         dependencies: splitReleaseList(this.field(f.path, 'dependencyChanges')),
       });
     }
+    const featureIds = new Set(features.map((f) => f.id));
     for (const d of deferred) {
       const delivered = deliveredFeatures.get(d.id) ?? null;
       if (delivered !== null) {
@@ -298,6 +323,40 @@ class Sync {
         continue;
       }
       const text = this.field(d.path, 'itemDescription');
+      const linked = this.field(d.path, 'feature');
+      if (linked !== null && !featureIds.has(linked)) {
+        this.finding('unknownFeature', `the deferred item names ${linked}, no feature of the register`, d.id);
+      } else if (linked !== null) {
+        const i = wanted.findIndex((w) => w.id === linked);
+        if (i >= 0) {
+          // One candidate: the feature's, carrying the deferred item.
+          const w = wanted[i];
+          const deferredText = this.deferredDescription(d.path, text);
+          const parts: string[] = [];
+          if (w.description !== null) parts.push(w.description);
+          if (deferredText !== null) parts.push(`Deferred item ${d.id}: ${deferredText}`);
+          wanted[i] = {
+            kind: w.kind,
+            id: w.id,
+            title: w.title,
+            description: parts.join('\n\n'),
+            group: w.group,
+            dependencies: [
+              ...w.dependencies,
+              ...splitReleaseList(this.field(d.path, 'dependencyChanges')).filter(
+                (x) => !w.dependencies.includes(x),
+              ),
+            ],
+          };
+          notWanted.set(d.id, `it is the feature ${linked}, whose candidate it is`);
+          continue;
+        }
+        const why = notWanted.get(linked);
+        if (why !== undefined && !why.startsWith('it is no longer')) {
+          notWanted.set(d.id, `it is the feature ${linked}: ${why}`);
+          continue;
+        }
+      }
       wanted.push({
         kind: 'deferred',
         id: d.id,

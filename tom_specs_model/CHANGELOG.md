@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.31.0
+
+- A deferred scope item (`DFSCP`) names the feature of the register it is,
+  when it is one: `feature` (`refersTo FPE.@sectionId`). The candidates sync
+  then files one candidate for both (tom_specs specauthz2).
+
 ## Unreleased
 
 - The generic checklists G3.2 (4.0.0), G4.2, G5.2 and G6.2 (3.0.0) and
