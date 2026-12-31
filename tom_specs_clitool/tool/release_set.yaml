@@ -1,5 +1,8 @@
-# The release-1 set and its closure rules, read by
-# `tomspecs :gate-release-closure` (lib/src/release_closure.dart).
+# The release-1 set and its closure rules: the manifest of buildkit's rules
+# `release.closure`, `release.drift` and `release.archive-ignores`
+# (tom_aibuild_base; its setting `manifest` names this file for the scope
+# tom_ai/ai_build in the workspace's buildkit_master.yaml; the format is
+# tom_aibuild_base's doc/check_runner.md).
 #
 # This is the committed record of the release-1 scope: the Dart chain plus the
 # eight non-Dart runtime/v0 pairs and the conformance assets. The editor,
@@ -119,8 +122,7 @@ forbid:
 workspace_prefixes:
   - tom_
 
-# ACKNOWLEDGED DRIFT — read by `tomspecs :gate-release-drift`
-# (lib/src/release_drift.dart).
+# ACKNOWLEDGED DRIFT — read by buildkit's rule `release.drift`.
 #
 # A release member whose tree has moved since the commit that set its current
 # version has unpublished changes, and pub.dev says nothing about them. That is
@@ -144,17 +146,15 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
-  tom_specs_clitool: >-
-    Since 0.48.0: the gate-checklist test accepts and checks the `advisory`
-    item key (tom_specs specauthz4); no code change. Published with the
-    package's next release.
   tom_specs_model: >-
     Since 1.31.0: the SOM document (§11.11) states the `Held only here, not
     in <ROOT>` pair note a set rendition writes for an element the other
     document lacks (tom_specs specauthz3); the G3.1 checklist 3.2.0 gains
     the advisory item G3-AUTHZ-1, the checklist format the `advisory` key and
     the project flow the advisory criterion (tom_specs specauthz4); no model
-    change. Published with the model's next release.
+    change; a test comment names buildkit's rule `release.closure` for the
+    retired closure gate (tom_specs checksplit5). Published with the model's
+    next release.
   tom_doc_scanner: >-
     Since its published version: its buildkit.yaml switches on buildkit's
     dart.format-package (tom_specs checksplit2); no code or API change.

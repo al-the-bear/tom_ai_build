@@ -54,10 +54,6 @@ import 'package:tom_specs_clitool/src/commands/gate_extension_bundles.dart'
     as gate_extension_bundles;
 import 'package:tom_specs_clitool/src/commands/gate_oe_citations.dart'
     as gate_oe_citations;
-import 'package:tom_specs_clitool/src/commands/gate_release_closure.dart'
-    as gate_release_closure;
-import 'package:tom_specs_clitool/src/commands/gate_release_drift.dart'
-    as gate_release_drift;
 import 'package:tom_specs_clitool/src/commands/gate_section_citations.dart'
     as gate_section_citations;
 import 'package:tom_specs_clitool/src/commands/som_parity.dart' as som_parity;
@@ -957,18 +953,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Check that every cited quest-todo id still resolves',
     gate_todo_citations.checkTodoCitationsParser,
     gate_todo_citations.runCheckTodoCitations,
-  ),
-  _tool(
-    'gate-release-closure',
-    'Check that the release set is dependency-closed',
-    gate_release_closure.checkReleaseClosureParser,
-    gate_release_closure.runCheckReleaseClosure,
-  ),
-  _tool(
-    'gate-release-drift',
-    'Report release packages changed since their version was set',
-    gate_release_drift.checkReleaseDriftParser,
-    gate_release_drift.runCheckReleaseDrift,
   ),
   _tool(
     'gate-extension-bundles',

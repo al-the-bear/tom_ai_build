@@ -42,7 +42,7 @@ import '../bin/tomspecs.dart';
 /// `spec-sync-agree`, then
 /// the link commands `md-links` and `md-relink` (a document set's renditions and
 /// their copies), and the gate `gate-extension-bundles` (the extension's
-/// bundled copies of ai_build) after `gate-release-drift`.
+/// bundled copies of ai_build) after `gate-todo-citations`.
 const _tsb7 = [
   'spec-validate',
   'spec-impact-walk',
@@ -124,8 +124,6 @@ const _tsb7 = [
   'gate-oe-citations',
   'gate-section-citations',
   'gate-todo-citations',
-  'gate-release-closure',
-  'gate-release-drift',
   'gate-extension-bundles',
   'gate-spec-tree-duplication',
 ];
@@ -184,12 +182,11 @@ void main() {
         final ran = <String>[];
         final missing = p.join(
           Directory.current.path,
-          'no_such_release_set.yaml',
+          'no_such_document.tomspecs.yaml',
         );
         final (code, _, _) = await _run(
           [
-            ':gate-release-drift',
-            '--manifest',
+            ':spec-validate',
             missing,
             ':gate-section-citations',
           ],
@@ -200,7 +197,7 @@ void main() {
             },
           },
         );
-        expect(code, 2); // gate-release-drift: manifest not found
+        expect(code, 2); // spec-validate: document not found
         expect(ran, isEmpty);
       },
     );
@@ -220,12 +217,12 @@ void main() {
               ':gate-todo-citations',
               ':spec-render',
               'doc.yaml',
-              ':gate-release-drift',
+              ':gate-extension-bundles',
             ],
             overrides: {
               'gate-todo-citations': record('gate-todo-citations', 0),
               'spec-render': record('spec-render', failing),
-              'gate-release-drift': record('gate-release-drift', 0),
+              'gate-extension-bundles': record('gate-extension-bundles', 0),
             },
           );
           expect(code, failing);
@@ -237,9 +234,9 @@ void main() {
     test('all clean: every command runs, exit 0', () async {
       final ran = <String>[];
       final (code, _, _) = await _run(
-        [':gate-todo-citations', ':gate-release-drift'],
+        [':gate-todo-citations', ':gate-extension-bundles'],
         overrides: {
-          for (final n in ['gate-todo-citations', 'gate-release-drift'])
+          for (final n in ['gate-todo-citations', 'gate-extension-bundles'])
             n: (a) async {
               ran.add(n);
               return 0;
@@ -247,7 +244,7 @@ void main() {
         },
       );
       expect(code, 0);
-      expect(ran, ['gate-todo-citations', 'gate-release-drift']);
+      expect(ran, ['gate-todo-citations', 'gate-extension-bundles']);
     });
   });
 

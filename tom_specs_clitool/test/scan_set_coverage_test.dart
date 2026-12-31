@@ -7,8 +7,7 @@
 /// cites the doc set and that no default scan set reaches fails here, on the
 /// same run as the gates themselves.
 ///
-/// It walks the **real tree**, like `release_closure_test.dart` and
-/// `model_freshness_test.dart`, because a fixture would only ever prove the
+/// It walks the **real tree**, like `model_freshness_test.dart`, because a fixture would only ever prove the
 /// walker works on a fixture.
 library;
 

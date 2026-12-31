@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.49.0
+
+### Removed
+
+- The gates `:gate-release-closure` and `:gate-release-drift`, their
+  libraries and the archive-ignore test: buildkit's rules `release.closure`,
+  `release.drift` and `release.archive-ignores` (tom_aibuild_base 0.55.0)
+  hold the release set, reading `tool/release_set.yaml` through their setting
+  `manifest`. The barrel no longer exports `release_closure.dart` and
+  `release_drift.dart` (tom_specs checksplit5).
+
+### Added
+
+- `test/release_set_manifest_test.dart`: the manifest loads and names every
+  member once, and its crossings let D4rt in while the engine and the
+  generator stay out, on tom_aibuild_base's walker.
+
 ## 0.48.0
 
 ### Changed

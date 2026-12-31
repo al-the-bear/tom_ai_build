@@ -15,7 +15,7 @@ elsewhere — `index.md`'s citation convention, the release-set manifest,
 - [Quick Start](#quick-start)
 - [Core Components](#core-components)
   - [The three citation gates](#the-three-citation-gates)
-  - [The release-closure gate](#the-release-closure-gate)
+  - [The release set: buildkit rules](#the-release-set-buildkit-rules)
   - [The documentation build: a buildkit rule](#the-documentation-build-a-buildkit-rule)
   - [Formatting: a buildkit rule](#formatting-a-buildkit-rule)
   - [The CodeSpecs validator](#the-codespecs-validator)
@@ -34,8 +34,6 @@ every offender when it is not.
 | `:gate-section-citations` | Does every `§` citation resolve to a real heading? | yes |
 | `:gate-todo-citations` | Does every cited quest-todo id name exactly one open todo? | yes |
 | `:gate-oe-citations` | Does every cited `OE-` id have a register row? | yes |
-| `:gate-release-closure` | Is the release-1 package set dependency-closed? | yes |
-| `pub_archive_ignores_test.dart` (no command) | Does every release member's pub archive carry every file git tracks that no `.pubignore` excludes? | yes |
 | `:codespecs-validate` | Does a generated CodeSpecs trio satisfy the `codespecs_derivation_contract.md` §6 checks? | no — needs a trio |
 
 The ones that run in the suite are those with a fixed subject. The CodeSpecs
@@ -54,7 +52,6 @@ cd tom_ai/ai_build/tom_specs_clitool
 dart run bin/tomspecs.dart :gate-section-citations
 dart run bin/tomspecs.dart :gate-todo-citations
 dart run bin/tomspecs.dart :gate-oe-citations
-dart run bin/tomspecs.dart :gate-release-closure
 ```
 
 Or all three as rules of `buildkit :check` (from the container root; never
@@ -117,30 +114,35 @@ OK — every cited OE id resolves to a register row.
 This one runs **cited → defined only**. An id is allocated once and a retired row
 is what reserves its number, so an unused row is not an error.
 
-### The release-closure gate
+### The release set: buildkit rules
 
-`:gate-release-closure` walks the committed manifest (`tool/release_set.yaml`)
-and holds the release-1 set closed:
+The release-1 package set is held by three rules of `buildkit :check`, each
+reading the committed manifest (`tool/release_set.yaml`) through its setting
+`manifest`, given for the scope `tom_ai/ai_build` in the workspace's
+`buildkit_master.yaml` (`buildkit :check --path tom_ai/ai_build --rule
+release`, from the agent container's root):
 
-```text
-Walked 9 release package(s) and 5 approved crossing(s); 109 dependency edge(s) classified, 17 source-only member(s) checked.
-  forbidden            0
-  unapprovedWorkspace  0
-  pathMismatch         0
-  manifest             0
-OK — the release set is closed: every edge stays inside the set, crosses at an approved published package, or lands on third-party pub.
-```
+- **`release.closure`**: the set is dependency-closed. Every edge must stay
+  inside the set, cross at an approved published package, or land on
+  third-party pub — and must **never** reach the excluded plane
+  (`tom_spec_engine*`, `tom_specs_editor`, `tom_specs_reviewer`,
+  `tom_brain_*`, `tom_assistant*`, `tom_d4rt_generator`), which is red even
+  when allowlisted. D4rt is in scope: tomspecs runs a project's scripted
+  checks in it, so `tom_aibuild_base` (the tool base with D4rt) and
+  `tom_d4rt` are approved crossings beside `tom_analyzer_shared`,
+  `tom_build_base`, `tom_dcli`, `tom_todo_model` and `tom_query`. Approving a
+  crossing does not approve what sits behind it: the walk continues through
+  the crossing's own manifest.
+- **`release.drift`**: every member is at the tree of the commit its version
+  was published from, or the manifest's `unpublished_drift:` says why not.
+- **`release.archive-ignores`**: no member's pub archive drops a file git
+  tracks because a `.gitignore` excludes it, asked of
+  `dart pub publish --dry-run` itself.
 
-Every edge must stay inside the set, cross at an approved published package, or
-land on third-party pub — and must **never** reach the excluded plane
-(`tom_spec_engine*`, `tom_specs_editor`, `tom_specs_reviewer`, `tom_brain_*`,
-`tom_assistant*`, `tom_d4rt_generator`), which is red even when allowlisted.
-D4rt is in scope: tomspecs runs a project's scripted checks in it, so
-`tom_aibuild_base` (the tool base with D4rt) and `tom_d4rt` are approved
-crossings beside `tom_analyzer_shared`, `tom_build_base`, `tom_dcli`,
-`tom_todo_model` and `tom_query`. Approving a crossing does not approve what
-sits behind it: the walk continues through the crossing's own manifest. A
-crossing no member reaches yet is counted when one does.
+What the manifest *holds* — the ten members, the crossings that let D4rt in,
+the excluded plane kept out — is this package's
+`test/release_set_manifest_test.dart`, in the default suite. The manifest's
+format is tom_aibuild_base's `doc/check_runner.md`.
 
 ### API signatures: a buildkit rule
 
@@ -338,7 +340,6 @@ source root is gated the day it is written.
 | A cited todo id that is closed, missing, or ambiguous | The matching counter non-zero; exit `1` |
 | A cited `OE-` id with no register row | `undefined` non-zero; exit `1` |
 | A register defining one id twice | Exit `1` — an id is allocated once |
-| A release edge leaving the set | The offending edge named; exit `1` |
 | `:codespecs-validate` missing a trio option | Usage printed; exit `2` |
 | `:codespecs-validate` with a corroborating input absent | The unrun checks named on stdout; the rest still run |
 | An `--extra` path that resolves to nothing | **Silently scans nothing** — check the file count |

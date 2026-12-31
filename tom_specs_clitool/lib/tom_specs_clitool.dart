@@ -396,21 +396,9 @@ export 'src/codespecs/cs_check_table.dart'
         CsCheckTableCorrespondence,
         parseCsCheckRows,
         compareCsCheckTable;
-// The release-drift gate — which release-set packages have moved since the
-// commit that set their current version, and which of those say why.
+// The extension-bundles gate — which of the VS Code extension's bundled copies
+// of ai_build are behind its HEAD.
 export 'src/extension_bundles.dart';
-export 'src/release_closure.dart';
-export 'src/release_drift.dart'
-    show
-        PackageDrift,
-        ReleaseDriftReport,
-        computeReleaseDrift,
-        isPubHidden,
-        isPubIgnored,
-        loadAcknowledgedDrift,
-        readPubIgnore,
-        releaseDriftIgnoredPaths,
-        renderReleaseDrift;
 // The Phase-4 area catalogue — codespecs_mapping.md §4.1 + §4.4.3 + §4.4.6
 // transcribed into the input `spec_codespecs_extract` reads in all nine
 // runtimes.
