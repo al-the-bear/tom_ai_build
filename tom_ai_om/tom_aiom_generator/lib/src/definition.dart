@@ -261,7 +261,7 @@ Set<String> fieldTypeNames(ModelField f) {
   final out = <String>{
     stripNullable(
       (f.isList
-              ? f.listElementTypeName
+              ? (f.listElementIsList ? f.innerElementTypeName : f.listElementTypeName)
               : f.isMap
               ? f.mapValueTypeName
               : f.typeName) ??
@@ -278,4 +278,22 @@ Set<String> fieldTypeNames(ModelField f) {
     out.addAll([w.thenIs, w.elseIs].whereType<String>());
   }
   return out;
+}
+
+/// For a list of lists (`List<List<T>>`), the shape of one element: a list of `T` without bounds (the inner counts,
+/// `@Field(itemMinItems:, itemMaxItems:)`, are validation issues, as a list's own counts are); null for any other
+/// field. Both emitters type, read and write the element through it. `T` is a string, a number, a boolean, or a class
+/// or enum of the definition.
+ShapeSpec? listOfListsElement(ModelField f) {
+  if (!f.listElementIsList) return null;
+  final inner = stripNullable(f.innerElementTypeName ?? '');
+  final element = switch (inner) {
+    'String' => const ShapeSpec(ShapeKind.string),
+    'int' => const ShapeSpec(ShapeKind.integer),
+    'double' || 'num' => const ShapeSpec(ShapeKind.number),
+    'bool' => const ShapeSpec(ShapeKind.boolean),
+    'DateTime' || 'Object' || '' => throw UnsupportedError('${f.name}: a list of lists of $inner is not supported'),
+    _ => ShapeSpec.type(inner),
+  };
+  return ShapeSpec(ShapeKind.list, element: element);
 }

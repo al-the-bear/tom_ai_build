@@ -741,6 +741,26 @@
       "description": "tags written as one string"
     },
     {
+      "id": "todo-reject-reference-lines-only",
+      "op": "reject",
+      "fixture": "pom/todo/reject-reference-lines-only.todo.yaml",
+      "error": {
+        "code": "anyPresent",
+        "path": "/todos/1/references/0"
+      },
+      "description": "a reference naming only lines: it needs a path, a url or a description"
+    },
+    {
+      "id": "todo-reject-guidelines-plus-remove",
+      "op": "reject",
+      "fixture": "pom/todo/reject-guidelines-plus-remove.todo.yaml",
+      "error": {
+        "code": "alternative",
+        "path": "/todos/0/guidelines/commit"
+      },
+      "description": "an added-choices list holding +remove fits none of the three forms of a choice"
+    },
+    {
       "id": "todo-read-edge-flow-list",
       "op": "read",
       "fixture": "pom/todo/edge-flow-list.todo.yaml",

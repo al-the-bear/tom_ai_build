@@ -278,6 +278,54 @@ void main() {
     expect(const LineSplitter().convert('${ts.stdout}'), _vocabProbeOutput);
   }, timeout: const Timeout(Duration(minutes: 3)));
 
+  test('AIOMGEN-NEW-3: key sets, list shape keywords, type tests in conditions and lists of lists read, write and '
+      'validate alike in Dart and TypeScript', () async {
+    File(p.join(om.definition, 'lib', 'src', 'fom', 'sets.dart')).writeAsStringSync(_setsDefinition);
+    final report = await generate(omRoot: om.omRoot, definitionPath: om.definition);
+    expect(report.problems, isEmpty);
+    final dartPkg = p.join(om.omRoot, 'tom_aiom_dart');
+    File(p.join(dartPkg, '.dart_tool', 'package_config.json'))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'tom_aiom_dart', 'rootUri': '../', 'packageUri': 'lib/', 'languageVersion': '3.11'},
+          ],
+        }),
+      );
+    File(p.join(dartPkg, 'bin', 'sets_probe.dart'))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(_setsProbe);
+    final analyze = await Process.run('dart', ['analyze', '--fatal-infos', dartPkg]);
+    expect(analyze.exitCode, 0, reason: '${analyze.stdout}${analyze.stderr}');
+    final dart = await Process.run('dart', ['run', p.join(dartPkg, 'bin', 'sets_probe.dart')], workingDirectory: dartPkg);
+    expect(dart.exitCode, 0, reason: '${dart.stdout}${dart.stderr}');
+    expect(const LineSplitter().convert('${dart.stdout}'), _setsProbeOutput);
+
+    final tsPkg = p.join(om.omRoot, 'tom_aiom_ts');
+    File(p.join(tsPkg, 'tests', 'sets_probe.ts')).writeAsStringSync(_setsTsProbe);
+    final tsc = await Process.run('node', [
+      p.join('node_modules', 'typescript', 'bin', 'tsc'),
+      '-p',
+      '.',
+    ], workingDirectory: tsPkg);
+    expect(tsc.exitCode, 0, reason: '${tsc.stdout}${tsc.stderr}');
+    final ts = await Process.run('node', [p.join('dist', 'tests', 'sets_probe.js')], workingDirectory: tsPkg);
+    expect(ts.exitCode, 0, reason: '${ts.stdout}${ts.stderr}');
+    expect(const LineSplitter().convert('${ts.stdout}'), _setsProbeOutput);
+    // The generated tests sample the lists of lists and assert their inner counts.
+    final generated = await Process.run('node', [
+      '--test',
+      p.join('dist', 'tests', 'generated', 'fom.test.js'),
+    ], workingDirectory: tsPkg);
+    expect(generated.exitCode, 0, reason: '${generated.stdout}${generated.stderr}');
+    expect('${generated.stdout}', contains('# fail 0'));
+    final fomTests = File(p.join(tsPkg, 'tests', 'generated', 'fom.test.ts')).readAsStringSync();
+    expect(fomTests, contains('minItems /phases/0'));
+    expect(fomTests, contains('maxItems /phases/0'));
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
   test('AIOMGEN-SCH-1: a schema per stored concept targeting schema with a schema file, and the manifest', () async {
     final d = await AiomDefinition.read(om.definition);
     final schemas = emitSchemas(d);
@@ -951,4 +999,122 @@ show('no-owner', { path: 'a' });
 show('unknown', { path: 'a', owner: null, other: 1 });
 const settings = FleetSettings.fromJson({ one: { value: 'x' }, two: null, three: {} });
 console.log(`settings ${JSON.stringify(settings.toJson())} ${settings.validate().map((i) => `${i.code} ${i.path}`).join(',')}`);
+''';
+
+/// A fixture concept with every construct AIOMGEN-NEW-3 covers.
+const _setsDefinition = r'''
+import 'package:tom_om_generator_base/annotations.dart';
+
+/// A record with a key set, a type-tested refusal, list alternatives with list keywords and lists of lists.
+@StoredIn('sets.yaml')
+@WriteDiscipline(WriteMode.atomicReread)
+@AnyPresent(['path', 'url'])
+@When.present('ref', ofType: JsonType.string, refuse: true)
+class FleetSets {
+  /// A path.
+  String? path;
+
+  /// A URL.
+  String? url;
+
+  /// A reference: a number is kept, a string refused.
+  @UnionOf([JsonType.string, JsonType.integer])
+  Object? ref;
+
+  /// One choice, added `+` choices (never `+remove`), or replacing choices (`remove` alone).
+  @AnyOf([
+    Shape.string(pattern: r'^[a-z]+$'),
+    Shape.listOf(Shape.string(pattern: r'^\+[a-z]+$'), minItems: 1, unique: true, notContains: '+remove'),
+    Shape.listOf(Shape.string(pattern: r'^[a-z]+$'), unique: true, whenContains: 'remove', maxItemsWhenContains: 1),
+  ])
+  Object? choice;
+
+  /// Phases, each one or two names.
+  @Field(itemMinItems: 1, itemMaxItems: 2)
+  List<List<String>>? phases;
+
+  /// Host groups.
+  List<List<FleetSetsHost>>? groups;
+}
+
+/// A host: a name or an address.
+@AnyPresent(['name', 'ip'])
+class FleetSetsHost {
+  /// Its name.
+  String? name;
+
+  /// Its address.
+  String? ip;
+}
+''';
+
+const _setsProbeOutput = [
+  'ok {"path":"a","ref":1,"choice":["+x","+y"],"phases":[["a"],["b","c"]],"groups":[[{"name":"h"}]]} -',
+  'replace {"url":"u","choice":["remove"]} -',
+  'bad {"ref":"r","phases":[[],["a","b","c"]],"groups":[[{"ip":"1"},{}]]} minItems /phases/0,maxItems /phases/1,anyPresent /groups/0/1,ruleRefused ,anyPresent ',
+  'plus-remove refused alternative /choice',
+  'remove-and-more refused alternative /choice',
+  'twice refused alternative /choice',
+  'wide refused typeMismatch /phases/0',
+];
+
+const _setsProbe = r'''
+import 'dart:convert';
+
+import 'package:tom_aiom_dart/tom_aiom_dart.dart';
+
+void show(String label, Map<String, Object?> json) {
+  try {
+    final v = FleetSets.fromJson(json);
+    final issues = v.validate().map((i) => '${i.code} ${i.path}').join(',');
+    print('$label ${jsonEncode(v.toJson())} ${issues.isEmpty ? '-' : issues}');
+  } on AiomFormatException catch (e) {
+    print('$label refused ${e.code} ${e.path}');
+  }
+}
+
+void main() {
+  show('ok', {
+    'path': 'a', 'ref': 1, 'choice': ['+x', '+y'],
+    'phases': [['a'], ['b', 'c']],
+    'groups': [[{'name': 'h'}]],
+  });
+  show('replace', {'url': 'u', 'choice': ['remove']});
+  show('bad', {
+    'ref': 'r',
+    'phases': [<Object?>[], ['a', 'b', 'c']],
+    'groups': [[{'ip': '1'}, <String, Object?>{}]],
+  });
+  show('plus-remove', {'path': 'a', 'choice': ['+remove']});
+  show('remove-and-more', {'path': 'a', 'choice': ['remove', 'x']});
+  show('twice', {'path': 'a', 'choice': ['+a', '+a']});
+  show('wide', {'path': 'a', 'phases': ['a']});
+}
+''';
+
+const _setsTsProbe = r'''
+import { AiomFormatError } from '../src/aiom_support';
+import { FleetSets } from '../src/index';
+
+function show(label: string, json: Record<string, unknown>): void {
+  try {
+    const v = FleetSets.fromJson(json);
+    const issues = v.validate().map((i) => `${i.code} ${i.path}`).join(',');
+    console.log(`${label} ${JSON.stringify(v.toJson())} ${issues === '' ? '-' : issues}`);
+  } catch (e) {
+    if (e instanceof AiomFormatError) {
+      console.log(`${label} refused ${e.code} ${e.path}`);
+      return;
+    }
+    throw e;
+  }
+}
+
+show('ok', { path: 'a', ref: 1, choice: ['+x', '+y'], phases: [['a'], ['b', 'c']], groups: [[{ name: 'h' }]] });
+show('replace', { url: 'u', choice: ['remove'] });
+show('bad', { ref: 'r', phases: [[], ['a', 'b', 'c']], groups: [[{ ip: '1' }, {}]] });
+show('plus-remove', { path: 'a', choice: ['+remove'] });
+show('remove-and-more', { path: 'a', choice: ['remove', 'x'] });
+show('twice', { path: 'a', choice: ['+a', '+a'] });
+show('wide', { path: 'a', phases: ['a'] });
 ''';

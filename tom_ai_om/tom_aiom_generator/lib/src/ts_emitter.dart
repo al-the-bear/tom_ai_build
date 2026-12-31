@@ -260,6 +260,7 @@ class _TsClass {
           : one;
     }
     if (f.isOpaque) return 'unknown';
+    if (listOfListsElement(f) case final element?) return '${tsShapeType(definition, element)}[]';
     if (f.isList) return '${_scalarType(_elementName(f))}[]';
     return _scalarType(_elementName(f));
   }
@@ -445,6 +446,9 @@ class _TsClass {
       return f.isList ? '(v: unknown, p: string) => ${_use('aiomList')}(v, p, $one)' : one;
     }
     if (f.isOpaque) return _use('aiomAny');
+    if (listOfListsElement(f) case final element?) {
+      return '(v: unknown, p: string) => ${tsShapeRead(definition, ShapeSpec(ShapeKind.list, element: element), 'v', 'p', _use)}';
+    }
     final element = _scalarReader(_elementName(f));
     return f.isList ? '(v: unknown, p: string) => ${_use('aiomList')}(v, p, $element)' : element;
   }
@@ -527,6 +531,9 @@ class _TsClass {
     }
     if (f.spec.unionTypes != null) return expr;
     if (f.isOpaque) return expr;
+    if (listOfListsElement(f) case final element?) {
+      return '$expr.map((e) => ${tsShapeWrite(definition, element, 'e') ?? '[...e]'})';
+    }
     final t = _elementName(f);
     final inner = _valueWriter(t, 'e');
     if (f.isList) return inner == 'e' ? '[...$expr]' : '$expr.map((e) => $inner)';
@@ -557,7 +564,7 @@ class _TsClass {
   /// A conditional rule as an `AiomRule` object.
   String _rule(WhenSpec r) {
     final key = _keyOfField(r.field);
-    final label = [key, r.test.name, ...r.values.map((v) => '$v')].join(' ');
+    final label = [key, r.test.name, ?r.ofType?.name, ...r.values.map((v) => '$v')].join(' ');
     String require(RequireSpec q) {
       final k = _ts(_keyOfField(q.field));
       return switch (q.kind) {
@@ -571,6 +578,7 @@ class _TsClass {
 
     final members = [
       'label: ${_ts(label)}, test: ${_ts(r.test.name)}, key: ${_ts(key)}',
+      if (r.ofType case final t?) 'ofType: ${_ts(t.name)}',
       if (r.values.isNotEmpty) 'values: [${r.values.map(jsonEncode).join(', ')}]',
       if (r.then.isNotEmpty) 'then: [${r.then.map(require).join(', ')}]',
       if (r.otherwise.isNotEmpty) 'otherwise: [${r.otherwise.map(require).join(', ')}]',
@@ -619,6 +627,20 @@ class _TsClass {
       }
     }
     return out;
+  }
+
+  /// The checks of the inner lists of the list of lists [f] (each list an [element]), reached as [list] at [at]:
+  /// their counts (`minItems` / `maxItems` at the inner list) and the records they hold; the Dart model's checks.
+  List<String> _innerListChecks(ModelField f, ShapeSpec element, String list, String at) {
+    String n(num? x) => x == null ? 'null' : '$x';
+    final s = f.spec;
+    final inner = element.element!;
+    return [
+      if (s.itemMinItems != null || s.itemMaxItems != null)
+        '...$list.flatMap((e, i) => ${_use('aiomItems')}(e, ${n(s.itemMinItems)}, ${n(s.itemMaxItems)}, aiomPointer($at, i)))',
+      if (inner.kind == ShapeKind.type && definition.classes.containsKey(inner.target))
+        '...$list.flatMap((e, i) => e.flatMap((x, j) => x.validate(aiomPointer(aiomPointer($at, i), j))))',
+    ];
   }
 
   /// The arguments of `aiomKeyRules` for the class's key rules (`@AnyPresent`, `@OnePresent`, `@DependentRequired`,
@@ -680,6 +702,7 @@ class _TsClass {
       if (!f.isList && t == 'int' && ints != null) {
         checks.add('...${_use('aiomIntValues')}($v, [${ints.join(', ')}], $at)');
       }
+      if (listOfListsElement(f) case final element?) checks.addAll(_innerListChecks(f, element, list, at));
       if (definition.classes.containsKey(t)) {
         if (f.isList) {
           checks.add('...$list.flatMap((e, i) => e.validate(aiomPointer($at, i)))');
@@ -820,6 +843,9 @@ String tsShapeRead(
         if (s.minItems != null) 'minItems: ${s.minItems}',
         if (s.maxItems != null) 'maxItems: ${s.maxItems}',
         if (s.unique) 'unique: true',
+        if (s.notContains case final c?) 'notContains: ${jsonEncode(c)}',
+        if (s.whenContains case final c?) 'whenContains: ${jsonEncode(c)}',
+        if (s.maxItemsWhenContains case final m?) 'maxItemsWhenContains: $m',
       ];
       return bounds.isEmpty
           ? '${use('aiomList')}($v, $p, ($e: unknown, $q: string) => $element)'
@@ -972,7 +998,7 @@ class _TsFamily {
     }
     b
       ..writeln(
-        '    return ${_use('aiomHolds')}(value, ${_ts(picker.test.name)}, ${_ts(_keyIn(picker.field))}, [${picker.values.map(jsonEncode).join(', ')}])',
+        '    return ${_use('aiomHolds')}(value, ${_ts(picker.test.name)}, ${_ts(_keyIn(picker.field))}, [${picker.values.map(jsonEncode).join(', ')}]${picker.ofType == null ? '' : ', ${_ts(picker.ofType!.name)}'})',
       )
       ..writeln('      ? ${branch(family.pickerCases.first)}')
       ..writeln('      : ${branch(family.pickerCases.last)};')
@@ -1130,7 +1156,12 @@ class _TsTests {
       final t = _elementName(f);
       final pointer = '/${_escape(s.key)}';
       final notConst = s.notConst;
-      if (f.isList) {
+      if (listOfListsElement(f) case final inner?) {
+        if ((s.itemMinItems ?? 0) >= 1) expectIssue(f, [<Object>[]], 'minItems', '$pointer/0');
+        if (s.itemMaxItems case final max? when inner.element?.kind == ShapeKind.string) {
+          expectIssue(f, [List.filled(max + 1, 'sample')], 'maxItems', '$pointer/0');
+        }
+      } else if (f.isList) {
         final element = s.values?.firstOrNull ?? 'sample';
         if (s.unique && t == 'String') expectIssue(f, [element, element], 'uniqueItems', pointer);
         if (notConst is String && t == 'String') expectIssue(f, [notConst], 'notConst', '$pointer/0');
@@ -1336,6 +1367,8 @@ class _TsTests {
       };
     } else if (f.isMap) {
       one = _scalarSample(f, stripNullable(f.mapValueTypeName ?? ''), full: full, depth: depth);
+    } else if (listOfListsElement(f) case final element?) {
+      one = _shapeSample(element, full: full, depth: depth);
     } else {
       one = _scalarSample(f, _elementName(f), full: full, depth: depth);
     }

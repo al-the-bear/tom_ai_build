@@ -551,6 +551,14 @@ class QueuePrompt {
   @Field(key: 'blocked-todo')
   String? blockedTodo;
 
+  /// Held at its end with open members (todo-blocked): a walk over a group or a process item over a group had nothing left to send while members were neither completed nor cancelled. It sends no group end and releases nothing waiting for it until they are done or the user accepts them.
+  @Field(key: 'group-open')
+  QueuePromptGroupOpen? groupOpen;
+
+  /// The user accepted the open members: the walk or process finishes, the group stays open and its notes say so.
+  @Field(key: 'group-open-accepted')
+  bool? groupOpenAccepted;
+
   /// The entry's hold (todo-blocked or decision-needed) switched its run's auto-send off: the queue switches it on again once the hold is over, unless the run's auto-resume-held is off or its auto-send was set since.
   @Field(key: 'hold-paused-run')
   bool? holdPausedRun;
@@ -822,6 +830,7 @@ class QueuePromptProcessHold {
       'needs-attention',
       'ask-user',
       'child-failed',
+      'group-open',
     ],
   )
   String kind = '';
@@ -830,6 +839,51 @@ class QueuePromptProcessHold {
   String text = '';
 
   String? since;
+}
+
+/// Held at its end with open members (todo-blocked): a walk over a group or a process item over a group had nothing left to send while members were neither completed nor cancelled. It sends no group end and releases nothing waiting for it until they are done or the user accepts them.
+class QueuePromptGroupOpen {
+  /// The group (a group todo's id, or `<prefix>*`).
+  @Field(required: true)
+  String group = '';
+
+  /// The groups (`<quest>/<id>`) whose notes an acceptance writes.
+  List<String>? groups;
+
+  /// The open members, with the reason each was passed.
+  @Field(required: true)
+  List<QueuePromptGroupOpenMember> members = [];
+
+  /// When it began to hold (ISO).
+  String? since;
+
+  /// Its Needs attention entry.
+  String? attention;
+}
+
+/// An open member of a group the item is held at, with the reason it was passed.
+class QueuePromptGroupOpenMember {
+  @Field(required: true)
+  String id = '';
+
+  @Field(
+    required: true,
+    values: [
+      'user action',
+      'unchecked by hand',
+      'skipped by hand',
+      'needs attention',
+      'blocked',
+      'decision-needed',
+      'reference missing',
+      'run elsewhere',
+      'not reached',
+    ],
+  )
+  String reason = '';
+
+  /// For blocked: what blocks it.
+  String? detail;
 }
 
 /// A process item's process `settings`, applied to its run while it runs (collab_execution 04_cex7): the run, the settings, the switches a mechanism took, when; restored when it ends, is aborted or removed, applied again on a reload.

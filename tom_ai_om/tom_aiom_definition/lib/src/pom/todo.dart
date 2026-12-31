@@ -90,6 +90,7 @@ class TodoDecision {
 }
 
 /// Reference to a document or resource
+@AnyPresent(['path', 'url', 'description'])
 class TodoReference {
   /// Reference type (e.g., file, url, doc)
   String? type;
@@ -450,6 +451,7 @@ class TodoMail {
 }
 
 /// Who reported an issue: a login or a name.
+@AnyPresent(['login', 'name'])
 class TodoIssueReporter {
   String? login;
 
@@ -551,7 +553,7 @@ class TodoIssue {
 )
 @When.contains('itemTypes', 'issue', then: [Require.pattern('id', issueIdPattern)])
 @When.contains('itemTypes', 'dependency-change', then: [Require.pattern('id', dependencyChangeIdPattern)])
-@When.present('ref', refuse: true)
+@When.present('ref', ofType: JsonType.string, refuse: true)
 class TodoRecord {
   /// Unique text identifier for the todo (lowercase letters, digits, hyphens and underscores; starts with a letter or a digit and holds at least one letter). A leading number names the todo's group and sorts it: `001_cleanup1_akki-x` is todo 1 of group `001_cleanup` (tom_todo_model tomTodoGroupOf; this pattern is its tomTodoIdPattern, held equal by the buildkit :check rule todos.model-schema). The five accented letters are the day-of-month codes 27-31 emitted by the mandatory `tomAi_generateIdPrefix` tool (a=2026.., a=Jan.., a=1..z=26 then ä ñ ö ß ü, a=00h..x=23h), so ids of the form `<baseId>_<prefix>-<description>` validate as generated. An issue item (`item_types` holding `issue`) has an issue id instead: `<KEY>-<date code><two letters>[<letter>]` (`$defs/issueId`, tom_todo_model `tomIssueIdPattern`). The pattern applies by the item's type (`allOf` below): the todo id pattern, or the issue id.
   @Field(required: true)
@@ -644,8 +646,8 @@ class TodoRecord {
   List<String>? comprisedOf;
 
   /// On a group: its phases, each a non-empty list of member ids (as in `comprised_of`, also `<quest>/<id>`); every member is in exactly one phase, and a member depends only on members of earlier phases. A group without phases is one phase.
-  @AnyOf([Shape.listOf(Shape.string())])
-  List<Object>? phases;
+  @Field(itemMinItems: 1)
+  List<List<String>>? phases;
 
   /// A group a process item filed around a single todo it was queued for, because the item's process works on a group (a wrapper, `auto_<date code>-<todo id>`): it is the item's for its run, not reviewed by default, completed and archived with its member. The todo panel shows it with an *auto* badge and hides it by default.
   bool? generated;
@@ -757,10 +759,23 @@ class TodoRecord {
 
   /// The guideline aspects the todo chooses: an aspect section (a folder name under `_ai/aspect_guidelines/`) mapped to an option's short name, or to `remove` (nothing is sent for that section, whatever a higher level chose). A section the todo does not choose has no entry and inherits from the higher levels. Several choices are a list: it replaces the levels below's choices, or adds to them when every entry starts with `+` (`[+react]`); one list never mixes the two, and `remove` stands alone; a single choice stays a string.
   @Field(keyPattern: guidelineNamePattern)
+  // Exclusive by their list keywords, as the hand-kept `oneOf`; written `@AnyOf` because the reader cannot tell two list
+  // alternatives apart by their JSON type (`@OneOf` would be `alternativesIndistinct`), and `anyOf` of exclusive forms
+  // accepts exactly what `oneOf` does.
   @AnyOf([
     Shape.string(pattern: guidelineNamePattern),
-    Shape.listOf(Shape.string(pattern: r'^\+[^/\s+](?:[^/\n\r]*[^/\s])?$')),
-    Shape.listOf(Shape.string(pattern: r'^[^/\s+](?:[^/\n\r]*[^/\s])?$')),
+    Shape.listOf(
+      Shape.string(pattern: r'^\+[^/\s+](?:[^/\n\r]*[^/\s])?$'),
+      minItems: 1,
+      unique: true,
+      notContains: '+remove',
+    ),
+    Shape.listOf(
+      Shape.string(pattern: r'^[^/\s+](?:[^/\n\r]*[^/\s])?$'),
+      unique: true,
+      whenContains: 'remove',
+      maxItemsWhenContains: 1,
+    ),
   ])
   Map<String, Object>? guidelines;
 

@@ -347,14 +347,17 @@ export function aiomFirst<T>(value: unknown, path: string, readers: readonly Aio
   throw new AiomFormatError('alternative', path, `none of \${names} fits`);
 }
 
-/** Whether the condition `test` (`present`, `equals`, `contains`) on `key` holds for the JSON object `value`. */
-export function aiomHolds(value: unknown, test: string, key: string, values: readonly unknown[]): boolean {
+/**
+ * Whether the condition `test` (`present`, `equals`, `contains`) on `key` holds for the JSON object `value`; a present
+ * test with `ofType` holds only for a value of that JSON type.
+ */
+export function aiomHolds(value: unknown, test: string, key: string, values: readonly unknown[], ofType?: string): boolean {
   const v =
     typeof value === 'object' && value !== null && !Array.isArray(value)
       ? (value as Record<string, unknown>)[key]
       : undefined;
   if (test === 'present') {
-    return v !== undefined && v !== null;
+    return v !== undefined && v !== null && (ofType === undefined || aiomIsOfType(v, ofType));
   }
   if (test === 'equals') {
     return v !== undefined && v !== null && values.includes(v);
@@ -400,13 +403,21 @@ export function aiomMatching(
 
 /**
  * `value` as a list of `minItems` to `maxItems` elements read with `element`, each different from the others when
- * `unique`; else a `minItems`, `maxItems` or `uniqueItems` error.
+ * `unique`, never holding `notContains`, and of at most `maxItemsWhenContains` elements when it holds `whenContains`;
+ * else a `minItems`, `maxItems`, `uniqueItems` or `notContains` error.
  */
 export function aiomListOf<T>(
   value: unknown,
   path: string,
   element: AiomReader<T>,
-  options: { readonly minItems?: number; readonly maxItems?: number; readonly unique?: boolean },
+  options: {
+    readonly minItems?: number;
+    readonly maxItems?: number;
+    readonly unique?: boolean;
+    readonly notContains?: unknown;
+    readonly whenContains?: unknown;
+    readonly maxItemsWhenContains?: number;
+  },
 ): T[] {
   const list = aiomList(value, path, element);
   if (options.minItems !== undefined && list.length < options.minItems) {
@@ -417,6 +428,21 @@ export function aiomListOf<T>(
   }
   if (options.unique === true && aiomUnique(list, path).length > 0) {
     throw new AiomFormatError('uniqueItems', path, 'an element twice');
+  }
+  if (options.notContains !== undefined && (list as unknown[]).includes(options.notContains)) {
+    throw new AiomFormatError('notContains', path, `\${String(options.notContains)} is not allowed`);
+  }
+  if (
+    options.whenContains !== undefined &&
+    options.maxItemsWhenContains !== undefined &&
+    (list as unknown[]).includes(options.whenContains) &&
+    list.length > options.maxItemsWhenContains
+  ) {
+    throw new AiomFormatError(
+      'maxItems',
+      path,
+      `more than \${options.maxItemsWhenContains} elements with \${String(options.whenContains)}`,
+    );
   }
   return list;
 }
@@ -443,28 +469,30 @@ export function aiomStringMap<T>(value: unknown, path: string, read: AiomReader<
  * `typeMismatch`.
  */
 export function aiomUnion(value: unknown, path: string, types: readonly string[]): unknown {
-  const fits = types.some((t) => {
-    switch (t) {
-      case 'object':
-        return typeof value === 'object' && value !== null && !Array.isArray(value);
-      case 'array':
-        return Array.isArray(value);
-      case 'string':
-        return typeof value === 'string';
-      case 'integer':
-        return typeof value === 'number' && Number.isInteger(value);
-      case 'number':
-        return typeof value === 'number';
-      case 'boolean':
-        return typeof value === 'boolean';
-      default:
-        return false;
-    }
-  });
-  if (value === undefined || value === null || !fits) {
+  if (value === undefined || value === null || !types.some((t) => aiomIsOfType(value, t))) {
     throw new AiomFormatError('typeMismatch', path, `expected \${types.join(' or ')}`);
   }
   return value;
+}
+
+/** Whether `value` is of the JSON type `type` (`object`, `array`, `string`, `integer` — a whole number —, `number`, `boolean`). */
+export function aiomIsOfType(value: unknown, type: string): boolean {
+  switch (type) {
+    case 'object':
+      return typeof value === 'object' && value !== null && !Array.isArray(value);
+    case 'array':
+      return Array.isArray(value);
+    case 'string':
+      return typeof value === 'string';
+    case 'integer':
+      return typeof value === 'number' && Number.isInteger(value);
+    case 'number':
+      return typeof value === 'number';
+    case 'boolean':
+      return typeof value === 'boolean';
+    default:
+      return false;
+  }
 }
 
 /** A `keyPattern` issue for each key of `map` that does not match `pattern`. */
@@ -516,6 +544,8 @@ export interface AiomRule {
   readonly test: string;
   /** The tested field's key. */
   readonly key: string;
+  /** The JSON type a `present` condition also tests the value for; absent for any value. */
+  readonly ofType?: string;
   /** The values an `equals` or `contains` condition tests for. */
   readonly values?: readonly unknown[];
   /** What applies when the condition holds. */
@@ -534,7 +564,7 @@ export interface AiomRule {
 export function aiomRules(json: Readonly<Record<string, unknown>>, path: string, rules: readonly AiomRule[]): AiomIssue[] {
   const out: AiomIssue[] = [];
   for (const r of rules) {
-    const holds = aiomHolds(json, r.test, r.key, r.values ?? []);
+    const holds = aiomHolds(json, r.test, r.key, r.values ?? [], r.ofType);
     if (holds && r.refuse) {
       out.push({ code: 'ruleRefused', path, message: `when \${r.label}: refused` });
       continue;

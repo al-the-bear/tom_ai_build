@@ -105,6 +105,24 @@ test('AIOMTSAPI-TD-2: a malformed file comes back with its problem (path, line, 
 
     const missing = parseTodoFile('todos:\n  - title: no id\n    status: not-started\n    description: d\n', 'm.todo.yaml');
     assert.deepEqual(missing.problems.map((p) => [p.code, p.pointer]), [['required', '/todos/0/id']]);
+
+    // A record holding none of the keys it needs one of is refused, as tom_todo_model refuses it.
+    const keySets = parseTodoFile(
+        file(
+            'q',
+            todo('r1', '    references:\n      - lines: 45-60\n'),
+            todo('r2', '    item_types: [issue]\n    issue:\n      reporter: {}\n'),
+        ),
+        'k.todo.yaml',
+    );
+    assert.deepEqual(
+        keySets.problems.filter((p) => p.code === 'anyPresent').map((p) => [p.pointer, p.severity]),
+        [
+            ['/todos/0/references/0', 'error'],
+            ['/todos/1/issue/reporter', 'error'],
+        ],
+    );
+    assert.equal(keySets.entries[0].record, null, 'a reference without path, url or description refuses the todo');
 });
 
 test('AIOMTSAPI-TD-3: unknown keys are kept as written, a null is no value, the JSON form is the file\'s', () => {

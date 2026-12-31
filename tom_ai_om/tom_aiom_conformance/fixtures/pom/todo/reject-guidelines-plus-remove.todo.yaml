@@ -1,0 +1,8 @@
+quest: demo
+todos:
+  - id: bad1_alßt-guidelines-plus-remove
+    title: An added choice named remove
+    status: not-started
+    description: Refused.
+    guidelines:
+      commit: [+per-todo, +remove]

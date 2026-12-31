@@ -11,7 +11,10 @@
 ///   for a `todos` that is no list), and the first todo the model refuses, at
 ///   the field that makes it refuse — its code taken from the field's rule in
 ///   the generated todo schema (`typeMismatch`, `enumValue`, `pattern`), or
-///   `required` for a missing `id`.
+///   `required` for a missing `id`; inside the field, at the list element or
+///   map entry that makes it refuse when its rule says why (`anyPresent`: a
+///   record holding no key of a set it needs one of; `alternative`: a value
+///   fitting none of its alternatives).
 /// - **write**: the file's text; every edit is a splice into it.
 /// - **edits** (paths are JSON Pointers into the JSON form): `set`, `remove`
 ///   and `append` on a todo's key (`/todos/<i>/<key>`) or a file key
@@ -69,24 +72,42 @@ class TodoConcept implements ConceptImplementation {
   ConformanceRejection _rejection(TomTodoFileEntry entry) {
     final at = '/todos/${entry.index}';
     if (entry.raw['id'] == null) return ConformanceRejection('required', '$at/id', entry.error!);
-    final known = {
-      for (final e in entry.raw.entries)
-        if (TomItem.fields.contains(e.key) && e.value != null) e.key: e.value,
-    };
+    final known = _knownFields(entry.raw);
     for (final key in known.keys) {
-      final without = Map.of(known)..remove(key);
-      without.putIfAbsent('title', () => '');
-      try {
-        TomItem.fromMap(without);
-      } on Object {
-        continue;
-      }
-      return ConformanceRejection(_code(key, known[key]), '$at/$key', entry.error!);
+      if (!_reads(_without(known, key))) continue;
+      final (code, path) = todoFieldRefusal(_schema, entry.raw, key, '$at/$key');
+      return ConformanceRejection(code, path, entry.error!);
     }
     return ConformanceRejection('invalid', at, entry.error!);
   }
+}
 
-  String _code(String key, Object? value) => todoSchemaCode(_schema, key, value);
+/// The refusal of the todo [raw] at its field [key] (at [path]), the field
+/// that makes the item model refuse it: [todoRefusal] with the model's
+/// reading of the todo with that field replaced.
+(String, String) todoFieldRefusal(Map<String, Object?> schema, Map<String, Object?> raw, String key, String path) {
+  final known = _knownFields(raw);
+  final without = _without(known, key);
+  return todoRefusal(schema, key, known[key], path, (value) => _reads({...without, key: value}));
+}
+
+/// The keys of [raw] the item model knows, each with its value (null ones left out).
+Map<String, Object?> _knownFields(Map<String, Object?> raw) => {
+  for (final e in raw.entries)
+    if (TomItem.fields.contains(e.key) && e.value != null) e.key: e.value,
+};
+
+/// [known] without [key], with the title the codec fills for its own use.
+Map<String, Object?> _without(Map<String, Object?> known, String key) =>
+    (Map.of(known)..remove(key))..putIfAbsent('title', () => '');
+
+bool _reads(Map<String, Object?> item) {
+  try {
+    TomItem.fromMap(item);
+    return true;
+  } on Object {
+    return false;
+  }
 }
 
 class _TodoDocument implements ConceptDocument {
@@ -212,6 +233,92 @@ Map<String, Object?> todoEntryJson(TomTodoFileEntry entry) {
     map[key] = entry.raw[key];
   }
   return map;
+}
+
+/// Where inside the refused value [value] of the todo field [key] (at
+/// [path]) the item model refuses it, and the shared code: drilled into the
+/// list element or map entry whose removal alone lets the model read the
+/// field ([reads] tells for a whole new value of it), following the
+/// generated todo [schema]'s rules; it stops at a record holding no key of a
+/// set its rule needs one of (`anyPresent`) or a value fitting none of its
+/// alternatives (`alternative`). Else the field itself with its code
+/// ([todoSchemaCode]).
+(String, String) todoRefusal(
+  Map<String, Object?> schema,
+  String key,
+  Object? value,
+  String path,
+  bool Function(Object? value) reads,
+) {
+  final record = _resolveRule(schema, (_defs(schema)['TodoRecord'] as Map?) ?? const {});
+  var rule = _resolveRule(schema, (record['properties'] as Map?)?[key]);
+  Object? current = value;
+  var at = path;
+  // The field's value with [current] replaced by a new value.
+  Object? Function(Object? v) rebuild = (v) => v;
+  while (true) {
+    if (_isAlternatives(rule)) return ('alternative', at);
+    if (current is Map && _missesKeySet(rule, current)) return ('anyPresent', at);
+    final outer = rebuild;
+    if (current is List) {
+      final list = current;
+      final i = [for (var i = 0; i < list.length; i++) i].where((i) => reads(outer([...list]..removeAt(i)))).firstOrNull;
+      if (i == null) break;
+      rule = _resolveRule(schema, rule['items']);
+      current = list[i];
+      at = '$at/$i';
+      rebuild = (v) => outer([...list]..[i] = v);
+    } else if (current is Map) {
+      final map = current;
+      final k = map.keys.where((k) => reads(outer({...map}..remove(k)))).firstOrNull;
+      if (k == null) break;
+      rule = _resolveRule(schema, (rule['properties'] as Map?)?[k] ?? rule['additionalProperties']);
+      current = map[k];
+      at = '$at/$k';
+      rebuild = (v) => outer({...map, k: v});
+    } else {
+      break;
+    }
+  }
+  return (todoSchemaCode(schema, key, value), path);
+}
+
+Map<Object?, Object?> _defs(Map<String, Object?> schema) => (schema[r'$defs'] as Map?) ?? const {};
+
+/// [s] with its `$ref` followed and a nullable `anyOf` (one branch beside
+/// `null`) unwrapped.
+Map<Object?, Object?> _resolveRule(Map<String, Object?> schema, Object? s) {
+  var node = s is Map ? s : const <Object?, Object?>{};
+  final ref = node[r'$ref'];
+  if (ref is String) node = (_defs(schema)[ref.split('/').last] as Map?) ?? const {};
+  final anyOf = node['anyOf'];
+  if (anyOf is List) {
+    final nonNull = anyOf.where((b) => !(b is Map && b['type'] == 'null')).toList();
+    if (nonNull.length == 1 && nonNull.length != anyOf.length) return _resolveRule(schema, nonNull.single);
+  }
+  return node;
+}
+
+/// Whether [branches] are key sets: each `{required: [...]}` alone.
+bool _keySets(Object? branches) =>
+    branches is List && branches.every((b) => b is Map && b.length == 1 && b['required'] is List);
+
+/// Whether [rule] chooses among alternatives (`anyOf` / `oneOf` that are no key sets).
+bool _isAlternatives(Map<Object?, Object?> rule) => [
+  rule['anyOf'],
+  rule['oneOf'],
+].any((b) => b is List && b.isNotEmpty && !_keySets(b));
+
+/// Whether [value] holds no key of a key set [rule] needs one of (its own
+/// `anyOf`, or one in its `allOf`); a null key counts as absent.
+bool _missesKeySet(Map<Object?, Object?> rule, Map<Object?, Object?> value) {
+  final sets = [
+    rule['anyOf'],
+    for (final a in (rule['allOf'] as List?) ?? const []) a is Map ? a['anyOf'] : null,
+  ].where(_keySets).cast<List>();
+  return sets.any(
+    (set) => !set.any((b) => ((b as Map)['required'] as List).every((k) => value[k] != null)),
+  );
 }
 
 /// The shared reject code of a todo field [key] holding [value] that the

@@ -157,6 +157,9 @@ String dartShapeRead(AiomDefinition definition, ShapeSpec s, String v, String p,
         if (s.minItems != null) 'minItems: ${s.minItems}',
         if (s.maxItems != null) 'maxItems: ${s.maxItems}',
         if (s.unique) 'unique: true',
+        if (s.notContains case final c?) 'notContains: ${_literal(c)}',
+        if (s.whenContains case final c?) 'whenContains: ${_literal(c)}',
+        if (s.maxItemsWhenContains case final m?) 'maxItemsWhenContains: $m',
       ];
       return bounds.isEmpty
           ? 'aiomList($v, $p, ($e, $q) => $element)'
@@ -281,7 +284,7 @@ class _FamilyEmitter {
       ..writeln('  /// ${picker.elseIs ?? '(none)'} record; an `alternative` error when that side has none.')
       ..writeln("  factory $name.fromJson(Object? value, [String path = '']) =>")
       ..writeln(
-        '      aiomHolds(value, ${_dartString(picker.test.name)}, ${_dartString(_keyIn(picker.field))}, const [${picker.values.map(_literal).join(', ')}])',
+        '      aiomHolds(value, ${_dartString(picker.test.name)}, ${_dartString(_keyIn(picker.field))}, const [${picker.values.map(_literal).join(', ')}]${picker.ofType == null ? '' : ', ${_dartString(picker.ofType!.name)}'})',
       )
       ..writeln('      ? ${branch(family.pickerCases.first)}')
       ..writeln('      : ${branch(family.pickerCases.last)};');
@@ -500,6 +503,7 @@ class _ClassEmitter {
     if (f.isMap) {
       return 'Map<String, ${_elementType(stripNullable(f.mapValueTypeName ?? 'Object?'))}${_nullableValues(f) ? '?' : ''}>';
     }
+    if (listOfListsElement(f) case final element?) return 'List<${dartShapeType(definition, element)}>';
     if (f.isList) return 'List<${_elementType(stripNullable(f.listElementTypeName ?? 'Object?'))}>';
     if (f.isOpaque) return 'Object';
     return stripNullable(f.typeName);
@@ -646,6 +650,8 @@ class _ClassEmitter {
       one = '(v, p) => ${family.name}.fromJson(v, p)';
     } else if (f.spec.unionTypes case final types?) {
       one = '(v, p) => aiomUnion(v, p, const [${types.map((t) => _dartString(t.name)).join(', ')}])';
+    } else if (listOfListsElement(f) case final element?) {
+      return '(v, p) => ${dartShapeRead(definition, ShapeSpec(ShapeKind.list, element: element), 'v', 'p')}';
     } else if (!f.isList && _dartType(f) == 'Object') {
       // A value of any JSON type (an untyped field): the reader is called for
       // a present value only.
@@ -746,6 +752,10 @@ class _ClassEmitter {
     }
     if (family) return f.isList ? '[for (final e in $expr) e.toJson()]' : '$expr.toJson()';
     if (f.spec.unionTypes != null) return expr;
+    if (listOfListsElement(f) case final element?) {
+      final inner = dartShapeWrite(definition, element, 'e');
+      return inner == 'e' ? expr : '[for (final e in $expr) $inner]';
+    }
     if (f.isList) {
       final inner = _valueWriter(stripNullable(f.listElementTypeName ?? ''), 'e');
       return inner == 'e' ? expr : '[for (final e in $expr) $inner]';
@@ -787,7 +797,7 @@ class _ClassEmitter {
   /// A conditional rule as an `AiomRule`.
   String _rule(WhenSpec r) {
     final key = _keyOfField(r.field);
-    final label = [key, r.test.name, ...r.values.map((v) => '$v')].join(' ');
+    final label = [key, r.test.name, ?r.ofType?.name, ...r.values.map((v) => '$v')].join(' ');
     String require(RequireSpec q) {
       final k = _dartString(_keyOfField(q.field));
       return switch (q.kind) {
@@ -801,6 +811,7 @@ class _ClassEmitter {
 
     final args = [
       'label: ${_dartString(label)}, test: ${_dartString(r.test.name)}, key: ${_dartString(key)}',
+      if (r.ofType case final t?) 'ofType: ${_dartString(t.name)}',
       if (r.values.isNotEmpty) 'values: [${r.values.map(_literal).join(', ')}]',
       if (r.then.isNotEmpty) 'then: [${r.then.map(require).join(', ')}]',
       if (r.otherwise.isNotEmpty) 'otherwise: [${r.otherwise.map(require).join(', ')}]',
@@ -849,6 +860,21 @@ class _ClassEmitter {
       }
     }
     return out;
+  }
+
+  /// The checks of the inner lists of the list of lists [f] (each list an [element]), reached as [list] at [at]:
+  /// their counts (`@Field(itemMinItems:, itemMaxItems:)`, `minItems` / `maxItems` at the inner list) and the
+  /// records they hold.
+  List<String> _innerListChecks(ModelField f, ShapeSpec element, String list, String at) {
+    String n(num? x) => x == null ? 'null' : '$x';
+    final s = f.spec;
+    final inner = element.element!;
+    return [
+      if (s.itemMinItems != null || s.itemMaxItems != null)
+        'for (final (i, e) in ($list).indexed) ...aiomItems(e, ${n(s.itemMinItems)}, ${n(s.itemMaxItems)}, aiomPointer($at, i))',
+      if (inner.kind == ShapeKind.type && definition.classes.containsKey(inner.target))
+        'for (final (i, e) in ($list).indexed) for (final (j, x) in e.indexed) ...x.validate(aiomPointer(aiomPointer($at, i), j))',
+    ];
   }
 
   /// The named arguments of `aiomKeyRules` for the class's key rules (`@AnyPresent`, `@OnePresent`,
@@ -902,6 +928,7 @@ class _ClassEmitter {
         if (definition.classes.containsKey(elementType)) {
           checks.add('for (final (i, e) in ($list).indexed) ...e.validate(aiomPointer($at, i))');
         }
+        if (listOfListsElement(f) case final element?) checks.addAll(_innerListChecks(f, element, list, at));
       } else if (!f.isMap) {
         if (isString && pattern != null) checks.add('...aiomPattern($v, ${_rawPattern(pattern)}, $at)');
         if (isString && values != null) {

@@ -1547,6 +1547,27 @@
             ]
           }
         },
+        "defaultArgs": {
+          "description": "The arguments %{args} names when no words follow -- on the command line: a list, or one string of words.",
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "precore": {
           "type": [
             "array",

@@ -1611,6 +1611,24 @@
             "null"
           ]
         },
+        "group-open": {
+          "description": "Held at its end with open members (todo-blocked): a walk over a group or a process item over a group had nothing left to send while members were neither completed nor cancelled. It sends no group end and releases nothing waiting for it until they are done or the user accepts them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptGroupOpen"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "group-open-accepted": {
+          "description": "The user accepted the open members: the walk or process finishes, the group stays open and its notes say so.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "hold-paused-run": {
           "description": "The entry's hold (todo-blocked or decision-needed) switched its run's auto-send off: the queue switches it on again once the hold is over, unless the run's auto-resume-held is off or its auto-send was set since.",
           "type": [
@@ -2177,6 +2195,87 @@
       ],
       "additionalProperties": false
     },
+    "QueuePromptGroupOpen": {
+      "description": "Held at its end with open members (todo-blocked): a walk over a group or a process item over a group had nothing left to send while members were neither completed nor cancelled. It sends no group end and releases nothing waiting for it until they are done or the user accepts them.",
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "The group (a group todo's id, or `<prefix>*`).",
+          "type": "string"
+        },
+        "groups": {
+          "description": "The groups (`<quest>/<id>`) whose notes an acceptance writes.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "members": {
+          "description": "The open members, with the reason each was passed.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QueuePromptGroupOpenMember"
+          }
+        },
+        "since": {
+          "description": "When it began to hold (ISO).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attention": {
+          "description": "Its Needs attention entry.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "group",
+        "members"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptGroupOpenMember": {
+      "description": "An open member of a group the item is held at, with the reason it was passed.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "user action",
+            "unchecked by hand",
+            "skipped by hand",
+            "needs attention",
+            "blocked",
+            "decision-needed",
+            "reference missing",
+            "run elsewhere",
+            "not reached"
+          ]
+        },
+        "detail": {
+          "description": "For blocked: what blocks it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
     "QueuePromptGroupSelection": {
       "description": "A GROUP item's members chosen by hand: checked (sent whatever their status) and unchecked (never sent). A member without a choice follows the walk's rules.",
       "type": "object",
@@ -2429,7 +2528,8 @@
             "wait",
             "needs-attention",
             "ask-user",
-            "child-failed"
+            "child-failed",
+            "group-open"
           ]
         },
         "text": {

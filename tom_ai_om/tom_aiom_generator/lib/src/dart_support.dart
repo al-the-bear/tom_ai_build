@@ -391,11 +391,12 @@ T aiomFirst<T>(Object? value, String path, List<T Function(Object? value, String
 }
 
 /// Whether the condition [test] (`present`, `equals`, `contains`) on [key]
-/// holds for [value], a JSON object, with [values].
-bool aiomHolds(Object? value, String test, String key, List<Object?> values) {
+/// holds for [value], a JSON object, with [values]; a present test with
+/// [ofType] holds only for a value of that JSON type.
+bool aiomHolds(Object? value, String test, String key, List<Object?> values, [String? ofType]) {
   final v = value is Map ? value[key] : null;
   return switch (test) {
-    'present' => v != null,
+    'present' => v != null && (ofType == null || aiomIsOfType(v, ofType)),
     'equals' => v != null && values.contains(v),
     _ => v is List && v.any(values.contains),
   };
@@ -434,8 +435,10 @@ String aiomMatching(
 }
 
 /// [value] as a list of [minItems] to [maxItems] elements read with
-/// [element], each different from the others when [unique]; else a
-/// `minItems`, `maxItems` or `uniqueItems` error.
+/// [element], each different from the others when [unique], never holding
+/// [notContains], and of at most [maxItemsWhenContains] elements when it
+/// holds [whenContains]; else a `minItems`, `maxItems`, `uniqueItems` or
+/// `notContains` error.
 List<T> aiomListOf<T>(
   Object? value,
   String path,
@@ -443,6 +446,9 @@ List<T> aiomListOf<T>(
   int? minItems,
   int? maxItems,
   bool unique = false,
+  Object? notContains,
+  Object? whenContains,
+  int? maxItemsWhenContains,
 }) {
   final list = aiomList(value, path, element);
   if (minItems != null && list.length < minItems) {
@@ -453,6 +459,15 @@ List<T> aiomListOf<T>(
   }
   if (unique && aiomUnique(list, path).isNotEmpty) {
     throw AiomFormatException('uniqueItems', path, 'an element twice');
+  }
+  if (notContains != null && list.contains(notContains)) {
+    throw AiomFormatException('notContains', path, '\$notContains is not allowed');
+  }
+  if (whenContains != null &&
+      maxItemsWhenContains != null &&
+      list.contains(whenContains) &&
+      list.length > maxItemsWhenContains) {
+    throw AiomFormatException('maxItems', path, 'more than \$maxItemsWhenContains elements with \$whenContains');
   }
   return list;
 }
@@ -471,22 +486,23 @@ Map<String, T> aiomStringMap<T>(Object? value, String path, T Function(Object? v
 /// [value] when its JSON type is one of [types] (`object`, `array`,
 /// `string`, `integer`, `number`, `boolean`), else a `typeMismatch`.
 Object aiomUnion(Object? value, String path, List<String> types) {
-  final fits = types.any(
-    (t) => switch (t) {
-      'object' => value is Map,
-      'array' => value is List,
-      'string' => value is String,
-      'integer' => value is int,
-      'number' => value is num,
-      'boolean' => value is bool,
-      _ => false,
-    },
-  );
-  if (value == null || !fits) {
+  if (value == null || !types.any((t) => aiomIsOfType(value, t))) {
     throw AiomFormatException('typeMismatch', path, 'expected \${types.join(' or ')}');
   }
   return value;
 }
+
+/// Whether [value] is of the JSON type [type] (`object`, `array`, `string`,
+/// `integer` — a whole number —, `number`, `boolean`).
+bool aiomIsOfType(Object? value, String type) => switch (type) {
+  'object' => value is Map,
+  'array' => value is List,
+  'string' => value is String,
+  'integer' => value is int || (value is double && value == value.truncateToDouble()),
+  'number' => value is num,
+  'boolean' => value is bool,
+  _ => false,
+};
 
 /// A `keyPattern` issue for each key of [map] that does not match [pattern].
 List<AiomIssue> aiomKeyPattern(Map<String, Object?>? map, String pattern, String path) => [
@@ -550,6 +566,7 @@ class AiomRule {
     required this.label,
     required this.test,
     required this.key,
+    this.ofType,
     this.values = const [],
     this.then = const [],
     this.otherwise = const [],
@@ -564,6 +581,10 @@ class AiomRule {
 
   /// The tested field's key.
   final String key;
+
+  /// The JSON type a `present` condition also tests the value for; null
+  /// for any value.
+  final String? ofType;
 
   /// The values an `equals` or `contains` condition tests for.
   final List<Object?> values;
@@ -585,7 +606,7 @@ class AiomRule {
 List<AiomIssue> aiomRules(Map<String, Object?> json, String path, List<AiomRule> rules) {
   final out = <AiomIssue>[];
   for (final r in rules) {
-    final holds = aiomHolds(json, r.test, r.key, r.values);
+    final holds = aiomHolds(json, r.test, r.key, r.values, r.ofType);
     if (holds && r.refuse) {
       out.add(AiomIssue('ruleRefused', path, 'when \${r.label}: refused'));
       continue;

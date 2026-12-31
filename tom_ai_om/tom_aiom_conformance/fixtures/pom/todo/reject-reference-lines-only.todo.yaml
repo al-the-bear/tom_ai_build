@@ -1,0 +1,15 @@
+quest: demo
+todos:
+  - id: good1_alßt-fine
+    title: Fine
+    status: not-started
+    description: Read.
+    references:
+      - path: doc/a.md
+        lines: 10-20
+  - id: bad2_alßt-reference-lines-only
+    title: A reference naming only lines
+    status: not-started
+    description: Refused.
+    references:
+      - lines: 45-60

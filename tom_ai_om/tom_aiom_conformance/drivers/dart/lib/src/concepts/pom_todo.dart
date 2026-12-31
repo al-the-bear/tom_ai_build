@@ -6,8 +6,8 @@
 /// - **read**: the POM's tolerant load ([PomTodoFile.parse]); a file with an
 ///   error is rejected with the POM's problem — its code (`parse`,
 ///   `typeMismatch`, `required`) and JSON Pointer as the POM gives them; a
-///   todo the model refuses (`invalid` at the refusing field) is named with
-///   the code that field's rule in the generated todo schema gives.
+///   todo the model refuses (`invalid` at the refusing field) is named as
+///   [TodoConcept] names it ([todoFieldRefusal]).
 /// - **edits**: the POM's edits ([pomTodoTextWith] with the changes
 ///   [pomNoteChange], [pomBlockedByChange], [pomProcessPositionChange];
 ///   [pomTodoFileKeyWith]; relocation through [pomPlanRelocation]).
@@ -51,8 +51,8 @@ class PomTodoConcept implements ConceptImplementation {
     final segments = problem.pointer.split('/');
     if (segments.length != 4) return ConformanceRejection('invalid', problem.pointer, problem.message);
     final entry = file.entries[int.parse(segments[2])];
-    final key = segments[3];
-    return ConformanceRejection(todoSchemaCode(_schema, key, entry.raw[key]), problem.pointer, problem.message);
+    final (code, path) = todoFieldRefusal(_schema, entry.raw, segments[3], problem.pointer);
+    return ConformanceRejection(code, path, problem.message);
   }
 }
 

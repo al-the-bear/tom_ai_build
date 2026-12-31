@@ -212,6 +212,9 @@ export function parseTodoFile(text: string, filePath = '', questFolder: string |
     };
 }
 
+/** The validation issues that refuse a todo, as tom_todo_model refuses it. */
+const REFUSING_ISSUES: ReadonlySet<string> = new Set(['enumValue', 'anyPresent']);
+
 function readEntry(
     node: unknown,
     raw: unknown,
@@ -258,8 +261,10 @@ function readEntry(
     }
     const issues = (record ?? pointer)!.validate(at);
     for (const issue of issues) {
-        // A value the model cannot interpret refuses the todo, as tom_todo_model refuses it; a broken rule is reported.
-        entryProblem(issue.code, issue.path, issue.message, issue.code === 'enumValue' ? 'error' : 'warning');
+        // What tom_todo_model refuses refuses the todo — a value the model cannot interpret, a record holding none of
+        // the keys it needs one of (a reference's path, url or description; a reporter's login or name); a broken
+        // rule is reported.
+        entryProblem(issue.code, issue.path, issue.message, REFUSING_ISSUES.has(issue.code) ? 'error' : 'warning');
     }
     if (problemsOf.some((p) => p.severity === 'error')) {
         return { index, line, id, ref: isRef ? String(map.ref) : null, pointer: null, record: null, extra, json: null, problems: problemsOf };

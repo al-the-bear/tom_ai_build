@@ -356,6 +356,10 @@ class BuildkitPipeline {
   @UnionOf([JsonType.string, JsonType.number, JsonType.boolean])
   Map<String, Object>? globalOptions;
 
+  /// The arguments %{args} names when no words follow -- on the command line: a list, or one string of words.
+  @OneOf([Shape.string(), Shape.listOf(Shape.string())])
+  Object? defaultArgs;
+
   List<BuildkitPipelineStep>? precore;
 
   List<BuildkitPipelineStep>? core;
