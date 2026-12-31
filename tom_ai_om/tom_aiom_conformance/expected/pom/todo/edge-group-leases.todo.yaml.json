@@ -1,0 +1,23 @@
+{
+  "quest": "demo",
+  "todos": [
+    {
+      "claim_free": true,
+      "comprised_of": [
+        "mem2_alöu-first-member"
+      ],
+      "description": "Its members must not see each other's half-done work.",
+      "id": "grp1_alöu-group-holding-its-leases",
+      "leases": "whole-group",
+      "ordered": true,
+      "status": "group",
+      "title": "A group holding its members' leases"
+    },
+    {
+      "description": "A member of the group.",
+      "id": "mem2_alöu-first-member",
+      "status": "not-started",
+      "title": "First member"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+quest: demo
+todos:
+  - id: grp1_alöu-group-holding-its-leases
+    title: A group holding its members' leases
+    status: group
+    description: Its members must not see each other's half-done work.
+    comprised_of:
+      - mem2_alöu-first-member
+    claim_free: true
+    leases: whole-group
+    ordered: true
+  - id: mem2_alöu-first-member
+    title: First member
+    status: not-started
+    description: A member of the group.

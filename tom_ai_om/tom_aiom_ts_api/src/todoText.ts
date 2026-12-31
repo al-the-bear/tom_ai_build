@@ -25,7 +25,7 @@ export const TODO_FIELD_ORDER: readonly string[] = [
     'execution_role', 'qa_role', 'orchestration_role', 'bundle_id', 'role', 'guidelines', 'guidelines_text', 'profile',
     'chat_variables', 'revisioning_mode', 'review', 'review_round', 'rework_round', 'derived_from', 'feedback_source',
     'on_done', 'on_event', 'migrated_from', 'processes', 'filed_by', 'resources', 'claim_hold', 'claim_free',
-    'body_type', 'body', 'presentation', 'template', 'children', 'people', 'mail', 'issue',
+    'leases', 'ordered', 'body_type', 'body', 'presentation', 'template', 'children', 'people', 'mail', 'issue',
 ];
 
 /** The file-level keys of the workspace schema, in the order a new one is placed among them. */

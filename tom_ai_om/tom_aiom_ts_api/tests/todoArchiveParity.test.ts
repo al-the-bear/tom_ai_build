@@ -360,3 +360,21 @@ test('AIOMTSAPI-AP-7: an empty `resources` list claims nothing and is kept: crea
     assert.equal(r3.ok, true, r3.error);
     assert.equal(read(ctx, rel), 'quest: rq\ntodos:\n  - id: r3\n    item_types: []\n    title: U\n    status: not-started\n    description: D\n');
 });
+
+test('AIOMTSAPI-AP-8: a group todo\'s leases and ordered are model keys: kept on an edit, set in their place after claim_free', () => {
+    const rel = 'quests/gq/todos.gq.todo.yaml';
+    const ctx = workspace();
+    fs.mkdirSync(path.dirname(abs(ctx, rel)), { recursive: true });
+    const text = 'quest: gq\ntodos:\n  - id: g1\n    title: G\n    status: group\n    description: D\n    claim_free: true\n    notes: n\n';
+    write(ctx, rel, text);
+    assert.equal(updateTodo(ctx, rel, 'g1', { leases: 'whole-group', ordered: true }, { syncBlocking: false }).ok, true);
+    assert.equal(
+        read(ctx, rel),
+        'quest: gq\ntodos:\n  - id: g1\n    title: G\n    status: group\n    description: D\n    claim_free: true\n    leases: whole-group\n    ordered: true\n    notes: n\n',
+        'after claim_free, as tom_todo_model orders them',
+    );
+    const edited = updateTodo(ctx, rel, 'g1', { title: 'H' }, { syncBlocking: false });
+    assert.equal(edited.ok, true, edited.error);
+    assert.deepEqual([edited.after?.leases, edited.after?.ordered], ['whole-group', true], 'in the item map');
+    assert.match(read(ctx, rel), /\n {4}leases: whole-group\n {4}ordered: true\n/);
+});

@@ -53,14 +53,6 @@ pairs:
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept todo schema states the same rule in its description but leaves null out of its nested records, and no snapshot file holds a null there
     allowed:
-      - path: /properties/todos/items/else/properties/leases
-        keyword: property
-        reason: >-
-          a key the hand-kept schema is ahead on: vscode_extension's rmcfollow21 (a group walk claims each member's resources while it runs) adds `leases` to the todo schema while it is in progress, before tom_todo_model has the field; the definition takes it up with tom_todo_model (ai_runtime 04a_agkit18), and no fixture holds it
-      - path: /properties/todos/items/else/properties/ordered
-        keyword: property
-        reason: >-
-          a key the hand-kept schema is ahead on: vscode_extension's rmcfollow21 adds `ordered` to the todo schema while it is in progress, before tom_todo_model has the field; the definition takes it up with tom_todo_model (ai_runtime 04a_agkit18), and no fixture holds it
       - path: /properties/references/items
         keyword: anyOf
         reason: >-

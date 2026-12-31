@@ -1648,6 +1648,25 @@
             "null"
           ]
         },
+        "leases": {
+          "description": "A group todo's leases: whole-group holds every member's resources for the whole walk; unset (per-member, the default) each member claims its own while it runs, the group itself only what it names.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "whole-group",
+            "per-member",
+            null
+          ]
+        },
+        "ordered": {
+          "description": "A group todo whose order matters: its walk never runs a later member while an earlier one waits for a lease (the default skips ahead to a member whose resources are free and comes back before the group ends).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "item_types": {
           "description": "The stored item types: `todo`, `reminder`, `issue`, `dependency-change` (a later type is kept as written). Absent means `[todo]`, which every workspace todo is; the computed types (`journal-entry`, `mindmap-node`, `email`) are never written. An `issue` item lives in a quest's `issues*.todo.yaml` file and carries the `issue` mapping; a `dependency-change` item is an entry of the dependency changes of a release's `PRM` (its id `DEP-<n>`, its specification fields under `spec`), never a todo file's entry. Item model field (tom_todo_model 4.0, Webwork D1 §3); optional.",
           "type": [

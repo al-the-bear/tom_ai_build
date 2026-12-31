@@ -784,6 +784,47 @@
       ],
       "expected": "pom/todo/edge-flow-list.archive-source.yaml",
       "description": "archive out of a flow list: the source as a block list"
+    },
+    {
+      "id": "todo-read-edge-group-leases",
+      "op": "read",
+      "fixture": "pom/todo/edge-group-leases.todo.yaml",
+      "expected": "pom/todo/edge-group-leases.todo.yaml.json",
+      "description": "a group todo with leases: whole-group and ordered"
+    },
+    {
+      "id": "todo-round-trip-edge-group-leases",
+      "op": "roundTrip",
+      "fixture": "pom/todo/edge-group-leases.todo.yaml",
+      "description": "written back byte for byte"
+    },
+    {
+      "id": "todo-edit-group-leases-title",
+      "op": "edit",
+      "fixture": "pom/todo/edge-group-leases.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/0/title",
+          "value": "A group holding every member's leases"
+        }
+      ],
+      "expected": "pom/todo/edge-group-leases.title.yaml",
+      "description": "an edit of another field keeps leases and ordered"
+    },
+    {
+      "id": "todo-edit-group-leases-per-member",
+      "op": "edit",
+      "fixture": "pom/todo/edge-group-leases.todo.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos/0/leases",
+          "value": "per-member"
+        }
+      ],
+      "expected": "pom/todo/edge-group-leases.per-member.yaml",
+      "description": "leases set to per-member in its place"
     }
   ]
 }

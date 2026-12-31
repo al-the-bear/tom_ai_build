@@ -145,7 +145,7 @@ void main() {
         for (final c in r.cases)
           if (c.result != CaseResult.skipped) '${c.caseId} ${c.result.name}',
       ];
-      expect(todoCases(pom), hasLength(72), reason: 'every todo case runs');
+      expect(todoCases(pom), hasLength(76), reason: 'every todo case runs');
       expect(pom.count(CaseResult.fail), 0, reason: pom.toJsonLines());
       expect(todoCases(pom), todoCases(reference));
     });
