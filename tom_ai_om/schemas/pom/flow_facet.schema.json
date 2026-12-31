@@ -41,7 +41,16 @@
       "description": "Each end status to the core status it sets when the process reaches it, e.g. `agreed: completed`, `refused: failed`.",
       "type": "object",
       "additionalProperties": {
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "not-started",
+          "in-progress",
+          "blocked",
+          "decision-needed",
+          "failed",
+          "completed",
+          "cancelled"
+        ]
       }
     },
     "historyLimit": {
@@ -112,7 +121,8 @@
               "tool"
             ]
           },
-          "minItems": 1
+          "minItems": 1,
+          "uniqueItems": true
         },
         "reopen": {
           "description": "A reopen: the transition leaves an end status, and the todo's core status goes back to `in-progress`. Only a transition marked so may leave an end status.",

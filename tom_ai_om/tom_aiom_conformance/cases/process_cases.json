@@ -48,6 +48,36 @@
         "path": "/phases/0/steps/0/id"
       },
       "description": "a step id with a space"
+    },
+    {
+      "id": "process-reject-user-first",
+      "op": "reject",
+      "fixture": "pom/process/reject-user-first.process.yaml",
+      "error": {
+        "code": "enumValue",
+        "path": "/phases/0/steps/0/userFirst"
+      },
+      "description": "userFirst is none of the allowed minutes (an integer enum)"
+    },
+    {
+      "id": "process-reject-post-gate-without-gate",
+      "op": "reject",
+      "fixture": "pom/process/reject-post-gate-without-gate.process.yaml",
+      "error": {
+        "code": "dependentRequired",
+        "path": "/phases/0/gate"
+      },
+      "description": "a phase's postGate needs its gate"
+    },
+    {
+      "id": "process-reject-category-twice",
+      "op": "reject",
+      "fixture": "pom/process/reject-category-twice.process.yaml",
+      "error": {
+        "code": "uniqueItems",
+        "path": "/categories"
+      },
+      "description": "a category named twice"
     }
   ]
 }

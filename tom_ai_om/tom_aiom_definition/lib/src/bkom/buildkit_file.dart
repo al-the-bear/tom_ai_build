@@ -5,28 +5,15 @@
 // ignore_for_file: public_member_api_docs, unintended_html_in_doc_comment
 //
 // Not expressed by the vocabulary (hand-kept JSON path | keyword | note):
-//   # | patternProperties | keys ^.+-defines$ beside fixed properties
 //   #/definitions/actionStep/oneOf/2 | enum | boolean enum [false] written as Shape.constant (const, not enum)
-//   #/definitions/definesOnly | patternProperties | keys ^.+-defines$ beside fixed properties
-//   #/definitions/commandSection | oneOf | required-key alternatives [{"required": ["pipeline"]}, {"required": ["commandline"]}, {"required": ["command"]}]
-//   #/definitions/compileSection | oneOf | required-key alternatives [{"required": ["pipeline"]}, {"required": ["commandline", "files"]}, {"required": ["command", "files"]}]
-//   #/properties/cleanup/oneOf/1/items/oneOf/1 | anyOf | required-key alternatives [{"required": ["globs"]}, {"required": ["glob"]}]
 //   #/properties/cleanup/oneOf/1/items | oneOf | alternatives inside a list alternative: one list alternative per element alternative, under @AnyOf (a list mixing them is refused)
 //   #/properties/doccheck/properties/exclude | propertyNames.enum | written as keyPattern ^(readme|attribution|readme-sections|changelog|example|doc|guidelines-index)$
-//   #/properties/testkit | patternProperties | keys ^.+-defines$ beside fixed properties
 //   #/properties/testkit | not | {"anyOf": [{"allOf": [{"not": {"required": ["runner"]}}, {"not": {"required": ["command"]}}, {"not": {"required": ["each"]}}, {"anyOf": [{"required": ["report"]
-//   #/definitions/runnerFilter | anyOf | required-key alternatives [{"required": ["args"]}, {"required": ["each"]}]
-//   #/definitions/runnerApplies | minProperties | 1
-//   #/definitions/runnerApplies/properties/nature/anyOf/1 | minItems | on a list alternative (Shape.listOf has no bounds)
-//   #/properties/testkit/properties/testers/items | oneOf | required-key alternatives [{"required": ["tool"]}, {"required": ["command"]}, {"required": ["each"]}]
 //   #/properties/testkit/properties/testers/items | not | {"anyOf": [{"allOf": [{"not": {"required": ["each"]}}, {"anyOf": [{"required": ["build"]}, {"required": ["env"]}]}]}, {"allOf": [{"required": ["each"]}, {"anyOf
-//   #/definitions/eachEntries/items | anyOf | required-key alternatives [{"required": ["files"]}, {"required": ["name"]}]
-//   #/definitions/d4rtgen | patternProperties | keys ^.+-defines$ beside fixed properties
-//   #/definitions/astgen | patternProperties | keys ^.+-defines$ beside fixed properties
-//   #/definitions/analyzerConfig | patternProperties | keys ^.+-defines$ beside fixed properties
 //   #/definitions/analyzerConfig/properties/followReExports/oneOf/1 | oneOf | nested alternatives flattened into the outer list (same values accepted)
 //   #/definitions/analyzerConfig/properties/follow_re_exports/oneOf/1 | oneOf | nested alternatives flattened into the outer list (same values accepted)
-//   #/properties/dart-editor-bundler | patternProperties | keys ^.+-defines$ beside fixed properties
+// The `<MODE>-defines` keys are `@PatternKeys` (values the `BuildkitDefines` map root, a `$ref` in the hand-kept schema);
+// the testkit section's and a tester's refused key combinations (`not`) wait for 04b_agkit8.
 //
 // Shared with buildkit_master.yaml (identical definitions in both hand-kept schemas, kept here once):
 //   BuildkitCheckException, BuildkitChecks, BuildkitFileCopy, BuildkitPipelineStep, BuildkitPipeline, BuildkitRunnerApplies, BuildkitRunnerFilter, BuildkitRunnerNature, BuildkitRunnerTemplate, BuildkitScriptRule, BuildkitCheckSeverity, BuildkitToolRule
@@ -187,6 +174,10 @@ class BuildkitFile {
   /// tom_dart_editor_bundler: analyzer summaries for the Dart editor. Unknown keys are refused by the bundler; the section's defines are not handed to it.
   @Field(key: 'dart-editor-bundler')
   BuildkitDartEditorBundler? dartEditorBundler;
+
+  /// The defines of a mode, `<MODE>-defines` (as `defines` holds them), used with `-m <MODE>`.
+  @PatternKeys(r'^.+-defines$')
+  Map<String, BuildkitDefines?>? modeDefines;
 }
 
 /// The checks of `buildkit :check` for this file's level (the workspace, a repository scope, the project): parameters, severities, rules switched off and exceptions, each off entry and exception with its reason. Paths in `buildkit.yaml` are relative to the project, in `buildkit_master.yaml` to the workspace (in a scope, to the repository).
@@ -1011,10 +1002,21 @@ class BuildkitNavigation {
   Object? recursionExclude;
 }
 
+/// name -> value for `-m <MODE>` runs and placeholders; a value may refer to another define as @[name]. The value of a `<MODE>-defines` key.
+@MapRoot()
+class BuildkitDefines {
+  @UnionOf([JsonType.string, JsonType.number, JsonType.boolean])
+  Map<String, Object> values = {};
+}
+
 class BuildkitDefinesOnly {
   /// name -> value for `-m <MODE>` runs and placeholders; a value may refer to another define as @[name].
   @UnionOf([JsonType.string, JsonType.number, JsonType.boolean])
   Map<String, Object>? defines;
+
+  /// The defines of a mode, `<MODE>-defines` (as `defines` holds them), used with `-m <MODE>`.
+  @PatternKeys(r'^.+-defines$')
+  Map<String, BuildkitDefines?>? modeDefines;
 }
 
 /// Release marker read by tom_package_scanner (a release.md file has the same effect).
@@ -1063,6 +1065,7 @@ class BuildkitCompilerExecutablesEntry {
 }
 
 /// Exactly one of pipeline, commandline, command.
+@OnePresent(['pipeline', 'commandline', 'command'])
 class BuildkitCommandSection {
   @OneOf([Shape.string(), Shape.listOf(Shape.string())])
   Object? pipeline;
@@ -1078,6 +1081,9 @@ class BuildkitCommandSection {
 }
 
 /// Exactly one of pipeline, commandline, command; `files` unless pipeline is used. Placeholders: %{file}, %{file.path|name|basename|extension|dir}, %{target-os|target-arch|dart-target-os|dart-target-arch|target-platform|target-platform-vs|current-os|current-arch|current-platform|current-platform-vs}.
+@OnePresent(['pipeline', 'commandline', 'command'])
+@When.present('commandline', then: [Require.present('files')])
+@When.present('command', then: [Require.present('files')])
 class BuildkitCompileSection {
   @OneOf([Shape.string(), Shape.listOf(Shape.string())])
   Object? pipeline;
@@ -1098,6 +1104,7 @@ class BuildkitCompileSection {
   Object? platforms;
 }
 
+@AnyPresent(['globs', 'glob'])
 class BuildkitCleanupGlobs {
   @OneOf([Shape.string(), Shape.listOf(Shape.string())])
   Object? globs;
@@ -1363,6 +1370,10 @@ class BuildkitTestkit {
   /// name -> value for `-m <MODE>` runs and placeholders; a value may refer to another define as @[name].
   @UnionOf([JsonType.string, JsonType.number, JsonType.boolean])
   Map<String, Object>? defines;
+
+  /// The defines of a mode, `<MODE>-defines` (as `defines` holds them), used with `-m <MODE>`.
+  @PatternKeys(r'^.+-defines$')
+  Map<String, BuildkitDefines?>? modeDefines;
 }
 
 /// A test-runner template. A template named like a built-in (jest, node-test, pytest, maven, gradle, sbt, gotestsum, go-test, cargo-nextest, cargo-test, ctest, gtest, ...) or a workspace template changes it, taking the fields it leaves out from it.
@@ -1411,6 +1422,7 @@ class BuildkitRunnerTemplate {
 }
 
 /// How the runner selects tests by name for --failed / --mismatched: arguments appended to its command.
+@AnyPresent(['args', 'each'])
 class BuildkitRunnerFilter {
   /// {names} in an argument: the selected names joined with join; an argument that is exactly {name}: one argument per name.
   @Field(minItems: 1)
@@ -1439,9 +1451,10 @@ class BuildkitRunnerFilter {
 }
 
 /// When the template is detected for a project: every condition given holds.
+@MinProperties(1)
 class BuildkitRunnerApplies {
   /// One of the project's natures.
-  @AnyOf([BuildkitRunnerNature, Shape.listOf(BuildkitRunnerNature)])
+  @AnyOf([BuildkitRunnerNature, Shape.listOf(BuildkitRunnerNature, minItems: 1)])
   Object? nature;
 
   /// One of these files (globs, relative to the project) exists.
@@ -1462,6 +1475,7 @@ class BuildkitRunnerApplies {
   Object? dependency;
 }
 
+@OnePresent(['tool', 'command', 'each'])
 class BuildkitTestkitTestersItem {
   /// The tester's name; a test it reports twice under one name is told apart by it.
   @Field(required: true, minLength: 1)
@@ -1513,6 +1527,7 @@ class BuildkitTestkitTestersItem {
   Map<String, String>? env;
 }
 
+@AnyPresent(['files', 'name'])
 class BuildkitEachEntry {
   /// Globs, relative to the project, of the files the command runs for; a glob that matches no file fails the run.
   @OneOf([Shape.string(), Shape.listOf(Shape.string())])
@@ -1629,6 +1644,10 @@ class BuildkitD4rtgen {
   /// name -> value for `-m <MODE>` runs and placeholders; a value may refer to another define as @[name].
   @UnionOf([JsonType.string, JsonType.number, JsonType.boolean])
   Map<String, Object>? defines;
+
+  /// The defines of a mode, `<MODE>-defines` (as `defines` holds them), used with `-m <MODE>`.
+  @PatternKeys(r'^.+-defines$')
+  Map<String, BuildkitDefines?>? modeDefines;
 }
 
 class BuildkitD4rtgenModulesItem {
@@ -1777,6 +1796,10 @@ class BuildkitAstgen {
   /// name -> value for `-m <MODE>` runs and placeholders; a value may refer to another define as @[name].
   @UnionOf([JsonType.string, JsonType.number, JsonType.boolean])
   Map<String, Object>? defines;
+
+  /// The defines of a mode, `<MODE>-defines` (as `defines` holds them), used with `-m <MODE>`.
+  @PatternKeys(r'^.+-defines$')
+  Map<String, BuildkitDefines?>? modeDefines;
 }
 
 class BuildkitAstgenConvertItem {
@@ -1869,6 +1892,10 @@ class BuildkitAnalyzerConfig {
   /// name -> value for `-m <MODE>` runs and placeholders; a value may refer to another define as @[name].
   @UnionOf([JsonType.string, JsonType.number, JsonType.boolean])
   Map<String, Object>? defines;
+
+  /// The defines of a mode, `<MODE>-defines` (as `defines` holds them), used with `-m <MODE>`.
+  @PatternKeys(r'^.+-defines$')
+  Map<String, BuildkitDefines?>? modeDefines;
 }
 
 /// tom_dart_editor_bundler: analyzer summaries for the Dart editor. Unknown keys are refused by the bundler; the section's defines are not handed to it.
@@ -1888,6 +1915,10 @@ class BuildkitDartEditorBundler {
 
   @Field(required: true, minItems: 1)
   List<BuildkitDartEditorBundlerBundlesItem> bundles = [];
+
+  /// The defines of a mode, `<MODE>-defines` (as `defines` holds them), used with `-m <MODE>`.
+  @PatternKeys(r'^.+-defines$')
+  Map<String, BuildkitDefines?>? modeDefines;
 }
 
 class BuildkitDartEditorBundlerBundlesItem {

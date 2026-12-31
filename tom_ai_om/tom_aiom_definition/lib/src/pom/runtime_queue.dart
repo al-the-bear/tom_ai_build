@@ -461,7 +461,7 @@ class QueuePrompt {
   @Field(keyPattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')
   @OneOf([
     Shape.string(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$'),
-    Shape.listOf(Shape.string(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')),
+    Shape.listOf(Shape.string(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$'), unique: true),
   ])
   Map<String, Object>? guidelines;
 

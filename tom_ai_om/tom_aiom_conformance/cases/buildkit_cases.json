@@ -25,6 +25,29 @@
         "path": "/test-profiles/integration/all-skipped"
       },
       "description": "an all-skipped outcome that is none of fail, pass"
+    },
+    {
+      "id": "buildkit-read-edge-mode-defines",
+      "op": "read",
+      "fixture": "bkom/buildkit/edge-mode-defines.yaml",
+      "expected": "bkom/buildkit/edge-mode-defines.yaml.json",
+      "description": "<MODE>-defines keys beside the fixed keys, at the top and in a section"
+    },
+    {
+      "id": "buildkit-round-trip-edge-mode-defines",
+      "op": "roundTrip",
+      "fixture": "bkom/buildkit/edge-mode-defines.yaml",
+      "description": "written back byte for byte"
+    },
+    {
+      "id": "buildkit-reject-runner-applies-empty",
+      "op": "reject",
+      "fixture": "bkom/buildkit/reject-runner-applies-empty.yaml",
+      "error": {
+        "code": "minProperties",
+        "path": "/testkit/runners/custom/applies"
+      },
+      "description": "a runner's applies names at least one condition"
     }
   ]
 }

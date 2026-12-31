@@ -48,6 +48,16 @@
         "path": "/name"
       },
       "description": "no name"
+    },
+    {
+      "id": "aspect-guideline-reject-default-remove",
+      "op": "reject",
+      "fixture": "pom/aspect_guideline/reject-default-remove.yaml",
+      "error": {
+        "code": "notConst",
+        "path": "/default"
+      },
+      "description": "remove is no choice name"
     }
   ]
 }

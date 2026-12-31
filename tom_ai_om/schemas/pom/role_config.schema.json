@@ -31,7 +31,8 @@
             "items": {
               "type": "string",
               "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
-            }
+            },
+            "uniqueItems": true
           }
         ]
       },

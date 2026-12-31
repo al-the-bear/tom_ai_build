@@ -17,7 +17,8 @@
         "project_id": "PRJ1"
       },
       "kind": "project",
-      "path": "wsf1/project1/buildkit.yaml"
+      "path": "wsf1/project1/buildkit.yaml",
+      "schema": null
     }
   ],
   "configProblems": [
@@ -45,6 +46,7 @@
             {
               "count": 2,
               "file": "wsf1/buildkit_master.yaml",
+              "match": null,
               "origin": "workspace",
               "path": "doc/old/**",
               "reason": "Archived notes",
@@ -52,8 +54,10 @@
               "until": "2027-06-30"
             }
           ],
+          "off": null,
           "parameters": {
             "maxDepth": {
+              "file": null,
               "origin": "modelDefault",
               "value": 3
             }
@@ -68,6 +72,7 @@
       ],
       "config": "wsf1/project1/buildkit.yaml",
       "customNatures": [],
+      "description": null,
       "governedBy": "wsf1/buildkit_master.yaml",
       "groups": [
         "core"
@@ -93,18 +98,22 @@
           ]
         },
         "excludeProjects": {
+          "file": null,
           "origin": "modelDefault",
           "value": []
         },
         "recursionExclude": {
+          "file": null,
           "origin": "modelDefault",
           "value": []
         },
         "recursive": {
+          "file": null,
           "origin": "modelDefault",
           "value": true
         },
         "scan": {
+          "file": null,
           "origin": "modelDefault",
           "value": "."
         }
@@ -123,6 +132,7 @@
       "key": "Q1",
       "products": [
         {
+          "description": null,
           "folder": "wsf1/product1",
           "id": "product1",
           "name": "Product One",
@@ -142,9 +152,15 @@
     {
       "branch": "main",
       "class": "entry",
+      "description": null,
+      "fork": null,
       "isRoot": true,
+      "kind": null,
+      "listedIn": null,
       "onDisk": true,
+      "parent": null,
       "path": ".",
+      "pin": null,
       "present": true,
       "url": "git@example.com:owner1/root1.git",
       "worktrees": []
@@ -168,6 +184,7 @@
       "onDisk": true,
       "parent": "wsf1",
       "path": "wsf1/fork1",
+      "pin": null,
       "present": true,
       "url": "git@example.com:owner1/fork1.git",
       "worktrees": [

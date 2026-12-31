@@ -237,6 +237,47 @@ void main() {
     }
   });
 
+  test('AIOMGEN-NEW-2: key rules, unique, integer enums, refused constants, element bounds, nullable keys, map values, '
+      'pattern keys and map roots read, write and validate alike in Dart and TypeScript', () async {
+    File(p.join(om.definition, 'lib', 'src', 'fom', 'vocab.dart')).writeAsStringSync(_vocabDefinition);
+    final report = await generate(omRoot: om.omRoot, definitionPath: om.definition);
+    expect(report.problems, isEmpty);
+    final dartPkg = p.join(om.omRoot, 'tom_aiom_dart');
+    File(p.join(dartPkg, '.dart_tool', 'package_config.json'))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'tom_aiom_dart', 'rootUri': '../', 'packageUri': 'lib/', 'languageVersion': '3.11'},
+          ],
+        }),
+      );
+    File(p.join(dartPkg, 'bin', 'vocab_probe.dart'))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(_vocabProbe);
+    final analyze = await Process.run('dart', ['analyze', '--fatal-infos', dartPkg]);
+    expect(analyze.exitCode, 0, reason: '${analyze.stdout}${analyze.stderr}');
+    final dart = await Process.run('dart', [
+      'run',
+      p.join(dartPkg, 'bin', 'vocab_probe.dart'),
+    ], workingDirectory: dartPkg);
+    expect(dart.exitCode, 0, reason: '${dart.stdout}${dart.stderr}');
+    expect(const LineSplitter().convert('${dart.stdout}'), _vocabProbeOutput);
+
+    final tsPkg = p.join(om.omRoot, 'tom_aiom_ts');
+    File(p.join(tsPkg, 'tests', 'vocab_probe.ts')).writeAsStringSync(_vocabTsProbe);
+    final tsc = await Process.run('node', [
+      p.join('node_modules', 'typescript', 'bin', 'tsc'),
+      '-p',
+      '.',
+    ], workingDirectory: tsPkg);
+    expect(tsc.exitCode, 0, reason: '${tsc.stdout}${tsc.stderr}');
+    final ts = await Process.run('node', [p.join('dist', 'tests', 'vocab_probe.js')], workingDirectory: tsPkg);
+    expect(ts.exitCode, 0, reason: '${ts.stdout}${ts.stderr}');
+    expect(const LineSplitter().convert('${ts.stdout}'), _vocabProbeOutput);
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
   test('AIOMGEN-SCH-1: a schema per stored concept targeting schema with a schema file, and the manifest', () async {
     final d = await AiomDefinition.read(om.definition);
     final schemas = emitSchemas(d);
@@ -718,4 +759,177 @@ void main() {
     }
   }
 }
+''';
+
+/// A fixture concept with every construct AIOMGEN-NEW-2 covers.
+const _vocabDefinition = r"""
+import 'package:tom_om_generator_base/annotations.dart';
+
+/// A record with the key rules and the field keywords of the vocabulary.
+@StoredIn('vocab.yaml')
+@WriteDiscipline(WriteMode.atomicReread)
+@OnePresent(['path', 'paths'])
+@DependentRequired('after', ['gate'])
+@ListBound('steps', minItems: 1, unlessPresent: 'gate')
+class FleetVocab {
+  /// One path.
+  String? path;
+
+  /// Several paths.
+  List<String>? paths;
+
+  /// The gate.
+  String? gate;
+
+  /// After the gate.
+  String? after;
+
+  /// The steps.
+  List<String>? steps;
+
+  /// Tags, each once.
+  @Field(unique: true)
+  List<String>? tags;
+
+  /// Minutes to wait.
+  @Field(values: [0, 5, 15])
+  int? wait;
+
+  /// A choice; `remove` is none.
+  @Field(notConst: 'remove')
+  String? choice;
+
+  /// Weekdays.
+  @Field(itemMinimum: 0, itemMaximum: 6)
+  List<num>? days;
+
+  /// Present, possibly null.
+  @Field(required: true, nullable: true)
+  String? owner;
+
+  /// A state per name.
+  @Field(values: ['open', 'done'])
+  Map<String, String>? states;
+
+  /// A mode or several.
+  @AnyOf([Shape.string(values: ['a', 'b']), Shape.listOf(Shape.string(), minItems: 1, unique: true)])
+  Object? mode;
+
+  /// `<name>-extra` keys beside the fixed ones.
+  @PatternKeys(r'^.+-extra$')
+  Map<String, String>? extras;
+}
+
+/// A file that is a map: name -> setting (or null).
+@StoredIn('settings.yaml')
+@WriteDiscipline(WriteMode.atomicReread)
+@MapRoot()
+class FleetSettings {
+  /// The settings by name.
+  @Field(keyPattern: r'^[a-z]+$')
+  Map<String, FleetSetting?> settings = {};
+}
+
+/// One setting: at least one key.
+@MinProperties(1)
+class FleetSetting {
+  /// Its value.
+  String? value;
+
+  /// A note.
+  String? note;
+}
+""";
+
+const _vocabProbeOutput = [
+  'ok {"path":"a","steps":["s"],"owner":null,"mode":"a","x-extra":"1"} -',
+  'bad {"path":"a","paths":["b"],"owner":"me","after":"z","tags":["t","t"],"wait":7,"choice":"remove","days":[9],"states":{"k":"nope"},"mode":["m","m"]} refused alternative /mode',
+  'bad2 {"path":"a","paths":["b"],"after":"z","tags":["t","t"],"wait":7,"choice":"remove","days":[9],"owner":"me","states":{"k":"nope"}} uniqueItems /tags,enumValue /wait,notConst /choice,maximum /days/0,enumValue /states/k,onePresent ,dependentRequired /gate,minItems /steps',
+  'no-owner refused required /owner',
+  'unknown refused unknownField /other',
+  'settings {"one":{"value":"x"},"two":null,"three":{}} minProperties /three',
+];
+
+const _vocabProbe = r'''
+import 'dart:convert';
+
+import 'package:tom_aiom_dart/tom_aiom_dart.dart';
+
+void show(String label, Map<String, Object?> json) {
+  try {
+    final v = FleetVocab.fromJson(json);
+    final issues = v.validate().map((i) => '${i.code} ${i.path}').join(',');
+    print('$label ${jsonEncode(v.toJson())} ${issues.isEmpty ? '-' : issues}');
+  } on AiomFormatException catch (e) {
+    print('$label refused ${e.code} ${e.path}');
+  }
+}
+
+void main() {
+  show('ok', {'path': 'a', 'owner': null, 'steps': ['s'], 'x-extra': '1', 'mode': 'a'});
+  final bad = {
+    'path': 'a', 'paths': ['b'], 'owner': 'me', 'after': 'z', 'tags': ['t', 't'], 'wait': 7,
+    'choice': 'remove', 'days': [9], 'states': {'k': 'nope'}, 'mode': ['m', 'm'],
+  };
+  print('bad ${jsonEncode(bad)} ${_refused(() => FleetVocab.fromJson(bad))}');
+  final bad2 = {...bad}..remove('mode');
+  show('bad2', bad2);
+  show('no-owner', {'path': 'a'});
+  show('unknown', {'path': 'a', 'owner': null, 'other': 1});
+  final settings = FleetSettings.fromJson({'one': {'value': 'x'}, 'two': null, 'three': <String, Object?>{}});
+  final issues = settings.validate().map((i) => '${i.code} ${i.path}').join(',');
+  print('settings ${jsonEncode(settings.toJson())} $issues');
+}
+
+String _refused(void Function() read) {
+  try {
+    read();
+    return 'accepted';
+  } on AiomFormatException catch (e) {
+    return 'refused ${e.code} ${e.path}';
+  }
+}
+''';
+
+const _vocabTsProbe = r'''
+import { AiomFormatError } from '../src/aiom_support';
+import { FleetSettings, FleetVocab } from '../src/index';
+
+function refused(read: () => unknown): string {
+  try {
+    read();
+    return 'accepted';
+  } catch (e) {
+    if (e instanceof AiomFormatError) return `refused ${e.code} ${e.path}`;
+    throw e;
+  }
+}
+
+function show(label: string, json: Record<string, unknown>): void {
+  try {
+    const v = FleetVocab.fromJson(json);
+    const issues = v.validate().map((i) => `${i.code} ${i.path}`).join(',');
+    console.log(`${label} ${JSON.stringify(v.toJson())} ${issues === '' ? '-' : issues}`);
+  } catch (e) {
+    if (e instanceof AiomFormatError) {
+      console.log(`${label} refused ${e.code} ${e.path}`);
+      return;
+    }
+    throw e;
+  }
+}
+
+show('ok', { path: 'a', owner: null, steps: ['s'], 'x-extra': '1', mode: 'a' });
+const bad: Record<string, unknown> = {
+  path: 'a', paths: ['b'], owner: 'me', after: 'z', tags: ['t', 't'], wait: 7,
+  choice: 'remove', days: [9], states: { k: 'nope' }, mode: ['m', 'm'],
+};
+console.log(`bad ${JSON.stringify(bad)} ${refused(() => FleetVocab.fromJson(bad))}`);
+const bad2 = { ...bad };
+delete bad2.mode;
+show('bad2', bad2);
+show('no-owner', { path: 'a' });
+show('unknown', { path: 'a', owner: null, other: 1 });
+const settings = FleetSettings.fromJson({ one: { value: 'x' }, two: null, three: {} });
+console.log(`settings ${JSON.stringify(settings.toJson())} ${settings.validate().map((i) => `${i.code} ${i.path}`).join(',')}`);
 ''';

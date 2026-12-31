@@ -27,7 +27,19 @@
       "items": {
         "anyOf": [
           {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "todo-execution",
+              "queued-prompt-execution",
+              "chat-prompt-execution",
+              "issue-acceptance",
+              "release-master",
+              "quest-master",
+              "quest-keeper",
+              "planning",
+              "user-process",
+              "other"
+            ]
           },
           {
             "type": "string",
@@ -35,7 +47,8 @@
           }
         ]
       },
-      "minItems": 1
+      "minItems": 1,
+      "uniqueItems": true
     },
     "group": {
       "description": "The author's group within a category: the second level of the process pickers. Free text; optional.",
@@ -62,13 +75,25 @@
         {
           "oneOf": [
             {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "main",
+                "releasebranch-strict",
+                "releasebranch-free"
+              ]
             },
             {
               "type": "array",
+              "minItems": 1,
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "enum": [
+                  "main",
+                  "releasebranch-strict",
+                  "releasebranch-free"
+                ]
+              },
+              "uniqueItems": true
             }
           ]
         },
@@ -154,7 +179,8 @@
       "items": {
         "type": "string",
         "pattern": "^[A-Za-z0-9_.-]+$"
-      }
+      },
+      "uniqueItems": true
     },
     "followUps": {
       "description": "Follow-up processes (vscimpb47): where the quest may continue when this level ends — another process (or this one) at a named phase and step, the first ones by default. Offered as an option of the decision at the end of the level (a step with follow-ups ends at a decision; the process's at the end of its last phase); the user picks it, the position switches there in the same run, its chat variables kept, and the switch is recorded (state `origins`, the Q&A journal). The validator checks that the process, phase and step exist.",
@@ -214,6 +240,17 @@
           "type": [
             "integer",
             "null"
+          ],
+          "enum": [
+            0,
+            1,
+            3,
+            5,
+            15,
+            30,
+            60,
+            120,
+            null
           ]
         },
         "deputy": {
@@ -357,6 +394,7 @@
               },
               {
                 "type": "array",
+                "minItems": 1,
                 "items": {
                   "type": "string",
                   "minLength": 1
@@ -382,6 +420,7 @@
               },
               {
                 "type": "array",
+                "minItems": 1,
                 "items": {
                   "type": "string",
                   "minLength": 1
@@ -407,6 +446,7 @@
               },
               {
                 "type": "array",
+                "minItems": 1,
                 "items": {
                   "type": "string",
                   "minLength": 1
@@ -432,6 +472,7 @@
               },
               {
                 "type": "array",
+                "minItems": 1,
                 "items": {
                   "type": "string",
                   "minLength": 1
@@ -909,7 +950,26 @@
         "id",
         "steps"
       ],
-      "additionalProperties": false
+      "dependentRequired": {
+        "postGate": [
+          "gate"
+        ]
+      },
+      "additionalProperties": false,
+      "if": {
+        "not": {
+          "required": [
+            "gate"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "steps": {
+            "minItems": 1
+          }
+        }
+      }
     },
     "ProcessPhaseFollowUp": {
       "type": "object",
@@ -1243,7 +1303,24 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "paths"
+          ]
+        },
+        {
+          "required": [
+            "fromVariable"
+          ]
+        }
+      ]
     },
     "ProcessPostGateFollowUp": {
       "type": "object",
@@ -1511,6 +1588,17 @@
           "type": [
             "integer",
             "null"
+          ],
+          "enum": [
+            0,
+            1,
+            3,
+            5,
+            15,
+            30,
+            60,
+            120,
+            null
           ]
         },
         "deputy": {
@@ -1646,7 +1734,24 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "paths"
+          ]
+        },
+        {
+          "required": [
+            "fromVariable"
+          ]
+        }
+      ]
     },
     "ProcessStepFollowUp": {
       "type": "object",
@@ -1870,7 +1975,24 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "paths"
+          ]
+        },
+        {
+          "required": [
+            "fromVariable"
+          ]
+        }
+      ]
     },
     "ProcessVariableCondition": {
       "description": "A condition the extension decides from a chat variable: `{var, equals | notEquals | in | set}`.",
@@ -1914,7 +2036,29 @@
       "required": [
         "var"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "equals"
+          ]
+        },
+        {
+          "required": [
+            "notEquals"
+          ]
+        },
+        {
+          "required": [
+            "in"
+          ]
+        },
+        {
+          "required": [
+            "set"
+          ]
+        }
+      ]
     },
     "ProcessWorkInput": {
       "description": "What a queued process works on: its input's kind and the template the first prompt receives it through.",

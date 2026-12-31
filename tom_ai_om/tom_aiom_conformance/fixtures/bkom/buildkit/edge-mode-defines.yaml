@@ -1,0 +1,10 @@
+project_id: PRJONE
+defines:
+  channel: stable
+release-defines:
+  channel: release
+  build: 3
+testkit:
+  runner: dart
+  ci-defines:
+    verbose: true

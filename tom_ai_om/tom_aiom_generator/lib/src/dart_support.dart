@@ -15,6 +15,8 @@ String dartSupportLibrary(String hash) =>
 /// problems a record can have, and the readers `fromJson` uses.
 library;
 
+import 'dart:convert';
+
 /// The hash of the definition the libraries were generated from.
 const String aiomDefinitionHash = '$hash';
 
@@ -255,21 +257,48 @@ T? aiomOptional<T>(Map<String, Object?> json, String key, String path, T Functio
   return value == null ? null : read(value, aiomPointer(path, key));
 }
 
-/// Refuses a key of [json] that is not in [known] (`unknownField`): a
-/// closed concept keeps no unknown field.
-void aiomCheckKeys(Map<String, Object?> json, Set<String> known, String path) {
+/// The value of the required, possibly null [key] of [json], read with
+/// [read]: a missing key is a `required`, a null value stays null.
+T? aiomPresent<T>(Map<String, Object?> json, String key, String path, T Function(Object? value, String path) read) {
+  final at = aiomPointer(path, key);
+  if (!json.containsKey(key)) {
+    throw AiomFormatException('required', at, '\$key is required');
+  }
+  final value = json[key];
+  return value == null ? null : read(value, at);
+}
+
+/// The entries of [json] whose keys match [pattern] (a map field's entries
+/// written as the object's own keys), read with [read]; null when none does.
+Map<String, T>? aiomPatternEntries<T>(
+  Map<String, Object?> json,
+  String pattern,
+  String path,
+  T Function(Object? value, String path) read,
+) {
+  final keys = RegExp(pattern);
+  final out = {
+    for (final e in json.entries)
+      if (keys.hasMatch(e.key)) e.key: read(e.value, aiomPointer(path, e.key)),
+  };
+  return out.isEmpty ? null : out;
+}
+
+/// Refuses a key of [json] that is not in [known] and matches none of
+/// [patterns] (`unknownField`): a closed concept keeps no unknown field.
+void aiomCheckKeys(Map<String, Object?> json, Set<String> known, String path, [List<String> patterns = const []]) {
   for (final key in json.keys) {
-    if (!known.contains(key)) {
+    if (!known.contains(key) && !patterns.any((p) => RegExp(p).hasMatch(key))) {
       throw AiomFormatException('unknownField', aiomPointer(path, key), 'unknown field');
     }
   }
 }
 
-/// The keys of [json] not in [known], in their order: the unknown fields an
-/// open concept keeps.
-Map<String, Object?> aiomExtra(Map<String, Object?> json, Set<String> known) => {
+/// The keys of [json] not in [known] and matching none of [patterns], in
+/// their order: the unknown fields an open concept keeps.
+Map<String, Object?> aiomExtra(Map<String, Object?> json, Set<String> known, [List<String> patterns = const []]) => {
   for (final e in json.entries)
-    if (!known.contains(e.key)) e.key: e.value,
+    if (!known.contains(e.key) && !patterns.any((p) => RegExp(p).hasMatch(e.key))) e.key: e.value,
 };
 
 /// A `pattern` issue when [value] does not match [pattern].
@@ -373,14 +402,53 @@ T aiomRange<T extends num>(T value, String path, num? minimum, num? maximum) =>
     : value;
 
 /// [value] when it matches [pattern] and has [minLength] to [maxLength]
-/// characters, else a `pattern` error.
-String aiomMatching(String value, String path, {String? pattern, int? minLength, int? maxLength}) {
+/// characters, else a `pattern` error; one of [values] when given, else an
+/// `enumValue`; never [notConst], else a `notConst`.
+String aiomMatching(
+  String value,
+  String path, {
+  String? pattern,
+  int? minLength,
+  int? maxLength,
+  List<String>? values,
+  String? notConst,
+}) {
   if ((pattern != null && !RegExp(pattern).hasMatch(value)) ||
       (minLength != null && value.length < minLength) ||
       (maxLength != null && value.length > maxLength)) {
     throw AiomFormatException('pattern', path, '\$value does not fit');
   }
+  if (values != null && !values.contains(value)) {
+    throw AiomFormatException('enumValue', path, '\$value is none of \${values.join(', ')}');
+  }
+  if (notConst != null && value == notConst) {
+    throw AiomFormatException('notConst', path, '\$value is not allowed');
+  }
   return value;
+}
+
+/// [value] as a list of [minItems] to [maxItems] elements read with
+/// [element], each different from the others when [unique]; else a
+/// `minItems`, `maxItems` or `uniqueItems` error.
+List<T> aiomListOf<T>(
+  Object? value,
+  String path,
+  T Function(Object? value, String path) element, {
+  int? minItems,
+  int? maxItems,
+  bool unique = false,
+}) {
+  final list = aiomList(value, path, element);
+  if (minItems != null && list.length < minItems) {
+    throw AiomFormatException('minItems', path, 'fewer than \$minItems elements');
+  }
+  if (maxItems != null && list.length > maxItems) {
+    throw AiomFormatException('maxItems', path, 'more than \$maxItems elements');
+  }
+  if (unique && aiomUnique(list, path).isNotEmpty) {
+    throw AiomFormatException('uniqueItems', path, 'an element twice');
+  }
+  return list;
 }
 
 /// [value] when it is [constant], else a `const` error.
@@ -543,5 +611,61 @@ List<AiomIssue> aiomRules(Map<String, Object?> json, String path, List<AiomRule>
     }
   }
   return out;
+}
+
+/// A `uniqueItems` issue when an element of [value] repeats an earlier one,
+/// compared by its JSON form (an enum by its name).
+List<AiomIssue> aiomUnique(List<Object?>? value, String path) {
+  final seen = <String>{};
+  for (final e in value ?? const <Object?>[]) {
+    if (!seen.add(jsonEncode(e is Enum ? e.name : e))) {
+      return [AiomIssue('uniqueItems', path, '\$e twice')];
+    }
+  }
+  return const [];
+}
+
+/// An `enumValue` issue when [value] is none of [values].
+List<AiomIssue> aiomIntValues(int? value, List<int> values, String path) =>
+    value == null || values.contains(value)
+    ? const []
+    : [AiomIssue('enumValue', path, '\$value is none of \${values.join(', ')}')];
+
+/// A `notConst` issue when [value] is [constant].
+List<AiomIssue> aiomNotConst(Object? value, Object constant, String path) =>
+    value == constant ? [AiomIssue('notConst', path, '\$value is not allowed')] : const [];
+
+/// The key rules of [json], a record's JSON form (a key counts when it is
+/// present and not null), each at [path]: at least one key of each set of
+/// [any] (`anyPresent`), exactly one of each set of [one] (`onePresent`),
+/// the keys a present key [dependent]s on (`dependentRequired`), a list
+/// holding its fewest elements unless another key is present ([bounds]:
+/// key, fewest, the lifting key; `minItems` at the list), and at least
+/// [minProperties] keys (`minProperties`; every key counts, a null one too).
+List<AiomIssue> aiomKeyRules(
+  Map<String, Object?> json,
+  String path, {
+  List<List<String>> any = const [],
+  List<List<String>> one = const [],
+  Map<String, List<String>> dependent = const {},
+  List<(String, int, String)> bounds = const [],
+  int? minProperties,
+}) {
+  bool has(String key) => json[key] != null;
+  return [
+    for (final set in any)
+      if (!set.any(has)) AiomIssue('anyPresent', path, 'one of \${set.join(', ')} is required'),
+    for (final set in one)
+      if (set.where(has).length != 1) AiomIssue('onePresent', path, 'exactly one of \${set.join(', ')} is required'),
+    for (final e in dependent.entries)
+      if (has(e.key))
+        for (final r in e.value)
+          if (!has(r)) AiomIssue('dependentRequired', aiomPointer(path, r), '\${e.key} requires \$r'),
+    for (final (key, fewest, unless) in bounds)
+      if (!has(unless) && ((json[key] as List?)?.length ?? 0) < fewest)
+        AiomIssue('minItems', aiomPointer(path, key), 'fewer than \$fewest elements without \$unless'),
+    if (minProperties != null && json.length < minProperties)
+      AiomIssue('minProperties', path, 'fewer than \$minProperties keys'),
+  ];
 }
 ''';

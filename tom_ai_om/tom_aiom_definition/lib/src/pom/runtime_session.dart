@@ -308,6 +308,7 @@ class TimerScheduleSlot {
   String dayType = '';
 
   /// Weekday indexes 0=Sun..6=Sat (for dayType weekday)
+  @Field(itemMinimum: 0, itemMaximum: 6)
   List<num>? weekdays;
 
   /// Single weekday for first/last-weekday-of-month
@@ -315,6 +316,7 @@ class TimerScheduleSlot {
   num? monthWeekday;
 
   /// Months 1-12 (for first/last-weekday or day-of-month)
+  @Field(itemMinimum: 1, itemMaximum: 12)
   List<num>? months;
 
   /// Day number for day-of-month

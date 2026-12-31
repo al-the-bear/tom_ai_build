@@ -5,10 +5,8 @@
 // ignore_for_file: public_member_api_docs, unintended_html_in_doc_comment
 //
 // Not expressed by the vocabulary (hand-kept JSON path | keyword | note):
-//   #/properties/buildkit | patternProperties | keys ^.+-defines$ beside fixed properties
-//   #/definitions/natureDeclarations/additionalProperties/properties/when/items | minProperties | 1
 //   #/properties/issuekit/properties/issue_tracking/properties/migrated | type | no type in the hand-kept schema (string keywords only); written as String, so type string is added
-//   #/properties/doccheck/properties/checks | uniqueItems | true
+// The `<MODE>-defines` keys are `@PatternKeys` (values the `BuildkitDefines` map root, a `$ref` in the hand-kept schema).
 //
 // The classes shared with buildkit.yaml are in buildkit_file.dart (this draft: ai_runtime_261231_04a_agkit7_BuildkitFile.dart).
 
@@ -165,6 +163,10 @@ class BuildkitMasterBuildkit {
   /// name -> value; a value may refer to another define as @[name].
   @UnionOf([JsonType.string, JsonType.number, JsonType.boolean])
   Map<String, Object>? defines;
+
+  /// The defines of a mode, `<MODE>-defines` (as `defines` holds them), used with `-m <MODE>`.
+  @PatternKeys(r'^.+-defines$')
+  Map<String, BuildkitDefines?>? modeDefines;
 }
 
 class BuildkitMasterNatureDeclaration {
@@ -176,6 +178,7 @@ class BuildkitMasterNatureDeclaration {
   List<BuildkitMasterNatureCondition> whenValue = [];
 }
 
+@MinProperties(1)
 class BuildkitMasterNatureCondition {
   /// A key or key path (a.b) of the folder's buildkit.yaml.
   String? buildkit;
@@ -403,7 +406,7 @@ class BuildkitMasterIssuekitGithubAuth {
 /// `buildkit :doccheck`: the documents every package carries (packages opt out in their buildkit.yaml).
 class BuildkitMasterDoccheck {
   /// The checks that apply; default all.
-  @Field(values: ['readme', 'attribution', 'readme-sections', 'changelog', 'example', 'doc', 'guidelines-index'])
+  @Field(values: ['readme', 'attribution', 'readme-sections', 'changelog', 'example', 'doc', 'guidelines-index'], unique: true)
   List<String>? checks;
 
   /// The README headings every package must have, each matched on its opening words (case-insensitive); default Features, Installation, Quick start, Documentation.

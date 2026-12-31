@@ -1,0 +1,3 @@
+name: Answer mode
+default: remove
+choices: [full, concise]

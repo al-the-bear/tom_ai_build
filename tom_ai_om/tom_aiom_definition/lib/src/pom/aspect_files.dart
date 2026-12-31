@@ -11,11 +11,12 @@ import 'package:tom_om_generator_base/annotations.dart';
 @StoredIn('aspect_guidelines/package_types/package_types.yaml')
 @WriteDiscipline(WriteMode.documentEdit)
 @SchemaIdentity('https://tom.ai/schemas/aspect-guidelines/package-types.schema.json', version: '1')
-// The file is a map, type name → PackageType (or null): the vocabulary has no map-valued root, so the root is
-// open and its `propertyNames` pattern and its `additionalProperties: {type: [object, null], $ref PackageType}`
-// are not expressed (see the report).
-@Open()
-class PackageTypesFile {}
+@MapRoot()
+class PackageTypesFile {
+  /// Type name → its settings (or null: the type with no settings of its own).
+  @Field(keyPattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')
+  Map<String, PackageType?> types = {};
+}
 
 // The value of one type (undocumented in the hand-kept schema).
 class PackageType {
@@ -28,7 +29,7 @@ class PackageType {
   String? label;
 
   /// Aspect → a choice, a list of choices (all with `+` to add) or `remove`, in the level format. Several types of one todo give their union.
-  @AnyOf([Shape.string(minLength: 1), Shape.listOf(Shape.string(minLength: 1))])
+  @AnyOf([Shape.string(minLength: 1), Shape.listOf(Shape.string(minLength: 1), minItems: 1)])
   Map<String, Object>? aspects;
 }
 
@@ -39,11 +40,11 @@ class PackageType {
 @SchemaIdentity('https://tom.ai/schemas/aspect-guidelines/workspace-aspects.schema.json', version: '1')
 class WorkspaceAspects {
   /// The aspects (folders of _ai/aspect_guidelines/) this workspace sends nothing for: Remove on the workspace level. It wins over a choice of the same aspect in workspace_aspects.md beside it.
-  @Field(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')
+  @Field(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$', unique: true)
   List<String>? remove;
 
   /// The aspects whose choices in workspace_aspects.md beside it are added to those of the levels below (the aspect's default, a farther workspace folder's), instead of replacing them.
-  @Field(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')
+  @Field(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$', unique: true)
   List<String>? add;
 }
 
@@ -65,10 +66,10 @@ class AspectGuidelineSection {
   String? placement;
 
   /// The option chosen when no level chooses one (one of the section's option names). Absent: nothing is sent for the section unless a level chooses.
-  @Field(key: 'default', pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')
+  @Field(key: 'default', pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$', notConst: 'remove')
   String? defaultValue;
 
   /// The options' order, by short name; each needs its `<name>.md`. Option files not listed follow by name. `remove` is no option name: it is the levels' Remove.
-  @Field(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')
+  @Field(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$', unique: true, notConst: 'remove')
   List<String>? options;
 }

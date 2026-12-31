@@ -53,6 +53,14 @@ pairs:
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept todo schema states the same rule in its description but leaves null out of its nested records, and no snapshot file holds a null there
     allowed:
+      - path: /properties/todos/items/else/properties/leases
+        keyword: property
+        reason: >-
+          a key the hand-kept schema is ahead on: vscode_extension's rmcfollow21 (a group walk claims each member's resources while it runs) adds `leases` to the todo schema while it is in progress, before tom_todo_model has the field; the definition takes it up with tom_todo_model (ai_runtime 04a_agkit18), and no fixture holds it
+      - path: /properties/todos/items/else/properties/ordered
+        keyword: property
+        reason: >-
+          a key the hand-kept schema is ahead on: vscode_extension's rmcfollow21 adds `ordered` to the todo schema while it is in progress, before tom_todo_model has the field; the definition takes it up with tom_todo_model (ai_runtime 04a_agkit18), and no fixture holds it
       - path: /properties/references/items
         keyword: anyOf
         reason: >-
@@ -137,11 +145,6 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
     allowed:
       - path: /allOf/0/if
         keyword: required
@@ -161,128 +164,11 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
     allowed:
-      - path: /properties/categories/items/anyOf/0
-        keyword: enum
-        reason: >-
-          a string alternative cannot carry an enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture value is one of the listed names, so no verdict changes
-      - path: /properties/guidelines/properties/group/additionalProperties/anyOf/1
-        keyword: minItems
-        reason: >-
-          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); no fixture holds an empty list there, so no verdict changes
-      - path: /properties/guidelines/properties/prompt/additionalProperties/anyOf/1
-        keyword: minItems
-        reason: >-
-          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); no fixture holds an empty list there, so no verdict changes
-      - path: /properties/guidelines/properties/release/additionalProperties/anyOf/1
-        keyword: minItems
-        reason: >-
-          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); no fixture holds an empty list there, so no verdict changes
-      - path: /properties/guidelines/properties/todo/additionalProperties/anyOf/1
-        keyword: minItems
-        reason: >-
-          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); no fixture holds an empty list there, so no verdict changes
-      - path: /properties/phases/items
-        keyword: dependentRequired
-        reason: >-
-          a phase's `postGate` needs its `gate`: the vocabulary has no dependent keys yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture phase with a post-gate has a gate, so no verdict changes
-      - path: /properties/phases/items
-        keyword: if
-        reason: >-
-          a phase without a gate needs at least one step: the vocabulary has no conditional list bound yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture phase has steps, so no verdict changes
-      - path: /properties/phases/items
-        keyword: then
-        reason: >-
-          a phase without a gate needs at least one step: the vocabulary has no conditional list bound yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture phase has steps, so no verdict changes
-      - path: /properties/phases/items/properties/gate/properties/decision/properties/targets/items/properties/when/oneOf/0
-        keyword: oneOf
-        reason: >-
-          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
-      - path: /properties/phases/items/properties/gate/properties/decision/properties/userFirst
-        keyword: enum
-        reason: >-
-          the vocabulary has no integer enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the field stays an integer and every fixture value is one of the listed minutes, so no verdict changes
-      - path: /properties/phases/items/properties/gate/properties/documents/items
-        keyword: oneOf
-        reason: >-
-          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
-      - path: /properties/phases/items/properties/gate/properties/substeps/items/properties/documents/items
-        keyword: oneOf
-        reason: >-
-          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
-      - path: /properties/phases/items/properties/gate/properties/userFirst
-        keyword: enum
-        reason: >-
-          the vocabulary has no integer enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the field stays an integer and every fixture value is one of the listed minutes, so no verdict changes
-      - path: /properties/phases/items/properties/gate/properties/when/oneOf/0
-        keyword: oneOf
-        reason: >-
-          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
       - path: /properties/phases/items/properties/next/items/anyOf/1/properties/end
         keyword: type
         reason: >-
           `end` is `const: true`; the vocabulary writes the constant on a bool field with `type: boolean` beside it, which admits the same values
-      - path: /properties/phases/items/properties/next/items/anyOf/1/properties/when/oneOf/0
-        keyword: oneOf
-        reason: >-
-          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
-      - path: /properties/phases/items/properties/postGate/properties/documents/items
-        keyword: oneOf
-        reason: >-
-          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
-      - path: /properties/phases/items/properties/postGate/properties/substeps/items/properties/documents/items
-        keyword: oneOf
-        reason: >-
-          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
-      - path: /properties/phases/items/properties/postGate/properties/when/oneOf/0
-        keyword: oneOf
-        reason: >-
-          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
-      - path: /properties/phases/items/properties/steps/items/properties/decision/properties/targets/items/properties/when/oneOf/0
-        keyword: oneOf
-        reason: >-
-          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
-      - path: /properties/phases/items/properties/steps/items/properties/decision/properties/userFirst
-        keyword: enum
-        reason: >-
-          the vocabulary has no integer enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the field stays an integer and every fixture value is one of the listed minutes, so no verdict changes
-      - path: /properties/phases/items/properties/steps/items/properties/documents/items
-        keyword: oneOf
-        reason: >-
-          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
-      - path: /properties/phases/items/properties/steps/items/properties/substeps/items/properties/documents/items
-        keyword: oneOf
-        reason: >-
-          a documents entry needs exactly one of `path`, `paths`, `fromVariable`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture entry has one, so no verdict changes
-      - path: /properties/phases/items/properties/steps/items/properties/userFirst
-        keyword: enum
-        reason: >-
-          the vocabulary has no integer enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the field stays an integer and every fixture value is one of the listed minutes, so no verdict changes
-      - path: /properties/phases/items/properties/steps/items/properties/when/oneOf/0
-        keyword: oneOf
-        reason: >-
-          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
-      - path: /properties/phases/items/properties/when/oneOf/0
-        keyword: oneOf
-        reason: >-
-          a variable condition needs exactly one of `equals`, `notEquals`, `in`, `set`: the vocabulary cannot yet require exactly one of several keys (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture condition has one, so no verdict changes
-      - path: /properties/revisioning_mode/oneOf/0
-        keyword: enum
-        reason: >-
-          a string alternative cannot carry an enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture value is one of the listed names, so no verdict changes
-      - path: /properties/revisioning_mode/oneOf/1
-        keyword: minItems
-        reason: >-
-          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); no fixture holds an empty list there, so no verdict changes
-      - path: /properties/revisioning_mode/oneOf/1/items
-        keyword: enum
-        reason: >-
-          a string alternative cannot carry an enum yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture value is one of the listed names, so no verdict changes
   - generated: pom/flow_facet.schema.json
     handKept: _ai/schemas/yaml/flow-facet.schema.json
     fixtures: [pom/flow_facet]
@@ -293,16 +179,6 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
-    allowed:
-      - path: /properties/endMapping/additionalProperties
-        keyword: enum
-        reason: >-
-          the vocabulary cannot put an enum on a map's values yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every fixture maps to a todo status, so no verdict changes
   - generated: pom/role_type.schema.json
     handKept: .tom/json-schema/roles/role-type.schema.json
     fixtures: [pom/role_type]
@@ -313,11 +189,6 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
   - generated: pom/role_config.schema.json
     handKept: .tom/json-schema/roles/role-config.schema.json
     fixtures: [pom/role]
@@ -328,11 +199,6 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
   - generated: pom/aspect_guideline.schema.json
     handKept: .tom/json-schema/aspect-guidelines/aspect-guideline.schema.json
     fixtures: [pom/aspect_guideline]
@@ -343,24 +209,6 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
-    allowed:
-      - path: /properties/choices/items/oneOf/0
-        keyword: not
-        reason: >-
-          `remove` is no choice name: the vocabulary cannot refuse a constant on a string yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture names a choice `remove`, so no verdict changes
-      - path: /properties/choices/items/oneOf/1/properties/name
-        keyword: not
-        reason: >-
-          `remove` is no choice name: the vocabulary cannot refuse a constant on a string yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture names a choice `remove`, so no verdict changes
-      - path: /properties/default
-        keyword: not
-        reason: >-
-          `remove` is no choice name: the vocabulary cannot refuse a constant on a string yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture names a choice `remove`, so no verdict changes
   # The POM runtime state (04a_agkit5) with a hand-kept schema: the queue entry, and the panels' prompt, chat
   # variables and timed request files (`.tom/json-schema/panels/`, copied from the extension's resources). No guard
   # example files.
@@ -374,11 +222,6 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
     allowed:
       - path: /properties/prompt-queue/items/properties/queued-by/properties/withTemplate
         keyword: type
@@ -468,22 +311,6 @@ pairs:
         keyword: property
         reason: >-
           a key the extension writes (src/utils/panelYamlStore.ts, src/managers/timerEngine.ts) and the hand-kept schema leaves undeclared; it admits it through `additionalProperties: true`, so the definition declares it and no verdict changes
-      - path: /properties/schedule/items/properties/months/items
-        keyword: maximum
-        reason: >-
-          the vocabulary has no bounds on a number list's elements yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture value lies inside them, so no verdict changes
-      - path: /properties/schedule/items/properties/months/items
-        keyword: minimum
-        reason: >-
-          the vocabulary has no bounds on a number list's elements yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture value lies inside them, so no verdict changes
-      - path: /properties/schedule/items/properties/weekdays/items
-        keyword: maximum
-        reason: >-
-          the vocabulary has no bounds on a number list's elements yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture value lies inside them, so no verdict changes
-      - path: /properties/schedule/items/properties/weekdays/items
-        keyword: minimum
-        reason: >-
-          the vocabulary has no bounds on a number list's elements yet (04b_agkit6 adds them, 04a_agkit12 uses them and removes this entry); every fixture value lies inside them, so no verdict changes
   # The Q&A trail (04a_agkit6). No guard example files.
   - generated: pom/qa_trail.schema.json
     handKept: .tom/json-schema/ai/qa-trail.schema.json
@@ -513,11 +340,6 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
     allowed:
       - path: ""
         keyword: oneOf
@@ -578,11 +400,6 @@ pairs:
         generated: false
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
   - generated: fom/build_artefacts_file.schema.json
     handKept: .tom/json-schema/fleet/build_artefacts.schema.json
     fixtures: [fom/build_artefacts]
@@ -604,22 +421,62 @@ pairs:
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
     allowed:
+      - path: /properties/compiler/properties/compiles/items/oneOf/1
+        keyword: required
+        reason: >-
+          equivalent: the hand-kept compile section is `oneOf` of [pipeline], [commandline, files] and [command, files]; the generated one is exactly one of pipeline / commandline / command (`@OnePresent`) and `files` required with commandline or command (two `if` / `then` rules in `allOf`); both refuse two of the three keys, either command form without `files`, and none of them, and accept the rest alike
+      - path: /properties/compiler/properties/compiles/items/oneOf/2
+        keyword: required
+        reason: >-
+          equivalent: the hand-kept compile section is `oneOf` of [pipeline], [commandline, files] and [command, files]; the generated one is exactly one of pipeline / commandline / command (`@OnePresent`) and `files` required with commandline or command (two `if` / `then` rules in `allOf`); both refuse two of the three keys, either command form without `files`, and none of them, and accept the rest alike
+      - path: /properties/compiler/properties/compiles/items
+        keyword: allOf
+        reason: >-
+          equivalent: the hand-kept compile section is `oneOf` of [pipeline], [commandline, files] and [command, files]; the generated one is exactly one of pipeline / commandline / command (`@OnePresent`) and `files` required with commandline or command (two `if` / `then` rules in `allOf`); both refuse two of the three keys, either command form without `files`, and none of them, and accept the rest alike
       - path: ""
         keyword: patternProperties
         reason: >-
-          a `<name>-defines` key beside the section's fixed keys (`patternProperties` next to `properties`): the vocabulary has one key pattern per map, not a pattern beside fixed properties (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the section stays open, so a `-defines` key is still accepted, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
+          equivalent: a `<MODE>-defines` value is the defines map or null; the hand-kept schema writes it as `$ref` to its `defines` (typed `[object, null]`), the generated one as `anyOf` of the `BuildkitDefines` map root and null, which admit the same values
       - path: /properties/astgen
         keyword: patternProperties
         reason: >-
-          a `<name>-defines` key beside the section's fixed keys (`patternProperties` next to `properties`): the vocabulary has one key pattern per map, not a pattern beside fixed properties (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the section stays open, so a `-defines` key is still accepted, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
+          equivalent: a `<MODE>-defines` value is the defines map or null; the hand-kept schema writes it as `$ref` to its `defines` (typed `[object, null]`), the generated one as `anyOf` of the `BuildkitDefines` map root and null, which admit the same values
+      - path: /properties/buildkit
+        keyword: patternProperties
+        reason: >-
+          equivalent: a `<MODE>-defines` value is the defines map or null; the hand-kept schema writes it as `$ref` to its `defines` (typed `[object, null]`), the generated one as `anyOf` of the `BuildkitDefines` map root and null, which admit the same values
+      - path: /properties/d4rtgen
+        keyword: patternProperties
+        reason: >-
+          equivalent: a `<MODE>-defines` value is the defines map or null; the hand-kept schema writes it as `$ref` to its `defines` (typed `[object, null]`), the generated one as `anyOf` of the `BuildkitDefines` map root and null, which admit the same values
+      - path: /properties/dart-editor-bundler
+        keyword: patternProperties
+        reason: >-
+          equivalent: a `<MODE>-defines` value is the defines map or null; the hand-kept schema writes it as `$ref` to its `defines` (typed `[object, null]`), the generated one as `anyOf` of the `BuildkitDefines` map root and null, which admit the same values
+      - path: /properties/testkit
+        keyword: patternProperties
+        reason: >-
+          equivalent: a `<MODE>-defines` value is the defines map or null; the hand-kept schema writes it as `$ref` to its `defines` (typed `[object, null]`), the generated one as `anyOf` of the `BuildkitDefines` map root and null, which admit the same values
+      - path: /properties/tom_analyzer
+        keyword: patternProperties
+        reason: >-
+          equivalent: a `<MODE>-defines` value is the defines map or null; the hand-kept schema writes it as `$ref` to its `defines` (typed `[object, null]`), the generated one as `anyOf` of the `BuildkitDefines` map root and null, which admit the same values
+      - path: /properties/tom_reflector
+        keyword: patternProperties
+        reason: >-
+          equivalent: a `<MODE>-defines` value is the defines map or null; the hand-kept schema writes it as `$ref` to its `defines` (typed `[object, null]`), the generated one as `anyOf` of the `BuildkitDefines` map root and null, which admit the same values
+      - path: /properties/testkit
+        keyword: not
+        reason: >-
+          a refused combination of keys (`not` of an `anyOf` of key sets, e.g. none of runner / command / each while any of report, filter, build, ... is present): the vocabulary cannot state it yet (04b_agkit8 adds it, 04a takes it up and removes this entry); the hand-kept schema refuses what the generated one admits, and no fixture holds such a combination
+      - path: /properties/testkit/properties/testers/items
+        keyword: not
+        reason: >-
+          a refused combination of keys (`not` of an `anyOf` of key sets, e.g. none of runner / command / each while any of report, filter, build, ... is present): the vocabulary cannot state it yet (04b_agkit8 adds it, 04a takes it up and removes this entry); the hand-kept schema refuses what the generated one admits, and no fixture holds such a combination
       - path: /properties/build
         keyword: oneOf
         reason: >-
           the section's alternatives (a switch, a command, a list, a section) are written with one branch fewer: a nested alternative is flattened into the outer one, or the cleanup list's mixed-item branch becomes two list branches; no real file mixes strings and objects in one cleanup list, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/buildkit
-        keyword: patternProperties
-        reason: >-
-          a `<name>-defines` key beside the section's fixed keys (`patternProperties` next to `properties`): the vocabulary has one key pattern per map, not a pattern beside fixed properties (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the section stays open, so a `-defines` key is still accepted, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/checks/properties/off/additionalProperties
         keyword: type
         reason: >-
@@ -656,18 +513,6 @@ pairs:
         keyword: oneOf
         reason: >-
           the section's alternatives (a switch, a command, a list, a section) are written with one branch fewer: a nested alternative is flattened into the outer one, or the cleanup list's mixed-item branch becomes two list branches; no real file mixes strings and objects in one cleanup list, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/compiler/properties/compiles/items
-        keyword: oneOf
-        reason: >-
-          a list value written as a one-branch `oneOf` of the list shape instead of `type: array` with `items`; both admit the same values
-      - path: /properties/compiler/properties/postcompile/items
-        keyword: oneOf
-        reason: >-
-          a list value written as a one-branch `oneOf` of the list shape instead of `type: array` with `items`; both admit the same values
-      - path: /properties/compiler/properties/precompile/items
-        keyword: oneOf
-        reason: >-
-          a list value written as a one-branch `oneOf` of the list shape instead of `type: array` with `items`; both admit the same values
       - path: /properties/conformance/properties/parity/additionalProperties
         keyword: type
         reason: >-
@@ -680,10 +525,6 @@ pairs:
         keyword: items
         reason: >-
           a list value written as a one-branch `oneOf` of the list shape instead of `type: array` with `items`; both admit the same values
-      - path: /properties/d4rtgen
-        keyword: patternProperties
-        reason: >-
-          a `<name>-defines` key beside the section's fixed keys (`patternProperties` next to `properties`): the vocabulary has one key pattern per map, not a pattern beside fixed properties (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the section stays open, so a `-defines` key is still accepted, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/d4rtgen/properties/proxyClasses/items/oneOf/1/properties/instantiations/items
         keyword: type
         reason: >-
@@ -696,10 +537,6 @@ pairs:
         keyword: items
         reason: >-
           a list value written as a one-branch `oneOf` of the list shape instead of `type: array` with `items`; both admit the same values
-      - path: /properties/dart-editor-bundler
-        keyword: patternProperties
-        reason: >-
-          a `<name>-defines` key beside the section's fixed keys (`patternProperties` next to `properties`): the vocabulary has one key pattern per map, not a pattern beside fixed properties (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the section stays open, so a `-defines` key is still accepted, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/doccheck/properties/exclude/propertyNames
         keyword: type
         reason: >-
@@ -728,54 +565,10 @@ pairs:
         keyword: oneOf
         reason: >-
           the section's alternatives (a switch, a command, a list, a section) are written with one branch fewer: a nested alternative is flattened into the outer one, or the cleanup list's mixed-item branch becomes two list branches; no real file mixes strings and objects in one cleanup list, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/testkit
-        keyword: patternProperties
-        reason: >-
-          a `<name>-defines` key beside the section's fixed keys (`patternProperties` next to `properties`): the vocabulary has one key pattern per map, not a pattern beside fixed properties (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the section stays open, so a `-defines` key is still accepted, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/testkit
-        keyword: not
-        reason: >-
-          one of (or at least one of) a set of keys present on an object (`oneOf` / `anyOf` of `required`, and `not` of a key pair): the vocabulary cannot require a choice of keys yet (04b_agkit4 and 04b_agkit6 add it, 04a_agkit12 uses it and removes this entry); every real build file names one of them, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/testkit/properties/each/items
-        keyword: anyOf
-        reason: >-
-          one of (or at least one of) a set of keys present on an object (`oneOf` / `anyOf` of `required`, and `not` of a key pair): the vocabulary cannot require a choice of keys yet (04b_agkit4 and 04b_agkit6 add it, 04a_agkit12 uses it and removes this entry); every real build file names one of them, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/testkit/properties/filter
-        keyword: anyOf
-        reason: >-
-          one of (or at least one of) a set of keys present on an object (`oneOf` / `anyOf` of `required`, and `not` of a key pair): the vocabulary cannot require a choice of keys yet (04b_agkit4 and 04b_agkit6 add it, 04a_agkit12 uses it and removes this entry); every real build file names one of them, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/testkit/properties/runners/additionalProperties/properties/applies
-        keyword: minProperties
-        reason: >-
-          the vocabulary has no `minProperties` yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every real build file has at least one key there, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/testkit/properties/runners/additionalProperties/properties/applies/properties/any/items
         keyword: $ref
         reason: >-
           the same definition under the generator's class name (`#/$defs/BuildkitRunnerApplies` for `#/definitions/runnerApplies`)
-      - path: /properties/testkit/properties/runners/additionalProperties/properties/applies/properties/nature/anyOf/1
-        keyword: minItems
-        reason: >-
-          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/testkit/properties/runners/additionalProperties/properties/filter
-        keyword: anyOf
-        reason: >-
-          one of (or at least one of) a set of keys present on an object (`oneOf` / `anyOf` of `required`, and `not` of a key pair): the vocabulary cannot require a choice of keys yet (04b_agkit4 and 04b_agkit6 add it, 04a_agkit12 uses it and removes this entry); every real build file names one of them, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/testkit/properties/testers/items
-        keyword: oneOf
-        reason: >-
-          a list value written as a one-branch `oneOf` of the list shape instead of `type: array` with `items`; both admit the same values
-      - path: /properties/testkit/properties/testers/items
-        keyword: not
-        reason: >-
-          one of (or at least one of) a set of keys present on an object (`oneOf` / `anyOf` of `required`, and `not` of a key pair): the vocabulary cannot require a choice of keys yet (04b_agkit4 and 04b_agkit6 add it, 04a_agkit12 uses it and removes this entry); every real build file names one of them, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/testkit/properties/testers/items/properties/each/items
-        keyword: anyOf
-        reason: >-
-          one of (or at least one of) a set of keys present on an object (`oneOf` / `anyOf` of `required`, and `not` of a key pair): the vocabulary cannot require a choice of keys yet (04b_agkit4 and 04b_agkit6 add it, 04a_agkit12 uses it and removes this entry); every real build file names one of them, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/tom_analyzer
-        keyword: patternProperties
-        reason: >-
-          a `<name>-defines` key beside the section's fixed keys (`patternProperties` next to `properties`): the vocabulary has one key pattern per map, not a pattern beside fixed properties (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the section stays open, so a `-defines` key is still accepted, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/tom_analyzer/properties/followReExports
         keyword: oneOf
         reason: >-
@@ -784,10 +577,6 @@ pairs:
         keyword: oneOf
         reason: >-
           a nested `oneOf` flattened into the outer one: the same values are admitted
-      - path: /properties/tom_reflector
-        keyword: patternProperties
-        reason: >-
-          a `<name>-defines` key beside the section's fixed keys (`patternProperties` next to `properties`): the vocabulary has one key pattern per map, not a pattern beside fixed properties (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the section stays open, so a `-defines` key is still accepted, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/tom_reflector/properties/followReExports
         keyword: oneOf
         reason: >-
@@ -806,16 +595,11 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
     allowed:
       - path: /properties/buildkit
         keyword: patternProperties
         reason: >-
-          a `<name>-defines` key beside the section's fixed keys (`patternProperties` next to `properties`): the vocabulary has one key pattern per map, not a pattern beside fixed properties (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); the section stays open, so a `-defines` key is still accepted, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
+          equivalent: a `<MODE>-defines` value is the defines map or null; the hand-kept schema writes it as `$ref` to its `defines` (typed `[object, null]`), the generated one as `anyOf` of the `BuildkitDefines` map root and null, which admit the same values
       - path: /properties/checks/properties/off/additionalProperties
         keyword: type
         reason: >-
@@ -844,14 +628,6 @@ pairs:
         keyword: type
         reason: >-
           the hand-kept schema leaves `migrated` untyped; real files hold a date string (read as a string under YAML 1.2), so it is written as a string and the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/natures/additionalProperties/properties/when/items
-        keyword: minProperties
-        reason: >-
-          the vocabulary has no `minProperties` yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every real build file has at least one key there, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/nested_tools/additionalProperties/properties/natures/additionalProperties/properties/when/items
-        keyword: minProperties
-        reason: >-
-          the vocabulary has no `minProperties` yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every real build file has at least one key there, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/scopes/items/properties/checks/properties/off/additionalProperties
         keyword: type
         reason: >-
@@ -876,22 +652,10 @@ pairs:
         keyword: oneOf
         reason: >-
           a map whose values are non-empty strings: the vocabulary writes the value shape as a one-branch `oneOf` (`Shape.string(minLength: 1)`), the hand-kept schema as `type` and `minLength` on `additionalProperties`; both admit the same maps
-      - path: /properties/testkit/properties/runners/additionalProperties/properties/applies
-        keyword: minProperties
-        reason: >-
-          the vocabulary has no `minProperties` yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); every real build file has at least one key there, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/testkit/properties/runners/additionalProperties/properties/applies/properties/any/items
         keyword: $ref
         reason: >-
           the same definition under the generator's class name (`#/$defs/BuildkitRunnerApplies` for `#/definitions/runnerApplies`)
-      - path: /properties/testkit/properties/runners/additionalProperties/properties/applies/properties/nature/anyOf/1
-        keyword: minItems
-        reason: >-
-          a list alternative cannot carry minItems yet (04b_agkit4 adds list shape keywords, 04a_agkit12 uses them and removes this entry); the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/testkit/properties/runners/additionalProperties/properties/filter
-        keyword: anyOf
-        reason: >-
-          one of (or at least one of) a set of keys present on an object (`oneOf` / `anyOf` of `required`, and `not` of a key pair): the vocabulary cannot require a choice of keys yet (04b_agkit4 and 04b_agkit6 add it, 04a_agkit12 uses it and removes this entry); every real build file names one of them, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
   - generated: bkom/buildkit_model.schema.json
     handKept: .tom/json-schema/buildkit/buildkit_model.schema.json
     fixtures: [bkom/buildkit_model]
@@ -903,10 +667,14 @@ pairs:
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
     allowed:
-      - path: /properties/configFiles/items
+      - path: /properties/projects/items/properties/checks/items/properties/off
         keyword: required
         reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
+          equivalent: `off` and `severity` are present but possibly null; the hand-kept schema writes the value as its `optSetting` (`oneOf` of null and a `setting` that requires `value`, `origin` and `file`), the generated one as a nullable `$ref` to `ModelSetting` with the same three keys required, so the hand-kept `required` sits one level down and both admit the same values
+      - path: /properties/projects/items/properties/checks/items/properties/severity
+        keyword: required
+        reason: >-
+          equivalent: `off` and `severity` are present but possibly null; the hand-kept schema writes the value as its `optSetting` (`oneOf` of null and a `setting` that requires `value`, `origin` and `file`), the generated one as a nullable `$ref` to `ModelSetting` with the same three keys required, so the hand-kept `required` sits one level down and both admit the same values
       - path: /properties/formatVersion
         keyword: const
         reason: >-
@@ -915,18 +683,6 @@ pairs:
         keyword: enum
         reason: >-
           `enum: [1]` written as `const: 1`, the same value
-      - path: /properties/projects/items
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/projects/items/properties/checks/items
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/projects/items/properties/checks/items/properties/exceptions/items
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/projects/items/properties/checks/items/properties/off
         keyword: type
         reason: >-
@@ -935,10 +691,6 @@ pairs:
         keyword: oneOf
         reason: >-
           an optional setting (hand-kept: `oneOf` null or the setting object) is written as a nullable reference to the setting class, whose keys are inlined in the comparison; both admit null or a setting, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/projects/items/properties/checks/items/properties/off
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/projects/items/properties/checks/items/properties/off
         keyword: additionalProperties
         reason: >-
@@ -955,10 +707,6 @@ pairs:
         keyword: property
         reason: >-
           an optional setting (hand-kept: `oneOf` null or the setting object) is written as a nullable reference to the setting class, whose keys are inlined in the comparison; both admit null or a setting, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/projects/items/properties/checks/items/properties/parameters/additionalProperties
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/projects/items/properties/checks/items/properties/severity
         keyword: type
         reason: >-
@@ -967,10 +715,6 @@ pairs:
         keyword: oneOf
         reason: >-
           an optional setting (hand-kept: `oneOf` null or the setting object) is written as a nullable reference to the setting class, whose keys are inlined in the comparison; both admit null or a setting, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/projects/items/properties/checks/items/properties/severity
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
       - path: /properties/projects/items/properties/checks/items/properties/severity
         keyword: additionalProperties
         reason: >-
@@ -987,71 +731,16 @@ pairs:
         keyword: property
         reason: >-
           an optional setting (hand-kept: `oneOf` null or the setting object) is written as a nullable reference to the setting class, whose keys are inlined in the comparison; both admit null or a setting, and the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/projects/items/properties/navigation/properties/exclude
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/projects/items/properties/navigation/properties/excludeProjects
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/projects/items/properties/navigation/properties/recursionExclude
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/projects/items/properties/navigation/properties/recursive
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/projects/items/properties/navigation/properties/scan
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/quests/items
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/quests/items/properties/products/items
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/repositories/items
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/repositories/items/properties/fork
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/repositories/items/properties/worktrees/items
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/rules/items/properties/parameters/items
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/root
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
-      - path: /properties/workspaceFolders/items
-        keyword: required
-        reason: >-
-          present but possibly null: the hand-kept schema lists every key of the object in `required`, many typed `[T, "null"]`; the vocabulary's required means present and not null, so those keys are optional (omitted or null) and the generated schema no longer demands their presence (04b_agkit6 adds required-nullable, 04a_agkit12 uses it and removes this entry); buildkit writes every key, so the fixtures are refused or accepted alike by both schemas, so no verdict changes
   - generated: pom/package_types_file.schema.json
     handKept: .tom/json-schema/aspect-guidelines/package-types.schema.json
     fixtures: [pom/package_types]
     guardFiles: []
-    allowed:
-      - path: ""
-        keyword: propertyNames
+    allowedEverywhere:
+      - keyword: nullable
+        handKept: false
+        generated: true
         reason: >-
-          the file is a map of package types at its root; the vocabulary has no map-valued root yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry), so the generated schema admits any object at the root; the real file passes the hand-kept schema
-      - path: ""
-        keyword: additionalProperties
-        reason: >-
-          the file is a map of package types at its root; the vocabulary has no map-valued root yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry), so the generated schema admits any object at the root; the real file passes the hand-kept schema
+          optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no snapshot file holds a null there
   - generated: pom/workspace_aspects.schema.json
     handKept: .tom/json-schema/aspect-guidelines/workspace-aspects.schema.json
     fixtures: [pom/workspace_aspects]
@@ -1062,11 +751,6 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
   - generated: pom/aspect_guideline_section.schema.json
     handKept: .tom/json-schema/aspect-guidelines/aspect-guideline-section.schema.json
     fixtures: [pom/aspect_guideline_section]
@@ -1077,17 +761,3 @@ pairs:
         generated: true
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
-      - keyword: uniqueItems
-        handKept: true
-        generated: null
-        reason: >-
-          the vocabulary has no unique-items keyword yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture repeats an item, so no verdict changes
-    allowed:
-      - path: /properties/default
-        keyword: not
-        reason: >-
-          `remove` is no choice name: the vocabulary cannot refuse a constant on a string yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture names a choice `remove`, so no verdict changes
-      - path: /properties/options/items
-        keyword: not
-        reason: >-
-          `remove` is no choice name: the vocabulary cannot refuse a constant on a string yet (04b_agkit6 adds it, 04a_agkit12 uses it and removes this entry); no fixture names a choice `remove`, so no verdict changes

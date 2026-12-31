@@ -1,0 +1,6 @@
+project_id: PRJONE
+testkit:
+  runners:
+    custom:
+      command: make test
+      applies: {}

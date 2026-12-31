@@ -1,0 +1,16 @@
+{
+  "defines": {
+    "channel": "stable"
+  },
+  "project_id": "PRJONE",
+  "release-defines": {
+    "build": 3,
+    "channel": "release"
+  },
+  "testkit": {
+    "ci-defines": {
+      "verbose": true
+    },
+    "runner": "dart"
+  }
+}

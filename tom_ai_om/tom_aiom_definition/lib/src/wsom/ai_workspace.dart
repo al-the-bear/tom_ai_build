@@ -12,6 +12,6 @@ import 'package:tom_om_generator_base/annotations.dart';
 @Open()
 class AiWorkspace {
   /// The workspace's quests (folders under _ai/quests/). A quest may be in several workspaces. A quest listed that does not exist is reported, not an error. Without this list, the workspace has the quests recorded for it, else every quest.
-  @Field(itemMinLength: 1)
+  @Field(itemMinLength: 1, unique: true)
   List<String>? quests;
 }

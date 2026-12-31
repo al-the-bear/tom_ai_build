@@ -550,6 +550,18 @@
       ]
     }
   },
+  "patternProperties": {
+    "^.+-defines$": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildkitDefines"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
   "additionalProperties": false,
   "$defs": {
     "BuildkitAnalyzerConfig": {
@@ -690,6 +702,18 @@
           }
         }
       },
+      "patternProperties": {
+        "^.+-defines$": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitDefines"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "additionalProperties": false
     },
     "BuildkitApplication": {
@@ -790,6 +814,18 @@
               "boolean"
             ]
           }
+        }
+      },
+      "patternProperties": {
+        "^.+-defines$": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitDefines"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "additionalProperties": false
@@ -1490,7 +1526,19 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "globs"
+          ]
+        },
+        {
+          "required": [
+            "glob"
+          ]
+        }
+      ]
     },
     "BuildkitCleanupSection": {
       "type": "object",
@@ -1679,7 +1727,24 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "pipeline"
+          ]
+        },
+        {
+          "required": [
+            "commandline"
+          ]
+        },
+        {
+          "required": [
+            "command"
+          ]
+        }
+      ]
     },
     "BuildkitCompileSection": {
       "description": "Exactly one of pipeline, commandline, command; `files` unless pipeline is used. Placeholders: %{file}, %{file.path|name|basename|extension|dir}, %{target-os|target-arch|dart-target-os|dart-target-arch|target-platform|target-platform-vs|current-os|current-arch|current-platform|current-platform-vs}.",
@@ -1806,7 +1871,50 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "pipeline"
+          ]
+        },
+        {
+          "required": [
+            "commandline"
+          ]
+        },
+        {
+          "required": [
+            "command"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "commandline"
+            ]
+          },
+          "then": {
+            "required": [
+              "files"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "command"
+            ]
+          },
+          "then": {
+            "required": [
+              "files"
+            ]
+          }
+        }
+      ]
     },
     "BuildkitCompiler": {
       "description": "`buildkit :compiler`; merged over the compiler section of the workspace root's buildkit.yaml.",
@@ -2311,6 +2419,18 @@
           }
         }
       },
+      "patternProperties": {
+        "^.+-defines$": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitDefines"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "additionalProperties": false
     },
     "BuildkitD4rtgenGenericConstructorsItem": {
@@ -2769,6 +2889,18 @@
           "minItems": 1
         }
       },
+      "patternProperties": {
+        "^.+-defines$": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitDefines"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "required": [
         "bundles"
       ],
@@ -2827,6 +2959,17 @@
       ],
       "additionalProperties": false
     },
+    "BuildkitDefines": {
+      "description": "name -> value for `-m <MODE>` runs and placeholders; a value may refer to another define as @[name]. The value of a `<MODE>-defines` key.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
     "BuildkitDefinesOnly": {
       "type": "object",
       "properties": {
@@ -2843,6 +2986,18 @@
               "boolean"
             ]
           }
+        }
+      },
+      "patternProperties": {
+        "^.+-defines$": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitDefines"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "additionalProperties": false
@@ -2997,7 +3152,19 @@
       "required": [
         "command"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "files"
+          ]
+        },
+        {
+          "required": [
+            "name"
+          ]
+        }
+      ]
     },
     "BuildkitExamples": {
       "description": "Programs whose output must equal an expected output: `testkit :test` runs each and records `example > <name>`.",
@@ -4047,6 +4214,7 @@
                 },
                 {
                   "type": "array",
+                  "minItems": 1,
                   "items": {
                     "$ref": "#/$defs/BuildkitRunnerNature"
                   }
@@ -4121,6 +4289,7 @@
           ]
         }
       },
+      "minProperties": 1,
       "additionalProperties": false
     },
     "BuildkitRunnerFilter": {
@@ -4187,7 +4356,19 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "args"
+          ]
+        },
+        {
+          "required": [
+            "each"
+          ]
+        }
+      ]
     },
     "BuildkitRunnerNature": {
       "description": "The language natures a test runner applies to (a project's nature in the workspace model).",
@@ -5126,6 +5307,18 @@
           }
         }
       },
+      "patternProperties": {
+        "^.+-defines$": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitDefines"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "additionalProperties": false
     },
     "BuildkitTestkitCoverage": {
@@ -5260,7 +5453,24 @@
       "required": [
         "name"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "tool"
+          ]
+        },
+        {
+          "required": [
+            "command"
+          ]
+        },
+        {
+          "required": [
+            "each"
+          ]
+        }
+      ]
     },
     "BuildkitTomReflectionGenerator": {
       "description": "The reflection generator (tool `reflectiongenerator`).",

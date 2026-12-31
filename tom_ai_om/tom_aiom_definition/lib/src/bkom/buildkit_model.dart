@@ -9,11 +9,9 @@
 //
 // Not expressible in the vocabulary (each listed with its JSON path in the
 // agkit7 report):
-// - "present but may be null": the hand-kept schema lists every property of
-//   these objects in `required`, many of them typed `[T, "null"]`. The
-//   vocabulary's optional means "omitted or null", its required "present and
-//   not null"; the nullable-required members below are written as optional
-//   (`T?`), so the generated schema no longer demands their presence.
+// - the nullable-required members (`@Field(required: true, nullable: true)`) are
+//   written in `required` with `[T, "null"]`; `optSetting` (oneOf null / setting)
+//   stays a nullable `$ref` (anyOf `$ref` / null), see below.
 // - `toolVersion`: optional but not nullable in the hand-kept schema; an
 //   optional field always admits null here.
 // - `formatVersion`: `enum: [1]` becomes `const: 1` (same set of values).
@@ -98,12 +96,10 @@ class ModelTomRoot {
   @Field(required: true)
   bool standalone = false;
 
-  // Hand-kept: required, ["string", "null"].
-  @Field(key: 'tomRootFile')
+  @Field(required: true, nullable: true, key: 'tomRootFile')
   String? tomRootFile;
 
-  // Hand-kept: required, ["string", "null"].
-  @Field(key: 'reposManifest')
+  @Field(required: true, nullable: true, key: 'reposManifest')
   String? reposManifest;
 
   @Field(key: 'configFolder', required: true)
@@ -117,13 +113,14 @@ class ModelTomRoot {
 class ModelSetting {
   /// Present in every setting, possibly null (a `null` parameter value): optional here, since the vocabulary's
   /// required means present and not null.
+  @Field(required: true, nullable: true)
   JsonValue? value;
 
   @Field(required: true, values: _origins)
   String origin = 'modelDefault';
 
-  // Hand-kept: required, ["string", "null"].
   /// The file it is written in; null for a model default.
+  @Field(required: true, nullable: true)
   String? file;
 }
 
@@ -135,15 +132,14 @@ class ModelWorkspaceFolder {
   @Field(required: true)
   bool present = false;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? description;
 
-  // Hand-kept: required, ["string", "null"].
-  @Field(key: 'reposManifest')
+  @Field(required: true, nullable: true, key: 'reposManifest')
   String? reposManifest;
 
-  // Hand-kept: required, ["string", "null"].
   /// Its buildkit_master.yaml, when it has one.
+  @Field(required: true, nullable: true)
   String? config;
 }
 
@@ -155,30 +151,28 @@ class ModelRepository {
   @Field(key: 'class', required: true, values: ['entry', 'questClone', 'unmanaged', 'toolOwned', 'unknown', 'missing'])
   String repositoryClass = 'entry';
 
-  // Hand-kept: required, ["string", "null"] with null in its enum.
-  @Field(values: ['code', 'fork', 'ai', 'binaries', 'upstream', 'workspace'])
+  @Field(required: true, nullable: true, values: ['code', 'fork', 'ai', 'binaries', 'upstream', 'workspace'])
   String? kind;
 
   @Field(key: 'isRoot', required: true)
   bool isRoot = false;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? url;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? branch;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? pin;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? parent;
 
-  // Hand-kept: required, ["string", "null"].
-  @Field(key: 'listedIn')
+  @Field(required: true, nullable: true, key: 'listedIn')
   String? listedIn;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? description;
 
   @Field(required: true)
@@ -187,8 +181,8 @@ class ModelRepository {
   @Field(key: 'onDisk', required: true)
   bool onDisk = false;
 
-  // Hand-kept: required, ["object", "null"].
   /// A fork's record in the fork registry (null for another kind): its upstream, licence, package (else the folder's name) and consumers, the pubspecs that take it (`<pubspec>@<ref>` a git pin, `<pubspec>` its package), relative to the folder of the repos.yaml listing it.
+  @Field(required: true, nullable: true)
   ModelFork? fork;
 
   @Field(required: true)
@@ -197,10 +191,10 @@ class ModelRepository {
 
 /// A fork's record in the fork registry (null for another kind): its upstream, licence, package (else the folder's name) and consumers, the pubspecs that take it (`<pubspec>@<ref>` a git pin, `<pubspec>` its package), relative to the folder of the repos.yaml listing it.
 class ModelFork {
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? upstream;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? license;
 
   @Field(key: 'package', required: true)
@@ -218,7 +212,7 @@ class ModelWorktree {
   @Field(required: true, values: ['release', 'run'])
   String kind = 'release';
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? release;
 }
 
@@ -249,17 +243,16 @@ class ModelProject {
   @Field(key: 'customNatures', required: true)
   List<String> customNatures = [];
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? version;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? description;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? repository;
 
-  // Hand-kept: required, ["string", "null"].
-  @Field(key: 'workspaceFolder')
+  @Field(required: true, nullable: true, key: 'workspaceFolder')
   String? workspaceFolder;
 
   @Field(required: true)
@@ -268,13 +261,12 @@ class ModelProject {
   @Field(required: true)
   List<String> manifests = [];
 
-  // Hand-kept: required, ["string", "null"].
   /// Its buildkit.yaml, when it has one.
+  @Field(required: true, nullable: true)
   String? config;
 
-  // Hand-kept: required, ["string", "null"].
   /// The buildkit_master.yaml whose settings reach it.
-  @Field(key: 'governedBy')
+  @Field(required: true, nullable: true, key: 'governedBy')
   String? governedBy;
 
   /// The effective traversal settings.
@@ -310,9 +302,11 @@ class ModelRuleSettings {
   String rule = '';
 
   // Hand-kept: required, `optSetting` (oneOf null / setting).
+  @Field(required: true, nullable: true)
   ModelSetting? off;
 
   // Hand-kept: required, `optSetting` (oneOf null / setting).
+  @Field(required: true, nullable: true)
   ModelSetting? severity;
 
   @Field(required: true)
@@ -327,20 +321,19 @@ class ModelRuleException {
   @Field(required: true)
   String reason = '';
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? path;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? match;
 
-  // Hand-kept: required, ["integer", "null"].
+  @Field(required: true, nullable: true)
   int? count;
 
-  // Hand-kept: required, ["string", "null"].
-  @Field(pattern: r'^\d{4}-\d{2}-\d{2}$')
+  @Field(required: true, nullable: true, pattern: r'^\d{4}-\d{2}-\d{2}$')
   String? until;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? todo;
 
   @Field(required: true, values: _origins)
@@ -358,8 +351,8 @@ class ModelConfigFile {
   @Field(required: true, values: ['master', 'project'])
   String kind = 'master';
 
-  // Hand-kept: required, ["string", "null"].
   /// The schema its `yaml-language-server` comment names.
+  @Field(required: true, nullable: true)
   String? schema;
 
   /// Its top-level mapping as read.
@@ -403,7 +396,7 @@ class ModelRuleParameter {
   String name = '';
 
   /// Present, possibly null: optional here (the vocabulary's required means present and not null).
-  @Field(key: 'default')
+  @Field(required: true, nullable: true, key: 'default')
   JsonValue? defaultValue;
 
   @Field(required: true)
@@ -421,13 +414,13 @@ class ModelQuest {
   @Field(required: true)
   String type = '';
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? key;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? folder;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? record;
 
   @Field(required: true)
@@ -445,10 +438,10 @@ class ModelQuestProduct {
   @Field(required: true)
   String name = '';
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? description;
 
-  // Hand-kept: required, ["string", "null"].
+  @Field(required: true, nullable: true)
   String? folder;
 
   @Field(required: true)

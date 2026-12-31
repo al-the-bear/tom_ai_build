@@ -129,6 +129,7 @@
       "required": [
         "path",
         "kind",
+        "schema",
         "content"
       ],
       "additionalProperties": false
@@ -181,6 +182,8 @@
         }
       },
       "required": [
+        "upstream",
+        "license",
         "package",
         "consumers"
       ],
@@ -342,8 +345,14 @@
         "primaryNature",
         "natures",
         "customNatures",
+        "version",
+        "description",
+        "repository",
+        "workspaceFolder",
         "groups",
         "manifests",
+        "config",
+        "governedBy",
         "navigation",
         "checks"
       ],
@@ -393,6 +402,9 @@
       "required": [
         "id",
         "type",
+        "key",
+        "folder",
+        "record",
         "repositories",
         "products"
       ],
@@ -430,6 +442,8 @@
       "required": [
         "id",
         "name",
+        "description",
+        "folder",
         "projects"
       ],
       "additionalProperties": false
@@ -533,9 +547,17 @@
       "required": [
         "path",
         "class",
+        "kind",
         "isRoot",
+        "url",
+        "branch",
+        "pin",
+        "parent",
+        "listedIn",
+        "description",
         "present",
         "onDisk",
+        "fork",
         "worktrees"
       ],
       "additionalProperties": false
@@ -661,6 +683,11 @@
       },
       "required": [
         "reason",
+        "path",
+        "match",
+        "count",
+        "until",
+        "todo",
         "origin",
         "file"
       ],
@@ -694,6 +721,7 @@
       },
       "required": [
         "name",
+        "default",
         "description",
         "levels"
       ],
@@ -741,6 +769,8 @@
       },
       "required": [
         "rule",
+        "off",
+        "severity",
         "parameters",
         "exceptions"
       ],
@@ -771,7 +801,9 @@
         }
       },
       "required": [
-        "origin"
+        "value",
+        "origin",
+        "file"
       ],
       "additionalProperties": false
     },
@@ -809,6 +841,8 @@
       "required": [
         "path",
         "standalone",
+        "tomRootFile",
+        "reposManifest",
         "configFolder",
         "aiFolder"
       ],
@@ -846,7 +880,10 @@
       },
       "required": [
         "path",
-        "present"
+        "present",
+        "description",
+        "reposManifest",
+        "config"
       ],
       "additionalProperties": false
     },
@@ -873,7 +910,8 @@
       },
       "required": [
         "path",
-        "kind"
+        "kind",
+        "release"
       ],
       "additionalProperties": false
     }

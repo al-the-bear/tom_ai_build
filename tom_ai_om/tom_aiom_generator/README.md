@@ -32,8 +32,15 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 | media types (`@Field(mediaType:)`) | `mediaTypes`, by key | the same, as a static |
 | conditional rules (`@When` on a concept) | `validate()` reports `ruleRequired`, `ruleAbsent`, `rulePattern`, `ruleAlternative`, `ruleRefused`, the message naming the rule | the same |
 | several locations (`@StoredIn` repeated) | `locations` (name, path, base, format, tracked) beside `storage`, and `locate(name, values)` | the same, as statics |
+| unique lists, integer enums, refused constants, element bounds (`@Field(unique:, values: [ints], notConst:, itemMinimum:, itemMaximum:)`), map value enums (`@Field(values:)` on a `Map<String, String>`), `@Field(minProperties:)` on a map | `validate()` reports `uniqueItems` (elements compared by their JSON form), `enumValue`, `notConst`, `minimum` / `maximum` at each element, `enumValue` at each map entry, `minProperties`; the generated TypeScript tests assert each | the same |
+| a string alternative's values and refused constant, a list alternative's bounds (`Shape.string(values:, notConst:)`, `Shape.listOf(minItems:, maxItems:, unique:)`) | checked when the alternative is read: a value no alternative fits throws `alternative` | the same |
+| key rules (`@AnyPresent`, `@OnePresent`, `@DependentRequired`, `@ListBound`, `@MinProperties`) | `validate()` reports `anyPresent`, `onePresent`, `dependentRequired` (at the missing key), `minItems` (at the list), `minProperties` | the same |
+| required and possibly null (`@Field(required: true, nullable: true)`) | a nullable field the constructor requires; the key must be present (`required` when it is missing), null is kept and written back | `T \| null` |
+| maps with nullable values (`Map<String, T?>`) | `Map<String, T?>`, a null value kept | `Record<string, T \| null>` |
+| pattern keys (`@PatternKeys`) | the map's entries are the object's own keys matching the pattern: read beside the fixed keys, left out of the unknown-key check and of an open class's extras, written in the field's place | the same |
+| map roots (`@MapRoot`) | the file is the class's one map: `fromJson` reads the whole object, `toJson` writes it | the same |
 
-The fixture definition's `Item` and `ItemList` carry each construct; the generated code is compiled and run in both languages, and the two probes print the same lines.
+The fixture definition's `Item` and `ItemList` carry the first constructs, the `FleetVocab` / `FleetSettings` of AIOMGEN-NEW-2 the last ones; the generated code is compiled and run in both languages, and the two probes print the same lines.
 
 **Names the generator refuses or works around:** a field named like a member the generated class declares (`storage`, `locations`, ...) is a problem; a family type `<Owner><Field>` named like a class of the definition is a problem; a field named `path` (the name of `validate`'s parameter) is reached through `this` in the Dart class.
 

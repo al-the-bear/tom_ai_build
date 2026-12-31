@@ -32,18 +32,18 @@ class QuestRecordProduct {
   String? folder;
 
   /// Buildkit project ids (as tomAi_listProjects answers them). A project may belong to several products.
-  @Field(itemMinLength: 1)
+  @Field(itemMinLength: 1, unique: true)
   List<String>? projects;
 }
 
 /// The GitHub repositories whose reports the quest takes in (issuekit :incoming, :accept; build_tom issues_in_quests.md § 7.1). By default the repositories (the origin of their repos.yaml entries) that hold the projects of the quest's products; add and exclude change that. A repository is taken in by one quest at most (issuekit :validate).
 class QuestRecordIssueIntake {
   /// Repositories it takes in besides its products' repositories, <owner>/<repo>.
-  @Field(pattern: r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
+  @Field(pattern: r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$', unique: true)
   List<String>? add;
 
   /// Repositories it does not take in, <owner>/<repo>.
-  @Field(pattern: r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
+  @Field(pattern: r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$', unique: true)
   List<String>? exclude;
 }
 
@@ -71,7 +71,7 @@ class QuestRecord {
   QuestRecordRepo? repo;
 
   /// The repositories this quest works on: paths as the root's repos.yaml names them (an entry's `path`, '.' for the root itself), e.g. inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/vscode. Kept by whoever works on the quest; the _ai checks report a path repos.yaml does not have. Empty for a quest without code (an idea, a plan, an external project).
-  @Field(pattern: r'^(\.|[A-Za-z0-9_][A-Za-z0-9_./-]*)$', itemMinLength: 1)
+  @Field(pattern: r'^(\.|[A-Za-z0-9_][A-Za-z0-9_./-]*)$', itemMinLength: 1, unique: true)
   List<String>? repositories;
 
   /// The quest's short key for its issue ids, unique across the workspace's quests (the _ai checks). A new quest gets the initials of its id's _-separated parts in upper case (tom_core: TC), extended by the next character of the last part while the key is taken.

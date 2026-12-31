@@ -75,22 +75,22 @@ class ProcessDefinitionSettings {
 class ProcessDefinitionGuidelines {
   /// An aspect map in the level format: aspect → a choice, a list of choices, a list with "+" on every entry, or remove.
   @Field(keyPattern: r'^[^/\n\r]+$')
-  @AnyOf([Shape.string(minLength: 1), Shape.listOf(Shape.string(minLength: 1))])
+  @AnyOf([Shape.string(minLength: 1), Shape.listOf(Shape.string(minLength: 1), minItems: 1)])
   Map<String, Object>? release;
 
   /// An aspect map in the level format: aspect → a choice, a list of choices, a list with "+" on every entry, or remove.
   @Field(keyPattern: r'^[^/\n\r]+$')
-  @AnyOf([Shape.string(minLength: 1), Shape.listOf(Shape.string(minLength: 1))])
+  @AnyOf([Shape.string(minLength: 1), Shape.listOf(Shape.string(minLength: 1), minItems: 1)])
   Map<String, Object>? group;
 
   /// An aspect map in the level format: aspect → a choice, a list of choices, a list with "+" on every entry, or remove.
   @Field(keyPattern: r'^[^/\n\r]+$')
-  @AnyOf([Shape.string(minLength: 1), Shape.listOf(Shape.string(minLength: 1))])
+  @AnyOf([Shape.string(minLength: 1), Shape.listOf(Shape.string(minLength: 1), minItems: 1)])
   Map<String, Object>? todo;
 
   /// An aspect map in the level format: aspect → a choice, a list of choices, a list with "+" on every entry, or remove.
   @Field(keyPattern: r'^[^/\n\r]+$')
-  @AnyOf([Shape.string(minLength: 1), Shape.listOf(Shape.string(minLength: 1))])
+  @AnyOf([Shape.string(minLength: 1), Shape.listOf(Shape.string(minLength: 1), minItems: 1)])
   Map<String, Object>? prompt;
 }
 
@@ -159,6 +159,7 @@ class ProcessPhaseFollowUp {
   Map<String, String>? context;
 }
 
+@OnePresent(['path', 'paths', 'fromVariable'])
 class ProcessSubstepDocument {
   /// One file: workspace-relative (or absolute); placeholders: ${<chat variable>} (e.g. ${idea-document}, ${quest}), ${input.<name>}, ${output.<name>}, ${dirname:<variable>} (the folder of a path a variable holds). A .md file opens in the MD Browser, a .process.yaml under _ai/processes/ in the process editor, any other file in its default editor.
   @Field(minLength: 1)
@@ -234,6 +235,7 @@ class ProcessLoop {
   int? maxIterations;
 }
 
+@OnePresent(['path', 'paths', 'fromVariable'])
 class ProcessStepDocument {
   /// One file: workspace-relative (or absolute); placeholders: ${<chat variable>} (e.g. ${idea-document}, ${quest}), ${input.<name>}, ${output.<name>}, ${dirname:<variable>} (the folder of a path a variable holds). A .md file opens in the MD Browser, a .process.yaml under _ai/processes/ in the process editor, any other file in its default editor.
   @Field(minLength: 1)
@@ -299,6 +301,7 @@ class ProcessDecision {
   String? decidedBy;
 
   /// With decidedBy agent: the minutes the user gets the first chance before the deputy decides; absent or 0: the deputy at once. Refused with decidedBy user.
+  @Field(values: [0, 1, 3, 5, 15, 30, 60, 120])
   int? userFirst;
 
   /// With decidedBy agent: who decides for the user; default judge. Refused with decidedBy user.
@@ -364,6 +367,7 @@ class ProcessStep {
   String? decidedBy;
 
   /// With decidedBy agent: the minutes the user gets the first chance before the deputy decides; absent or 0: the deputy at once. Refused with decidedBy user.
+  @Field(values: [0, 1, 3, 5, 15, 30, 60, 120])
   int? userFirst;
 
   /// With decidedBy agent: who decides for the user; default judge. Refused with decidedBy user.
@@ -399,6 +403,7 @@ class ProcessPostGateTodo {
   String? description;
 }
 
+@OnePresent(['path', 'paths', 'fromVariable'])
 class ProcessPostGateDocument {
   /// One file: workspace-relative (or absolute); placeholders: ${<chat variable>} (e.g. ${idea-document}, ${quest}), ${input.<name>}, ${output.<name>}, ${dirname:<variable>} (the folder of a path a variable holds). A .md file opens in the MD Browser, a .process.yaml under _ai/processes/ in the process editor, any other file in its default editor.
   @Field(minLength: 1)
@@ -503,6 +508,8 @@ class ProcessPostGate {
   List<ProcessPostGateFollowUp>? followUps;
 }
 
+@DependentRequired('postGate', ['gate'])
+@ListBound('steps', minItems: 1, unlessPresent: 'gate')
 class ProcessPhase {
   @Field(required: true, pattern: r'^[A-Za-z0-9][A-Za-z0-9_-]*$')
   String id = '';
@@ -567,8 +574,24 @@ class ProcessDefinition {
   String? name;
 
   /// What the process is for: who may pick it. todo-execution, queued-prompt-execution, chat-prompt-execution, issue-acceptance and the standard runs' categories (release-master, quest-master, quest-keeper, planning) run work they are handed; user-process is worked through by the user; other is the rest. Unset: [other]. A category's default process is the process whose id is the category's name. x-<name> is free for experiments.
-  @Field(minItems: 1)
-  @AnyOf([Shape.string(), Shape.string(pattern: r'^x-[a-z0-9][a-z0-9-]*$')])
+  @Field(minItems: 1, unique: true)
+  @AnyOf([
+    Shape.string(
+      values: [
+        'todo-execution',
+        'queued-prompt-execution',
+        'chat-prompt-execution',
+        'issue-acceptance',
+        'release-master',
+        'quest-master',
+        'quest-keeper',
+        'planning',
+        'user-process',
+        'other',
+      ],
+    ),
+    Shape.string(pattern: r'^x-[a-z0-9][a-z0-9-]*$'),
+  ])
   List<Object>? categories;
 
   /// The author's group within a category: the second level of the process pickers. Free text; optional.
@@ -580,7 +603,10 @@ class ProcessDefinition {
 
   /// Only on a todo-execution process: the revisioning mode(s) it works in — main, or the release branch strictly or freely.
   @Field(key: 'revisioning_mode')
-  @OneOf([Shape.string(), Shape.listOf(Shape.string())])
+  @OneOf([
+    Shape.string(values: ['main', 'releasebranch-strict', 'releasebranch-free']),
+    Shape.listOf(Shape.string(values: ['main', 'releasebranch-strict', 'releasebranch-free']), minItems: 1, unique: true),
+  ])
   Object? revisioningMode;
 
   /// The built-in mechanisms' switches the process sets while one of its items runs in a run (applied at run level, restored when the process ends). Only the known switches and values (src/utils/processSettings.ts); the revisioning mode is no setting (it is the declaration revisioning_mode), and branch creation and the phase hold have no switch.
@@ -609,7 +635,7 @@ class ProcessDefinition {
   List<ProcessDefinitionOutput>? outputs;
 
   /// The custom chat variables a run of this process keeps as its run parameters (e.g. `design`, `design-mode`). The PROCESS view's Reset Process (and tomAi_resetProcess with mode `process`) clears these and puts the run back to the process's first position.
-  @Field(pattern: r'^[A-Za-z0-9_.-]+$')
+  @Field(pattern: r'^[A-Za-z0-9_.-]+$', unique: true)
   List<String>? runParameters;
 
   /// Follow-up processes (vscimpb47): where the quest may continue when this level ends — another process (or this one) at a named phase and step, the first ones by default. Offered as an option of the decision at the end of the level (a step with follow-ups ends at a decision; the process's at the end of its last phase); the user picks it, the position switches there in the same run, its chat variables kept, and the switch is recorded (state `origins`, the Q&A journal). The validator checks that the process, phase and step exist.
@@ -641,7 +667,7 @@ class FlowFacetTransition {
   String to = '';
 
   /// Who may make it: an agent, the user, or a tool (a writer that moves it by itself).
-  @Field(required: true, values: ['agent', 'user', 'tool'], minItems: 1)
+  @Field(required: true, values: ['agent', 'user', 'tool'], minItems: 1, unique: true)
   List<String> by = [];
 
   /// A reopen: the transition leaves an end status, and the todo's core status goes back to `in-progress`. Only a transition marked so may leave an end status.
@@ -677,7 +703,10 @@ class FlowFacet {
   List<FlowFacetTransition> transitions = [];
 
   /// Each end status to the core status it sets when the process reaches it, e.g. `agreed: completed`, `refused: failed`.
-  @Field(required: true)
+  @Field(
+    required: true,
+    values: ['not-started', 'in-progress', 'blocked', 'decision-needed', 'failed', 'completed', 'cancelled'],
+  )
   Map<String, String> endMapping = {};
 
   /// How many moves a `processes` entry's `history` keeps, newest last.
@@ -686,6 +715,7 @@ class FlowFacet {
 }
 
 /// A condition the extension decides from a chat variable: `{var, equals | notEquals | in | set}`.
+@OnePresent(['equals', 'notEquals', 'inValues', 'set'])
 class ProcessVariableCondition {
   /// A chat variable: `spec-mode`, `custom.spec-mode`, `input.folder`.
   @Field(key: 'var', required: true, pattern: r'^[A-Za-z0-9_.-]+$')

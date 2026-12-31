@@ -1,0 +1,6 @@
+id: example
+categories: [other, other]
+phases:
+  - id: work
+    steps:
+      - id: do

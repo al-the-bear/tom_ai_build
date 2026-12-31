@@ -38,7 +38,10 @@
         "string",
         "null"
       ],
-      "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+      "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$",
+      "not": {
+        "const": "remove"
+      }
     },
     "choices": {
       "description": "The choices' order, by short name, or as {name, when} with the choice's condition; each needs its `<name>.md` (own text or guideline file). Choice files not listed follow by name. `remove` is no choice name: it is the levels' Remove; a name does not start with `+` (it marks an added choice).",
@@ -50,13 +53,17 @@
         "oneOf": [
           {
             "type": "string",
-            "pattern": "^[^/\\s+](?:[^/\\n\\r]*[^/\\s])?$"
+            "pattern": "^[^/\\s+](?:[^/\\n\\r]*[^/\\s])?$",
+            "not": {
+              "const": "remove"
+            }
           },
           {
             "$ref": "#/$defs/AspectGuidelineChoice"
           }
         ]
-      }
+      },
+      "uniqueItems": true
     },
     "order": {
       "description": "Its place among the aspects in the prompt, lowest first. Absent: after the aspects that have one, each group by id.",
@@ -101,7 +108,10 @@
       "properties": {
         "name": {
           "type": "string",
-          "pattern": "^[^/\\s+](?:[^/\\n\\r]*[^/\\s])?$"
+          "pattern": "^[^/\\s+](?:[^/\\n\\r]*[^/\\s])?$",
+          "not": {
+            "const": "remove"
+          }
         },
         "when": {
           "description": "A template expression (as in ${{ … }}) over the chat variables, the placeholders and the prompt facts prompt.transport, prompt.kind, prompt.todo, prompt.role, prompt.roleType, prompt.run, prompt.process, prompt.quest, prompt.workspace, prompt.night, prompt.stage (todo, group-member, group-start, group-end): the choice is sent only while it holds, whichever level chose it; nothing steps in for it otherwise.",

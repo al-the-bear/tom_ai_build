@@ -370,6 +370,17 @@
       },
       "additionalProperties": false
     },
+    "BuildkitDefines": {
+      "description": "name -> value for `-m <MODE>` runs and placeholders; a value may refer to another define as @[name]. The value of a `<MODE>-defines` key.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
     "BuildkitFileCopy": {
       "type": "object",
       "properties": {
@@ -639,6 +650,18 @@
           }
         }
       },
+      "patternProperties": {
+        "^.+-defines$": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildkitDefines"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "additionalProperties": false
     },
     "BuildkitMasterDoccheck": {
@@ -662,7 +685,8 @@
               "doc",
               "guidelines-index"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "readme-sections": {
           "description": "The README headings every package must have, each matched on its opening words (case-insensitive); default Features, Installation, Quick start, Documentation.",
@@ -825,6 +849,7 @@
           ]
         }
       },
+      "minProperties": 1,
       "additionalProperties": false
     },
     "BuildkitMasterNatureDeclaration": {
@@ -1582,6 +1607,7 @@
                 },
                 {
                   "type": "array",
+                  "minItems": 1,
                   "items": {
                     "$ref": "#/$defs/BuildkitRunnerNature"
                   }
@@ -1656,6 +1682,7 @@
           ]
         }
       },
+      "minProperties": 1,
       "additionalProperties": false
     },
     "BuildkitRunnerFilter": {
@@ -1722,7 +1749,19 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "args"
+          ]
+        },
+        {
+          "required": [
+            "each"
+          ]
+        }
+      ]
     },
     "BuildkitRunnerNature": {
       "description": "The language natures a test runner applies to (a project's nature in the workspace model).",

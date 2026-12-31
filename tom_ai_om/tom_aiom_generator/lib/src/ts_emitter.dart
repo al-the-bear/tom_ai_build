@@ -167,7 +167,28 @@ class _TsClass {
   final Set<String> support;
 
   bool get open => cls.concept.open;
-  bool _required(ModelField f) => f.spec.required;
+  bool _required(ModelField f) => f.spec.required || cls.concept.mapRoot;
+
+  /// Whether [f] always holds a value: required and not nullable (a map root's one field is the file itself).
+  bool _definite(ModelField f) => (f.spec.required && !f.spec.nullable) || cls.concept.mapRoot;
+
+  /// Whether [f] is required and possibly null (`| null`).
+  bool _nullable(ModelField f) => _required(f) && !_definite(f);
+
+  /// Whether [f]'s entries are the object's own keys (`@PatternKeys`).
+  bool _patternKeys(ModelField f) => f.spec.patternKeys != null;
+
+  /// Whether the values of the map field [f] may be null (`Map<String, T?>`).
+  bool _nullableValues(ModelField f) {
+    final t = f.mapValueTypeName ?? '';
+    return f.isMap && t.endsWith('?') && !const {'Object', 'dynamic'}.contains(stripNullable(t));
+  }
+
+  /// The patterns of the pattern-key fields, as a TypeScript array literal.
+  String get _patterns => '[${cls.fields.where(_patternKeys).map((f) => _ts(f.spec.patternKeys!)).join(', ')}]';
+
+  /// [f]'s TypeScript type in a declaration: `| null` when it is required and possibly null.
+  String _declared(ModelField f) => '${_type(f)}${_nullable(f) ? ' | null' : ''}';
 
   String _use(String name) {
     support.add(name);
@@ -181,7 +202,7 @@ class _TsClass {
     for (final f in cls.fields) {
       b
         ..write(_jsDoc(_fieldDoc(f), indent: '  '))
-        ..writeln('  readonly ${f.name}${_required(f) ? '' : '?'}: ${_type(f)};');
+        ..writeln('  readonly ${f.name}${_required(f) ? '' : '?'}: ${_declared(f)};');
     }
     if (open) {
       b
@@ -235,7 +256,7 @@ class _TsClass {
       return f.isList
           ? '${family != null ? one : '($one)'}[]'
           : f.isMap
-          ? 'Record<string, $one>'
+          ? 'Record<string, $one${_nullableValues(f) ? ' | null' : ''}>'
           : one;
     }
     if (f.isOpaque) return 'unknown';
@@ -248,7 +269,7 @@ class _TsClass {
       ..writeln()
       ..write(_jsDoc('The keys of the fields the definition knows, in declaration order.', indent: '  '))
       ..writeln(
-        '  static readonly jsonKeys: readonly string[] = [${cls.fields.map((f) => _ts(f.spec.key)).join(', ')}];',
+        '  static readonly jsonKeys: readonly string[] = [${cls.fields.where((f) => !_patternKeys(f) && !cls.concept.mapRoot).map((f) => _ts(f.spec.key)).join(', ')}];',
       );
     if (cls.concept.storage case final s?) {
       b
@@ -324,7 +345,7 @@ class _TsClass {
 
   String _initType() {
     final members = [
-      for (final f in cls.fields) 'readonly ${f.name}${_required(f) ? '' : '?'}: ${_type(f)}',
+      for (final f in cls.fields) 'readonly ${f.name}${_required(f) ? '' : '?'}: ${_declared(f)}',
       if (open) 'readonly extraFields?: Record<string, unknown>',
     ];
     return '{ ${members.join('; ')} }';
@@ -359,7 +380,16 @@ class _TsClass {
       )
       ..writeln("  static fromJson(json: unknown, path = ''): ${cls.name} {")
       ..writeln('    const o = ${_use('aiomObject')}(json, path);');
-    if (!open) b.writeln('    ${_use('aiomCheckKeys')}(o, ${cls.name}.jsonKeys, path);');
+    if (cls.concept.mapRoot) {
+      // The file is the map: its one field reads the whole object.
+      final f = cls.fields.single;
+      b
+        ..writeln('    return new ${cls.name}({ ${f.name}: ${_use('aiomStringMap')}(o, path, ${_valueReader(f)}) });')
+        ..writeln('  }');
+      return b.toString();
+    }
+    final patterns = cls.fields.any(_patternKeys) ? ', $_patterns' : '';
+    if (!open) b.writeln('    ${_use('aiomCheckKeys')}(o, ${cls.name}.jsonKeys, path$patterns);');
     if (cls.fields.isEmpty && !open) {
       b
         ..writeln('    void o;')
@@ -369,31 +399,50 @@ class _TsClass {
     }
     b.writeln('    return new ${cls.name}({');
     for (final f in cls.fields) {
-      final fn = _use(_required(f) ? 'aiomRequired' : 'aiomOptional');
+      if (_patternKeys(f)) {
+        b.writeln(
+          '      ${f.name}: ${_use('aiomPatternEntries')}(o, ${_ts(f.spec.patternKeys!)}, path, ${_valueReader(f)}),',
+        );
+        continue;
+      }
+      final fn = _use(
+        _definite(f)
+            ? 'aiomRequired'
+            : _required(f)
+            ? 'aiomPresent'
+            : 'aiomOptional',
+      );
       b.writeln('      ${f.name}: $fn(o, ${_ts(f.spec.key)}, path, ${_reader(f)}),');
     }
-    if (open) b.writeln('      extraFields: ${_use('aiomExtra')}(o, ${cls.name}.jsonKeys),');
+    if (open) b.writeln('      extraFields: ${_use('aiomExtra')}(o, ${cls.name}.jsonKeys$patterns),');
     b
       ..writeln('    });')
       ..writeln('  }');
     return b.toString();
   }
 
+  /// The reader of one value of the map field [f]: its family's, its union's or its value type's, and null kept when
+  /// the values may be null.
+  String _valueReader(ModelField f) {
+    final family = altFamilyOf(cls, f);
+    final one = family != null
+        ? '(v: unknown, p: string) => ${family.name}.fromJson(v, p)'
+        : f.spec.unionTypes != null
+        ? '(v: unknown, p: string) => ${_use('aiomUnion')}(v, p, [${f.spec.unionTypes!.map((t) => _ts(t.name)).join(', ')}]) as ${tsUnionType(f.spec.unionTypes!)}'
+        : _scalarReader(stripNullable(f.mapValueTypeName ?? ''));
+    return _nullableValues(f) ? '(v: unknown, p: string) => (v === null ? null : ($one)(v, p))' : one;
+  }
+
   String _reader(ModelField f) {
+    if (f.isMap) return '(v: unknown, p: string) => ${_use('aiomStringMap')}(v, p, ${_valueReader(f)})';
     final family = altFamilyOf(cls, f);
     final String? one = family != null
         ? '(v: unknown, p: string) => ${family.name}.fromJson(v, p)'
         : f.spec.unionTypes != null
         ? '(v: unknown, p: string) => ${_use('aiomUnion')}(v, p, [${f.spec.unionTypes!.map((t) => _ts(t.name)).join(', ')}]) as ${tsUnionType(f.spec.unionTypes!)}'
-        : f.isMap
-        ? _scalarReader(stripNullable(f.mapValueTypeName ?? ''))
         : null;
     if (one != null) {
-      return f.isList
-          ? '(v: unknown, p: string) => ${_use('aiomList')}(v, p, $one)'
-          : f.isMap
-          ? '(v: unknown, p: string) => ${_use('aiomStringMap')}(v, p, $one)'
-          : one;
+      return f.isList ? '(v: unknown, p: string) => ${_use('aiomList')}(v, p, $one)' : one;
     }
     if (f.isOpaque) return _use('aiomAny');
     final element = _scalarReader(_elementName(f));
@@ -429,13 +478,29 @@ class _TsClass {
           indent: '  ',
         ),
       )
-      ..writeln('  toJson(): Record<string, unknown> {')
-      ..writeln('    const out: Record<string, unknown> = {};');
+      ..writeln('  toJson(): Record<string, unknown> {');
+    if (cls.concept.mapRoot) {
+      // The file is the map: the one field's entries are its keys.
+      final f = cls.fields.single;
+      b
+        ..writeln('    return ${_writer(f, 'this.${f.name}')};')
+        ..writeln('  }');
+      return b.toString();
+    }
+    b.writeln('    const out: Record<string, unknown> = {};');
     for (final f in cls.fields) {
       final key = _ts(f.spec.key);
       final value = _writer(f, 'this.${f.name}');
-      if (_required(f)) {
+      if (_patternKeys(f)) {
+        // The entries are the object's own keys, in the field's place.
+        b.writeln('    if (this.${f.name} !== undefined) {');
+        b.writeln('      Object.assign(out, $value);');
+        b.writeln('    }');
+      } else if (_definite(f)) {
         b.writeln('    out[$key] = $value;');
+      } else if (_required(f)) {
+        // Required and possibly null: the key is always written.
+        b.writeln('    out[$key] = this.${f.name} === null ? null : $value;');
       } else {
         b.writeln('    if (this.${f.name} !== undefined) {');
         b.writeln('      out[$key] = $value;');
@@ -455,7 +520,8 @@ class _TsClass {
           ? '${family.name}.toJson(e)'
           : _valueWriter(stripNullable(f.mapValueTypeName ?? ''), 'e');
       if (f.isMap) {
-        return inner == 'e' ? '{ ...$expr }' : 'Object.fromEntries(Object.entries($expr).map(([k, e]) => [k, $inner]))';
+        final value = _nullableValues(f) && inner != 'e' ? '(e === null ? null : $inner)' : inner;
+        return inner == 'e' ? '{ ...$expr }' : 'Object.fromEntries(Object.entries($expr).map(([k, e]) => [k, $value]))';
       }
       return f.isList ? '$expr.map((e) => $inner)' : '${family!.name}.toJson($expr)';
     }
@@ -514,8 +580,8 @@ class _TsClass {
   }
 
   /// The checks of [f]'s bounds (`minimum` / `maximum` on a number, `minLength` / `maxLength` on a string,
-  /// `minItems` / `maxItems` on a list and the element length of a list of strings), reached as [v] ([list] for a
-  /// list) at [at]; the same issue codes as the Dart model's.
+  /// `minItems` / `maxItems` / `uniqueItems` on a list, the element length of a list of strings and the element bounds
+  /// of a list of numbers), reached as [v] ([list] for a list) at [at]; the same issue codes as the Dart model's.
   List<String> _boundChecks(ModelField f, String v, String list, String at, String elementType) {
     final s = f.spec;
     String n(num? x) => x == null ? 'null' : '$x';
@@ -524,9 +590,24 @@ class _TsClass {
       if (s.minItems != null || s.maxItems != null) {
         out.add('...${_use('aiomItems')}($v, ${n(s.minItems)}, ${n(s.maxItems)}, $at)');
       }
+      if (s.unique) {
+        // Alternatives compare by their JSON form (a family value is a tagged union), records by theirs.
+        final family = altFamilyOf(cls, f);
+        final json = family != null
+            ? '$list.map((e) => ${family.name}.toJson(e))'
+            : definition.classes.containsKey(elementType)
+            ? '$list.map((e) => e.toJson())'
+            : v;
+        out.add('...${_use('aiomUnique')}($json, $at)');
+      }
       if (elementType == 'String' && (s.itemMinLength != null || s.itemMaxLength != null)) {
         out.add(
           '...$list.flatMap((e, i) => ${_use('aiomLength')}(e, ${n(s.itemMinLength)}, ${n(s.itemMaxLength)}, aiomPointer($at, i)))',
+        );
+      }
+      if (const {'int', 'num', 'double'}.contains(elementType) && (s.itemMinimum != null || s.itemMaximum != null)) {
+        out.add(
+          '...$list.flatMap((e, i) => ${_use('aiomBounds')}(e, ${n(s.itemMinimum)}, ${n(s.itemMaximum)}, aiomPointer($at, i)))',
         );
       }
     } else if (!f.isMap) {
@@ -540,15 +621,39 @@ class _TsClass {
     return out;
   }
 
+  /// The arguments of `aiomKeyRules` for the class's key rules (`@AnyPresent`, `@OnePresent`, `@DependentRequired`,
+  /// `@ListBound`, `@MinProperties`), by JSON key; null when it has none.
+  String? _keyRules() {
+    final concept = cls.concept;
+    String keys(List<String> names) => '[${names.map((n) => _ts(_keyOfField(n))).join(', ')}]';
+    final members = [
+      if (concept.anyPresent.isNotEmpty) 'any: [${concept.anyPresent.map(keys).join(', ')}]',
+      if (concept.onePresent.isNotEmpty) 'one: [${concept.onePresent.map(keys).join(', ')}]',
+      if (concept.dependentRequired.isNotEmpty)
+        'dependent: { ${concept.dependentRequired.map((d) => '${_ts(_keyOfField(d.field))}: ${keys(d.requires)}').join(', ')} }',
+      if (concept.listBounds.isNotEmpty)
+        'bounds: [${concept.listBounds.map((l) => '[${_ts(_keyOfField(l.field))}, ${l.minItems}, ${_ts(_keyOfField(l.unlessPresent))}] as const').join(', ')}]',
+      if (concept.minProperties case final min?) 'minProperties: $min',
+    ];
+    return members.isEmpty ? null : '{ ${members.join(', ')} }';
+  }
+
+  /// The JSON Pointer of [f]'s value: its key under `path`, or `path` itself for pattern keys and a map root (their
+  /// entries are the object's own keys).
+  String _at(ModelField f) =>
+      _patternKeys(f) || cls.concept.mapRoot ? 'path' : "${_use('aiomPointer')}(path, ${_ts(f.spec.key)})";
+
   String _validate() {
     final checks = <String>[];
     for (final f in cls.fields) {
-      final at = "${_use('aiomPointer')}(path, ${_ts(f.spec.key)})";
+      final at = _at(f);
       final t = _elementName(f);
       final isString = t == 'String';
       final v = 'this.${f.name}';
-      final list = _required(f) ? v : '($v ?? [])';
+      final list = _definite(f) ? v : '($v ?? [])';
+      final notConst = f.spec.notConst is String ? _ts(f.spec.notConst as String) : null;
       checks.addAll(_boundChecks(f, v, list, at, t));
+      if (f.isMap) continue;
       if (isString && f.spec.pattern != null) {
         checks.add(
           f.isList
@@ -564,32 +669,44 @@ class _TsClass {
               : '...${_use('aiomValues')}($v, $values, $at)',
         );
       }
+      if (isString && notConst != null) {
+        checks.add(
+          f.isList
+              ? '...$list.flatMap((e, i) => ${_use('aiomNotConst')}(e, $notConst, aiomPointer($at, i)))'
+              : '...${_use('aiomNotConst')}($v, $notConst, $at)',
+        );
+      }
+      final ints = f.spec.integerValues;
+      if (!f.isList && t == 'int' && ints != null) {
+        checks.add('...${_use('aiomIntValues')}($v, [${ints.join(', ')}], $at)');
+      }
       if (definition.classes.containsKey(t)) {
         if (f.isList) {
           checks.add('...$list.flatMap((e, i) => e.validate(aiomPointer($at, i)))');
         } else {
-          checks.add(_required(f) ? '...$v.validate($at)' : '...($v?.validate($at) ?? [])');
+          checks.add(_definite(f) ? '...$v.validate($at)' : '...($v?.validate($at) ?? [])');
         }
       }
     }
     for (final f in cls.fields) {
-      final at = "${_use('aiomPointer')}(path, ${_ts(f.spec.key)})";
+      final at = _at(f);
       final v = 'this.${f.name}';
       final family = altFamilyOf(cls, f);
+      final map = _definite(f) ? v : '$v ?? {}';
       if (family != null && family.cases.any((c) => _hasValidate(c.shape))) {
         if (f.isList) {
           checks.add(
-            '...${_required(f) ? v : '($v ?? [])'}.flatMap((e, i) => ${family.name}.validate(e, aiomPointer($at, i)))',
+            '...${_definite(f) ? v : '($v ?? [])'}.flatMap((e, i) => ${family.name}.validate(e, aiomPointer($at, i)))',
           );
         } else if (f.isMap) {
           checks.add(
-            '...Object.entries(${_required(f) ? v : '$v ?? {}'}).flatMap(([k, e]) => ${family.name}.validate(e, aiomPointer($at, k)))',
+            '...Object.entries($map).flatMap(([k, e]) => ${_nullableValues(f) ? 'e === null ? [] : ' : ''}${family.name}.validate(e, aiomPointer($at, k)))',
           );
         } else {
           checks.add(
-            _required(f)
+            _definite(f)
                 ? '...${family.name}.validate($v, $at)'
-                : '...($v === undefined ? [] : ${family.name}.validate($v, $at))',
+                : '...($v === undefined || $v === null ? [] : ${family.name}.validate($v, $at))',
           );
         }
       }
@@ -598,7 +715,19 @@ class _TsClass {
         final valueType = stripNullable(f.mapValueTypeName ?? '');
         if (family == null && definition.classes.containsKey(valueType)) {
           checks.add(
-            '...Object.entries(${_required(f) ? v : '$v ?? {}'}).flatMap(([k, e]) => e.validate(aiomPointer($at, k)))',
+            '...Object.entries($map).flatMap(([k, e]) => ${_nullableValues(f) ? '(e?.validate(aiomPointer($at, k)) ?? [])' : 'e.validate(aiomPointer($at, k))'})',
+          );
+        }
+        final mapValues = f.spec.values;
+        if (valueType == 'String' && mapValues != null) {
+          final values = '[${mapValues.map(_ts).join(', ')}]';
+          checks.add(
+            '...Object.entries($map).flatMap(([k, e]) => ${_use('aiomValues')}(e, $values, aiomPointer($at, k)))',
+          );
+        }
+        if (f.spec.minProperties case final min?) {
+          checks.add(
+            "...(Object.keys($map).length < $min ? [{ code: 'minProperties', path: $at, message: 'fewer than $min entries' }] : [])",
           );
         }
       }
@@ -609,12 +738,14 @@ class _TsClass {
     if (cls.concept.rules.isNotEmpty) {
       checks.add('...${_use('aiomRules')}(this.toJson(), path, [${cls.concept.rules.map(_rule).join(', ')}])');
     }
+    if (_keyRules() case final rules?) checks.add('...${_use('aiomKeyRules')}(this.toJson(), path, $rules)');
     final b = StringBuffer()
       ..writeln()
       ..write(
         _jsDoc(
-          'The record\'s problems (`pattern`, `enumValue`, `keyPattern`, `const`, `minimum`, `maximum`, `minLength`,\n'
-          '`maxLength`, `minItems`, `maxItems`, a conditional rule\'s `rule...`),\n'
+          'The record\'s problems (`pattern`, `enumValue`, `keyPattern`, `const`, `notConst`, `minimum`, `maximum`,\n'
+          '`minLength`, `maxLength`, `minItems`, `maxItems`, `uniqueItems`, `minProperties`, the key rules\' `anyPresent`,\n'
+          '`onePresent`, `dependentRequired`, a conditional rule\'s `rule...`),\n'
           'each at its field\'s JSON Pointer under `path`.',
           indent: '  ',
         ),
@@ -685,12 +816,21 @@ String tsShapeRead(
       final e = 'e$depth';
       final q = 'q$depth';
       final element = s.element == null ? e : tsShapeRead(definition, s.element!, e, q, use, depth + 1);
-      return '${use('aiomList')}($v, $p, ($e: unknown, $q: string) => $element)';
+      final bounds = [
+        if (s.minItems != null) 'minItems: ${s.minItems}',
+        if (s.maxItems != null) 'maxItems: ${s.maxItems}',
+        if (s.unique) 'unique: true',
+      ];
+      return bounds.isEmpty
+          ? '${use('aiomList')}($v, $p, ($e: unknown, $q: string) => $element)'
+          : '${use('aiomListOf')}($v, $p, ($e: unknown, $q: string) => $element, { ${bounds.join(', ')} })';
     case ShapeKind.string:
       final options = [
         if (s.pattern != null) 'pattern: ${jsonEncode(s.pattern)}',
         if (s.minLength != null) 'minLength: ${s.minLength}',
         if (s.maxLength != null) 'maxLength: ${s.maxLength}',
+        if (s.values case final values?) 'values: [${values.map(jsonEncode).join(', ')}]',
+        if (s.notConst case final String c) 'notConst: ${jsonEncode(c)}',
       ];
       return options.isEmpty
           ? '${use('aiomString')}($v, $p)'
@@ -989,7 +1129,15 @@ class _TsTests {
       final s = f.spec;
       final t = _elementName(f);
       final pointer = '/${_escape(s.key)}';
+      final notConst = s.notConst;
       if (f.isList) {
+        final element = s.values?.firstOrNull ?? 'sample';
+        if (s.unique && t == 'String') expectIssue(f, [element, element], 'uniqueItems', pointer);
+        if (notConst is String && t == 'String') expectIssue(f, [notConst], 'notConst', '$pointer/0');
+        if (t == 'int' || t == 'num' || t == 'double') {
+          if (s.itemMinimum case final min?) expectIssue(f, [min - 1], 'minimum', '$pointer/0');
+          if (s.itemMaximum case final max?) expectIssue(f, [max + 1], 'maximum', '$pointer/0');
+        }
         if ((s.minItems ?? 0) >= 1) expectIssue(f, <Object>[], 'minItems', pointer);
         if (t == 'String') {
           if (s.maxItems case final max?) expectIssue(f, List.filled(max + 1, 'sample'), 'maxItems', pointer);
@@ -997,11 +1145,19 @@ class _TsTests {
           if (s.itemMaxLength case final max?) expectIssue(f, ['x' * (max + 1)], 'maxLength', '$pointer/0');
         }
       } else if (t == 'String') {
+        if (notConst is String) expectIssue(f, notConst, 'notConst', pointer);
         if ((s.minLength ?? 0) >= 1) expectIssue(f, '', 'minLength', pointer);
         if (s.maxLength case final max?) expectIssue(f, 'x' * (max + 1), 'maxLength', pointer);
       } else if (t == 'int' || t == 'num' || t == 'double') {
         if (s.minimum case final min?) expectIssue(f, min - 1, 'minimum', pointer);
         if (s.maximum case final max?) expectIssue(f, max + 1, 'maximum', pointer);
+        if (s.integerValues case final ints? when ints.isNotEmpty) {
+          var bad = 2;
+          while (ints.contains(bad)) {
+            bad++;
+          }
+          expectIssue(f, bad, 'enumValue', pointer);
+        }
       }
     }
     return out;
@@ -1019,16 +1175,33 @@ class _TsTests {
       ..writeln('    assert.deepEqual(${c.name}.fromJson(full).toJson(), full);')
       ..writeln('    assert.deepEqual(${c.name}.fromJson(minimal).toJson(), minimal);')
       ..writeln('  });')
-      ..writeln()
-      ..writeln("  test('an unknown field is ${c.concept.open ? 'kept' : 'refused'}', () => {")
-      ..writeln("    const withUnknown = { ...minimal, 'x-unknown': ['kept'] };");
-    if (c.concept.open) {
-      b.writeln('    assert.deepEqual(${c.name}.fromJson(withUnknown).toJson(), withUnknown);');
-    } else {
-      b.writeln("    assert.equal(failure(() => ${c.name}.fromJson(withUnknown)), 'unknownField /x-unknown');");
+      ..writeln();
+    // A map root has no unknown field: every key is an entry of its map.
+    if (!c.concept.mapRoot) {
+      b
+        ..writeln("  test('an unknown field is ${c.concept.open ? 'kept' : 'refused'}', () => {")
+        ..writeln("    const withUnknown = { ...minimal, 'x-unknown': ['kept'] };");
+      if (c.concept.open) {
+        b.writeln('    assert.deepEqual(${c.name}.fromJson(withUnknown).toJson(), withUnknown);');
+      } else {
+        b.writeln("    assert.equal(failure(() => ${c.name}.fromJson(withUnknown)), 'unknownField /x-unknown');");
+      }
+      b.writeln('  });');
     }
-    b.writeln('  });');
-    final required = c.fields.where((f) => f.spec.required).toList();
+    final nullable = c.fields.where((f) => f.spec.required && f.spec.nullable).toList();
+    if (nullable.isNotEmpty) {
+      b
+        ..writeln()
+        ..writeln("  test('a required key may hold null', () => {");
+      for (final f in nullable) {
+        final key = jsonEncode(f.spec.key);
+        b.writeln(
+          '    assert.deepEqual(${c.name}.fromJson({ ...minimal, $key: null }).toJson(), { ...minimal, $key: null });',
+        );
+      }
+      b.writeln('  });');
+    }
+    final required = c.concept.mapRoot ? <ModelField>[] : c.fields.where((f) => f.spec.required).toList();
     if (required.isNotEmpty) {
       b
         ..writeln()
@@ -1041,16 +1214,22 @@ class _TsTests {
       }
       b.writeln('  });');
     }
-    if (c.fields.where((f) => !f.isOpaque).firstOrNull case final f?) {
+    if (c.fields.where((f) => !f.isOpaque && f.spec.patternKeys == null).firstOrNull case final f?) {
       // A value no reader of the field accepts: a number for a string, a
-      // boolean for a date-time (any string may parse as one), else a string.
+      // boolean for a date-time (any string may parse as one), else a string;
+      // for a union, a JSON type outside it.
       final t = _elementName(f);
       final alternatives = f.spec.alternatives?.shapes;
+      final union = f.spec.unionTypes;
       final Object wrong = alternatives != null
           ? _wrongForAlternatives(alternatives)
+          : union != null
+          ? (!union.contains(JsonType.array) ? <Object>[1] : <String, Object>{'x': 1})
           : f.isList
           ? '1'
           : (t == 'String' ? 1 : (t == 'DateTime' ? true : '1'));
+      // A map root's entries are its keys: the wrong value is an entry.
+      final key = c.concept.mapRoot ? 'key' : f.spec.key;
       // A field read through alternatives refuses it as no alternative.
       final codes = [
         'typeMismatch',
@@ -1061,9 +1240,9 @@ class _TsTests {
         ..writeln()
         ..writeln("  test('a value of the wrong type is refused', () => {")
         ..writeln(
-          "    const code = failure(() => ${c.name}.fromJson({ ...full, ${jsonEncode(f.spec.key)}: ${jsonEncode(wrong)} }));",
+          "    const code = failure(() => ${c.name}.fromJson({ ...full, ${jsonEncode(key)}: ${jsonEncode(wrong)} }));",
         )
-        ..writeln("    assert.match(code, /^($codes) \\/${RegExp.escape(_escape(f.spec.key))}\$/);")
+        ..writeln("    assert.match(code, /^($codes) \\/${RegExp.escape(_escape(key))}\$/);")
         ..writeln('  });');
     }
     final domains = <String>[];
@@ -1103,10 +1282,36 @@ class _TsTests {
 
   /// A sample record of [c]: every field ([full]) or the required ones,
   /// values that satisfy the field's domain where it has one.
-  Map<String, Object?> _sample(ModelClass c, {required bool full, required int depth}) => {
-    for (final f in c.fields)
-      if (f.spec.required || (full && depth < 3)) f.spec.key: _sampleValue(f, full: full, depth: depth),
-  };
+  Map<String, Object?> _sample(ModelClass c, {required bool full, required int depth}) {
+    // A map root is its one map field: the sample is that map.
+    if (c.concept.mapRoot) {
+      return Map<String, Object?>.from(_sampleValue(c.fields.single, full: full, depth: depth)! as Map);
+    }
+    return {
+      for (final f in c.fields)
+        if (f.spec.patternKeys case final pattern?)
+          if (full && depth < 3)
+            _patternSampleKey(pattern): (_sampleValue(f, full: full, depth: depth)! as Map).values.first
+          else
+            ...<String, Object?>{}
+        else if (f.spec.required || (full && depth < 3))
+          f.spec.key: _sampleValue(f, full: full, depth: depth),
+    };
+  }
+
+  /// A key matching [pattern] (`^.+-defines$` gives `sample-defines`): the pattern's literal text with each `.+` /
+  /// `.*` read as `sample` / nothing.
+  String _patternSampleKey(String pattern) {
+    final key = pattern
+        .replaceAll(RegExp(r'^\^|\$$'), '')
+        .replaceAll('.+', 'sample')
+        .replaceAll('.*', '')
+        .replaceAll(r'\', '');
+    if (!RegExp(pattern).hasMatch(key)) {
+      throw StateError('no sample key for the pattern keys $pattern');
+    }
+    return key;
+  }
 
   Object? _sampleValue(ModelField f, {required bool full, required int depth}) {
     if (f.spec.constName case final c?) return c;
@@ -1166,6 +1371,7 @@ class _TsTests {
   /// Whether the plain sample of [s] fits it (a string sample matches its
   /// pattern and length; a list's element sample fits).
   bool _sampleFits(ShapeSpec s) => switch (s.kind) {
+    ShapeKind.string when s.values?.isNotEmpty ?? false => true,
     ShapeKind.string =>
       (s.pattern == null || RegExp(s.pattern!).hasMatch('sample')) &&
           (s.minLength == null || s.minLength! <= 6) &&
@@ -1175,6 +1381,7 @@ class _TsTests {
   };
 
   Object? _shapeSample(ShapeSpec s, {required bool full, required int depth}) => switch (s.kind) {
+    ShapeKind.string when s.values?.isNotEmpty ?? false => s.values!.first,
     ShapeKind.type =>
       definition.enums[s.target]?.values.first ?? _sample(definition.classes[s.target]!, full: full, depth: depth + 1),
     ShapeKind.list => [if (s.element != null) _shapeSample(s.element!, full: full, depth: depth)],
@@ -1187,6 +1394,7 @@ class _TsTests {
 
   Object? _scalarSample(ModelField f, String t, {required bool full, required int depth}) {
     if (f.spec.values case final values? when values.isNotEmpty) return values.first;
+    if (f.spec.integerValues case final ints? when ints.isNotEmpty && t == 'int') return ints.first;
     switch (t) {
       case 'String':
         return 'sample';

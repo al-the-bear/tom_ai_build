@@ -203,6 +203,35 @@ export function aiomRequired<T>(json: Record<string, unknown>, key: string, path
 }
 
 /** The value of the optional `key` of `json`, read with `read`; undefined when it is missing or null. */
+/** The value of the required, possibly null `key` of `json`, read with `read`: a missing key is a `required`, null stays null. */
+export function aiomPresent<T>(json: Record<string, unknown>, key: string, path: string, read: AiomReader<T>): T | null {
+  const at = aiomPointer(path, key);
+  if (!(key in json) || json[key] === undefined) {
+    throw new AiomFormatError('required', at, `\${key} is required`);
+  }
+  const value = json[key];
+  return value === null ? null : read(value, at);
+}
+
+/** The entries of `json` whose keys match `pattern` (a map field's entries written as the object's own keys), read with `read`; undefined when none does. */
+export function aiomPatternEntries<T>(
+  json: Record<string, unknown>,
+  pattern: string,
+  path: string,
+  read: AiomReader<T>,
+): Record<string, T> | undefined {
+  const keys = new RegExp(pattern);
+  const out: Record<string, T> = {};
+  let any = false;
+  for (const [key, value] of Object.entries(json)) {
+    if (keys.test(key)) {
+      out[key] = read(value, aiomPointer(path, key));
+      any = true;
+    }
+  }
+  return any ? out : undefined;
+}
+
 export function aiomOptional<T>(
   json: Record<string, unknown>,
   key: string,
@@ -214,19 +243,28 @@ export function aiomOptional<T>(
 }
 
 /** Refuses a key of `json` that is not in `known` (`unknownField`): a closed concept keeps no unknown field. */
-export function aiomCheckKeys(json: Record<string, unknown>, known: readonly string[], path: string): void {
+export function aiomCheckKeys(
+  json: Record<string, unknown>,
+  known: readonly string[],
+  path: string,
+  patterns: readonly string[] = [],
+): void {
   for (const key of Object.keys(json)) {
-    if (!known.includes(key)) {
+    if (!known.includes(key) && !patterns.some((p) => new RegExp(p).test(key))) {
       throw new AiomFormatError('unknownField', aiomPointer(path, key), 'unknown field');
     }
   }
 }
 
 /** The keys of `json` not in `known`, in their order: the unknown fields an open concept keeps. */
-export function aiomExtra(json: Record<string, unknown>, known: readonly string[]): Record<string, unknown> {
+export function aiomExtra(
+  json: Record<string, unknown>,
+  known: readonly string[],
+  patterns: readonly string[] = [],
+): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(json)) {
-    if (!known.includes(key)) {
+    if (!known.includes(key) && !patterns.some((p) => new RegExp(p).test(key))) {
       out[key] = value;
     }
   }
@@ -234,24 +272,24 @@ export function aiomExtra(json: Record<string, unknown>, known: readonly string[
 }
 
 /** A `pattern` issue when `value` does not match `pattern`. */
-export function aiomPattern(value: string | undefined, pattern: string, path: string): AiomIssue[] {
-  return value === undefined || new RegExp(pattern).test(value)
+export function aiomPattern(value: string | null | undefined, pattern: string, path: string): AiomIssue[] {
+  return value === undefined || value === null || new RegExp(pattern).test(value)
     ? []
     : [{ code: 'pattern', path, message: `\${value} does not match \${pattern}` }];
 }
 
 /** An `enumValue` issue when `value` is none of `values`. */
-export function aiomValues(value: string | undefined, values: readonly string[], path: string): AiomIssue[] {
-  return value === undefined || values.includes(value)
+export function aiomValues(value: string | null | undefined, values: readonly string[], path: string): AiomIssue[] {
+  return value === undefined || value === null || values.includes(value)
     ? []
     : [{ code: 'enumValue', path, message: `\${value} is none of \${values.join(', ')}` }];
 }
 
 /** A `minimum` / `maximum` issue when `value` lies below `minimum` or above `maximum`. */
-export function aiomBounds(value: number | undefined, minimum: number | null, maximum: number | null, path: string): AiomIssue[] {
+export function aiomBounds(value: number | null | undefined, minimum: number | null, maximum: number | null, path: string): AiomIssue[] {
   const out: AiomIssue[] = [];
-  if (value !== undefined && minimum !== null && value < minimum) out.push({ code: 'minimum', path, message: `\${value} is below \${minimum}` });
-  if (value !== undefined && maximum !== null && value > maximum) out.push({ code: 'maximum', path, message: `\${value} is above \${maximum}` });
+  if (value !== undefined && value !== null && minimum !== null && value < minimum) out.push({ code: 'minimum', path, message: `\${value} is below \${minimum}` });
+  if (value !== undefined && value !== null && maximum !== null && value > maximum) out.push({ code: 'maximum', path, message: `\${value} is above \${maximum}` });
   return out;
 }
 
@@ -259,8 +297,8 @@ export function aiomBounds(value: number | undefined, minimum: number | null, ma
  * A `minLength` / `maxLength` issue when `value` has fewer than `minLength` or more than `maxLength` characters
  * (Unicode code points, as JSON Schema counts them).
  */
-export function aiomLength(value: string | undefined, minLength: number | null, maxLength: number | null, path: string): AiomIssue[] {
-  if (value === undefined) return [];
+export function aiomLength(value: string | null | undefined, minLength: number | null, maxLength: number | null, path: string): AiomIssue[] {
+  if (value === undefined || value === null) return [];
   const length = [...value].length;
   const out: AiomIssue[] = [];
   if (minLength !== null && length < minLength) out.push({ code: 'minLength', path, message: `\${length} characters, fewer than \${minLength}` });
@@ -269,10 +307,10 @@ export function aiomLength(value: string | undefined, minLength: number | null, 
 }
 
 /** A `minItems` / `maxItems` issue when `value` has fewer than `minItems` or more than `maxItems` items. */
-export function aiomItems(value: readonly unknown[] | undefined, minItems: number | null, maxItems: number | null, path: string): AiomIssue[] {
+export function aiomItems(value: readonly unknown[] | null | undefined, minItems: number | null, maxItems: number | null, path: string): AiomIssue[] {
   const out: AiomIssue[] = [];
-  if (value !== undefined && minItems !== null && value.length < minItems) out.push({ code: 'minItems', path, message: `\${value.length} items, fewer than \${minItems}` });
-  if (value !== undefined && maxItems !== null && value.length > maxItems) out.push({ code: 'maxItems', path, message: `\${value.length} items, more than \${maxItems}` });
+  if (value !== undefined && value !== null && minItems !== null && value.length < minItems) out.push({ code: 'minItems', path, message: `\${value.length} items, fewer than \${minItems}` });
+  if (value !== undefined && value !== null && maxItems !== null && value.length > maxItems) out.push({ code: 'maxItems', path, message: `\${value.length} items, more than \${maxItems}` });
   return out;
 }
 
@@ -335,7 +373,13 @@ export function aiomRange(value: number, path: string, minimum: number | null, m
 export function aiomMatching(
   value: string,
   path: string,
-  options: { readonly pattern?: string; readonly minLength?: number; readonly maxLength?: number },
+  options: {
+    readonly pattern?: string;
+    readonly minLength?: number;
+    readonly maxLength?: number;
+    readonly values?: readonly string[];
+    readonly notConst?: string;
+  },
 ): string {
   if (
     (options.pattern !== undefined && !new RegExp(options.pattern).test(value)) ||
@@ -344,7 +388,36 @@ export function aiomMatching(
   ) {
     throw new AiomFormatError('pattern', path, `\${value} does not fit`);
   }
+  if (options.values !== undefined && !options.values.includes(value)) {
+    throw new AiomFormatError('enumValue', path, `\${value} is none of \${options.values.join(', ')}`);
+  }
+  if (options.notConst !== undefined && value === options.notConst) {
+    throw new AiomFormatError('notConst', path, `\${value} is not allowed`);
+  }
   return value;
+}
+
+/**
+ * `value` as a list of `minItems` to `maxItems` elements read with `element`, each different from the others when
+ * `unique`; else a `minItems`, `maxItems` or `uniqueItems` error.
+ */
+export function aiomListOf<T>(
+  value: unknown,
+  path: string,
+  element: AiomReader<T>,
+  options: { readonly minItems?: number; readonly maxItems?: number; readonly unique?: boolean },
+): T[] {
+  const list = aiomList(value, path, element);
+  if (options.minItems !== undefined && list.length < options.minItems) {
+    throw new AiomFormatError('minItems', path, `fewer than \${options.minItems} elements`);
+  }
+  if (options.maxItems !== undefined && list.length > options.maxItems) {
+    throw new AiomFormatError('maxItems', path, `more than \${options.maxItems} elements`);
+  }
+  if (options.unique === true && aiomUnique(list, path).length > 0) {
+    throw new AiomFormatError('uniqueItems', path, 'an element twice');
+  }
+  return list;
 }
 
 /** `value` when it is `constant`, else a `const` error. */
@@ -482,6 +555,75 @@ export function aiomRules(json: Readonly<Record<string, unknown>>, path: string,
         }
       }
     }
+  }
+  return out;
+}
+
+/** A `uniqueItems` issue when an element of `value` repeats an earlier one, compared by its JSON form. */
+export function aiomUnique(value: readonly unknown[] | null | undefined, path: string): AiomIssue[] {
+  const seen = new Set<string>();
+  for (const e of value ?? []) {
+    const json = JSON.stringify(e);
+    if (seen.has(json)) {
+      return [{ code: 'uniqueItems', path, message: `\${json} twice` }];
+    }
+    seen.add(json);
+  }
+  return [];
+}
+
+/** An `enumValue` issue when `value` is none of `values`. */
+export function aiomIntValues(value: number | null | undefined, values: readonly number[], path: string): AiomIssue[] {
+  return value === undefined || value === null || values.includes(value)
+    ? []
+    : [{ code: 'enumValue', path, message: `\${value} is none of \${values.join(', ')}` }];
+}
+
+/** A `notConst` issue when `value` is `constant`. */
+export function aiomNotConst(value: unknown, constant: unknown, path: string): AiomIssue[] {
+  return value === constant ? [{ code: 'notConst', path, message: `\${String(value)} is not allowed` }] : [];
+}
+
+/**
+ * The key rules of `json`, a record's JSON form (a key counts when it is present and not null), each at `path`: at
+ * least one key of each set of `any` (`anyPresent`), exactly one of each set of `one` (`onePresent`), the keys a
+ * present key depends on (`dependent`, `dependentRequired`), a list holding its fewest elements unless another key is
+ * present (`bounds`: key, fewest, the lifting key; `minItems` at the list), and at least `minProperties` keys
+ * (`minProperties`; every key counts, a null one too).
+ */
+export function aiomKeyRules(
+  json: Readonly<Record<string, unknown>>,
+  path: string,
+  rules: {
+    readonly any?: readonly (readonly string[])[];
+    readonly one?: readonly (readonly string[])[];
+    readonly dependent?: Readonly<Record<string, readonly string[]>>;
+    readonly bounds?: readonly (readonly [string, number, string])[];
+    readonly minProperties?: number;
+  },
+): AiomIssue[] {
+  const has = (key: string): boolean => json[key] !== undefined && json[key] !== null;
+  const out: AiomIssue[] = [];
+  for (const set of rules.any ?? []) {
+    if (!set.some(has)) out.push({ code: 'anyPresent', path, message: `one of \${set.join(', ')} is required` });
+  }
+  for (const set of rules.one ?? []) {
+    if (set.filter(has).length !== 1) out.push({ code: 'onePresent', path, message: `exactly one of \${set.join(', ')} is required` });
+  }
+  for (const [key, requires] of Object.entries(rules.dependent ?? {})) {
+    if (!has(key)) continue;
+    for (const r of requires) {
+      if (!has(r)) out.push({ code: 'dependentRequired', path: aiomPointer(path, r), message: `\${key} requires \${r}` });
+    }
+  }
+  for (const [key, fewest, unless] of rules.bounds ?? []) {
+    const list = json[key];
+    if (!has(unless) && (Array.isArray(list) ? list.length : 0) < fewest) {
+      out.push({ code: 'minItems', path: aiomPointer(path, key), message: `fewer than \${fewest} elements without \${unless}` });
+    }
+  }
+  if (rules.minProperties !== undefined && Object.keys(json).length < rules.minProperties) {
+    out.push({ code: 'minProperties', path, message: `fewer than \${rules.minProperties} keys` });
   }
   return out;
 }

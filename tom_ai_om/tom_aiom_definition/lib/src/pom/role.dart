@@ -12,7 +12,7 @@ class RoleTypeTools {
   String mode = '';
 
   /// With mode selected: the tool names (tomAi_*). The always-on tools need not be listed.
-  @Field(pattern: r'^[A-Za-z0-9_]+$')
+  @Field(pattern: r'^[A-Za-z0-9_]+$', unique: true)
   List<String>? enabled;
 }
 
@@ -35,7 +35,7 @@ class RoleType {
   @Field(keyPattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')
   @OneOf([
     Shape.string(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$'),
-    Shape.listOf(Shape.string(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')),
+    Shape.listOf(Shape.string(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$'), unique: true),
   ])
   Map<String, Object>? guidelines;
 }
@@ -53,7 +53,7 @@ class RoleConfig {
   @Field(keyPattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')
   @OneOf([
     Shape.string(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$'),
-    Shape.listOf(Shape.string(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')),
+    Shape.listOf(Shape.string(pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$'), unique: true),
   ])
   Map<String, Object>? guidelines;
 }

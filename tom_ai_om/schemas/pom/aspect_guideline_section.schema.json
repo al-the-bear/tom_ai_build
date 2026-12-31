@@ -38,7 +38,10 @@
         "string",
         "null"
       ],
-      "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+      "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$",
+      "not": {
+        "const": "remove"
+      }
     },
     "options": {
       "description": "The options' order, by short name; each needs its `<name>.md`. Option files not listed follow by name. `remove` is no option name: it is the levels' Remove.",
@@ -48,8 +51,12 @@
       ],
       "items": {
         "type": "string",
-        "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
-      }
+        "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$",
+        "not": {
+          "const": "remove"
+        }
+      },
+      "uniqueItems": true
     }
   },
   "required": [

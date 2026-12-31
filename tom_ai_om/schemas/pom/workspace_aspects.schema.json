@@ -15,7 +15,8 @@
       "items": {
         "type": "string",
         "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
-      }
+      },
+      "uniqueItems": true
     },
     "add": {
       "description": "The aspects whose choices in workspace_aspects.md beside it are added to those of the levels below (the aspect's default, a farther workspace folder's), instead of replacing them.",
@@ -26,7 +27,8 @@
       "items": {
         "type": "string",
         "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
-      }
+      },
+      "uniqueItems": true
     }
   },
   "additionalProperties": false

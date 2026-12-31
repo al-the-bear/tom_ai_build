@@ -103,7 +103,7 @@ class ReposEntry {
   String? describe;
 
   /// Host ids of the root's .tom/fleet.yaml (its hosts' id) that clone the entry; tom_repos --check refuses an id the fleet file does not name. Absent: every host. []: on demand only.
-  @Field(pattern: r'^[A-Za-z0-9][A-Za-z0-9_.-]*$')
+  @Field(pattern: r'^[A-Za-z0-9][A-Za-z0-9_.-]*$', unique: true)
   List<String>? hosts;
 
   String? notes;
@@ -125,7 +125,7 @@ class ReposEntry {
   String? package;
 
   /// A fork's consumers (the fork registry, read by buildkit's forks.pins): each pubspec that takes it, relative to the file's folder; `<pubspec>@<ref>` a git dependency on the fork at that ref, `<pubspec>` a dependency on its package by version or by path.
-  @Field(pattern: r'^[^@\s]*pubspec\.yaml(@[^\s]+)?$')
+  @Field(pattern: r'^[^@\s]*pubspec\.yaml(@[^\s]+)?$', unique: true)
   List<String>? consumers;
 }
 

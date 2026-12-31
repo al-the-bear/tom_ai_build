@@ -7,7 +7,7 @@ import 'package:tom_om_generator_base/annotations.dart';
 
 /// A choice with its condition and / or its short description.
 class AspectGuidelineChoice {
-  @Field(required: true, pattern: r'^[^/\s+](?:[^/\n\r]*[^/\s])?$')
+  @Field(required: true, pattern: r'^[^/\s+](?:[^/\n\r]*[^/\s])?$', notConst: 'remove')
   String name = '';
 
   /// A template expression (as in ${{ … }}) over the chat variables, the placeholders and the prompt facts prompt.transport, prompt.kind, prompt.todo, prompt.role, prompt.roleType, prompt.run, prompt.process, prompt.quest, prompt.workspace, prompt.night, prompt.stage (todo, group-member, group-start, group-end): the choice is sent only while it holds, whichever level chose it; nothing steps in for it otherwise.
@@ -37,11 +37,12 @@ class AspectGuideline {
   String? placement;
 
   /// The choice taken when no level chooses one (one of the aspect's choice names). Absent: nothing is sent for the aspect unless a level chooses.
-  @Field(key: 'default', pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$')
+  @Field(key: 'default', pattern: r'^[^/\s](?:[^/\n\r]*[^/\s])?$', notConst: 'remove')
   String? defaultValue;
 
   /// The choices' order, by short name, or as {name, when} with the choice's condition; each needs its `<name>.md` (own text or guideline file). Choice files not listed follow by name. `remove` is no choice name: it is the levels' Remove; a name does not start with `+` (it marks an added choice).
-  @OneOf([Shape.string(pattern: r'^[^/\s+](?:[^/\n\r]*[^/\s])?$'), AspectGuidelineChoice])
+  @Field(unique: true)
+  @OneOf([Shape.string(pattern: r'^[^/\s+](?:[^/\n\r]*[^/\s])?$', notConst: 'remove'), AspectGuidelineChoice])
   List<Object>? choices;
 
   /// Its place among the aspects in the prompt, lowest first. Absent: after the aspects that have one, each group by id.

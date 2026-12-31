@@ -1,0 +1,7 @@
+id: example
+phases:
+  - id: work
+    steps:
+      - id: do
+    postGate:
+      id: after

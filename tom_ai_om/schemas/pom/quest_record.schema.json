@@ -53,7 +53,8 @@
         "type": "string",
         "pattern": "^(\\.|[A-Za-z0-9_][A-Za-z0-9_./-]*)$",
         "minLength": 1
-      }
+      },
+      "uniqueItems": true
     },
     "key": {
       "description": "The quest's short key for its issue ids, unique across the workspace's quests (the _ai checks). A new quest gets the initials of its id's _-separated parts in upper case (tom_core: TC), extended by the next character of the last part while the key is taken.",
@@ -139,7 +140,8 @@
           "items": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
-          }
+          },
+          "uniqueItems": true
         },
         "exclude": {
           "description": "Repositories it does not take in, <owner>/<repo>.",
@@ -150,7 +152,8 @@
           "items": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
-          }
+          },
+          "uniqueItems": true
         }
       },
       "additionalProperties": false
@@ -192,7 +195,8 @@
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "uniqueItems": true
         }
       },
       "required": [
