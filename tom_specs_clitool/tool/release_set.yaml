@@ -156,10 +156,6 @@ unpublished_drift:
     Since its published version: its buildkit.yaml switches on buildkit's
     dart.format-package (tom_specs checksplit2); no code or API change.
     Published with the package's next release.
-  tom_som_dart_scripting: >-
-    Since its published version: its buildkit.yaml switches on buildkit's
-    dart.format-package (tom_specs checksplit2); no code or API change.
-    Published with the package's next release.
   tom_code_specs: >-
     Since 0.20.1: the README's diagram and four test names name the
     document a § cites (tom_specs secrefs1). Published with the package's
@@ -168,6 +164,5 @@ unpublished_drift:
 published_from:
   tom_doc_scanner: {version: '0.3.3', commit: 'becaec52'}
   tom_doc_specs: {version: '0.5.5', commit: 'becaec52'}
-  tom_som_dart_scripting: {version: '0.1.1', commit: 'becaec52'}
   tom_code_specs: {version: '0.20.1', commit: 'becaec52'}
   tom_core_codespecs: {version: '0.14.6', commit: 'c5299859'}

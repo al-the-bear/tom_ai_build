@@ -379,7 +379,7 @@ inputs fewer than they take.
 | `:spec-feature-register` | Check that every functional requirement is linked by one feature | — |
 | `:spec-blueprint-coverage` | Check the Blueprint's upper-level lists against the lower levels: every requirement in one in-scope item, the access handlers declared and used, operations and screen actions naming each other | — |
 | `:spec-idea-coverage` | Check the requirements' coverage of the Project Idea | `--exclusions` `--all` `--spec-root` |
-| `:spec-authorization` | Check that operations, role matrix, screens and use cases agree, and the role lists, entitlements and process roles | `--spec-root` |
+| `:spec-authorization` | Check that operations, role matrix, screens and use cases agree over a document set (each list from the document that holds it), that every operation's caller screens admit a holder of its entitlement, and the role lists, entitlements and process roles; an input holding none of the lists is refused (`nothingToCheck`) | `--spec-root` |
 | `:spec-coverage` | Report how much of the model a document fills | `--tsv` `--spec-root` |
 | `:spec-text-references` | Check the identifiers the documents' texts name, and REST shapes | `--json` `--spec-root` |
 | `:spec-operations` | Check that the operation registry agrees with itself | `--json` |

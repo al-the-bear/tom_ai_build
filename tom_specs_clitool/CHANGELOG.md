@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.46.0
+
+### Changed
+
+- `:spec-authorization` takes a document set: several files, or
+  `--spec-root <dir>` without a file for every `*.tomspecs.yaml` of its
+  `documents/`; each list is read from the document that holds it, and the
+  output's `LISTS` line names it. Check J reports an operation none of whose
+  caller screens admits a holder of its entitlement. An input holding none of
+  the lists is refused with `nothingToCheck` (exit 2) instead of a clean
+  result (tom_specs specauthz1). On tom_som_dart_runtime ^1.40.0.
+
 ## 0.45.0
 
 ### Changed

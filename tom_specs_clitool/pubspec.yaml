@@ -1,6 +1,6 @@
 name: tom_specs_clitool
 description: CLI tools for TomSpecs model analysis, validation, and SOM code generation.
-version: 0.45.0
+version: 0.46.0
 
 repository: https://github.com/al-the-bear/tom_ai_build
 homepage: https://github.com/al-the-bear/tom_ai_build/tree/main/tom_specs_clitool
@@ -40,7 +40,7 @@ dependencies:
   tom_aibuild_base: ^0.53.0
   # The check API and the SOM runtime's D4rt bridges the scripted checks run
   # on (a release member; by path during development, pubspec_overrides).
-  tom_som_dart_scripting: ^0.1.0
+  tom_som_dart_scripting: ^0.1.2
   # The interpreter type the scripted checks' engine extension registers on.
   tom_d4rt: ^1.297.1
   json2yaml: ^3.0.1
@@ -70,7 +70,7 @@ dependencies:
   tom_doc_specs: ^0.5.4
   # The generic SOM runtime the Dart emitter targets — the emitter drives its
   # SpecModel and the generated code extends its SomNode/SomList facade base.
-  tom_som_dart_runtime: ^1.39.1
+  tom_som_dart_runtime: ^1.40.0
   # The generated Dart facade's embedded object model and DocSpecs schemas —
   # tomspecs :spec-validate checks a project's document against them, so a project needs
   # no runner of its own and no second copy of the model.

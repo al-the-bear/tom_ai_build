@@ -67,14 +67,36 @@ void main() {
       config = _read('$_checks/authorization_cross_check.yaml');
     });
 
-    test('BCK-1.1: the Blueprint has no finding', () {
+    test('BCK-1.1: the release\'s documents of record have no finding', () {
       if (!_hasRealData) {
         return markTestSkipped(_noRealData);
       }
-      final r = crossCheckAuthorization(yaml, config);
+      // In Phase 3 the lists are the Phase 3 documents' (IFM, XDS, ISC, SAS);
+      // the Blueprint is brought level with them in Phase 3.2, so it is read
+      // only for what none of them holds.
+      final r = crossCheckAuthorizationSet([
+        yaml,
+        for (final d in ['ifm', 'xds', 'isc', 'sas'])
+          _read('$_dir/tom_uam.$d.tomspecs.yaml'),
+      ], config);
       expect(r.findings.values.expand((l) => l), isEmpty);
+      expect(r.sources['operations'], 'IFM');
+      expect(r.sources['screens'], 'XDS');
       expect(r.operations, greaterThan(150));
       expect(r.screens, greaterThan(40));
+    });
+
+    test('BCK-1.1b: the Blueprint alone agrees on checks A to H', () {
+      if (!_hasRealData) {
+        return markTestSkipped(_noRealData);
+      }
+      // Check J may still report the screens Phase 3 corrected in the XDS
+      // until Phase 3.2 brings the Blueprint level.
+      final r = crossCheckAuthorization(yaml, config);
+      expect([
+        for (final e in r.findings.entries)
+          if (e.key != 'J screen access') ...e.value,
+      ], isEmpty);
     });
 
     test('BCK-1.2: a screen missing from "Called by" is reported (F)', () {

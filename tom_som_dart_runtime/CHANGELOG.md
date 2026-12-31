@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.40.0
+
+- The authorization cross-check reads a document set
+  (`crossCheckAuthorizationSet`): each list from the document that holds it,
+  a Phase 3 document before the Blueprint (operations from the Information
+  Model, screens from the Experience Design Specification, use cases from the
+  Interaction Scenarios, roles, entitlements, role matrix and step-up list
+  from the Security & Access Specification). `CrossCheckReport.sources` names
+  the document each list came from.
+- Check J (`J screen access`): every operation with an entitlement
+  requirement has a caller screen whose access admits a holder of that
+  entitlement (another access kind, or a pattern sharing the key path).
+- `CrossCheckReport.nothingToCheck`: an input holding none of the lists the
+  checks read is reported as such, never as clean.
+
 ## 1.39.1
 
 - Tests on tom_specs_model 1.30.0: the real model declares no `@SameAs`

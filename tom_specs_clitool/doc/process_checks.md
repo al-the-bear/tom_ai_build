@@ -30,7 +30,7 @@ package folder does the same.
 | `:spec-feature-register` | `<sbp.tomspecs.yaml>` | Every functional requirement linked by exactly one feature; every linked id and prototype feature resolving; the stated total matching. |
 | `:spec-blueprint-coverage` | `<sbp.tomspecs.yaml>` | The upper-level lists held to the lower levels they sum up, without deriving them: every requirement (`FRE`, `TERQ`, `SECRQ`, `ORRQ`) named by exactly one in-scope item (`scopeUnassigned`, `scopeAssignedTwice`); every handler a custom authorization requirement names declared in the access handler registry, and every declared one named (`handlerUndeclared`, `handlerUnused`); every operation naming a screen among its caller screens (`SVOCT.callerScreens`) named by an action of that screen (`SCRAC.operations`), and the other way round (`actionMissing`, `callerScreenMissing`). |
 | `:spec-idea-coverage` | `<project_idea.md> <sbp.tomspecs.yaml> [--exclusions <yaml>] [--all]` | Every Project Idea id cited by a requirement's source, carried by a covered id, or excluded by a record. `--all` lists the covered ids too. |
-| `:spec-authorization` | `<sbp.tomspecs.yaml>` | Operations, the role matrix, screens and use cases agree; the role lists, the entitlements and the process roles agree (checks G, H and I, below). |
+| `:spec-authorization` | `<document.tomspecs.yaml>...` or `--spec-root <dir>` | Operations, the role matrix, screens and use cases agree, each list read from the document of the set that holds it; every operation's caller screens admit a holder of its entitlement (check J); the role lists, the entitlements and the process roles agree (checks G, H and I, below). An input holding none of the lists is refused (`nothingToCheck`, exit 2). |
 | `:spec-coverage` | `<sample.tomspecs.yaml> <sbp.tomspecs.yaml> [<old.tomspecs.yaml>] [--tsv <out.tsv>]` | How much of the model the document fills, per configured row, and the class of every empty section. |
 | `:spec-text-references` | `<doc.tomspecs.yaml>... [--json]` | The identifiers the documents' texts name — code spans, use-case extensions — against the set's registries, and REST shapes in operations and interfaces that are not REST, as warnings by document path; see [References written in a text](#references-written-in-a-text). Exits `0`. |
 | `:spec-operations` | `<doc.tomspecs.yaml>... [--json]` | The operation registry agrees with itself: ids and names, the screens' primary actions, idempotency keys, the error codes the texts name, the business-object twins (findings, exit `1`); members typed unlike their primary entity's attributes (warnings); see [The operation registry](#the-operation-registry). |
@@ -250,17 +250,31 @@ fields only and so lists its copy keys as missing.
 
 ## The authorization cross-check
 
-`:spec-authorization` reads the Blueprint with the project's role model
-(`checks/authorization_cross_check.yaml`). Checks A to F hold the operation
-registry, the role matrix, the screens and the use cases to each other. Three
-more hold the lists of people, roles and entitlements to each other and report
-by document path; H reports findings, G and I report warnings, which leave the
-exit code alone.
+`:spec-authorization` reads a document set with the project's role model
+(`checks/authorization_cross_check.yaml`): the files named, or with
+`--spec-root` and no file every `*.tomspecs.yaml` of `<spec-root>/documents/`.
+Each list is read from the document that holds it, a Phase 3 document before
+the Blueprint: the operations from the Information Model, the screens from the
+Experience Design Specification, the use cases from the Interaction Scenarios,
+the roles, entitlements, role matrix and step-up list from the Security &
+Access Specification; the Blueprint answers what no document of the set holds,
+and alone it is read whole. The output's `LISTS` line names the document each
+list came from. An input holding none of the lists (operations, screens, use
+cases, roles, entitlements, the role matrix) is refused with `nothingToCheck`
+and exit `2`: the checks would compare nothing, and a clean result would read
+like a pass.
+
+Checks A to F hold the operation registry, the role matrix, the screens and
+the use cases to each other, and J holds the screens to the operations they
+call. Three more hold the lists of people, roles and entitlements to each
+other and report by document path; H reports findings, G and I report
+warnings, which leave the exit code alone.
 
 | Check | Kind | When |
 | --- | --- | --- |
 | G role lists | warning | A human actor (`ACEN`, `actorKind` human or unset) has no user category (`UCE`) of its name, or a user category no human actor; an actor or user category is not in the stakeholder register (`STKRE`); a role group (`AZGR`) names a role no role definition (`AZRO`) defines, or a defined role is in no group (when groups exist); a column of the role matrix's table (`ROMA`) is no defined role, or a defined role has no column and the matrix's text does not name it; a defined role is not in the role model's `roleKeys`, or a `roleKeys` role is not defined. Names are compared ignoring case. |
 | H entitlements | finding | An entitlement key an authorization requirement names (`AZREQ-ENTL` of an operation or screen), or a key the role matrix's text writes as a code span, is no entitlement of the list (`ENT`) nor a sub-key of one; a key of the matrix's key table (the first column of its first table) is not in the list, or an entitlement of the list is not in the key table. A key the role model lists under `notEntitlements` (a rejected design the text names) passes. Without an entitlement list nothing is checked. |
+| J screen access | finding | An operation with an entitlement requirement has caller screens in the set (its controls' `callerScreens`, and the screens whose actions call it), and none admits a holder of its entitlement: every caller screen has an entitlement requirement none of whose patterns shares a key path with the operation's keys (equal, or one a sub-key of the other; a trailing `.*` read as its key). A caller screen of another access kind admits every holder. An operation no screen of the set calls is left to F. |
 | I process roles | warning | A process role's title (`PCROL`) names no actor, user category, stakeholder (register, primary or secondary) or role: none of their names, or of the parts of an `A / B` name, is the title or a whole word or phrase of it (a plural `s` allowed). |
 
 ## What nothing reaches
