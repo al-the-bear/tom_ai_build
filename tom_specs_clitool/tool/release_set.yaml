@@ -144,6 +144,11 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
+  tom_specs_model: >-
+    Since 1.31.0: the SOM document (§11.11) states the `Held only here, not
+    in <ROOT>` pair note a set rendition writes for an element the other
+    document lacks (tom_specs specauthz3); no model change. Published with
+    the model's next release.
   tom_doc_scanner: >-
     Since its published version: its buildkit.yaml switches on buildkit's
     dart.format-package (tom_specs checksplit2); no code or API change.
