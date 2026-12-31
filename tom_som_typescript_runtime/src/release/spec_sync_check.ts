@@ -972,14 +972,55 @@ export function sectionExtract(model: SpecModel, doc: SpecDocument, path: string
   for (const p of Array.from(out.changesPaths)) {
     if (!keep(p, roots)) out.setChanges(p, []);
   }
+  // Only the trailing items a list does not keep go: an item before a kept
+  // one stays, empty, so the kept item keeps the position its path names
+  // (an item of a scalar list holds no nested value to keep it otherwise).
   for (const l of Array.from(out.listPaths)) {
     for (const item of [...out.listItems(l)].reverse()) {
-      if (!keep(item, roots) && !out.hasValuesUnder(item)) {
-        out.removeListItem(item);
-      }
+      if (keep(item, roots) || out.hasValuesUnder(item)) break;
+      out.removeListItem(item);
     }
   }
   return new SpecSectionExtract(out, path, referenced, external);
+}
+
+/**
+ * `fragment`, an extract of the section at `path`, with each list item along
+ * `path` at the position `path` names: an extract taken before
+ * `sectionExtract` kept the items before a kept one (an item of a scalar
+ * list, notably) holds it at an earlier position. Each such item is found by
+ * the stored section id `reference` holds at that position and moved there,
+ * empty items standing in for the ones left out. A list item the fragment
+ * already holds at its position, or one `reference` gives no stored id to,
+ * is left as it is. Changes `fragment` and returns it.
+ */
+export function alignExtract(
+  model: SpecModel,
+  fragment: SpecDocument,
+  reference: SpecDocument,
+  path: string,
+): SpecDocument {
+  let prefix = '';
+  for (const seg of specPathSegments(path)) {
+    const target = prefix === '' ? seg : `${prefix}/${seg}`;
+    const split = splitListItemSegment(seg);
+    if (split !== null && prefix !== '') {
+      const listPath = `${prefix}/${split.base}`;
+      const id = reference.itemSectionId(target);
+      const items = fragment.listItems(listPath);
+      if (id !== null && !(items.includes(target) && fragment.itemSectionId(target) === id)) {
+        const at = items.filter((i) => fragment.itemSectionId(i) === id);
+        if (at.length === 1 && items.indexOf(at[0]) < split.seq - 1) {
+          while (fragment.listItems(listPath).length < split.seq) {
+            fragment.addListItem(listPath);
+          }
+          fragment.moveListItem(model, at[0], split.seq - 1);
+        }
+      }
+    }
+    prefix = target;
+  }
+  return fragment;
 }
 
 /** The path of the list item of `doc` whose effective section id is `id`. */

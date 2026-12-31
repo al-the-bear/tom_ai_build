@@ -320,6 +320,7 @@ const PENDING_PARITY = new Set([
   'sharedSectionValues',
   'SpecSectionExtract',
   'sectionExtract',
+  'alignExtract',
   // The consolidation of a major: release/spec_consolidate.ts, and the
   // registry-ids helper of the release checks — ported by
   // 14_rcy3_alfj-round-end-section-history-diff-merge.

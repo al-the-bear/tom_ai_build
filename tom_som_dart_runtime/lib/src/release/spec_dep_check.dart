@@ -18,6 +18,7 @@ import 'spec_consolidate.dart' show kTakenItemStatuses;
 import 'spec_release.dart';
 import 'spec_release_checks.dart';
 import 'spec_diff.dart';
+import 'spec_sync_check.dart' show alignExtract;
 
 /// The code of a double-check finding.
 enum SpecDepCheckCode {
@@ -546,6 +547,9 @@ class _DepCheck {
       return ('unknown', 'the body is no interface extract that reads: $e');
     }
     final path = '${header['path'] ?? d.interface}';
+    // A body taken before extracts kept the items ahead of a kept one holds
+    // the interface's item at an earlier position: placed back by its id.
+    alignExtract(model, body, iis!, path);
     if (!_differs(body, iis!, path)) return null;
     final commit = header['commit'];
     final at = commit == null ? null : integrationAt['$commit'];

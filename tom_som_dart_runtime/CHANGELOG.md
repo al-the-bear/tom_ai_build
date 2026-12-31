@@ -7,6 +7,13 @@
   and other punctuation taken as word breaks, runs of spaces collapsed — so
   `Long-running task` names `LongRunningTask`; an entry's headline, term and
   acronym are each matched on their own (tom_specs checksplit13b).
+- The interface extract (`sectionExtract`) drops only the trailing items a
+  list does not keep: an item before the section stays, empty, so an item of
+  a scalar list keeps the position its path names. `alignExtract` places the
+  item of an extract taken before that back at its position by its section
+  id; the dependency check aligns a body with it before comparing, so such a
+  body no longer reports a `depBodyDrift` nobody made (tom_specs
+  checksplit14).
 
 ## 1.42.0
 

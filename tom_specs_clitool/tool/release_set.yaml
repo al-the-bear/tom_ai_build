@@ -149,7 +149,9 @@ unpublished_drift:
   tom_som_dart_runtime: >-
     Since 1.42.0: the usage check reads a glossary term and the name it names
     alike (case, punctuation, spaces), so `Long-running task` names
-    `LongRunningTask` (tom_specs checksplit13b). Published with the
+    `LongRunningTask` (tom_specs checksplit13b); an interface extract keeps
+    the items before its section and alignExtract places an older body's
+    item back by its id (tom_specs checksplit14). Published with the
     runtime's next release.
   tom_specs_clitool: >-
     Since 0.50.0: its frozen-lock guard test is retired onto buildkit's

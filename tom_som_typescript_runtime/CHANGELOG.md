@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The interface extract (`sectionExtract`) drops only the trailing items a
+  list does not keep, so an item of a scalar list keeps the position its path
+  names; `alignExtract` places an older extract's item back by its section id,
+  and the dependency check aligns a body with it before comparing, as the
+  Dart runtime does (tom_specs checksplit14).
 - A set rendition's pair note for an element the other document lacks reads
   `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The candidates sync, as the Dart runtime has it (1.41.0): a feature in the
