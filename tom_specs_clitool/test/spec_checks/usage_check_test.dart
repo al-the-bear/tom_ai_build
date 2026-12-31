@@ -252,6 +252,52 @@ void main() {
     );
   });
 
+  test('US-13: a glossary term names an entity\'s name as words read alike: '
+      'hyphens and punctuation as word breaks, case and runs of spaces '
+      'ignored; a headline and a term are never read as one phrase', () {
+    final doc = _load();
+    final g = _add(
+      doc,
+      'SBP/glossaryAndAbbreviations',
+      'GLENT-ENTR-LST',
+      'GLENT-ENTR-ORDER',
+    );
+    List<String> unnamed() => [
+      for (final w in checkUsage(somSpecModel, {'m': doc}).warnings)
+        if (w.code == 'entityWithoutGlossaryEntry') w.name,
+    ]..sort();
+    // Before the reading alike, `Order-line` named Order but not OrderLine.
+    doc.setFormField('$g/content', 'term', 'Order-line');
+    expect(unnamed(), ['Customer', 'Product']);
+    doc.setFormField('$g/content', 'term', 'ORDER  —  lines');
+    expect(unnamed(), ['Customer', 'Product']);
+    // The headline "Order" and the term "Line" do not make "order line".
+    doc.setHeadline(g, 'Order');
+    doc.setFormField('$g/content', 'term', 'Line');
+    expect(unnamed(), ['Customer', 'OrderLine', 'Product']);
+  });
+
+  test('US-14: a glossary term names an actor read alike: `Order-clerk` '
+      'names the actor ACT-01 Order Clerk', () {
+    final doc = _load();
+    final first = '$_actors/ACEN-ACTO-LST-1';
+    expect(doc.headline(first), contains('Order Clerk'));
+    final g = _add(
+      doc,
+      'SBP/glossaryAndAbbreviations',
+      'GLENT-ENTR-LST',
+      'GLENT-ENTR-CLERK',
+    );
+    List<String> unnamed() => [
+      for (final w in checkUsage(somSpecModel, {'m': doc}).warnings)
+        if (w.code == 'actorWithoutGlossaryEntry') w.path,
+    ];
+    doc.setFormField('$g/content', 'term', 'Clerk-order');
+    expect(unnamed(), contains(first));
+    doc.setFormField('$g/content', 'term', 'Order-clerk');
+    expect(unnamed(), isNot(contains(first)));
+  });
+
   test('US-11: a reviewed exception keeps a lead quiet; an unused one is '
       'reported', () {
     final doc = _load();

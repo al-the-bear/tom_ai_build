@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The usage check (`checkUsage`): a glossary term names an entity's name, its
+  name as words or an actor when both are read alike — case folded, hyphens
+  and other punctuation taken as word breaks, runs of spaces collapsed — so
+  `Long-running task` names `LongRunningTask`; an entry's headline, term and
+  acronym are each matched on their own (tom_specs checksplit13b).
+
 ## 1.42.0
 
 - A set rendition's pair note for an element the other document of the set

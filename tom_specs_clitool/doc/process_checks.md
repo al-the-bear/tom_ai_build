@@ -298,8 +298,8 @@ code is a warning, and a kind is read only when the set holds its registry.
 | `criterionUncited` | An acceptance criterion (`ACE`) of a requirement no test scenario (`TSSC`) or end-to-end design (`ETETS`) cites: `FR-12 AC-3`, lists (`FR-12 AC-1, AC-2 and AC-4`), ranges (`AC-1 to AC-5`, `AC-1 … AC-5`, `AC-1–AC-5`) and `` FR-12 `ACE-CRIT-3` ``; the requirement's number is the one its headline starts with, the criterion's the last of its id. Read only when the set holds a test scenario or design. |
 | `entityWithoutFunctionRow` | An entity (`DAENT`) no function-to-data row (`FNDMX.entityName`) names. |
 | `entityWithoutBusinessObject` | An entity no business object (`BJOEN`) names, in its headline or text. |
-| `entityWithoutGlossaryEntry` | An entity no glossary entry (`GLENT`: its headline, term or acronym) names, by its name or its name as words (`UserAccount`, `user account`); a plural counts. |
-| `actorWithoutGlossaryEntry` | An actor (`ACEN`) no glossary entry names: its headline without a leading number (`ACT-01` of `ACT-01 Order Clerk`), each part of an `A / B` title, a title without its `(detail)`. |
+| `entityWithoutGlossaryEntry` | An entity no glossary entry (`GLENT`: its headline, term or acronym, each on its own) names, by its name or its name as words (`UserAccount`, `user account`); a plural counts. Both sides are read alike: case folded, hyphens and other punctuation taken as word breaks, runs of spaces collapsed, so the term `Long-running task` names `LongRunningTask`. |
+| `actorWithoutGlossaryEntry` | An actor (`ACEN`) no glossary entry names: its headline without a leading number (`ACT-01` of `ACT-01 Order Clerk`), each part of an `A / B` title, a title without its `(detail)`; read alike as an entity's name is (`Order-clerk` names `ACT-01 Order Clerk`). |
 
 A reviewed lead goes into `<spec-root>/checks/usage_exceptions.yaml`, each
 with the warning's code, the entry (its section id or its name) and why it is
