@@ -64,6 +64,14 @@ const _depch12Id =
 /// the later release that needs an entry filed ahead of it.
 const _depch13Id =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.3/dependency-change.schema.json';
+
+/// The bundled `$id`s of the dependency changes 1.4 and the todo schema 1.4:
+/// 1.3 with the todo id pattern written without a lookahead, so every
+/// runtime's regex engine checks it (tom_specs 14_rcy2a).
+const _depch14Id =
+    'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json';
+const _todo14 =
+    'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.4/todo.schema.json';
 const _todo10 =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json';
 const _todo11 =
@@ -106,6 +114,17 @@ const Map<String, Map<String, Object?>> _contents = {
     'schema': _depch13Id,
     'shape': 'list',
     'itemKey': 'id',
+  },
+  'depch14': {
+    'mediaType': 'application/vnd.tom.tomspecs.dependency-changes+yaml',
+    'schema': _depch14Id,
+    'shape': 'list',
+    'itemKey': 'id',
+  },
+  'todos14': {
+    'mediaType': 'application/vnd.tom.conformance.todos+yaml',
+    'schema': _todo14,
+    'shape': 'map',
   },
   'pairs': {
     'mediaType': 'application/vnd.tom.conformance.pairs+yaml',
@@ -547,6 +566,18 @@ const _depchPlanning = '''
 /// A dependency change of dependency-change 1.3 filed ahead of the release
 /// that needs it: `spec.neededBy.release` names the later release, as
 /// `<product>@<version>` (a version alone names one of this product).
+/// Todos against the todo schema 1.4: ids starting with a letter and with a
+/// digit (then holding a letter); the case that drops the letter is refused.
+const _todos14Valid = '''
+todos:
+  - id: todo1_abc
+    description: An id starting with a letter.
+    status: not-started
+  - id: 1a_b
+    description: An id starting with a digit, holding a letter.
+    status: completed
+''';
+
 const _depchNextRelease = '''
 - id: DEP-2
   title: Audit stream in tom_core_server
@@ -808,6 +839,21 @@ List<Map<String, Object?>> embeddedCaseInputs() {
       'content': _contents['depch12'],
       'sectionId': 'DEPCH',
       'text': _depchNextRelease,
+    }),
+    c('check-valid-depch14', 'check', {
+      'content': _contents['depch14'],
+      'sectionId': 'DEPCH',
+      'text': _depchNextRelease,
+    }),
+    c('check-todo14-ids', 'check', {
+      'content': _contents['todos14'],
+      'sectionId': 'TODOS',
+      'text': _todos14Valid,
+    }),
+    c('check-todo14-id-without-letter', 'check', {
+      'content': _contents['todos14'],
+      'sectionId': 'TODOS',
+      'text': _todos14Valid.replaceAll('id: 1a_b', 'id: "123"'),
     }),
     c('check-valid-pairs', 'check', {
       'content': _contents['pairs'],
@@ -1144,6 +1190,8 @@ ${_depchCanonical.split('\n').map((l) => l.isEmpty ? '' : '        $l').join('\n
     c('resolve-bundled-depch', 'resolve', {'schema': depchId}),
     c('resolve-bundled-todo-1.0', 'resolve', {'schema': _todo10}),
     c('resolve-bundled-todo-1.1', 'resolve', {'schema': _todo11}),
+    c('resolve-bundled-todo-1.4', 'resolve', {'schema': _todo14}),
+    c('resolve-bundled-depch-1.4', 'resolve', {'schema': _depch14Id}),
     c('resolve-todo-2.0-not-found', 'resolve', {'schema': _todo20}),
     c('resolve-override', 'resolve', {'schema': _settingsId}),
     c('resolve-override-wins', 'resolve', {

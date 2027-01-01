@@ -1107,10 +1107,14 @@ log.
 
 The bundled schemas come from one source:
 [`tool/bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart)
-reads the published files of `tom_binaries/schemas` and writes
-`tom_som_dart_runtime/lib/src/spec_bundled_schemas.g.dart` and
-`tom_som_typescript_runtime/src/spec_bundled_schemas.ts`; a Dart test holds
-each bundled text byte-equal to its published file.
+reads the published files of `tom_binaries/schemas` (`change-report` 1.0 and
+1.1, `dependency-change` and `todo` 1.0 to 1.4) and writes the copies of the
+Dart, TypeScript, JavaScript, Python and Java runtimes
+(`spec_bundled_schemas.g.dart`, `.ts`, `.js`, `.py`, `SpecBundledSchemas.java`);
+a Dart test holds each bundled text byte-equal to its published file. The
+`todo` and `dependency-change` 1.4 are 1.3 with the todo id pattern written
+without a regex lookahead, which the engines of Go, Rust and C lack; the cases
+`check-todo14-*` and `resolve-bundled-*-1.4` check them.
 
 ##### …and the release checks (`tom_specs_model_rules.md` §2.7) — Dart and TypeScript
 

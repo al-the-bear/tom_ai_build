@@ -8793,6 +8793,37 @@ section-types:
     subsection-types:
       gsum:
         max-count: 1
+  embs:
+    prefix: EMBS
+    subsection-types:
+      emb-item:
+        max-count: infinite
+      emb-lost:
+        max-count: 1
+      emb-free:
+        max-count: 1
+  emb-item:
+    prefix: EMB_
+    format: yaml
+    content:
+      media-type: application/vnd.tom.conformance.golden+yaml
+      schema: embedded_schemas/golden/golden-list.schema.json
+      shape: list
+      item-key: id
+  emb-lost:
+    prefix: LOST
+    format: yaml
+    content:
+      media-type: application/vnd.tom.conformance.golden+yaml
+      schema: embedded_schemas/golden/missing.schema.json
+      shape: list
+  emb-free:
+    prefix: FREE
+    format: yaml
+    content:
+      media-type: application/vnd.tom.conformance.golden+yaml
+      schema: embedded_schemas/golden/golden-unsupported.schema.json
+      shape: list
 form-types:
   ref-form:
     fields:
@@ -8857,6 +8888,10 @@ document:
       optional: true
     note:
       section-type: note
+      optional: true
+      position: any
+    embs:
+      section-type: embs
       optional: true
       position: any
 ''';

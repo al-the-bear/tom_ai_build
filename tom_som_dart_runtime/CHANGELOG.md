@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.43.0
 
+- The bundled schemas gain `todo` 1.4 and `dependency-change` 1.4 (the todo
+  id pattern written without a regex lookahead), and the model names
+  dependency-change 1.4 for a release's dependency changes (tom_specs
+  14_rcy2a). The bundle is written by
+  `tom_som_conformance/tool/bundle_embedded_schemas.dart`.
 - The usage check (`checkUsage`): a glossary term names an entity's name, its
   name as words or an actor when both are read alike — case folded, hyphens
   and other punctuation taken as word breaks, runs of spaces collapsed — so

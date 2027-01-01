@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.51.0
 
 ### Removed
 
@@ -19,6 +19,11 @@
 ### Changed
 
 - On `tom_aibuild_base: ^0.61.0`.
+- On the model 1.31.1: a release's dependency changes name the
+  dependency-change schema 1.4 (the todo id pattern without a regex lookahead);
+  the bundled schemas carry `todo` and `dependency-change` 1.4, and the parity
+  register narrows the embedded, PRM and change-mark gaps to the runtimes that
+  still lack them (tom_specs 14_rcy2a, 14_rcy2).
 
 ## 0.50.0
 

@@ -102,18 +102,23 @@ CASE	25	check	check-depch12-has-no-needed-by-release
 F	embeddedSchema	1	$[0]: Property "description" is required.
 F	embeddedSchema	11	$[0].spec.neededBy: Additional property "release" is not allowed.
 F	embeddedSchema	11	$[0].spec.neededBy: Additional property "release" is not allowed.
-CASE	26	check	check-valid-pairs
-CASE	27	check	check-valid-map
-CASE	28	check	check-valid-value
-CASE	29	check	check-marks-in-text
-CASE	30	check	check-parse-error
+CASE	26	check	check-valid-depch14
+F	embeddedSchema	1	$[0]: Property "description" is required.
+CASE	27	check	check-todo14-ids
+CASE	28	check	check-todo14-id-without-letter
+F	embeddedSchema	5	$.todos[1].id: Text must match the pattern "^(?:[a-z][a-z0-9_äñößü-]*|[0-9][a-z0-9_äñößü-]*[a-zäñößü][a-z0-9_äñößü-]*)$".
+CASE	29	check	check-valid-pairs
+CASE	30	check	check-valid-map
+CASE	31	check	check-valid-value
+CASE	32	check	check-marks-in-text
+CASE	33	check	check-parse-error
 F	embeddedParse	8	-
-CASE	31	check	check-parse-key
+CASE	34	check	check-parse-key
 F	embeddedParse	8	map key 1 is not a string
-CASE	32	check	check-shape
+CASE	35	check	check-shape
 F	embeddedSchema	1	$: the value must be a list (shape: list), not a map
 F	embeddedSchema	1	$: Expected array; received object.
-CASE	33	check	check-schema-settings
+CASE	36	check	check-schema-settings
 F	embeddedSchema	1	$.mode: Value must be one of ["fast","safe"].
 F	embeddedSchema	2	$.retries: Number must be at most 9; received 12.
 F	embeddedSchema	3	$.label: Text must contain at least 1 Unicode character; received 0.
@@ -121,10 +126,10 @@ F	embeddedSchema	4	$.since: Text must be a valid "date" value.
 F	embeddedSchema	5	$.home: Text must be a valid "uri" value.
 F	embeddedSchema	7	$.flags: Array items must be unique; indexes 0 and 1 contain equal values.
 F	embeddedSchema	1	$: Additional property "extra" is not allowed.
-CASE	34	check	check-schema-settings-missing
+CASE	37	check	check-schema-settings-missing
 F	embeddedSchema	1	$: Property "mode" is required.
 F	embeddedSchema	1	$.retries: Number must be at least 0; received -1.
-CASE	35	check	check-schema-pairs
+CASE	38	check	check-schema-pairs
 F	embeddedSchema	1	$[0].key: Text must match the pattern "^P-[1-9][0-9]*$".
 F	embeddedSchema	2	$[0].kind: Value must equal "pair".
 F	embeddedSchema	3	$[0].values: Array must contain at least 1 item; received 0.
@@ -137,72 +142,72 @@ F	embeddedSchema	10	$[1].either: Value must match at least one of 2 schemas; non
 F	embeddedSchema	13	$[1].meta.count: Expected string; received integer.
 F	embeddedSchema	12	$[1].meta: Property name "Owner": Text must match the pattern "^[a-z]+$".
 F	embeddedSchema	16	$[2].meta: Object must contain at least 1 property; received 0.
-CASE	36	check	check-schema-pairs-empty
+CASE	39	check	check-schema-pairs-empty
 F	embeddedSchema	1	$: Array must contain at least 1 item; received 0.
-CASE	37	check	check-duplicate-key
+CASE	40	check	check-duplicate-key
 F	embeddedDuplicateKey	9	PAIRS#P-1: key P-1 repeats (lines 7 and 9)
-CASE	38	check	check-missing-item-key
+CASE	41	check	check-missing-item-key
 F	embeddedDuplicateKey	3	$[1]: the entry has no key
 F	embeddedDuplicateKey	4	$[2]: the entry has no key
 F	embeddedSchema	3	$[1]: Property "key" is required.
 F	embeddedSchema	4	$[2]: Expected object; received string.
-CASE	39	check	check-depch-invalid
+CASE	42	check	check-depch-invalid
 F	embeddedSchema	4	$[0].status: Value must be one of ["not-started","in-progress","blocked","completed","cancelled","decision-needed","failed","waiting-for-repeat","group","none"].
 F	embeddedSchema	1	$[0]: Additional property "extra" is not allowed.
 F	embeddedSchema	1	$[0].id: Text must match the pattern "^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$".
 F	embeddedSchema	1	$[0]: Property "spec" is required.
 F	embeddedSchema	6	$[0].item_types: Array must contain at least 1 item matching the "contains" schema; 0 matched.
-CASE	40	check	check-not-found
+CASE	43	check	check-not-found
 F	embeddedSchemaNotFound	-	the schema https://example.org/tom-som-conformance/missing/1.0/missing.schema.json is neither a readable path nor a known $id
-CASE	41	check	check-not-found-path
+CASE	44	check	check-not-found-path
 F	embeddedSchemaNotFound	-	the schema embedded_schemas/missing.schema.json is neither a readable path nor a known $id
-CASE	42	check	check-dangling-ref
+CASE	45	check	check-dangling-ref
 F	embeddedSchemaNotFound	-	the schema https://example.org/tom-som-conformance/dangling/1.0/dangling.schema.json refers to https://example.org/tom-som-conformance/gone/1.0/gone.schema.json, which is neither a readable path nor a known $id
-CASE	43	check	check-unsupported
+CASE	46	check	check-unsupported
 F	embeddedSchemaUnsupported	-	the schema keyword "patternProperties" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#)
 F	embeddedSchemaUnsupported	-	the schema keyword "maxLength" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#/properties/name)
 F	embeddedSchemaUnsupported	-	the schema keyword "format: email" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#/properties/mail)
 F	embeddedSchemaUnsupported	-	the schema keyword "items" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#/properties/tags)
-CASE	44	check	check-comments
+CASE	47	check	check-comments
 F	embeddedComments	7	the YAML block holds comments, which a canonical write drops; a remark belongs in a notes field
-CASE	45	check	check-override
+CASE	48	check	check-override
 F	embeddedSchema	1	$[0]: Property "override-marker" is required.
 F	embeddedSchema	15	$[1]: Property "override-marker" is required.
-CASE	46	setEmbedded	set-depch
+CASE	49	setEmbedded	set-depch
 TEXT	- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: "The session store calls back on expiry: tom_core gains it."\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6
-CASE	47	setEmbedded	set-unchanged
+CASE	50	setEmbedded	set-unchanged
 TEXT	- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: "The session store calls back on expiry: tom_core gains it."\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6
-CASE	48	setEmbedded	set-refused-schema
+CASE	51	setEmbedded	set-refused-schema
 REFUSED	embeddedSchema
 F	embeddedSchema	-	$.mode: Value must be one of ["fast","safe"].
 STORED	mode: safe
-CASE	49	setEmbedded	set-refused-parse
+CASE	52	setEmbedded	set-refused-parse
 REFUSED	embeddedParse
 F	embeddedParse	1	-
 STORED	mode: [unclosed
-CASE	50	setEmbedded	set-refused-duplicate
+CASE	53	setEmbedded	set-refused-duplicate
 REFUSED	embeddedDuplicateKey
 F	embeddedDuplicateKey	-	PAIRS#P-1: key P-1 repeats
 STORED	-
-CASE	51	setEmbedded	set-refused-not-found
+CASE	54	setEmbedded	set-refused-not-found
 REFUSED	embeddedSchemaNotFound
 F	embeddedSchemaNotFound	-	the schema https://example.org/tom-som-conformance/missing/1.0/missing.schema.json is neither a readable path nor a known $id
 STORED	-
-CASE	52	setEmbedded	set-unsupported-written
+CASE	55	setEmbedded	set-unsupported-written
 TEXT	name: ab\nx-extra: "y"
-CASE	53	setEmbedded	set-value-shape
+CASE	56	setEmbedded	set-value-shape
 TEXT	8
-CASE	54	embedded	embedded-read
+CASE	57	embedded	embedded-read
 VALUE	[{"key":"P-1","title":"First pair","kind":"pair","when":"2026-12-08","values":["one",2],"choice":"a","either":true,"meta":{"owner":"alice"}},{"key":"P-2","kind":"pair"}]
-CASE	55	embedded	embedded-parse-error
+CASE	58	embedded	embedded-parse-error
 ERROR	embeddedParse
-CASE	56	embedded	embedded-rendition-text
+CASE	59	embedded	embedded-rendition-text
 ERROR	embeddedMissing
-CASE	57	entry	entry-found
+CASE	60	entry	entry-found
 ENTRY	{"id":"DEP-2","title":"Session expiry callback","description":"The session store calls back on expiry: tom_core gains it.","status":"in-progress","item_types":["dependency-change"],"spec":{"provider":"PRV-PROV-2","form":"change","interface":"IIS/externalInterfaces/EIE-INTE-LST-7","neededBy":{"byImplementation":"phase6"}}}
-CASE	58	entry	entry-missing
+CASE	61	entry	entry-missing
 ENTRY	null
-CASE	59	validate	validate-document
+CASE	62	validate	validate-document
 E	EMB/count/content	embeddedMissing	-	false	the section holds 2 fenced yaml blocks; it must hold exactly one
 E	EMB/dangling/content	embeddedSchemaNotFound	-	false	the schema https://example.org/tom-som-conformance/dangling/1.0/dangling.schema.json refers to https://example.org/tom-som-conformance/gone/1.0/gone.schema.json, which is neither a readable path nor a known $id
 E	EMB/odd/content	embeddedSchemaUnsupported	-	false	the schema keyword "patternProperties" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#)
@@ -211,69 +216,69 @@ E	EMB/pairs/content	embeddedDuplicateKey	3	false	PAIRS#P-1: key P-1 repeats (lin
 E	EMB/settings/content	embeddedComments	1	true	the YAML block holds comments, which a canonical write drops; a remark belongs in a notes field
 E	EMB/settings/content	embeddedSchema	1	false	$.mode: Value must be one of ["fast","safe"].
 E	EMB/unknown/content	embeddedParse	1	false	-
-CASE	60	validate	validate-rendition-block
+CASE	63	validate	validate-rendition-block
 E	EMB/count/content	embeddedSchema	2	false	$: Number must be at least 0; received -1.
-CASE	61	yaml	yaml-structure
+CASE	64	yaml	yaml-structure
 C	EMB/NTS	Some notes.
 C	EMB/count/content	42
 C	EMB/deps/content	- id: DEP-2\n  title: Session expiry callback\n  description: "The session store calls back on expiry: tom_core gains it."\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6
 C	EMB/pairs/content	- key: P-1\n  kind: pair
 C	EMB/settings/content	mode: safe\nretries: 3
 ENCODED	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  EMB EmbeddedDemo:\n    NTS notes: |2-\n      Some notes.\n    DEPCH deps:\n      content:\n        - id: DEP-2\n          title: Session expiry callback\n          description: "The session store calls back on expiry: tom_core gains it."\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/EIE-INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    PAIRS pairs:\n      headline: |2-\n        The pairs\n      content:\n        - key: P-1\n          kind: pair\n    SET settings:\n      content:\n        mode: safe\n        retries: 3\n    CNT count:\n      content: 42\n
-CASE	62	markdown	markdown-read
+CASE	65	markdown	markdown-read
 C	EMB/count/content	7
 C	EMB/deps/content	- id: DEP-1   # kept as written\n  title: x
 C	EMB/settings/content	The settings follow.\n\n```yaml\nmode: safe\n```
 EXPORTED	<!-- docspec: embedded-demo/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[EMB]--> <a id="EMB"></a> Embedded Demo\n\n## <!--[DEPCH]--> <a id="DEPCH"></a> Dependency Changes Demo\n\n```yaml\n- id: DEP-1   # kept as written\n  title: x\n```\n\n## <!--[SET]--> <a id="SET"></a> Settings\n\nThe settings follow.\n\n```yaml\nmode: safe\n```\n\n## <!--[CNT]--> <a id="CNT"></a> Count\n\n```yaml\n7\n```\n
-CASE	63	yamlMarkdown	yaml-markdown-yaml
+CASE	66	yamlMarkdown	yaml-markdown-yaml
 MARKDOWN	<!-- docspec: embedded-demo/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[EMB]--> <a id="EMB"></a> Embedded Demo\n\n## <!--[DEPCH]--> <a id="DEPCH"></a> Deps\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: "The session store calls back on expiry: tom_core gains it."\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6\n```\n\n## <!--[SET]--> <a id="SET"></a> Settings\n\n````yaml\nmode: safe\nnote: |-\n  ```dart\n  code in a string\n  ```\n````\n
 YAML	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: "1.0"\ndocument:\n  EMB EmbeddedDemo:\n    DEPCH deps:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core_server\n          description: The export endpoint our tenant export calls.\n          status: not-started\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: IIS/externalInterfaces/EIE-INTE-LST-4\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              byContract: phase4\n        - id: DEP-2\n          title: Session expiry callback\n          description: "The session store calls back on expiry: tom_core gains it."\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/EIE-INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    SET settings:\n      content:\n        mode: safe\n        note: |-\n          ```dart\n          code in a string\n          ```\n
 UNCHANGED	true
-CASE	64	docspecs	docspecs-valid
-CASE	65	docspecs	docspecs-missing-none
+CASE	67	docspecs	docspecs-valid
+CASE	68	docspecs	docspecs-missing-none
 V	embeddedMissing	SET	4	false	the section holds no fenced yaml block
-CASE	66	docspecs	docspecs-missing-two
+CASE	69	docspecs	docspecs-missing-two
 V	embeddedMissing	SET	4	false	the section holds 2 fenced yaml blocks; it must hold exactly one
-CASE	67	docspecs	docspecs-missing-beside
+CASE	70	docspecs	docspecs-missing-beside
 V	embeddedMissing	SET	4	false	the section holds text beside its fenced yaml block; it must hold the block alone
-CASE	68	docspecs	docspecs-never-closed
+CASE	71	docspecs	docspecs-never-closed
 V	embeddedMissing	SET	4	false	the fenced block opened on line 6 is never closed
-CASE	69	docspecs	docspecs-parse-error
+CASE	72	docspecs	docspecs-parse-error
 V	embeddedParse	SET	8	false	-
-CASE	70	docspecs	docspecs-parse-key
+CASE	73	docspecs	docspecs-parse-key
 V	embeddedParse	SET	8	false	map key 1 is not a string
-CASE	71	docspecs	docspecs-schema-error
+CASE	74	docspecs	docspecs-schema-error
 V	embeddedSchema	PAIRS	9	false	$[1]: Property "kind" is required.
 V	embeddedSchema	PAIRS	10	false	$[1].values[1]: Expected string or integer; received boolean.
-CASE	72	docspecs	docspecs-shape
+CASE	75	docspecs	docspecs-shape
 V	embeddedSchema	DEPCH	7	false	$: the value must be a list (shape: list), not a map
 V	embeddedSchema	DEPCH	7	false	$: Expected array; received object.
-CASE	73	docspecs	docspecs-duplicate-key
+CASE	76	docspecs	docspecs-duplicate-key
 V	embeddedDuplicateKey	PAIRS	9	false	PAIRS#P-1: key P-1 repeats (lines 7 and 9)
-CASE	74	docspecs	docspecs-missing-item-key
+CASE	77	docspecs	docspecs-missing-item-key
 V	embeddedDuplicateKey	PAIRS	9	false	$[1]: the entry has no key
 V	embeddedSchema	PAIRS	9	false	$[1]: Property "key" is required.
-CASE	75	docspecs	docspecs-not-found
+CASE	78	docspecs	docspecs-not-found
 V	embeddedSchema	SET	7	false	$.mode: Value must be one of ["fast","safe"].
 V	embeddedSchemaNotFound	UNK	10	false	the schema https://example.org/tom-som-conformance/missing/1.0/missing.schema.json is neither a readable path nor a known $id
-CASE	76	docspecs	docspecs-comments
+CASE	79	docspecs	docspecs-comments
 V	embeddedComments	SET	7	true	the YAML block holds comments, which a canonical write drops; a remark belongs in a notes field
-CASE	77	docspecs	docspecs-path-schema
+CASE	80	docspecs	docspecs-path-schema
 V	embeddedSchema	CNT	7	false	$: Number must be at least 0; received -3.
-CASE	78	docspecs	docspecs-unsupported
+CASE	81	docspecs	docspecs-unsupported
 V	embeddedSchemaUnsupported	ODD	4	false	the schema keyword "patternProperties" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#)
 V	embeddedSchemaUnsupported	ODD	4	false	the schema keyword "maxLength" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#/properties/name)
-CASE	79	docspecsSchema	docspecs-schema-content-without-yaml
+CASE	82	docspecsSchema	docspecs-schema-content-without-yaml
 ERROR	Section type 'x': a content: block is allowed only with 'format: yaml'
-CASE	80	docspecsSchema	docspecs-schema-unknown-key
+CASE	83	docspecsSchema	docspecs-schema-unknown-key
 ERROR	Section type 'x': content: unknown key 'schemas' (known: media-type, schema, shape, item-key)
-CASE	81	docspecsSchema	docspecs-schema-item-key-without-list
+CASE	84	docspecsSchema	docspecs-schema-item-key-without-list
 ERROR	Section type 'x': content: 'item-key' is allowed only with 'shape: list'
-CASE	82	docspecsSchema	docspecs-schema-missing-schema
+CASE	85	docspecsSchema	docspecs-schema-missing-schema
 ERROR	Section type 'x': content: 'schema' is required and must be a string
-CASE	83	docspecsSchema	docspecs-schema-bad-shape
+CASE	86	docspecsSchema	docspecs-schema-bad-shape
 ERROR	Section type 'x': content: shape 'table' is not one of list, map, value
-CASE	84	boundWrite	bound-writes
+CASE	87	boundWrite	bound-writes
 W	0	TEXT	- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: "The session store calls back on expiry: tom_core gains it."\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6
 W	1	REFUSED	embeddedSchema	$[0]: Property "description" is required.
 W	2	REFUSED	embeddedParse	-
@@ -284,42 +289,46 @@ W	6	REFUSED	embeddedParse	the value is a section body, not YAML
 W	7	REFUSED	embeddedParse	a review mark stands outside a text value of the YAML; the value cannot be written canonically
 W	8	TEXT	free: text [
 W	9	TEXT	-
-CASE	85	review	review-acceptAll
+CASE	88	review	review-acceptAll
 APPLIED	EMB/NTS
 APPLIED	EMB/pairs/content
 REFUSED	EMB/settings/content	embeddedSchema	$.mode: Value must be one of ["fast","safe"].
 C	EMB/NTS	An added word.
 C	EMB/pairs/content	- key: P-1\n  title: An added word\n  kind: pair
 C	EMB/settings/content	mode: {~~safe~>slow~~}\nretries: 3
-CASE	86	review	review-rejectAll
+CASE	89	review	review-rejectAll
 APPLIED	EMB/NTS
 APPLIED	EMB/pairs/content
 APPLIED	EMB/settings/content
 C	EMB/NTS	An word.
 C	EMB/pairs/content	- key: P-1\n  title: An word\n  kind: pair
 C	EMB/settings/content	mode: safe\nretries: 3
-CASE	87	review	review-removeAll
+CASE	90	review	review-removeAll
 APPLIED	EMB/NTS
 APPLIED	EMB/pairs/content
 REFUSED	EMB/settings/content	embeddedSchema	$.mode: Value must be one of ["fast","safe"].
 C	EMB/NTS	An added word.
 C	EMB/pairs/content	- key: P-1\n  title: An added word\n  kind: pair
 C	EMB/settings/content	mode: {~~safe~>slow~~}\nretries: 3
-CASE	88	resolve	resolve-bundled-depch
+CASE	91	resolve	resolve-bundled-depch
 FOUND	true	bundled	https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json	-
-CASE	89	resolve	resolve-bundled-todo-1.0
+CASE	92	resolve	resolve-bundled-todo-1.0
 FOUND	true	bundled	https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json	-
-CASE	90	resolve	resolve-bundled-todo-1.1
+CASE	93	resolve	resolve-bundled-todo-1.1
 FOUND	true	bundled	https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.1/todo.schema.json	-
-CASE	91	resolve	resolve-todo-2.0-not-found
+CASE	94	resolve	resolve-bundled-todo-1.4
+FOUND	true	bundled	https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.4/todo.schema.json	-
+CASE	95	resolve	resolve-bundled-depch-1.4
+FOUND	true	bundled	https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json	-
+CASE	96	resolve	resolve-todo-2.0-not-found
 FOUND	false	-	-	-
-CASE	92	resolve	resolve-override
+CASE	97	resolve	resolve-override
 FOUND	true	override	https://example.org/tom-som-conformance/settings/1.0/settings.schema.json	embedded_schemas/settings/1.0/settings.schema.json
-CASE	93	resolve	resolve-override-wins
+CASE	98	resolve	resolve-override-wins
 FOUND	true	override	https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json	embedded_override/dependency-change/1.0/dependency-change.schema.json
-CASE	94	resolve	resolve-override-id-mismatch
+CASE	99	resolve	resolve-override-id-mismatch
 FOUND	false	-	-	-
-CASE	95	resolve	resolve-path
+CASE	100	resolve	resolve-path
 FOUND	true	path	-	embedded_schemas/count.schema.json
-CASE	96	resolve	resolve-path-missing
+CASE	101	resolve	resolve-path-missing
 FOUND	false	-	-	-

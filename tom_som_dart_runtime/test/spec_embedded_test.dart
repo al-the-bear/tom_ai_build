@@ -38,7 +38,7 @@ void main() {
   group('the bundled schemas', () {
     test('cover the dependency changes and the todo schemas', () {
       expect(SpecSchemaResolver.bundledIds, contains(depchId));
-      expect(SpecSchemaResolver.bundledIds, hasLength(10));
+      expect(SpecSchemaResolver.bundledIds, hasLength(12));
     });
 
     test(
@@ -63,6 +63,78 @@ void main() {
           : 'the tom_binaries checkout (../../../tom_binaries/schemas) is not '
                 'reachable — the published files are compared only beside it',
     );
+  });
+
+  group('the todo id pattern', () {
+    // todo 1.4 writes the id pattern of todo 1.0–1.3 without its lookahead,
+    // so regex engines without lookaround (Go, Rust, C) check it natively;
+    // the two must accept exactly the same ids (tom_specs 14_rcy2a).
+    Set<String> patterns(String version) {
+      final schema =
+          jsonDecode(
+                specBundledJsonSchemas['https://raw.githubusercontent.com/'
+                    'al-the-bear/tom_binaries/main/schemas/todo/$version/'
+                    'todo.schema.json']!,
+              )
+              as Map<String, dynamic>;
+      final found = <String>{};
+      void walk(Object? node) {
+        if (node is Map) {
+          final p = node['pattern'];
+          if (p is String) found.add(p);
+          node.values.forEach(walk);
+        } else if (node is List) {
+          node.forEach(walk);
+        }
+      }
+
+      walk(schema);
+      return found;
+    }
+
+    // The one pattern 1.4 rewrote: the patterns of 1.3 and 1.4 differ in
+    // exactly it.
+    final before = patterns('1.3');
+    final after = patterns('1.4');
+
+    test('1.4 has no lookahead and accepts exactly the ids 1.3 accepts', () {
+      final removed = before.difference(after);
+      final added = after.difference(before);
+      expect(removed, hasLength(1));
+      expect(added, hasLength(1));
+      expect(removed.single, contains('(?='));
+      expect(after.where(RegExp(r'\(\?[=!<]').hasMatch), isEmpty);
+      final old = RegExp(removed.single);
+      final now = RegExp(added.single);
+      const alphabet = ['a', '9', '_', '-', 'ä', 'Ä', 'Z', ' ', '.'];
+      var checked = 0;
+      void check(String s) {
+        checked++;
+        expect(now.hasMatch(s), old.hasMatch(s), reason: 'id "$s"');
+      }
+
+      var layer = [''];
+      for (var length = 0; length <= 5; length++) {
+        layer.forEach(check);
+        layer = [
+          for (final s in layer)
+            for (final c in alphabet) '$s$c',
+        ];
+      }
+      for (final id in [
+        'todo1_abc',
+        '14_rcy2a_baaj-todo-schema-without-lookahead',
+        'x',
+        '123',
+        '1a',
+        '_a',
+        'A1',
+        'a_äñößü',
+      ]) {
+        check(id);
+      }
+      expect(checked, greaterThan(60000));
+    });
   });
 
   group('the content definition', () {

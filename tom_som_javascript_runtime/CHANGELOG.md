@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.32.0
+## Unreleased
+
+- The bundled schemas gain `todo` 1.4 and `dependency-change` 1.4 (the todo
+  id pattern written without a regex lookahead), and the model names
+  dependency-change 1.4 for a release's dependency changes (tom_specs
+  14_rcy2a). The bundle is written by
+  `tom_som_conformance/tool/bundle_embedded_schemas.dart`.
+
+## 1.31.1
 
 - Embedded sections, the SOM side (SOM §11.3 rule 7, SOM §12.3 rule 8), as
   the Dart and TypeScript runtimes have it: `SpecDocument.embedded` /

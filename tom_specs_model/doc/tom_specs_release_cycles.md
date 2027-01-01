@@ -1076,7 +1076,7 @@ The stage plan names the features of the next releases. Their dependency
 changes are filed during the current release, at the latest in its Phase 4, when
 its own specification is settled. They are written into the current `PRM` with
 the next release as the one that needs them (`spec.neededBy.release`, its
-version or `<product>@<version>`; dependency-change schema 1.3), and the next
+version or `<product>@<version>`; dependency-change schema 1.3 and later), and the next
 release's folder takes them over when it is created, as its own entries
 without that key. Until then they are filed like the others, but count for
 the next release's dependency gate rather than this one's, and their todos

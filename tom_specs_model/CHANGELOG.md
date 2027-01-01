@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.31.1
+
+- The release document's dependency changes (`DEPCH`) name the
+  dependency-change schema 1.4, which references the todo schema 1.4: the
+  same schemas as 1.3, the todo id pattern written without a regex lookahead
+  so every runtime's engine (Go, Rust and C included) checks it natively. The
+  schema source `schemas/dependency-change/1.4/` (tom_specs 14_rcy2a).
+
 ## 1.31.0
 
 - A deferred scope item (`DFSCP`) names the feature of the register it is,

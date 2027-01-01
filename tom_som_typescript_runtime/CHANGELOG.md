@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The bundled schemas gain `todo` 1.4 and `dependency-change` 1.4 (the todo
+  id pattern written without a regex lookahead), and the model names
+  dependency-change 1.4 for a release's dependency changes (tom_specs
+  14_rcy2a). The bundle is written by
+  `tom_som_conformance/tool/bundle_embedded_schemas.dart`.
 - The interface extract (`sectionExtract`) drops only the trailing items a
   list does not keep, so an item of a scalar list keeps the position its path
   names; `alignExtract` places an older extract's item back by its section id,
