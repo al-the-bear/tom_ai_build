@@ -58,8 +58,8 @@ conformance:
     review_form_cases.json: [dart, typescript]
 
 # buildkit :regenerate: the embedded sections' JSON Schemas bundled into this
-# runtime and the TypeScript, JavaScript, Python and Java ones, from the published files of the tom_binaries
-# clone (schemas/<id>/<version>/<id>.schema.json). tom_binaries is another
+# runtime and the TypeScript, JavaScript, Python, Java and C++ ones, from the
+# published files of the tom_binaries clone (schemas/<id>/<version>/<id>.schema.json). tom_binaries is another
 # repository, so its files are no input of the step: after a schema is
 # published there, run `buildkit -p tom_som_dart_runtime :regenerate --only
 # embedded-schemas --force`; test/spec_bundled_schemas_test.dart holds the
@@ -68,7 +68,7 @@ regenerate:
   embedded-schemas:
     kind: schemas
     inputs: [../tom_som_conformance/tool/bundle_embedded_schemas.dart]
-    outputs: [lib/src/spec_bundled_schemas.g.dart, ../tom_som_typescript_runtime/src/spec_bundled_schemas.ts, ../tom_som_javascript_runtime/tom_som_runtime/spec_bundled_schemas.js, ../tom_som_python_runtime/tom_som_runtime/spec_bundled_schemas.py, ../tom_som_java_runtime/src/tom_som_runtime/SpecBundledSchemas.java]
+    outputs: [lib/src/spec_bundled_schemas.g.dart, ../tom_som_typescript_runtime/src/spec_bundled_schemas.ts, ../tom_som_javascript_runtime/tom_som_runtime/spec_bundled_schemas.js, ../tom_som_python_runtime/tom_som_runtime/spec_bundled_schemas.py, ../tom_som_java_runtime/src/tom_som_runtime/SpecBundledSchemas.java, ../tom_som_cpp_runtime/src/spec_bundled_schemas.cpp]
     command: [dart, ../tom_som_conformance/tool/bundle_embedded_schemas.dart]
 
 checks:
