@@ -4,6 +4,7 @@
  */
 
 import { CorpusWalkConcept } from './concepts/corpusWalk';
+import { QuestTreeConcept } from './concepts/questTree';
 import { FleetConcept } from './concepts/fleet';
 import { journalConcepts } from './concepts/journals';
 import { recordConcepts } from './concepts/records';
@@ -12,6 +13,7 @@ import { ConceptImplementation } from './runner';
 
 export * from './caseTable';
 export * from './concepts/corpusWalk';
+export * from './concepts/questTree';
 export * from './concepts/fleet';
 export * from './concepts/journals';
 export * from './concepts/records';
@@ -20,7 +22,7 @@ export * from './runner';
 
 /**
  * The concept implementations of the TypeScript side, by concept: the pilot `fleet`, the POM records and journals on the generated model, `todo` and
- * `todo_corpus_walk` on tom_aiom_ts_api; the others come with the API's later modules. The cases of a concept missing here, or of
+ * `todo_corpus_walk` and `todo_quest_tree` on tom_aiom_ts_api; the others come with the API's later modules. The cases of a concept missing here, or of
  * an operation its implementation does not run yet, are reported skipped.
  */
 export function tsConceptImplementations(): ReadonlyMap<string, ConceptImplementation> {
@@ -30,5 +32,6 @@ export function tsConceptImplementations(): ReadonlyMap<string, ConceptImplement
         ...journalConcepts(),
         ['todo', new TodoConcept()],
         ['todo_corpus_walk', new CorpusWalkConcept()],
+        ['todo_quest_tree', new QuestTreeConcept()],
     ]);
 }

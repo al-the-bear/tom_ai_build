@@ -1,0 +1,134 @@
+{
+  "lookups": [
+    {
+      "quest": "qa",
+      "id": "a1",
+      "found": {
+        "quest": "qa",
+        "id": "a1",
+        "file": "todos.qa.todo.yaml",
+        "ref": null
+      },
+      "record": {
+        "quest": "qa",
+        "id": "a1",
+        "file": "todos.qa.todo.yaml"
+      }
+    },
+    {
+      "quest": "qa",
+      "id": "qb/b2",
+      "found": {
+        "quest": "qb",
+        "id": "b2",
+        "file": "todos.qb.todo.yaml",
+        "ref": null
+      },
+      "record": {
+        "quest": "qb",
+        "id": "b2",
+        "file": "todos.qb.todo.yaml"
+      }
+    },
+    {
+      "quest": "qa",
+      "id": "old1",
+      "found": {
+        "quest": "qa",
+        "id": "old1",
+        "file": "todos-archived.qa.todo.yaml",
+        "ref": null
+      },
+      "record": {
+        "quest": "qa",
+        "id": "old1",
+        "file": "todos-archived.qa.todo.yaml"
+      }
+    },
+    {
+      "quest": "qa",
+      "id": "p1",
+      "found": {
+        "quest": "qa",
+        "id": "p1",
+        "file": "todos.qa.todo.yaml",
+        "ref": "qb/b1"
+      },
+      "record": {
+        "quest": "qb",
+        "id": "b1",
+        "file": "todos.qb.todo.yaml"
+      }
+    },
+    {
+      "quest": "qa",
+      "id": "p2",
+      "found": {
+        "quest": "qa",
+        "id": "p2",
+        "file": "todos.qa.todo.yaml",
+        "ref": "qa/p3"
+      },
+      "record": {
+        "quest": "qb",
+        "id": "b1",
+        "file": "todos.qb.todo.yaml"
+      }
+    },
+    {
+      "quest": "qa",
+      "id": "qb/pb",
+      "found": {
+        "quest": "qb",
+        "id": "pb",
+        "file": "todos.qb.todo.yaml",
+        "ref": "qb/b2"
+      },
+      "record": {
+        "quest": "qb",
+        "id": "b2",
+        "file": "todos.qb.todo.yaml"
+      }
+    },
+    {
+      "quest": "qa",
+      "id": "gone",
+      "found": {
+        "quest": "qa",
+        "id": "gone",
+        "file": "todos.qa.todo.yaml",
+        "ref": "qb/nothing"
+      },
+      "record": null
+    },
+    {
+      "quest": "qa",
+      "id": "l1",
+      "found": {
+        "quest": "qa",
+        "id": "l1",
+        "file": "todos.qa.todo.yaml",
+        "ref": "qa/l2"
+      },
+      "record": null
+    },
+    {
+      "quest": "qa",
+      "id": "nothing",
+      "found": null,
+      "record": null
+    },
+    {
+      "quest": "qa",
+      "id": "qb/nothing",
+      "found": null,
+      "record": null
+    },
+    {
+      "quest": "qa",
+      "id": "qa/a1",
+      "found": null,
+      "record": null
+    }
+  ]
+}

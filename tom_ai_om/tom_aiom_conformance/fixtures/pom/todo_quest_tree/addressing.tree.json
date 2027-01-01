@@ -1,0 +1,53 @@
+{
+  "files": {
+    "_ai/quests/qa/todos.qa.todo.yaml": "todos:\n  - id: a1\n    title: a1\n    status: not-started\n    description: Do a1.\n  - id: p1\n    ref: qb/b1\n  - id: p2\n    ref: qa/p3\n  - id: p3\n    ref: qb/b1\n  - id: gone\n    ref: qb/nothing\n  - id: l1\n    ref: qa/l2\n  - id: l2\n    ref: qa/l1\n",
+    "_ai/quests/qa/todos-archived.qa.todo.yaml": "todos:\n  - id: old1\n    title: old1\n    status: not-started\n    description: Do old1.\n",
+    "_ai/quests/qb/todos.qb.todo.yaml": "todos:\n  - id: b1\n    title: b1\n    status: not-started\n    description: Do b1.\n  - id: b2\n    title: b2\n    status: not-started\n    description: Do b2.\n  - id: pb\n    ref: qb/b2\n"
+  },
+  "lookups": [
+    {
+      "quest": "qa",
+      "id": "a1"
+    },
+    {
+      "quest": "qa",
+      "id": "qb/b2"
+    },
+    {
+      "quest": "qa",
+      "id": "old1"
+    },
+    {
+      "quest": "qa",
+      "id": "p1"
+    },
+    {
+      "quest": "qa",
+      "id": "p2"
+    },
+    {
+      "quest": "qa",
+      "id": "qb/pb"
+    },
+    {
+      "quest": "qa",
+      "id": "gone"
+    },
+    {
+      "quest": "qa",
+      "id": "l1"
+    },
+    {
+      "quest": "qa",
+      "id": "nothing"
+    },
+    {
+      "quest": "qa",
+      "id": "qb/nothing"
+    },
+    {
+      "quest": "qa",
+      "id": "qa/a1"
+    }
+  ]
+}

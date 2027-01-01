@@ -461,6 +461,58 @@ export interface TodoResolution {
     readonly problem: TodoProblem | null;
 }
 
+// ── Addressing a todo from a quest ──────────────────────────────────────────────────────────────────────────────
+
+/** Every sibling: a todo is found in a live file first, then in an archived, then in a deleted one. */
+const EVERY_SIBLING: readonly TodoSibling[] = ['live', 'archived', 'deleted'];
+
+/**
+ * The todo [id] names when it is `<quest>/<id>` of another quest than [quest] (a member of another quest's group, as
+ * a walk in [quest] runs it): that quest and id; null for an id of [quest] itself.
+ */
+export function qualifiedTodoAddress(quest: string, id: string): { quest: string; id: string } | null {
+    const slash = id.indexOf('/');
+    if (slash <= 0) return null;
+    const other = id.slice(0, slash);
+    const bare = id.slice(slash + 1);
+    return other !== quest && bare !== '' && !bare.includes('/') ? { quest: other, id: bare } : null;
+}
+
+/** A todo found from a quest: the quest it lies in and its entry. */
+export interface QuestTodoHit {
+    readonly quest: string;
+    readonly hit: TodoHit;
+}
+
+/**
+ * Todo [id] as [quest] addresses it: its own id in [quest], or `<quest>/<id>` of another quest (read in that quest);
+ * a live file first, then an archived, then a deleted one (a retired todo is still found). The entry as its file
+ * holds it (a reference entry is not followed: {@link resolveQuestTodo}); null when there is none.
+ */
+export function findQuestTodo(context: PomContext, quest: string, id: string): QuestTodoHit | null {
+    const address = qualifiedTodoAddress(quest, id) ?? { quest, id };
+    const hit = readQuestTodos(context, address.quest, { siblings: EVERY_SIBLING }).find(address.quest, address.id);
+    return hit === null ? null : { quest: address.quest, hit };
+}
+
+/**
+ * The record todo [id] of [quest] stands for ({@link findQuestTodo}): the todo itself, or — a reference entry — the
+ * record its `ref` names, followed through further reference entries and across quests. Null when there is no such
+ * todo, a reference names nothing, or the references loop.
+ */
+export function resolveQuestTodo(context: PomContext, quest: string, id: string): QuestTodoHit | null {
+    let current = findQuestTodo(context, quest, id);
+    const seen = new Set<string>();
+    while (current !== null && current.hit.entry.ref !== null) {
+        const ref = current.hit.entry.ref;
+        if (seen.has(ref)) return null;
+        seen.add(ref);
+        const slash = ref.indexOf('/');
+        current = slash < 0 ? findQuestTodo(context, current.quest, ref) : findQuestTodo(context, ref.slice(0, slash), ref.slice(slash + 1));
+    }
+    return current;
+}
+
 /** The todo files of [quest]'s folder (live files by default; `options` takes siblings and kinds). */
 export function readQuestTodos(context: PomContext, quest: string, options: TodoReadOptions = {}): TodoCorpus {
     const files = todoFilesIn(questFolder(context, quest))

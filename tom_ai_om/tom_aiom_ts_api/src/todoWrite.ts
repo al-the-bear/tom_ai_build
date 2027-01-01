@@ -14,7 +14,7 @@ import * as path from 'path';
 import { AiomFormatError, TodoRecord } from 'tom_aiom_ts';
 
 import { PomContext, resolvePomPath } from './context';
-import { readQuestTodos, todoFileNameOf } from './todoRead';
+import { findQuestTodo, readQuestTodos, resolveQuestTodo, todoFileNameOf } from './todoRead';
 import { plainEquals, TodoText, TodoTextFormatError, todoItemMap } from './todoText';
 import { yamlLeadingSchemaRefOf, yamlScalar } from './yamlLines';
 import { BlockingCache, BlockingChange, sharedBlockingCache, syncBlockingAfterWrite } from './todoBlocking';
@@ -333,6 +333,27 @@ export function updateTodo(
         return e !== null && plainEquals(todoItemMap(e.raw), todoItemMap(edited));
     }, options);
     return finish(done, before, todoItemMap(edited), options);
+}
+
+/**
+ * Updates todo [id] as [quest] addresses it ({@link resolveQuestTodo}): its own todo, a reference entry's record, or
+ * `<quest>/<id>` of another quest — the record is written, in the file and quest it lies in ({@link updateTodo}).
+ * Refused `notFound` when there is no such todo or a reference does not resolve.
+ */
+export function updateQuestTodo(
+    context: PomContext,
+    quest: string,
+    id: string,
+    changes: Readonly<Record<string, unknown>>,
+    options: TodoWriteOptions & { readonly expected?: Readonly<Record<string, unknown>> } = {},
+): TodoWriteResult {
+    const record = resolveQuestTodo(context, quest, id);
+    if (record === null) {
+        return findQuestTodo(context, quest, id) === null
+            ? refused('notFound', `quest ${quest} has no todo ${id}`)
+            : refused('notFound', `${quest}/${id} is a reference entry whose record does not resolve: nothing written`);
+    }
+    return updateTodo(context, record.hit.file.path, record.hit.entry.id, changes, options);
 }
 
 /**

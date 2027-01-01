@@ -1,0 +1,77 @@
+{
+  "formatVersion": 1,
+  "model": "pom",
+  "concept": "todo_quest_tree",
+  "cases": [
+    {
+      "id": "todo-quest-tree-read-addressing",
+      "op": "read",
+      "fixture": "pom/todo_quest_tree/addressing.tree.json",
+      "expected": "pom/todo_quest_tree/addressing.lookups.json",
+      "description": "a todo addressed from quest qa: its own id, `<quest>/<id>` of another quest read there, an archived todo, a reference entry found as itself and resolved to its record across quests and through a chain, a qualified reference entry of another quest followed there; a broken and a looping reference resolve to nothing; an unknown id, and the own quest qualified, find nothing (main's fdc292bd, the extension's qualifiedTodoOfOtherQuest)"
+    },
+    {
+      "id": "todo-quest-tree-update-qualified",
+      "op": "edit",
+      "fixture": "pom/todo_quest_tree/addressing.tree.json",
+      "edits": [
+        {
+          "op": "update",
+          "path": "",
+          "value": {
+            "quest": "qa",
+            "id": "qb/b2",
+            "changes": {
+              "status": "completed"
+            }
+          }
+        },
+        {
+          "op": "update",
+          "path": "",
+          "value": {
+            "quest": "qa",
+            "id": "p1",
+            "changes": {
+              "notes": "Through the reference."
+            }
+          }
+        }
+      ],
+      "expected": "pom/todo_quest_tree/addressing.updated.tree.json",
+      "description": "an update of `<quest>/<id>` of another quest writes the todo in its own quest's file; an update of a reference entry writes its record, the entry keeping only id and ref"
+    },
+    {
+      "id": "todo-quest-tree-blocking-reference",
+      "op": "edit",
+      "fixture": "pom/todo_quest_tree/reference-blocking.tree.json",
+      "edits": [
+        {
+          "op": "update",
+          "path": "",
+          "value": {
+            "quest": "qa",
+            "id": "x1",
+            "changes": {
+              "blocked_by": [
+                "p1"
+              ]
+            }
+          }
+        }
+      ],
+      "expected": "pom/todo_quest_tree/reference-blocking.blocked.tree.json",
+      "description": "blkref1: a blocked_by naming a reference entry puts the blocking on the record it names (qb/p1 blocking qa/x1, right after its own blocked_by); the stray blocking on the reference entry is removed when the sync touches it"
+    },
+    {
+      "id": "todo-quest-tree-reject-not-json",
+      "op": "reject",
+      "fixture": "pom/todo_quest_tree/reject-not-json.tree.json",
+      "error": {
+        "code": "parse",
+        "path": ""
+      },
+      "description": "a tree description that is no JSON"
+    }
+  ]
+}

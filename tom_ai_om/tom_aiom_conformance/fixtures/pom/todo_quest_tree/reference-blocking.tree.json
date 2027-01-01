@@ -1,0 +1,7 @@
+{
+  "files": {
+    "_ai/quests/qa/todos.qa.todo.yaml": "todos:\n  - id: p1\n    ref: qb/p1\n    blocking:\n      - x1\n  - id: x1\n    title: x1\n    status: not-started\n    description: Do x1.\n",
+    "_ai/quests/qb/todos.qb.todo.yaml": "todos:\n  - id: w1\n    title: w1\n    status: not-started\n    description: Do w1.\n    blocking:\n      - p1\n  - id: p1\n    title: p1\n    status: not-started\n    blocked_by:\n      - w1\n    description: Do p1.\n"
+  },
+  "lookups": []
+}
