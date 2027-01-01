@@ -17,9 +17,10 @@ const { DocSpecsValidator, DocSpecsViolation } = require('./docspecs_validator')
 
 /**
  * Renders `document` (root `rootType`, else its single populated root),
- * validates the rendition against `schema`, and returns every finding with
- * `path` set to the document path of the section its line belongs to (an
- * already-set path is kept).
+ * validates the rendition against `schema` (embedded YAML sections against
+ * the JSON Schemas `options.schemas` finds, by default the bundled copies),
+ * and returns every finding with `path` set to the document path of the
+ * section its line belongs to (an already-set path is kept).
  *
  * A finding about a missing child names the **parent** — the section whose
  * heading its line points at — exactly as its `sectionId` does.
@@ -28,11 +29,12 @@ const { DocSpecsValidator, DocSpecsViolation } = require('./docspecs_validator')
  * @param {import('./spec_document').SpecDocument} document
  * @param {import('./docspecs_validator').DocSpecsSchema} schema
  * @param {string|null} [rootType]
+ * @param {{schemas?: import('./spec_json_schema').SpecSchemaResolver|null}} [options]
  * @returns {DocSpecsViolation[]}
  */
-function validateSpecDocument(model, document, schema, rootType = null) {
+function validateSpecDocument(model, document, schema, rootType = null, options = {}) {
   const rendition = document.toMarkdownWithMap(model, rootType);
-  return new DocSpecsValidator(schema, { tomSpecs: true })
+  return new DocSpecsValidator(schema, { tomSpecs: true, schemas: options.schemas ?? null })
     .validateMarkdown(rendition.markdown)
     .map(
       (v) =>

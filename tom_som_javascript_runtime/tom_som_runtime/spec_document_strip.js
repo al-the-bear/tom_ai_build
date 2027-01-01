@@ -20,6 +20,7 @@ const {
   stripOwnAnchor,
 } = require('./docspecs_validator');
 const { SpecDocument } = require('./spec_document');
+const { embeddedCanonicalText } = require('./spec_embedded');
 const {
   MarkdownFenceTracker,
   SpecDocumentMarkdown,
@@ -644,7 +645,12 @@ class SpecDocumentStrip {
     }
     const apply = (numbers) => {
       for (const [index, plan] of plans) {
-        refs[index].write(copy, plan.finish((i) => numbers.get(`${index}:${i}`) ?? 0).text);
+        SpecDocumentStrip._write(
+          model,
+          refs[index],
+          copy,
+          plan.finish((i) => numbers.get(`${index}:${i}`) ?? 0).text,
+        );
       }
     };
     apply(provisional);
@@ -805,7 +811,19 @@ class SpecDocumentStrip {
     return out;
   }
 
-          static _emptyingRule(
+  /**
+   * Writes a stripped `text` at `ref` of `copy`; an embedded member's YAML is
+   * kept canonical while it reads (SOM §11.3 rule 7, given `model`).
+   */
+  static _write(model, ref, copy, text) {
+    const canonical =
+      model === null || ref.field !== null || ref.headline
+        ? null
+        : embeddedCanonicalText(model, ref.path, text);
+    ref.write(copy, canonical ?? text);
+  }
+
+  static _emptyingRule(
     model,
     schema,
     rootType,
@@ -872,7 +890,7 @@ class SpecDocumentStrip {
             ref.write(copy, ref.read(document));
           } else {
             plans.set(index, keeping);
-            ref.write(copy, text);
+            SpecDocumentStrip._write(model, ref, copy, text);
           }
           changed = true;
         }
@@ -1229,7 +1247,7 @@ class _Plan {
 
           _marks() {
     for (const m of _findMarks(this.t)) {
-      if (this._allDeleted(m.start, m.end)) {
+      if (this._allDeleted(m.start, m.tokenEnd)) {
         this.marksDropped++;
         continue;
       }
@@ -1258,10 +1276,10 @@ class _Plan {
     const s = m.start;
     if (s > 0 && _space(t[s - 1]) && this.del[s - 1] === null) {
       this.del[s - 1] = 'mark';
-    } else if ((s === 0 || t[s - 1] === '\n') && m.end < t.length && _space(t[m.end])) {
-      this.del[m.end] = 'mark';
+    } else if ((s === 0 || t[s - 1] === '\n') && m.tokenEnd < t.length && _space(t[m.tokenEnd])) {
+      this.del[m.tokenEnd] = 'mark';
     }
-    this._mark(m.start, m.end, 'mark');
+    this._mark(m.start, m.tokenEnd, 'mark');
   }
 
           _convert(m, delimiter, s, e) {
@@ -1621,6 +1639,15 @@ function _myers(a, b) {
   return rev.reverse();
 }
 
+/** The end of the token `{<sigil>…}` at `at` in `t`, closed on its line, or `at` when none stands there. */
+function _tokenAt(t, at, sigil) {
+  if (!t.startsWith(`{${sigil}`, at)) return at;
+  const close = t.indexOf('}', at + 2);
+  const lineEnd = t.indexOf('\n', at);
+  if (close < 0 || (lineEnd >= 0 && close > lineEnd)) return at;
+  return close + 1;
+}
+
 const _MARK_CLOSE = {
   '{++': '++}',
   '{--': '--}',
@@ -1683,8 +1710,16 @@ function _findMarks(t) {
         continue;
       }
     }
-    out.push({ start: i, end: close + 3, bodyStart: i + 3, bodyEnd: close, sep });
-    i = close + 3;
+    // A release change mark's tokens go with it (SOM §11.9.3); a review
+    // mark's attribution token alone is left as before.
+    let tokenEnd = close + 3;
+    if (opener === '{++' || opener === '{--' || opener === '{~~') {
+      const attributed = _tokenAt(t, close + 3, '@');
+      const changed = _tokenAt(t, attributed, '#');
+      if (changed > attributed) tokenEnd = changed;
+    }
+    out.push({ start: i, end: close + 3, bodyStart: i + 3, bodyEnd: close, sep, tokenEnd });
+    i = tokenEnd;
   }
   return out;
 }

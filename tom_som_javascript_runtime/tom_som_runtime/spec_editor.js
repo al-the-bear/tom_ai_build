@@ -28,6 +28,11 @@
  * reference runtimes get from the language is made here from the **declared
  * field type**: a `double` field stores `2` as `2.0`, and a fractional value
  * written to an `int` field is rejected.
+ *
+ * In a release in work the editor writes through a `SpecChangeWriter`
+ * (`changes`): every value as release change marks naming its change items,
+ * every structural change recorded in the heading change ids (SOM §11.9.3,
+ * *Release change marks*; SOM §11.2 `changes`).
  */
 
 const { SpecNodeKind, SpecReflection } = require('./spec_reflection');
@@ -36,6 +41,14 @@ const {
   specNormalizeValueMarkdown,
   specValueIsMarkdown,
 } = require('./spec_value_markdown');
+const {
+  SpecEmbeddedContent,
+  SpecEmbeddedException,
+  SpecEmbeddedFinding,
+  SpecEmbeddedFindingCode,
+  parseEmbeddedYaml,
+  setEmbedded,
+} = require('./spec_embedded');
 const { generateListItemSectionId } = require('./spec_section_id');
 const {
   somFormatBool,
@@ -127,12 +140,21 @@ class SpecEditor {
   /**
    * @param {import('./spec_document').SpecDocument} document
    * @param {SpecReflection} reflection
+   * @param {{schemas?: import('./spec_json_schema').SpecSchemaResolver|null,
+   *   changes?: import('./release/spec_change_marks').SpecChangeWriter|null}} [options]
+   *   `schemas`: finds the JSON Schemas of embedded members (default: the
+   *   bundled copies); `changes`: the write path of a release in work — every
+   *   write goes through it.
    */
-  constructor(document, reflection) {
+  constructor(document, reflection, options = {}) {
     /** The document being edited (the sparse value stores). */
     this.document = document;
     /** The value-free meta-model queries the editor validates against. */
     this.reflection = reflection;
+    /** Finds the JSON Schemas of embedded members; null: the bundled copies. */
+    this.schemas = options.schemas ?? null;
+    /** The write path of a release in work, or null (values written plainly). */
+    this.changes = options.changes ?? null;
   }
 
   /**
@@ -140,10 +162,12 @@ class SpecEditor {
    *
    * @param {import('./spec_document').SpecDocument} document
    * @param {import('./spec_model').SpecModel} model
+   * @param {{schemas?: import('./spec_json_schema').SpecSchemaResolver|null,
+   *   changes?: import('./release/spec_change_marks').SpecChangeWriter|null}} [options]
    * @returns {SpecEditor}
    */
-  static forModel(document, model) {
-    return new SpecEditor(document, new SpecReflection(model));
+  static forModel(document, model, options = {}) {
+    return new SpecEditor(document, new SpecReflection(model), options);
   }
 
   // --- resolution -----------------------------------------------------------
@@ -197,11 +221,54 @@ class SpecEditor {
    * names. Throws an {@link Error} for a non-leaf path, a wrong value type, or
    * an out-of-domain enum name.
    *
+   * An embedded member (SOM §11.3 rule 7) is written through
+   * {@link setEmbedded}: `v` is its value (the embedded data model: arrays,
+   * `Map`s or plain objects, scalars), or a `string` holding its YAML text,
+   * which is read first (a text that does not parse throws a
+   * {@link SpecEmbeddedException} with `embeddedParse`). Either way the value
+   * is checked against its schema ({@link schemas}) and written canonically.
+   *
    * @param {string} path
-   * @param {string|number|boolean|null} v
+   * @param {string|number|boolean|null|Array|Map|Object} v
    */
   setValue(path, v) {
     const r = this._valueLeaf(path);
+    if (
+      r.kind === SpecNodeKind.CONTENT &&
+      SpecEmbeddedContent.ofField(r.field) !== null &&
+      v !== null &&
+      v !== undefined &&
+      v !== ''
+    ) {
+      let value = v;
+      if (typeof v === 'string') {
+        const parsed = parseEmbeddedYaml(v);
+        if (!parsed.ok) {
+          throw new SpecEmbeddedException(
+            SpecEmbeddedFindingCode.EMBEDDED_PARSE,
+            path,
+            parsed.errors[0][0],
+            parsed.errors.map(
+              ([m, l]) => new SpecEmbeddedFinding(SpecEmbeddedFindingCode.EMBEDDED_PARSE, m, l),
+            ),
+          );
+        }
+        value = parsed.value;
+      }
+      const writer = this.changes;
+      if (writer !== null) {
+        writer.setEmbedded(path, value);
+        return;
+      }
+      setEmbedded(this.document, path, value, {
+        model: this.reflection.model,
+        schemas: this.schemas,
+      });
+      return;
+    }
+    if (typeof v === 'object' && v !== null) {
+      throw new Error(`path '${path}': a ${r.kind} leaf takes a scalar value`);
+    }
     const formatted = this._format(v, r.kind, r.field, path);
     // A Markdown value is stored in its canonical form (SOM §11.3, *Markdown
     // inside a value*).
@@ -209,7 +276,12 @@ class SpecEditor {
       typeof formatted === 'string' && specValueIsMarkdown(this.reflection, path)
         ? specNormalizeValueMarkdown(formatted)
         : formatted;
-    this.document.setContent(path, text);
+    const writer = this.changes;
+    if (writer !== null) {
+      writer.setContent(path, text);
+    } else {
+      this.document.setContent(path, text);
+    }
   }
 
   /**
@@ -247,7 +319,12 @@ class SpecEditor {
    */
   setHeadline(path, value) {
     this.resolve(path);
-    this.document.setHeadline(path, value === null || value === undefined ? '' : value);
+    const writer = this.changes;
+    if (writer !== null) {
+      writer.setHeadline(path, value ?? '');
+    } else {
+      this.document.setHeadline(path, value ?? '');
+    }
   }
 
   // --- typed form fields ----------------------------------------------------
@@ -305,7 +382,12 @@ class SpecEditor {
     if (typeof stored === 'string') {
       stored = specCanonicalValue(this.reflection, path, field, stored);
     }
-    this.document.setFormField(path, field, stored);
+    const writer = this.changes;
+    if (writer !== null) {
+      writer.setFormField(path, field, stored);
+    } else {
+      this.document.setFormField(path, field, stored);
+    }
   }
 
   /**
@@ -369,6 +451,8 @@ class SpecEditor {
         this.document.listItemSectionIds(listPath),
       );
     }
+    const writer = this.changes;
+    if (writer !== null) return writer.addListItem(listPath, { sectionId: id });
     return this.document.addListItem(listPath, id);
   }
 
@@ -380,20 +464,46 @@ class SpecEditor {
    * @returns {boolean}
    */
   removeListItem(itemPath) {
+    const writer = this.changes;
+    if (writer !== null) return writer.removeListItem(itemPath);
     return this.document.removeListItem(itemPath);
+  }
+
+  /**
+   * Moves the list item at `itemPath` to `toIndex` of its list, or of `toList`
+   * (`SpecDocument#moveListItem`).
+   *
+   * @param {string} itemPath
+   * @param {number} toIndex
+   * @param {{toList?: string|null}} [options]
+   * @returns {import('./spec_document').SpecListItemMove}
+   */
+  moveListItem(itemPath, toIndex, { toList = null } = {}) {
+    const writer = this.changes;
+    if (writer !== null) {
+      return writer.moveListItem(this.reflection.model, itemPath, toIndex, { toList });
+    }
+    return this.document.moveListItem(this.reflection.model, itemPath, toIndex, toList);
   }
 
   /**
    * Clears every value at `path` and beneath it — content, form entries, nested
    * list items, stored headlines and ids — returning the subtree to the
    * untouched "empty = no value" state (D4). The node itself remains
-   * addressable (structure lives in the model, not the document).
+   * addressable (structure lives in the model, not the document). In a release
+   * ({@link changes}) its values are marked deleted and its heading change ids
+   * stay (`SpecChangeWriter.clearSection`).
    *
    * @param {string} path
    */
   clearSection(path) {
     this.resolve(path);
-    this.document.removeValuesUnder(path);
+    const writer = this.changes;
+    if (writer !== null) {
+      writer.clearSection(path);
+    } else {
+      this.document.removeValuesUnder(path);
+    }
   }
 
   // --- conversion -----------------------------------------------------------

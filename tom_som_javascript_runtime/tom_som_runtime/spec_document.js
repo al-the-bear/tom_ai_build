@@ -65,6 +65,28 @@ class SpecDocument {
      */
     this._units = new Map();
     /**
+     * The heading change ids of a release (SOM §11.2 `changes`): any section
+     * path → the comma-joined list of change items whose release change marks
+     * changed a value of the section (`CHI-ITEM-3`, `1.4.1:CHI-ITEM-2`), kept
+     * as written. Sparse like {@link _units}: unset means none.
+     * @type {Map<string, string>}
+     */
+    this._changes = new Map();
+    /**
+     * The embedded members of this document (SOM §11.3 rule 7), when a host
+     * bound them: with a binding, every write of a non-empty value at an
+     * embedded member through {@link setContent} — a typed facade setter, the
+     * review operations, any other writer — is read as YAML, checked against
+     * the member's schema and stored canonically
+     * (`SpecEmbeddedBinding.canonical`); a value that does not read or does
+     * not pass is refused with a `SpecEmbeddedException` and nothing is
+     * written. Unset (the default), {@link setContent} stores text as given.
+     * The codecs' loads ({@link loadJson}, the YAML and Markdown readers into
+     * a fresh document) are not writes in this sense.
+     * @type {import('./spec_embedded').SpecEmbeddedBinding|null}
+     */
+    this.embeddedBinding = null;
+    /**
      * The lazily built prefix index behind {@link hasValuesUnder}, or `null`
      * until the first question after a mutation.
      * @type {Set<string>|null}
@@ -95,13 +117,23 @@ class SpecDocument {
    * The yaml codec is required lazily to sidestep any load-order/circular
    * require between this module and `spec_document_yaml.js`.
    *
+   * When `tree` holds an embedded member (SOM §11.3 rule 7), the document
+   * comes bound ({@link embeddedBinding}, `SpecEmbeddedBinding.ofTree`):
+   * every later write of an embedded member — a typed facade setter included
+   * — is written canonically or refused.
+   *
    * @param {string} yaml
    * @param {import('./spec_meta').SomMetaTree} tree
    * @returns {SpecDocument}
    */
   static fromYaml(yaml, tree) {
     const { decode } = require('./spec_document_yaml');
-    return decode(yaml, tree).document;
+    const { SpecEmbeddedBinding } = require('./spec_embedded');
+    const doc = decode(yaml, tree).document;
+    if (SpecEmbeddedBinding.treeHasEmbedded(tree)) {
+      doc.embeddedBinding = SpecEmbeddedBinding.ofTree(tree);
+    }
+    return doc;
   }
 
   /**
@@ -221,8 +253,8 @@ class SpecDocument {
    * Applies a parsed Markdown import as a **full overwrite** of the roots it
    * covers (SOM §11.7): every value under each of the result's
    * `rootPrefixes` is removed, then the parsed content, forms, lists,
-   * headlines, codeSpecs and units are written. Other roots are left as they
-   * are.
+   * headlines, codeSpecs, units and heading change ids are written. Other
+   * roots are left as they are.
    *
    * A result with rejections is refused with an {@link Error} — and the
    * document left unchanged — unless `allowRejections` is true. With it, each
@@ -292,6 +324,9 @@ class SpecDocument {
       headlines: { ...store('headlines'), ...result.headlines },
       codeSpecs: { ...store('codeSpecs'), ...result.codeSpecs },
       units: { ...store('units'), ...(result.units || {}) },
+      // A list per path held, the comma-joined text per path parsed; loadJson
+      // reads both.
+      changes: { ...store('changes'), ...(result.changes || {}) },
     });
   }
 
@@ -342,14 +377,64 @@ class SpecDocument {
     return typeof v === 'string' && v.length > 0;
   }
 
-  /** Sets the content string at `path`. An empty value clears it. */
+  /**
+   * Sets the content string at `path`. An empty value clears it. An embedded
+   * member of a bound document ({@link embeddedBinding}) is written
+   * canonically, or refused.
+   */
   setContent(path, value) {
+    const binding = this.embeddedBinding;
+    if (binding !== null && value !== '' && binding.contentAt(path) !== null) {
+      value = binding.canonical(this, path, value);
+    }
     this._dropValueIndex();
     if (value === '') {
       this._content.delete(path);
     } else {
       this._content.set(path, value);
     }
+  }
+
+  // --- embedded values (SOM §11.3 rule 7) ----------------------------------
+
+  /**
+   * The parsed embedded value at `path` (arrays, `Map`s, strings, numbers,
+   * booleans, null); `null` when the path holds nothing. See `embedded` in
+   * `spec_embedded.js`, which this calls.
+   *
+   * @param {string} path
+   * @returns {unknown}
+   */
+  embedded(path) {
+    return require('./spec_embedded').embedded(this, path);
+  }
+
+  /**
+   * Writes `value` at the embedded member `path` of a document of
+   * `options.model` as canonical YAML, checked against its schema
+   * (`options.schemas`, by default the bundled copies). See `setEmbedded` in
+   * `spec_embedded.js`.
+   *
+   * @param {string} path
+   * @param {unknown} value
+   * @param {{model: import('./spec_model').SpecModel, schemas?: import('./spec_json_schema').SpecSchemaResolver|null}} options
+   */
+  setEmbedded(path, value, options) {
+    require('./spec_embedded').setEmbedded(this, path, value, options);
+  }
+
+  /**
+   * The entry of the embedded list at `path` whose item key value is `key`
+   * (the `DEPCH#DEP-3` address); `null` when none has it. See
+   * `embeddedEntry` in `spec_embedded.js`.
+   *
+   * @param {string} path
+   * @param {string} key
+   * @param {{model: import('./spec_model').SpecModel}} options
+   * @returns {Map<string, unknown>|null}
+   */
+  embeddedEntry(path, key, options) {
+    return require('./spec_embedded').embeddedEntry(this, path, key, options);
   }
 
   // --- forms --------------------------------------------------------------
@@ -466,6 +551,42 @@ class SpecDocument {
   /** @returns {Iterable<string>} all section paths carrying stored units. */
   get unitsPaths() {
     return this._units.keys();
+  }
+
+  // --- heading change ids (SOM §11.2 `changes`) ---------------------------
+
+  /**
+   * The heading change ids at `path` (SOM §11.2 `changes`): the change items
+   * as written, in first-written order, or `null` when the section carries
+   * none. A qualified item (`1.4.1:CHI-ITEM-2`) is kept as it is.
+   *
+   * @param {string} path
+   * @returns {string[]|null}
+   */
+  changes(path) {
+    const v = this._changes.get(path);
+    return v === undefined ? null : v.split(',');
+  }
+
+  /**
+   * Sets the heading change ids at `path` to `value`, the change items in
+   * order (an item holds no comma). An empty list clears them (SOM §11.2).
+   *
+   * @param {string} path
+   * @param {readonly string[]} value
+   */
+  setChanges(path, value) {
+    this._dropValueIndex();
+    if (value.length === 0) {
+      this._changes.delete(path);
+    } else {
+      this._changes.set(path, value.join(','));
+    }
+  }
+
+  /** @returns {Iterable<string>} every section path carrying heading change ids. */
+  get changesPaths() {
+    return this._changes.keys();
   }
 
   // --- lists --------------------------------------------------------------
@@ -736,6 +857,7 @@ class SpecDocument {
     const headline = rekey(this._headline);
     const codeSpec = rekey(this._codeSpec);
     const units = rekey(this._units);
+    const changes = rekey(this._changes);
     const ids = rekey(this._itemSectionId);
     for (const [old, id] of pinned) ids.set(remap(old), id);
     const seq = rekey(this._listSeq);
@@ -758,6 +880,7 @@ class SpecDocument {
     _replaceWith(this._headline, headline);
     _replaceWith(this._codeSpec, codeSpec);
     _replaceWith(this._units, units);
+    _replaceWith(this._changes, changes);
     _replaceWith(this._itemSectionId, ids);
     _replaceWith(this._listSeq, seq);
     _replaceWith(this._listItems, lists);
@@ -811,6 +934,7 @@ class SpecDocument {
       this._headline,
       this._codeSpec,
       this._units,
+      this._changes,
     ]) {
       for (const key of Array.from(store.keys())) {
         if (isUnder(key)) {
@@ -845,7 +969,8 @@ class SpecDocument {
       this._listItems.size === 0 &&
       this._headline.size === 0 &&
       this._codeSpec.size === 0 &&
-      this._units.size === 0
+      this._units.size === 0 &&
+      this._changes.size === 0
     );
   }
 
@@ -883,6 +1008,7 @@ class SpecDocument {
       this._headline,
       this._codeSpec,
       this._units,
+      this._changes,
     ]) {
       for (const key of store.keys()) {
         index.add(key);
@@ -1001,6 +1127,13 @@ class SpecDocument {
       }
       out.units = units;
     }
+    if (this._changes.size > 0) {
+      const changes = {};
+      for (const k of Array.from(this._changes.keys()).sort()) {
+        changes[k] = this._changes.get(k).split(',');
+      }
+      out.changes = changes;
+    }
     return out;
   }
 
@@ -1018,6 +1151,7 @@ class SpecDocument {
     this._headline.clear();
     this._codeSpec.clear();
     this._units.clear();
+    this._changes.clear();
 
     const content = json ? json.content : null;
     if (content && typeof content === 'object') {
@@ -1098,6 +1232,19 @@ class SpecDocument {
         if (v !== null && v !== undefined && String(v) !== '') {
           this._units.set(String(k), String(v));
         }
+      }
+    }
+
+    // A list of items, or (a Markdown parse's staging) the comma-joined text.
+    const changes = json ? json.changes : null;
+    if (changes && typeof changes === 'object') {
+      for (const [k, v] of Object.entries(changes)) {
+        const text = Array.isArray(v)
+          ? v.map((e) => String(e)).join(',')
+          : v === null || v === undefined
+            ? ''
+            : String(v);
+        if (text !== '') this._changes.set(String(k), text);
       }
     }
   }

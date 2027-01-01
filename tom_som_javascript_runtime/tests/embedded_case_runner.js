@@ -2,33 +2,23 @@
 'use strict';
 
 /**
- * The embedded-sections tier of the conformance corpus (SOM §11.3 rule 7;
- * DocSpecs specification, *Embedded YAML*):
- * `tom_som_conformance/corpus/embedded_cases.json`, replayed as the Dart
- * reference (`tom_som_dart_runtime/test/embedded_case_runner.dart`) and the
- * TypeScript runner (`tom_som_typescript_runtime/tests/embedded_case_runner.ts`)
- * replay it — each case's outcome against its `expect`, key order aside.
+ * The embedded-sections tier of the conformance corpus (SOM §11.3 rule 7,
+ * SOM §12.3 rule 8): `tom_som_conformance/corpus/embedded_cases.json`, its model
+ * `embedded.meta.json`, its schemas (`embedded_schemas/`, the override folder
+ * of every case, and `embedded_override/`, one case's), replayed as the Dart
+ * reference (`tom_som_dart_runtime/test/embedded_case_runner.dart`) replays
+ * them: every case's outcome against its `expect` (key order aside), and the
+ * log of the outcomes — `golden/embedded/javascript.log` — against the
+ * committed file and byte for byte against `golden/embedded/dart.log`.
  *
- * This runtime ports the DocSpecs side of embedded sections, so it replays
- * the kinds `parse`, `check`, `resolve`, `docspecs` and `docspecsSchema`.
- * Skipped, each with its reason printed:
+ * `UPDATE_EMBEDDED=1` rewrites `javascript.log` from the outcomes.
  *
- * - the SOM embedded API (`write`, `rewrite`, `setEmbedded`, `embedded`,
- *   `entry`, `validate`, `yaml`, `markdown`, `yamlMarkdown`, `review`,
- *   `boundWrite`): not ported to this runtime;
- * - a case that needs the schema copies bundled with the Dart and TypeScript
- *   runtimes (`resolve-bundled-*`, and a case naming a `$id` that resolves
- *   only through them): this runtime bundles none.
+ * The case file is read with every JSON object a `Map` in its written order:
+ * a value's key order is part of what the canonical writing is checked
+ * against, and `JSON.parse` would move integer-like keys (`"1"`) to the front.
  *
- * Because cases are skipped, the outcome log is not compared with
- * `golden/embedded/dart.log`; the DocSpecs side is held byte for byte by the
- * golden log's `docspecs-invalid` section instead.
- *
- * The case file is read with every JSON object a `Map` in its written order
- * (`parseOrderedJson`), as the TypeScript runner reads it.
- *
- * Run alone with `node tests/embedded_case_runner.js`; the conformance runner
- * runs it as one of its tiers ({@link runEmbeddedTier}).
+ * Run alone with `node tests/embedded_case_runner.js`; the
+ * conformance runner runs it as one of its tiers ({@link runEmbeddedTier}).
  */
 
 const fs = require('fs');
@@ -37,28 +27,39 @@ const path = require('path');
 const {
   DocSpecsSchema,
   DocSpecsValidator,
+  SpecDocument,
+  SpecDocumentMarkdown,
+  SpecEmbeddedBinding,
   SpecEmbeddedContent,
-  SpecJsonSchemaChecker,
+  SpecEmbeddedException,
+  SpecEmbeddedFinding,
+  SpecModel,
+  SpecReviewAnnotations,
   SpecSchemaResolver,
   YamlFloat,
+  buildSomMetaTree,
   checkEmbeddedYaml,
+  embedded,
+  embeddedEntry,
+  embeddedSchemaView,
   parseEmbeddedYaml,
+  setEmbedded,
+  validateDocument,
+  writeEmbeddedYaml,
+  yamlDecode,
+  yamlEncode,
 } = require('../tom_som_runtime/index.js');
 const { jsonText, parseOrderedJson } = require('../tom_som_runtime/spec_json_schema');
 
 const _PKG_ROOT = path.dirname(__dirname);
-const _CORPUS = path.normalize(path.join(_PKG_ROOT, '..', 'tom_som_conformance', 'corpus'));
+const _CONFORMANCE = path.normalize(path.join(_PKG_ROOT, '..', 'tom_som_conformance'));
+const _CORPUS = path.join(_CONFORMANCE, 'corpus');
+const _GOLDEN_DIR = path.join(_CONFORMANCE, 'golden', 'embedded');
+
+/** The log format version. */
+const _LOG_FORMAT = 1;
 
 const _PARSER_PREFIX = 'the YAML does not parse: ';
-
-/** The kinds this runtime replays. */
-const _REPLAYED_KINDS = new Set(['parse', 'check', 'resolve', 'docspecs', 'docspecsSchema']);
-
-/** Why a case of another kind is skipped. */
-const _SOM_API_REASON = 'SOM embedded API: 14_rcy2';
-
-/** Why a case that needs the bundled schema copies is skipped. */
-const _BUNDLED_REASON = 'bundled schema copies: 14_rcy2';
 
 function _get(m, key) {
   return m instanceof Map ? m.get(key) : undefined;
@@ -70,7 +71,7 @@ function _str(m, key) {
 
 function _resolver(c, ctx) {
   const own = _get(c, 'overrideDirs');
-  const dirs = Array.isArray(own) ? own : ctx.overrideDirs;
+  const dirs = Array.isArray(own) ? (own) : ctx.overrideDirs;
   return new SpecSchemaResolver({
     overrideDirs: dirs.map((d) => `${ctx.corpusDir}/${d}`),
     baseDir: ctx.corpusDir,
@@ -78,15 +79,11 @@ function _resolver(c, ctx) {
 }
 
 function _content(json) {
-  const v = (key, fallback) => {
-    const x = _get(json, key);
-    return x === undefined ? fallback : x;
-  };
   return new SpecEmbeddedContent({
-    mediaType: v('mediaType', null),
-    schema: v('schema', null),
-    shape: v('shape', 'value'),
-    itemKey: v('itemKey', null),
+    mediaType: (_get(json, 'mediaType')) ?? null,
+    schema: (_get(json, 'schema')) ?? null,
+    shape: (_get(json, 'shape')) ?? 'value',
+    itemKey: (_get(json, 'itemKey')) ?? null,
   });
 }
 
@@ -98,15 +95,31 @@ function _finding(f) {
   ]);
 }
 
+function _obj(entries) {
+  return new Map(entries);
+}
+
+function _contentOf(doc) {
+  const out = new Map();
+  for (const p of Array.from(doc.contentPaths).sort()) out.set(p, doc.content(p));
+  return out;
+}
+
 function _relative(file, dir) {
   const base = path.resolve(dir) + path.sep;
   const abs = path.resolve(file);
   return abs.startsWith(base) ? abs.slice(base.length).split(path.sep).join('/') : abs;
 }
 
-/** The outcome of case `c` (of a replayed kind), in the shape of its `expect`. */
+/** The outcome of case `c`, in the shape of its `expect`. */
 function runEmbeddedCase(c, ctx) {
   const resolver = _resolver(c, ctx);
+  const stored = () => {
+    const doc = new SpecDocument();
+    const text = _get(c, 'stored');
+    if (typeof text === 'string') doc.setContent(_str(c, 'path'), text);
+    return doc;
+  };
   switch (_str(c, 'kind')) {
     case 'parse': {
       const p = parseEmbeddedYaml(_str(c, 'text'));
@@ -115,11 +128,35 @@ function runEmbeddedCase(c, ctx) {
       if (!p.ok) out.push(['errors', p.errors.map(([, l]) => l)]);
       out.push(['commentLine', p.commentLine]);
       if (_get(c, 'lines') === true && p.ok) out.push(['lines', new Map(p.lines)]);
-      return new Map(out);
+      return _obj(out);
+    }
+    case 'write': {
+      const contentJson = _get(c, 'content');
+      const content = contentJson == null ? null : _content(contentJson);
+      const value = _get(c, 'value');
+      const text = writeEmbeddedYaml(value, embeddedSchemaView(content, resolver));
+      const back = parseEmbeddedYaml(text);
+      if (!back.ok || !_sameJson(back.value, value)) {
+        throw new Error(`${_str(c, 'name')}: the written text does not read back`);
+      }
+      return _obj([['text', text]]);
+    }
+    case 'rewrite': {
+      const contentJson = _get(c, 'content');
+      const content = contentJson == null ? null : _content(contentJson);
+      const text = _str(c, 'text');
+      const out = writeEmbeddedYaml(
+        parseEmbeddedYaml(text).value,
+        embeddedSchemaView(content, resolver),
+      );
+      return _obj([
+        ['text', out],
+        ['unchanged', out === text],
+      ]);
     }
     case 'check': {
       const firstLine = _get(c, 'firstLine');
-      return new Map([
+      return _obj([
         [
           'findings',
           checkEmbeddedYaml(_str(c, 'text'), _content(_get(c, 'content')), {
@@ -130,34 +167,163 @@ function runEmbeddedCase(c, ctx) {
         ],
       ]);
     }
+    case 'setEmbedded': {
+      const doc = stored();
+      const p = _str(c, 'path');
+      try {
+        setEmbedded(doc, p, _get(c, 'value'), { model: ctx.model, schemas: resolver });
+        return _obj([['text', doc.content(p)]]);
+      } catch (e) {
+        if (!(e instanceof SpecEmbeddedException)) throw e;
+        return _obj([
+          ['refused', e.code],
+          ['findings', e.findings.map(_finding)],
+          ['stored', doc.content(p)],
+        ]);
+      }
+    }
+    case 'embedded':
+      try {
+        return _obj([['value', embedded(stored(), _str(c, 'path'))]]);
+      } catch (e) {
+        if (!(e instanceof SpecEmbeddedException)) throw e;
+        return _obj([['error', e.code]]);
+      }
+    case 'entry':
+      return _obj([
+        ['entry', embeddedEntry(stored(), _str(c, 'path'), _str(c, 'key'), { model: ctx.model })],
+      ]);
+    case 'validate': {
+      const doc = new SpecDocument();
+      for (const [p, t] of _get(c, 'content')) doc.setContent(p, String(t));
+      return _obj([
+        [
+          'errors',
+          validateDocument(ctx.model, doc, { schemas: resolver }).map((e) =>
+            _obj([
+              ['path', e.path],
+              ['code', e.code],
+              ['line', e.line],
+              ['message', e.message.startsWith(_PARSER_PREFIX) ? null : e.message],
+              ['warning', e.isWarning],
+            ]),
+          ),
+        ],
+      ]);
+    }
+    case 'yaml': {
+      const tree = buildSomMetaTree(ctx.model);
+      const decoded = yamlDecode(_str(c, 'yaml'), tree, { schemas: resolver });
+      const encoded = yamlEncode(decoded.document, tree, null, null, { schemas: resolver });
+      return _obj([
+        ['content', _contentOf(decoded.document)],
+        ['encoded', encoded],
+      ]);
+    }
+    case 'markdown': {
+      const doc = new SpecDocument();
+      const result = new SpecDocumentMarkdown(ctx.model, doc).parse(_str(c, 'markdown'));
+      doc.applyMarkdownResult(result, true);
+      return _obj([
+        ['content', _contentOf(doc)],
+        ['exported', new SpecDocumentMarkdown(ctx.model, doc).exportRoot(ctx.model.roots[0])],
+      ]);
+    }
+    case 'yamlMarkdown': {
+      const tree = buildSomMetaTree(ctx.model);
+      const yaml = _str(c, 'yaml');
+      const first = yamlDecode(yaml, tree, { schemas: resolver });
+      const markdown = new SpecDocumentMarkdown(ctx.model, first.document).exportRoot(
+        ctx.model.roots[0],
+      );
+      const back = new SpecDocument();
+      back.applyMarkdownResult(new SpecDocumentMarkdown(ctx.model, back).parse(markdown));
+      const again = yamlEncode(back, tree, first.modelVersion, null, { schemas: resolver });
+      return _obj([
+        ['markdown', markdown],
+        ['yaml', again],
+        ['unchanged', again === yaml],
+      ]);
+    }
     case 'docspecs': {
       const schema = DocSpecsSchema.fromYamlText(ctx.docSpecsSchema);
-      return new Map([
+      return _obj([
         [
           'violations',
           new DocSpecsValidator(schema, { schemas: resolver })
             .validateMarkdown(_str(c, 'markdown'))
             .filter((v) => v.rule.startsWith('embedded'))
-            .map((v) => new Map([
-              ['rule', v.rule],
-              ['sectionId', v.sectionId],
-              ['line', v.line],
-              ['message', v.message.startsWith(_PARSER_PREFIX) ? null : v.message],
-              ['warning', v.isWarning],
-            ])),
+            .map((v) =>
+              _obj([
+                ['rule', v.rule],
+                ['sectionId', v.sectionId],
+                ['line', v.line],
+                ['message', v.message.startsWith(_PARSER_PREFIX) ? null : v.message],
+                ['warning', v.isWarning],
+              ]),
+            ),
         ],
       ]);
     }
     case 'docspecsSchema':
       try {
         DocSpecsSchema.fromYamlText(_str(c, 'schema'));
-        return new Map([['error', null]]);
+        return _obj([['error', null]]);
       } catch (e) {
-        return new Map([['error', e instanceof Error ? e.message : String(e)]]);
+        return _obj([['error', e instanceof Error ? e.message : String(e)]]);
       }
+    case 'boundWrite': {
+      const doc = new SpecDocument();
+      for (const [p, t] of _get(c, 'content')) doc.setContent(p, String(t));
+      doc.embeddedBinding = new SpecEmbeddedBinding(ctx.model, { schemas: resolver });
+      const results = [];
+      for (const w of _get(c, 'writes')) {
+        const p = _str(w, 'path');
+        try {
+          doc.setContent(p, _str(w, 'text'));
+          results.push(_obj([['text', doc.content(p)]]));
+        } catch (e) {
+          if (!(e instanceof SpecEmbeddedException)) throw e;
+          results.push(
+            _obj([
+              ['refused', e.code],
+              ['message', e.message.startsWith(_PARSER_PREFIX) ? null : e.message],
+            ]),
+          );
+        }
+      }
+      return _obj([['results', results]]);
+    }
+    case 'review': {
+      const doc = new SpecDocument();
+      for (const [p, t] of _get(c, 'content')) doc.setContent(p, String(t));
+      doc.embeddedBinding = new SpecEmbeddedBinding(ctx.model, { schemas: resolver });
+      const review = new SpecReviewAnnotations(doc);
+      const op = _str(c, 'op');
+      const report =
+        op === 'acceptAll'
+          ? review.acceptAllMarks()
+          : op === 'rejectAll'
+            ? review.rejectAllMarks()
+            : review.removeAllAnnotations();
+      return _obj([
+        ['applied', report.applied.map((a) => a.path)],
+        [
+          'refused',
+          report.refused.map((r) =>
+            _obj([
+              ['path', r.path],
+              ['code', r.code],
+              ['message', r.message],
+            ]),
+          ),
+        ],
+        ['content', _contentOf(doc)],
+      ]);
+    }
     case 'resolve': {
       const found = resolver.resolve(_str(c, 'schema'));
-      if (found === null) return new Map([['found', false]]);
+      if (found === null) return _obj([['found', false]]);
       const out = [
         ['found', true],
         ['source', found.source],
@@ -170,62 +336,10 @@ function runEmbeddedCase(c, ctx) {
       if (found.source === 'override') {
         out.push(['file', _relative(found.file, ctx.corpusDir)]);
       }
-      return new Map(out);
-    }
-    default:
-      throw new Error(`unknown case kind ${_str(c, 'kind')}`);
-  }
-}
-
-/** The schema values case `c` names: its `content`'s, its `schema` (a
- *  `resolve` case), or those of the DocSpecs section types its markdown uses. */
-function _namedSchemas(c, ctx) {
-  switch (_str(c, 'kind')) {
-    case 'check': {
-      const s = _get(_get(c, 'content'), 'schema');
-      return typeof s === 'string' ? [s] : [];
-    }
-    case 'resolve':
-      return [_str(c, 'schema')];
-    case 'docspecs': {
-      const markdown = _str(c, 'markdown');
-      return DocSpecsSchema.fromYamlText(ctx.docSpecsSchema).sectionTypes
-        .filter((t) => t.content != null && markdown.includes(`<!--[${t.prefix}]-->`))
-        .map((t) => t.content.schema);
-    }
-    default:
-      return [];
-  }
-}
-
-/** Whether case `c` expects a schema it names not to be found. */
-function _expectsNotFound(c) {
-  const expect = _get(c, 'expect');
-  if (_str(c, 'kind') === 'resolve') return _get(expect, 'found') === false;
-  const list = _get(expect, 'findings') ?? _get(expect, 'violations') ?? [];
-  return list.some((f) => (_get(f, 'code') ?? _get(f, 'rule')) === 'embeddedSchemaNotFound');
-}
-
-/**
- * Why case `c` is not replayed here, or `null` when it is: another kind (the
- * SOM embedded API), or a case that needs the bundled schema copies — a
- * `resolve-bundled-*` case, or one naming a `$id` that (with the `$ref`s of
- * its schema) does not resolve here though the case expects it to.
- */
-function skipReason(c, ctx) {
-  if (!_REPLAYED_KINDS.has(_str(c, 'kind'))) return _SOM_API_REASON;
-  if (_str(c, 'name').startsWith('resolve-bundled-')) return _BUNDLED_REASON;
-  if (_expectsNotFound(c)) return null;
-  const resolver = _resolver(c, ctx);
-  for (const name of _namedSchemas(c, ctx)) {
-    if (!SpecSchemaResolver.isSchemaId(name.trim())) continue;
-    const root = resolver.resolve(name);
-    if (root === null) return _BUNDLED_REASON;
-    if (new SpecJsonSchemaChecker(resolver).missingReference(root, name) !== null) {
-      return _BUNDLED_REASON;
+      return _obj(out);
     }
   }
-  return null;
+  throw new Error(`unknown case kind ${_str(c, 'kind')}`);
 }
 
 function _num(v) {
@@ -253,53 +367,217 @@ function _sameJson(a, b) {
   return (a ?? null) === (b ?? null);
 }
 
+// ---------------------------------------------------------------------------
+// The log
+// ---------------------------------------------------------------------------
+
+/** `s` with `\`, line feed, carriage return and tab escaped. */
+function _esc(s) {
+  return s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\t/g, '\\t');
+}
+
+function _dart(v) {
+  if (typeof v === 'string') return v;
+  if (v instanceof YamlFloat) return jsonText(v);
+  return String(v);
+}
+
+function _opt(v) {
+  return v === null || v === undefined ? '-' : _esc(_dart(v));
+}
+
 /**
- * Replays `embedded_cases.json`: each replayed case against its `expect`.
- * `check(name, ok, detail)` records each verdict, `skip(name, reason)` each
- * case left out. Answers the rules the replayed `docspecs` cases expect.
+ * The log of every case (its kind and name from `cases`, its outcome from
+ * `outcomes`), as `embeddedLog` of the Dart runner writes it.
  */
-function runEmbeddedTier(check, skip = () => {}) {
+function embeddedLog(cases, outcomes) {
+  const b = [];
+  const w = (line) => {
+    b.push(line, '\n');
+  };
+  w('# TomSpecs SOM embedded sections — corpus/embedded_cases.json.');
+  w('# Dart and TypeScript must emit byte-identical output.');
+  w(`FORMAT\t${_LOG_FORMAT}`);
+  for (let i = 0; i < cases.length; i++) {
+    const c = cases[i];
+    const e = outcomes[i];
+    w(`CASE\t${i}\t${_str(c, 'kind')}\t${_str(c, 'name')}`);
+    const findings = (tag, list) => {
+      for (const f of (list) ?? []) {
+        w(`${tag}\t${_dart(f.get('code') ?? f.get('rule'))}\t${_opt(f.get('line'))}\t${_opt(f.get('message'))}`);
+      }
+    };
+    switch (_str(c, 'kind')) {
+      case 'parse':
+        w(`OK\t${e.get('ok')}`);
+        if (e.get('ok') === true) w(`VALUE\t${jsonText(e.get('value'))}`);
+        for (const l of (e.get('errors')) ?? []) w(`ERROR\t${_opt(l)}`);
+        w(`COMMENT\t${_opt(e.get('commentLine'))}`);
+        if (e.get('lines') instanceof Map) {
+          for (const [k, v] of e.get('lines')) {
+            w(`LINE\t${k === '' ? '/' : k}\t${_dart(v)}`);
+          }
+        }
+        break;
+      case 'write':
+        w(`TEXT\t${_esc(e.get('text'))}`);
+        break;
+      case 'rewrite':
+        w(`TEXT\t${_esc(e.get('text'))}`);
+        w(`UNCHANGED\t${e.get('unchanged')}`);
+        break;
+      case 'check':
+        findings('F', e.get('findings'));
+        break;
+      case 'setEmbedded':
+        if (e.has('refused')) {
+          w(`REFUSED\t${e.get('refused')}`);
+          findings('F', e.get('findings'));
+          w(`STORED\t${_opt(e.get('stored'))}`);
+        } else {
+          w(`TEXT\t${_opt(e.get('text'))}`);
+        }
+        break;
+      case 'embedded':
+        if (e.has('error')) w(`ERROR\t${e.get('error')}`);
+        else w(`VALUE\t${jsonText(e.get('value'))}`);
+        break;
+      case 'entry':
+        w(`ENTRY\t${jsonText(e.get('entry'))}`);
+        break;
+      case 'validate':
+        for (const f of e.get('errors')) {
+          w(
+            `E\t${f.get('path')}\t${f.get('code')}\t${_opt(f.get('line'))}\t` +
+              `${f.get('warning')}\t${_opt(f.get('message'))}`,
+          );
+        }
+        break;
+      case 'yaml':
+        for (const [k, v] of e.get('content')) w(`C\t${k}\t${_esc(_dart(v))}`);
+        w(`ENCODED\t${_esc(e.get('encoded'))}`);
+        break;
+      case 'markdown':
+        for (const [k, v] of e.get('content')) w(`C\t${k}\t${_esc(_dart(v))}`);
+        w(`EXPORTED\t${_esc(e.get('exported'))}`);
+        break;
+      case 'yamlMarkdown':
+        w(`MARKDOWN\t${_esc(e.get('markdown'))}`);
+        w(`YAML\t${_esc(e.get('yaml'))}`);
+        w(`UNCHANGED\t${e.get('unchanged')}`);
+        break;
+      case 'docspecs':
+        for (const f of e.get('violations')) {
+          w(
+            `V\t${f.get('rule')}\t${_opt(f.get('sectionId'))}\t${f.get('line')}\t` +
+              `${f.get('warning')}\t${_opt(f.get('message'))}`,
+          );
+        }
+        break;
+      case 'docspecsSchema':
+        w(`ERROR\t${_opt(e.get('error'))}`);
+        break;
+      case 'boundWrite': {
+        const results = e.get('results');
+        for (let k = 0; k < results.length; k++) {
+          const r = results[k];
+          if (r.has('refused')) w(`W\t${k}\tREFUSED\t${r.get('refused')}\t${_opt(r.get('message'))}`);
+          else w(`W\t${k}\tTEXT\t${_opt(r.get('text'))}`);
+        }
+        break;
+      }
+      case 'review':
+        for (const p of e.get('applied')) w(`APPLIED\t${p}`);
+        for (const r of e.get('refused')) {
+          w(`REFUSED\t${r.get('path')}\t${r.get('code')}\t${_opt(r.get('message'))}`);
+        }
+        for (const [k, v] of e.get('content')) w(`C\t${k}\t${_esc(_dart(v))}`);
+        break;
+      case 'resolve':
+        w(
+          `FOUND\t${e.get('found')}\t${_opt(e.get('source'))}\t${_opt(e.get('uri'))}\t` +
+            `${_opt(e.get('file'))}`,
+        );
+        break;
+    }
+  }
+  return b.join('');
+}
+
+// ---------------------------------------------------------------------------
+// The tier
+// ---------------------------------------------------------------------------
+
+function _firstDiff(actual, expected) {
+  const a = actual.split('\n');
+  const e = expected.split('\n');
+  for (let i = 0; i < Math.max(a.length, e.length); i++) {
+    if (a[i] !== e[i]) {
+      return `first diff at line ${i + 1}: got ${JSON.stringify(a[i] ?? '<EOF>')} want ${JSON.stringify(e[i] ?? '<EOF>')}`;
+    }
+  }
+  return '';
+}
+
+/**
+ * Replays `embedded_cases.json`: each case against its `expect`, the log
+ * against `golden/embedded/javascript.log` (rewritten with
+ * `UPDATE_EMBEDDED=1`) and against `golden/embedded/dart.log`. `check`
+ * records each verdict.
+ */
+function runEmbeddedTier(check) {
   const file = parseOrderedJson(fs.readFileSync(path.join(_CORPUS, 'embedded_cases.json'), 'utf8'));
-  const baseDir = _get(file, 'baseDir');
+  const meta = JSON.parse(fs.readFileSync(path.join(_CORPUS, _str(file, 'model')), 'utf8'));
   const ctx = {
-    corpusDir: typeof baseDir === 'string' ? path.join(_CORPUS, baseDir) : _CORPUS,
+    corpusDir: _CORPUS,
+    model: SpecModel.fromJson(meta),
     overrideDirs: _get(file, 'overrideDirs'),
     docSpecsSchema: _str(file, 'docspecsSchema'),
   };
-  const rules = new Set();
-  for (const c of _get(file, 'cases')) {
+  const cases = _get(file, 'cases');
+  const outcomes = [];
+  for (const c of cases) {
     const name = `embedded.${_str(c, 'name')}`;
-    const reason = skipReason(c, ctx);
-    if (reason !== null) {
-      skip(name, reason);
-      continue;
-    }
     let outcome;
     try {
       outcome = runEmbeddedCase(c, ctx);
     } catch (e) {
       check(name, false, `threw ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`);
-      continue;
+      outcome = new Map();
     }
+    outcomes.push(outcome);
     const expect = _get(c, 'expect');
-    check(name, _sameJson(outcome, expect), `got ${jsonText(outcome)} want ${jsonText(expect)}`);
-    if (_str(c, 'kind') === 'docspecs') {
-      for (const v of _get(expect, 'violations')) rules.add(_get(v, 'rule'));
+    if (outcome.size > 0) {
+      check(
+        name,
+        _sameJson(outcome, expect),
+        `got ${jsonText(outcome)} want ${jsonText(expect)}`,
+      );
     }
   }
-  return rules;
+  const log = embeddedLog(cases, outcomes);
+  const ownPath = path.join(_GOLDEN_DIR, 'javascript.log');
+  if (process.env.UPDATE_EMBEDDED === '1') {
+    fs.mkdirSync(_GOLDEN_DIR, { recursive: true });
+    fs.writeFileSync(ownPath, log);
+  }
+  const own = fs.existsSync(ownPath) ? fs.readFileSync(ownPath, 'utf8') : null;
+  check(
+    'embedded.log == golden/embedded/javascript.log',
+    own === log,
+    own === null ? 'javascript.log is missing (UPDATE_EMBEDDED=1 writes it)' : _firstDiff(log, own),
+  );
+  const dart = fs.readFileSync(path.join(_GOLDEN_DIR, 'dart.log'), 'utf8');
+  check('embedded.log == golden/embedded/dart.log', log === dart, _firstDiff(log, dart));
 }
 
 function main() {
   let passed = 0;
   const failed = [];
-  runEmbeddedTier(
-    (name, ok, detail = '') => {
-      if (ok) passed++;
-      else failed.push(detail ? `${name}: ${detail}` : name);
-    },
-    (name, reason) => process.stdout.write(`SKIP ${name}: ${reason}\n`),
-  );
+  runEmbeddedTier((name, ok, detail = '') => {
+    if (ok) passed++;
+    else failed.push(detail ? `${name}: ${detail}` : name);
+  });
   if (failed.length > 0) {
     process.stdout.write(`FAIL: ${failed.length}/${passed + failed.length} checks failed\n`);
     for (const f of failed) process.stdout.write(`  - ${f}\n`);
@@ -313,4 +591,8 @@ if (require.main === module) {
   process.exit(main());
 }
 
-module.exports = { runEmbeddedCase, runEmbeddedTier, skipReason };
+module.exports = {
+  runEmbeddedCase,
+  embeddedLog,
+  runEmbeddedTier,
+};

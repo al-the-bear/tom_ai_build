@@ -15,6 +15,14 @@
  * number is the same in all of them.
  */
 
+const { K_CHANGE_ITEM_PATTERN } = require('./release/spec_change_items');
+const { SpecEmbeddedException } = require('./spec_embedded');
+
+/** The validation codes, read lazily: spec_validator requires this module. */
+function _validationCodes() {
+  return require('./spec_validator').SpecValidationCode;
+}
+
 /**
  * The kinds of annotation (SOM §11.9): the three of §11.9.1–11.9.3 and the
  * conflict block a team review adds (§11.9.8).
@@ -196,7 +204,8 @@ class SpecReviewAnnotation {
    *   newText?: string|null, comment?: string|null, authors?: string[],
    *   votes?: SpecMarkVote[], answers?: SpecIndividualAnswer[], base?: string,
    *   alternatives?: SpecConflictAlternative[], changedAt?: string|null,
-   *   answerChangedAt?: string|null}} options
+   *   answerChangedAt?: string|null, releaseChange?: boolean,
+   *   changeItems?: string[]}} options
    */
   constructor({
     kind,
@@ -224,6 +233,8 @@ class SpecReviewAnnotation {
     alternatives = [],
     changedAt = null,
     answerChangedAt = null,
+    releaseChange = false,
+    changeItems = [],
   }) {
     /** The kind (a {@link SpecReviewAnnotationKind} value). */
     this.kind = kind;
@@ -284,6 +295,13 @@ class SpecReviewAnnotation {
      * in `**Answer (<time>):**`, or null.
      */
     this.answerChangedAt = answerChangedAt;
+    /**
+     * Whether a mark is a release change mark (SOM §11.9.3): an insert,
+     * delete or substitute mark followed by a change-item token.
+     */
+    this.releaseChange = releaseChange;
+    /** A release change mark's change items, as its token names them. */
+    this.changeItems = changeItems;
   }
 
   /**
@@ -380,7 +398,7 @@ class SpecReviewAnnotation {
         };
       default:
         return {
-          kind: 'mark',
+          kind: this.releaseChange ? 'change' : 'mark',
           path: this.path,
           field: this.field,
           line: this.line,
@@ -388,6 +406,7 @@ class SpecReviewAnnotation {
           text: this.text,
           newText: this.newText,
           comment: this.comment,
+          ...(this.releaseChange ? { changeItems: this.changeItems } : {}),
           ...(this.changedAt !== null ? { changedAt: this.changedAt } : {}),
           ...(team ? { authors: this.authors, votes: this.votes.map((v) => v.toJson()) } : {}),
         };
@@ -506,7 +525,8 @@ class SpecMarkEntry {
    *   comment?: string|null, markup: string, context: string,
    *   authors?: string[], votes?: SpecMarkVote[],
    *   quotedChange?: Object|null, commentId?: string|null,
-   *   changeId?: string|null, changedAt?: string|null}} options
+   *   changeId?: string|null, changedAt?: string|null,
+   *   releaseChange?: boolean, changeItems?: string[]}} options
    */
   constructor({
     id,
@@ -525,6 +545,8 @@ class SpecMarkEntry {
     commentId = null,
     changeId = null,
     changedAt = null,
+    releaseChange = false,
+    changeItems = [],
   }) {
     /** `M-<n>`: the mark's 1-based position among all marks of the document. */
     this.id = id;
@@ -562,6 +584,13 @@ class SpecMarkEntry {
     this.changeId = changeId;
     /** When the mark was last changed (SOM §11.9.10), or null. */
     this.changedAt = changedAt;
+    /**
+     * Whether the mark is a release change mark (SOM §11.9.3): never decided
+     * in a review.
+     */
+    this.releaseChange = releaseChange;
+    /** A release change mark's change items, as its token names them. */
+    this.changeItems = changeItems;
   }
 
   /**
@@ -582,6 +611,10 @@ class SpecMarkEntry {
       markup: this.markup,
       context: this.context,
     };
+    if (this.releaseChange) {
+      out.kind = 'change';
+      out.changeItems = this.changeItems;
+    }
     if (this.quotedChange !== null) out.quotedChange = this.quotedChange;
     if (this.commentId !== null) out.commentId = this.commentId;
     if (this.changeId !== null) out.changeId = this.changeId;
@@ -692,9 +725,16 @@ class SpecConflictOutcome {
 class SpecMarkReport {
   /**
    * @param {{applied?: SpecMarkOutcome[], malformed?: SpecMarkIssue[],
-   *   conflicts?: SpecConflictOutcome[]|null}} [options]
+   *   conflicts?: SpecConflictOutcome[]|null, refused?: SpecMarkRefusal[],
+   *   skipped?: SpecMarkSkip[]}} [options]
    */
-  constructor({ applied = [], malformed = [], conflicts = null } = {}) {
+  constructor({
+    applied = [],
+    malformed = [],
+    conflicts = null,
+    refused = [],
+    skipped = [],
+  } = {}) {
     /** What was done, in document order. */
     this.applied = applied;
     /** Malformed marks in scope, left as written. */
@@ -704,9 +744,16 @@ class SpecMarkReport {
      * the mark operations, which do not touch conflicts.
      */
     this.conflicts = conflicts;
+    /** What was refused, in document order (a write a binding refused). */
+    this.refused = refused;
+    /** The marks a decision left as they are (release change marks). */
+    this.skipped = skipped;
   }
 
-  /** The canonical JSON form; `{team: true}` adds the applied conflicts. */
+  /**
+   * The canonical JSON form; `{team: true}` adds the applied conflicts;
+   * `refused` and `skipped` are written only when not empty.
+   */
   toJson({ team = false } = {}) {
     const out = {
       applied: this.applied.map((a) => a.toJson()),
@@ -715,7 +762,57 @@ class SpecMarkReport {
     if (team && this.conflicts !== null) {
       out.conflicts = this.conflicts.map((c) => c.toJson());
     }
+    if (this.refused.length > 0) out.refused = this.refused.map((r) => r.toJson());
+    if (this.skipped.length > 0) out.skipped = this.skipped.map((x) => x.toJson());
     return out;
+  }
+}
+
+/**
+ * A mark a decision left as it is, and why: a release change mark
+ * (`changeMark`, SOM §11.9.3), which a review never decides.
+ */
+class SpecMarkSkip {
+  constructor(init) {
+    this.id = init.id;
+    this.path = init.path;
+    this.field = init.field ?? null;
+    this.line = init.line;
+    this.markKind = init.markKind;
+    this.changeItems = init.changeItems;
+    this.markup = init.markup;
+    this.reason = init.reason ?? 'changeMark';
+  }
+
+  /** The canonical JSON form. */
+  toJson() {
+    return {
+      id: this.id,
+      path: this.path,
+      field: this.field,
+      line: this.line,
+      markKind: this.markKind,
+      changeItems: this.changeItems,
+      markup: this.markup,
+      reason: this.reason,
+    };
+  }
+}
+
+/**
+ * The decisions on one value refused: an embedded member whose decided text
+ * does not read or does not pass its schema (`SpecEmbeddedBinding`).
+ */
+class SpecMarkRefusal {
+  constructor(init) {
+    this.path = init.path;
+    this.code = init.code;
+    this.message = init.message;
+  }
+
+  /** The canonical JSON form. */
+  toJson() {
+    return { path: this.path, code: this.code, message: this.message };
   }
 }
 
@@ -901,9 +998,16 @@ function _inner(line) {
 function _parse(value) {
   const lines = value.split('\n');
   const code = _codeLines(lines);
-  // markIssues: malformed inline marks as [value line, issue code] —
-  // `unclosed`, `nested`, `noArrow`.
-  const p = { lines, code, blocks: [], comments: [], marks: [], malformed: [], markIssues: [] };
+  const p = {
+    lines,
+    code,
+    blocks: [],
+    comments: [],
+    marks: [],
+    malformed: [],
+    markIssues: [],
+    tokenIssues: [],
+  };
 
   let i = 0;
   while (i < lines.length) {
@@ -1538,6 +1642,29 @@ function _scanSegment(p, seg, base, lineOf) {
       i = tokenClose < 0 ? i + 2 : tokenClose + 1;
       continue;
     }
+    if (c === '{' && seg.startsWith('{#', i)) {
+      // A change-item token no change mark precedes directly (a mark's own
+      // token is read with the mark, below). `{#…}` is also the reading
+      // notation's id attribute (`::: {#n1}`): only a token naming a change
+      // item is read as one.
+      const lineEnd = seg.indexOf('\n', i);
+      const close = seg.indexOf('}', i + 2);
+      if (close >= 0 && (lineEnd < 0 || close < lineEnd)) {
+        const inside = seg.substring(i + 2, close);
+        if (inside.includes('CHI-ITEM')) {
+          p.tokenIssues.push([
+            _validationCodes().CHANGE_TOKEN_WITHOUT_MARK,
+            `line ${lineOf(base + i)}: the change-item token "{#${inside}}" ` +
+              'does not follow an insert, delete or substitute mark ' +
+              'directly (SOM §11.9.3)',
+          ]);
+          i = close + 1;
+          continue;
+        }
+      }
+      i += 2;
+      continue;
+    }
     if (c !== '{' || i + 3 > seg.length) {
       i++;
       continue;
@@ -1571,6 +1698,9 @@ function _scanSegment(p, seg, base, lineOf) {
       start: base + i,
       end: base + end,
       bodyEnd: base + end,
+      attrEnd: base + end,
+      release: false,
+      changeItems: [],
       line,
       kind,
       text,
@@ -1653,11 +1783,83 @@ function _scanSegment(p, seg, base, lineOf) {
       default:
         break;
     }
-    if (p.marks.length > before && seg.startsWith('{@', end)) {
-      end = _attachToken(p, seg, end, base, p.marks[p.marks.length - 1]);
+    if (p.marks.length > before) {
+      const m = p.marks[p.marks.length - 1];
+      if (seg.startsWith('{@', end)) end = _attachToken(p, seg, end, base, m);
+      m.attrEnd = base + end;
+      if (_isChangeMark(m.kind) && seg.startsWith('{#', end)) {
+        end = _attachChangeToken(p, seg, end, base, m);
+      }
     }
     i = end;
   }
+}
+
+/**
+ * Reads the change-item token `{#…}` at `at` (SOM §11.9.3) into `m`, which it
+ * directly follows (after its attribution token), and returns the segment
+ * offset after it. The token makes `m` a release change mark and is part of
+ * it — its markup, its decision. A token that breaks the grammar (SOM
+ * §11.9.5) still makes the mark one and is a finding.
+ */
+function _attachChangeToken(p, seg, at, base, m) {
+  const lineEnd = seg.indexOf('\n', at);
+  const close = seg.indexOf('}', at + 2);
+  if (close < 0 || (lineEnd >= 0 && close > lineEnd)) {
+    p.tokenIssues.push([
+      _validationCodes().CHANGE_TOKEN_MALFORMED,
+      `line ${m.line}: the change-item token "{#" is not closed on its line ` +
+        '(SOM §11.9.3)',
+    ]);
+    return at;
+  }
+  const inside = seg.substring(at + 2, close);
+  m.release = true;
+  const problem = changeTokenProblem(inside);
+  if (problem !== null) {
+    p.tokenIssues.push([
+      _validationCodes().CHANGE_TOKEN_MALFORMED,
+      `line ${m.line}: the change-item token "{#${inside}}" is not a ` +
+        `comma-separated list of items: ${problem} (SOM §11.9.5)`,
+    ]);
+  } else {
+    m.changeItems = inside.split(',');
+    for (const item of m.changeItems) {
+      if (!K_CHANGE_ITEM_PATTERN.test(item)) {
+        p.tokenIssues.push([
+          _validationCodes().CHANGE_ITEM_INVALID,
+          `line ${m.line}: item "${item}" of the change-item token is neither ` +
+            'CHI-ITEM-<n> nor <version>:CHI-ITEM-<n> (SOM §11.9.5)',
+        ]);
+      }
+    }
+  }
+  m.end = base + close + 1;
+  return close + 1;
+}
+
+/**
+ * Why the inside of a change-item token (between `{#` and `}`) does not read
+ * as a comma-separated list of items (SOM §11.9.5, `changeTokenMalformed`),
+ * or `null` when it does: it is empty, holds a space, or has an empty item.
+ * Whether each item is a change item is `changeItemInvalid`'s.
+ */
+function changeTokenProblem(inside) {
+  if (inside.length === 0) return 'it is empty';
+  if (/\s/.test(inside)) return 'it holds a space';
+  const items = inside.split(',');
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].length === 0) return `item ${i + 1} is empty`;
+  }
+  return null;
+}
+
+/**
+ * The change-item token `{#…}` for `items` (SOM §11.9.3), written after a
+ * mark's attribution token.
+ */
+function formatChangeToken(items) {
+  return `{#${items.join(',')}}`;
 }
 
 /**
@@ -1847,6 +2049,8 @@ function _annotationsOf(p, path, field, qualifier) {
         authors: m.authors,
         votes: m.votes,
         changedAt: m.changedAt,
+        releaseChange: m.release,
+        changeItems: m.changeItems,
       }),
     ]);
   }
@@ -2131,24 +2335,160 @@ const K_SPEC_HEADLINE_FIELD = '@headline';
  * highlight and comment mark removed, by the rules of SOM §11.9.3. Marks in
  * code and malformed marks stay as written.
  *
+ * It reads a value: a release change mark (SOM §11.9.3) is accepted or
+ * rejected like any other, so the old and the new text of a value come out
+ * whole. `skipReleaseChanges` makes it a decision instead, as a review takes
+ * it: the release change marks stay as written (with their tokens).
+ *
  * @param {string} value
- * @param {{accept: boolean}} options
+ * @param {{accept: boolean, skipReleaseChanges?: boolean}} options
  * @returns {string}
  */
-function applyInlineMarksText(value, { accept }) {
+function applyInlineMarksText(value, options) {
+  const skip = options.skipReleaseChanges ?? false;
   let v = value;
   const marks = _parse(v).marks;
   for (let k = marks.length - 1; k >= 0; k--) {
+    if (skip && marks[k].release) continue;
+    v = _replaceMark(v, marks[k], _markReplacement(marks[k], options.accept), options.accept);
+  }
+  return v;
+}
+
+/**
+ * `value` with its marks decided by `decide` — true accepts, false rejects,
+ * null leaves a mark — from the last up, by the whitespace rules of SOM
+ * §11.9.3.
+ */
+function _decideWhere(value, decide) {
+  if (!value.includes('{')) return value;
+  let v = value;
+  const marks = _parse(v).marks;
+  for (let k = marks.length - 1; k >= 0; k--) {
+    const accept = decide(marks[k]);
+    if (accept === null) continue;
     v = _replaceMark(v, marks[k], _markReplacement(marks[k], accept), accept);
   }
   return v;
 }
 
 /**
+ * Whether `value` holds a release change mark (SOM §11.9.3): an insert,
+ * delete or substitute mark followed by a change-item token.
+ */
+function hasReleaseChangeMarks(value) {
+  return value.includes('{#') && _parse(value).marks.some((m) => m.release);
+}
+
+/**
+ * `value` as the release has it so far: every release change mark accepted
+ * (its token removed with it), every review mark left as written.
+ */
+function acceptReleaseChangesText(value) {
+  return _decideWhere(value, (m) => (m.release ? true : null));
+}
+
+/**
+ * `value` as the release has it so far, read clean: every release change mark
+ * accepted, every review mark rejected (a proposal is not the release's) — the
+ * text a writer of the release compares its own with.
+ */
+function releaseCleanText(value) {
+  return _decideWhere(value, (m) => m.release);
+}
+
+/**
+ * One release change mark of a text (SOM §11.9.3), as
+ * {@link releaseChangeMarksOf} reads it.
+ */
+class SpecReleaseChangeMark {
+  constructor(
+    /** An insertion, a deletion or a substitution. */
+    kind,
+    /**
+     * The text the mark removes: a deletion's text, a substitution's old
+     * text; empty for an insertion.
+     */
+    removed,
+    /**
+     * The text the mark adds: an insertion's text, a substitution's new text;
+     * empty for a deletion.
+     */
+    added,
+    /** The change items its token names, as written. */
+    changeItems,
+  ) {
+    this.kind = kind;
+    this.removed = removed;
+    this.added = added;
+    this.changeItems = changeItems;
+  }
+
+  /** The canonical JSON form. */
+  toJson() {
+    return {
+      kind: this.kind,
+      removed: this.removed,
+      added: this.added,
+      changeItems: [...this.changeItems],
+    };
+  }
+}
+
+/**
+ * The release change marks of `value`, in order: every insert, delete or
+ * substitute mark followed by a change-item token (SOM §11.9.3). Marks in code
+ * and malformed marks are not read.
+ */
+function releaseChangeMarksOf(value) {
+  if (!value.includes('{#')) return [];
+  const out = [];
+  for (const m of _parse(value).marks) {
+    if (!m.release) continue;
+    const added =
+      m.kind === SpecMarkKind.INSERTION
+        ? m.text
+        : m.kind === SpecMarkKind.SUBSTITUTION
+          ? (m.newText ?? '')
+          : '';
+    out.push(
+      new SpecReleaseChangeMark(
+        m.kind,
+        m.kind === SpecMarkKind.INSERTION ? '' : m.text,
+        added,
+        [...m.changeItems],
+      ),
+    );
+  }
+  return out;
+}
+
+/**
+ * The conflict blocks of `value` (SOM §11.9.8), in order, each its lines as
+ * written joined by line breaks.
+ */
+function conflictBlocksOf(value) {
+  if (!value.includes('X-')) return [];
+  const p = _parse(value);
+  return p.blocks
+    .filter((b) => b.kind === SpecReviewAnnotationKind.CONFLICT)
+    .map((b) => p.lines.slice(b.start, b.end + 1).join('\n'));
+}
+
+/**
+ * `value` as the round began: every release change mark rejected, every review
+ * mark left as written (SOM §11.9.3, the value's round original).
+ */
+function rejectReleaseChangesText(value) {
+  return _decideWhere(value, (m) => (m.release ? false : null));
+}
+
+/**
  * `value` with every inline mark accepted (`accept`) or rejected, as accept all
- * / reject all write it (SOM §11.9.3): change comments stay, an attached one
- * records the outcome; every other highlight and comment mark is removed.
- * Marks in code and malformed marks stay as written.
+ * / reject all write it (SOM §11.9.3): change comments and release change
+ * marks stay, an attached comment records the outcome; every other highlight
+ * and comment mark is removed. Marks in code and malformed marks stay as
+ * written.
  *
  * @param {string} value
  * @param {{accept: boolean}} options
@@ -2158,7 +2498,7 @@ function decideAllMarksText(value, { accept }) {
   const marks = _parse(value).marks;
   let v = value;
   for (let k = marks.length - 1; k >= 0; k--) {
-    if (marks[k].quote !== null) continue;
+    if (marks[k].quote !== null || marks[k].release) continue;
     v = _decideMark(v, marks, k, accept);
   }
   return v;
@@ -2181,6 +2521,18 @@ function _recordOutcome(value, q, accept) {
   return (
     `${value.substring(0, q.delimEnd)} | ${accept ? 'accepted' : 'rejected'}]` +
     value.substring(q.end)
+  );
+}
+
+/**
+ * Why a review does not decide the release change mark `what` names, as the
+ * refusal says.
+ */
+function _releaseRefusal(what, items) {
+  return (
+    `${what} is a release change mark of ${items.join(',')}: a review does not ` +
+    "decide it; it is removed, its change kept, at the round's end " +
+    '(SOM §11.9.3)'
   );
 }
 
@@ -2235,12 +2587,12 @@ function _stampMarks(before, after, author, time) {
     `${m.kind}\u0000${_markReplacement(m, false)}\u0000${_markReplacement(m, true)}`;
   const old = _parse(before)
     .marks.filter((m) => _isChangeMark(m.kind))
-    .map((m) => [key(m), before.substring(m.bodyEnd, m.end)]);
+    .map((m) => [key(m), before.substring(m.bodyEnd, m.attrEnd)]);
   const used = old.map(() => false);
   const fresh = formatAttributionToken(author != null ? [author] : [], [], time);
   const inserts = [];
   for (const m of _parse(after).marks) {
-    if (!_isChangeMark(m.kind) || m.end > m.bodyEnd) continue;
+    if (!_isChangeMark(m.kind) || m.attrEnd > m.bodyEnd) continue;
     const k = key(m);
     let token = fresh;
     for (let i = 0; i < old.length; i++) {
@@ -2300,32 +2652,40 @@ function _markKeepingChangeComments(current, text) {
   // 4. Written back where k non-whitespace characters have passed.
   const r = result.text;
   const rm = _parse(r).marks;
-  const place = (k) => {
-    if (k === 0) return 0;
-    let n = 0;
-    let i = 0;
-    let mi = 0;
-    while (i < r.length) {
-      if (mi < rm.length && rm[mi].start === i) {
-        const m = rm[mi++];
-        n += m.kind === SpecMarkKind.INSERTION ? 0 : _nonSpaceCount(m.text);
-        i = m.end;
-        if (n >= k) return i;
-        continue;
-      }
-      if (!_isAnchorSpace(r[i])) n++;
-      i++;
-      if (n >= k) return i;
-    }
-    return r.length;
-  };
-  const at = anchors.map((a) => place(a[1]));
+  const at = anchors.map((a) => _placeAfter(r, rm, a[1]));
   let out = r;
   for (let j = anchors.length - 1; j >= 0; j--) {
     const [markup, , space] = anchors[j];
     out = `${out.substring(0, at[j])}${space ? ' ' : ''}${markup}${out.substring(at[j])}`;
   }
   return new SpecMarkedChange(out, { exact: result.exact });
+}
+
+/**
+ * The offset in `r` (whose marks are `rm`) where `k` non-whitespace characters
+ * of its original have passed (SOM §11.9.3, the change-comment anchors): text
+ * outside marks counts, and so does the old text of a deletion or
+ * substitution; an insertion counts nothing. A position inside a mark moves to
+ * the mark's end; the end of `r` when the count never reaches `k`.
+ */
+function _placeAfter(r, rm, k) {
+  if (k === 0) return 0;
+  let n = 0;
+  let i = 0;
+  let mi = 0;
+  while (i < r.length) {
+    if (mi < rm.length && rm[mi].start === i) {
+      const m = rm[mi++];
+      n += m.kind === SpecMarkKind.INSERTION ? 0 : _nonSpaceCount(m.text);
+      i = m.end;
+      if (n >= k) return i;
+      continue;
+    }
+    if (!_isAnchorSpace(r[i])) n++;
+    i++;
+    if (n >= k) return i;
+  }
+  return r.length;
 }
 
 /**
@@ -2349,7 +2709,44 @@ function countAnnotationsText(value) {
  * @returns {string[]}
  */
 function annotationIssuesText(value) {
-  return [..._parse(value).malformed];
+  const p = _parse(value);
+  return [...p.malformed, ...p.tokenIssues.map((t) => t[1])];
+}
+
+/**
+ * `value` without its comment, question and conflict blocks; its inline marks
+ * stay as written. Two values that differ only in their blocks — an answer
+ * written, a comment added — are equal here: what the release write path
+ * takes for no change of the specification (an annotation is review state,
+ * SOM §11.9.5).
+ */
+function removeAnnotationBlocksText(value) {
+  let v = value;
+  for (;;) {
+    const p = _parse(v);
+    if (p.blocks.length === 0) return v;
+    const b = p.blocks[p.blocks.length - 1];
+    v = _removeLines(v, b.start, b.end);
+  }
+}
+
+/**
+ * `value` with its comment, question and conflict blocks replaced, in order,
+ * by those of `blocksFrom`; null when the two hold a different number of
+ * blocks. The text between the blocks stays `value`'s: an answer written in
+ * `blocksFrom` taken over plainly, its other edits left out.
+ */
+function replaceAnnotationBlocksText(value, blocksFrom) {
+  const mine = _parse(value);
+  const theirs = _parse(blocksFrom);
+  if (mine.blocks.length !== theirs.blocks.length) return null;
+  const lines = [...mine.lines];
+  for (let k = mine.blocks.length - 1; k >= 0; k--) {
+    const b = mine.blocks[k];
+    const o = theirs.blocks[k];
+    lines.splice(b.start, b.end - b.start + 1, ...theirs.lines.slice(o.start, o.end + 1));
+  }
+  return lines.join('\n');
 }
 
 /**
@@ -2531,6 +2928,36 @@ function _normalizeValueMarkdown(text) {
  * paths sorted with their field names sorted — so "document order" is the same
  * in every runtime.
  */
+/** Whether `kind` is a change a reviewer proposes: an insertion, a deletion or a substitution. */
+function _isChangeKind(kind) {
+  return (
+    kind === SpecMarkKind.INSERTION ||
+    kind === SpecMarkKind.DELETION ||
+    kind === SpecMarkKind.SUBSTITUTION
+  );
+}
+
+/** A value of `doc`: content (`field` null), the headline (`K_SPEC_HEADLINE_FIELD`) or a form field. */
+function _getOn(doc, path, field) {
+  const v =
+    field === null
+      ? doc.content(path)
+      : field === K_SPEC_HEADLINE_FIELD
+        ? doc.headline(path)
+        : doc.formField(path, field);
+  return v ?? '';
+}
+
+function _setOn(doc, path, field, text) {
+  if (field === null) {
+    doc.setContent(path, text);
+  } else if (field === K_SPEC_HEADLINE_FIELD) {
+    doc.setHeadline(path, text);
+  } else {
+    doc.setFormField(path, field, text);
+  }
+}
+
 class SpecReviewAnnotations {
   /**
    * @param {import('./spec_document').SpecDocument} doc
@@ -2546,8 +2973,12 @@ class SpecReviewAnnotations {
    *   {@link markAgainst} then compare and write a Markdown value in its
    *   canonical form (SOM §11.3, *Markdown inside a value*), so a
    *   reformatting is no change mark; null: every value as written.
+   * @param {{changeWriter?: import('./release/spec_change_marks').SpecChangeWriter|null}} [options]
+   *   `changeWriter`: a release in work — {@link setMarked} and
+   *   {@link markAgainst} write release change marks through it, and an
+   *   accepted proposal becomes a release change mark (SOM §11.9.3).
    */
-  constructor(doc, { qualifier = null, clock = null, model = null } = {}) {
+  constructor(doc, { qualifier = null, clock = null, model = null, changeWriter = null } = {}) {
     /** The document. */
     this.doc = doc;
     /** The qualifier written in front of a cited comment id, or null. */
@@ -2556,6 +2987,8 @@ class SpecReviewAnnotations {
     this.clock = clock;
     /** The document's model, or null. */
     this.model = model;
+    /** The write path of a release in work, or null. */
+    this.changeWriter = changeWriter;
     this._reflectionCache = null;
   }
 
@@ -2618,6 +3051,30 @@ class SpecReviewAnnotations {
       this.doc.setContent(path, value);
     } else {
       this.doc.setFormField(path, field, value);
+    }
+  }
+
+  /**
+   * `value` as it is written at `path` / `field`: an embedded member of a
+   * bound document canonically (`SpecEmbeddedBinding.canonical`); `null`, with
+   * the refusal added to `refused`, when it does not read or pass.
+   */
+  _writable(
+    path,
+    field,
+    value,
+    refused,
+  ) {
+    const binding = this.doc.embeddedBinding;
+    if (field !== null || value === '' || binding === null || binding.contentAt(path) === null) {
+      return value;
+    }
+    try {
+      return binding.canonical(this.doc, path, value);
+    } catch (e) {
+      if (!(e instanceof SpecEmbeddedException)) throw e;
+      refused.push(new SpecMarkRefusal({ path, code: e.code, message: e.message }));
+      return null;
     }
   }
 
@@ -2886,6 +3343,14 @@ class SpecReviewAnnotations {
         `no inline mark ${index} at ${path}${field == null ? '' : ` / ${field}`}`,
       );
     }
+    if (marks[index].release) {
+      throw new SpecReviewAnnotationError(
+        _releaseRefusal(
+          `mark ${index} at ${path}${field === null ? '' : ` / ${field}`}`,
+          marks[index].changeItems,
+        ),
+      );
+    }
     this._set(path, field, _decideMark(value, marks, index, accept));
   }
 
@@ -2955,6 +3420,8 @@ class SpecReviewAnnotations {
             commentId: m.commentIndex === null ? null : `M-${first + m.commentIndex}`,
             changeId: m.changeIndex === null ? null : `M-${first + m.changeIndex}`,
             changedAt: m.changedAt,
+            releaseChange: m.release,
+            changeItems: m.changeItems,
           }),
         );
       }
@@ -2963,9 +3430,15 @@ class SpecReviewAnnotations {
   }
 
   /** Applies `decide(id, mark)` to every mark in the subtree `under` (null: all), one write per value. */
-  _applyMarks(decide, under = null) {
+  _applyMarks(
+    decide,
+    under = null,
+    skipReleaseChanges = false,
+  ) {
     const applied = [];
     const issues = [];
+    const refused = [];
+    const skipped = [];
     let n = 0;
     for (const [path, field, text] of this._values()) {
       const p = _parse(text);
@@ -2973,6 +3446,23 @@ class SpecReviewAnnotations {
       if (!SpecReviewAnnotations._under(path, under)) continue;
       for (const [line, issue] of p.markIssues) {
         issues.push(new SpecMarkIssue({ path, field, line, issue }));
+      }
+      if (skipReleaseChanges) {
+        for (let k = 0; k < p.marks.length; k++) {
+          const m = p.marks[k];
+          if (!m.release) continue;
+          skipped.push(
+            new SpecMarkSkip({
+              id: ids[k],
+              path,
+              field,
+              line: m.line,
+              markKind: m.kind,
+              changeItems: m.changeItems,
+              markup: text.substring(m.start, m.end),
+            }),
+          );
+        }
       }
       let v = text;
       const outcomes = [];
@@ -3001,10 +3491,14 @@ class SpecReviewAnnotations {
         );
         v = _replaceMark(v, m, repl, d === SpecMarkDecision.ACCEPT);
       }
-      if (v !== text) this._set(path, field, v);
+      if (v !== text) {
+        const written = this._writable(path, field, v, refused);
+        if (written === null) continue;
+        this._set(path, field, written);
+      }
       applied.push(...outcomes);
     }
-    return new SpecMarkReport({ applied, malformed: issues });
+    return new SpecMarkReport({ applied, malformed: issues, refused, skipped });
   }
 
   /**
@@ -3026,36 +3520,143 @@ class SpecReviewAnnotations {
         `the document changed since revision ${revision} (now ${current}); list the marks again`,
       );
     }
-    const known = new Set(this.listMarks().map((m) => m.id));
+    const known = new Map(this.listMarks().map((m) => [m.id, m]));
+    const values = Object.values(SpecMarkDecision);
     for (const [id, d] of map) {
-      if (!known.has(id)) {
+      const m = known.get(id);
+      if (m === undefined) {
         throw new SpecReviewAnnotationError(`no inline mark ${id} in the document`);
       }
-      if (!Object.values(SpecMarkDecision).includes(d)) {
+      if (m.releaseChange && d !== SpecMarkDecision.LEAVE) {
+        throw new SpecReviewAnnotationError(_releaseRefusal(id, m.changeItems));
+      }
+      if (!values.includes(d)) {
         throw new SpecReviewAnnotationError(`unknown mark decision ${d} for ${id}`);
       }
     }
+    const writer = this.changeWriter;
+    if (writer !== null) return this._decideWithWriter(map, writer);
     return this._applyMarks((id) => map.get(id));
   }
 
   /**
-   * Accepts every inline mark under `path` (null: the whole document), except
-   * change comments, which stay (SOM §11.9.3).
-   *
-   * @returns {SpecMarkReport}
+   * `decisions` in a release in work (SOM §11.9.3, *Release change marks*):
+   * an accepted change proposal becomes a release change mark through
+   * `writer`. The proposal is rejected, then its value is written through the
+   * writer as it reads with the proposal accepted — every other proposal
+   * rejected, the release's own marks accepted — so the writer marks it
+   * against the round original, keeps the other proposals and records the
+   * section's heading change ids. Every other decision (a rejection, a
+   * comment or highlight removed) is applied as without a writer. With
+   * `skipReleaseChanges` the release change marks are reported as skipped.
    */
-  acceptAllMarks({ path = null } = {}) {
-    return this._applyMarks((_, m) => (m.quote === null ? SpecMarkDecision.ACCEPT : null), path);
+  _decideWithWriter(
+    decisions,
+    writer,
+    under = null,
+    skipReleaseChanges = false,
+  ) {
+    const marks = this.listMarks();
+    const byId = new Map(marks.map((m) => [m.id, m]));
+    const plain = new Map();
+    const accepted = new Map();
+    for (const [id, d] of decisions) {
+      const m = byId.get(id);
+      if (d === SpecMarkDecision.ACCEPT && _isChangeKind(m.markKind) && !m.releaseChange) {
+        const key = `${m.path}\u0000${m.field ?? ''}`;
+        let at = accepted.get(key);
+        if (at === undefined) {
+          at = { path: m.path, field: m.field, ids: new Set() };
+          accepted.set(key, at);
+        }
+        at.ids.add(id);
+        plain.set(id, SpecMarkDecision.REJECT);
+      } else {
+        plain.set(id, d);
+      }
+    }
+    // What each value reads with its accepted proposals taken, on a scratch
+    // copy of the value, before anything changes.
+    const targets = [];
+    for (const { path, field, ids } of accepted.values()) {
+      const { SpecDocument } = require('./spec_document');
+      const scratch = new SpecDocument();
+      _setOn(scratch, path, field, _getOn(this.doc, path, field));
+      const own = marks.filter((m) => m.path === path && m.field === field);
+      const local = new SpecReviewAnnotations(scratch);
+      const localMarks = local.listMarks();
+      const take = new Map();
+      for (let k = 0; k < own.length; k++) {
+        take.set(
+          localMarks[k].id,
+          ids.has(own[k].id) ? SpecMarkDecision.ACCEPT : SpecMarkDecision.LEAVE,
+        );
+      }
+      local.decideMarks(take, { revision: local.revision() });
+      targets.push([path, field, releaseCleanText(_getOn(scratch, path, field))]);
+    }
+    const report = this._applyMarks((id) => plain.get(id), under, skipReleaseChanges);
+    for (const [path, field, text] of targets) {
+      writer.setValue(path, field, text);
+    }
+    const taken = new Set();
+    for (const v of accepted.values()) for (const id of v.ids) taken.add(id);
+    return new SpecMarkReport({
+      applied: report.applied.map((o) =>
+        taken.has(o.id)
+          ? new SpecMarkOutcome({
+              id: o.id,
+              path: o.path,
+              field: o.field,
+              line: o.line,
+              markKind: o.markKind,
+              decision: SpecMarkDecision.ACCEPT,
+              markup: o.markup,
+              result: o.markKind === SpecMarkKind.DELETION ? '' : byId.get(o.id).newText,
+            })
+          : o,
+      ),
+      malformed: report.malformed,
+      conflicts: report.conflicts,
+      refused: report.refused,
+      skipped: report.skipped,
+    });
+  }
+
+  /**
+   * Accepts every inline mark under `path` (null: the whole document), except
+   * change comments and release change marks, which stay (SOM §11.9.3); the
+   * release change marks are reported as skipped. With a `changeWriter` (a
+   * release in work) every accepted change proposal becomes a release change
+   * mark, as `decideMarks` writes it.
+   */
+  acceptAllMarks(options = {}) {
+    const writer = this.changeWriter;
+    if (writer === null) {
+      return this._applyMarks(
+        (_, m) => (m.quote === null && !m.release ? SpecMarkDecision.ACCEPT : null),
+        options.path ?? null,
+        true,
+      );
+    }
+    const decisions = new Map();
+    for (const m of this.listMarks({ path: options.path ?? null })) {
+      if (m.quotedChange === null && !m.releaseChange) decisions.set(m.id, SpecMarkDecision.ACCEPT);
+    }
+    return this._decideWithWriter(decisions, writer, options.path ?? null, true);
   }
 
   /**
    * Rejects every inline mark under `path` (null: the whole document), except
-   * change comments, which stay (SOM §11.9.3).
-   *
-   * @returns {SpecMarkReport}
+   * change comments and release change marks, which stay (SOM §11.9.3); the
+   * release change marks are reported as skipped.
    */
-  rejectAllMarks({ path = null } = {}) {
-    return this._applyMarks((_, m) => (m.quote === null ? SpecMarkDecision.REJECT : null), path);
+  rejectAllMarks(options = {}) {
+    return this._applyMarks(
+      (_, m) => (m.quote === null && !m.release ? SpecMarkDecision.REJECT : null),
+      options.path ?? null,
+      true,
+    );
   }
 
   /**
@@ -3169,10 +3770,15 @@ class SpecReviewAnnotations {
    * @returns {SpecMarkReport}
    */
   removeAllAnnotations() {
+    const writer = this.changeWriter;
+    if (writer !== null) return this._removeAllInRelease(writer);
     const decided = this._decidedConflicts();
     const marks = this._applyMarks(() => SpecMarkDecision.ACCEPT);
     const outcomes = [];
+    const refused = [...marks.refused];
+    const refusedPaths = new Set(refused.map((r) => r.path));
     for (const [path, field, text] of this._values()) {
+      if (field === null && refusedPaths.has(path)) continue;
       let v = text;
       const here = decided.filter((d) => d.path === path && d.field === field);
       if (here.length > 0) v = this._applyConflicts(path, field, v, here, outcomes);
@@ -3182,12 +3788,66 @@ class SpecReviewAnnotations {
         const b = p.blocks[p.blocks.length - 1];
         v = _removeLines(v, b.start, b.end);
       }
-      if (v !== text) this._set(path, field, v);
+      if (v !== text) {
+        const written = this._writable(path, field, v, refused);
+        if (written !== null) this._set(path, field, written);
+      }
+    }
+    const kept = outcomes.filter(
+      (o) => !(o.field === null && refused.some((r) => r.path === o.path)),
+    );
+    return new SpecMarkReport({
+      applied: marks.applied,
+      malformed: marks.malformed,
+      conflicts: kept,
+      refused,
+    });
+  }
+
+  /**
+   * `removeAllAnnotations` in a release in work: the release change marks
+   * stay (the round end removes them, after its report), every other mark is
+   * accepted — a change proposal as a release change mark through `writer`,
+   * as `decideMarks` writes it — and every comment and question block is
+   * removed. A conflict block is refused, nothing removed: applying its
+   * decision is a change of the release's text, written with the change
+   * writer as a value of its own.
+   */
+  _removeAllInRelease(writer) {
+    const conflicts = this.list()
+      .filter((a) => a.kind === SpecReviewAnnotationKind.CONFLICT)
+      .map((a) => a.id ?? a.path);
+    if (conflicts.length > 0) {
+      throw new SpecReviewAnnotationError(
+        `the document holds conflict blocks (${conflicts.join(', ')}): in a ` +
+          'release in work a decided conflict is not applied by removing the ' +
+          'annotations; write the decided text and remove the block',
+      );
+    }
+    const decisions = new Map();
+    for (const m of this.listMarks()) {
+      if (!m.releaseChange) decisions.set(m.id, SpecMarkDecision.ACCEPT);
+    }
+    const marks = this._decideWithWriter(decisions, writer);
+    const refused = [...marks.refused];
+    for (const [path, field, text] of this._values()) {
+      let v = text;
+      for (;;) {
+        const p = _parse(v);
+        if (p.blocks.length === 0) break;
+        const b = p.blocks[p.blocks.length - 1];
+        v = _removeLines(v, b.start, b.end);
+      }
+      if (v !== text) {
+        const written = this._writable(path, field, v, refused);
+        if (written !== null) this._set(path, field, written);
+      }
     }
     return new SpecMarkReport({
       applied: marks.applied,
       malformed: marks.malformed,
-      conflicts: outcomes,
+      conflicts: [],
+      refused,
     });
   }
 
@@ -3253,7 +3913,17 @@ class SpecReviewAnnotations {
   _applyConflict(path, field, value, c, result) {
     if (_STRUCTURAL_TOPICS.has(c.topic)) return value;
     const target = /^(\S+) (\S+)$/.exec(c.text);
-    if (target !== null && this.doc.formField(target[1], target[2]) != null) {
+    // A heading's markers (a three-way merge's `Value changed`): the chosen
+    // codeSpec or units goes to the heading.
+    if (target !== null && target[2] === 'codeSpec') {
+      this.doc.setCodeSpec(target[1], result);
+      return value;
+    }
+    if (target !== null && target[2] === 'units') {
+      this.doc.setUnits(target[1], result);
+      return value;
+    }
+    if (target !== null && this.doc.formField(target[1], target[2]) !== null) {
       this.doc.setFormField(target[1], target[2], result);
       return value;
     }
@@ -3275,23 +3945,63 @@ class SpecReviewAnnotations {
    *   author?: string|null, at?: string|null}} args
    * @returns {SpecMarkedChange}
    */
-  setMarked({ path, field = null, text, author = null, at = null }) {
+  setMarked(options) {
+    const writer = this.changeWriter;
+    if (writer !== null) {
+      const r = writer.setValue(options.path, options.field ?? null, options.text);
+      return new SpecMarkedChange(r.text, { exact: r.exact });
+    }
+    const author = options.author ?? null;
     _checkAuthor(author);
-    const time = this._time(at);
-    const current = this._get(path, field);
+    const time = this._time(options.at);
+    const field = options.field ?? null;
+    const current = this._get(options.path, field);
+    const base = acceptReleaseChangesText(current);
     // A Markdown value is marked in its canonical form: a reformatting is no
     // change mark (SOM §11.3, *Markdown inside a value*).
-    const canonical = this._isMarkdown(path, field);
-    const from = canonical ? _normalizeValueMarkdown(current) : current;
+    const canonical = base === current && this._isMarkdown(options.path, field);
+    const from = canonical ? _normalizeValueMarkdown(base) : base;
     const result = _markKeepingChangeComments(
       from,
-      canonical ? _normalizeValueMarkdown(text) : text,
+      canonical ? _normalizeValueMarkdown(options.text) : options.text,
     );
-    const stamped = new SpecMarkedChange(_stampMarks(from, result.text, author, time), {
-      exact: result.exact,
-    });
-    this._set(path, field, stamped.text);
+    const stamped = new SpecMarkedChange(
+      this._keepReleaseChanges(
+        options.path,
+        field,
+        current,
+        base,
+        _stampMarks(from, result.text, author, time),
+      ),
+      { exact: result.exact },
+    );
+    this._set(options.path, field, stamped.text);
     return stamped;
+  }
+
+  /**
+   * `proposed`, marks written against `base` (`current` with its release
+   * change marks accepted), carried onto `current` so that its release change
+   * marks stay as they are (SOM §11.9.3: a reviewer's proposal stays a
+   * separate mark). Refused when a proposal touches one.
+   */
+  _keepReleaseChanges(
+    path,
+    field,
+    current,
+    base,
+    proposed,
+  ) {
+    if (base === current) return proposed;
+    const kept = transplantEdits(base, proposed, current);
+    if (kept === null) {
+      throw new SpecReviewAnnotationError(
+        `the change at ${path}${field === null ? '' : ` / ${field}`} touches a ` +
+          'release change mark; a proposal stays a separate mark beside it ' +
+          '(SOM §11.9.3)',
+      );
+    }
+    return kept;
   }
 
   /**
@@ -3302,20 +4012,35 @@ class SpecReviewAnnotations {
    *   author?: string|null, at?: string|null}} args
    * @returns {SpecMarkedChange}
    */
-  markAgainst({ path, field = null, earlier, author = null, at = null }) {
+  markAgainst(options) {
+    const writer = this.changeWriter;
+    if (writer !== null) {
+      const r = writer.markAgainst(options.path, options.field ?? null, options.earlier);
+      return new SpecMarkedChange(r.text, { exact: r.exact });
+    }
+    const author = options.author ?? null;
     _checkAuthor(author);
-    const time = this._time(at);
-    const current = this._get(path, field);
-    const canonical = this._isMarkdown(path, field);
-    const from = canonical ? _normalizeValueMarkdown(current) : current;
+    const time = this._time(options.at);
+    const field = options.field ?? null;
+    const current = this._get(options.path, field);
+    const base = acceptReleaseChangesText(current);
+    const canonical = base === current && this._isMarkdown(options.path, field);
+    const from = canonical ? _normalizeValueMarkdown(base) : base;
     const result = markChangeText(
-      canonical ? _normalizeValueMarkdown(earlier) : earlier,
+      canonical ? _normalizeValueMarkdown(options.earlier) : options.earlier,
       from,
     );
-    const stamped = new SpecMarkedChange(_stampMarks(from, result.text, author, time), {
-      exact: result.exact,
-    });
-    this._set(path, field, stamped.text);
+    const stamped = new SpecMarkedChange(
+      this._keepReleaseChanges(
+        options.path,
+        field,
+        current,
+        base,
+        _stampMarks(from, result.text, author, time),
+      ),
+      { exact: result.exact },
+    );
+    this._set(options.path, field, stamped.text);
     return stamped;
   }
 
@@ -3420,7 +4145,10 @@ class SpecReviewAnnotations {
           new SpecValidationError(path, SpecValidationCode.ANNOTATION_MALFORMED, `${where}, ${m}`),
         );
       }
-      if (field != null) {
+      for (const [code, m] of p.tokenIssues) {
+        errors.push(new SpecValidationError(path, code, `${where}, ${m}`));
+      }
+      if (field !== null) {
         for (const b of p.blocks) {
           errors.push(
             new SpecValidationError(
@@ -3801,26 +4529,28 @@ function _lineMark(line, d) {
  * (`. Next` → ` only. Next` marks ` {++ only ++}. Next`), before a changed
  * line is marked whole.
  *
- * `before` and `after`, when given, are the text of the line around a
- * stretch: `oldValue` and `newValue` are then that stretch, the same `before`
- * and `after` standing on both sides (they may hold marks of their own). The
- * stretch's marks are checked in its line — accepting every mark of
- * `before + marked + after` gives the line with `newValue`, rejecting every
- * mark the line with `oldValue` — and a stretch is never marked with
- * whole-line marks: when no inline mark round-trips, the whole stretch is one
- * substitution and the result is not {@link SpecMarkedChange#exact}.
+ * `options.before` and `options.after`, when given, are the text of the line
+ * around a stretch: `oldValue` and `newValue` are then that stretch, the same
+ * `before` and `after` standing on both sides (they may hold marks of their
+ * own). The stretch's marks are checked in its line — accepting every mark
+ * of `before + marked + after` gives the line with `newValue`, rejecting
+ * every mark the line with `oldValue` — and a stretch is never marked with
+ * whole-line marks: when no inline mark round-trips, the whole stretch is
+ * one substitution and the result is not {@link SpecMarkedChange#exact}.
  *
  * @param {string} oldValue
  * @param {string} newValue
  * @param {{before?: string|null, after?: string|null}} [options]
  * @returns {SpecMarkedChange}
  */
-function markChangeText(oldValue, newValue, { before = null, after = null } = {}) {
+function markChangeText(oldValue, newValue, options = {}) {
   if (oldValue === newValue) return new SpecMarkedChange(newValue, { exact: true });
   // A stretch with no text around it is a whole line: its line is marked
   // as a value's is.
-  if ((before ?? '').length > 0 || (after ?? '').length > 0) {
-    return _markStretch(oldValue, newValue, before ?? '', after ?? '');
+  const before = options.before ?? '';
+  const after = options.after ?? '';
+  if (before.length > 0 || after.length > 0) {
+    return _markStretch(oldValue, newValue, before, after);
   }
   const ol = oldValue.split('\n');
   const nl = newValue.split('\n');
@@ -4082,6 +4812,9 @@ function _reviewMark(value, m) {
     start: m.start,
     end: m.end,
     bodyEnd: m.bodyEnd,
+    attributionEnd: m.attrEnd,
+    releaseChange: m.release,
+    changeItems: m.changeItems,
     kind: m.kind,
     markup: value.substring(m.start, m.end),
     authors: m.authors,
@@ -4132,7 +4865,7 @@ function withAttribution(value, m, authors, votes) {
   return (
     value.substring(0, m.bodyEnd) +
     formatAttributionToken(authors, votes, m.changedAt) +
-    value.substring(m.end)
+    value.substring(m.attributionEnd)
   );
 }
 
@@ -4271,6 +5004,569 @@ function _landing(toB, x0, x1, bLength) {
   return [left + 1, left + 1];
 }
 
+// ---------------------------------------------------------------------------
+// Release change marks written (SOM §11.9.3, *Release change marks*).
+// ---------------------------------------------------------------------------
+
+/** A value written as release change marks ({@link changeMarkText}). */
+class SpecChangeMarkedText {
+  constructor(
+    text,
+    options,
+  ) {
+    this.text = text;
+    this.exact = options.exact;
+    this.changed = options.changed;
+    this.refusedMark = options.refusedMark ?? null;
+  }
+
+  /** Whether the write was refused ({@link refusedMark}). */
+  get refused() {
+    return this.refusedMark !== null;
+  }
+
+  /** The canonical JSON form. */
+  toJson() {
+    return {
+      text: this.text,
+      exact: this.exact,
+      changed: this.changed,
+      refusedMark: this.refusedMark,
+    };
+  }
+}
+
+/**
+ * The range a mark covers in the value with every mark rejected, counted in
+ * non-whitespace characters: its start, and its end (equal for an insertion
+ * or a comment, which reject to nothing).
+ */
+function _rejectedRanges(value, marks) {
+  const out = [];
+  let n = 0;
+  let pos = 0;
+  for (const m of marks) {
+    n += _nonSpaceCount(value.substring(pos, m.start));
+    const ext = _nonSpaceCount(_markReplacement(m, false));
+    out.push([n, n + ext]);
+    n += ext;
+    pos = m.end;
+  }
+  return out;
+}
+
+/**
+ * Whether two ranges of {@link _rejectedRanges} overlap: they share a
+ * character, or one is empty (an insertion) and lies within or at an edge of
+ * the other.
+ */
+function _rangesOverlap(a, b) {
+  if (a[0] === a[1]) return b[0] <= a[0] && a[0] <= b[1];
+  if (b[0] === b[1]) return a[0] <= b[0] && b[0] <= a[1];
+  return a[0] < b[1] && b[0] < a[1];
+}
+
+/**
+ * Writes `text` into the value `current` of a release in work as release
+ * change marks (SOM §11.9.3, *Release change marks*), the write path every
+ * writer of a release goes through (`SpecChangeWriter`):
+ *
+ * 1. **The writer's text.** `text` equal to `current` is no change. Any other
+ *    is read clean: its release change marks accepted, its review marks
+ *    rejected (a proposal is never the writer's). Equal to the value as the
+ *    release has it (`current` with its release change marks accepted and its
+ *    review marks rejected), it is no change either.
+ * 2. **The round original** is `current` with every mark rejected; the clean
+ *    text is marked against it with {@link markChangeText}, so a second edit
+ *    in the same round updates its marks and never nests one.
+ * 3. **The tokens.** A mark equal to a release change mark of `current` (kind,
+ *    old and new text, and place) keeps that mark's attribution and
+ *    change-item tokens. Every other mark gets an attribution token for
+ *    `author` and `changedAt` (none when both are null) and a change-item
+ *    token naming the items of every release change mark of `current` it
+ *    overlaps, in their order, then `changeItems` — first-written order, no
+ *    item twice: two items changing one sentence make one mark naming both.
+ * 4. **Review marks** of `current` (proposals and comments without a token)
+ *    stay separate marks where they are ({@link transplantEdits}); an edit that
+ *    touches or borders one is refused, naming it
+ *    ({@link SpecChangeMarkedText.refusedMark}), and nothing changes.
+ * 5. **Lines it leaves alone.** A line of `current` (a fenced code block, or
+ *    lines a mark spans, count as one) whose text the new text still holds
+ *    is kept as written, its marks and their tokens with it; only the runs
+ *    of changed lines are marked again (steps 2–4). When the lines do not
+ *    give the new text and the round original back, the whole value is
+ *    marked again.
+ * 6. **Marks it leaves alone on a changed line.** A release change mark whose
+ *    text in the release the new text keeps whole is held while its run is
+ *    marked again (one placeholder for its round-original and its release
+ *    text) and put back as written, its tokens with it; the write's own change
+ *    beside it becomes a mark of its own. When the marks put back do not give
+ *    the new text and the round original, the run is marked as in steps 2–4.
+ *
+ * With `canonical` (a Markdown value, SOM §11.3 *Markdown inside a value*)
+ * the two are compared in their canonical form first: a text that differs
+ * from the release's only by what {@link specNormalizeValueMarkdown} rewrites
+ * is no change. Any other is marked as written; the writer that stores the
+ * canonical form (`SpecEditor`) normalizes the text it passes.
+ */
+function changeMarkText(
+  current,
+  text,
+  options,
+) {
+  const changeItems = options.changeItems;
+  const author = options.author ?? null;
+  const changedAt = options.changedAt ?? null;
+  if (text === current) {
+    return new SpecChangeMarkedText(current, { exact: true, changed: false });
+  }
+  if (options.canonical === true) {
+    const clean = _normalizeValueMarkdown(_decideWhere(text, (m) => m.release));
+    const release = _decideWhere(current, (m) => m.release);
+    if (clean === _normalizeValueMarkdown(release)) {
+      return new SpecChangeMarkedText(current, { exact: true, changed: false });
+    }
+  }
+  const clean = _decideWhere(text, (m) => m.release);
+  if (clean === _decideWhere(current, (m) => m.release)) {
+    return new SpecChangeMarkedText(current, { exact: true, changed: false });
+  }
+  return (
+    _changeMarkByLine(current, clean, changeItems, author, changedAt) ??
+    _changeMarkHolding(current, clean, changeItems, author, changedAt)
+  );
+}
+
+/**
+ * The units {@link changeMarkText} keeps or marks again: the lines of
+ * `value`, a line break inside one of `marks` (from to end) or inside a
+ * fenced code block joining two lines into one unit.
+ */
+function _lineUnits(value, marks) {
+  const lines = value.split('\n');
+  const code = _codeLines(lines);
+  const units = [];
+  let pos = 0;
+  for (let k = 0; k < lines.length; k++) {
+    const joins =
+      k > 0 &&
+      ((code[k] && code[k - 1]) || marks.some(([a, b]) => a < pos - 1 && pos - 1 < b));
+    if (joins) {
+      units[units.length - 1] = `${units[units.length - 1]}\n${lines[k]}`;
+    } else {
+      units.push(lines[k]);
+    }
+    pos += lines[k].length + 1;
+  }
+  return units;
+}
+
+/**
+ * {@link changeMarkText} line by line (its step 5): null when `current` is
+ * one unit, or when its units marked one by one do not read back as `clean`
+ * and the round original.
+ */
+function _changeMarkByLine(
+  current,
+  clean,
+  changeItems,
+  author,
+  changedAt,
+) {
+  const units = _lineUnits(
+    current,
+    _parse(current).marks.map((m) => [m.start, m.end]),
+  );
+  if (units.length < 2) return null;
+  // A unit's text in the release; a whole line that only a mark held is
+  // gone from it null.
+  const cleans = units.map((u) => {
+    const c = _decideWhere(u, (m) => m.release);
+    return c.length === 0 && u.trim().length > 0 ? null : c;
+  });
+  const shown = [];
+  for (let k = 0; k < units.length; k++) if (cleans[k] !== null) shown.push(k);
+  if (shown.map((k) => cleans[k]).join('\n') !== _decideWhere(current, (m) => m.release)) {
+    return null;
+  }
+  const target = _lineUnits(clean, []);
+  const ops = _diff(
+    shown.map((k) => ({ text: cleans[k], space: false })),
+    target.map((t) => ({ text: t, space: false })),
+  );
+  // The units kept (a unit index) and the runs marked again (the units of
+  // current, the new lines), in order.
+  const segments = [];
+  const put = (raw, neu, keep) => {
+    const last = segments[segments.length - 1];
+    if (last !== undefined && !last[2] && !keep) {
+      last[0].push(...raw);
+      last[1].push(...neu);
+    } else {
+      segments.push([raw, neu, keep]);
+    }
+  };
+  const lastKept = () => segments.length > 0 && segments[segments.length - 1][2];
+  let next = 0; // the next unit of current not yet placed
+  let s = 0;
+  let t = 0;
+  for (const [kind] of ops) {
+    if (kind === 2) {
+      put([], [target[t++]], false);
+      continue;
+    }
+    const k = shown[s++];
+    // A gone line before it stays with a change beside it, else as written.
+    const gone = [];
+    for (let q = next; q < k; q++) gone.push(q);
+    next = k + 1;
+    if (kind === 0) {
+      if (gone.length > 0) put(gone, [], lastKept());
+      put([k], [], true);
+      t++;
+    } else {
+      put([...gone, k], [], false);
+    }
+  }
+  if (next < units.length) {
+    const rest = [];
+    for (let q = next; q < units.length; q++) rest.push(q);
+    put(rest, [], lastKept());
+  }
+  if (!segments.some((g) => !g[2])) return null;
+  const out = [];
+  let exact = true;
+  for (const [raw, neu, keep] of segments) {
+    const run = raw.map((k) => units[k]).join('\n');
+    if (keep) {
+      out.push(run);
+      continue;
+    }
+    const r = _changeMarkHolding(run, neu.join('\n'), changeItems, author, changedAt);
+    if (r.refused) {
+      return new SpecChangeMarkedText(current, {
+        exact: r.exact,
+        changed: false,
+        refusedMark: r.refusedMark,
+      });
+    }
+    exact = exact && r.exact;
+    // A run whose lines are all gone, marked to nothing, leaves no line.
+    if (r.text.length === 0 && neu.length === 0) continue;
+    out.push(r.text);
+  }
+  const text = out.join('\n');
+  if (
+    _decideWhere(text, (m) => m.release) !== clean ||
+    applyInlineMarksText(text, { accept: false }) !==
+      applyInlineMarksText(current, { accept: false })
+  ) {
+    return null;
+  }
+  return new SpecChangeMarkedText(text, { exact, changed: text !== current });
+}
+
+/**
+ * {@link _changeMarkValue} with the release change marks the edit leaves
+ * alone held: each release change mark of `current` whose text in the release
+ * the edit keeps whole and in one piece stands for one placeholder on both
+ * sides — its round-original text and its release text — while the rest is
+ * marked again, and is put back as written, its tokens with it (SOM §11.9.3,
+ * *What a write leaves alone*). Falls back to {@link _changeMarkValue} when
+ * nothing can be held, or when the marks put back do not give the new text
+ * and the round original.
+ */
+function _changeMarkHolding(
+  current,
+  clean,
+  changeItems,
+  author,
+  changedAt,
+) {
+  const held = _heldReleaseMarks(current, clean);
+  if (held !== null) {
+    const [cur, cln, markups] = held;
+    const r = _changeMarkValue(cur, cln, changeItems, author, changedAt);
+    if (!r.refused) {
+      let text = r.text;
+      let whole = true;
+      for (let i = 0; i < markups.length; i++) {
+        const p = _holdToken(i);
+        if (text.split(p).length - 1 !== 1) {
+          whole = false;
+          break;
+        }
+        text = text.replace(p, () => markups[i]);
+      }
+      const marks = _parse(text).marks;
+      if (
+        whole &&
+        markups.every((u) => marks.some((m) => text.substring(m.start, m.end) === u)) &&
+        _decideWhere(text, (m) => m.release) === clean &&
+        applyInlineMarksText(text, { accept: false }) ===
+          applyInlineMarksText(current, { accept: false })
+      ) {
+        return new SpecChangeMarkedText(text, { exact: r.exact, changed: text !== current });
+      }
+    }
+  }
+  return _changeMarkValue(current, clean, changeItems, author, changedAt);
+}
+
+/**
+ * The placeholder a held release change mark `i` stands for: a word of
+ * private-use characters no value holds, which the token diff keeps or marks
+ * whole like any word.
+ */
+function _holdToken(i) {
+  return `\uE000${i}\uE001`;
+}
+
+/**
+ * `current` and `clean` with the release change marks the edit leaves alone
+ * replaced by their placeholders, and those marks as written (their tokens
+ * with them), in order; null when there is none. A mark carrying a change
+ * comment is not held (the comment travels with its change).
+ */
+function _heldReleaseMarks(current, clean) {
+  const c = _parse(current);
+  if (current.includes('\uE000') || clean.includes('\uE000')) return null;
+  const commented = (k) =>
+    c.marks.some((m) => m.quote !== null && m.changeIndex === k);
+  const candidates = [];
+  for (let k = 0; k < c.marks.length; k++) {
+    if (c.marks[k].release && !commented(k)) candidates.push(k);
+  }
+  if (candidates.length === 0) return null;
+  // `current` with the marks `ks` standing for their placeholders, in order.
+  const withHolds = (ks) => {
+    let out = current;
+    for (let i = ks.length - 1; i >= 0; i--) {
+      const m = c.marks[ks[i]];
+      out = `${out.substring(0, m.start)}${_holdToken(i)}${out.substring(m.end)}`;
+    }
+    return out;
+  };
+  // The span each mark's text takes in the release text: what stands between
+  // the text before and after its placeholder, the mark held alone (taking a
+  // mark may move a space beside it).
+  const release = _decideWhere(current, (m) => m.release);
+  const spans = [];
+  for (const k of candidates) {
+    const one = _decideWhere(withHolds([k]), (m) => m.release);
+    const p = _holdToken(0);
+    const at = one.indexOf(p);
+    const before = one.substring(0, at);
+    const after = one.substring(at + p.length);
+    const fits =
+      at >= 0 &&
+      before.length + after.length <= release.length &&
+      release.startsWith(before) &&
+      release.endsWith(after);
+    spans.push(fits ? [before.length, release.length - after.length] : null);
+  }
+  // Where each span stands in the new text: every character kept, and
+  // nothing inserted between them.
+  const at = _keptCharacters(release, clean);
+  const kept = [];
+  const cleanSpans = [];
+  for (let i = 0; i < candidates.length; i++) {
+    const span = spans[i];
+    if (span === null) continue;
+    const [from, to] = span;
+    if (from === to) continue;
+    const first = at[from];
+    let whole = first >= 0;
+    for (let q = from; whole && q < to; q++) {
+      whole = at[q] === first + (q - from);
+    }
+    if (!whole) continue;
+    kept.push(candidates[i]);
+    cleanSpans.push([first, first + (to - from)]);
+  }
+  if (kept.length === 0) return null;
+  let cln = clean;
+  for (let i = kept.length - 1; i >= 0; i--) {
+    const [from, to] = cleanSpans[i];
+    cln = `${cln.substring(0, from)}${_holdToken(i)}${cln.substring(to)}`;
+  }
+  return [withHolds(kept), cln, kept.map((k) => current.substring(c.marks[k].start, c.marks[k].end))];
+}
+
+/**
+ * For each character of `a`, its index in `b` when the character diff keeps
+ * it, else -1 (the shared start and end matched first).
+ */
+function _keptCharacters(a, b) {
+  const out = new Array(a.length).fill(-1);
+  let head = 0;
+  while (head < a.length && head < b.length && a[head] === b[head]) {
+    out[head] = head;
+    head++;
+  }
+  let tail = 0;
+  while (
+    tail < a.length - head &&
+    tail < b.length - head &&
+    a[a.length - 1 - tail] === b[b.length - 1 - tail]
+  ) {
+    out[a.length - 1 - tail] = b.length - 1 - tail;
+    tail++;
+  }
+  const am = a.substring(head, a.length - tail);
+  const bm = b.substring(head, b.length - tail);
+  const ops = _diff(
+    am.split('').map((ch) => ({ text: ch, space: false })),
+    bm.split('').map((ch) => ({ text: ch, space: false })),
+  );
+  let i = head;
+  let j = head;
+  for (const [kind] of ops) {
+    if (kind === 0) {
+      out[i++] = j++;
+    } else if (kind === 1) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  return out;
+}
+
+/**
+ * {@link changeMarkText} for the whole value (its steps 2–4), `clean` the
+ * writer's text read clean.
+ */
+function _changeMarkValue(
+  current,
+  clean,
+  changeItems,
+  author,
+  changedAt,
+) {
+  const c = _parse(current);
+  // A change comment attached to a release change mark travels with it.
+  const travels = (m) =>
+    m.quote !== null && m.changeIndex !== null && c.marks[m.changeIndex].release;
+  const reviewMarks = c.marks.filter((m) => !m.release && !travels(m));
+  // The round original, without the proposals and with them.
+  let withProposals = current;
+  for (let k = c.marks.length - 1; k >= 0; k--) {
+    const m = c.marks[k];
+    if (m.release) {
+      withProposals = _replaceMark(withProposals, m, _markReplacement(m, false), false);
+    } else if (travels(m)) {
+      withProposals = _replaceMark(withProposals, m, '');
+    }
+  }
+  const original = applyInlineMarksText(withProposals, { accept: false });
+  const marked = markChangeText(original, clean);
+  // Each mark's tokens.
+  const released = c.marks.filter((m) => m.release);
+  const oldRanges = _rejectedRanges(current, c.marks);
+  const releasedRanges = [];
+  for (let k = 0; k < c.marks.length; k++) {
+    if (c.marks[k].release) releasedRanges.push(oldRanges[k]);
+  }
+  const newMarks = _parse(marked.text).marks;
+  const newRanges = _rejectedRanges(marked.text, newMarks);
+  const used = released.map(() => false);
+  // Which new mark each release change mark went to: the one keeping it, else
+  // the first overlapping it; -1 when its change is undone.
+  const wentTo = released.map(() => -1);
+  const fresh = formatAttributionToken(author !== null ? [author] : [], [], changedAt);
+  const inserts = [];
+  for (let j = 0; j < newMarks.length; j++) {
+    const m = newMarks[j];
+    if (!_isChangeMark(m.kind)) continue;
+    let token = null;
+    for (let i = 0; i < released.length; i++) {
+      const r = released[i];
+      if (
+        used[i] ||
+        r.kind !== m.kind ||
+        releasedRanges[i][0] !== newRanges[j][0] ||
+        _markReplacement(r, false) !== _markReplacement(m, false) ||
+        _markReplacement(r, true) !== _markReplacement(m, true)
+      ) {
+        continue;
+      }
+      used[i] = true;
+      wentTo[i] = j;
+      token = current.substring(r.bodyEnd, r.end);
+      break;
+    }
+    if (token === null) {
+      const items = [];
+      for (let i = 0; i < released.length; i++) {
+        if (!_rangesOverlap(releasedRanges[i], newRanges[j])) continue;
+        if (wentTo[i] < 0) wentTo[i] = j;
+        for (const item of released[i].changeItems) {
+          if (!items.includes(item)) items.push(item);
+        }
+      }
+      for (const item of changeItems) {
+        if (!items.includes(item)) items.push(item);
+      }
+      token = `${fresh}${formatChangeToken(items)}`;
+    }
+    inserts.push([m.bodyEnd, token]);
+  }
+  // The change comments of the release change marks, after the mark their
+  // change went to (attached again when it kept it), else where their change
+  // stood (SOM §11.9.3: a comment on a change marked again detaches and keeps
+  // its quote).
+  const comments = [];
+  for (let k = 0; k < c.marks.length; k++) {
+    const m = c.marks[k];
+    if (!travels(m)) continue;
+    const target = c.marks[m.changeIndex];
+    const i = released.indexOf(target);
+    const markup = current.substring(m.start, m.end);
+    const j = wentTo[i];
+    comments.push([
+      j >= 0 ? newMarks[j].bodyEnd : _placeAfter(marked.text, newMarks, releasedRanges[i][1]),
+      markup,
+    ]);
+  }
+  const all = [
+    ...inserts.map(([at, token]) => [at, 0, token]),
+    ...comments.map(([at, markup], k) => [at, 1 + k, markup]),
+  ];
+  all.sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]));
+  let out = marked.text;
+  for (let k = all.length - 1; k >= 0; k--) {
+    const [at, , token] = all[k];
+    out = `${out.substring(0, at)}${token}${out.substring(at)}`;
+  }
+  // The proposals put back where they stood.
+  if (reviewMarks.length > 0) {
+    const kept = transplantEdits(original, out, withProposals);
+    if (kept === null) {
+      // Name the first proposal the edits cannot keep.
+      for (const r of reviewMarks) {
+        const alone = _decideWhere(current, (m) =>
+          m.release ? false : m.start === r.start ? null : false,
+        );
+        if (transplantEdits(original, out, alone) === null) {
+          return new SpecChangeMarkedText(current, {
+            exact: marked.exact,
+            changed: false,
+            refusedMark: current.substring(r.start, r.end),
+          });
+        }
+      }
+      return new SpecChangeMarkedText(current, {
+        exact: marked.exact,
+        changed: false,
+        refusedMark: current.substring(reviewMarks[0].start, reviewMarks[0].end),
+      });
+    }
+    out = kept;
+  }
+  return new SpecChangeMarkedText(out, { exact: marked.exact, changed: out !== current });
+}
+
 module.exports = {
   SpecReviewAnnotationKind,
   SpecMarkKind,
@@ -4286,14 +5582,27 @@ module.exports = {
   SpecParagraph,
   SpecReviewAnnotationError,
   SpecReviewAnnotations,
+  SpecMarkSkip,
+  SpecMarkRefusal,
+  changeTokenProblem,
+  formatChangeToken,
   formatCommentBlock,
   formatQuestionBlock,
   applyInlineMarksText,
   K_SPEC_HEADLINE_FIELD,
+  hasReleaseChangeMarks,
+  acceptReleaseChangesText,
+  releaseCleanText,
+  SpecReleaseChangeMark,
+  releaseChangeMarksOf,
+  conflictBlocksOf,
+  rejectReleaseChangesText,
   decideAllMarksText,
   stripAnnotationsText,
   countAnnotationsText,
   annotationIssuesText,
+  removeAnnotationBlocksText,
+  replaceAnnotationBlocksText,
   SpecMarkedChange,
   markChangeText,
   SpecMarkVote,
@@ -4315,4 +5624,6 @@ module.exports = {
   setIndividualAnswerText,
   formatConflictBlock,
   transplantEdits,
+  SpecChangeMarkedText,
+  changeMarkText,
 };

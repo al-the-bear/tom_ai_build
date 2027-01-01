@@ -37,11 +37,21 @@
  *     guard and the `ROUTE-TOTAL` error cases;
  *   * the SOM §14 DocSpecs tier (schema load + one violation case per rule),
  *     and findings bound to their document path (`docspecs_path_cases.json`);
- *   * embedded YAML sections (`embedded_cases.json`, SOM §11.3 rule 7): the
- *     DocSpecs side — parsing, checking, schema resolution, the DocSpecs
- *     validator and its schema load (`tests/embedded_case_runner.js`; the SOM
- *     API cases and those needing bundled schema copies are skipped, each
- *     with its reason printed);
+ *   * embedded YAML sections (`embedded_cases.json`, SOM §11.3 rule 7):
+ *     parsing, checking, schema resolution (the bundled copies included), the
+ *     canonical writing, the SOM API on the document and its binding, the
+ *     YAML and Markdown forms, the instance tier and the DocSpecs validator
+ *     (`tests/embedded_case_runner.js`; its log byte-equal to
+ *     `golden/embedded/dart.log`);
+ *   * the release document `PRM` and its checks with the Blueprint, and the
+ *     heading change ids (`release_check_cases.json`,
+ *     `tests/release_case_runner.js`; its log byte-equal to
+ *     `golden/release/dart.log`);
+ *   * release change marks — the notation read, listed, validated and never
+ *     decided in a review (`release_mark_cases.json`), and the write path and
+ *     the writers on it (`change_write_cases.json`;
+ *     `tests/change_mark_case_runner.js`; their logs byte-equal to
+ *     `golden/release_marks/dart.log` and `golden/change_write/dart.log`);
  *   * section automation over `links.meta.json` and the real model: the link
  *     readers, `validateLinks`, the document set, deriveFields, prefill,
  *     backfill, and the rendition's qualified anchors, `linked` marker and
@@ -56,6 +66,8 @@ const fs = require('fs');
 const path = require('path');
 
 const { runEmbeddedTier } = require('./embedded_case_runner');
+const { runReleaseTier } = require('./release_case_runner');
+const { runChangeMarksTier } = require('./change_mark_case_runner');
 
 const _HERE = __dirname;
 const _PKG_ROOT = path.dirname(_HERE); // tom_som_javascript_runtime
@@ -1785,19 +1797,7 @@ function testSerializationOrder() {
  * produces; matching them is what proves this port implements each rule at
  * all, rather than merely declaring its name.
  */
-/**
- * The embedded-sections tier (`embedded_cases.json`): the replayed cases
- * against their `expect`, each skipped case printed with its reason. Answers
- * the rules its replayed `docspecs` cases expect.
- */
-function testEmbedded() {
-  return runEmbeddedTier(
-    (name, ok, detail = '') => _check(name, ok, detail),
-    (name, reason) => process.stdout.write(`SKIP ${name}: ${reason}\n`),
-  );
-}
-
-function testDocSpecs(embeddedRules = new Set()) {
+function testDocSpecs() {
   const schema = DocSpecsSchema.fromYamlText(_read('docspecs_schema.yaml'));
   _check('docspecs.schemaWarnings', schema.warnings.length === 0,
     String(schema.warnings));
@@ -1820,9 +1820,10 @@ function testDocSpecs(embeddedRules = new Set()) {
     }
   }
   // The embedded YAML rules (SOM §11.3 rule 7) are exercised by
-  // `embedded_cases.json` (its `docspecs` cases, testEmbedded).
-  for (const r of embeddedRules) {
-    covered.add(r);
+  // `embedded_cases.json` (its `docspecs` cases, runEmbeddedTier).
+  for (const c of _readJson('embedded_cases.json').cases) {
+    if (c.kind !== 'docspecs') continue;
+    for (const v of c.expect.violations) covered.add(v.rule);
   }
   const uncovered = Object.values(DocSpecsViolationRule)
     .filter((r) => !covered.has(r))
@@ -4499,7 +4500,7 @@ function main() {
   testCursorScript(model);
   testNodeCreation(model);
   testNodeCreationScript(model);
-  testDocSpecs(testEmbedded());
+  testDocSpecs();
   testNotation();
   testStripCases(model);
   testStripMergeCases(model);
@@ -4514,6 +4515,18 @@ function main() {
   testLinkRendition();
   testSetRendition();
   testRenditionSchemaTier();
+  // Embedded sections (SOM §11.3 rule 7): embedded_cases.json, and the log
+  // golden/embedded/javascript.log, byte-equal to golden/embedded/dart.log.
+  runEmbeddedTier(_check);
+  // The release document PRM and its checks (tom_specs_model_rules.md §2.7)
+  // and the heading change ids (SOM §11.2): release_check_cases.json, and the
+  // log golden/release/javascript.log, byte-equal to golden/release/dart.log.
+  runReleaseTier(_check);
+  // Release change marks (SOM §11.9.3, §11.9.5, §11.9.6; SOM §11.2 changes):
+  // release_mark_cases.json and change_write_cases.json, and the logs
+  // golden/release_marks/javascript.log and golden/change_write/javascript.log,
+  // each byte-equal to its dart.log.
+  runChangeMarksTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

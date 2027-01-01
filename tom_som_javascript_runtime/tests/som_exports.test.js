@@ -72,102 +72,10 @@ test('every name TS index.ts exports exists here (workspace checkout only)', (t)
  * TS names this runtime does not have yet, each with the todo that ports it.
  */
 const PENDING_PARITY = new Set([
-  // Embedded sections (SOM §11.3 rule 7): the SOM side of spec_embedded.ts
-  // (the model members, the API on SpecDocument, the canonical writing) and
-  // the review refusals — ported by
-  // 14_rcy2_alfj-embedded-sections-prm-checks-change-marks. The DocSpecs side
-  // and spec_json_schema.ts are here.
-  'specEmbeddedContentAt',
-  'embeddedSchemaView',
-  'writeEmbeddedYaml',
-  'embeddedYamlLines',
-  'isEmbeddedBlockString',
-  'embeddedDoubleQuoted',
-  'SpecEmbeddedException',
-  'specEmbeddedSectionId',
-  'embedded',
-  'setEmbedded',
-  'embeddedEntry',
-  'SpecEmbeddedBinding',
-  'embeddedCanonicalText',
-  'SpecMarkRefusal',
-  // Releases (tom_specs_model_rules.md §2.7, SOM §11.2 `changes`):
-  // release/spec_change_items.ts, release/spec_release.ts and
-  // release/spec_release_checks.ts — ported by
-  // 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
-  'K_RELEASE_VERSION_SOURCE',
-  'K_RELEASE_VERSION_PATTERN',
-  'K_CHANGE_ITEM_ID_PATTERN',
-  'K_CHANGE_ITEM_PATTERN',
-  'SpecChangeItemRef',
-  'changesProblem',
-  'K_PRM_ROOT_SECTION_ID',
-  'K_BLUEPRINT_ROOT_SECTION_ID',
-  'SpecReleasePart',
-  'SpecTakenInRelease',
-  'SpecReplayedRelease',
-  'SpecOwedReplay',
-  'SpecChangeItem',
-  'SpecDefectDetail',
-  'SpecEvidenceRun',
-  'SpecGapClosure',
-  'SpecProvider',
-  'SpecGeneratedTodo',
-  'SpecDependencyChange',
-  'SpecSyncPoint',
-  'SpecDeliveredItem',
-  'SpecSwitchedOffFeature',
-  'SpecFeatureStatus',
-  'SpecDeliveryRecord',
-  'SpecRelease',
-  'splitReleaseList',
-  'SpecReleaseFindingCode',
-  'SpecReleaseSeverity',
-  'SpecReleaseFinding',
-  'K_RELEASE_KINDS',
-  'K_CHANGE_CATEGORIES',
-  'K_RELEASE_CATEGORY_TABLE',
-  'releaseCategoryCondition',
-  'K_CHANGED_ITEM_STATUSES',
-  'K_LEFT_ITEM_STATUSES',
-  'K_CODE_ONLY_ROOT_CAUSES',
-  'K_FEATURE_REGISTRY',
-  'K_REQUIREMENT_REGISTRIES',
-  'K_STAGE_REGISTRY',
-  'K_SHARED_SECTION_REGISTRY',
-  'releaseChecks',
-  'releaseFindings',
-  'sortReleaseFindings',
-  'releaseLineFindings',
-  'releaseLineOf',
-  'dependencyChangeAvailable',
-  // Release change marks (SOM §11.9.3 Release change marks, SOM §11.9.5;
-  // SOM §11.2 `changes`): the change-item token read and decided in
-  // spec_review_annotations.ts, the prose marker of spec_json_schema.ts, and
-  // the write path release/spec_change_marks.ts — ported by
-  // 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
-  'SpecMarkSkip',
-  'SpecChangeMarkedText',
-  'changeMarkText',
-  'hasReleaseChangeMarks',
-  'acceptReleaseChangesText',
-  'rejectReleaseChangesText',
-  'releaseCleanText',
-  'changeTokenProblem',
-  'formatChangeToken',
-  'removeAnnotationBlocksText',
-  'replaceAnnotationBlocksText',
-  'SpecChangeRefusalCode',
-  'SpecChangeRefusal',
-  'SpecChangeMode',
-  'specChangeMode',
-  'specReleaseOfPrm',
-  'SpecChangeContext',
-  'specChangeSectionOf',
-  'SpecChangeWriter',
   // Release folders (tom_specs_release_cycles.md §RCY-FLD-CRE, §RCY-FLD-INI):
-  // release/spec_release_folder.ts — ported by
-  // 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+  // release/spec_release_folder.ts — a release tool, ported with the other
+  // release tools (14_rcy2 ports the release document reader, its checks and
+  // the change marks only).
   'SpecReleaseFolderRefusalCode',
   'SpecReleaseFolderRefusal',
   'SpecReleaseFolderBase',
@@ -181,8 +89,9 @@ const PENDING_PARITY = new Set([
   'releaseVersionBump',
   // Two versions of a document compared and the end of a review round
   // (tom_specs_release_cycles.md §RCY-MRK-RND; the change report format):
-  // release/spec_version_compare.ts and release/spec_round_end.ts — ported by
-  // 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+  // release/spec_version_compare.ts and release/spec_round_end.ts — release
+  // tools, ported with the other release tools (14_rcy2 ports the release
+  // document reader, its checks and the change marks only).
   'SpecCompareView',
   'SpecVersionChangeKind',
   'SpecVersionValueKind',
@@ -321,10 +230,8 @@ const PENDING_PARITY = new Set([
   'SpecSectionExtract',
   'sectionExtract',
   'alignExtract',
-  // The consolidation of a major: release/spec_consolidate.ts, and the
-  // registry-ids helper of the release checks — ported by
+  // The consolidation of a major: release/spec_consolidate.ts — ported by
   // 14_rcy3_alfj-round-end-section-history-diff-merge.
-  'releaseRegistryIds',
   'SpecConsolidationFindingCode',
   'SpecConsolidationFinding',
   'SpecConsolidatedEntry',

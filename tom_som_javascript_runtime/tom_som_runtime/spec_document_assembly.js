@@ -30,8 +30,8 @@ class SpecAssemblyOverlap {
    */
   constructor({ store, path, fragments, field = null }) {
     /**
-     * The store: `content`, `forms`, `lists`, `headlines`, `codeSpecs` or
-     * `units`.
+     * The store: `content`, `forms`, `lists`, `headlines`, `codeSpecs`,
+     * `units` or `changes`.
      */
     this.store = store;
     /** The document path. */
@@ -77,7 +77,7 @@ class SpecDocumentAssembly {
 }
 
 /** The stores whose entries are a single value at a path. */
-const _PATH_STORES = ['content', 'headlines', 'codeSpecs', 'units'];
+const _PATH_STORES = ['content', 'headlines', 'codeSpecs', 'units', 'changes'];
 
 /** The fixed order overlaps are reported in. */
 const _STORE_ORDER = [
@@ -87,6 +87,7 @@ const _STORE_ORDER = [
   'headlines',
   'codeSpecs',
   'units',
+  'changes',
 ];
 
 /** Code-unit order, as Dart's `String.compareTo`. */

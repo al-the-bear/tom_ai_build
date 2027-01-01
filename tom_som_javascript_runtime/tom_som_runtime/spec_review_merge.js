@@ -23,6 +23,7 @@
  */
 
 const { SpecDocument } = require('./spec_document');
+const { embeddedCanonicalText } = require('./spec_embedded');
 const { SpecFieldKind } = require('./spec_model');
 const { SpecNodeKind, SpecReflection } = require('./spec_reflection');
 const { specParentPath } = require('./spec_paths');
@@ -396,7 +397,7 @@ function _applyVotes(text, baseMarks, readings, v, ctx) {
       continue;
     }
     if (!_isChange(m)) continue;
-    const authors = m.end > m.bodyEnd ? m.authors : ['agent'];
+    const authors = m.attributionEnd > m.bodyEnd ? m.authors : ['agent'];
     const merged = [...m.votes.filter((x) => !cast.some((y) => y.member === x.member)), ...cast];
     out = withAttribution(out, m, authors, merged);
     votes.unshift({
@@ -921,6 +922,8 @@ class _CanonicalPaths {
       const item = this._byCanonical.get(segs.slice(0, k).join('/'));
       if (item === undefined) continue;
       const rest = segs.slice(k).join('/');
+      // An item below it the document lacks: no path.
+      if (rest.includes('#')) return null;
       return `${item}${rest.length > 0 ? `/${rest}` : ''}`;
     }
     return canonical.includes('#') ? null : canonical;
@@ -946,6 +949,7 @@ function _checkStructure(doc, what, refl) {
     ...Object.keys(json.headlines ?? {}),
     ...Object.keys(json.codeSpecs ?? {}),
     ...Object.keys(json.units ?? {}),
+    ...Object.keys(json.changes ?? {}),
     ...Object.entries(json.lists ?? {}).flatMap(([list, l]) => [list, ...l.items]),
   ];
   for (const p of paths) {
@@ -1107,12 +1111,19 @@ function _copyItem(src, from, dst, to, members, refl) {
   }
   for (const p of Array.from(src.contentPaths).filter((x) => _under(x, from))) {
     const value = src.content(p);
-    dst.setContent(remap(p), _isText(refl, p, null) ? _asInsertion(value, members) : value);
+    const written = members !== null && _isText(refl, p, null) ? _asInsertion(value, members) : value;
+    // An embedded member's YAML is kept canonical when it still reads
+    // (SOM §11.3 rule 7); merged review text that does not is kept as written.
+    dst.setContent(remap(p), embeddedCanonicalText(refl.model, p, written) ?? written);
   }
   for (const p of Array.from(src.formPaths).filter((x) => _under(x, from))) {
     for (const f of src.formFieldNames(p)) {
       const value = src.formField(p, f);
-      dst.setFormField(remap(p), f, _isText(refl, p, f) ? _asInsertion(value, members) : value);
+      dst.setFormField(
+        remap(p),
+        f,
+        members !== null && _isText(refl, p, f) ? _asInsertion(value, members) : value,
+      );
     }
   }
   for (const p of Array.from(src.headlinePaths).filter((x) => _under(x, from))) {
@@ -1123,6 +1134,9 @@ function _copyItem(src, from, dst, to, members, refl) {
   }
   for (const p of Array.from(src.unitsPaths).filter((x) => _under(x, from))) {
     dst.setUnits(remap(p), src.units(p));
+  }
+  for (const p of Array.from(src.changesPaths).filter((x) => _under(x, from))) {
+    dst.setChanges(remap(p), src.changes(p));
   }
 }
 
@@ -1267,8 +1281,13 @@ function _fieldKey(path, field) {
   return `f\u0000${path}\u0000${field}`;
 }
 
-/** The SOM document's values as texts, in document order (content sorted, then forms and fields sorted). */
-function _somTexts(doc) {
+/**
+ * The SOM document's values as texts, in document order (content sorted, then
+ * forms and fields sorted); with `model` (the merged values are written), an
+ * embedded member's YAML is kept canonical while it still reads (SOM §11.3
+ * rule 7).
+ */
+function _somTexts(doc, model = null) {
   return {
     keys: () => [
       ...Array.from(doc.contentPaths).sort().map(_contentKey),
@@ -1286,8 +1305,14 @@ function _somTexts(doc) {
     },
     set: (key, value) => {
       const [kind, path, field] = key.split('\u0000');
-      if (kind === 'c') doc.setContent(path, value);
-      else doc.setFormField(path, field, value);
+      if (kind === 'c') {
+        doc.setContent(
+          path,
+          model === null ? value : (embeddedCanonicalText(model, path, value) ?? value),
+        );
+      } else {
+        doc.setFormField(path, field, value);
+      }
     },
   };
 }
@@ -1490,7 +1515,7 @@ function _mergeSom(base, copies, options, model) {
   _mergeTexts(
     values,
     (v) => (v.field === null ? _contentKey(v.path) : _fieldKey(v.path, v.field)),
-    _somTexts(merged),
+    _somTexts(merged, model),
     baseValues,
     copyValues,
     copies,
