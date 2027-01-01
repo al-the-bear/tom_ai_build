@@ -146,39 +146,6 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
-  tom_som_dart_runtime: >-
-    Since 1.42.0: the usage check reads a glossary term and the name it names
-    alike (case, punctuation, spaces), so `Long-running task` names
-    `LongRunningTask` (tom_specs checksplit13b); an interface extract keeps
-    the items before its section and alignExtract places an older body's
-    item back by its id (tom_specs checksplit14). Published with the
-    runtime's next release.
-  tom_specs_clitool: >-
-    Since 0.50.0: its frozen-lock guard test is retired onto buildkit's
-    locks.current (the README's gate table names the rule) and the package is
-    on tom_aibuild_base ^0.61.0 (tom_specs checksplit10, 11); the command
-    :gate-extension-bundles and its library are removed, buildkit's
-    release.bundled-copies holds the extension's copies (tom_specs
-    checksplit11); the README says why buildkit starts the sample
-    validation, gains its gate row and states no invariant count (tom_specs
-    checksplit12); doc/process_checks.md says how the usage check reads a
-    glossary term (tom_specs checksplit13b).
-    Published with the package's next release.
-  tom_specs_model: >-
-    Since 1.31.0: the SOM document (§11.11) states the `Held only here, not
-    in <ROOT>` pair note a set rendition writes for an element the other
-    document lacks (tom_specs specauthz3); the G3.1 checklist 3.2.0 gains
-    the advisory item G3-AUTHZ-1, the checklist format the `advisory` key and
-    the project flow the advisory criterion (tom_specs specauthz4); no model
-    change; a test comment names buildkit's rule `release.closure` for the
-    retired closure gate (tom_specs checksplit5); the documentation
-    standard's checklist names buildkit's `docs.cli-options` for the clitool's
-    command table (tom_specs checksplit7); the documents and the README name
-    buildkit's citation rules for the retired citation gates (tom_specs
-    checksplit8); the model rules name `buildkit :md-links` and
-    `:md-relink` (tom_specs checksplit9); the README and the section-class
-    guide state no invariant count (tom_specs checksplit12). Published with
-    the model's next release.
   tom_specs_core: >-
     Since its published version: the README's ecosystem table no longer names
     the retired citation gates (tom_specs checksplit8); no code change.
