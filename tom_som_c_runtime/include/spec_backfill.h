@@ -138,8 +138,8 @@ typedef struct {
   /* The revision entry's date; NULL or "" for today (UTC). */
   const char *date;
   /* A release in work (SOM §11.9.3, *Release change marks*), or NULL: the
-   * run works on the release's view of the set, and what it writes into the Blueprint is
-   * written as release change marks of the context's items
+   * run works on the release's view of the set, and what it writes into the
+   * Blueprint is written as release change marks of the context's items
    * (spec_change_writer_adopt). Borrowed. */
   const struct SpecChangeContext *changes;
 } SpecBackfillOptions;

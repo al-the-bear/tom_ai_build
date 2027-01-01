@@ -306,8 +306,8 @@ static char *cm_release_mark_case(const SomJson *c, CmCtx *ctx) {
     return cj_take(&o);
   }
   if (strcmp(kind, "list") == 0) {
-    SpecDocument *d = cm_load(ctx, som_json_str_or(c, "document"),
-                              som_json_get(c, "edits"));
+    SpecDocument *d =
+        cm_load(ctx, som_json_str_or(c, "document"), som_json_get(c, "edits"));
     SpecReviewAnnotations api = spec_review_annotations_make(d, "SBP");
     cj_put(&o, "marks", cm_marks_json(&api));
     SpecReviewAnnotationList all;
@@ -326,8 +326,8 @@ static char *cm_release_mark_case(const SomJson *c, CmCtx *ctx) {
     return cj_take(&o);
   }
   if (strcmp(kind, "roundTrip") == 0) {
-    SpecDocument *d = cm_load(ctx, som_json_str_or(c, "document"),
-                              som_json_get(c, "edits"));
+    SpecDocument *d =
+        cm_load(ctx, som_json_str_or(c, "document"), som_json_get(c, "edits"));
     const SomMetaTree *tree = rel_tree(&ctx->rel, "D00SolutionBlueprint");
     char *yaml = rel_encode(d, tree);
     const SpecRoot *root = NULL;
@@ -351,11 +351,12 @@ static char *cm_release_mark_case(const SomJson *c, CmCtx *ctx) {
   }
   if (strcmp(kind, "validate") == 0) {
     static const char *const codes[] = {
-        "annotationMalformed", "changeTokenWithoutMark", "changeTokenMalformed",
-        "changeItemInvalid",   "changesMalformed",       "embeddedSchema",
-        "embeddedParse",       NULL};
-    SpecDocument *d = cm_load(ctx, som_json_str_or(c, "document"),
-                              som_json_get(c, "edits"));
+        "annotationMalformed",  "changeTokenWithoutMark",
+        "changeTokenMalformed", "changeItemInvalid",
+        "changesMalformed",     "embeddedSchema",
+        "embeddedParse",        NULL};
+    SpecDocument *d =
+        cm_load(ctx, som_json_str_or(c, "document"), som_json_get(c, "edits"));
     SpecEmbeddedBinding *b = spec_embedded_binding_new(ctx->rel.model, NULL);
     spec_document_set_embedded_binding(d, b);
     spec_embedded_binding_release(b);
@@ -382,8 +383,8 @@ static char *cm_release_mark_case(const SomJson *c, CmCtx *ctx) {
     return cj_take(&o);
   }
   if (strcmp(kind, "decide") == 0) {
-    SpecDocument *d = cm_load(ctx, som_json_str_or(c, "document"),
-                              som_json_get(c, "edits"));
+    SpecDocument *d =
+        cm_load(ctx, som_json_str_or(c, "document"), som_json_get(c, "edits"));
     CmStores before;
     cm_stores(d, &before);
     const SomJson *co = som_json_get(c, "context");
@@ -425,8 +426,9 @@ static char *cm_release_mark_case(const SomJson *c, CmCtx *ctx) {
           calloc(n + 1, sizeof(SpecMarkDecisionItem));
       for (size_t k = 0; k < n; k++) {
         decisions[k].id = ds->as.object.members[k].key;
-        spec_mark_decision_parse(som_json_as_str(ds->as.object.members[k].value),
-                                 &decisions[k].decision);
+        spec_mark_decision_parse(
+            som_json_as_str(ds->as.object.members[k].value),
+            &decisions[k].decision);
       }
       char *revision = spec_review_annotations_revision(&api);
       ok = spec_review_annotations_decide_marks(&api, decisions, n, revision,
@@ -457,8 +459,8 @@ static char *cm_release_mark_case(const SomJson *c, CmCtx *ctx) {
     return cj_take(&o);
   }
   if (strcmp(kind, "propose") == 0) {
-    SpecDocument *d = cm_load(ctx, som_json_str_or(c, "document"),
-                              som_json_get(c, "edits"));
+    SpecDocument *d =
+        cm_load(ctx, som_json_str_or(c, "document"), som_json_get(c, "edits"));
     SpecReviewAnnotations api = spec_review_annotations_make(d, NULL);
     SpecMarkedChange result;
     SpecReviewAnnotationError err;
@@ -493,12 +495,11 @@ static char *cm_writer_op(const SomJson *op, SpecDocument *d,
   int ok = 1;
   if (strcmp(name, "setContent") == 0 || strcmp(name, "setFormField") == 0 ||
       strcmp(name, "setHeadline") == 0 || strcmp(name, "markAgainst") == 0) {
-    const char *field = strcmp(name, "setFormField") == 0
-                            ? som_json_str_or(op, "field")
-                        : strcmp(name, "setHeadline") == 0 ? SPEC_HEADLINE_FIELD
-                        : strcmp(name, "markAgainst") == 0
-                            ? cj_str_at(op, "field")
-                            : NULL;
+    const char *field =
+        strcmp(name, "setFormField") == 0  ? som_json_str_or(op, "field")
+        : strcmp(name, "setHeadline") == 0 ? SPEC_HEADLINE_FIELD
+        : strcmp(name, "markAgainst") == 0 ? cj_str_at(op, "field")
+                                           : NULL;
     if (w == NULL) {
       const char *text = som_json_str_or(op, "text");
       const char *now;
@@ -518,9 +519,8 @@ static char *cm_writer_op(const SomJson *op, SpecDocument *d,
       ok = strcmp(name, "markAgainst") == 0
                ? spec_change_writer_mark_against(
                      w, p, field, som_json_str_or(op, "earlier"), &t, &r)
-               : spec_change_writer_set_value(w, p, field,
-                                              som_json_str_or(op, "text"), &t,
-                                              &r);
+               : spec_change_writer_set_value(
+                     w, p, field, som_json_str_or(op, "text"), &t, &r);
       if (ok) {
         cj_put(&o, "result", spec_change_marked_text_to_json(&t));
         spec_change_marked_text_free(&t);
@@ -560,9 +560,8 @@ static char *cm_writer_op(const SomJson *op, SpecDocument *d,
         r.message = som_strdup(me.message != NULL ? me.message : "");
       spec_list_move_error_free(&me);
     } else {
-      ok = spec_change_writer_move_list_item(w, ctx->rel.model, p, to,
-                                             cj_str_at(op, "toList"), &move,
-                                             &r);
+      ok = spec_change_writer_move_list_item(
+          w, ctx->rel.model, p, to, cj_str_at(op, "toList"), &move, &r);
     }
     if (ok)
       cj_put(&o, "path", cj_str(move.path));
@@ -653,8 +652,8 @@ static char *cm_change_write_case(const SomJson *c, CmCtx *ctx) {
     return cj_take(&o);
   }
   if (strcmp(kind, "writer") == 0) {
-    SpecDocument *d = cm_load(ctx, som_json_str_or(c, "document"),
-                              som_json_get(c, "edits"));
+    SpecDocument *d =
+        cm_load(ctx, som_json_str_or(c, "document"), som_json_get(c, "edits"));
     CmStores before;
     cm_stores(d, &before);
     SpecChangeWriter *w = NULL;
@@ -713,8 +712,8 @@ static char *cm_change_write_case(const SomJson *c, CmCtx *ctx) {
     return cj_take(&o);
   }
   if (strcmp(kind, "editor") == 0) {
-    SpecDocument *d = cm_load(ctx, som_json_str_or(c, "document"),
-                              som_json_get(c, "edits"));
+    SpecDocument *d =
+        cm_load(ctx, som_json_str_or(c, "document"), som_json_get(c, "edits"));
     CmStores before;
     cm_stores(d, &before);
     SomStrList items;
@@ -805,8 +804,8 @@ static char *cm_change_write_case(const SomJson *c, CmCtx *ctx) {
     return cj_take(&o);
   }
   if (strcmp(kind, "annotations") == 0) {
-    SpecDocument *d = cm_load(ctx, som_json_str_or(c, "document"),
-                              som_json_get(c, "edits"));
+    SpecDocument *d =
+        cm_load(ctx, som_json_str_or(c, "document"), som_json_get(c, "edits"));
     CmStores before;
     cm_stores(d, &before);
     SomStrList items;
@@ -852,8 +851,8 @@ static char *cm_change_write_case(const SomJson *c, CmCtx *ctx) {
     return cj_take(&o);
   }
   if (strcmp(kind, "adopt") == 0) {
-    SpecDocument *d = cm_load(ctx, som_json_str_or(c, "document"),
-                              som_json_get(c, "edits"));
+    SpecDocument *d =
+        cm_load(ctx, som_json_str_or(c, "document"), som_json_get(c, "edits"));
     CmStores before;
     cm_stores(d, &before);
     SpecDocument *view = spec_release_view(d, ctx->rel.model, NULL);
@@ -888,8 +887,8 @@ static char *cm_change_write_case(const SomJson *c, CmCtx *ctx) {
     spec_change_refusal_init(&refusal);
     SpecChangeWriter *w = spec_change_writer_new(
         d, &cc, ctx->rel.model, ctx->schemas, NULL, NULL, &refusal);
-    if (w == NULL || !spec_change_writer_adopt(w, &after, view, &from, &to,
-                                               &refusal))
+    if (w == NULL ||
+        !spec_change_writer_adopt(w, &after, view, &from, &to, &refusal))
       cj_put(&o, "refused", spec_change_refusal_to_json(&refusal));
     cj_put(&o, "diff", cm_diff(&before, d));
     spec_change_writer_free(w);
@@ -994,12 +993,14 @@ static void cm_diff_row(SomBuf *b, const char *doc, const SomJson *r) {
 
 /* The log of `cases` (of the file `file`), as `changeMarksLog` of the Dart
  * runner writes it. */
-static char *cm_log(const char *file, const SomJson *cases, SomJson **outcomes) {
+static char *cm_log(const char *file, const SomJson *cases,
+                    SomJson **outcomes) {
   SomBuf b;
   som_buf_init(&b);
   som_buf_puts(&b, "# TomSpecs SOM release change marks \xE2\x80\x94 corpus/");
   som_buf_puts(&b, file);
-  som_buf_puts(&b, ".\n# Dart and TypeScript must emit byte-identical output.\n");
+  som_buf_puts(&b,
+               ".\n# Dart and TypeScript must emit byte-identical output.\n");
   som_buf_puts(&b, "FORMAT\t1\n");
   for (size_t i = 0; i < som_json_array_len(cases); i++) {
     const SomJson *c = som_json_array_at(cases, i);

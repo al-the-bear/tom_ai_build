@@ -18,7 +18,8 @@ std::string jsOpt(const std::optional<std::string>& v) {
 }
 
 bool isUnder(const std::string& path, const std::string& prefix) {
-  return path == prefix || path.compare(0, prefix.size() + 1, prefix + "/") == 0;
+  return path == prefix ||
+         path.compare(0, prefix.size() + 1, prefix + "/") == 0;
 }
 
 /* The list an item path `<list>-<n>` belongs to, or nullopt. */
@@ -58,7 +59,8 @@ renamedPath(const std::vector<std::pair<std::string, std::string>>& renamed,
         (best == nullptr || kv.first.size() > best->first.size()))
       best = &kv;
   }
-  return best == nullptr ? path : best->second + path.substr(best->first.size());
+  return best == nullptr ? path
+                         : best->second + path.substr(best->first.size());
 }
 
 /* Sets `key` to `value` in the ordered pairs `m` (replacing in place). */
@@ -73,7 +75,8 @@ void put(std::vector<std::pair<std::string, std::string>>& m,
   m.emplace_back(key, value);
 }
 
-/* A value of an embedded data model as Dart's string interpolation writes it. */
+/* A value of an embedded data model as Dart's string interpolation writes it.
+ */
 std::string interp(const JsonRef& v) { return embeddedKeyString(v); }
 
 std::optional<JsonRef> objField(const JsonRef& o, const std::string& key) {
@@ -93,7 +96,8 @@ JsonPtr mutableCopy(const JsonRef& v) {
 
 } // namespace
 
-/* ---- small forms ----------------------------------------------------------- */
+/* ---- small forms -----------------------------------------------------------
+ */
 
 std::string SpecChangeContext::toJson() const {
   std::string items = "[";
@@ -127,7 +131,8 @@ std::string SpecChangeRefusal::toJson() const {
          ",\"message\":" + jsonEncodeStr(what()) + "}";
 }
 
-/* ---- the mode and the release --------------------------------------------- */
+/* ---- the mode and the release ---------------------------------------------
+ */
 
 SpecChangeMode specChangeMode(const SpecRelease* release, bool allowReleased) {
   if (release == nullptr)
@@ -199,7 +204,8 @@ SpecReleaseViews specReleaseViews(const SpecDocumentSet& set) {
   std::vector<std::pair<std::string, SpecDocument>> befores;
   std::vector<SpecNamedDocument> copies;
   for (const std::string& n : set.names()) {
-    befores.emplace_back(n, specReleaseView(*set.get(n), &set.model(), nullptr));
+    befores.emplace_back(n,
+                         specReleaseView(*set.get(n), &set.model(), nullptr));
   }
   for (const auto& e : befores)
     copies.emplace_back(e.first, copyOf(e.second));
@@ -207,7 +213,8 @@ SpecReleaseViews specReleaseViews(const SpecDocumentSet& set) {
                           SpecDocumentSet(set.model(), std::move(copies))};
 }
 
-/* ---- the writer ------------------------------------------------------------ */
+/* ---- the writer ------------------------------------------------------------
+ */
 
 SpecChangeWriter::SpecChangeWriter(SpecDocument& document,
                                    SpecChangeContext context,
@@ -232,10 +239,11 @@ SpecChangeWriter::SpecChangeWriter(SpecDocument& document,
     throw std::invalid_argument("is not a member id");
 }
 
-std::optional<SpecChangeWriter> SpecChangeWriter::forRelease(
-    SpecDocument& document, const SpecRelease* release,
-    const std::optional<SpecChangeContext>& context, bool allowReleased,
-    const SpecModel* model, const SpecSchemaResolver* schemas) {
+std::optional<SpecChangeWriter>
+SpecChangeWriter::forRelease(SpecDocument& document, const SpecRelease* release,
+                             const std::optional<SpecChangeContext>& context,
+                             bool allowReleased, const SpecModel* model,
+                             const SpecSchemaResolver* schemas) {
   if (specChangeMode(release, allowReleased) == SpecChangeMode::Plain)
     return std::nullopt;
   if (!context)
@@ -268,20 +276,21 @@ bool SpecChangeWriter::isNew(const std::string& path) const {
   return false;
 }
 
-bool SpecChangeWriter::isEmbedded(const std::string& path,
-                                  const std::optional<std::string>& field) const {
+bool SpecChangeWriter::isEmbedded(
+    const std::string& path, const std::optional<std::string>& field) const {
   return !field && model_ != nullptr &&
          specEmbeddedContentAt(*model_, path).has_value();
 }
 
-bool SpecChangeWriter::isMarkdown(const std::string& path,
-                                  const std::optional<std::string>& field) const {
+bool SpecChangeWriter::isMarkdown(
+    const std::string& path, const std::optional<std::string>& field) const {
   return model_ != nullptr &&
          specValueIsMarkdown(SpecReflection(*model_), path, field);
 }
 
-std::string SpecChangeWriter::get(const std::string& path,
-                                  const std::optional<std::string>& field) const {
+std::string
+SpecChangeWriter::get(const std::string& path,
+                      const std::optional<std::string>& field) const {
   if (field && *field == kSpecHeadlineField)
     return document_->headline(path);
   return field ? document_->formField(path, *field) : document_->content(path);
@@ -299,8 +308,9 @@ void SpecChangeWriter::set(const std::string& path,
   }
 }
 
-std::string SpecChangeWriter::sectionOf(const std::string& path,
-                                        const std::optional<std::string>& field) {
+std::string
+SpecChangeWriter::sectionOf(const std::string& path,
+                            const std::optional<std::string>& field) {
   return field && *field == kSpecHeadlineField ? path
                                                : specChangeSectionOf(path);
 }
@@ -367,7 +377,8 @@ SpecChangeWriter::markAgainst(const std::string& path,
   return SpecChangeMarkedText{text, r.exact, text != current, std::nullopt};
 }
 
-/* ---- embedded members -------------------------------------------------------- */
+/* ---- embedded members
+ * -------------------------------------------------------- */
 
 void SpecChangeWriter::setEmbedded(const std::string& path,
                                    const JsonRef& value) {
@@ -392,10 +403,10 @@ void SpecChangeWriter::setEmbedded(const std::string& path,
   SpecSchemaResolver made;
   const SpecSchemaResolver& resolver = schemas_ != nullptr ? *schemas_ : made;
   const SpecSchemaViewRef view = embeddedSchemaView(def, resolver);
-  JsonRef merged = hasOld && old != nullptr && old->type != JsonType::Null
-                       ? JsonRef(mergeEmbedded(path, old, value, view,
-                                               def->itemKey))
-                       : value;
+  JsonRef merged =
+      hasOld && old != nullptr && old->type != JsonType::Null
+          ? JsonRef(mergeEmbedded(path, old, value, view, def->itemKey))
+          : value;
   document_->setEmbedded(path, merged, *model_, schemas_);
   if (document_->content(path) != current)
     recordChange(specChangeSectionOf(path));
@@ -406,8 +417,8 @@ JsonPtr SpecChangeWriter::mergeEmbedded(const std::string& path,
                                         const SpecSchemaViewRef& view,
                                         const std::string& itemKey) {
   if (neu != nullptr && neu->type == JsonType::Str) {
-    const bool oldString =
-        old == nullptr || old->type == JsonType::Null || old->type == JsonType::Str;
+    const bool oldString = old == nullptr || old->type == JsonType::Null ||
+                           old->type == JsonType::Str;
     if (view != nullptr && view->isProse() && oldString) {
       const std::string o =
           old != nullptr && old->type == JsonType::Str ? old->str : "";
@@ -424,10 +435,9 @@ JsonPtr SpecChangeWriter::mergeEmbedded(const std::string& path,
     for (const auto& kv : neu->object) {
       const std::optional<JsonRef> o = objField(old, kv.first);
       out->object.emplace_back(
-          kv.first, mergeEmbedded(path, o ? *o : nullptr, kv.second,
-                                  view == nullptr ? nullptr
-                                                  : view->child(kv.first),
-                                  ""));
+          kv.first,
+          mergeEmbedded(path, o ? *o : nullptr, kv.second,
+                        view == nullptr ? nullptr : view->child(kv.first), ""));
     }
     return out;
   }
@@ -462,15 +472,15 @@ JsonPtr SpecChangeWriter::mergeEmbedded(const std::string& path,
   return mutableCopy(neu);
 }
 
-/* ---- structure ---------------------------------------------------------------- */
+/* ---- structure
+ * ---------------------------------------------------------------- */
 
 std::string
 SpecChangeWriter::addListItem(const std::string& listPath,
                               const std::optional<std::string>& sectionId) {
-  const std::string item = sectionId
-                               ? document_->addListItemWithSectionId(listPath,
-                                                                     *sectionId)
-                               : document_->addListItem(listPath);
+  const std::string item =
+      sectionId ? document_->addListItemWithSectionId(listPath, *sectionId)
+                : document_->addListItem(listPath);
   added_.push_back(item);
   recordChange(item);
   return item;
@@ -480,10 +490,9 @@ bool SpecChangeWriter::removeListItem(const std::string& itemPath) {
   const std::optional<std::string> list = listOf(itemPath);
   if (!document_->removeListItem(itemPath))
     return false;
-  added_.erase(std::remove_if(added_.begin(), added_.end(),
-                              [&](const std::string& a) {
-                                return isUnder(a, itemPath);
-                              }),
+  added_.erase(std::remove_if(
+                   added_.begin(), added_.end(),
+                   [&](const std::string& a) { return isUnder(a, itemPath); }),
                added_.end());
   if (list && !isNew(*list))
     recordChange(*list);
@@ -578,7 +587,8 @@ void SpecChangeWriter::doClearSection(const std::string& path) {
   }
 }
 
-/* ---- whole documents ----------------------------------------------------------- */
+/* ---- whole documents
+ * ----------------------------------------------------------- */
 
 namespace {
 
@@ -639,13 +649,14 @@ void SpecChangeWriter::adoptValue(const std::string& p,
         specEmbeddedContentAt(*model_, p);
     if (newParsed.ok() && (!oldParsed || oldParsed->ok())) {
       SpecSchemaResolver made;
-      const SpecSchemaResolver& resolver = schemas_ != nullptr ? *schemas_ : made;
+      const SpecSchemaResolver& resolver =
+          schemas_ != nullptr ? *schemas_ : made;
       const SpecSchemaViewRef schema = embeddedSchemaView(def, resolver);
       JsonRef merged =
-          !oldParsed ? newParsed.value
-                     : JsonRef(mergeEmbedded(p, oldParsed->value,
-                                             newParsed.value, schema,
-                                             def ? def->itemKey : ""));
+          !oldParsed
+              ? newParsed.value
+              : JsonRef(mergeEmbedded(p, oldParsed->value, newParsed.value,
+                                      schema, def ? def->itemKey : ""));
       set(p, std::nullopt, writeEmbeddedYaml(merged, schema));
       changedSections.push_back(specChangeSectionOf(p));
       return;
@@ -793,8 +804,8 @@ void SpecChangeWriter::adopt(
   if (fresh) {
     std::set<std::string> roots;
     std::vector<std::string> all = after.contentPaths();
-    for (const auto& v : {after.formPaths(), after.listPaths(),
-                          after.headlinePaths()})
+    for (const auto& v :
+         {after.formPaths(), after.listPaths(), after.headlinePaths()})
       all.insert(all.end(), v.begin(), v.end());
     for (const std::string& p : all)
       roots.insert(p.substr(0, p.find('/')));
@@ -839,7 +850,8 @@ void SpecChangeWriter::adopt(
       continue;
     const std::string old = renamedPath(inverse, p);
     if (nz(after.codeSpecOpt(p)) != nz(view.codeSpecOpt(old)) ||
-        (after.codeSpecOpt(p) == nullptr) != (view.codeSpecOpt(old) == nullptr) ||
+        (after.codeSpecOpt(p) == nullptr) !=
+            (view.codeSpecOpt(old) == nullptr) ||
         nz(after.unitsOpt(p)) != nz(view.unitsOpt(old)) ||
         (after.unitsOpt(p) == nullptr) != (view.unitsOpt(old) == nullptr))
       recordChange(p);

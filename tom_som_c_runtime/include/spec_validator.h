@@ -189,7 +189,10 @@
 #define SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_NOT_FOUND "embeddedSchemaNotFound"
 /* The schema uses a keyword the runtime's checker does not support; the rest
  * of the schema is still checked. */
+/* One line per code, as the code-order test reads the header. */
+/* clang-format off */
 #define SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_UNSUPPORTED "embeddedSchemaUnsupported"
+/* clang-format on */
 /* A warning, the one of validate_document (spec_validation_error_is_warning):
  * the YAML holds comments, which the canonical writing drops. */
 #define SPEC_VALIDATION_CODE_EMBEDDED_COMMENTS "embeddedComments"
@@ -231,8 +234,8 @@ typedef struct {
   char *path; /* owned */
   char *code; /* owned (one of the SPEC_VALIDATION_CODE_* literals, copied) */
   char *message; /* owned */
-  int line; /* the line in the stored YAML text of an embedded member's
-               finding (phase 11); 0 otherwise */
+  int line;      /* the line in the stored YAML text of an embedded member's
+                    finding (phase 11); 0 otherwise */
 } SpecValidationError;
 
 /* Whether the finding is a warning rather than an error: only

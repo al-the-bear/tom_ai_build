@@ -228,9 +228,9 @@ public:
   /* Adds an item to the list at `listPath` (with `sectionId` when given): the
    * item gets the change items in its own heading's change ids, and the
    * values written under it afterwards are plain. */
-  std::string addListItem(const std::string& listPath,
-                          const std::optional<std::string>& sectionId =
-                              std::nullopt);
+  std::string
+  addListItem(const std::string& listPath,
+              const std::optional<std::string>& sectionId = std::nullopt);
   /* Removes the list item at `itemPath`: its list's heading gets the change
    * items, unless the list itself lies under an item this writer added. */
   bool removeListItem(const std::string& itemPath);
@@ -255,9 +255,9 @@ public:
    * release change marks. `renamed` maps the item paths the operation
    * renumbered, old → new. All or nothing (SpecChangeRefusal
    * `reviewMarkInTheWay`; the document is left as it was). */
-  void adopt(const SpecDocument& after, const SpecDocument& view,
-             const std::vector<std::pair<std::string, std::string>>& renamed =
-                 {});
+  void
+  adopt(const SpecDocument& after, const SpecDocument& view,
+        const std::vector<std::pair<std::string, std::string>>& renamed = {});
 
 private:
   SpecDocument* document_;

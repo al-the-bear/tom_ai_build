@@ -11,7 +11,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-/* ---- building JSON text --------------------------------------------------- */
+/* ---- building JSON text ---------------------------------------------------
+ */
 
 /* A JSON object or array built in order: `cj_put` / `cj_push` take an
  * already-encoded value (owned) and `cj_take` answers the text. */
@@ -333,7 +334,8 @@ static SomJson *cj_expect(Checker *c, const char *name, const SomJson *kase,
     SomBuf d;
     som_buf_init(&d);
     som_buf_puts(&d, "got ");
-    som_buf_putn(&d, got_text, strlen(got_text) > 1800 ? 1800 : strlen(got_text));
+    som_buf_putn(&d, got_text,
+                 strlen(got_text) > 1800 ? 1800 : strlen(got_text));
     som_buf_puts(&d, " want ");
     som_buf_putn(&d, want_text,
                  strlen(want_text) > 1800 ? 1800 : strlen(want_text));

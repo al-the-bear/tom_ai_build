@@ -5928,8 +5928,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
   free(code_spec);
   p->heading_units = NULL;
   free(units);
-    p->heading_changes = NULL;
-    free(changes);
+  p->heading_changes = NULL;
+  free(changes);
 }
 
 static void parser_open_root(MdParser *p, int level, const char *id,

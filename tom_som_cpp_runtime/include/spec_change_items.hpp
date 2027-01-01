@@ -41,7 +41,8 @@ std::optional<SpecChangeItemName> parseChangeItem(const std::string& text);
  * distinct change items (SOM §11.9.5 `changesMalformed`), or std::nullopt
  * when they are. The first problem in item order is named: an empty item, an
  * item holding a space, an item of neither form, an item named twice. */
-std::optional<std::string> changesProblem(const std::vector<std::string>& items);
+std::optional<std::string>
+changesProblem(const std::vector<std::string>& items);
 
 } // namespace som
 

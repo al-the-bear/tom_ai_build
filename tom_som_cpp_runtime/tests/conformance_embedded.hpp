@@ -58,8 +58,7 @@ inline std::string normalize(const std::string& path) {
   return out.empty() ? "/" : out;
 }
 
-inline som::SpecSchemaResolver resolver(const som::JsonRef& c,
-                                        const Ctx& ctx) {
+inline som::SpecSchemaResolver resolver(const som::JsonRef& c, const Ctx& ctx) {
   std::vector<std::string> dirs = ctx.overrideDirs;
   som::JsonRef own = som::jsonGet(c, "overrideDirs");
   if (own != nullptr && own->type == som::JsonType::Array)
@@ -69,8 +68,7 @@ inline som::SpecSchemaResolver resolver(const som::JsonRef& c,
   return som::SpecSchemaResolver(dirs, ctx.corpusDir);
 }
 
-inline std::optional<som::SpecEmbeddedContent>
-content(const som::JsonRef& j) {
+inline std::optional<som::SpecEmbeddedContent> content(const som::JsonRef& j) {
   if (cj::isNull(j))
     return std::nullopt;
   som::SpecEmbeddedContent c;
@@ -83,8 +81,7 @@ content(const som::JsonRef& j) {
 }
 
 inline std::string message(const std::string& m) {
-  return m.rfind(som::kSpecEmbeddedParserPrefix, 0) == 0 ? "null"
-                                                         : cj::str(m);
+  return m.rfind(som::kSpecEmbeddedParserPrefix, 0) == 0 ? "null" : cj::str(m);
 }
 
 inline std::string finding(const som::SpecEmbeddedFinding& f) {
@@ -224,9 +221,9 @@ inline std::string runCase(const som::JsonRef& c, const Ctx& ctx) {
     return cj::obj(out);
   }
   if (kind == "entry") {
-    out.emplace_back("entry",
-                     cj::text(som::specEmbeddedEntry(
-                         stored(c), path, som::jsonStrOr(c, "key"), *ctx.model)));
+    out.emplace_back(
+        "entry", cj::text(som::specEmbeddedEntry(
+                     stored(c), path, som::jsonStrOr(c, "key"), *ctx.model)));
     return cj::obj(out);
   }
   if (kind == "validate") {
@@ -263,8 +260,8 @@ inline std::string runCase(const som::JsonRef& c, const Ctx& ctx) {
         *ctx.model, decoded.document, ctx.model->roots.front());
     som::SpecDocument back;
     back.applyMarkdownResult(som::markdownParse(*ctx.model, markdown));
-    std::optional<std::string> again = som::encodeYaml(
-        back, tree, decoded.modelVersion, &err, nullptr, &res);
+    std::optional<std::string> again =
+        som::encodeYaml(back, tree, decoded.modelVersion, &err, nullptr, &res);
     if (!again)
       throw std::runtime_error("encode: " + err);
     out.emplace_back("markdown", cj::str(markdown));
@@ -277,9 +274,9 @@ inline std::string runCase(const som::JsonRef& c, const Ctx& ctx) {
     doc.applyMarkdownResult(
         som::markdownParse(*ctx.model, som::jsonStrOr(c, "markdown")), true);
     out.emplace_back("content", contentOf(doc));
-    out.emplace_back("exported",
-                     cj::str(som::markdownExportRoot(*ctx.model, doc,
-                                                     ctx.model->roots.front())));
+    out.emplace_back(
+        "exported", cj::str(som::markdownExportRoot(*ctx.model, doc,
+                                                    ctx.model->roots.front())));
     return cj::obj(out);
   }
   if (kind == "docspecs") {
@@ -338,9 +335,10 @@ inline std::string runCase(const som::JsonRef& c, const Ctx& ctx) {
         std::make_shared<som::SpecEmbeddedBinding>(*ctx.model, &res));
     som::SpecReviewAnnotations review(doc);
     const std::string op = som::jsonStrOr(c, "op");
-    som::SpecMarkReport report = op == "acceptAll"   ? review.acceptAllMarks()
-                                 : op == "rejectAll" ? review.rejectAllMarks()
-                                                     : review.removeAllAnnotations();
+    som::SpecMarkReport report = op == "acceptAll" ? review.acceptAllMarks()
+                                 : op == "rejectAll"
+                                     ? review.rejectAllMarks()
+                                     : review.removeAllAnnotations();
     std::vector<std::string> applied, refused;
     for (const som::SpecMarkOutcome& a : report.applied)
       applied.push_back(cj::str(a.path));
@@ -388,7 +386,8 @@ inline std::string log(const som::JsonRef& cases,
                        const std::vector<som::JsonRef>& outcomes) {
   std::string b;
   auto w = [&b](const std::string& line) { b += line + "\n"; };
-  w("# TomSpecs SOM embedded sections \xE2\x80\x94 corpus/embedded_cases.json.");
+  w("# TomSpecs SOM embedded sections \xE2\x80\x94 "
+    "corpus/embedded_cases.json.");
   w("# Dart and TypeScript must emit byte-identical output.");
   w("FORMAT\t1");
   for (std::size_t i = 0; i < som::jsonArrayLen(cases); i++) {

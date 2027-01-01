@@ -336,8 +336,8 @@ int spec_editor_set_value(SpecEditor *e, const char *path, const SomValue *v,
   /* An embedded member (SOM §11.3 rule 7) given its YAML text: read first,
    * then written as spec_editor_set_embedded_value writes a value. */
   SpecEmbeddedContent def;
-  if (strcmp(r.kind, SPEC_NODE_KIND_CONTENT) == 0 &&
-      v->kind == SOM_VALUE_STR && v->str != NULL && v->str[0] != '\0' &&
+  if (strcmp(r.kind, SPEC_NODE_KIND_CONTENT) == 0 && v->kind == SOM_VALUE_STR &&
+      v->str != NULL && v->str[0] != '\0' &&
       spec_embedded_content_of_field(r.field, &def)) {
     spec_embedded_content_free(&def);
     spec_resolution_free(&r);

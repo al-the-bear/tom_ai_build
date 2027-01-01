@@ -582,13 +582,14 @@ void spec_review_format_conflict_block(
     const SpecConflictAlternative *alternatives, size_t alternatives_len,
     SomStrList *out);
 
-/* ---- release change marks (SOM §11.9.3) ------------------------------------ */
+/* ---- release change marks (SOM §11.9.3) ------------------------------------
+ */
 
 /* A release change mark of a value. Strings owned. */
 typedef struct {
   SpecMarkKind kind;
-  char *removed; /* a deletion's text, a substitution's old text */
-  char *added;   /* an insertion's text, a substitution's new text */
+  char *removed;           /* a deletion's text, a substitution's old text */
+  char *added;             /* an insertion's text, a substitution's new text */
   SomStrList change_items; /* as its token names them */
 } SpecReleaseChangeMark;
 
@@ -680,12 +681,10 @@ char *spec_format_change_token(const SomStrList *items);
  * as written. With `canonical` (a Markdown value) a text that differs from
  * the release's only in canonical form is no change. Free the result with
  * spec_change_marked_text_free. */
-SpecChangeMarkedText spec_change_mark_text(const char *current,
-                                           const char *text,
-                                           const SomStrList *change_items,
-                                           const char *author,
-                                           const char *changed_at,
-                                           int canonical);
+SpecChangeMarkedText
+spec_change_mark_text(const char *current, const char *text,
+                      const SomStrList *change_items, const char *author,
+                      const char *changed_at, int canonical);
 
 /* `value` without any comment block, question block or inline mark (every
  * mark accepted). Plain quotes and code stay. Owned result. */

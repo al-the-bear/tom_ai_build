@@ -41,8 +41,8 @@ std::vector<std::string> splitNl(const std::string& s) {
   std::size_t from = 0;
   for (;;) {
     std::size_t nl = s.find('\n', from);
-    out.push_back(
-        s.substr(from, nl == std::string::npos ? std::string::npos : nl - from));
+    out.push_back(s.substr(from, nl == std::string::npos ? std::string::npos
+                                                         : nl - from));
     if (nl == std::string::npos)
       return out;
     from = nl + 1;
@@ -53,9 +53,11 @@ std::vector<std::string> splitNl(const std::string& s) {
  * read as itself. */
 unsigned long nextCodePoint(const std::string& s, std::size_t& i) {
   unsigned char c = static_cast<unsigned char>(s[i]);
-  int n = c < 0x80 ? 0 : (c >> 5) == 6 ? 1 : (c >> 4) == 14 ? 2
-                                          : (c >> 3) == 30 ? 3
-                                                           : -1;
+  int n = c < 0x80         ? 0
+          : (c >> 5) == 6  ? 1
+          : (c >> 4) == 14 ? 2
+          : (c >> 3) == 30 ? 3
+                           : -1;
   if (n <= 0 || i + static_cast<std::size_t>(n) >= s.size()) {
     i++;
     return c;
@@ -107,8 +109,7 @@ const std::regex& coreFloat() {
 bool isPlainString(const std::string& s) {
   return isPlainYamlScalar(s) && !std::regex_search(s, coreNull()) &&
          !std::regex_search(s, coreBool()) &&
-         !std::regex_search(s, coreInt()) &&
-         !std::regex_search(s, coreFloat());
+         !std::regex_search(s, coreInt()) && !std::regex_search(s, coreFloat());
 }
 
 std::string keyText(const std::string& key) {
@@ -228,9 +229,9 @@ std::string embeddedYamlFence(const std::string& text) {
   std::size_t longest = 0;
   for (const std::string& line : splitNl(text)) {
     std::size_t i = 0;
-    while (i < line.size() && (line[i] == ' ' || line[i] == '\t' ||
-                               line[i] == '\n' || line[i] == '\v' ||
-                               line[i] == '\f' || line[i] == '\r'))
+    while (i < line.size() &&
+           (line[i] == ' ' || line[i] == '\t' || line[i] == '\n' ||
+            line[i] == '\v' || line[i] == '\f' || line[i] == '\r'))
       i++;
     std::size_t n = 0;
     while (i + n < line.size() && line[i + n] == '`')
@@ -292,8 +293,9 @@ std::vector<std::string> embeddedYamlLines(const JsonRef& value,
   if (value != nullptr && value->type == JsonType::Object) {
     if (value->object.empty())
       return {"{}"};
-    std::vector<std::string> order =
-        schema == nullptr ? std::vector<std::string>() : schema->propertyOrder();
+    std::vector<std::string> order = schema == nullptr
+                                         ? std::vector<std::string>()
+                                         : schema->propertyOrder();
     std::set<std::string> ordered(order.begin(), order.end());
     std::vector<const std::pair<std::string, JsonPtr>*> entries;
     for (const std::string& k : order) {
@@ -380,8 +382,8 @@ std::string embeddedDoubleQuoted(const std::string& s) {
       b += "\\f";
       break;
     default:
-      if (c < 0x20 || (c >= 0x7f && c <= 0x9f) || c == 0xfeff ||
-          c == 0x2028 || c == 0x2029) {
+      if (c < 0x20 || (c >= 0x7f && c <= 0x9f) || c == 0xfeff || c == 0x2028 ||
+          c == 0x2029) {
         char hex[8];
         std::snprintf(hex, sizeof hex, "\\u%04lx", c);
         b += hex;
@@ -466,8 +468,9 @@ void specSetEmbedded(SpecDocument& doc, const std::string& path,
   }
   SpecSchemaResolver made;
   const SpecSchemaResolver& resolver = schemas != nullptr ? *schemas : made;
-  JsonRef json =
-      value != nullptr ? value : JsonRef(std::make_shared<Json>(JsonType::Null));
+  JsonRef json = value != nullptr
+                     ? value
+                     : JsonRef(std::make_shared<Json>(JsonType::Null));
   std::vector<SpecEmbeddedFinding> refusing = embeddedRefusing(
       checkEmbeddedValue(json, *def, resolver,
                          specEmbeddedSectionId(model, doc, path), nullptr));

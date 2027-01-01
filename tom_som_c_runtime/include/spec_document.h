@@ -55,8 +55,8 @@ typedef struct {
   SomMap headlines;  /* path → stored headline (YRD3) */
   SomMap code_specs; /* path → stored codeSpec, comma-joined code locations
                         (codespecs_mapping.md §9.2) */
-  SomMap units; /* path → stored generation units, comma-joined unit ids (SOM
-                   §11.2) */
+  SomMap units;   /* path → stored generation units, comma-joined unit ids (SOM
+                     §11.2) */
   SomMap changes; /* path → heading change ids (SOM §11.2 `changes`), the
                      change items comma-joined as written; the canonical JSON
                      writes each as a list of strings */
@@ -103,14 +103,15 @@ typedef struct {
   SomMap code_spec;       /* path → stored codeSpec (codespecs_mapping.md §9.2),
                            * sparse like headline; the comma-joined list of CodeSpecs
                            * code locations */
-  SomMap units; /* path → stored generation units (SOM §11.2), sparse like
-                 * code_spec: the comma-joined list of generation-unit ids
-                 * that take the section and its subtree; unset means the
-                 * default (every unit with a mapping for its area) */
+  SomMap units;   /* path → stored generation units (SOM §11.2), sparse like
+                   * code_spec: the comma-joined list of generation-unit ids
+                   * that take the section and its subtree; unset means the
+                   * default (every unit with a mapping for its area) */
   SomMap changes; /* path → heading change ids (SOM §11.2 `changes`), the
                    * change items comma-joined as written, sparse */
-  SpecEmbeddedBinding *embedded_binding; /* a reference, NULL: unbound (see
-                                          * spec_document_set_embedded_binding) */
+  SpecEmbeddedBinding
+      *embedded_binding; /* a reference, NULL: unbound (see
+                          * spec_document_set_embedded_binding) */
   char
       *model_version;          /* owned; the authoring object-model version
                                 * (major.minor) this document was loaded from, "" for
@@ -184,8 +185,7 @@ void spec_document_set_embedded_binding(SpecDocument *d,
 int spec_document_changes(const SpecDocument *d, const char *path,
                           SomStrList *out);
 /* The heading change ids at `path` comma-joined as stored, or NULL. */
-const char *spec_document_changes_text(const SpecDocument *d,
-                                       const char *path);
+const char *spec_document_changes_text(const SpecDocument *d, const char *path);
 /* Sets the heading change ids at `path` to `items` (an item holds no comma);
  * an empty list (or NULL) clears them. */
 void spec_document_set_changes(SpecDocument *d, const char *path,

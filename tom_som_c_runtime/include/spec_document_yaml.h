@@ -178,8 +178,8 @@ int decode_yaml(const char *yaml_text, const SomMetaTree *tree,
  * schema's order; a `changes` key holds a section's heading change ids.
  * `schemas` is borrowed. */
 int decode_yaml_with_schemas(const char *yaml_text, const SomMetaTree *tree,
-                             SpecSchemaResolver *schemas,
-                             SpecYamlContents *out, char **err);
+                             SpecSchemaResolver *schemas, SpecYamlContents *out,
+                             char **err);
 
 /* ---- shared scalar machinery (public for the review-pass writer) ---- */
 

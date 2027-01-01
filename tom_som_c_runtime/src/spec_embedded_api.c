@@ -49,16 +49,15 @@ static int is_collection(const SomJson *v) {
 }
 
 static int non_empty_collection(const SomJson *v) {
-  return v != NULL &&
-         ((v->type == SOM_JSON_ARRAY && v->as.array.len > 0) ||
-          (v->type == SOM_JSON_OBJECT && v->as.object.len > 0));
+  return v != NULL && ((v->type == SOM_JSON_ARRAY && v->as.array.len > 0) ||
+                       (v->type == SOM_JSON_OBJECT && v->as.object.len > 0));
 }
 
 /* The next code point of UTF-8 `s` at `*i` (advancing it); a stray byte is
  * read as itself. */
 static unsigned long next_cp(const char *s, size_t n, size_t *i) {
   unsigned char c = (unsigned char)s[*i];
-  int k = c < 0x80          ? 0
+  int k = c < 0x80         ? 0
           : (c >> 5) == 6  ? 1
           : (c >> 4) == 14 ? 2
           : (c >> 3) == 30 ? 3
@@ -91,7 +90,8 @@ static int all_white_space(const char *s) {
   return 1;
 }
 
-/* ---- the core schema ------------------------------------------------------ */
+/* ---- the core schema ------------------------------------------------------
+ */
 
 static int one_of(const char *s, const char *const *words) {
   for (size_t i = 0; words[i] != NULL; i++) {
@@ -130,10 +130,9 @@ static int core_int(const char *s) {
 }
 
 static int core_float(const char *s) {
-  static const char *const special[] = {".inf",  ".Inf",  ".INF",  "-.inf",
-                                        "-.Inf", "-.INF", "+.inf", "+.Inf",
-                                        "+.INF", ".nan",  ".NaN",  ".NAN",
-                                        NULL};
+  static const char *const special[] = {
+      ".inf",  ".Inf",  ".INF", "-.inf", "-.Inf", "-.INF", "+.inf",
+      "+.Inf", "+.INF", ".nan", ".NaN",  ".NAN",  NULL};
   if (one_of(s, special))
     return 1;
   size_t i = 0;
@@ -199,8 +198,8 @@ int spec_embedded_content_of_field(const SpecField *field,
     return 0;
   const SpecAnnotation *a =
       spec_annotations_named(&field->annotations, "ContentType");
-  char *type = som_strdup(field->content_type != NULL ? field->content_type
-                                                      : "");
+  char *type =
+      som_strdup(field->content_type != NULL ? field->content_type : "");
   if (type[0] == '\0') {
     free(type);
     type = non_empty_argument(a, "type");
@@ -381,8 +380,8 @@ char *spec_embedded_text_of_rendition(const char *value) {
   SpecEmbeddedBlock block;
   spec_find_embedded_yaml_block((const char *const *)lines.items, lines.len, 1,
                                 &block);
-  char *out = block.problem == NULL ? som_strdup(block.content)
-                                    : som_strdup(value);
+  char *out =
+      block.problem == NULL ? som_strdup(block.content) : som_strdup(value);
   spec_embedded_block_free(&block);
   som_strlist_free(&lines);
   return out;
@@ -464,8 +463,8 @@ char *spec_embedded_double_quoted(const char *s) {
       som_buf_puts(&b, "\\f");
       break;
     default:
-      if (c < 0x20 || (c >= 0x7f && c <= 0x9f) || c == 0xfeff ||
-          c == 0x2028 || c == 0x2029) {
+      if (c < 0x20 || (c >= 0x7f && c <= 0x9f) || c == 0xfeff || c == 0x2028 ||
+          c == 0x2029) {
         char hex[16];
         snprintf(hex, sizeof hex, "\\u%04lx", c);
         som_buf_puts(&b, hex);
@@ -674,7 +673,8 @@ char *spec_embedded_key_string(const SomJson *v) {
   return review_scalar(v);
 }
 
-/* ---- the refusal ---------------------------------------------------------- */
+/* ---- the refusal ----------------------------------------------------------
+ */
 
 void spec_embedded_error_init(SpecEmbeddedError *e) {
   e->code = NULL;
@@ -761,8 +761,8 @@ int spec_embedded(const SpecDocument *doc, const char *path, SomJson **out,
   if (p.errors_len > 0) {
     SpecEmbeddedFindingList f;
     parse_findings(&p, &f);
-    spec_embedded_error_set(err, SPEC_EMBEDDED_PARSE, path,
-                            p.errors[0].message, &f);
+    spec_embedded_error_set(err, SPEC_EMBEDDED_PARSE, path, p.errors[0].message,
+                            &f);
     spec_embedded_parse_free(&p);
     return 0;
   }
@@ -812,9 +812,9 @@ static char *checked_canonical(const SomJson *value,
   return out;
 }
 
-int spec_set_embedded(SpecDocument *doc, const char *path,
-                      const SomJson *value, const SpecModel *model,
-                      SpecSchemaResolver *schemas, SpecEmbeddedError *err) {
+int spec_set_embedded(SpecDocument *doc, const char *path, const SomJson *value,
+                      const SpecModel *model, SpecSchemaResolver *schemas,
+                      SpecEmbeddedError *err) {
   SpecEmbeddedContent def;
   if (!spec_embedded_content_at(model, path, &def)) {
     char *m = ea_cat(path, ": is no embedded member", "");
@@ -850,8 +850,7 @@ int spec_set_embedded(SpecDocument *doc, const char *path,
   SomJson *null_value = value == NULL ? som_json_new_null() : NULL;
   const SomJson *json = value != NULL ? value : null_value;
   char *section = spec_embedded_section_id(model, doc, path);
-  char *text =
-      checked_canonical(json, &def, schemas, section, path, NULL, err);
+  char *text = checked_canonical(json, &def, schemas, section, path, NULL, err);
   free(section);
   som_json_free(null_value);
   spec_schema_resolver_free(made);
@@ -989,8 +988,9 @@ SpecEmbeddedBinding *spec_embedded_binding_new(const SpecModel *model,
   return binding_new(model, NULL, schemas);
 }
 
-SpecEmbeddedBinding *spec_embedded_binding_of_tree(const SomMetaTree *tree,
-                                                   SpecSchemaResolver *schemas) {
+SpecEmbeddedBinding *
+spec_embedded_binding_of_tree(const SomMetaTree *tree,
+                              SpecSchemaResolver *schemas) {
   return binding_new(NULL, tree, schemas);
 }
 
@@ -1013,7 +1013,8 @@ void spec_embedded_binding_release(SpecEmbeddedBinding *b) {
   free(b);
 }
 
-SpecSchemaResolver *spec_embedded_binding_schemas(const SpecEmbeddedBinding *b) {
+SpecSchemaResolver *
+spec_embedded_binding_schemas(const SpecEmbeddedBinding *b) {
   return b->schemas;
 }
 
@@ -1122,7 +1123,8 @@ static char *binding_section_id(const SpecEmbeddedBinding *b,
 
 char *spec_embedded_binding_canonical(const SpecEmbeddedBinding *b,
                                       const SpecDocument *doc, const char *path,
-                                      const char *text, SpecEmbeddedError *err) {
+                                      const char *text,
+                                      SpecEmbeddedError *err) {
   const BindingDef *d = binding_def(b, path);
   if (!d->has)
     return som_strdup(text);
@@ -1136,14 +1138,14 @@ char *spec_embedded_binding_canonical(const SpecEmbeddedBinding *b,
   if (p.errors_len > 0) {
     SpecEmbeddedFindingList f;
     parse_findings(&p, &f);
-    spec_embedded_error_set(err, SPEC_EMBEDDED_PARSE, path,
-                            p.errors[0].message, &f);
+    spec_embedded_error_set(err, SPEC_EMBEDDED_PARSE, path, p.errors[0].message,
+                            &f);
     spec_embedded_parse_free(&p);
     return NULL;
   }
   char *section = binding_section_id(b, doc, path);
-  char *out = checked_canonical(p.value, &d->def, b->schemas, section, path,
-                                &p, err);
+  char *out =
+      checked_canonical(p.value, &d->def, b->schemas, section, path, &p, err);
   free(section);
   spec_embedded_parse_free(&p);
   if (out != NULL && !spec_embedded_same_marks(text, out)) {

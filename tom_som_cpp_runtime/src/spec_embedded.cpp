@@ -1588,7 +1588,6 @@ std::vector<SpecEmbeddedFinding> checkEmbeddedValue(
   return findings;
 }
 
-
 /* ===========================================================================
  * The full reader, for the codec
  * ========================================================================= */
@@ -1648,7 +1647,8 @@ std::optional<SpecEmbeddedContent>
 SpecEmbeddedContent::ofField(const SpecField* field) {
   if (field == nullptr)
     return std::nullopt;
-  std::vector<const SpecAnnotation*> all = field->annotationsNamed("ContentType");
+  std::vector<const SpecAnnotation*> all =
+      field->annotationsNamed("ContentType");
   const SpecAnnotation* annotation = all.empty() ? nullptr : all.front();
   std::string type = field->contentType;
   if (type.empty())

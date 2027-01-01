@@ -157,8 +157,7 @@ SpecEditor::moveListItem(const std::string& itemPath, long long toIndex,
   if (changes_ != nullptr)
     return changes_->moveListItem(reflection_.model(), itemPath, toIndex,
                                   toList);
-  return document_.moveListItem(reflection_.model(), itemPath, toIndex,
-                                toList);
+  return document_.moveListItem(reflection_.model(), itemPath, toIndex, toList);
 }
 
 /* ---- headlines (YRD3) --------------------------------------------------- */
@@ -273,9 +272,8 @@ std::string SpecEditor::addListItem(const std::string& listPath,
                                        document_.listItemSectionIds(listPath));
   }
   if (changes_ != nullptr) {
-    return changes_->addListItem(listPath, id.empty()
-                                               ? std::nullopt
-                                               : std::optional<std::string>(id));
+    return changes_->addListItem(
+        listPath, id.empty() ? std::nullopt : std::optional<std::string>(id));
   }
   if (id.empty()) {
     return document_.addListItem(listPath);

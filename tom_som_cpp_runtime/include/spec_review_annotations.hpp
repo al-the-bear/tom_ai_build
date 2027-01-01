@@ -523,7 +523,8 @@ std::string rejectReleaseChangesText(const std::string& value);
 
 /* The release change marks of `value`, in order. Marks in code and malformed
  * marks are not read. */
-std::vector<SpecReleaseChangeMark> releaseChangeMarksOf(const std::string& value);
+std::vector<SpecReleaseChangeMark>
+releaseChangeMarksOf(const std::string& value);
 
 /* The conflict blocks of `value` (SOM §11.9.8), in order, each its lines as
  * written joined by line breaks. */
@@ -558,12 +559,12 @@ std::string formatChangeToken(const std::vector<std::string>& items);
  * release change marks the write leaves alone are kept as written. With
  * `canonical` (a Markdown value) a text that differs from the release's only
  * in canonical form is no change. */
-SpecChangeMarkedText
-changeMarkText(const std::string& current, const std::string& text,
-               const std::vector<std::string>& changeItems,
-               const std::optional<std::string>& author,
-               const std::optional<std::string>& changedAt,
-               bool canonical = false);
+SpecChangeMarkedText changeMarkText(const std::string& current,
+                                    const std::string& text,
+                                    const std::vector<std::string>& changeItems,
+                                    const std::optional<std::string>& author,
+                                    const std::optional<std::string>& changedAt,
+                                    bool canonical = false);
 
 /* `value` with every inline mark accepted (`accept`) or rejected, as accept
  * all / reject all write it (SOM §11.9.3): change comments stay, an attached

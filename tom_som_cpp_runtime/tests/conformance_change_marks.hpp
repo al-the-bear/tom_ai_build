@@ -213,9 +213,9 @@ inline std::string runReleaseMarkCase(const som::JsonRef& c, Ctx& ctx) {
       text = som::removeAnnotationBlocksText(v);
     else
       throw std::runtime_error("unknown op " + op);
-    return cj::obj({{"text", cj::str(text)},
-                    {"hasReleaseChanges",
-                     cj::boolean(som::hasReleaseChangeMarks(v))}});
+    return cj::obj(
+        {{"text", cj::str(text)},
+         {"hasReleaseChanges", cj::boolean(som::hasReleaseChangeMarks(v))}});
   }
   if (kind == "list") {
     som::SpecDocument d =
@@ -238,7 +238,8 @@ inline std::string runReleaseMarkCase(const som::JsonRef& c, Ctx& ctx) {
     std::optional<std::string> yaml = som::encodeYaml(d, tree, "", &err);
     if (!yaml)
       throw std::runtime_error("encode: " + err);
-    const std::string markdown = d.toMarkdown(*ctx.model, "D00SolutionBlueprint");
+    const std::string markdown =
+        d.toMarkdown(*ctx.model, "D00SolutionBlueprint");
     som::SpecDocument back =
         som::SpecDocument::fromMarkdown(markdown, *ctx.model).document;
     std::optional<std::string> again = som::encodeYaml(back, tree, "", &err);
@@ -250,13 +251,13 @@ inline std::string runReleaseMarkCase(const som::JsonRef& c, Ctx& ctx) {
   }
   if (kind == "validate") {
     static const std::set<std::string> codes = {
-        "annotationMalformed", "changeTokenWithoutMark",
-        "changeTokenMalformed", "changeItemInvalid",
-        "changesMalformed",    "embeddedSchema",
+        "annotationMalformed", "changeTokenWithoutMark", "changeTokenMalformed",
+        "changeItemInvalid",   "changesMalformed",       "embeddedSchema",
         "embeddedParse"};
     som::SpecDocument d =
         ctx.load(som::jsonStrOr(c, "document"), som::jsonGet(c, "edits"));
-    d.setEmbeddedBinding(std::make_shared<som::SpecEmbeddedBinding>(*ctx.model));
+    d.setEmbeddedBinding(
+        std::make_shared<som::SpecEmbeddedBinding>(*ctx.model));
     std::vector<std::string> errors;
     for (const som::SpecValidationError& e :
          som::validateDocument(*ctx.model, d, &ctx.schemas)) {
@@ -318,12 +319,12 @@ inline std::string runReleaseMarkCase(const som::JsonRef& c, Ctx& ctx) {
     som::SpecReviewAnnotations api(d);
     cj::Obj outcome;
     try {
-      outcome = {{"result", api.setMarked(som::jsonStrOr(c, "path"),
-                                          cj::optStrAt(c, "field"),
-                                          som::jsonStrOr(c, "text"),
-                                          cj::optStrAt(c, "author"),
-                                          cj::optStrAt(c, "at"))
-                                .toJson()}};
+      outcome = {
+          {"result",
+           api.setMarked(som::jsonStrOr(c, "path"), cj::optStrAt(c, "field"),
+                         som::jsonStrOr(c, "text"), cj::optStrAt(c, "author"),
+                         cj::optStrAt(c, "at"))
+               .toJson()}};
     } catch (const std::exception& e) {
       outcome = refusal(e);
     }
@@ -353,9 +354,9 @@ inline std::string writerOp(const som::JsonRef& op, som::SpecDocument& d,
         d.setFormField(p, field, som::jsonStrOr(op, "text"));
         return cj::obj({{"plain", cj::str(d.formField(p, field))}});
       }
-      return cj::obj({{"result", w->setFormField(p, field,
-                                                 som::jsonStrOr(op, "text"))
-                                     .toJson()}});
+      return cj::obj(
+          {{"result",
+            w->setFormField(p, field, som::jsonStrOr(op, "text")).toJson()}});
     }
     if (name == "setHeadline") {
       if (w == nullptr) {
@@ -380,8 +381,9 @@ inline std::string writerOp(const som::JsonRef& op, som::SpecDocument& d,
       return cj::obj({{"path", cj::str(item)}});
     }
     if (name == "removeListItem") {
-      return cj::obj({{"ok", cj::boolean(w == nullptr ? d.removeListItem(p)
-                                                      : w->removeListItem(p))}});
+      return cj::obj(
+          {{"ok", cj::boolean(w == nullptr ? d.removeListItem(p)
+                                           : w->removeListItem(p))}});
     }
     if (name == "moveListItem") {
       const long long toIndex = intOf(som::jsonGet(op, "toIndex"));
@@ -431,10 +433,12 @@ inline std::string runChangeWriteCase(const som::JsonRef& c, Ctx& ctx) {
   if (kind == "mode") {
     som::SpecDocument prm = ctx.load(kPrmFile, som::jsonGet(c, "prmEdits"));
     try {
-      std::optional<som::SpecRelease> r = som::specReleaseOfPrm(*ctx.model, prm);
+      std::optional<som::SpecRelease> r =
+          som::specReleaseOfPrm(*ctx.model, prm);
       return cj::obj(
-          {{"mode", cj::str(som::specChangeModeName(som::specChangeMode(
-                        r ? &*r : nullptr, som::jsonBoolOr(c, "allowReleased"))))}});
+          {{"mode",
+            cj::str(som::specChangeModeName(som::specChangeMode(
+                r ? &*r : nullptr, som::jsonBoolOr(c, "allowReleased"))))}});
     } catch (const som::SpecChangeRefusal& e) {
       return cj::obj({{"refused", e.toJson()}});
     }
@@ -470,8 +474,8 @@ inline std::string runChangeWriteCase(const som::JsonRef& c, Ctx& ctx) {
     std::vector<std::string> outcomes;
     som::JsonRef ops = som::jsonGet(c, "ops");
     for (std::size_t i = 0; i < som::jsonArrayLen(ops); i++)
-      outcomes.push_back(writerOp(som::jsonArrayAt(ops, i), d,
-                                  w ? &*w : nullptr, ctx));
+      outcomes.push_back(
+          writerOp(som::jsonArrayAt(ops, i), d, w ? &*w : nullptr, ctx));
     return cj::obj({{"writer", cj::str(state)},
                     {"outcomes", cj::arr(outcomes)},
                     {"diff", diff(before, d)}});
@@ -511,11 +515,11 @@ inline std::string runChangeWriteCase(const som::JsonRef& c, Ctx& ctx) {
               cj::obj({{"ok", cj::boolean(editor.removeListItem(p))}}));
         } else if (name == "moveListItem") {
           outcomes.push_back(cj::obj(
-              {{"path", cj::str(editor
-                                    .moveListItem(p,
-                                                  intOf(som::jsonGet(op, "toIndex")),
-                                                  cj::optStrAt(op, "toList"))
-                                    .path)}}));
+              {{"path",
+                cj::str(editor
+                            .moveListItem(p, intOf(som::jsonGet(op, "toIndex")),
+                                          cj::optStrAt(op, "toList"))
+                            .path)}}));
         } else if (name == "clearSection") {
           editor.clearSection(p);
           outcomes.push_back(cj::obj({{"ok", "true"}}));
@@ -526,7 +530,8 @@ inline std::string runChangeWriteCase(const som::JsonRef& c, Ctx& ctx) {
         outcomes.push_back(cj::obj({{"refused", e.toJson()}}));
       }
     }
-    return cj::obj({{"outcomes", cj::arr(outcomes)}, {"diff", diff(before, d)}});
+    return cj::obj(
+        {{"outcomes", cj::arr(outcomes)}, {"diff", diff(before, d)}});
   }
   if (kind == "annotations") {
     som::SpecDocument d =
@@ -556,7 +561,8 @@ inline std::string runChangeWriteCase(const som::JsonRef& c, Ctx& ctx) {
         outcomes.push_back(cj::obj({{"refused", e.toJson()}}));
       }
     }
-    return cj::obj({{"outcomes", cj::arr(outcomes)}, {"diff", diff(before, d)}});
+    return cj::obj(
+        {{"outcomes", cj::arr(outcomes)}, {"diff", diff(before, d)}});
   }
   if (kind == "adopt") {
     som::SpecDocument d =
@@ -650,7 +656,8 @@ inline std::string log(const std::string& file, const som::JsonRef& cases,
         for (std::size_t k = 0; k < som::jsonArrayLen(value); k++) {
           som::JsonRef r = som::jsonArrayAt(value, k);
           w("DIFF\t" + field(som::jsonArrayAt(r, 0)) + "\t" +
-            field(som::jsonArrayAt(r, 1)) + "\t" + field(som::jsonArrayAt(r, 2)));
+            field(som::jsonArrayAt(r, 1)) + "\t" +
+            field(som::jsonArrayAt(r, 2)));
         }
         w("DIFFS\t" + std::to_string(som::jsonArrayLen(value)));
       } else if (key == "outcomes") {

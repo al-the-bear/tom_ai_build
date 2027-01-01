@@ -25,13 +25,12 @@ const std::vector<std::string>& leftItemStatuses() {
   return v;
 }
 const std::vector<std::string>& codeOnlyRootCauses() {
-  static const std::vector<std::string> v = {"f1TestNotDerived",
-                                             "f2TestWrong"};
+  static const std::vector<std::string> v = {"f1TestNotDerived", "f2TestWrong"};
   return v;
 }
 const std::vector<std::string> kFeatureRegistry = {"FPE"};
-const std::vector<std::string> kRequirementRegistries = {"FRE", "TERQ",
-                                                         "SECRQ", "ORRQ"};
+const std::vector<std::string> kRequirementRegistries = {"FRE", "TERQ", "SECRQ",
+                                                         "ORRQ"};
 const std::vector<std::string> kStageRegistry = {"STAGE"};
 const std::vector<std::string> kSharedSectionRegistry = {"SHSEC"};
 
@@ -52,9 +51,8 @@ std::string trimSpaces(const std::string& s) {
   std::size_t a = 0, b = s.size();
   while (a < b && (s[a] == ' ' || s[a] == '\t' || s[a] == '\n' || s[a] == '\r'))
     a++;
-  while (b > a &&
-         (s[b - 1] == ' ' || s[b - 1] == '\t' || s[b - 1] == '\n' ||
-          s[b - 1] == '\r'))
+  while (b > a && (s[b - 1] == ' ' || s[b - 1] == '\t' || s[b - 1] == '\n' ||
+                   s[b - 1] == '\r'))
     b--;
   return s.substr(a, b - a);
 }
@@ -216,9 +214,9 @@ releaseRegistryIds(const SpecModel& model,
                                           : r->targetClass->sectionId;
         if (sectionId.empty())
           continue;
-        const std::string id = effectiveListItemSectionId(
-            d->itemSectionIdOpt(items[i]), pattern,
-            static_cast<long long>(i) + 1, stem);
+        const std::string id =
+            effectiveListItemSectionId(d->itemSectionIdOpt(items[i]), pattern,
+                                       static_cast<long long>(i) + 1, stem);
         std::vector<std::string>& v = ids[sectionId];
         if (std::find(v.begin(), v.end(), id) == v.end())
           v.push_back(id);
@@ -240,23 +238,22 @@ std::vector<SpecReleaseFinding>
 sortReleaseFindings(std::vector<SpecReleaseFinding> findings) {
   // Compared by UTF-16 code units in the reference; for the ASCII paths,
   // fields and ids the findings carry, byte order is the same.
-  std::stable_sort(findings.begin(), findings.end(),
-                   [](const SpecReleaseFinding& a, const SpecReleaseFinding& b) {
-                     if (a.code != b.code)
-                       return static_cast<int>(a.code) <
-                              static_cast<int>(b.code);
-                     if (a.path != b.path)
-                       return a.path < b.path;
-                     const std::string af = a.field.value_or(""),
-                                       bf = b.field.value_or("");
-                     if (af != bf)
-                       return af < bf;
-                     const std::string ac = a.concerns.value_or(""),
-                                       bc = b.concerns.value_or("");
-                     if (ac != bc)
-                       return ac < bc;
-                     return a.message < b.message;
-                   });
+  std::stable_sort(
+      findings.begin(), findings.end(),
+      [](const SpecReleaseFinding& a, const SpecReleaseFinding& b) {
+        if (a.code != b.code)
+          return static_cast<int>(a.code) < static_cast<int>(b.code);
+        if (a.path != b.path)
+          return a.path < b.path;
+        const std::string af = a.field.value_or(""), bf = b.field.value_or("");
+        if (af != bf)
+          return af < bf;
+        const std::string ac = a.concerns.value_or(""),
+                          bc = b.concerns.value_or("");
+        if (ac != bc)
+          return ac < bc;
+        return a.message < b.message;
+      });
   return findings;
 }
 
@@ -282,7 +279,8 @@ bool dependencyChangeAvailable(const SpecDependencyChange& d,
     if (all)
       return true;
   }
-  const SpecOptStr due = dateOf(d.plannedAvailability ? d.plannedAvailability : d.due);
+  const SpecOptStr due =
+      dateOf(d.plannedAvailability ? d.plannedAvailability : d.due);
   const SpecOptStr planned = dateOf(plannedRelease);
   return due && planned && *due <= *planned;
 }
@@ -312,17 +310,17 @@ releaseLineFindings(const std::vector<SpecRelease>& releases) {
       const std::string key = product + "@" + version;
       auto it = seen.find(key);
       if (it != seen.end()) {
-        out.push_back(finding(SpecReleaseFindingCode::PrmVersion, r.prmName,
-                              rel.path,
-                              "version " + version + " of " + product +
-                                  " is the version of " + it->second->prmName +
-                                  " too",
-                              "version", it->second->prmName));
+        out.push_back(
+            finding(SpecReleaseFindingCode::PrmVersion, r.prmName, rel.path,
+                    "version " + version + " of " + product +
+                        " is the version of " + it->second->prmName + " too",
+                    "version", it->second->prmName));
       } else {
         seen[key] = &r;
       }
     }
-    if (!isEmpty(rel.base) && rel.kind != std::optional<std::string>("initial")) {
+    if (!isEmpty(rel.base) &&
+        rel.kind != std::optional<std::string>("initial")) {
       const std::string base = *rel.base;
       const SpecRelease* found = nullptr;
       for (const SpecRelease& o : releases) {
@@ -332,11 +330,11 @@ releaseLineFindings(const std::vector<SpecRelease>& releases) {
         }
       }
       if (found == nullptr) {
-        out.push_back(finding(SpecReleaseFindingCode::PrmBase, r.prmName,
-                              rel.path,
-                              "the base " + base + " is no release of " + product,
-                              "base", base));
-      } else if (found->release.status != std::optional<std::string>("released")) {
+        out.push_back(finding(
+            SpecReleaseFindingCode::PrmBase, r.prmName, rel.path,
+            "the base " + base + " is no release of " + product, "base", base));
+      } else if (found->release.status !=
+                 std::optional<std::string>("released")) {
         out.push_back(finding(
             SpecReleaseFindingCode::PrmBase, r.prmName, rel.path,
             "the base " + base + " is " +
@@ -476,7 +474,8 @@ public:
     if (isEmpty(version) || isReleaseVersion(*version))
       return;
     add(SpecReleaseFindingCode::PrmReference, path,
-        what + " \"" + *version + "\" is no release version (major.minor.patch)",
+        what + " \"" + *version +
+            "\" is no release version (major.minor.patch)",
         field, version, false);
   }
 
@@ -518,9 +517,9 @@ public:
     if (known && set.get(*name)->hasValuesUnder(*path))
       return;
     add(SpecReleaseFindingCode::PrmReference, at,
-        known ? "the interface " + *path + " holds nothing in " + *name
-              : "the interface " + *path +
-                    " names no document root of the model",
+        known
+            ? "the interface " + *path + " holds nothing in " + *name
+            : "the interface " + *path + " names no document root of the model",
         std::string("spec.interface"), path, false);
   }
 
@@ -570,7 +569,8 @@ public:
                kStageRegistry, "stage");
       if (!isEmpty(i.replaces)) {
         const std::string replaces = *i.replaces;
-        std::optional<SpecChangeItemRef> ref = SpecChangeItemRef::parse(replaces);
+        std::optional<SpecChangeItemRef> ref =
+            SpecChangeItemRef::parse(replaces);
         if (!ref || !ref->qualified()) {
           add(SpecReleaseFindingCode::PrmReference, i.formPath(),
               "replaces \"" + replaces +
@@ -675,8 +675,8 @@ public:
       if (!condition) {
         add(SpecReleaseFindingCode::PrmCategory, i->formPath(),
             *kind == "initial"
-                ? "the initial development has no change set; " + i->id +
-                      " (" + *category + ") is not taken"
+                ? "the initial development has no change set; " + i->id + " (" +
+                      *category + ") is not taken"
                 : std::string(*kind == "emergency" ? "an" : "a") + " " + *kind +
                       " release takes no " + *category + " item (" + i->id +
                       ")",
@@ -798,7 +798,8 @@ public:
         }
       }
       if (!red)
-        missing(i, at, "evidence", "red run on the base (a base run that fails)");
+        missing(i, at, "evidence",
+                "red run on the base (a base run that fails)");
       if (!green)
         missing(i, at, "evidence",
                 "green run on the release (a release run that passes)");
@@ -822,7 +823,8 @@ public:
         if (!ref || ref->version != version)
           continue;
         const SpecChangeItem* it = r_.item(ref->id);
-        if (it != nullptr && it->category == std::optional<std::string>("fDefect"))
+        if (it != nullptr &&
+            it->category == std::optional<std::string>("fDefect"))
           continue;
         add(SpecReleaseFindingCode::PrmClarificationOrigin, r_.changeSetPath,
             it == nullptr ? "the clarification origin " + origin +
@@ -848,7 +850,7 @@ public:
             (e.changeItem ? *e.changeItem : e.id) +
                 " is recorded delivered, but " + c.first + " " +
                 (c.second == std::optional<bool>(false) ? "is false"
-                                                         : "is not recorded"),
+                                                        : "is not recorded"),
             c.first, e.changeItem, false);
       }
     }

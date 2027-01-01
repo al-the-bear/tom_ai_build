@@ -408,6 +408,6 @@ make test CORPUS=/path/to/corpus
 
 ## Status
 
-Version **1.13.9**, tracking the TomSpecs model version. Covered by 28 test
-files; the conformance runner reports **OK: 5768 checks passed** and
-`testkit :test` is green.
+Version **1.31.1**, tracking the TomSpecs model version.
+`testkit :test` runs its suites and the conformance runner against the shared
+corpus; the counts are in its output, not here.

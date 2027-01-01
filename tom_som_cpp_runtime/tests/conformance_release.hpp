@@ -64,10 +64,9 @@ struct Ctx {
             const std::optional<std::string>& name) {
     std::vector<std::pair<std::string, som::SpecDocument>> docs;
     for (const std::string& f : files)
-      docs.emplace_back(f.substr(f.rfind('/') == std::string::npos
-                                     ? 0
-                                     : f.rfind('/') + 1),
-                        load(f));
+      docs.emplace_back(
+          f.substr(f.rfind('/') == std::string::npos ? 0 : f.rfind('/') + 1),
+          load(f));
     for (std::size_t i = 0; i < som::jsonArrayLen(edits); i++) {
       som::JsonRef e = som::jsonArrayAt(edits, i);
       som::SpecDocument* d = nullptr;
@@ -123,8 +122,8 @@ inline std::string findingsJson(const std::vector<som::SpecReleaseFinding>& f) {
 inline std::string changesOf(const som::SpecDocument& doc) {
   cj::Obj o;
   for (const std::string& p : doc.changesPaths())
-    o.emplace_back(p, cj::strs(doc.changes(p).value_or(
-                          std::vector<std::string>())));
+    o.emplace_back(
+        p, cj::strs(doc.changes(p).value_or(std::vector<std::string>())));
   return cj::obj(o);
 }
 
@@ -144,9 +143,9 @@ inline std::string runCase(const som::JsonRef& c, Ctx& ctx) {
     std::vector<std::string> cells;
     for (const std::string& k : som::specReleaseKinds()) {
       for (const std::string& g : som::specChangeCategories())
-        cells.push_back(cj::arr(
-            {cj::str(k), cj::str(g),
-             cj::optStr(som::releaseCategoryCondition(k, g))}));
+        cells.push_back(
+            cj::arr({cj::str(k), cj::str(g),
+                     cj::optStr(som::releaseCategoryCondition(k, g))}));
     }
     out.emplace_back("kinds", cj::strs(som::specReleaseKinds()));
     out.emplace_back("categories", cj::strs(som::specChangeCategories()));
@@ -206,10 +205,10 @@ inline std::string runCase(const som::JsonRef& c, Ctx& ctx) {
   }
   if (kind == "changes") {
     const std::string file = som::jsonStrOr(c, "document");
-    som::SpecDocument doc = std::move(
-        ctx.documents({file}, som::jsonGet(c, "edits"), std::nullopt)
-            .front()
-            .second);
+    som::SpecDocument doc =
+        std::move(ctx.documents({file}, som::jsonGet(c, "edits"), std::nullopt)
+                      .front()
+                      .second);
     const som::SpecRoot* root = nullptr;
     for (const som::SpecRoot& r : ctx.model->roots) {
       if (doc.hasValuesUnder(r.sectionId)) {
@@ -231,21 +230,20 @@ inline std::string runCase(const som::JsonRef& c, Ctx& ctx) {
     return cj::obj(out);
   }
   if (kind == "parseChanges") {
-    som::SpecDocument doc =
-        som::SpecDocument::fromMarkdown(som::jsonStrOr(c, "markdown"),
-                                        *ctx.model)
-            .document;
+    som::SpecDocument doc = som::SpecDocument::fromMarkdown(
+                                som::jsonStrOr(c, "markdown"), *ctx.model)
+                                .document;
     out.emplace_back("changes", changesOf(doc));
     out.emplace_back("yaml",
                      cj::str(encode(doc, ctx.tree("D00SolutionBlueprint"))));
     return cj::obj(out);
   }
   if (kind == "validate") {
-    som::SpecDocument doc = std::move(
-        ctx.documents({som::jsonStrOr(c, "document")},
-                      som::jsonGet(c, "edits"), std::nullopt)
-            .front()
-            .second);
+    som::SpecDocument doc =
+        std::move(ctx.documents({som::jsonStrOr(c, "document")},
+                                som::jsonGet(c, "edits"), std::nullopt)
+                      .front()
+                      .second);
     std::vector<std::string> errors;
     for (const som::SpecValidationError& e :
          som::validateDocument(*ctx.model, doc)) {
@@ -266,7 +264,8 @@ inline std::string log(const som::JsonRef& cases,
                        const std::vector<som::JsonRef>& outcomes) {
   std::string b;
   auto w = [&b](const std::string& line) { b += line + "\n"; };
-  w("# TomSpecs SOM release checks \xE2\x80\x94 corpus/release_check_cases.json.");
+  w("# TomSpecs SOM release checks \xE2\x80\x94 "
+    "corpus/release_check_cases.json.");
   w("# Dart and TypeScript must emit byte-identical output.");
   w("FORMAT\t1");
   for (std::size_t i = 0; i < som::jsonArrayLen(cases); i++) {

@@ -2280,8 +2280,8 @@ static void copy_item(const SpecDocument *src, const char *from,
                      : som_strdup(value);
     /* An embedded member's YAML is kept canonical when it still reads (SOM
      * §11.3 rule 7); merged review text that does not is kept as written. */
-    char *embedded = spec_embedded_canonical_text(refl->model, paths.items[i],
-                                                  text, NULL);
+    char *embedded =
+        spec_embedded_canonical_text(refl->model, paths.items[i], text, NULL);
     if (embedded != NULL) {
       free(text);
       text = embedded;

@@ -1029,8 +1029,7 @@ runtime replays every case, the DocSpecs side — the kinds `parse`, `check`,
 alike, each writing `golden/embedded/<language>.log` byte-identical to
 `dart.log`.
 The parity table of `tom_som_dart_runtime`'s `conformance:` section lists the
-file in one place, so a gate over it requires the Dart and TypeScript runners;
-a mutation of a DocSpecs-side case names the nine with `--runner`.
+file in one place, so a gate over it requires all nine runners.
 
 The shared invalid DocSpecs fixture of the golden harness
 ([`samples/invalid_demo_document.tomspecs.md`](samples/invalid_demo_document.tomspecs.md))
@@ -1117,17 +1116,17 @@ without a regex lookahead, which the engines of Go, Rust and C lack; the cases
 `check-todo14-*`, `check-depch-invalid` and `resolve-bundled-*-1.4` check
 them.
 
-##### …and the release checks (`tom_specs_model_rules.md` §2.7) — Dart and TypeScript
+##### …and the release checks (`tom_specs_model_rules.md` §2.7)
 
 [`corpus/release_check_cases.json`](corpus/release_check_cases.json) pins the
 release document `PRM` (`D14ProductReleaseManagement`) read into one model
 with its release's Solution Blueprint (`SpecRelease.read`) and checked with it
 (`releaseChecks`, `releaseLineFindings`), and the heading change ids of a
 release (SOM §11.2 `changes`, SOM §12.3 rule 6, SOM §11.9.5
-`changesMalformed`). It is replayed by the Dart and TypeScript runtimes only,
-until `14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports it to the
-other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it beside `embedded_cases.json`.
+`changesMalformed`). All nine runtimes replay it, each writing
+`golden/release/<language>.log` byte-identical to `dart.log`; the parity table
+of `tom_som_dart_runtime`'s `conformance:` section lists it beside
+`embedded_cases.json`.
 
 Its model is [`corpus/release.meta.json`](corpus/release.meta.json): the
 `PRM` with the model's member names, classes and section ids, and a Solution
@@ -1189,7 +1188,7 @@ and the Dart log.
 
 ##### …and the release change marks and their write path (SOM §11.9.3)
 
-Run by the Dart and TypeScript runtimes only.
+Run by all nine runtimes.
 
 Two tables pin the release change marks of SOM §11.9.3 (*Release change
 marks*: an insert, delete or substitute mark followed by a change-item token
@@ -1217,10 +1216,10 @@ path every writer of a release in work goes through:
   fields), `SpecEditor` and `SpecReviewAnnotations` on it, `adopt` (a whole
   document from a plain operation, renumbered lists included) and `renameId`.
 
-They are not cases of `change_mark_cases.json`, which all nine runtimes
-replay: both are replayed by the Dart and TypeScript runtimes only, until
-`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports them, and
-the parity table of `tom_som_dart_runtime`'s `conformance:` section lists both.
+They are not cases of `change_mark_cases.json`; all nine runtimes replay
+both as well, each writing `golden/release_marks/<language>.log` and
+`golden/change_write/<language>.log` byte-identical to `dart.log`, and the
+parity table of `tom_som_dart_runtime`'s `conformance:` section lists both.
 Their model is [`corpus/change_marks.meta.json`](corpus/change_marks.meta.json)
 (the release fixture's model with a priority enum and an effort int on the
 functional requirement and an embedded task register `SBP/tasks`), their
@@ -1293,7 +1292,7 @@ version as base), an empty change set and the open state of the base PRM
 (its providers, its dependency changes not `completed` nor `cancelled`, its
 synchronization points `open` or `differences`, copied with their ids), and
 the refusals. It is replayed by the Dart and TypeScript runtimes only, until
-`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports it to the
+`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the
 other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
 section lists it.
 
@@ -1355,7 +1354,7 @@ the round start and stand now (their part of the rendition), the change
 report (`change-report/1.0`, or `1.2` when it lists the dependency update's
 planning writes), the documents with every release change mark removed, and
 the refusals. It is replayed by the Dart and TypeScript
-runtimes only, until `14_rcy2_alfj-embedded-sections-prm-checks-change-marks`
+runtimes only, until `14_rcy3_alfj-round-end-section-history-diff-merge`
 ports it to the other seven; the parity table
 of `tom_som_dart_runtime`'s `conformance:` section lists it.
 

@@ -10,7 +10,8 @@
 
 namespace cj {
 
-/* ---- building JSON text --------------------------------------------------- */
+/* ---- building JSON text ---------------------------------------------------
+ */
 
 inline std::string str(const std::string& s) { return som::jsonEncodeStr(s); }
 inline std::string optStr(const std::optional<std::string>& s) {
@@ -105,13 +106,17 @@ inline bool isNull(const som::JsonRef& v) {
 inline bool same(const som::JsonRef& a, const som::JsonRef& b) {
   if (isNull(a) || isNull(b))
     return isNull(a) && isNull(b);
-  const bool an = a->type == som::JsonType::Int || a->type == som::JsonType::Float;
-  const bool bn = b->type == som::JsonType::Int || b->type == som::JsonType::Float;
+  const bool an =
+      a->type == som::JsonType::Int || a->type == som::JsonType::Float;
+  const bool bn =
+      b->type == som::JsonType::Int || b->type == som::JsonType::Float;
   if (an || bn) {
     if (!(an && bn))
       return false;
-    const double x = a->type == som::JsonType::Int ? double(a->integer) : a->real;
-    const double y = b->type == som::JsonType::Int ? double(b->integer) : b->real;
+    const double x =
+        a->type == som::JsonType::Int ? double(a->integer) : a->real;
+    const double y =
+        b->type == som::JsonType::Int ? double(b->integer) : b->real;
     return x == y;
   }
   if (a->type != b->type)
@@ -205,8 +210,8 @@ inline std::string firstDiff(const std::string& actual,
     std::size_t from = 0;
     for (;;) {
       std::size_t nl = s.find('\n', from);
-      out.push_back(s.substr(
-          from, nl == std::string::npos ? std::string::npos : nl - from));
+      out.push_back(s.substr(from, nl == std::string::npos ? std::string::npos
+                                                           : nl - from));
       if (nl == std::string::npos)
         return;
       from = nl + 1;
@@ -218,8 +223,8 @@ inline std::string firstDiff(const std::string& actual,
     const std::string x = i < a.size() ? a[i] : "<EOF>";
     const std::string y = i < e.size() ? e[i] : "<EOF>";
     if (x != y)
-      return "first diff at line " + std::to_string(i + 1) + ": got " +
-             str(x) + " want " + str(y);
+      return "first diff at line " + std::to_string(i + 1) + ": got " + str(x) +
+             " want " + str(y);
   }
   return "";
 }
@@ -260,9 +265,9 @@ inline void checkLog(Checker& c, const std::string& prefix,
   }
   std::optional<std::string> mine = readFile(own);
   c.check(prefix + ".log == golden/" + dir + "/cpp.log", mine && *mine == log,
-          mine ? firstDiff(log, *mine)
-               : std::string("cpp.log is missing (") + update +
-                     "=1 writes it)");
+          mine
+              ? firstDiff(log, *mine)
+              : std::string("cpp.log is missing (") + update + "=1 writes it)");
   std::optional<std::string> dartLog = readFile(golden + "/dart.log");
   c.check(prefix + ".log == golden/" + dir + "/dart.log",
           dartLog && *dartLog == log,

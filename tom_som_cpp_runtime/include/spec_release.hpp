@@ -63,8 +63,7 @@ struct SpecOwedReplay {
 struct SpecReleasePart {
   std::string path;
   SpecOptStr product, version, kind, line, releasePath, status, base,
-      plannedStart, actualStart, plannedRelease, actualRelease, tag,
-      nextReview;
+      plannedStart, actualStart, plannedRelease, actualRelease, tag, nextReview;
   std::vector<SpecTakenInRelease> takenIn;
   std::vector<SpecReplayedRelease> replays;
   std::vector<SpecOwedReplay> owedReplays;
@@ -296,8 +295,8 @@ const std::vector<std::string>& specChangeCategories();
  * §RCY-MOD-KND): kind → (category, condition) in the model's order; the
  * conditions `yes`, `urgent`, `fixSized` and `notBlocked`. The initial
  * development accepts no category. */
-const std::vector<std::pair<std::string,
-                            std::vector<std::pair<std::string, std::string>>>>&
+const std::vector<
+    std::pair<std::string, std::vector<std::pair<std::string, std::string>>>>&
 kReleaseCategoryTable();
 /* The condition on which a release of `kind` takes an item of `category`, or
  * nullopt when it does not take it. */

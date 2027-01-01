@@ -13,7 +13,8 @@
 #include "spec_reflection.h"
 #include "spec_section_id.h"
 
-/* ---- small helpers --------------------------------------------------------- */
+/* ---- small helpers ---------------------------------------------------------
+ */
 
 static int str_eq(const char *a, const char *b) {
   return a != NULL && b != NULL && strcmp(a, b) == 0;
@@ -91,7 +92,8 @@ static char *trim_spaces(const char *s) {
   return som_strdup_n(a, (size_t)(z - a));
 }
 
-/* ---- codes, JSON, the category table --------------------------------------- */
+/* ---- codes, JSON, the category table ---------------------------------------
+ */
 
 const char *spec_release_finding_code_name(SpecReleaseFindingCode code) {
   switch (code) {
@@ -164,7 +166,7 @@ void spec_release_findings_free(SpecReleaseFindings *l) {
 }
 
 const char *const SPEC_RELEASE_KINDS[] = {"initial", "emergency", "patch",
-                                          "minor", "major", NULL};
+                                          "minor",   "major",     NULL};
 const char *const SPEC_CHANGE_CATEGORIES[] = {
     "aRequest", "bInternal", "cFeature", "dFix", "eCoreIdea", "fDefect", NULL};
 
@@ -177,8 +179,7 @@ typedef struct {
 static const CategoryRow CATEGORY_TABLE[] = {
     {"initial", {NULL}},
     {"emergency", {"dFix", "urgent", "fDefect", "urgent", NULL}},
-    {"patch",
-     {"aRequest", "fixSized", "dFix", "yes", "fDefect", "yes", NULL}},
+    {"patch", {"aRequest", "fixSized", "dFix", "yes", "fDefect", "yes", NULL}},
     {"minor",
      {"aRequest", "yes", "bInternal", "yes", "cFeature", "notBlocked", "dFix",
       "yes", "fDefect", "yes", NULL}},
@@ -236,12 +237,14 @@ static int has_kind(const char *kind) {
   return 0;
 }
 
-/* ---- registry ids ---------------------------------------------------------- */
+/* ---- registry ids ----------------------------------------------------------
+ */
 
 /* The ids the list entries of `docs` declare, by the section id of their
  * element class: `ids` holds "<sectionId>\x1f<id>" entries, each once. */
-static void registry_ids(const SpecModel *model, const SpecDocument *const *docs,
-                         size_t len, SomStrList *ids) {
+static void registry_ids(const SpecModel *model,
+                         const SpecDocument *const *docs, size_t len,
+                         SomStrList *ids) {
   som_strlist_init(ids);
   SpecReflection refl = spec_reflection_make(model);
   for (size_t d = 0; d < len; d++) {
@@ -251,10 +254,10 @@ static void registry_ids(const SpecModel *model, const SpecDocument *const *docs
       const char *list_path = lists.items[l];
       SpecResolution lr;
       int has_list = spec_reflection_resolve(&refl, list_path, &lr);
-      const char *pattern = has_list && lr.field != NULL &&
-                                    lr.field->section_id_pattern != NULL
-                                ? lr.field->section_id_pattern
-                                : "";
+      const char *pattern =
+          has_list && lr.field != NULL && lr.field->section_id_pattern != NULL
+              ? lr.field->section_id_pattern
+              : "";
       const char *slash = strrchr(list_path, '/');
       const char *stem = has_list && lr.field != NULL
                              ? lr.field->name
@@ -264,10 +267,10 @@ static void registry_ids(const SpecModel *model, const SpecDocument *const *docs
         SpecResolution r;
         if (!spec_reflection_resolve(&refl, items->items[i], &r))
           continue;
-        const char *section = r.target_class != NULL &&
-                                      r.target_class->section_id != NULL
-                                  ? r.target_class->section_id
-                                  : "";
+        const char *section =
+            r.target_class != NULL && r.target_class->section_id != NULL
+                ? r.target_class->section_id
+                : "";
         if (section[0] != '\0') {
           char *id = spec_effective_list_item_section_id(
               spec_document_item_section_id(docs[d], items->items[i]),
@@ -288,7 +291,8 @@ static void registry_ids(const SpecModel *model, const SpecDocument *const *docs
   }
 }
 
-/* ---- findings -------------------------------------------------------------- */
+/* ---- findings --------------------------------------------------------------
+ */
 
 static void push_finding(SpecReleaseFindings *out, SpecReleaseFindingCode code,
                          const char *document, const char *path,
@@ -315,7 +319,8 @@ static int cmp_finding(const SpecReleaseFinding *a,
   int c = strcmp(a->path, b->path);
   if (c != 0)
     return c;
-  c = strcmp(a->field != NULL ? a->field : "", b->field != NULL ? b->field : "");
+  c = strcmp(a->field != NULL ? a->field : "",
+             b->field != NULL ? b->field : "");
   if (c != 0)
     return c;
   c = strcmp(a->concerns != NULL ? a->concerns : "",
@@ -399,9 +404,8 @@ void spec_release_line_findings(const SpecRelease *const *releases, size_t len,
       const SpecRelease *found = NULL;
       for (size_t o = 0; o < len && found == NULL; o++) {
         const SpecReleasePart *x = &releases[o]->release;
-        int same_product =
-            (x->product == NULL && rel->product == NULL) ||
-            str_eq(x->product, rel->product);
+        int same_product = (x->product == NULL && rel->product == NULL) ||
+                           str_eq(x->product, rel->product);
         if (same_product && str_eq(x->version, rel->base))
           found = releases[o];
       }
@@ -444,7 +448,8 @@ void spec_release_line_findings(const SpecRelease *const *releases, size_t len,
   free(in_work);
 }
 
-/* ---- one run of the checks ------------------------------------------------- */
+/* ---- one run of the checks -------------------------------------------------
+ */
 
 typedef struct {
   const SpecRelease *r;
@@ -545,8 +550,7 @@ static void version_ref(Checks *c, const char *path, const char *field,
   if (is_empty(version) || spec_is_release_version(version))
     return;
   add(c, SPEC_RELEASE_FINDING_PRM_REFERENCE, path,
-      fmt("%s \"%s\" is no release version (major.minor.patch)", what,
-          version),
+      fmt("%s \"%s\" is no release version (major.minor.patch)", what, version),
       field, version, 0);
 }
 
@@ -817,8 +821,8 @@ static void categories(Checks *c) {
                     "not taken",
                     i->id, category)
               : fmt("%s %s release takes no %s item (%s)",
-                    strcmp(kind, "emergency") == 0 ? "an" : "a", kind,
-                    category, i->id),
+                    strcmp(kind, "emergency") == 0 ? "an" : "a", kind, category,
+                    i->id),
           "category", category, 0);
     } else if (strcmp(condition, "urgent") == 0) {
       add(c, SPEC_RELEASE_FINDING_PRM_CATEGORY, form,
@@ -946,7 +950,8 @@ static void defects(Checks *c) {
     if (!is_taken(i) || !str_eq(i->category, "fDefect"))
       continue;
     const SpecDefectDetail *d = i->defect;
-    char *at = d != NULL ? som_strdup(d->path) : fmt("%s/defectDetail", i->path);
+    char *at =
+        d != NULL ? som_strdup(d->path) : fmt("%s/defectDetail", i->path);
     if (d == NULL || is_empty(d->root_cause))
       missing(c, i, at, "rootCause", "root cause");
     if (d == NULL || d->clarifications.len == 0)
@@ -1031,10 +1036,9 @@ static void delivery(Checks *c) {
     const SpecDeliveredItem *e = &dlr->items[k];
     if (e->delivered != 1)
       continue;
-    const SpecOptBool values[] = {e->released, e->acceptance_passed,
-                                  e->dependencies_in_production,
-                                  e->enabled_for_users,
-                                  e->documentation_updated};
+    const SpecOptBool values[] = {
+        e->released, e->acceptance_passed, e->dependencies_in_production,
+        e->enabled_for_users, e->documentation_updated};
     for (size_t x = 0; x < 5; x++) {
       if (values[x] == 1)
         continue;

@@ -1964,8 +1964,7 @@ const SpecYamlNode *spec_yaml_full_map_key(const SpecYamlNode *n, size_t i) {
   return (const SpecYamlNode *)y->kids[2 * i];
 }
 
-const SpecYamlNode *spec_yaml_full_map_value(const SpecYamlNode *n,
-                                             size_t i) {
+const SpecYamlNode *spec_yaml_full_map_value(const SpecYamlNode *n, size_t i) {
   const Yn *y = yf_deref(n);
   return (const SpecYamlNode *)y->kids[2 * i + 1];
 }

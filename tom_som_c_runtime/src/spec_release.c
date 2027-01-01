@@ -14,7 +14,8 @@
 #include "spec_section_id.h"
 #include "yaml.h"
 
-/* ---- the release's allocations -------------------------------------------- */
+/* ---- the release's allocations --------------------------------------------
+ */
 
 static void *ra_keep(SpecRelease *r, void *p) {
   if (r->allocs_len == r->allocs_cap) {
@@ -72,7 +73,8 @@ void spec_release_free(SpecRelease *r) {
   memset(r, 0, sizeof(*r));
 }
 
-/* ---- JSON forms ------------------------------------------------------------ */
+/* ---- JSON forms ------------------------------------------------------------
+ */
 
 typedef struct {
   SomBuf b;
@@ -447,7 +449,8 @@ char *spec_dependency_change_address(const SpecDependencyChange *d) {
   return som_buf_take(&b);
 }
 
-/* ---- small forms ----------------------------------------------------------- */
+/* ---- small forms -----------------------------------------------------------
+ */
 
 static int is_trim(char c) {
   return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
@@ -519,7 +522,8 @@ char *spec_release_label(const SpecRelease *r) {
   return som_buf_take(&b);
 }
 
-/* ---- reading --------------------------------------------------------------- */
+/* ---- reading ---------------------------------------------------------------
+ */
 
 static char *join_node(const char *path, const SomMetaNode *node) {
   if (node == NULL)
@@ -804,12 +808,12 @@ static void reader_read(const Reader *rd) {
     const SomMetaNode *element =
         change_set == NULL ? NULL : change_set->element_node;
     const SomMetaNode *defect_node =
-        element == NULL ? NULL
-                        : som_meta_node_child_by_member(element, "defectDetail");
+        element == NULL
+            ? NULL
+            : som_meta_node_child_by_member(element, "defectDetail");
     char *defect_path = join_node(v->path, defect_node);
-    SpecChangeItem *ci =
-        ra_push(r, (void **)&r->change_items, &r->change_items_len,
-                sizeof(SpecChangeItem));
+    SpecChangeItem *ci = ra_push(r, (void **)&r->change_items,
+                                 &r->change_items_len, sizeof(SpecChangeItem));
     if (defect_node != NULL &&
         spec_document_has_values_under(rd->doc, defect_path)) {
       Item df;
@@ -907,8 +911,9 @@ static void reader_read(const Reader *rd) {
     s->decision = F(v, "decision");
     if (shared != NULL) {
       s->shared_sections_path = ra_take(r, join_node(v->path, shared));
-      s->shared_sections = rlist(
-          r, spec_document_form_field(rd->doc, s->shared_sections_path, "refs"));
+      s->shared_sections =
+          rlist(r, spec_document_form_field(rd->doc, s->shared_sections_path,
+                                            "refs"));
     } else {
       s->shared_sections = rlist(r, NULL);
     }
@@ -1007,16 +1012,16 @@ static void reader_read(const Reader *rd) {
 #undef F
 
 int spec_release_read(const SpecDocumentSet *set, SpecRelease *out) {
-  const char *prm = spec_document_set_name_of(set,
-                                              SPEC_RELEASE_PRM_ROOT_SECTION_ID);
+  const char *prm =
+      spec_document_set_name_of(set, SPEC_RELEASE_PRM_ROOT_SECTION_ID);
   if (prm == NULL)
     return 0;
   memset(out, 0, sizeof(*out));
   out->set = set;
   out->prm_name = ra_str(out, prm);
   out->blueprint_name = ra_str(
-      out, spec_document_set_name_of(set,
-                                     SPEC_RELEASE_BLUEPRINT_ROOT_SECTION_ID));
+      out,
+      spec_document_set_name_of(set, SPEC_RELEASE_BLUEPRINT_ROOT_SECTION_ID));
   const char *root_type = spec_document_set_root_of(set, prm);
   SomMetaTree *tree = som_build_meta_tree(set->model, root_type, NULL);
   if (tree == NULL)

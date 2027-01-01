@@ -755,8 +755,7 @@ final List<CorpusGuardedEnum> _guarded = [
             (u as Map)['code'] as String,
       },
       'embedded_cases.json': _embeddedCodes,
-      // The change-item token's findings (SOM §11.9.5), Dart and TypeScript
-      // only until 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      // The change-item token's findings (SOM §11.9.5).
       'release_mark_cases.json': (c) => {
         for (final k
             in ((c as Map<String, dynamic>)['cases'] as List)

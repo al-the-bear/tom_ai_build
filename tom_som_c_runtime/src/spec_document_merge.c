@@ -1690,12 +1690,11 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
       SpecDocument *marked = doc_copy(original);
       SpecChangeRefusal refusal;
       spec_change_refusal_init(&refusal);
-      SpecChangeWriter *w =
-          spec_change_writer_new(marked, changes, model, NULL, NULL, NULL,
-                                 &refusal);
-      int adopted = w != NULL && spec_change_writer_adopt(w, merged_doc,
-                                                          original, NULL, NULL,
-                                                          &refusal);
+      SpecChangeWriter *w = spec_change_writer_new(marked, changes, model, NULL,
+                                                   NULL, NULL, &refusal);
+      int adopted =
+          w != NULL && spec_change_writer_adopt(w, merged_doc, original, NULL,
+                                                NULL, &refusal);
       spec_change_writer_free(w);
       if (!adopted) {
         conflict_push(&conflicts,

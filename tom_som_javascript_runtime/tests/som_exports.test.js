@@ -74,8 +74,7 @@ test('every name TS index.ts exports exists here (workspace checkout only)', (t)
 const PENDING_PARITY = new Set([
   // Release folders (tom_specs_release_cycles.md §RCY-FLD-CRE, §RCY-FLD-INI):
   // release/spec_release_folder.ts — a release tool, ported with the other
-  // release tools (14_rcy2 ports the release document reader, its checks and
-  // the change marks only).
+  // release tools in 14_rcy3_alfj-round-end-section-history-diff-merge.
   'SpecReleaseFolderRefusalCode',
   'SpecReleaseFolderRefusal',
   'SpecReleaseFolderBase',
@@ -90,8 +89,8 @@ const PENDING_PARITY = new Set([
   // Two versions of a document compared and the end of a review round
   // (tom_specs_release_cycles.md §RCY-MRK-RND; the change report format):
   // release/spec_version_compare.ts and release/spec_round_end.ts — release
-  // tools, ported with the other release tools (14_rcy2 ports the release
-  // document reader, its checks and the change marks only).
+  // tools, ported with the other release tools in
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
   'SpecCompareView',
   'SpecVersionChangeKind',
   'SpecVersionValueKind',

@@ -72,8 +72,8 @@ static const char *rel_root_of(const RelCtx *ctx, const char *text) {
 static SpecDocument *rel_load(RelCtx *ctx, const char *file) {
   char *text = read_corpus(file);
   char *err = NULL;
-  SpecDocument *d =
-      spec_document_from_yaml(text, rel_tree(ctx, rel_root_of(ctx, text)), &err);
+  SpecDocument *d = spec_document_from_yaml(
+      text, rel_tree(ctx, rel_root_of(ctx, text)), &err);
   if (d == NULL) {
     fprintf(stderr, "%s: %s\n", file, err ? err : "");
     exit(3);
@@ -165,10 +165,11 @@ static int rel_set_of(RelCtx *ctx, const RelDocs *docs, int fragments,
     named[i].name = docs->names.items[i];
     named[i].document = docs->docs[i];
   }
-  int ok = fragments ? spec_document_set_from_fragments(
-                           ctx->model, named, docs->names.len, set, err)
-                     : spec_document_set_new(ctx->model, named,
-                                             docs->names.len, set, err);
+  int ok =
+      fragments
+          ? spec_document_set_from_fragments(ctx->model, named, docs->names.len,
+                                             set, err)
+          : spec_document_set_new(ctx->model, named, docs->names.len, set, err);
   free(named);
   return ok;
 }

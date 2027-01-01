@@ -47,7 +47,8 @@ std::string trimSpaces(const std::string& s) {
 
 } // namespace
 
-/* ---- JSON forms ----------------------------------------------------------- */
+/* ---- JSON forms -----------------------------------------------------------
+ */
 
 std::string SpecTakenInRelease::toJson() const {
   return "{\"path\":" + jsonEncodeStr(path) + ",\"id\":" + jsonEncodeStr(id) +
@@ -91,8 +92,9 @@ std::string SpecGapClosure::toJson() const {
 }
 
 std::string SpecDefectDetail::toJson() const {
-  return "{\"path\":" + jsonEncodeStr(path) + ",\"rootCause\":" +
-         js(rootCause) + ",\"clarifications\":" + jl(clarifications) +
+  return "{\"path\":" + jsonEncodeStr(path) +
+         ",\"rootCause\":" + js(rootCause) +
+         ",\"clarifications\":" + jl(clarifications) +
          ",\"regressionTests\":" + jl(regressionTests) +
          ",\"escapeNote\":" + js(escapeNote) + ",\"evidence\":" + jo(evidence) +
          ",\"sameGapElsewhere\":" + jo(sameGapElsewhere) + "}";
@@ -144,7 +146,8 @@ SpecOptStr SpecDependencyChange::neededByVersion() const {
                                  : neededByRelease->substr(at + 1);
 }
 
-bool SpecDependencyChange::neededByOtherRelease(const SpecOptStr& version) const {
+bool SpecDependencyChange::neededByOtherRelease(
+    const SpecOptStr& version) const {
   const SpecOptStr v = neededByVersion();
   return v && !v->empty() && (!version || *v != *version);
 }
@@ -186,10 +189,9 @@ SpecDeliveredItem::conditions() const {
 }
 
 std::string SpecDeliveredItem::toJson() const {
-  std::string out = "{\"path\":" + jsonEncodeStr(path) +
-                    ",\"id\":" + jsonEncodeStr(id) +
-                    ",\"changeItem\":" + js(changeItem) +
-                    ",\"delivered\":" + jb(delivered);
+  std::string out =
+      "{\"path\":" + jsonEncodeStr(path) + ",\"id\":" + jsonEncodeStr(id) +
+      ",\"changeItem\":" + js(changeItem) + ",\"delivered\":" + jb(delivered);
   for (const auto& c : conditions())
     out += ",\"" + c.first + "\":" + jb(c.second);
   return out + "}";
@@ -233,9 +235,8 @@ std::vector<std::string> splitReleaseList(const SpecOptStr& value) {
   std::size_t from = 0;
   for (;;) {
     std::size_t comma = v.find(',', from);
-    const std::string t = trimSpaces(
-        v.substr(from, comma == std::string::npos ? std::string::npos
-                                                  : comma - from));
+    const std::string t = trimSpaces(v.substr(
+        from, comma == std::string::npos ? std::string::npos : comma - from));
     if (!t.empty())
       out.push_back(t);
     if (comma == std::string::npos)
@@ -244,7 +245,8 @@ std::vector<std::string> splitReleaseList(const SpecOptStr& value) {
   }
 }
 
-/* ---- the release ---------------------------------------------------------- */
+/* ---- the release ----------------------------------------------------------
+ */
 
 const SpecDocument* SpecRelease::blueprint() const {
   return blueprintName ? set->get(*blueprintName) : nullptr;
@@ -271,7 +273,8 @@ std::string SpecRelease::toJson() const {
          ",\"providers\":" + jo(providers) +
          ",\"dependencyChanges\":" + jo(dependencyChanges) +
          ",\"dependencyChangesError\":" + js(dependencyChangesError) +
-         ",\"syncPoints\":" + jo(syncPoints) + ",\"impactSet\":" + js(impactSet) +
+         ",\"syncPoints\":" + jo(syncPoints) +
+         ",\"impactSet\":" + js(impactSet) +
          ",\"deliveryRecord\":" + deliveryRecord.toJson() + "}";
 }
 
@@ -292,8 +295,8 @@ std::optional<bool> boolOf(const SpecOptStr& v) {
 /* A scalar of the parsed YAML as text: a string as it is, a whole number
  * without a fraction, `true` / `false` (Dart's `_scalarText`). */
 SpecOptStr str(const JsonRef& v) {
-  if (v == nullptr || v->type == JsonType::Null ||
-      v->type == JsonType::Array || v->type == JsonType::Object)
+  if (v == nullptr || v->type == JsonType::Null || v->type == JsonType::Array ||
+      v->type == JsonType::Object)
     return std::nullopt;
   switch (v->type) {
   case JsonType::Str:
@@ -369,8 +372,7 @@ SpecDependencyChange dependencyChange(const std::string& path,
       if (g == nullptr || g->type != JsonType::Object)
         continue;
       d.generated.push_back({str(get(g, "todo")), str(get(g, "flow")),
-                             str(get(g, "flowStatus")),
-                             str(get(g, "status"))});
+                             str(get(g, "flowStatus")), str(get(g, "status"))});
     }
   }
   d.entry = entry;
@@ -427,12 +429,11 @@ public:
     const std::vector<std::string> listItems = doc_.listItems(listPath);
     for (std::size_t i = 0; i < listItems.size(); i++) {
       const std::string& item = listItems[i];
-      out.push_back({item,
-                     effectiveListItemSectionId(doc_.itemSectionIdOpt(item),
-                                                pattern,
-                                                static_cast<long long>(i) + 1,
-                                                stem),
-                     form(item, list->elementNode.get())});
+      out.push_back(
+          {item,
+           effectiveListItemSectionId(doc_.itemSectionIdOpt(item), pattern,
+                                      static_cast<long long>(i) + 1, stem),
+           form(item, list->elementNode.get())});
     }
     return out;
   }
@@ -584,7 +585,8 @@ public:
       dlr.switchedOff.push_back(
           {v.path, v.id, v.f("feature"), v.f("dependency")});
     for (const Item& v : items(dlrPath, dlrNode, "featureStatus"))
-      dlr.featureStatus.push_back({v.path, v.id, v.f("feature"), v.f("status")});
+      dlr.featureStatus.push_back(
+          {v.path, v.id, v.f("feature"), v.f("status")});
   }
 
 private:
@@ -603,7 +605,8 @@ std::optional<SpecRelease> SpecRelease::read(const SpecDocumentSet& set) {
   out.prmName = *prmName;
   out.blueprintName = set.nameOf(kBlueprintRootSectionId);
   const std::string rootType = set.rootOf(*prmName);
-  std::unique_ptr<SomMetaTree> tree = somBuildMetaTree(set.model(), rootType, nullptr);
+  std::unique_ptr<SomMetaTree> tree =
+      somBuildMetaTree(set.model(), rootType, nullptr);
   Reader(*out.set->get(*prmName), *tree).read(out);
   return out;
 }

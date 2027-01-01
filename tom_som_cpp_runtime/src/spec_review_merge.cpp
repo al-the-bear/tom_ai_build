@@ -487,7 +487,8 @@ std::string applyVotes(const std::string& text,
     if (!isChange(m))
       continue;
     const std::vector<std::string> authors =
-        m.attributionEnd > m.bodyEnd ? m.authors : std::vector<std::string>{"agent"};
+        m.attributionEnd > m.bodyEnd ? m.authors
+                                     : std::vector<std::string>{"agent"};
     std::vector<SpecMarkVote> merged;
     for (const SpecMarkVote& x : m.votes) {
       const bool recast =
@@ -1405,9 +1406,8 @@ void copyItem(const SpecDocument& src, const std::string& from,
   }
   for (const std::string& p : pathsUnder(src.contentPaths(), from)) {
     const std::string value = src.content(p);
-    const std::string written = isText(refl, p, std::nullopt)
-                                    ? asInsertion(value, members)
-                                    : value;
+    const std::string written =
+        isText(refl, p, std::nullopt) ? asInsertion(value, members) : value;
     // An embedded member's YAML is kept canonical when it still reads (SOM
     // §11.3 rule 7); merged review text that does not is kept as written.
     const std::optional<std::string> embedded =

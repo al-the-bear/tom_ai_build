@@ -69,10 +69,10 @@ typedef struct {
    * or "" for today. */
   const char *date;
   /* A release in work (SOM §11.9.3, *Release change marks*), or NULL: the
-   * run works on the release's view of the set, and what it writes into an existing document is
-   * written as release change marks of the context's items
-   * (spec_change_writer_adopt); a document it creates is written plain, its root getting the
-   * items in its heading change ids. Borrowed. */
+   * run works on the release's view of the set, and what it writes into an
+   * existing document is written as release change marks of the context's items
+   * (spec_change_writer_adopt); a document it creates is written plain, its
+   * root getting the items in its heading change ids. Borrowed. */
   const struct SpecChangeContext *changes;
 } SpecPrefillOptions;
 

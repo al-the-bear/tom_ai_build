@@ -763,9 +763,8 @@ int spec_document_try_set_content(SpecDocument *d, const char *path,
                                   const char *value, SpecEmbeddedError *err) {
   if (value != NULL && value[0] != '\0' && d->embedded_binding != NULL &&
       spec_embedded_binding_has_content_at(d->embedded_binding, path)) {
-    char *canonical =
-        spec_embedded_binding_canonical(d->embedded_binding, d, path, value,
-                                        err);
+    char *canonical = spec_embedded_binding_canonical(d->embedded_binding, d,
+                                                      path, value, err);
     if (canonical == NULL)
       return 0;
     spec_document_set_content_raw(d, path, canonical);

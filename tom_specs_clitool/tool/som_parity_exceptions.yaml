@@ -55,419 +55,269 @@ exceptions:
   - token: maxLength
     planes: [python, javascript, typescript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
-      document API (`embedded`, `setEmbedded`, the binding, the canonical
-      writing), the instance-tier findings and the bundled schema copies —
-      exist in the Dart and TypeScript runtimes only (04_rcy1); the DocSpecs
-      side (the `content:` block, the checks, the schema resolver and checker)
-      is in all nine planes. The other planes port the rest in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      NOT A CAPABILITY: the JSON Schema keyword the corpus's `odd` schema
+      (`corpus/embedded_schemas/odd/1.0/odd.schema.json`) uses to prove that a
+      keyword a checker does not support is reported (`check-unsupported`).
+      Only the Dart reference names it, because its case runner writes the
+      corpus.
 
   - token: kReleaseCategoryTable
     planes: [java, go, c]
     reason: >-
-      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
-      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
-      `releaseLineFindings`, the category table, the finding codes) and the
-      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
-      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
-      replaying `corpus/release_check_cases.json`; the other planes port them in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      NAMED DIFFERENTLY: the category table of the release checks
+      (`tom_specs_model_rules.md` §2.7) is `RELEASE_CATEGORY_TABLE` in Java,
+      `ReleaseCategoryTable` in Go and `spec_release_category_table_json` in
+      C; the token match does not see the other spellings.
 
   - token: baseDependencyChanges
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: baseDocuments
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: baseMissing
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: baseNotReleased
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: basePrmInvalid
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: baseVersionInvalid
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: compareReleaseVersions
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: createReleaseFolder
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: initialWithBase
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: kindInvalid
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: productMismatch
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: productMissing
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: releaseVersionBump
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: versionBump
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: versionInvalid
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: versionNotAbove
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: versionUsed
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
       KNOWN GAP: a release folder created from its base
-      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
-      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
-      request (`prmName`) and its refusal codes (`kindInvalid`,
-      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
-      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
-      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
-      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
-      Dart and TypeScript runtimes (04_rcy4), both replaying
+      (`tom_specs_release_cycles.md`) exists in the Dart and TypeScript
+      runtimes only (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      14_rcy3_alfj-round-end-section-history-diff-merge (its release-folder
+      creation).
 
   - token: compareSpecVersions
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
-      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
-      versions of a document value by value, its changes' `fromPath`),
-      `diffEmbeddedValues`, the views `specCompareViewText` and
-      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
-      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
-      `fromDocuments`, `toDocuments`)
-      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
-      `corpus/round_end_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      KNOWN GAP: the end of a review round (the round change report and the
+      mark removal, `tom_specs_release_cycles.md`) and the comparison of two
+      versions exist in the Dart and TypeScript runtimes only; the other
+      planes port them in 14_rcy3_alfj-round-end-section-history-diff-merge.
 
   - token: diffEmbeddedValues
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
-      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
-      versions of a document value by value, its changes' `fromPath`),
-      `diffEmbeddedValues`, the views `specCompareViewText` and
-      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
-      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
-      `fromDocuments`, `toDocuments`)
-      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
-      `corpus/round_end_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      KNOWN GAP: the end of a review round (the round change report and the
+      mark removal, `tom_specs_release_cycles.md`) and the comparison of two
+      versions exist in the Dart and TypeScript runtimes only; the other
+      planes port them in 14_rcy3_alfj-round-end-section-history-diff-merge.
 
   - token: fromDocuments
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
-      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
-      versions of a document value by value, its changes' `fromPath`),
-      `diffEmbeddedValues`, the views `specCompareViewText` and
-      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
-      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
-      `fromDocuments`, `toDocuments`)
-      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
-      `corpus/round_end_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      KNOWN GAP: the end of a review round (the round change report and the
+      mark removal, `tom_specs_release_cycles.md`) and the comparison of two
+      versions exist in the Dart and TypeScript runtimes only; the other
+      planes port them in 14_rcy3_alfj-round-end-section-history-diff-merge.
 
   - token: notInWork
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
-      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
-      versions of a document value by value, its changes' `fromPath`),
-      `diffEmbeddedValues`, the views `specCompareViewText` and
-      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
-      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
-      `fromDocuments`, `toDocuments`)
-      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
-      `corpus/round_end_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      KNOWN GAP: the end of a review round (the round change report and the
+      mark removal, `tom_specs_release_cycles.md`) and the comparison of two
+      versions exist in the Dart and TypeScript runtimes only; the other
+      planes port them in 14_rcy3_alfj-round-end-section-history-diff-merge.
 
   - token: prmInvalid
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
-      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
-      versions of a document value by value, its changes' `fromPath`),
-      `diffEmbeddedValues`, the views `specCompareViewText` and
-      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
-      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
-      `fromDocuments`, `toDocuments`)
-      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
-      `corpus/round_end_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      KNOWN GAP: the end of a review round (the round change report and the
+      mark removal, `tom_specs_release_cycles.md`) and the comparison of two
+      versions exist in the Dart and TypeScript runtimes only; the other
+      planes port them in 14_rcy3_alfj-round-end-section-history-diff-merge.
 
   - token: reportOnly
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
-      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
-      versions of a document value by value, its changes' `fromPath`),
-      `diffEmbeddedValues`, the views `specCompareViewText` and
-      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
-      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
-      `fromDocuments`, `toDocuments`)
-      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
-      `corpus/round_end_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      KNOWN GAP: the end of a review round (the round change report and the
+      mark removal, `tom_specs_release_cycles.md`) and the comparison of two
+      versions exist in the Dart and TypeScript runtimes only; the other
+      planes port them in 14_rcy3_alfj-round-end-section-history-diff-merge.
 
   - token: roundEnd
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
-      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
-      versions of a document value by value, its changes' `fromPath`),
-      `diffEmbeddedValues`, the views `specCompareViewText` and
-      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
-      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
-      `fromDocuments`, `toDocuments`)
-      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
-      `corpus/round_end_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      KNOWN GAP: the end of a review round (the round change report and the
+      mark removal, `tom_specs_release_cycles.md`) and the comparison of two
+      versions exist in the Dart and TypeScript runtimes only; the other
+      planes port them in 14_rcy3_alfj-round-end-section-history-diff-merge.
 
   - token: specCompareViewText
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
-      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
-      versions of a document value by value, its changes' `fromPath`),
-      `diffEmbeddedValues`, the views `specCompareViewText` and
-      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
-      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
-      `fromDocuments`, `toDocuments`)
-      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
-      `corpus/round_end_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      KNOWN GAP: the end of a review round (the round change report and the
+      mark removal, `tom_specs_release_cycles.md`) and the comparison of two
+      versions exist in the Dart and TypeScript runtimes only; the other
+      planes port them in 14_rcy3_alfj-round-end-section-history-diff-merge.
 
   - token: specRoundOriginalText
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
-      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
-      versions of a document value by value, its changes' `fromPath`),
-      `diffEmbeddedValues`, the views `specCompareViewText` and
-      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
-      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
-      `fromDocuments`, `toDocuments`)
-      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
-      `corpus/round_end_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      KNOWN GAP: the end of a review round (the round change report and the
+      mark removal, `tom_specs_release_cycles.md`) and the comparison of two
+      versions exist in the Dart and TypeScript runtimes only; the other
+      planes port them in 14_rcy3_alfj-round-end-section-history-diff-merge.
 
   - token: toDocuments
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
-      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
-      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
-      versions of a document value by value, its changes' `fromPath`),
-      `diffEmbeddedValues`, the views `specCompareViewText` and
-      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
-      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
-      `fromDocuments`, `toDocuments`)
-      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
-      `corpus/round_end_cases.json`; the other planes port it in
-      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      KNOWN GAP: the end of a review round (the round change report and the
+      mark removal, `tom_specs_release_cycles.md`) and the comparison of two
+      versions exist in the Dart and TypeScript runtimes only; the other
+      planes port them in 14_rcy3_alfj-round-end-section-history-diff-merge.
 
   - token: mixedReleases
     planes: [python, javascript, java, go, rust, c, cpp]

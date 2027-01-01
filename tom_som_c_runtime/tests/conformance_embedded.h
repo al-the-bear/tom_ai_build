@@ -47,10 +47,9 @@ static int emb_content(const SomJson *j, SpecEmbeddedContent *out) {
   if (cj_is_null(j))
     return 0;
   const char *shape = som_json_str_or(j, "shape");
-  spec_embedded_content_init(out, som_json_str_or(j, "mediaType"),
-                             som_json_str_or(j, "schema"),
-                             shape[0] == '\0' ? NULL : shape,
-                             som_json_str_or(j, "itemKey"));
+  spec_embedded_content_init(
+      out, som_json_str_or(j, "mediaType"), som_json_str_or(j, "schema"),
+      shape[0] == '\0' ? NULL : shape, som_json_str_or(j, "itemKey"));
   return 1;
 }
 
@@ -255,8 +254,8 @@ static char *emb_run_case(Checker *ck, const SomJson *c, EmbCtx *ctx) {
     emb_stored(c, &doc);
     SpecEmbeddedError e;
     spec_embedded_error_init(&e);
-    if (spec_set_embedded(&doc, path, som_json_get(c, "value"), ctx->model,
-                          res, &e)) {
+    if (spec_set_embedded(&doc, path, som_json_get(c, "value"), ctx->model, res,
+                          &e)) {
       cj_put(&o, "text", cj_opt_str(spec_document_content(&doc, path)));
       out = cj_take(&o);
     } else {
@@ -331,16 +330,16 @@ static char *emb_run_case(Checker *ck, const SomJson *c, EmbCtx *ctx) {
       cj_put(&o, "encoded", cj_str(encoded));
       free(encoded);
     } else {
-      char *markdown = spec_markdown_export_root(
-          ctx->model, &decoded.document, &ctx->model->roots[0], &err);
+      char *markdown = spec_markdown_export_root(ctx->model, &decoded.document,
+                                                 &ctx->model->roots[0], &err);
       SpecMarkdownResult parsed;
       spec_markdown_parse(ctx->model, markdown, &parsed);
       SpecDocument back;
       spec_document_init(&back);
       spec_document_apply_markdown_result(&back, &parsed, 0, NULL);
       spec_markdown_result_free(&parsed);
-      char *again = encode_yaml_with_schemas(
-          &back, tree, decoded.model_version, NULL, res, &err);
+      char *again = encode_yaml_with_schemas(&back, tree, decoded.model_version,
+                                             NULL, res, &err);
       if (again == NULL) {
         fprintf(stderr, "encode: %s\n", err ? err : "");
         exit(3);
@@ -407,8 +406,8 @@ static char *emb_run_case(Checker *ck, const SomJson *c, EmbCtx *ctx) {
   } else if (strcmp(kind, "docspecsSchema") == 0) {
     DocSpecsSchema *s = NULL;
     char *err = NULL;
-    int ok = docspecs_schema_from_yaml_text(som_json_str_or(c, "schema"), &s,
-                                            &err);
+    int ok =
+        docspecs_schema_from_yaml_text(som_json_str_or(c, "schema"), &s, &err);
     cj_put(&o, "error",
            ok ? som_strdup("null") : cj_str(err != NULL ? err : ""));
     free(err);
@@ -505,8 +504,7 @@ static char *emb_run_case(Checker *ck, const SomJson *c, EmbCtx *ctx) {
   return out;
 }
 
-static void emb_finding_lines(SomBuf *b, const char *tag,
-                              const SomJson *list) {
+static void emb_finding_lines(SomBuf *b, const char *tag, const SomJson *list) {
   for (size_t i = 0; i < som_json_array_len(list); i++) {
     const SomJson *f = som_json_array_at(list, i);
     const SomJson *code = som_json_get(f, "code");

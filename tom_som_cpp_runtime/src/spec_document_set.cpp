@@ -1057,8 +1057,7 @@ SpecRenameError::SpecRenameError(std::vector<std::string> documents_,
 }
 
 std::string SpecRenameChange::toJson() const {
-  std::string b = "{\"document\":" + jstr(document) +
-                  ",\"path\":" + jstr(path);
+  std::string b = "{\"document\":" + jstr(document) + ",\"path\":" + jstr(path);
   if (!field.empty())
     b += ",\"field\":" + jstr(field);
   return b + ",\"kind\":" + jstr(kind) + ",\"old\":" + jstr(oldValue) +

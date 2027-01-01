@@ -689,8 +689,8 @@ public:
       return false;
     }
     JsonRef value = parsed.value;
-    std::vector<std::string> lines = embeddedYamlLines(
-        value, embeddedSchemaView(content, schemas()));
+    std::vector<std::string> lines =
+        embeddedYamlLines(value, embeddedSchemaView(content, schemas()));
     std::string rendered = specYamlPlainKey(key);
     bool nonEmpty =
         value != nullptr &&
@@ -723,7 +723,8 @@ public:
                          const SpecEmbeddedContent& content,
                          const std::string& path, std::string* err) {
     if (!hasHeadline && !hasCodeSpec && !hasUnits && !hasChanges) {
-      return !hasValue || writeEmbedded(b, indent, key, value, content, path, err);
+      return !hasValue ||
+             writeEmbedded(b, indent, key, value, content, path, err);
     }
     b.append(indent, ' ');
     b += specYamlPlainKey(key);
@@ -776,8 +777,7 @@ public:
                            const std::string& codeSpec, bool hasUnits,
                            const std::string& unitIds, bool hasChanges,
                            const std::vector<std::string>& changeIds,
-                           const std::string& value, bool hasValue,
-                           bool text) {
+                           const std::string& value, bool hasValue, bool text) {
     b.append(indent, ' ');
     b += specYamlPlainKey(key);
     b += ":\n";
@@ -1198,8 +1198,7 @@ public:
 std::optional<std::string> encodeYaml(const SpecDocument& document,
                                       const SomMetaTree& tree,
                                       const std::string& modelVersion,
-                                      std::string* err,
-                                      const YamlValue* review,
+                                      std::string* err, const YamlValue* review,
                                       const SpecSchemaResolver* schemas) {
   std::string out;
   specYamlWriteHeader(out, modelVersion);
@@ -1807,11 +1806,12 @@ public:
     try {
       json = detail::embeddedValueOfYamlNode(node);
     } catch (const std::invalid_argument& e) {
-      setErr(err, "embedded value `" + key + "` at `" + path + "`: " + e.what());
+      setErr(err,
+             "embedded value `" + key + "` at `" + path + "`: " + e.what());
       return false;
     }
-    doc->setContent(path,
-                    writeEmbeddedYaml(json, embeddedSchemaView(content, schemas())));
+    doc->setContent(
+        path, writeEmbeddedYaml(json, embeddedSchemaView(content, schemas())));
     return true;
   }
 
@@ -2055,8 +2055,9 @@ public:
           if (name == "changes") {
             // The form's own heading change ids (SOM §11.2) — only reachable
             // when the model declares no field literally named `changes`.
-            if (!loadChanges(std::const_pointer_cast<const YamlValue>(fv.second),
-                             path, err)) {
+            if (!loadChanges(
+                    std::const_pointer_cast<const YamlValue>(fv.second), path,
+                    err)) {
               return false;
             }
             continue;
@@ -2265,8 +2266,7 @@ bool decodeYaml(const std::string& yamlText, const SomMetaTree& tree,
         d.fullError = e.what();
       }
     }
-    if (!d.loadMapping(*tree.root(), tree.root()->segment(), body, full,
-                       err)) {
+    if (!d.loadMapping(*tree.root(), tree.root()->segment(), body, full, err)) {
       return false;
     }
   }

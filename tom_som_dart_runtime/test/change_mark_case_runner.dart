@@ -16,10 +16,8 @@
 // `release/release.prm.tomspecs.yaml`, and the schema folder
 // `change_schemas/` (the task register's schema, whose prose fields declare
 // `contentMediaType: text/markdown`). The token cases are not in
-// `change_mark_cases.json`: that file is replayed by all nine runtimes, and
-// these two by Dart and TypeScript only (the parity table of this package's
-// `conformance:` section), until 14_rcy2_alfj-embedded-sections-prm-checks-
-// change-marks ports them.
+// `change_mark_cases.json`; all nine runtimes replay these two as well (the
+// parity table of this package's `conformance:` section).
 //
 // The Dart reference writes every file here (`UPDATE_CORPUS=1` or
 // `UPDATE_CHANGE_MARKS=1`) and, on every run, replays the committed cases.

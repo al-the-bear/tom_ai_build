@@ -12,7 +12,8 @@
 #include "spec_reflection.h"
 #include "spec_value_markdown.h"
 
-/* ---- small helpers --------------------------------------------------------- */
+/* ---- small helpers ---------------------------------------------------------
+ */
 
 static char *fmt(const char *f, ...) {
   va_list ap;
@@ -85,7 +86,8 @@ static char *renamed_path(const SomStrList *from, const SomStrList *to,
   size_t best = (size_t)-1, best_len = 0;
   for (size_t i = 0; from != NULL && i < from->len; i++) {
     size_t n = strlen(from->items[i]);
-    if (is_under(path, from->items[i]) && (best == (size_t)-1 || n > best_len)) {
+    if (is_under(path, from->items[i]) &&
+        (best == (size_t)-1 || n > best_len)) {
       best = i;
       best_len = n;
     }
@@ -109,7 +111,8 @@ static void put_pair(SomStrList *keys, SomStrList *values, const char *key,
   som_strlist_push_copy(values, value);
 }
 
-/* ---- small forms ----------------------------------------------------------- */
+/* ---- small forms -----------------------------------------------------------
+ */
 
 static void put_opt(SomBuf *b, const char *v) {
   if (v == NULL) {
@@ -201,7 +204,8 @@ static void fail_embedded(SpecChangeRefusal *err, const SpecEmbeddedError *e) {
                 e->message != NULL ? e->message : ""));
 }
 
-/* ---- the mode and the release ---------------------------------------------- */
+/* ---- the mode and the release ----------------------------------------------
+ */
 
 static int str_eq(const char *a, const char *b) {
   return a != NULL && b != NULL && strcmp(a, b) == 0;
@@ -277,8 +281,7 @@ SpecDocument *spec_release_view(const SpecDocument *document,
       continue;
     char *t = spec_accept_release_changes_text(v);
     if (model != NULL) {
-      char *c =
-          spec_embedded_canonical_text(model, paths.items[i], t, schemas);
+      char *c = spec_embedded_canonical_text(model, paths.items[i], t, schemas);
       if (c != NULL) {
         free(t);
         t = c;
@@ -317,7 +320,8 @@ SpecDocument *spec_release_view(const SpecDocument *document,
   return view;
 }
 
-/* ---- the writer ------------------------------------------------------------ */
+/* ---- the writer ------------------------------------------------------------
+ */
 
 struct SpecChangeWriter {
   SpecDocument *document;
@@ -331,13 +335,11 @@ struct SpecChangeWriter {
   SomStrList added; /* the items this writer added */
 };
 
-SpecChangeWriter *spec_change_writer_new(SpecDocument *document,
-                                         const SpecChangeContext *context,
-                                         const SpecModel *model,
-                                         SpecSchemaResolver *schemas,
-                                         SpecReviewClock clock,
-                                         void *clock_context,
-                                         SpecChangeRefusal *err) {
+SpecChangeWriter *
+spec_change_writer_new(SpecDocument *document, const SpecChangeContext *context,
+                       const SpecModel *model, SpecSchemaResolver *schemas,
+                       SpecReviewClock clock, void *clock_context,
+                       SpecChangeRefusal *err) {
   char *changed_at = NULL;
   if (context->at != NULL) {
     SpecReviewAnnotationError e;
@@ -640,7 +642,8 @@ int spec_change_writer_mark_against(SpecChangeWriter *w, const char *path,
   return 1;
 }
 
-/* ---- embedded members ------------------------------------------------------- */
+/* ---- embedded members -------------------------------------------------------
+ */
 
 static const SomJson *obj_field(const SomJson *o, const char *key, int *has) {
   *has = 0;
@@ -663,14 +666,14 @@ static SomJson *copy_value(const SomJson *v) {
  * refused to mark. */
 static SomJson *merge_embedded(SpecChangeWriter *w, const char *path,
                                const SomJson *old, const SomJson *neu,
-                               const SpecSchemaView *view,
-                               const char *item_key, SpecChangeRefusal *err) {
+                               const SpecSchemaView *view, const char *item_key,
+                               SpecChangeRefusal *err) {
   if (neu != NULL && neu->type == SOM_JSON_STR) {
-    int old_string = old == NULL || old->type == SOM_JSON_NULL ||
-                     old->type == SOM_JSON_STR;
+    int old_string =
+        old == NULL || old->type == SOM_JSON_NULL || old->type == SOM_JSON_STR;
     if (view != NULL && spec_schema_view_is_prose(view) && old_string) {
-      const char *o = old != NULL && old->type == SOM_JSON_STR ? old->as.str
-                                                               : "";
+      const char *o =
+          old != NULL && old->type == SOM_JSON_STR ? old->as.str : "";
       SpecChangeMarkedText r;
       if (!mark(w, path, NULL, o, neu->as.str, &r, err))
         return NULL;
@@ -780,9 +783,8 @@ int spec_change_writer_set_embedded(SpecChangeWriter *w, const char *path,
     }
     spec_schema_view_free(view);
     if (ok) {
-      ok = spec_set_embedded(w->document, path,
-                             merged != NULL ? merged : value, w->model,
-                             w->schemas, &e);
+      ok = spec_set_embedded(w->document, path, merged != NULL ? merged : value,
+                             w->model, w->schemas, &e);
       if (!ok)
         fail_embedded(err, &e);
     }
@@ -804,7 +806,8 @@ int spec_change_writer_set_embedded(SpecChangeWriter *w, const char *path,
   return ok;
 }
 
-/* ---- structure -------------------------------------------------------------- */
+/* ---- structure --------------------------------------------------------------
+ */
 
 char *spec_change_writer_add_list_item(SpecChangeWriter *w,
                                        const char *list_path,
@@ -855,8 +858,8 @@ int spec_change_writer_remove_list_item(SpecChangeWriter *w,
 
 int spec_change_writer_move_list_item(SpecChangeWriter *w,
                                       const SpecModel *model,
-                                      const char *item_path,
-                                      long long to_index, const char *to_list,
+                                      const char *item_path, long long to_index,
+                                      const char *to_list,
                                       SpecListItemMove *out,
                                       SpecChangeRefusal *err) {
   SpecListMoveError e;
@@ -871,8 +874,8 @@ int spec_change_writer_move_list_item(SpecChangeWriter *w,
   SomStrList before = w->added;
   som_strlist_init(&w->added);
   for (size_t i = 0; i < before.len; i++) {
-    char *r = renamed_path(&out->renamed_from, &out->renamed_to,
-                           before.items[i]);
+    char *r =
+        renamed_path(&out->renamed_from, &out->renamed_to, before.items[i]);
     if (som_strlist_contains(&w->added, r))
       free(r);
     else
@@ -894,8 +897,8 @@ int spec_change_writer_set_item_section_id(SpecChangeWriter *w,
   spec_section_id_error_init(&e);
   if (!spec_document_set_item_section_id(w->document, item_path, section_id,
                                          &e)) {
-    fail(err, fmt("the section id %s was not set at %s", section_id,
-                  item_path));
+    fail(err,
+         fmt("the section id %s was not set at %s", section_id, item_path));
     spec_section_id_error_free(&e);
     free(before);
     return 0;
@@ -1038,7 +1041,8 @@ int spec_change_writer_clear_section(SpecChangeWriter *w, const char *path,
   return ok;
 }
 
-/* ---- whole documents ----------------------------------------------------------- */
+/* ---- whole documents
+ * ----------------------------------------------------------- */
 
 static int is_new_here(const char *p, int fresh, const SomStrList *added) {
   if (fresh)
@@ -1098,13 +1102,11 @@ static int adopt_value(SpecChangeWriter *w, const char *p, const char *field,
       SpecSchemaView *schema =
           spec_embedded_schema_view(has_def ? &def : NULL, writer_schemas(w));
       SomJson *merged =
-          !has_old ? som_json_clone(new_parsed.value)
-                   : merge_embedded(w, p, old_parsed.value, new_parsed.value,
-                                    schema,
-                                    has_def && def.item_key != NULL
-                                        ? def.item_key
-                                        : "",
-                                    err);
+          !has_old
+              ? som_json_clone(new_parsed.value)
+              : merge_embedded(
+                    w, p, old_parsed.value, new_parsed.value, schema,
+                    has_def && def.item_key != NULL ? def.item_key : "", err);
       int ok = merged != NULL;
       if (ok) {
         char *text = spec_write_embedded_yaml(merged, schema);
@@ -1199,7 +1201,8 @@ int spec_change_writer_adopt(SpecChangeWriter *w, const SpecDocument *after,
       /* the first old item of that id */
       const char *hit = NULL;
       for (size_t o = 0; o < old_items.len && hit == NULL; o++) {
-        const char *oid = spec_document_item_section_id(view, old_items.items[o]);
+        const char *oid =
+            spec_document_item_section_id(view, old_items.items[o]);
         if (oid != NULL && strcmp(oid, id) == 0)
           hit = old_items.items[o];
       }
@@ -1327,7 +1330,8 @@ int spec_change_writer_adopt(SpecChangeWriter *w, const SpecDocument *after,
         const char *fd = fields.items[f];
         if (spec_document_form_field(after, p, fd) != NULL)
           continue;
-        ok = adopt_value(w, p, fd, "", nz(spec_document_form_field(view, old, fd)),
+        ok = adopt_value(w, p, fd, "",
+                         nz(spec_document_form_field(view, old, fd)),
                          nz(spec_document_form_field(&original, old, fd)),
                          is_new_here(p, fresh, &added_items), &changed, err);
       }
@@ -1367,10 +1371,10 @@ int spec_change_writer_adopt(SpecChangeWriter *w, const SpecDocument *after,
       listers[k](after, &all);
       for (size_t i = 0; i < all.len; i++) {
         const char *slash = strchr(all.items[i], '/');
-        char *root = slash == NULL
-                         ? som_strdup(all.items[i])
-                         : som_strdup_n(all.items[i],
-                                        (size_t)(slash - all.items[i]));
+        char *root =
+            slash == NULL
+                ? som_strdup(all.items[i])
+                : som_strdup_n(all.items[i], (size_t)(slash - all.items[i]));
         if (som_strlist_contains(&roots, root))
           free(root);
         else
@@ -1459,7 +1463,8 @@ int spec_change_writer_adopt(SpecChangeWriter *w, const SpecDocument *after,
   return ok;
 }
 
-/* ---- the rename of a release in work ---------------------------------------- */
+/* ---- the rename of a release in work ----------------------------------------
+ */
 
 int spec_rename_id_in_release(SpecDocumentSet *set, const char *from,
                               const char *to, const SpecChangeContext *context,
@@ -1472,9 +1477,8 @@ int spec_rename_id_in_release(SpecDocumentSet *set, const char *from,
   SpecDocument **befores = calloc(names.len + 1, sizeof(SpecDocument *));
   SpecNamedDocument *copies = calloc(names.len + 1, sizeof(SpecNamedDocument));
   for (size_t i = 0; i < names.len; i++) {
-    befores[i] =
-        spec_release_view(spec_document_set_get(set, names.items[i]),
-                          set->model, NULL);
+    befores[i] = spec_release_view(spec_document_set_get(set, names.items[i]),
+                                   set->model, NULL);
     copies[i].name = names.items[i];
     copies[i].document = befores[i];
   }
@@ -1496,12 +1500,13 @@ int spec_rename_id_in_release(SpecDocumentSet *set, const char *from,
       size_t k = 0;
       while (k < names.len && strcmp(names.items[k], touched.items[t]) != 0)
         k++;
-      SpecChangeWriter *w =
-          spec_change_writer_new(spec_document_set_get_mut(set, touched.items[t]),
-                                 context, set->model, NULL, NULL, NULL, NULL);
+      SpecChangeWriter *w = spec_change_writer_new(
+          spec_document_set_get_mut(set, touched.items[t]), context, set->model,
+          NULL, NULL, NULL, NULL);
       if (w != NULL) {
-        spec_change_writer_adopt(w, spec_document_set_get(&views, touched.items[t]),
-                                 befores[k], NULL, NULL, NULL);
+        spec_change_writer_adopt(
+            w, spec_document_set_get(&views, touched.items[t]), befores[k],
+            NULL, NULL, NULL);
         spec_change_writer_free(w);
       }
     }

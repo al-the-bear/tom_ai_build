@@ -986,7 +986,6 @@ static int backfill_scope(const SpecDocumentSet *set, const SomStrList *pairs,
   return 1;
 }
 
-
 /* The release views of the documents of `set` (heap documents, by the set's
  * names) and a set of them; 0 when the views do not make a set. */
 static int release_views(const SpecDocumentSet *set, SomStrList *names,
@@ -995,8 +994,8 @@ static int release_views(const SpecDocumentSet *set, SomStrList *names,
   *befores = calloc(names->len + 1, sizeof(SpecDocument *));
   SpecNamedDocument *named = calloc(names->len + 1, sizeof(SpecNamedDocument));
   for (size_t i = 0; i < names->len; i++) {
-    (*befores)[i] = spec_release_view(spec_document_set_get(set, names->items[i]),
-                                      set->model, NULL);
+    (*befores)[i] = spec_release_view(
+        spec_document_set_get(set, names->items[i]), set->model, NULL);
     named[i].name = names->items[i];
     named[i].document = (*befores)[i];
   }
@@ -1050,7 +1049,8 @@ static void adopt_into(SpecDocument *target, const SpecChangeContext *context,
 /* spec_backfill with SpecBackfillOptions.changes: the release write path. */
 static int backfill_in_release(SpecDocumentSet *set,
                                const SpecBackfillOptions *options,
-                               SpecBackfillResult *out, SpecBackfillError *err) {
+                               SpecBackfillResult *out,
+                               SpecBackfillError *err) {
   const char *bp_c = spec_document_set_name_of(set, set->blueprint_root);
   char *bp = bp_c != NULL ? som_strdup(bp_c) : NULL;
   SomStrList names;

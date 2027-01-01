@@ -422,10 +422,11 @@ void testYaml() {
     yaml.replace(yaml.find(from), from.size(), "      bogus: x\n");
     std::string err;
     som::SpecYamlContents out;
-    check("yaml.promotion.unknownKey",
-          !som::decodeYaml(yaml, *g_tree, &out, &err) &&
-              contains(err, "`headline`/`codeSpec`/`units`/`changes`/`content`"),
-          err);
+    check(
+        "yaml.promotion.unknownKey",
+        !som::decodeYaml(yaml, *g_tree, &out, &err) &&
+            contains(err, "`headline`/`codeSpec`/`units`/`changes`/`content`"),
+        err);
   }
 }
 

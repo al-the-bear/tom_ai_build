@@ -96,7 +96,8 @@ SpecDocument *spec_release_view(const SpecDocument *document,
                                 const SpecModel *model,
                                 SpecSchemaResolver *schemas);
 
-/* ---- the writer ------------------------------------------------------------ */
+/* ---- the writer ------------------------------------------------------------
+ */
 
 /* The write path of a release in work (see the file comment). It borrows the
  * document, the model (may be NULL: no embedded member, every value plain
@@ -109,13 +110,11 @@ typedef struct SpecChangeWriter SpecChangeWriter;
  * is no change item (`changeItemInvalid`) or an author that is no member id
  * (a failure). `clock` (may be NULL) gives the change time when the context
  * has none (else the system clock). */
-SpecChangeWriter *spec_change_writer_new(SpecDocument *document,
-                                         const SpecChangeContext *context,
-                                         const SpecModel *model,
-                                         SpecSchemaResolver *schemas,
-                                         SpecReviewClock clock,
-                                         void *clock_context,
-                                         SpecChangeRefusal *err);
+SpecChangeWriter *
+spec_change_writer_new(SpecDocument *document, const SpecChangeContext *context,
+                       const SpecModel *model, SpecSchemaResolver *schemas,
+                       SpecReviewClock clock, void *clock_context,
+                       SpecChangeRefusal *err);
 
 /* The writer a release's document is written with: `*out` NULL for a release
  * written plain (spec_change_mode), else a writer for `context` — refused
@@ -189,8 +188,8 @@ int spec_change_writer_remove_list_item(SpecChangeWriter *w,
  * the change. `*out` initialised by the callee. */
 int spec_change_writer_move_list_item(SpecChangeWriter *w,
                                       const SpecModel *model,
-                                      const char *item_path,
-                                      long long to_index, const char *to_list,
+                                      const char *item_path, long long to_index,
+                                      const char *to_list,
                                       SpecListItemMove *out,
                                       SpecChangeRefusal *err);
 

@@ -131,9 +131,9 @@ int spec_embedded(const SpecDocument *doc, const char *path, SomJson **out,
  * `embeddedDuplicateKey` or `embeddedSchemaNotFound` when `value` does not
  * pass; SPEC_EMBEDDED_NOT_MEMBER when `path` is no embedded member. An
  * unsupported keyword alone does not refuse it. */
-int spec_set_embedded(SpecDocument *doc, const char *path,
-                      const SomJson *value, const SpecModel *model,
-                      SpecSchemaResolver *schemas, SpecEmbeddedError *err);
+int spec_set_embedded(SpecDocument *doc, const char *path, const SomJson *value,
+                      const SpecModel *model, SpecSchemaResolver *schemas,
+                      SpecEmbeddedError *err);
 
 /* The entry of the list at the embedded member `path` whose item key value is
  * `key` (the `DEPCH#DEP-3` address), a copy into `*out` (NULL when none has

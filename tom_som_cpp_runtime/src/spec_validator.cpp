@@ -1504,14 +1504,14 @@ bool holdsReleaseChangeMarks(const SpecDocument& doc) {
 std::vector<SpecValidationError> validateChanges(const SpecDocument& doc) {
   std::vector<SpecValidationError> out;
   for (const std::string& path : doc.changesPaths()) {
-    std::vector<std::string> items = doc.changes(path).value_or(
-        std::vector<std::string>());
+    std::vector<std::string> items =
+        doc.changes(path).value_or(std::vector<std::string>());
     std::optional<std::string> problem = changesProblem(items);
     if (!problem)
       continue;
-    out.push_back({path, kSpecValidationCodeChangesMalformed,
-                   "heading change ids \"" + joinChanges(items) + "\": " +
-                       *problem});
+    out.push_back(
+        {path, kSpecValidationCodeChangesMalformed,
+         "heading change ids \"" + joinChanges(items) + "\": " + *problem});
   }
   return out;
 }
@@ -1763,7 +1763,8 @@ validateDocument(const SpecModel& model, const SpecDocument& stored,
   // 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
   // leaf, in path order, parsed and checked against its schema as DocSpecs
   // checks it.
-  for (SpecValidationError& e : validateEmbedded(model, refl, stored, schemas)) {
+  for (SpecValidationError& e :
+       validateEmbedded(model, refl, stored, schemas)) {
     out.push_back(std::move(e));
   }
 

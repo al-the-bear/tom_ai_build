@@ -178,8 +178,7 @@ void spec_document_assemble(const SpecAssemblyFragment *fragments,
     merge_path_store(&writers[S_CODE_SPECS], &merged.code_specs,
                      &json.code_specs, name);
     merge_path_store(&writers[S_UNITS], &merged.units, &json.units, name);
-    merge_path_store(&writers[S_CHANGES], &merged.changes, &json.changes,
-                     name);
+    merge_path_store(&writers[S_CHANGES], &merged.changes, &json.changes, name);
 
     for (size_t i = 0; i < json.forms_len; i++) {
       const DocFormEntry *form = &json.forms[i];
