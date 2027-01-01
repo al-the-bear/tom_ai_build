@@ -25,6 +25,24 @@
         "path": "/auto-send-enabled"
       },
       "description": "auto-send-enabled that is no boolean"
+    },
+    {
+      "id": "queue-settings-edit-run-set",
+      "op": "edit",
+      "fixture": "pom/queue_settings/queue-settings.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/runs-by-quest/quest9",
+          "value": {
+            "default": {
+              "auto-send-enabled": true
+            }
+          }
+        }
+      ],
+      "expected": "pom/queue_settings/queue-settings.run-set.yaml",
+      "description": "one quest's runs set, the other keys kept"
     }
   ]
 }

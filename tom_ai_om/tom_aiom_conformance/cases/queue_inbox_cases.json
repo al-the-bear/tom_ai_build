@@ -38,6 +38,20 @@
         "path": "/position"
       },
       "description": "a queue position that is none of next, top"
+    },
+    {
+      "id": "queue-inbox-edit-run-set",
+      "op": "edit",
+      "fixture": "pom/queue_inbox/unclaimed.inbox.queue.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/run",
+          "value": "r2"
+        }
+      ],
+      "expected": "pom/queue_inbox/unclaimed.run-set.inbox.queue.yaml",
+      "description": "an inbox item rewritten with its run"
     }
   ]
 }

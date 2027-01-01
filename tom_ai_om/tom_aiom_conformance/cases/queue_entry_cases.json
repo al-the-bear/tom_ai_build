@@ -38,6 +38,39 @@
         "path": "/meta"
       },
       "description": "no meta"
+    },
+    {
+      "id": "queue-entry-edit-status-changed",
+      "op": "edit",
+      "fixture": "pom/queue_entry/sent.entry.queue.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/meta/status",
+          "value": "pending"
+        }
+      ],
+      "expected": "pom/queue_entry/sent.status-changed.entry.queue.yaml",
+      "description": "the entry rewritten whole with one change, its schema line first"
+    },
+    {
+      "id": "queue-entry-edit-prompt-appended",
+      "op": "edit",
+      "fixture": "pom/queue_entry/follow-ups.entry.queue.yaml",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/prompt-queue",
+          "value": {
+            "id": "F9",
+            "name": "Follow-up",
+            "type": "followup",
+            "prompt-text": "And then?"
+          }
+        }
+      ],
+      "expected": "pom/queue_entry/follow-ups.prompt-appended.entry.queue.yaml",
+      "description": "a prompt appended to the queue"
     }
   ]
 }

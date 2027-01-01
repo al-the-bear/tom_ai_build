@@ -44,6 +44,10 @@
       "types": "./dist/src/attention.d.ts",
       "default": "./dist/src/attention.js"
     },
+    "./queue": {
+      "types": "./dist/src/queue.d.ts",
+      "default": "./dist/src/queue.js"
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {

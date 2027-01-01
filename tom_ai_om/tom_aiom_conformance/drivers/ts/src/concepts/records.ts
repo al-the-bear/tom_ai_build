@@ -63,6 +63,9 @@ import {
     readRecordText,
     RecordClass as ApiRecordClass,
     renderQaTrail,
+    renderQueueEntry,
+    renderQueueInboxItem,
+    renderQueueSettings,
     RecordFormat,
     SHORT_DESCRIPTION_RECORD,
     YAML_RECORD,
@@ -260,6 +263,37 @@ export class AttentionFileConcept implements ConceptImplementation {
 }
 
 /**
+ * A running-state YAML file of tom_aiom_ts_api's `queue` module: read with its class, edited and rewritten whole as
+ * the module writes it ([render]: an entry with its schema line, the settings, an inbox item).
+ */
+export class QueueFileConcept implements ConceptImplementation {
+    constructor(private readonly cls: ApiRecordClass<unknown>, private readonly render: (json: Record<string, unknown>) => string) {}
+
+    read(text: string): ConceptDocument {
+        let json: unknown;
+        try {
+            json = parse(text);
+        } catch (e) {
+            throw new ConformanceRejection('parse', '', (e as Error).message);
+        }
+        if (json === null || typeof json !== 'object' || Array.isArray(json)) throw new ConformanceRejection('typeMismatch', '', 'expected an object');
+        // The file as written: the module renders the JSON it was given, in its key order; the class only checks it.
+        let raw: unknown = json;
+        json = checked(() => readerOf(this.cls as unknown as RecordClass)(raw));
+        let written = text;
+        return {
+            toJson: () => json,
+            applyEdit: (edit: CaseEdit) => {
+                json = editedRecord(this.cls, raw, edit);
+                raw = editJsonValue(raw, [{ op: edit.op as 'set' | 'remove' | 'append', path: pathOfPointer(edit.path), value: edit.value }]);
+                written = this.render(raw as Record<string, unknown>);
+            },
+            write: () => written,
+        };
+    }
+}
+
+/**
  * The record concepts, by concept name: the POM records, runtime state, journals with a JSON form and the lease table,
  * the WSOM, the FOM's build artefacts, buildkit's configuration files and output documents (a JSON file is read as YAML).
  */
@@ -285,9 +319,9 @@ export function recordConcepts(): Array<[string, ConceptImplementation]> {
         ['chat_variables_panel', new YamlRecordConcept(readerOf(ChatVariablesPanelState))],
         ['timed_requests', new YamlRecordConcept(readerOf(TimedRequestStore))],
         ['window_state', new YamlRecordConcept(readerOf(WindowState))],
-        ['queue_entry', new YamlRecordConcept(readerOf(QueueEntry))],
-        ['queue_settings', new YamlRecordConcept(readerOf(QueueSettings))],
-        ['queue_inbox', new YamlRecordConcept(readerOf(QueueInboxItem))],
+        ['queue_entry', new QueueFileConcept(QueueEntry as unknown as ApiRecordClass<unknown>, renderQueueEntry)],
+        ['queue_settings', new QueueFileConcept(QueueSettings as unknown as ApiRecordClass<unknown>, renderQueueSettings)],
+        ['queue_inbox', new QueueFileConcept(QueueInboxItem as unknown as ApiRecordClass<unknown>, renderQueueInboxItem)],
         ['qa_trail', new QaTrailConcept()],
         ['attention_item', new AttentionFileConcept(AttentionItem as unknown as ApiRecordClass<unknown>)],
         ['attention_answer', new AttentionFileConcept(AttentionAnswer as unknown as ApiRecordClass<unknown>)],
