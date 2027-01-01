@@ -36,4 +36,50 @@ void main() {
     expect(storage.locate({'quest': 'q'}), 'quests/q/todos.q.todo.yaml');
     expect(() => storage.locate({}), throwsArgumentError);
   });
+
+  test('AIOMDART-4: the testkit sections refuse their key combinations (@Refuses)', () {
+    List<String> codes(Map<String, Object?> json) => [
+      for (final i in BuildkitTestkit.fromJson(json).validate()) i.code,
+    ];
+    expect(codes({'runner': 'dart'}), isEmpty);
+    expect(
+      codes({'report': 'junit'}),
+      contains('refused'),
+      reason: 'runner settings without a runner, command or each',
+    );
+    expect(
+      codes({
+        'each': [
+          {'name': 'a', 'command': 'x'},
+        ],
+        'command': 'dart test',
+      }),
+      contains('refused'),
+      reason: 'a single-runner key beside each',
+    );
+    List<String> tester(Map<String, Object?> json) => [
+      for (final i in BuildkitTestkitTestersItem.fromJson(json).validate()) i.code,
+    ];
+    expect(tester({'name': 't', 'tool': 'dart'}), isEmpty);
+    expect(
+      tester({
+        'name': 't',
+        'tool': 'dart',
+        'env': {'A': '1'},
+      }),
+      contains('refused'),
+      reason: 'env without each',
+    );
+    expect(
+      tester({
+        'name': 't',
+        'each': [
+          {'name': 'a', 'command': 'x'},
+        ],
+        'args': ['-v'],
+      }),
+      contains('refused'),
+      reason: 'args beside each',
+    );
+  });
 }

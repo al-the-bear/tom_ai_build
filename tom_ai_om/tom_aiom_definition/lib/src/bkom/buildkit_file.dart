@@ -1312,7 +1312,17 @@ class BuildkitPublishAcceptedWarningsItem {
   String reason = '';
 }
 
+// Without a runner, a command or `each`, the runner settings have nothing to apply to; with `each`, the single-runner
+// keys are refused (each entry names its own).
 /// testkit's runner for the project: wins over the `test:` step and the language default, Dart included. `runner:` picks a template (built-in, the workspace's or this file's `runners:`) and the other keys change it; without `runner:`, `command:` is the runner. A section holding only defines, or only `runners:`, names no runner.
+@Refuses([
+  KeySet.none(['runner', 'command', 'each']),
+  KeySet.any(['report', 'reportPath', 'filter', 'binaries', 'build', 'env']),
+])
+@Refuses([
+  KeySet.all(['each']),
+  KeySet.any(['runner', 'command', 'report', 'reportPath', 'filter', 'binaries']),
+])
 class BuildkitTestkit {
   /// A template by name.
   @Field(minLength: 1)
@@ -1479,7 +1489,16 @@ class BuildkitRunnerApplies {
   Object? dependency;
 }
 
+// `build` and `env` belong to `each`; with `each`, the single-tester keys are refused.
 @OnePresent(['tool', 'command', 'each'])
+@Refuses([
+  KeySet.none(['each']),
+  KeySet.any(['build', 'env']),
+])
+@Refuses([
+  KeySet.all(['each']),
+  KeySet.any(['report', 'reportPath', 'args']),
+])
 class BuildkitTestkitTestersItem {
   /// The tester's name; a test it reports twice under one name is told apart by it.
   @Field(required: true, minLength: 1)

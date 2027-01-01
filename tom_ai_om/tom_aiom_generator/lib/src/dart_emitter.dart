@@ -878,9 +878,11 @@ class _ClassEmitter {
   }
 
   /// The named arguments of `aiomKeyRules` for the class's key rules (`@AnyPresent`, `@OnePresent`,
-  /// `@DependentRequired`, `@ListBound`, `@MinProperties`), by JSON key; null when it has none.
+  /// `@DependentRequired`, `@ListBound`, `@Refuses`, `@MinProperties`), by JSON key; null when it has none.
   String? _keyRules() {
     String keys(List<String> names) => '[${names.map((n) => _dartString(_keyOfField(n))).join(', ')}]';
+    String combination(List<KeySetSpec> sets) =>
+        '[${sets.map((s) => "('${s.kind.name}', ${keys(s.fields)})").join(', ')}]';
     final args = [
       if (concept.anyPresent.isNotEmpty) 'any: [${concept.anyPresent.map(keys).join(', ')}]',
       if (concept.onePresent.isNotEmpty) 'one: [${concept.onePresent.map(keys).join(', ')}]',
@@ -888,6 +890,7 @@ class _ClassEmitter {
         'dependent: {${concept.dependentRequired.map((d) => '${_dartString(_keyOfField(d.field))}: ${keys(d.requires)}').join(', ')}}',
       if (concept.listBounds.isNotEmpty)
         'bounds: [${concept.listBounds.map((l) => '(${_dartString(_keyOfField(l.field))}, ${l.minItems}, ${_dartString(_keyOfField(l.unlessPresent))})').join(', ')}]',
+      if (concept.refuses.isNotEmpty) 'refuses: [${concept.refuses.map(combination).join(', ')}]',
       if (concept.minProperties case final min?) 'minProperties: $min',
     ];
     return args.isEmpty ? null : ', ${args.join(', ')}';

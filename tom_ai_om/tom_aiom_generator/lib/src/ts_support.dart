@@ -619,8 +619,9 @@ export function aiomNotConst(value: unknown, constant: unknown, path: string): A
  * The key rules of `json`, a record's JSON form (a key counts when it is present and not null), each at `path`: at
  * least one key of each set of `any` (`anyPresent`), exactly one of each set of `one` (`onePresent`), the keys a
  * present key depends on (`dependent`, `dependentRequired`), a list holding its fewest elements unless another key is
- * present (`bounds`: key, fewest, the lifting key; `minItems` at the list), and at least `minProperties` keys
- * (`minProperties`; every key counts, a null one too).
+ * present (`bounds`: key, fewest, the lifting key; `minItems` at the list), a refused key combination that holds
+ * (`refuses`: each a list of key sets `[kind, keys]`, kind `none`, `any` or `all`; `refused`), and at least
+ * `minProperties` keys (`minProperties`; every key counts, a null one too).
  */
 export function aiomKeyRules(
   json: Readonly<Record<string, unknown>>,
@@ -630,6 +631,7 @@ export function aiomKeyRules(
     readonly one?: readonly (readonly string[])[];
     readonly dependent?: Readonly<Record<string, readonly string[]>>;
     readonly bounds?: readonly (readonly [string, number, string])[];
+    readonly refuses?: readonly (readonly (readonly ['none' | 'any' | 'all', readonly string[]])[])[];
     readonly minProperties?: number;
   },
 ): AiomIssue[] {
@@ -651,6 +653,13 @@ export function aiomKeyRules(
     const list = json[key];
     if (!has(unless) && (Array.isArray(list) ? list.length : 0) < fewest) {
       out.push({ code: 'minItems', path: aiomPointer(path, key), message: `fewer than \${fewest} elements without \${unless}` });
+    }
+  }
+  const holds = ([kind, keys]: readonly ['none' | 'any' | 'all', readonly string[]]): boolean =>
+    kind === 'none' ? !keys.some(has) : kind === 'all' ? keys.every(has) : keys.some(has);
+  for (const combination of rules.refuses ?? []) {
+    if (combination.length > 0 && combination.every(holds)) {
+      out.push({ code: 'refused', path, message: `refused: \${combination.map(([k, keys]) => `\${k} of \${keys.join(', ')}`).join(' with ')}` });
     }
   }
   if (rules.minProperties !== undefined && Object.keys(json).length < rules.minProperties) {

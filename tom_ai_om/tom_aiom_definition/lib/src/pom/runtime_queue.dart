@@ -495,6 +495,14 @@ class QueuePrompt {
   @Field(key: 'control-requests')
   List<QueuePromptControlRequest>? controlRequests;
 
+  /// How a control item's requests to other windows ended, for its body (kept once it is done).
+  @Field(key: 'control-report')
+  List<QueuePromptControlReportEntry>? controlReport;
+
+  /// The member of its walked group (a GROUP item's, a group process's) the item pauses at: when the walk or loop would start it, or a member after it, the run's auto-send goes off and the mark is cleared.
+  @Field(key: 'pause-at-todo')
+  String? pauseAtTodo;
+
   /// The prompt sent after a window reload, queued by that window (vscimpb109).
   @Field(key: 'reload-prompt')
   QueuePromptReloadPrompt? reloadPrompt;
@@ -1279,6 +1287,34 @@ class QueuePromptControlRequest {
 
   @Field(key: 'sent-at')
   num? sentAt;
+
+  /// The reply it read, recorded at once: a reload of the window keeps it (the reply file is removed once read).
+  QueuePromptControlReply? reply;
+}
+
+/// The reply a control item's request read.
+class QueuePromptControlReply {
+  bool? ok;
+
+  @Field(required: true)
+  String window = '';
+
+  String? quest;
+
+  String? at;
+}
+
+/// How one of a control item's requests to another window ended.
+class QueuePromptControlReportEntry {
+  @Field(required: true)
+  String to = '';
+
+  @Field(required: true, values: ['confirmed', 'refused', 'unknown', 'withdrawn'])
+  String state = 'confirmed';
+
+  String? window;
+
+  String? at;
 }
 
 /// The prompt sent after a window reload, queued by that window (vscimpb109).

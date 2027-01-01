@@ -1078,6 +1078,13 @@
             "null"
           ]
         },
+        "key-name": {
+          "description": "apt: the base name of the exported public key files (`<key-name>.gpg`, `.asc`); default the origin.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "gnupg": {
           "type": [
             "string",

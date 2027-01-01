@@ -437,14 +437,6 @@ pairs:
         keyword: patternProperties
         reason: >-
           equivalent: a `<MODE>-defines` value is the defines map or null; the hand-kept schema writes it as `$ref` to its `defines` (typed `[object, null]`), the generated one as `anyOf` of the `BuildkitDefines` map root and null, which admit the same values
-      - path: /properties/testkit
-        keyword: not
-        reason: >-
-          a refused combination of keys (`not` of an `anyOf` of key sets, e.g. none of runner / command / each while any of report, filter, build, ... is present): the vocabulary cannot state it yet (04b_agkit8 adds it, 04a takes it up and removes this entry); the hand-kept schema refuses what the generated one admits, and no fixture holds such a combination
-      - path: /properties/testkit/properties/testers/items
-        keyword: not
-        reason: >-
-          a refused combination of keys (`not` of an `anyOf` of key sets, e.g. none of runner / command / each while any of report, filter, build, ... is present): the vocabulary cannot state it yet (04b_agkit8 adds it, 04a takes it up and removes this entry); the hand-kept schema refuses what the generated one admits, and no fixture holds such a combination
       - path: /properties/build
         keyword: oneOf
         reason: >-

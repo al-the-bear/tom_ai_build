@@ -5340,7 +5340,113 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "not": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "runner"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "command"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "each"
+                  ]
+                }
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "report"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "report-path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "filter"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "binaries"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "build"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "env"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "required": [
+                  "each"
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "runner"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "report"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "report-path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "filter"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "binaries"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "BuildkitTestkitCoverage": {
       "description": "The coverage gate of a Dart or Flutter package (`testkit :coverage`): the threshold it is held to and the files left out of its figure.",
@@ -5491,7 +5597,64 @@
             "each"
           ]
         }
-      ]
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "each"
+                  ]
+                }
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "build"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "env"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "required": [
+                  "each"
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "report"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "report-path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "args"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "BuildkitTomReflectionGenerator": {
       "description": "The reflection generator (tool `reflectiongenerator`).",

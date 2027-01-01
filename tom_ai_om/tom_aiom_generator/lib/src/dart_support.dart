@@ -667,8 +667,10 @@ List<AiomIssue> aiomNotConst(Object? value, Object constant, String path) =>
 /// [any] (`anyPresent`), exactly one of each set of [one] (`onePresent`),
 /// the keys a present key [dependent]s on (`dependentRequired`), a list
 /// holding its fewest elements unless another key is present ([bounds]:
-/// key, fewest, the lifting key; `minItems` at the list), and at least
-/// [minProperties] keys (`minProperties`; every key counts, a null one too).
+/// key, fewest, the lifting key; `minItems` at the list), a refused key
+/// combination that holds ([refuses]: each a list of key sets `(kind, keys)`,
+/// kind `none`, `any` or `all`; `refused`), and at least [minProperties] keys
+/// (`minProperties`; every key counts, a null one too).
 List<AiomIssue> aiomKeyRules(
   Map<String, Object?> json,
   String path, {
@@ -676,9 +678,15 @@ List<AiomIssue> aiomKeyRules(
   List<List<String>> one = const [],
   Map<String, List<String>> dependent = const {},
   List<(String, int, String)> bounds = const [],
+  List<List<(String, List<String>)>> refuses = const [],
   int? minProperties,
 }) {
   bool has(String key) => json[key] != null;
+  bool holds((String, List<String>) set) => switch (set.\$1) {
+        'none' => !set.\$2.any(has),
+        'all' => set.\$2.every(has),
+        _ => set.\$2.any(has),
+      };
   return [
     for (final set in any)
       if (!set.any(has)) AiomIssue('anyPresent', path, 'one of \${set.join(', ')} is required'),
@@ -691,6 +699,9 @@ List<AiomIssue> aiomKeyRules(
     for (final (key, fewest, unless) in bounds)
       if (!has(unless) && ((json[key] as List?)?.length ?? 0) < fewest)
         AiomIssue('minItems', aiomPointer(path, key), 'fewer than \$fewest elements without \$unless'),
+    for (final combination in refuses)
+      if (combination.isNotEmpty && combination.every(holds))
+        AiomIssue('refused', path, 'refused: \${combination.map((s) => '\${s.\$1} of \${s.\$2.join(', ')}').join(' with ')}'),
     if (minProperties != null && json.length < minProperties)
       AiomIssue('minProperties', path, 'fewer than \$minProperties keys'),
   ];

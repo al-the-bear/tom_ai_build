@@ -644,10 +644,12 @@ class _TsClass {
   }
 
   /// The arguments of `aiomKeyRules` for the class's key rules (`@AnyPresent`, `@OnePresent`, `@DependentRequired`,
-  /// `@ListBound`, `@MinProperties`), by JSON key; null when it has none.
+  /// `@ListBound`, `@Refuses`, `@MinProperties`), by JSON key; null when it has none.
   String? _keyRules() {
     final concept = cls.concept;
     String keys(List<String> names) => '[${names.map((n) => _ts(_keyOfField(n))).join(', ')}]';
+    String combination(List<KeySetSpec> sets) =>
+        '[${sets.map((s) => "['${s.kind.name}', ${keys(s.fields)}] as const").join(', ')}]';
     final members = [
       if (concept.anyPresent.isNotEmpty) 'any: [${concept.anyPresent.map(keys).join(', ')}]',
       if (concept.onePresent.isNotEmpty) 'one: [${concept.onePresent.map(keys).join(', ')}]',
@@ -655,6 +657,7 @@ class _TsClass {
         'dependent: { ${concept.dependentRequired.map((d) => '${_ts(_keyOfField(d.field))}: ${keys(d.requires)}').join(', ')} }',
       if (concept.listBounds.isNotEmpty)
         'bounds: [${concept.listBounds.map((l) => '[${_ts(_keyOfField(l.field))}, ${l.minItems}, ${_ts(_keyOfField(l.unlessPresent))}] as const').join(', ')}]',
+      if (concept.refuses.isNotEmpty) 'refuses: [${concept.refuses.map(combination).join(', ')}]',
       if (concept.minProperties case final min?) 'minProperties: $min',
     ];
     return members.isEmpty ? null : '{ ${members.join(', ')} }';

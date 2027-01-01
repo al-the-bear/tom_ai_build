@@ -7,7 +7,17 @@ import assert from 'node:assert/strict';
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { AIOM_DEFINITION_HASH, AIOM_FORMAT_MAJOR, aiomLocate, bkomFormatMajor, fomFormatMajor, pomFormatMajor, wsomFormatMajor } from '../src/index';
+import {
+    AIOM_DEFINITION_HASH,
+    AIOM_FORMAT_MAJOR,
+    aiomLocate,
+    bkomFormatMajor,
+    BuildkitTestkit,
+    BuildkitTestkitTestersItem,
+    fomFormatMajor,
+    pomFormatMajor,
+    wsomFormatMajor,
+} from '../src/index';
 
 const PACKAGE = path.resolve(__dirname, '..', '..');
 
@@ -28,4 +38,15 @@ test('AIOMTS-3: a storage path is located from its placeholders', () => {
   const storage = { path: 'quests/{quest}/todos.{quest}.todo.yaml', base: 'ai', format: 'yaml', tracked: true } as const;
   assert.equal(aiomLocate(storage, { quest: 'q' }), 'quests/q/todos.q.todo.yaml');
   assert.throws(() => aiomLocate(storage, {}), /no value for \{quest\}/);
+});
+
+test('AIOMTS-4: the testkit sections refuse their key combinations (@Refuses)', () => {
+    const codes = (json: Record<string, unknown>): string[] => BuildkitTestkit.fromJson(json).validate().map((i) => i.code);
+    assert.deepEqual(codes({ runner: 'dart' }), []);
+    assert.ok(codes({ report: 'junit' }).includes('refused'), 'runner settings without a runner, command or each');
+    assert.ok(codes({ each: [{ name: 'a', command: 'x' }], command: 'dart test' }).includes('refused'), 'a single-runner key beside each');
+    const tester = (json: Record<string, unknown>): string[] => BuildkitTestkitTestersItem.fromJson(json).validate().map((i) => i.code);
+    assert.deepEqual(tester({ name: 't', tool: 'dart' }), []);
+    assert.ok(tester({ name: 't', tool: 'dart', env: { A: '1' } }).includes('refused'), 'env without each');
+    assert.ok(tester({ name: 't', each: [{ name: 'a', command: 'x' }], args: ['-v'] }).includes('refused'), 'args beside each');
 });

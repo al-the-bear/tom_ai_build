@@ -1489,6 +1489,23 @@
             "$ref": "#/$defs/QueuePromptControlRequest"
           }
         },
+        "control-report": {
+          "description": "How a control item's requests to other windows ended, for its body (kept once it is done).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/QueuePromptControlReportEntry"
+          }
+        },
+        "pause-at-todo": {
+          "description": "The member of its walked group (a GROUP item's, a group process's) the item pauses at: when the walk or loop would start it, or a member after it, the run's auto-send goes off and the mark is cleared.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "reload-prompt": {
           "description": "The prompt sent after a window reload, queued by that window (vscimpb109).",
           "anyOf": [
@@ -2148,6 +2165,72 @@
       ],
       "additionalProperties": true
     },
+    "QueuePromptControlReply": {
+      "description": "The reply a control item's request read.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "window": {
+          "type": "string"
+        },
+        "quest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "window"
+      ],
+      "additionalProperties": false
+    },
+    "QueuePromptControlReportEntry": {
+      "description": "How one of a control item's requests to another window ended.",
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "refused",
+            "unknown",
+            "withdrawn"
+          ]
+        },
+        "window": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "to",
+        "state"
+      ],
+      "additionalProperties": false
+    },
     "QueuePromptControlRequest": {
       "type": "object",
       "properties": {
@@ -2165,6 +2248,17 @@
           "type": [
             "number",
             "null"
+          ]
+        },
+        "reply": {
+          "description": "The reply it read, recorded at once: a reload of the window keeps it (the reply file is removed once read).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueuePromptControlReply"
+            },
+            {
+              "type": "null"
+            }
           ]
         }
       },

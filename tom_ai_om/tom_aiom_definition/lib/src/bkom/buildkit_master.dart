@@ -118,6 +118,10 @@ class BuildkitMasterReleaseEntry {
 
   String? key;
 
+  /// apt: the base name of the exported public key files (`<key-name>.gpg`, `.asc`); default the origin.
+  @Field(key: 'key-name')
+  String? keyName;
+
   String? gnupg;
 
   @Field(itemMinLength: 1)
