@@ -1532,4 +1532,16 @@ module.exports = {
   SpecReviewMergeError,
   SpecReviewMergeReport,
   SpecReviewMergeResult,
+  // The merge engine's pieces the three-way merge and the take-in build on
+  // (release/spec_three_way_merge.js, release/spec_take_in.js). @internal
+  _CanonicalPaths,
+  _blockHome,
+  _classField,
+  _copyDocument,
+  _copyItem,
+  _isText,
+  _itemSignature,
+  _moved,
+  _rootOf,
+  _under,
 };

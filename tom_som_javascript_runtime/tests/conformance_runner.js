@@ -54,6 +54,23 @@
  *     the writers on it (`change_write_cases.json`;
  *     `tests/change_mark_case_runner.js`; their logs byte-equal to
  *     `golden/release_marks/dart.log` and `golden/change_write/dart.log`);
+ *   * the release tools on document sets (`tom_specs_release_cycles.md`): the
+ *     release folder (`release_folder_cases.json`), the round end and its
+ *     change report (`round_end_cases.json`), a section's history
+ *     (`section_history_cases.json`), the semantic diff (`diff_cases.json`),
+ *     the impact set (`impact_set_cases.json`), the release report
+ *     (`release_report_cases.json`), the change set (`change_set_cases.json`),
+ *     the three-way merge (`three_way_merge_cases.json`), the take-in
+ *     (`take_in_cases.json`), the replay (`replay_cases.json`), the
+ *     cross-product check (`sync_check_cases.json`), the consolidation
+ *     (`consolidate_cases.json`), the history reset at a major
+ *     (`major_baseline_cases.json`), the clarification merge
+ *     (`clarification_cases.json`), release views and traces
+ *     (`release_views_cases.json`) and the defect tools' document side
+ *     (`defect_criteria_cases.json`); each tier's runner is
+ *     `tests/<table>_case_runner.js` and its log
+ *     `golden/<table>/javascript.log` is byte-equal to `golden/<table>/dart.log`
+ *     (the runner's `UPDATE_<TABLE>=1` rewrites it);
  *   * section automation over `links.meta.json` and the real model: the link
  *     readers, `validateLinks`, the document set, deriveFields, prefill,
  *     backfill, and the rendition's qualified anchors, `linked` marker and
@@ -70,6 +87,22 @@ const path = require('path');
 const { runEmbeddedTier } = require('./embedded_case_runner');
 const { runReleaseTier } = require('./release_case_runner');
 const { runChangeMarksTier } = require('./change_mark_case_runner');
+const { runReleaseFolderTier } = require('./release_folder_case_runner');
+const { runRoundEndTier } = require('./round_end_case_runner');
+const { runSectionHistoryTier } = require('./section_history_case_runner');
+const { runDiffTier } = require('./diff_case_runner');
+const { runImpactSetTier } = require('./impact_set_case_runner');
+const { runReleaseReportTier } = require('./release_report_case_runner');
+const { runChangeSetTier } = require('./change_set_case_runner');
+const { runThreeWayMergeTier } = require('./three_way_merge_case_runner');
+const { runTakeInTier } = require('./take_in_case_runner');
+const { runReplayTier } = require('./replay_case_runner');
+const { runSyncCheckTier } = require('./sync_check_case_runner');
+const { runConsolidateTier } = require('./consolidate_case_runner');
+const { runMajorBaselineTier } = require('./major_baseline_case_runner');
+const { runClarificationTier } = require('./clarification_case_runner');
+const { runReleaseViewsTier } = require('./release_views_case_runner');
+const { runDefectCriteriaTier } = require('./defect_criteria_case_runner');
 
 const _HERE = __dirname;
 const _PKG_ROOT = path.dirname(_HERE); // tom_som_javascript_runtime
@@ -4621,6 +4654,25 @@ function main() {
   // golden/release_marks/javascript.log and golden/change_write/javascript.log,
   // each byte-equal to its dart.log.
   runChangeMarksTier(_check);
+  // The release tools on document sets (tom_specs_release_cycles.md): each
+  // table of the corpus, and its log golden/<table>/javascript.log, byte-equal
+  // to golden/<table>/dart.log.
+  runReleaseFolderTier(_check);
+  runRoundEndTier(_check);
+  runSectionHistoryTier(_check);
+  runDiffTier(_check);
+  runImpactSetTier(_check);
+  runReleaseReportTier(_check);
+  runChangeSetTier(_check);
+  runThreeWayMergeTier(_check);
+  runTakeInTier(_check);
+  runReplayTier(_check);
+  runSyncCheckTier(_check);
+  runConsolidateTier(_check);
+  runMajorBaselineTier(_check);
+  runClarificationTier(_check);
+  runReleaseViewsTier(_check);
+  runDefectCriteriaTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {
