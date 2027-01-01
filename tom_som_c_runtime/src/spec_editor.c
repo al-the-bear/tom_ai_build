@@ -1,4 +1,6 @@
 #include "spec_editor.h"
+#include "spec_change_marks.h"
+#include "spec_embedded_api.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -29,7 +31,45 @@ SpecEditor spec_editor_make(SpecDocument *doc, SpecReflection reflection) {
   SpecEditor e;
   e.doc = doc;
   e.reflection = reflection;
+  e.schemas = NULL;
+  e.changes = NULL;
+  e.refusal_code = NULL;
+  e.refusal_path = NULL;
+  e.refusal_field = NULL;
   return e;
+}
+
+void spec_editor_free(SpecEditor *e) {
+  free(e->refusal_path);
+  free(e->refusal_field);
+  e->refusal_code = NULL;
+  e->refusal_path = NULL;
+  e->refusal_field = NULL;
+}
+
+/* Records a refusal of the change writer (freed) in the editor and `*err`. */
+static void take_refusal(SpecEditor *e, SpecChangeRefusal *r, char **err) {
+  spec_editor_free(e);
+  e->refusal_code = r->code;
+  e->refusal_path = r->path != NULL ? som_strdup(r->path) : NULL;
+  e->refusal_field = r->field != NULL ? som_strdup(r->field) : NULL;
+  if (err != NULL)
+    *err = som_strdup(r->message != NULL ? r->message : "");
+  spec_change_refusal_free(r);
+}
+
+/* Writes the value at `path` / `field` through the change writer. */
+static int write_changed(SpecEditor *e, const char *path, const char *field,
+                         const char *text, char **err) {
+  SpecChangeMarkedText t;
+  SpecChangeRefusal r;
+  spec_change_refusal_init(&r);
+  if (!spec_change_writer_set_value(e->changes, path, field, text, &t, &r)) {
+    take_refusal(e, &r, err);
+    return 0;
+  }
+  spec_change_marked_text_free(&t);
+  return 1;
 }
 
 SpecEditor spec_editor_for_model(SpecDocument *doc, const SpecModel *model) {
@@ -293,6 +333,25 @@ int spec_editor_set_value(SpecEditor *e, const char *path, const SomValue *v,
   if (!resolve_value_leaf(e, path, &r, err)) {
     return 0;
   }
+  /* An embedded member (SOM §11.3 rule 7) given its YAML text: read first,
+   * then written as spec_editor_set_embedded_value writes a value. */
+  SpecEmbeddedContent def;
+  if (strcmp(r.kind, SPEC_NODE_KIND_CONTENT) == 0 &&
+      v->kind == SOM_VALUE_STR && v->str != NULL && v->str[0] != '\0' &&
+      spec_embedded_content_of_field(r.field, &def)) {
+    spec_embedded_content_free(&def);
+    spec_resolution_free(&r);
+    SpecEmbeddedParse parsed;
+    spec_embedded_parse_yaml(v->str, &parsed);
+    if (parsed.errors_len > 0) {
+      set_err(err, "%s: %s", SPEC_EMBEDDED_PARSE, parsed.errors[0].message);
+      spec_embedded_parse_free(&parsed);
+      return 0;
+    }
+    int ok = spec_editor_set_embedded_value(e, path, parsed.value, err);
+    spec_embedded_parse_free(&parsed);
+    return ok;
+  }
   char *stored = NULL;
   int ok = format_value(v, r.kind, r.field, path, NULL, NULL, &stored, err);
   spec_resolution_free(&r);
@@ -306,9 +365,73 @@ int spec_editor_set_value(SpecEditor *e, const char *path, const SomValue *v,
     free(stored);
     stored = canonical;
   }
+  if (e->changes != NULL) {
+    int ok = write_changed(e, path, NULL, stored != NULL ? stored : "", err);
+    free(stored);
+    return ok;
+  }
   spec_document_set_content(e->doc, path, stored);
   free(stored);
   return 1;
+}
+
+int spec_editor_set_embedded_value(SpecEditor *e, const char *path,
+                                   const SomJson *value, char **err) {
+  SpecResolution r;
+  if (!resolve_value_leaf(e, path, &r, err)) {
+    return 0;
+  }
+  SpecEmbeddedContent def;
+  int embedded = strcmp(r.kind, SPEC_NODE_KIND_CONTENT) == 0 &&
+                 spec_embedded_content_of_field(r.field, &def);
+  spec_resolution_free(&r);
+  if (!embedded) {
+    set_err(err, "%s: is no embedded member", path);
+    return 0;
+  }
+  spec_embedded_content_free(&def);
+  if (e->changes != NULL) {
+    SpecChangeRefusal refusal;
+    spec_change_refusal_init(&refusal);
+    if (!spec_change_writer_set_embedded(e->changes, path, value, &refusal)) {
+      take_refusal(e, &refusal, err);
+      return 0;
+    }
+    return 1;
+  }
+  SpecEmbeddedError ee;
+  spec_embedded_error_init(&ee);
+  int ok = spec_set_embedded(e->doc, path, value, e->reflection.model,
+                             e->schemas, &ee);
+  if (!ok)
+    set_err(err, "%s: %s", ee.code != NULL ? ee.code : "",
+            ee.message != NULL ? ee.message : "");
+  spec_embedded_error_free(&ee);
+  return ok;
+}
+
+int spec_editor_move_list_item(SpecEditor *e, const char *item_path,
+                               long long to_index, const char *to_list,
+                               SpecListItemMove *out, char **err) {
+  if (e->changes != NULL) {
+    SpecChangeRefusal refusal;
+    spec_change_refusal_init(&refusal);
+    if (!spec_change_writer_move_list_item(e->changes, e->reflection.model,
+                                           item_path, to_index, to_list, out,
+                                           &refusal)) {
+      take_refusal(e, &refusal, err);
+      return 0;
+    }
+    return 1;
+  }
+  SpecListMoveError me;
+  spec_list_move_error_init(&me);
+  int ok = spec_document_move_list_item(e->doc, e->reflection.model, item_path,
+                                        to_index, to_list, out, &me);
+  if (!ok)
+    set_err(err, "%s", me.message != NULL ? me.message : "the move failed");
+  spec_list_move_error_free(&me);
+  return ok;
 }
 
 /* ---- headlines (YRD3) ---------------------------------------------------- */
@@ -333,6 +456,9 @@ int spec_editor_set_headline(SpecEditor *e, const char *path, const char *value,
     return 0;
   }
   spec_resolution_free(&r);
+  if (e->changes != NULL)
+    return write_changed(e, path, SPEC_HEADLINE_FIELD,
+                         value != NULL ? value : "", err);
   spec_document_set_headline(e->doc, path, value != NULL ? value : "");
   return 1;
 }
@@ -401,6 +527,11 @@ int spec_editor_set_form_value(SpecEditor *e, const char *path,
     free(stored);
     stored = canonical;
   }
+  if (e->changes != NULL) {
+    int ok = write_changed(e, path, field, stored != NULL ? stored : "", err);
+    free(stored);
+    return ok;
+  }
   spec_document_set_form_field(e->doc, path, field, stored);
   free(stored);
   return 1;
@@ -465,7 +596,17 @@ int spec_editor_add_list_item(SpecEditor *e, const char *list_path,
   }
 
   char *item_path;
-  if (id == NULL) {
+  if (e->changes != NULL) {
+    SpecChangeRefusal refusal;
+    spec_change_refusal_init(&refusal);
+    item_path =
+        spec_change_writer_add_list_item(e->changes, list_path, id, &refusal);
+    if (item_path == NULL) {
+      take_refusal(e, &refusal, err);
+      free(generated);
+      return 0;
+    }
+  } else if (id == NULL) {
     item_path = spec_document_add_list_item(e->doc, list_path);
   } else {
     item_path = spec_document_add_list_item_with_section_id(e->doc, list_path,
@@ -486,6 +627,8 @@ int spec_editor_add_list_item(SpecEditor *e, const char *list_path,
 }
 
 int spec_editor_remove_list_item(SpecEditor *e, const char *item_path) {
+  if (e->changes != NULL)
+    return spec_change_writer_remove_list_item(e->changes, item_path);
   return spec_document_remove_list_item(e->doc, item_path);
 }
 
@@ -495,6 +638,15 @@ int spec_editor_clear_section(SpecEditor *e, const char *path, char **err) {
     return 0;
   }
   spec_resolution_free(&r);
+  if (e->changes != NULL) {
+    SpecChangeRefusal refusal;
+    spec_change_refusal_init(&refusal);
+    if (!spec_change_writer_clear_section(e->changes, path, &refusal)) {
+      take_refusal(e, &refusal, err);
+      return 0;
+    }
+    return 1;
+  }
   spec_document_remove_values_under(e->doc, path);
   return 1;
 }

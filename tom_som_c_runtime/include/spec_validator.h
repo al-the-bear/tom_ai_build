@@ -14,6 +14,7 @@
 #define SPEC_VALIDATOR_H
 
 #include "spec_document.h"
+#include "spec_json_schema.h"
 #include "spec_model.h"
 
 #define SPEC_VALIDATION_CODE_DANGLING_PATH "danglingPath"
@@ -96,6 +97,25 @@
  * `markdown`). */
 #define SPEC_VALIDATION_CODE_UNIT_EMITTER_UNKNOWN "unitEmitterUnknown"
 
+/* A section's heading change ids (SOM §11.2 `changes`, the YAML `changes:`
+ * key of SOM §12.3) are not a list of change items — an empty item, an item
+ * with a space, an item that is neither `CHI-ITEM-<n>` nor
+ * `<version>:CHI-ITEM-<n>` — or name one item twice (SOM §11.9.5). That each
+ * names an item of the release is the `PRM`'s check (spec_release_checks,
+ * `prmUnnamedChange`). */
+#define SPEC_VALIDATION_CODE_CHANGES_MALFORMED "changesMalformed"
+/* A change-item token `{#…}` (SOM §11.9.3, a release change mark) with no
+ * insert, delete or substitute mark — and its attribution token — directly
+ * before it (SOM §11.9.5). Only a token naming a change item is read as one:
+ * `{#n1}` is the reading notation's id attribute. */
+#define SPEC_VALIDATION_CODE_CHANGE_TOKEN_WITHOUT_MARK "changeTokenWithoutMark"
+/* A change-item token that does not read as a comma-separated list of items:
+ * empty, an empty item, or a space (SOM §11.9.5). */
+#define SPEC_VALIDATION_CODE_CHANGE_TOKEN_MALFORMED "changeTokenMalformed"
+/* An item of a change-item token that is neither `CHI-ITEM-<n>` nor
+ * `<version>:CHI-ITEM-<n>` (SOM §11.9.5). */
+#define SPEC_VALIDATION_CODE_CHANGE_ITEM_INVALID "changeItemInvalid"
+
 /* The link checks of one document (`spec_validate_links`,
  * `tom_specs_model_rules.md` §9.7). A stored derived value its sources do not
  * give is reported as derivedValueMismatch above. */
@@ -147,6 +167,32 @@
  * be marked exactly (a difference inside fenced code, SOM §11.9.3); it is
  * left as it was, for the agent. */
 #define SPEC_VALIDATION_CODE_UNMARKABLE "unmarkable"
+
+/* Embedded content (SOM §11.3 rule 7, phase 11): an embedded member's YAML
+ * parsed and checked against its schema as DocSpecs checks it
+ * (spec_check_embedded_stored). The finding's `line` is the line in the stored
+ * YAML text. */
+
+/* The member holds no value, or (rendition text kept from a Markdown section)
+ * text that is not one fenced `yaml` block. */
+#define SPEC_VALIDATION_CODE_EMBEDDED_MISSING "embeddedMissing"
+/* The YAML does not parse, or a map key is not a string. */
+#define SPEC_VALIDATION_CODE_EMBEDDED_PARSE "embeddedParse"
+/* One schema error, with its JSON path (`$[1].provider: …`); also a top level
+ * that does not fit the member's `shape`. */
+#define SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA "embeddedSchema"
+/* A `shape: list` value with an `itemKey`: an entry without the key, or a key
+ * value that repeats (reported at the repeat). */
+#define SPEC_VALIDATION_CODE_EMBEDDED_DUPLICATE_KEY "embeddedDuplicateKey"
+/* The schema the member names is neither a readable path nor a known `$id`,
+ * or a schema it `$ref`s is not found. The rest still validates. */
+#define SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_NOT_FOUND "embeddedSchemaNotFound"
+/* The schema uses a keyword the runtime's checker does not support; the rest
+ * of the schema is still checked. */
+#define SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_UNSUPPORTED "embeddedSchemaUnsupported"
+/* A warning, the one of validate_document (spec_validation_error_is_warning):
+ * the YAML holds comments, which the canonical writing drops. */
+#define SPEC_VALIDATION_CODE_EMBEDDED_COMMENTS "embeddedComments"
 /* A value's prose names a section that does not exist (phase 12): a
  * same-document reference `[ID]`, or a bare section id of a registry the
  * document reaches (`INEN-INTE-UC-12`), that names no section of the
@@ -173,7 +219,7 @@
  * rules. A tool switches over it exhaustively instead of matching on message
  * text; tests/spec_validation_all_codes_test.c reads the defines above and
  * fails when one is missing here. */
-#define SPEC_VALIDATION_ALL_CODES_COUNT 40
+#define SPEC_VALIDATION_ALL_CODES_COUNT 51
 extern const char *const
     SPEC_VALIDATION_ALL_CODES[SPEC_VALIDATION_ALL_CODES_COUNT];
 
@@ -185,7 +231,13 @@ typedef struct {
   char *path; /* owned */
   char *code; /* owned (one of the SPEC_VALIDATION_CODE_* literals, copied) */
   char *message; /* owned */
+  int line; /* the line in the stored YAML text of an embedded member's
+               finding (phase 11); 0 otherwise */
 } SpecValidationError;
+
+/* Whether the finding is a warning rather than an error: only
+ * `embeddedComments` is. A warning does not make a document invalid. */
+int spec_validation_error_is_warning(const SpecValidationError *e);
 
 typedef struct {
   SpecValidationError *items;
@@ -208,6 +260,19 @@ typedef struct {
  * means the document is valid. */
 void validate_document(const SpecModel *model, const SpecDocument *doc,
                        SpecValidationErrors *out);
+
+/* validate_document with the JSON Schemas of embedded members (SOM §11.3 rule
+ * 7) found by `schemas` (NULL: the copies bundled with the runtime). The
+ * embedded members are checked as phase 11, and the heading change ids
+ * (`changesMalformed`) last. A document holding release change marks (SOM
+ * §11.9.3) is checked as the release has it so far (its release view, the
+ * marks read accepted); the embedded members, the review annotations and the
+ * heading change ids stay on the document as stored. A document whose
+ * findings are all warnings (spec_validation_error_is_warning) is valid. */
+void validate_document_with_schemas(const SpecModel *model,
+                                    const SpecDocument *doc,
+                                    SpecSchemaResolver *schemas,
+                                    SpecValidationErrors *out);
 
 void spec_validation_errors_free(SpecValidationErrors *errs);
 

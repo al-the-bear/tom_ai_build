@@ -29,6 +29,7 @@
 #include <string.h>
 
 #include "som_util.h"
+#include "spec_embedded_internal.h"
 
 /* ---- the node tree ------------------------------------------------------- */
 
@@ -1867,4 +1868,194 @@ int spec_embedded_parse_line_of(const SpecEmbeddedParse *p,
     if (len > 0)
       len--; /* drop the `/` */
   }
+}
+
+/* ---- the full reader, for the codec --------------------------------------
+ * (spec_embedded_internal.h) */
+
+struct SpecYamlFull {
+  Yp p;
+  Yn *root;
+};
+
+SpecYamlFull *spec_yaml_full_read(const char *text, char **err) {
+  SpecYamlFull *f = calloc(1, sizeof(SpecYamlFull));
+  Yp *p = &f->p;
+  SomBuf b;
+  som_buf_init(&b);
+  for (const char *q = text; *q != '\0'; q++) {
+    if (q[0] == '\r' && q[1] == '\n')
+      continue;
+    som_buf_putc(&b, *q);
+  }
+  p->n = b.len;
+  p->s = som_buf_take(&b);
+  p->nl = 1;
+  for (size_t i = 0; i < p->n; i++) {
+    if (p->s[i] == '\n')
+      p->nl++;
+  }
+  p->ls = malloc(p->nl * sizeof(size_t));
+  p->ls[0] = 0;
+  for (size_t i = 0, k = 1; i < p->n; i++) {
+    if (p->s[i] == '\n')
+      p->ls[k++] = i + 1;
+  }
+  f->root = yp_document(p);
+  if (p->failed) {
+    if (err != NULL) {
+      char line[32];
+      snprintf(line, sizeof line, "%d", yp_line(p, p->err_pos));
+      SomBuf m;
+      som_buf_init(&m);
+      som_buf_puts(&m, p->err);
+      som_buf_puts(&m, " (line ");
+      som_buf_puts(&m, line);
+      som_buf_puts(&m, ")");
+      *err = som_buf_take(&m);
+    }
+    spec_yaml_full_free(f);
+    return NULL;
+  }
+  return f;
+}
+
+void spec_yaml_full_free(SpecYamlFull *f) {
+  if (f == NULL)
+    return;
+  Yp *p = &f->p;
+  yn_free(f->root);
+  for (size_t i = 0; i < p->na; i++)
+    free(p->anchors[i].name);
+  free(p->anchors);
+  free(p->spans);
+  free(p->ls);
+  free(p->err);
+  free(p->s);
+  free(f);
+}
+
+static const Yn *yf_deref(const SpecYamlNode *n) {
+  const Yn *y = (const Yn *)n;
+  return y != NULL && y->kind == YN_ALIAS ? y->target : y;
+}
+
+const SpecYamlNode *spec_yaml_full_root(const SpecYamlFull *f) {
+  return f == NULL ? NULL : (const SpecYamlNode *)f->root;
+}
+
+int spec_yaml_full_is_map(const SpecYamlNode *n) {
+  const Yn *y = yf_deref(n);
+  return y != NULL && y->kind == YN_MAP;
+}
+
+int spec_yaml_full_is_scalar(const SpecYamlNode *n) {
+  const Yn *y = yf_deref(n);
+  return y != NULL && y->kind == YN_SCALAR;
+}
+
+size_t spec_yaml_full_map_len(const SpecYamlNode *n) {
+  const Yn *y = yf_deref(n);
+  return y != NULL && y->kind == YN_MAP ? y->len / 2 : 0;
+}
+
+const SpecYamlNode *spec_yaml_full_map_key(const SpecYamlNode *n, size_t i) {
+  const Yn *y = yf_deref(n);
+  return (const SpecYamlNode *)y->kids[2 * i];
+}
+
+const SpecYamlNode *spec_yaml_full_map_value(const SpecYamlNode *n,
+                                             size_t i) {
+  const Yn *y = yf_deref(n);
+  return (const SpecYamlNode *)y->kids[2 * i + 1];
+}
+
+char *spec_yaml_full_key_text(const SpecYamlNode *k) {
+  const Yn *y = yf_deref(k);
+  if (y == NULL || y->kind != YN_SCALAR)
+    return NULL;
+  const char *err = NULL;
+  SomJson *v = yc_scalar(y, &err);
+  char *out;
+  if (v != NULL && v->type == SOM_JSON_STR)
+    out = som_strdup(v->as.str);
+  else
+    out = som_strdup(y->text != NULL ? y->text : "");
+  som_json_free(v);
+  return out;
+}
+
+const SpecYamlNode *spec_yaml_full_child(const SpecYamlNode *map,
+                                         const char *key) {
+  if (!spec_yaml_full_is_map(map))
+    return NULL;
+  for (size_t i = 0; i < spec_yaml_full_map_len(map); i++) {
+    const SpecYamlNode *k = spec_yaml_full_map_key(map, i);
+    if (!spec_yaml_full_is_scalar(k))
+      continue;
+    char *text = spec_yaml_full_key_text(k);
+    int hit = strcmp(text, key) == 0;
+    free(text);
+    if (hit)
+      return spec_yaml_full_map_value(map, i);
+  }
+  return NULL;
+}
+
+static SomJson *yf_value(const Yn *n, char **err) {
+  if (n->kind == YN_ALIAS)
+    n = n->target;
+  if (n->kind == YN_MAP) {
+    SomJson *obj = yc_new(SOM_JSON_OBJECT);
+    obj->as.object.members = calloc(n->len / 2 + 1, sizeof(SomJsonMember));
+    for (size_t i = 0; i + 1 < n->len; i += 2) {
+      const Yn *key = n->kids[i];
+      if (key->kind == YN_ALIAS)
+        key = key->target;
+      SomJson *kv = NULL;
+      if (key->kind == YN_SCALAR) {
+        const char *e = NULL;
+        kv = yc_scalar(key, &e);
+      }
+      if (kv == NULL || kv->type != SOM_JSON_STR) {
+        som_json_free(kv);
+        som_json_free(obj);
+        if (err != NULL)
+          *err = som_strdup("a map key is not a string");
+        return NULL;
+      }
+      SomJson *value = yf_value(n->kids[i + 1], err);
+      if (value == NULL) {
+        som_json_free(kv);
+        som_json_free(obj);
+        return NULL;
+      }
+      SomJsonMember *m = &obj->as.object.members[obj->as.object.len++];
+      m->key = kv->as.str;
+      kv->as.str = NULL;
+      m->value = value;
+      free(kv);
+    }
+    return obj;
+  }
+  if (n->kind == YN_SEQ) {
+    SomJson *arr = yc_new(SOM_JSON_ARRAY);
+    arr->as.array.items = calloc(n->len + 1, sizeof(SomJson *));
+    for (size_t i = 0; i < n->len; i++) {
+      SomJson *item = yf_value(n->kids[i], err);
+      if (item == NULL) {
+        som_json_free(arr);
+        return NULL;
+      }
+      arr->as.array.items[arr->as.array.len++] = item;
+    }
+    return arr;
+  }
+  const char *e = NULL;
+  SomJson *v = yc_scalar(n, &e);
+  return v != NULL ? v : yc_str(n->text);
+}
+
+SomJson *spec_yaml_full_value(const SpecYamlNode *node, char **err) {
+  return node == NULL ? NULL : yf_value((const Yn *)node, err);
 }

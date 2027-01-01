@@ -180,4 +180,39 @@ void spec_check_embedded_value(const SomJson *value,
                                SpecEmbeddedLineOf line_of, void *ctx,
                                SpecEmbeddedFindingList *out);
 
+/* ---- the refusal of an embedded write ------------------------------------ */
+
+/* An embedded value that was not read or not written; nothing was changed
+ * (the C form of the reference's `SpecEmbeddedException`). `code` is NULL
+ * while there is no refusal, else one of the SPEC_EMBEDDED_* codes (static):
+ * `embeddedParse` (the stored text, or the text written, does not read),
+ * `embeddedMissing` (rendition text), `embeddedSchema`,
+ * `embeddedDuplicateKey` or `embeddedSchemaNotFound` (the value was not
+ * written), or SPEC_EMBEDDED_NOT_MEMBER (the path is no embedded member).
+ * Initialise with spec_embedded_error_init, release with
+ * spec_embedded_error_free. */
+typedef struct {
+  const char *code;                 /* static; NULL: no refusal */
+  char *path;                       /* owned; the document path */
+  char *message;                    /* owned */
+  SpecEmbeddedFindingList findings; /* the findings behind it, in order */
+} SpecEmbeddedError;
+
+/* The code of a write at a path that is no embedded member (the reference
+ * throws an ArgumentError there). */
+#define SPEC_EMBEDDED_NOT_MEMBER "notEmbedded"
+
+void spec_embedded_error_init(SpecEmbeddedError *e);
+void spec_embedded_error_free(SpecEmbeddedError *e);
+/* Sets `*e` (when non-NULL, freeing what it held) to `code` at `path` with
+ * `message`; `findings` (may be NULL) is moved into it. */
+void spec_embedded_error_set(SpecEmbeddedError *e, const char *code,
+                             const char *path, const char *message,
+                             SpecEmbeddedFindingList *findings);
+
+/* The embedded members of a document's model bound to the document
+ * (spec_embedded_api.h). Reference-counted: a document holding one keeps a
+ * reference. */
+typedef struct SpecEmbeddedBinding SpecEmbeddedBinding;
+
 #endif /* SPEC_EMBEDDED_H */

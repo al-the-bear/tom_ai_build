@@ -1,4 +1,5 @@
 #include "spec_document.h"
+#include "spec_embedded_api.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -154,6 +155,9 @@ static SpecValueIndex *build_value_index(const SpecDocument *d) {
   }
   for (size_t i = 0; i < d->units.len; i++) {
     vi_add_key(ix, d->units.entries[i].key);
+  }
+  for (size_t i = 0; i < d->changes.len; i++) {
+    vi_add_key(ix, d->changes.entries[i].key);
   }
   return ix;
 }
@@ -336,6 +340,7 @@ void document_json_init(DocumentJson *d) {
   som_map_init(&d->headlines);
   som_map_init(&d->code_specs);
   som_map_init(&d->units);
+  som_map_init(&d->changes);
 }
 
 void document_json_free(DocumentJson *d) {
@@ -354,6 +359,7 @@ void document_json_free(DocumentJson *d) {
   som_map_free(&d->headlines);
   som_map_free(&d->code_specs);
   som_map_free(&d->units);
+  som_map_free(&d->changes);
   document_json_init(d);
 }
 
@@ -449,6 +455,31 @@ void document_json_from_json(const SomJson *v, DocumentJson *out) {
       const char *s = som_json_as_str(m->value);
       if (s != NULL) {
         som_map_set(&out->units, m->key, s);
+      }
+    }
+  }
+
+  const SomJson *changes = som_json_get(v, "changes");
+  if (changes != NULL && changes->type == SOM_JSON_OBJECT) {
+    for (size_t i = 0; i < changes->as.object.len; i++) {
+      const SomJsonMember *m = &changes->as.object.members[i];
+      if (m->value != NULL && m->value->type == SOM_JSON_ARRAY) {
+        if (m->value->as.array.len == 0)
+          continue;
+        SomStrList items;
+        som_strlist_init(&items);
+        for (size_t k = 0; k < m->value->as.array.len; k++) {
+          const char *x = som_json_as_str(m->value->as.array.items[k]);
+          som_strlist_push_copy(&items, x != NULL ? x : "");
+        }
+        char *joined = spec_join_changes(&items);
+        som_map_set(&out->changes, m->key, joined);
+        free(joined);
+        som_strlist_free(&items);
+      } else {
+        const char *x = som_json_as_str(m->value);
+        if (x != NULL && x[0] != '\0')
+          som_map_set(&out->changes, m->key, x);
       }
     }
   }
@@ -614,6 +645,7 @@ char *document_json_to_canonical_json(const DocumentJson *d) {
     if (!first) {
       som_buf_putc(&b, ',');
     }
+    first = 0;
     som_buf_puts(&b, "\"units\":{");
     for (size_t i = 0; i < d->units.len; i++) {
       if (i > 0) {
@@ -626,6 +658,34 @@ char *document_json_to_canonical_json(const DocumentJson *d) {
       som_buf_puts(&b, val);
       free(k);
       free(val);
+    }
+    som_buf_putc(&b, '}');
+  }
+
+  if (d->changes.len > 0) {
+    if (!first) {
+      som_buf_putc(&b, ',');
+    }
+    som_buf_puts(&b, "\"changes\":{");
+    for (size_t i = 0; i < d->changes.len; i++) {
+      if (i > 0) {
+        som_buf_putc(&b, ',');
+      }
+      char *k = som_json_encode_str(d->changes.entries[i].key);
+      som_buf_puts(&b, k);
+      som_buf_puts(&b, ":[");
+      free(k);
+      SomStrList items;
+      spec_split_changes(d->changes.entries[i].val, &items);
+      for (size_t x = 0; x < items.len; x++) {
+        if (x > 0)
+          som_buf_putc(&b, ',');
+        char *val = som_json_encode_str(items.items[x]);
+        som_buf_puts(&b, val);
+        free(val);
+      }
+      som_strlist_free(&items);
+      som_buf_putc(&b, ']');
     }
     som_buf_putc(&b, '}');
   }
@@ -651,6 +711,8 @@ void spec_document_init(SpecDocument *d) {
   som_map_init(&d->headline);
   som_map_init(&d->code_spec);
   som_map_init(&d->units);
+  som_map_init(&d->changes);
+  d->embedded_binding = NULL;
   d->model_version = NULL;
   d->value_index = NULL;
 }
@@ -673,6 +735,8 @@ void spec_document_free(SpecDocument *d) {
   som_map_free(&d->headline);
   som_map_free(&d->code_spec);
   som_map_free(&d->units);
+  som_map_free(&d->changes);
+  spec_embedded_binding_release(d->embedded_binding);
   free(d->model_version);
   spec_document_init(d);
 }
@@ -692,6 +756,94 @@ int spec_document_has_content(const SpecDocument *d, const char *path) {
 
 void spec_document_set_content(SpecDocument *d, const char *path,
                                const char *value) {
+  (void)spec_document_try_set_content(d, path, value, NULL);
+}
+
+int spec_document_try_set_content(SpecDocument *d, const char *path,
+                                  const char *value, SpecEmbeddedError *err) {
+  if (value != NULL && value[0] != '\0' && d->embedded_binding != NULL &&
+      spec_embedded_binding_has_content_at(d->embedded_binding, path)) {
+    char *canonical =
+        spec_embedded_binding_canonical(d->embedded_binding, d, path, value,
+                                        err);
+    if (canonical == NULL)
+      return 0;
+    spec_document_set_content_raw(d, path, canonical);
+    free(canonical);
+    return 1;
+  }
+  spec_document_set_content_raw(d, path, value);
+  return 1;
+}
+
+SpecEmbeddedBinding *spec_document_embedded_binding(const SpecDocument *d) {
+  return d->embedded_binding;
+}
+
+void spec_document_set_embedded_binding(SpecDocument *d,
+                                        SpecEmbeddedBinding *binding) {
+  if (binding != NULL)
+    spec_embedded_binding_retain(binding);
+  spec_embedded_binding_release(d->embedded_binding);
+  d->embedded_binding = binding;
+}
+
+/* --- heading change ids (SOM §11.2 `changes`) --- */
+
+void spec_split_changes(const char *text, SomStrList *out) {
+  som_strlist_init(out);
+  const char *from = text;
+  for (;;) {
+    const char *comma = strchr(from, ',');
+    if (comma == NULL) {
+      som_strlist_push_copy(out, from);
+      return;
+    }
+    som_strlist_push(out, som_strdup_n(from, (size_t)(comma - from)));
+    from = comma + 1;
+  }
+}
+
+char *spec_join_changes(const SomStrList *items) {
+  return som_strlist_join(items, ",");
+}
+
+int spec_document_changes(const SpecDocument *d, const char *path,
+                          SomStrList *out) {
+  const char *text = som_map_get(&d->changes, path);
+  if (text == NULL) {
+    som_strlist_init(out);
+    return 0;
+  }
+  spec_split_changes(text, out);
+  return 1;
+}
+
+const char *spec_document_changes_text(const SpecDocument *d,
+                                       const char *path) {
+  return som_map_get(&d->changes, path);
+}
+
+void spec_document_set_changes(SpecDocument *d, const char *path,
+                               const SomStrList *items) {
+  drop_value_index(d);
+  if (items == NULL || items->len == 0) {
+    som_map_remove(&d->changes, path);
+    return;
+  }
+  char *joined = spec_join_changes(items);
+  som_map_set(&d->changes, path, joined);
+  free(joined);
+}
+
+void spec_document_changes_paths(const SpecDocument *d, SomStrList *out) {
+  som_strlist_init(out);
+  for (size_t i = 0; i < d->changes.len; i++)
+    som_strlist_push_copy(out, d->changes.entries[i].key);
+}
+
+void spec_document_set_content_raw(SpecDocument *d, const char *path,
+                                   const char *value) {
   drop_value_index(d);
   if (value == NULL || value[0] == '\0') {
     som_map_remove(&d->content, path);
@@ -949,6 +1101,17 @@ static void purge_under(SpecDocument *d, const char *prefix) {
       i++;
     }
   }
+  for (size_t i = 0; i < d->changes.len;) {
+    if (is_under(d->changes.entries[i].key, prefix)) {
+      free(d->changes.entries[i].key);
+      free(d->changes.entries[i].val);
+      memmove(&d->changes.entries[i], &d->changes.entries[i + 1],
+              (d->changes.len - i - 1) * sizeof(SomMapEntry));
+      d->changes.len--;
+    } else {
+      i++;
+    }
+  }
 }
 
 void spec_document_remove_values_under(SpecDocument *d, const char *prefix) {
@@ -1055,7 +1218,8 @@ void spec_document_units_paths(const SpecDocument *d, SomStrList *out) {
 
 int spec_document_is_empty(const SpecDocument *d) {
   return d->content.len == 0 && d->forms_len == 0 && d->list_items_len == 0 &&
-         d->headline.len == 0 && d->code_spec.len == 0 && d->units.len == 0;
+         d->headline.len == 0 && d->code_spec.len == 0 && d->units.len == 0 &&
+         d->changes.len == 0;
 }
 
 int spec_document_has_values_under(const SpecDocument *d, const char *prefix) {
@@ -1153,6 +1317,10 @@ void spec_document_to_json(const SpecDocument *d, DocumentJson *out) {
   for (size_t i = 0; i < d->units.len; i++) {
     som_map_set(&out->units, d->units.entries[i].key, d->units.entries[i].val);
   }
+  for (size_t i = 0; i < d->changes.len; i++) {
+    som_map_set(&out->changes, d->changes.entries[i].key,
+                d->changes.entries[i].val);
+  }
 }
 
 void spec_document_load_json(SpecDocument *d, const DocumentJson *j) {
@@ -1174,6 +1342,7 @@ void spec_document_load_json(SpecDocument *d, const DocumentJson *j) {
   som_map_clear(&d->headline);
   som_map_clear(&d->code_spec);
   som_map_clear(&d->units);
+  som_map_clear(&d->changes);
 
   for (size_t i = 0; i < j->content.len; i++) {
     som_map_set(&d->content, j->content.entries[i].key,
@@ -1226,6 +1395,13 @@ void spec_document_load_json(SpecDocument *d, const DocumentJson *j) {
       continue; /* skip empty values (SOM §11.2) */
     }
     som_map_set(&d->units, j->units.entries[i].key, j->units.entries[i].val);
+  }
+  for (size_t i = 0; i < j->changes.len; i++) {
+    if (j->changes.entries[i].val[0] == '\0') {
+      continue;
+    }
+    som_map_set(&d->changes, j->changes.entries[i].key,
+                j->changes.entries[i].val);
   }
 }
 
@@ -1549,6 +1725,7 @@ int spec_document_move_list_item(SpecDocument *d, const SpecModel *model,
   rekey_map(&d->headline, rf, rt);
   rekey_map(&d->code_spec, rf, rt);
   rekey_map(&d->units, rf, rt);
+  rekey_map(&d->changes, rf, rt);
   rekey_map(&d->item_section_id, rf, rt);
   for (size_t i = 0; i < out->pinned_paths.len; i++) {
     char *k = spec_rekey_path(out->pinned_paths.items[i], rf, rt);
@@ -1648,6 +1825,11 @@ SpecDocument *spec_document_from_yaml(const char *yaml, const SomMetaTree *tree,
   }
   SpecDocument *d = (SpecDocument *)malloc(sizeof(SpecDocument));
   *d = decoded.document; /* move the decoded document (model version stamped) */
+  if (spec_tree_has_embedded(tree)) {
+    SpecEmbeddedBinding *b = spec_embedded_binding_of_tree(tree, NULL);
+    spec_document_set_embedded_binding(d, b);
+    spec_embedded_binding_release(b);
+  }
   yaml_value_free(decoded.review);
   free(decoded.model_version);
   return d;

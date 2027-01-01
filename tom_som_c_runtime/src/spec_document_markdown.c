@@ -9,6 +9,7 @@
  * deeper again. The container carries no body of its own; item identity is
  * purely positional. */
 #include "spec_document_markdown.h"
+#include "spec_embedded_api.h"
 #include "spec_document_markdown_internal.h"
 
 #include <ctype.h>
@@ -322,6 +323,10 @@ char *spec_markdown_code_spec_of(const char *region) {
  * codeSpec value is not read as the key. */
 char *spec_markdown_units_of(const char *region) {
   return md_key_value_of(region, "units=", true);
+}
+
+char *spec_markdown_changes_of(const char *region) {
+  return md_key_value_of(region, "changes=", true);
 }
 
 /* mdFenceOpenRE = "^ {0,3}(`{3,}|~{3,})" — writes the run char and length. */
@@ -682,6 +687,26 @@ char *spec_markdown_form_label(const char *field_name) {
 /* Codec object                                                              */
 /* ======================================================================== */
 
+/* The codec of the export or parse in progress (the innermost), or NULL. */
+static MdCodec *g_md_active = NULL;
+
+/* Whether the value at `path` is an embedded member (SOM §11.3 rule 7) of the
+ * model the codec in progress reads; cached per path. */
+static int md_is_embedded_path(const char *path) {
+  MdCodec *c = g_md_active;
+  if (c == NULL)
+    return 0;
+  const char *known = som_map_get(&c->embedded_paths, path);
+  if (known != NULL)
+    return known[0] == '1';
+  SpecEmbeddedContent def;
+  int is = spec_embedded_content_at(c->model, path, &def);
+  if (is)
+    spec_embedded_content_free(&def);
+  som_map_set(&c->embedded_paths, path, is ? "1" : "0");
+  return is;
+}
+
 static void codec_init(MdCodec *c, const SpecModel *model,
                        const SpecDocument *document) {
   c->model = model;
@@ -698,6 +723,7 @@ static void codec_init(MdCodec *c, const SpecModel *model,
   som_strlist_init(&c->form_paths);
   som_strlist_init(&c->list_paths);
   som_strlist_init(&c->units_paths);
+  som_strlist_init(&c->changes_paths);
   som_strlist_init(&c->headline_paths);
   c->reach = NULL;
   c->reach_len = 0;
@@ -713,6 +739,9 @@ static void codec_init(MdCodec *c, const SpecModel *model,
   c->sync_ok = 0;
   memset(&c->sync_set, 0, sizeof(c->sync_set));
   c->empty_document = NULL;
+  som_map_init(&c->embedded_paths);
+  c->previous_active = g_md_active;
+  g_md_active = c;
 }
 
 static void codec_free(MdCodec *c) {
@@ -725,7 +754,10 @@ static void codec_free(MdCodec *c) {
   som_strlist_free(&c->form_paths);
   som_strlist_free(&c->list_paths);
   som_strlist_free(&c->units_paths);
+  som_strlist_free(&c->changes_paths);
   som_strlist_free(&c->headline_paths);
+  som_map_free(&c->embedded_paths);
+  g_md_active = (MdCodec *)c->previous_active;
   for (size_t i = 0; i < c->reach_len; i++) {
     free(c->reach[i].root_type);
     som_map_free(&c->reach[i].names);
@@ -991,6 +1023,15 @@ static void md_write_heading(MdCodec *c, SomBuf *b, int depth, const char *id,
     som_buf_puts(b, units);
     som_buf_putc(b, '"');
   }
+  /* SOM §11.2: the heading change ids follow codeSpec and units. */
+  const char *changes = c->document != NULL
+                            ? spec_document_changes_text(c->document, path)
+                            : NULL;
+  if (changes != NULL) {
+    som_buf_puts(b, " changes=\"");
+    som_buf_puts(b, changes);
+    som_buf_putc(b, '"');
+  }
   som_buf_puts(b, "--> ");
   /* Reading view (DI-3): the section id as an HTML anchor after the id
    * comment and its keys, qualified below a list item or a `@SameAs` copy
@@ -1059,9 +1100,15 @@ static int md_forced(MdCodec *c, const char *path) {
  * parser's layout matchers below. */
 static int match_layout_header_shaped(const char *line);
 
-static int prepare_value(const char *value, const char *path, char **out,
+static int prepare_value(const char *given, const char *path, char **out,
                          char **err) {
+  /* An embedded member's YAML is the one fenced `yaml` block of its section
+   * (SOM §11.3 rule 7), passed through verbatim. */
+  char *fenced =
+      md_is_embedded_path(path) ? spec_embedded_yaml_fence(given) : NULL;
+  const char *value = fenced != NULL ? fenced : given;
   char *trimmed = strip_outer_newlines(value);
+  free(fenced);
   LineVec lines;
   split_lines(trimmed, &lines);
   free(trimmed);
@@ -1552,7 +1599,8 @@ static int md_has_under(const SomStrList *keys, const char *prefix,
 static int md_has_keys(MdCodec *c, const char *path) {
   const char *cs = spec_document_code_spec(c->document, path);
   const char *u = spec_document_units(c->document, path);
-  return (cs != NULL && cs[0] != '\0') || (u != NULL && u[0] != '\0');
+  return (cs != NULL && cs[0] != '\0') || (u != NULL && u[0] != '\0') ||
+         spec_document_changes_text(c->document, path) != NULL;
 }
 
 /* Whether the item at `item_path` holds values only in its form at
@@ -1567,6 +1615,8 @@ static int md_is_form_only_item(MdCodec *c, const SomMetaNode *form,
   if (md_has_under(&c->list_paths, item_path, NULL))
     return 0;
   if (md_has_under(&c->units_paths, item_path, NULL))
+    return 0;
+  if (md_has_under(&c->changes_paths, item_path, NULL))
     return 0;
   if (md_has_under(&c->form_paths, item_path, form_path))
     return 0;
@@ -1684,6 +1734,7 @@ static int md_write_reference_line(MdCodec *c, SomBuf *b,
     if (ok && (md_has_under(&c->content_paths, item_path, NULL) ||
                md_has_under(&c->list_paths, item_path, NULL) ||
                md_has_under(&c->units_paths, item_path, NULL) ||
+               md_has_under(&c->changes_paths, item_path, NULL) ||
                md_has_under(&c->headline_paths, item_path, NULL) ||
                md_has_under(&c->form_paths, item_path, ref_path) ||
                md_has_keys(c, item_path) || md_has_keys(c, ref_path))) {
@@ -2569,8 +2620,10 @@ static char *export_root_impl(MdCodec *c, const SpecRoot *root, char **err) {
   som_strlist_free(&c->form_paths);
   som_strlist_free(&c->list_paths);
   som_strlist_free(&c->units_paths);
+  som_strlist_free(&c->changes_paths);
   som_strlist_free(&c->headline_paths);
   spec_document_content_paths(c->document, &c->content_paths);
+  spec_document_changes_paths(c->document, &c->changes_paths);
   spec_document_form_paths(c->document, &c->form_paths);
   spec_document_list_paths(c->document, &c->list_paths);
   spec_document_units_paths(c->document, &c->units_paths);
@@ -2889,6 +2942,9 @@ typedef struct {
    * `parser_open_heading` for the duration of that call; NULL otherwise. It is
    * staged wherever that heading's codeSpec is staged. */
   const char *heading_units;
+  /* The `changes="…"` value (SOM §11.2) of the heading being opened, as
+   * written, borrowed like `heading_units`; NULL or "" otherwise. */
+  const char *heading_changes;
   /* The fields given so far per form ("<form path>\x1f<field>"), for the
    * given-twice rule (SOM §11.4). */
   SomMap given;
@@ -5531,6 +5587,10 @@ static char *parser_open_item(MdParser *p, int level, const char *list_path,
   if (p->heading_units != NULL && p->heading_units[0] != '\0') {
     som_map_set(&p->staged.units, item_path, p->heading_units);
   }
+  /* SOM §11.2: `changes` is staged exactly like units. */
+  if (p->heading_changes != NULL && p->heading_changes[0] != '\0') {
+    som_map_set(&p->staged.changes, item_path, p->heading_changes);
+  }
   free(num);
   if (push) {
     parser_push_frame(p, level, list_node->element_node, som_strdup(item_path),
@@ -5709,8 +5769,12 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
   char *code_spec = spec_markdown_code_spec_of(region);
   /* SOM §11.2: the same region may carry the section's `units`. */
   char *units = spec_markdown_units_of(region);
+  /* SOM §11.2: and the heading change ids, staged with the path the heading
+   * opens. */
+  char *changes = spec_markdown_changes_of(region);
   free(region);
   p->heading_units = units;
+  p->heading_changes = changes;
 
   if (p->stack_len == 0) {
     parser_open_root(p, level, id, title, code_spec, line);
@@ -5719,6 +5783,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
     free(code_spec);
     p->heading_units = NULL;
     free(units);
+    p->heading_changes = NULL;
+    free(changes);
     return;
   }
 
@@ -5732,6 +5798,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
     free(code_spec);
     p->heading_units = NULL;
     free(units);
+    p->heading_changes = NULL;
+    free(changes);
     return;
   }
   const SomMetaNode *p_node = parent->node;
@@ -5745,6 +5813,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
     free(code_spec);
     p->heading_units = NULL;
     free(units);
+    p->heading_changes = NULL;
+    free(changes);
     return;
   }
 
@@ -5770,6 +5840,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
     free(code_spec);
     p->heading_units = NULL;
     free(units);
+    p->heading_changes = NULL;
+    free(changes);
     return;
   }
 
@@ -5816,6 +5888,10 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
       if (p->heading_units != NULL && p->heading_units[0] != '\0') {
         som_map_set(&p->staged.units, path, p->heading_units);
       }
+      /* SOM §11.2: `changes` is staged exactly like units. */
+      if (p->heading_changes != NULL && p->heading_changes[0] != '\0') {
+        som_map_set(&p->staged.changes, path, p->heading_changes);
+      }
       parser_push_frame(p, level, en, path, line, 0);
       p->stack[p->stack_len - 1].anchor_scope = scope;
       p->stack[p->stack_len - 1].anchor_section = section;
@@ -5831,6 +5907,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
     free(code_spec);
     p->heading_units = NULL;
     free(units);
+    p->heading_changes = NULL;
+    free(changes);
     return;
   }
 
@@ -5850,6 +5928,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
   free(code_spec);
   p->heading_units = NULL;
   free(units);
+    p->heading_changes = NULL;
+    free(changes);
 }
 
 static void parser_open_root(MdParser *p, int level, const char *id,
@@ -5885,6 +5965,10 @@ static void parser_open_root(MdParser *p, int level, const char *id,
       /* SOM §11.2: `units` is staged exactly like codeSpec. */
       if (p->heading_units != NULL && p->heading_units[0] != '\0') {
         som_map_set(&p->staged.units, seg, p->heading_units);
+      }
+      /* SOM §11.2: `changes` is staged exactly like units. */
+      if (p->heading_changes != NULL && p->heading_changes[0] != '\0') {
+        som_map_set(&p->staged.changes, seg, p->heading_changes);
       }
       parser_push_frame(p, level, tree->root, som_strdup(seg), line, 0);
       p->stack[p->stack_len - 1].anchor_section = som_strdup(seg);
@@ -5962,6 +6046,7 @@ void spec_markdown_parse(const SpecModel *model, const char *text,
   spec_markdown_fence_init(&p.fence);
   p.current_form_idx = 0;
   p.heading_units = NULL;
+  p.heading_changes = NULL;
   som_map_init(&p.given);
   p.src = NULL;
   p.all_blocks = NULL;
@@ -6055,7 +6140,14 @@ void spec_markdown_parse(const SpecModel *model, const char *text,
     SpecReflection refl = spec_reflection_make(model);
     for (size_t i = 0; i < p.staged.content.len; i++) {
       SomMapEntry *e = &p.staged.content.entries[i];
-      if (spec_value_is_markdown(&refl, e->key, NULL)) {
+      /* An embedded member stores the inner text of its one fenced `yaml`
+       * block; text that is not one such block is kept as written (SOM §11.3
+       * rule 7), for the validators to report. */
+      if (md_is_embedded_path(e->key)) {
+        char *v = spec_embedded_text_of_rendition(e->val);
+        free(e->val);
+        e->val = v;
+      } else if (spec_value_is_markdown(&refl, e->key, NULL)) {
         char *v = spec_normalize_value_markdown(e->val);
         free(e->val);
         e->val = v;
@@ -6301,6 +6393,7 @@ int spec_document_apply_markdown_result(SpecDocument *doc,
   map_merge(&held.headlines, &staged->headlines);
   map_merge(&held.code_specs, &staged->code_specs);
   map_merge(&held.units, &staged->units);
+  map_merge(&held.changes, &staged->changes);
   spec_document_load_json(doc, &held);
   document_json_free(&held);
   return 0;

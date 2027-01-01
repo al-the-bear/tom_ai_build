@@ -462,8 +462,13 @@ static YamlValue *parse_sequence(YamlReader *r, size_t indent) {
      * following lines indented to the same column. Rewrite the dash marker to
      * spaces so the line reads as a plain mapping entry, then parse a mapping
      * at indent+2 (which also consumes the continuation lines). */
+    /* Only a colon followed by a space (or ending the item) makes it one: a
+     * plain scalar such as `1.0.1:CHI-ITEM-4` holds a colon too. */
+    long colon = item_text[0] == '\0' ? -1 : find_colon(item_text);
+    int is_map_entry =
+        colon >= 0 && (item_text[colon + 1] == '\0' || item_text[colon + 1] == ' ');
     if (item_text[0] != '\0' && item_text[0] != '|' && item_text[0] != '>' &&
-        find_colon(item_text) >= 0) {
+        is_map_entry) {
       char *mutable_line = r->lines.items[i];
       mutable_line[indent] = ' ';
       mutable_line[indent + 1] = ' ';

@@ -44,6 +44,7 @@
 
 #include "som_util.h"
 #include "spec_document.h"
+#include "spec_json_schema.h"
 #include "spec_meta.h"
 #include "spec_model.h"
 #include "yaml.h"
@@ -110,6 +111,19 @@ char *encode_yaml_with_review(const SpecDocument *document,
                               const char *model_version,
                               const YamlValue *review, char **err);
 
+/* `encode_yaml_with_review` with the resolver that finds an embedded member's
+ * schema (NULL: the bundled copies). An embedded member (SOM §12.3 rule 8) is
+ * written as the YAML list or mapping itself, canonically (keys in its
+ * schema's order); stored text that does not parse as YAML cannot be written
+ * as structure and fails. A section's heading change ids (SOM §11.2) are
+ * written as the literal `changes` key, a block YAML list right after `units`
+ * (SOM §12.3 rule 6). `schemas` is borrowed. */
+char *encode_yaml_with_schemas(const SpecDocument *document,
+                               const SomMetaTree *tree,
+                               const char *model_version,
+                               const YamlValue *review,
+                               SpecSchemaResolver *schemas, char **err);
+
 /* Writes `review` (a YAML_MAP) as the `review:` pass, passed through without
  * interpretation: entries sorted by path (byte order, JSON-quoted keys at
  * indent 2), each entry's fields sorted by name (plain keys,
@@ -157,6 +171,15 @@ YamlValue *spec_yaml_rekey_review(const YamlValue *review,
  * decodes as an empty document. */
 int decode_yaml(const char *yaml_text, const SomMetaTree *tree,
                 SpecYamlContents *out, char **err);
+
+/* `decode_yaml` with the resolver that finds an embedded member's schema
+ * (NULL: the bundled copies): an embedded member's node (SOM §12.3 rule 8) is
+ * read as its value and stored as its canonical YAML text, keys in its
+ * schema's order; a `changes` key holds a section's heading change ids.
+ * `schemas` is borrowed. */
+int decode_yaml_with_schemas(const char *yaml_text, const SomMetaTree *tree,
+                             SpecSchemaResolver *schemas,
+                             SpecYamlContents *out, char **err);
 
 /* ---- shared scalar machinery (public for the review-pass writer) ---- */
 

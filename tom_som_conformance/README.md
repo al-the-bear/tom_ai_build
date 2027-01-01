@@ -1023,13 +1023,11 @@ runs do.
 
 [`corpus/embedded_cases.json`](corpus/embedded_cases.json) pins embedded
 sections: a member annotated `@ContentType('Embedded', …)` holding a YAML
-value checked against a JSON Schema (the release document's `DEPCH`). The Dart
-and TypeScript runtimes replay every case. The other seven replay its DocSpecs
-side — the kinds `parse`, `check`, `resolve`, `docspecs` and `docspecsSchema`
-— and skip the rest with a printed reason: the document API's kinds (`SOM
-embedded API: 14_rcy2`) and the cases whose schema only the bundled copies
-hold (`bundled schema copies: 14_rcy2`), until
-`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports them.
+value checked against a JSON Schema (the release document's `DEPCH`). Every
+runtime replays every case, the DocSpecs side — the kinds `parse`, `check`,
+`resolve`, `docspecs` and `docspecsSchema` — and the document API's kinds
+alike, each writing `golden/embedded/<language>.log` byte-identical to
+`dart.log`.
 The parity table of `tom_som_dart_runtime`'s `conformance:` section lists the
 file in one place, so a gate over it requires the Dart and TypeScript runners;
 a mutation of a DocSpecs-side case names the nine with `--runner`.
@@ -1109,10 +1107,10 @@ The bundled schemas come from one source:
 [`tool/bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart)
 reads the published files of `tom_binaries/schemas` (`change-report` 1.0 and
 1.1, `dependency-change` and `todo` 1.0 to 1.4) and writes the copies of the
-Dart, TypeScript, JavaScript, Python, Java, C++, Go and Rust runtimes
+Dart, TypeScript, JavaScript, Python, Java, C++, C, Go and Rust runtimes
 (`spec_bundled_schemas.g.dart`, `.ts`, `.js`, `.py`, `SpecBundledSchemas.java`,
-`spec_bundled_schemas.cpp`, `spec_bundled_schemas.go`,
-`spec_bundled_schemas.rs`);
+`spec_bundled_schemas.cpp`, `spec_bundled_schemas.c`,
+`spec_bundled_schemas.go`, `spec_bundled_schemas.rs`);
 a Dart test holds each bundled text byte-equal to its published file. The
 `todo` and `dependency-change` 1.4 are 1.3 with the todo id pattern written
 without a regex lookahead, which the engines of Go, Rust and C lack; the cases

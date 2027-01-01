@@ -5,6 +5,7 @@
  * text of a value is never held across a write to the document it came
  * from. */
 #include "spec_review_merge.h"
+#include "spec_embedded_api.h"
 
 #include <stdarg.h>
 #include <stdint.h>
@@ -813,7 +814,8 @@ static char *apply_votes(const char *text, const SpecReviewMarks *base_marks,
     SomStrList agent;
     som_strlist_init(&agent);
     som_strlist_push_copy(&agent, "agent");
-    const SomStrList *authors = m->end > m->body_end ? &m->authors : &agent;
+    const SomStrList *authors =
+        m->attribution_end > m->body_end ? &m->authors : &agent;
     SpecMarkVote *merged =
         malloc((m->votes_len + cast_len + 1) * sizeof(SpecMarkVote));
     size_t merged_len = 0;
@@ -1933,6 +1935,8 @@ static int check_structure(const SpecDocument *doc, const char *what,
     som_strlist_push_copy(&paths, json.code_specs.entries[i].key);
   for (size_t i = 0; i < json.units.len; i++)
     som_strlist_push_copy(&paths, json.units.entries[i].key);
+  for (size_t i = 0; i < json.changes.len; i++)
+    som_strlist_push_copy(&paths, json.changes.entries[i].key);
   for (size_t i = 0; i < json.lists_len; i++) {
     som_strlist_push_copy(&paths, json.lists[i].key);
     for (size_t k = 0; k < json.lists[i].items.len; k++) {
@@ -2274,6 +2278,14 @@ static void copy_item(const SpecDocument *src, const char *from,
     char *text = is_text_value(refl, paths.items[i], NULL)
                      ? as_insertion(value, members)
                      : som_strdup(value);
+    /* An embedded member's YAML is kept canonical when it still reads (SOM
+     * §11.3 rule 7); merged review text that does not is kept as written. */
+    char *embedded = spec_embedded_canonical_text(refl->model, paths.items[i],
+                                                  text, NULL);
+    if (embedded != NULL) {
+      free(text);
+      text = embedded;
+    }
     spec_document_set_content(dst, target, text);
     free(text);
     free(target);
@@ -2326,6 +2338,18 @@ static void copy_item(const SpecDocument *src, const char *from,
     char *target = remap_path(&moved, paths.items[i]);
     spec_document_set_units(dst, target,
                             spec_document_units(src, paths.items[i]));
+    free(target);
+  }
+  som_strlist_free(&paths);
+  spec_document_changes_paths(src, &paths);
+  for (size_t i = 0; i < paths.len; i++) {
+    if (!under(paths.items[i], from))
+      continue;
+    char *target = remap_path(&moved, paths.items[i]);
+    SomStrList items;
+    spec_document_changes(src, paths.items[i], &items);
+    spec_document_set_changes(dst, target, &items);
+    som_strlist_free(&items);
     free(target);
   }
   som_strlist_free(&paths);

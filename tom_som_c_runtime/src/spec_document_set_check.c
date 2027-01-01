@@ -10,6 +10,7 @@
 
 #include "spec_derive_fields.h"
 #include "spec_document_set_internal.h"
+#include "spec_embedded_api.h"
 #include "spec_links_validator.h"
 #include "spec_prose_references_internal.h"
 #include "spec_reference_declarations_internal.h"
@@ -4063,16 +4064,16 @@ char *spec_rename_change_to_json(const SpecRenameChange *c) {
   jstr(&b, c->document);
   jkey(&b, &first, "path");
   jstr(&b, c->path);
+  if (has_text(c->field)) {
+    jkey(&b, &first, "field");
+    jstr(&b, c->field);
+  }
   jkey(&b, &first, "kind");
   jstr(&b, c->kind);
   jkey(&b, &first, "old");
   jstr(&b, c->old_value);
   jkey(&b, &first, "new");
   jstr(&b, c->new_value);
-  if (has_text(c->field)) {
-    jkey(&b, &first, "field");
-    jstr(&b, c->field);
-  }
   som_buf_putc(&b, '}');
   return som_buf_take(&b);
 }
@@ -4217,6 +4218,13 @@ int spec_rename_id(SpecDocumentSet *set, const char *from, const char *to,
           som_strdup(or_empty(spec_document_content(doc, paths.items[i])));
       char *n = replace_token(v, from, to);
       if (n != NULL) {
+        /* An embedded member's YAML is kept canonical (SOM §11.3 rule 7). */
+        char *canonical =
+            spec_embedded_canonical_text(set->model, paths.items[i], n, NULL);
+        if (canonical != NULL) {
+          free(n);
+          n = canonical;
+        }
         spec_document_set_content(doc, paths.items[i], n);
         rename_push(out, name, paths.items[i], "value", v, n, "");
         free(n);

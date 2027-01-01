@@ -54,6 +54,9 @@ typedef struct {
 typedef struct {
   size_t start, end, body_start, body_end;
   long sep; /* `~>` of a substitution, -1 otherwise */
+  /* After a release change mark's tokens (SOM §11.9.3), which go with it;
+   * `end` for every other mark. */
+  size_t token_end;
 } MarkAt;
 
 /* An ordered map of finding keys to the paths they concern (`Map<string,

@@ -1,6 +1,7 @@
 /* spec_prefill — see include/spec_prefill.h. A port of the Rust
  * `spec_prefill.rs`. */
 #include "spec_prefill.h"
+#include "spec_change_marks.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -272,9 +273,127 @@ static int copy_side(SpecSetCheck *c, const SpecDocument *bp,
   return wrote;
 }
 
+
+/* The release views of the documents of `set` (heap documents, by the set's
+ * names) and a set of them; 0 when the views do not make a set. */
+static int release_views(const SpecDocumentSet *set, SomStrList *names,
+                         SpecDocument ***befores, SpecDocumentSet *views) {
+  spec_document_set_names(set, names);
+  *befores = calloc(names->len + 1, sizeof(SpecDocument *));
+  SpecNamedDocument *named = calloc(names->len + 1, sizeof(SpecNamedDocument));
+  for (size_t i = 0; i < names->len; i++) {
+    (*befores)[i] = spec_release_view(spec_document_set_get(set, names->items[i]),
+                                      set->model, NULL);
+    named[i].name = names->items[i];
+    named[i].document = (*befores)[i];
+  }
+  SpecDocumentSetError se;
+  spec_document_set_error_init(&se);
+  int ok = spec_document_set_new(set->model, named, names->len, views, &se);
+  spec_document_set_error_free(&se);
+  free(named);
+  return ok;
+}
+
+static void release_views_free(SomStrList *names, SpecDocument **befores) {
+  for (size_t i = 0; i < names->len; i++) {
+    spec_document_free(befores[i]);
+    free(befores[i]);
+  }
+  free(befores);
+  som_strlist_free(names);
+}
+
+static const SpecDocument *before_of(const SomStrList *names,
+                                     SpecDocument **befores, const char *name) {
+  for (size_t i = 0; i < names->len; i++) {
+    if (strcmp(names->items[i], name) == 0)
+      return befores[i];
+  }
+  return NULL;
+}
+
+/* Adopts `after` (written on `view`) into `target` for `context`. */
+static void adopt_into(SpecDocument *target, const SpecChangeContext *context,
+                       const SpecModel *model, const SpecDocument *after,
+                       const SpecDocument *view, const SomMap *renamed) {
+  SpecChangeWriter *w =
+      spec_change_writer_new(target, context, model, NULL, NULL, NULL, NULL);
+  if (w == NULL)
+    return;
+  SomStrList from, to;
+  som_strlist_init(&from);
+  som_strlist_init(&to);
+  for (size_t i = 0; renamed != NULL && i < renamed->len; i++) {
+    som_strlist_push_copy(&from, renamed->entries[i].key);
+    som_strlist_push_copy(&to, renamed->entries[i].val);
+  }
+  spec_change_writer_adopt(w, after, view, &from, &to, NULL);
+  som_strlist_free(&from);
+  som_strlist_free(&to);
+  spec_change_writer_free(w);
+}
+
+/* spec_prefill with SpecPrefillOptions.changes: the release write path. */
+static int prefill_in_release(SpecDocumentSet *set, const char *root_type,
+                              const SpecPrefillOptions *options,
+                              SpecPrefillResult *out, SpecPrefillError *err) {
+  SomStrList names;
+  SpecDocument **befores;
+  SpecDocumentSet views;
+  if (!release_views(set, &names, &befores, &views)) {
+    release_views_free(&names, befores);
+    if (err != NULL) {
+      spec_prefill_error_free(err);
+      err->code = SPEC_PREFILL_ERROR_NO_BLUEPRINT;
+      err->message = som_strdup("the set holds no Blueprint");
+    }
+    return 0;
+  }
+  SpecPrefillOptions plain = *options;
+  plain.changes = NULL;
+  int ok = spec_prefill(&views, root_type, &plain, out, err);
+  SpecDocument *target = NULL;
+  if (ok && out->created) {
+    SpecDocument created, empty;
+    spec_document_init(&created);
+    spec_document_init(&empty);
+    adopt_into(&created, options->changes, set->model, &out->document, &empty,
+               NULL);
+    SpecDocumentSetError se;
+    spec_document_set_error_init(&se);
+    spec_document_set_put(set, out->name, &created, &se);
+    spec_document_set_error_free(&se);
+    spec_document_free(&created);
+    spec_document_free(&empty);
+    target = spec_document_set_get_mut(set, out->name);
+  } else if (ok) {
+    target = spec_document_set_get_mut(set, out->name);
+    if (target != NULL) {
+      const SpecDocument *before = before_of(&names, befores, out->name);
+      SpecDocument empty;
+      spec_document_init(&empty);
+      adopt_into(target, options->changes, set->model, &out->document,
+                 before != NULL ? before : &empty, &out->derived.renamed);
+      spec_document_free(&empty);
+    }
+  }
+  if (target != NULL) {
+    spec_validation_errors_free(&out->findings);
+    validate_document(set->model, target, &out->findings);
+    spec_document_free(&out->document);
+    spec_document_copy(&out->document, target);
+  }
+  spec_document_set_free(&views);
+  release_views_free(&names, befores);
+  return ok;
+}
+
 int spec_prefill(SpecDocumentSet *set, const char *root_type,
                  const SpecPrefillOptions *options, SpecPrefillResult *out,
                  SpecPrefillError *err) {
+  if (options != NULL && options->changes != NULL)
+    return prefill_in_release(set, root_type, options, out, err);
   memset(out, 0, sizeof(*out));
   spec_document_init(&out->document);
   som_strlist_init(&out->filled_pairs);

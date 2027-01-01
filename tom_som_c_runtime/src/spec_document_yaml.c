@@ -1,6 +1,8 @@
 /* spec_document_yaml — implementation. See spec_document_yaml.h; a faithful
  * port of the Go `spec_document_yaml.go` (hierarchical format v2). */
 #include "spec_document_yaml.h"
+#include "spec_embedded_api.h"
+#include "spec_embedded_internal.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -596,6 +598,11 @@ typedef struct {
   SomMap code_specs;     /* snapshot of stored codeSpecs (codespecs_mapping.md
                             §9.2), consumed */
   SomMap units;          /* snapshot of stored units (SOM §11.2), consumed */
+  SomMap changes;        /* snapshot of the heading change ids (SOM §11.2
+                            `changes`), comma-joined, consumed */
+  SpecSchemaResolver *schemas; /* finds an embedded member's schema; NULL
+                                  until needed (then the bundled copies) */
+  int owns_schemas;
 } YamlEncoder;
 
 static void encoder_init(YamlEncoder *e, const SpecDocument *doc) {
@@ -640,6 +647,24 @@ static void encoder_init(YamlEncoder *e, const SpecDocument *doc) {
     som_map_set(&e->units, upaths.items[i], u != NULL ? u : "");
   }
   som_strlist_free(&upaths);
+  som_map_init(&e->changes);
+  SomStrList chpaths;
+  spec_document_changes_paths(doc, &chpaths);
+  for (size_t i = 0; i < chpaths.len; i++) {
+    const char *c = spec_document_changes_text(doc, chpaths.items[i]);
+    som_map_set(&e->changes, chpaths.items[i], c != NULL ? c : "");
+  }
+  som_strlist_free(&chpaths);
+  e->schemas = NULL;
+  e->owns_schemas = 0;
+}
+
+static SpecSchemaResolver *encoder_schemas(YamlEncoder *e) {
+  if (e->schemas == NULL) {
+    e->schemas = spec_schema_resolver_new_bundled(NULL, 0, NULL);
+    e->owns_schemas = 1;
+  }
+  return e->schemas;
 }
 
 static void encoder_free(YamlEncoder *e) {
@@ -649,6 +674,9 @@ static void encoder_free(YamlEncoder *e) {
   som_map_free(&e->headlines);
   som_map_free(&e->code_specs);
   som_map_free(&e->units);
+  som_map_free(&e->changes);
+  if (e->owns_schemas)
+    spec_schema_resolver_free(e->schemas);
 }
 
 /* Consumes the content snapshot entry at `path`; 1 when present (writing the
@@ -700,6 +728,42 @@ static int encoder_take_units(YamlEncoder *e, const char *path, char **out) {
   return 1;
 }
 
+/* Consumes the heading change ids at `path`; 1 when present (writing the owned
+ * comma-joined value to `*out`) (SOM §11.2). */
+static int encoder_take_changes(YamlEncoder *e, const char *path, char **out) {
+  const char *v = som_map_get(&e->changes, path);
+  if (v == NULL) {
+    return 0;
+  }
+  *out = som_strdup(v);
+  som_map_remove(&e->changes, path);
+  return 1;
+}
+
+/* The heading change ids as the literal `changes` key: a block YAML list, one
+ * item per line, each a plain scalar when it self-verifies, else JSON-quoted
+ * (SOM §12.3 rule 6). */
+static void encoder_write_changes(SomBuf *b, size_t indent,
+                                  const char *joined) {
+  put_pad(b, indent);
+  som_buf_puts(b, "changes:\n");
+  SomStrList items;
+  spec_split_changes(joined, &items);
+  for (size_t i = 0; i < items.len; i++) {
+    put_pad(b, indent + 2);
+    som_buf_puts(b, "- ");
+    if (spec_yaml_is_plain_scalar(items.items[i])) {
+      som_buf_puts(b, items.items[i]);
+    } else {
+      char *q = som_json_encode_str(items.items[i]);
+      som_buf_puts(b, q);
+      free(q);
+    }
+    som_buf_putc(b, '\n');
+  }
+  som_strlist_free(&items);
+}
+
 /* writeText: the text value as stored — a self-verified block scalar (or the
  * JSON-quoted fallback). Runs of empty lines are kept (SOM §12.4). */
 static void encoder_write_text(SomBuf *b, size_t indent, const char *key,
@@ -747,6 +811,7 @@ encoder_write_scalar_with_meta(SomBuf *b, size_t indent, const char *key,
                                const char *headline, int has_headline,
                                const char *code_spec, int has_code_spec,
                                const char *units, int has_units,
+                               const char *changes, int has_changes,
                                const char *value, int has_value, int text) {
   char *pk = spec_yaml_plain_key(key);
   put_pad(b, indent);
@@ -762,6 +827,9 @@ encoder_write_scalar_with_meta(SomBuf *b, size_t indent, const char *key,
   if (has_units) {
     encoder_write_text(b, indent + 2, "units", units);
   }
+  if (has_changes) {
+    encoder_write_changes(b, indent + 2, changes);
+  }
   if (has_value) {
     if (text) {
       encoder_write_text(b, indent + 2, "content", value);
@@ -769,6 +837,98 @@ encoder_write_scalar_with_meta(SomBuf *b, size_t indent, const char *key,
       encoder_write_value(b, indent + 2, "content", value);
     }
   }
+}
+
+/* Writes the embedded value `text` under `key` as YAML structure (SOM §12.3
+ * rule 8); 0 (with `*err`) when it does not parse. */
+static int encoder_write_embedded(YamlEncoder *e, SomBuf *b, size_t indent,
+                                  const char *key, const char *text,
+                                  const SpecEmbeddedContent *content,
+                                  const char *path, char **err) {
+  int rendition = spec_is_embedded_rendition_text(text);
+  SpecEmbeddedParse parsed;
+  memset(&parsed, 0, sizeof parsed);
+  if (!rendition)
+    spec_embedded_parse_yaml(text, &parsed);
+  if (rendition || parsed.errors_len > 0) {
+    set_err(err,
+            vcat("the embedded value at `", path, "` does not parse as YAML",
+                 rendition ? " (it is a section body, not one fenced yaml "
+                             "block)"
+                           : ": ",
+                 rendition ? "" : parsed.errors[0].message,
+                 "; it cannot be written as YAML structure", NULL));
+    spec_embedded_parse_free(&parsed);
+    return 0;
+  }
+  const SomJson *value = parsed.value;
+  SpecSchemaView *view = spec_embedded_schema_view(content, encoder_schemas(e));
+  SomStrList lines;
+  int ok = spec_embedded_yaml_lines(value, view, &lines);
+  spec_schema_view_free(view);
+  if (!ok) {
+    set_err(err, vcat("the embedded value at `", path,
+                      "` holds a number that is not finite", NULL));
+    som_strlist_free(&lines);
+    spec_embedded_parse_free(&parsed);
+    return 0;
+  }
+  char *rendered = spec_yaml_plain_key(key);
+  int non_empty = value != NULL &&
+                  ((value->type == SOM_JSON_ARRAY && value->as.array.len > 0) ||
+                   (value->type == SOM_JSON_OBJECT && value->as.object.len > 0));
+  put_pad(b, indent);
+  som_buf_puts(b, rendered);
+  size_t from = 0;
+  if (non_empty) {
+    som_buf_puts(b, ":\n");
+  } else {
+    som_buf_puts(b, ": ");
+    som_buf_puts(b, lines.items[0]);
+    som_buf_putc(b, '\n');
+    from = 1;
+  }
+  for (size_t i = from; i < lines.len; i++) {
+    if (lines.items[i][0] != '\0') {
+      put_pad(b, indent + 2);
+      som_buf_puts(b, lines.items[i]);
+    }
+    som_buf_putc(b, '\n');
+  }
+  free(rendered);
+  som_strlist_free(&lines);
+  spec_embedded_parse_free(&parsed);
+  return 1;
+}
+
+/* Emits an embedded member (SOM §12.3 rule 8): its value as YAML structure
+ * under `key`, or — with a stored headline, codeSpec, units and/or change ids
+ * — under the literal `content` key of the extended mapping. */
+static int encoder_write_embedded_node(
+    YamlEncoder *e, SomBuf *b, size_t indent, const char *key,
+    const char *headline, int has_headline, const char *code_spec,
+    int has_code_spec, const char *units, int has_units, const char *changes,
+    int has_changes, const char *value, int has_value,
+    const SpecEmbeddedContent *content, const char *path, char **err) {
+  if (!has_headline && !has_code_spec && !has_units && !has_changes) {
+    return !has_value ||
+           encoder_write_embedded(e, b, indent, key, value, content, path, err);
+  }
+  char *pk = spec_yaml_plain_key(key);
+  put_pad(b, indent);
+  som_buf_puts(b, pk);
+  som_buf_puts(b, ":\n");
+  free(pk);
+  if (has_headline)
+    encoder_write_text(b, indent + 2, "headline", headline);
+  if (has_code_spec)
+    encoder_write_text(b, indent + 2, "codeSpec", code_spec);
+  if (has_units)
+    encoder_write_text(b, indent + 2, "units", units);
+  if (has_changes)
+    encoder_write_changes(b, indent + 2, changes);
+  return !has_value || encoder_write_embedded(e, b, indent + 2, "content",
+                                              value, content, path, err);
 }
 
 static int encoder_write_form(YamlEncoder *e, SomBuf *b, size_t indent,
@@ -784,17 +944,20 @@ static int encoder_write_form(YamlEncoder *e, SomBuf *b, size_t indent,
   int has_code_spec = encoder_take_code_spec(e, path, &code_spec);
   char *units = NULL;
   int has_units = encoder_take_units(e, path, &units);
+  char *changes = NULL;
+  int has_changes = encoder_take_changes(e, path, &changes);
   /* The form's preamble — the free text before its first field (SOM §11.4
    * rule 7, the DocSpecs `${text[]}` region) — rides in the same mapping under
    * the literal `content` key, exactly as a section's body does. */
   char *content = NULL;
   int has_content = encoder_take_content(e, path, &content);
   if ((!present || names.len == 0) && !has_headline && !has_code_spec &&
-      !has_units && !has_content) {
+      !has_units && !has_changes && !has_content) {
     som_strlist_free(&names);
     free(headline);
     free(code_spec);
     free(units);
+    free(changes);
     free(content);
     return 1;
   }
@@ -808,6 +971,7 @@ static int encoder_write_form(YamlEncoder *e, SomBuf *b, size_t indent,
       free(headline);
       free(code_spec);
       free(units);
+      free(changes);
       free(content);
       return 0;
     }
@@ -822,6 +986,7 @@ static int encoder_write_form(YamlEncoder *e, SomBuf *b, size_t indent,
     free(headline);
     free(code_spec);
     free(units);
+    free(changes);
     free(content);
     return 0;
   }
@@ -834,6 +999,7 @@ static int encoder_write_form(YamlEncoder *e, SomBuf *b, size_t indent,
     free(headline);
     free(code_spec);
     free(units);
+    free(changes);
     free(content);
     return 0;
   }
@@ -845,6 +1011,20 @@ static int encoder_write_form(YamlEncoder *e, SomBuf *b, size_t indent,
     free(headline);
     free(code_spec);
     free(units);
+    free(changes);
+    free(content);
+    return 0;
+  }
+  if (has_changes &&
+      som_form_meta_field_named(node->form, "changes") != NULL) {
+    set_err(err, vcat("cannot emit the stored changes at `", path,
+                      "`: the form declares a field literally named "
+                      "`changes`",
+                      NULL));
+    free(headline);
+    free(code_spec);
+    free(units);
+    free(changes);
     free(content);
     return 0;
   }
@@ -856,6 +1036,7 @@ static int encoder_write_form(YamlEncoder *e, SomBuf *b, size_t indent,
     free(headline);
     free(code_spec);
     free(units);
+    free(changes);
     free(content);
     return 0;
   }
@@ -876,6 +1057,10 @@ static int encoder_write_form(YamlEncoder *e, SomBuf *b, size_t indent,
     encoder_write_text(b, indent + 2, "units", units);
   }
   free(units);
+  if (has_changes) {
+    encoder_write_changes(b, indent + 2, changes);
+  }
+  free(changes);
   if (has_content) {
     encoder_write_text(b, indent + 2, "content", content);
   }
@@ -907,12 +1092,15 @@ static int encoder_write_list(YamlEncoder *e, SomBuf *b, size_t indent,
   int has_code_spec = encoder_take_code_spec(e, path, &code_spec);
   char *units = NULL;
   int has_units = encoder_take_units(e, path, &units);
+  char *changes = NULL;
+  int has_changes = encoder_take_changes(e, path, &changes);
   const SomStrList *items = spec_document_list_items(e->doc, path);
   if ((items == NULL || items->len == 0) && !has_headline && !has_code_spec &&
-      !has_units) {
+      !has_units && !has_changes) {
     free(headline);
     free(code_spec);
     free(units);
+    free(changes);
     return 1;
   }
   char *pk = spec_yaml_plain_key(key);
@@ -932,11 +1120,16 @@ static int encoder_write_list(YamlEncoder *e, SomBuf *b, size_t indent,
     encoder_write_text(b, indent + 2, "units", units);
   }
   free(units);
+  if (has_changes) {
+    encoder_write_changes(b, indent + 2, changes);
+  }
+  free(changes);
   SomStrList used;
   som_strlist_init(&used);
   som_strlist_push_copy(&used, "headline");
   som_strlist_push_copy(&used, "codeSpec");
   som_strlist_push_copy(&used, "units");
+  som_strlist_push_copy(&used, "changes");
   long long pos = 0;
   for (size_t i = 0; items != NULL && i < items->len; i++) {
     const char *item_path = items->items[i];
@@ -980,16 +1173,19 @@ static int encoder_write_list(YamlEncoder *e, SomBuf *b, size_t indent,
       int has_ics = encoder_take_code_spec(e, item_path, &ics);
       char *iu = NULL;
       int has_iu = encoder_take_units(e, item_path, &iu);
-      if (has_ih || has_ics || has_iu) {
+      char *ich = NULL;
+      int has_ich = encoder_take_changes(e, item_path, &ich);
+      if (has_ih || has_ics || has_iu || has_ich) {
         encoder_write_scalar_with_meta(b, indent + 2, item_key, ih, has_ih, ics,
-                                       has_ics, iu, has_iu, has_v ? v : "",
-                                       has_v, 0);
+                                       has_ics, iu, has_iu, ich, has_ich,
+                                       has_v ? v : "", has_v, 0);
       } else {
         encoder_write_value(b, indent + 2, item_key, has_v ? v : "");
       }
       free(ih);
       free(ics);
       free(iu);
+      free(ich);
       free(v);
     } else {
       char *sub = NULL;
@@ -1097,6 +1293,29 @@ static int encoder_mapping_body(YamlEncoder *e, const SomMetaNode *node,
     free(own_units);
   }
 
+  /* The node's own heading change ids — the literal `changes` key, a YAML
+   * list right after `units` (SOM §12.3 rule 6). */
+  char *own_changes = NULL;
+  if (encoder_take_changes(e, path, &own_changes)) {
+    for (size_t i = 0; i < node->children_len; i++) {
+      char *ck = spec_yaml_node_key(node->children[i]);
+      int clash = strcmp(ck, "changes") == 0;
+      free(ck);
+      if (clash) {
+        char *name = som_meta_node_debug_name(node);
+        set_err(err, vcat("cannot emit the stored changes at `", path,
+                          "`: a child of ", name,
+                          " also serializes as key `changes`", NULL));
+        free(name);
+        free(own_changes);
+        som_buf_free(&b);
+        return 0;
+      }
+    }
+    encoder_write_changes(&b, indent, own_changes);
+    free(own_changes);
+  }
+
   /* The node's own body text — the literal `content` key (SOM §12.2). */
   char *own = NULL;
   if (encoder_take_content(e, path, &own)) {
@@ -1132,15 +1351,26 @@ static int encoder_mapping_body(YamlEncoder *e, const SomMetaNode *node,
       int has_cs = encoder_take_code_spec(e, child_path, &cs);
       char *u = NULL;
       int has_u = encoder_take_units(e, child_path, &u);
-      if (has_h || has_cs || has_u) {
+      char *ch = NULL;
+      int has_ch = encoder_take_changes(e, child_path, &ch);
+      SpecEmbeddedContent embedded;
+      if (spec_embedded_content_of_meta(child->content_type, &embedded)) {
+        ok = encoder_write_embedded_node(e, &b, indent, key, h, has_h, cs,
+                                         has_cs, u, has_u, ch, has_ch,
+                                         has_v ? v : "", has_v, &embedded,
+                                         child_path, err);
+        spec_embedded_content_free(&embedded);
+      } else if (has_h || has_cs || has_u || has_ch) {
         encoder_write_scalar_with_meta(&b, indent, key, h, has_h, cs, has_cs, u,
-                                       has_u, has_v ? v : "", has_v, 1);
+                                       has_u, ch, has_ch, has_v ? v : "",
+                                       has_v, 1);
       } else if (has_v) {
         encoder_write_text(&b, indent, key, v);
       }
       free(h);
       free(cs);
       free(u);
+      free(ch);
       free(v);
     } else if (strcmp(child->kind, SOM_META_KIND_SCALAR) == 0 ||
                strcmp(child->kind, SOM_META_KIND_ENUM_VALUE) == 0) {
@@ -1152,15 +1382,19 @@ static int encoder_mapping_body(YamlEncoder *e, const SomMetaNode *node,
       int has_cs = encoder_take_code_spec(e, child_path, &cs);
       char *u = NULL;
       int has_u = encoder_take_units(e, child_path, &u);
-      if (has_h || has_cs || has_u) {
+      char *ch = NULL;
+      int has_ch = encoder_take_changes(e, child_path, &ch);
+      if (has_h || has_cs || has_u || has_ch) {
         encoder_write_scalar_with_meta(&b, indent, key, h, has_h, cs, has_cs, u,
-                                       has_u, has_v ? v : "", has_v, 0);
+                                       has_u, ch, has_ch, has_v ? v : "",
+                                       has_v, 0);
       } else if (has_v) {
         encoder_write_value(&b, indent, key, v);
       }
       free(h);
       free(cs);
       free(u);
+      free(ch);
       free(v);
     } else if (strcmp(child->kind, SOM_META_KIND_FORM) == 0) {
       ok = encoder_write_form(e, &b, indent, key, child, child_path, err);
@@ -1218,6 +1452,10 @@ static int encoder_assert_nothing_left(YamlEncoder *e, char **err) {
     som_strlist_push(&leftovers,
                      vcat("units at `", e->units.entries[i].key, "`", NULL));
   }
+  for (size_t i = 0; i < e->changes.len; i++) {
+    som_strlist_push(&leftovers,
+                     vcat("changes at `", e->changes.entries[i].key, "`", NULL));
+  }
   if (leftovers.len == 0) {
     som_strlist_free(&leftovers);
     return 1;
@@ -1248,11 +1486,21 @@ char *encode_yaml_with_review(const SpecDocument *document,
                               const SomMetaTree *tree,
                               const char *model_version,
                               const YamlValue *review, char **err) {
+  return encode_yaml_with_schemas(document, tree, model_version, review, NULL,
+                                  err);
+}
+
+char *encode_yaml_with_schemas(const SpecDocument *document,
+                               const SomMetaTree *tree,
+                               const char *model_version,
+                               const YamlValue *review,
+                               SpecSchemaResolver *schemas, char **err) {
   SomBuf out;
   som_buf_init(&out);
   spec_yaml_write_header(&out, model_version);
   YamlEncoder e;
   encoder_init(&e, document);
+  e.schemas = schemas;
   char *body = NULL;
   if (!encoder_mapping_body(&e, tree->root, som_meta_node_segment(tree->root),
                             4, &body, err)) {
@@ -1572,7 +1820,153 @@ static int decoder_scalar_of(const YamlValue *value, const char *where,
 typedef struct {
   SpecDocument *doc;
   const SomMetaTree *tree;
+  SpecSchemaResolver *schemas; /* NULL until needed (the bundled copies) */
+  int owns_schemas;
+  /* Why the full reader did not read the document, when it did not (owned;
+   * NULL when it read or was not needed). */
+  char *full_error;
 } YamlDecoder;
+
+static SpecSchemaResolver *decoder_schemas(YamlDecoder *d) {
+  if (d->schemas == NULL) {
+    d->schemas = spec_schema_resolver_new_bundled(NULL, 0, NULL);
+    d->owns_schemas = 1;
+  }
+  return d->schemas;
+}
+
+/* The heading change ids of a `changes:` key (SOM §12.3 rule 6): a YAML list
+ * of scalars, each kept as written; a scalar is read as the text of a
+ * heading's `changes` value. A mapping with entries, or a list item that is
+ * not a scalar, does not read. */
+static int decoder_load_changes(YamlDecoder *d, const YamlValue *value,
+                                const char *path, char **err) {
+  SomStrList items;
+  som_strlist_init(&items);
+  char *where = vcat(path, " (changes)", NULL);
+  int ok = 1;
+  if (value != NULL && value->type == YAML_SEQ) {
+    for (size_t i = 0; i < value->as.seq.len && ok; i++) {
+      char *s = NULL;
+      ok = decoder_scalar_of(value->as.seq.items[i], where, &s, err);
+      if (ok)
+        som_strlist_push(&items, s);
+    }
+  } else if (value != NULL) {
+    char *text = NULL;
+    ok = decoder_scalar_of(value, where, &text, err);
+    if (ok && text[0] != '\0') {
+      som_strlist_free(&items);
+      spec_split_changes(text, &items);
+    }
+    free(text);
+  }
+  free(where);
+  if (ok)
+    spec_document_set_changes(d->doc, path, &items);
+  som_strlist_free(&items);
+  return ok;
+}
+
+/* Loads an embedded member (SOM §12.3 rule 8): the node is the value. A
+ * mapping holding `content` and at least one of `headline`, `codeSpec`,
+ * `units`, `changes`, and no other key, is the extended form of a member that
+ * carries them; its `content` is the value. The value is stored as its
+ * canonical YAML text (keys in its schema's order). */
+static int decoder_load_embedded(YamlDecoder *d,
+                                 const SpecEmbeddedContent *content,
+                                 const char *path, const char *key,
+                                 const YamlValue *value,
+                                 const SpecYamlNode *full, char **err) {
+  if (d->full_error != NULL) {
+    set_err(err, vcat("embedded value `", key, "` at `", path,
+                      "`: the document does not read as YAML: ",
+                      d->full_error, NULL));
+    return 0;
+  }
+  if (full == NULL) {
+    set_err(err, vcat("embedded value `", key, "` at `", path,
+                      "`: its node was not found", NULL));
+    return 0;
+  }
+  static const char *const reserved[] = {"headline", "codeSpec", "units",
+                                         "changes", "content"};
+  const SpecYamlNode *node = full;
+  if (spec_yaml_full_is_map(full)) {
+    int all_reserved = 1, has_content = 0, has_other = 0;
+    size_t n = spec_yaml_full_map_len(full);
+    for (size_t i = 0; i < n; i++) {
+      char *k = spec_yaml_full_key_text(spec_yaml_full_map_key(full, i));
+      int known = 0;
+      for (size_t r = 0; k != NULL && r < 5; r++)
+        known = known || strcmp(k, reserved[r]) == 0;
+      if (k == NULL || !known)
+        all_reserved = 0;
+      if (k != NULL && strcmp(k, "content") == 0)
+        has_content = 1;
+      if (k != NULL && strcmp(k, "content") != 0)
+        has_other = 1;
+      free(k);
+    }
+    if (all_reserved && has_content && has_other) {
+      for (size_t i = 0; i < n; i++) {
+        char *k = spec_yaml_full_key_text(spec_yaml_full_map_key(full, i));
+        const YamlValue *v = value != NULL && value->type == YAML_MAP
+                                 ? yaml_get(value, k)
+                                 : NULL;
+        int ok = 1;
+        char *text = NULL;
+        if (strcmp(k, "headline") == 0) {
+          char *where = vcat(path, " (headline)", NULL);
+          ok = decoder_scalar_of(v, where, &text, err);
+          free(where);
+          if (ok)
+            spec_document_set_headline(d->doc, path, text);
+        } else if (strcmp(k, "codeSpec") == 0) {
+          char *where = vcat(path, " (codeSpec)", NULL);
+          ok = decoder_scalar_of(v, where, &text, err);
+          free(where);
+          if (ok)
+            spec_document_set_code_spec(d->doc, path, text);
+        } else if (strcmp(k, "units") == 0) {
+          char *where = vcat(path, " (units)", NULL);
+          ok = decoder_scalar_of(v, where, &text, err);
+          free(where);
+          if (ok)
+            spec_document_set_units(d->doc, path, text);
+        } else if (strcmp(k, "changes") == 0) {
+          ok = decoder_load_changes(d, v, path, err);
+        } else {
+          node = spec_yaml_full_map_value(full, i);
+        }
+        free(text);
+        free(k);
+        if (!ok)
+          return 0;
+      }
+    }
+  }
+  char *verr = NULL;
+  SomJson *json = spec_yaml_full_value(node, &verr);
+  if (json == NULL) {
+    set_err(err, vcat("embedded value `", key, "` at `", path, "`: ",
+                      verr != NULL ? verr : "it does not read", NULL));
+    free(verr);
+    return 0;
+  }
+  SpecSchemaView *view = spec_embedded_schema_view(content, decoder_schemas(d));
+  char *text = spec_write_embedded_yaml(json, view);
+  spec_schema_view_free(view);
+  som_json_free(json);
+  if (text == NULL) {
+    set_err(err, vcat("embedded value `", key, "` at `", path,
+                      "`: a number is not finite", NULL));
+    return 0;
+  }
+  spec_document_set_content_raw(d->doc, path, text);
+  free(text);
+  return 1;
+}
 
 static const SomMetaNode *decoder_child_by_key(const SomMetaNode *node,
                                                const char *key) {
@@ -1599,6 +1993,7 @@ static char *decoder_expected_keys(const SomMetaNode *node) {
   som_strlist_push_copy(&out, "`headline`");
   som_strlist_push_copy(&out, "`codeSpec`");
   som_strlist_push_copy(&out, "`units`");
+  som_strlist_push_copy(&out, "`changes`");
   char *joined = som_strlist_join(&out, ", ");
   som_strlist_free(&out);
   return joined;
@@ -1606,7 +2001,7 @@ static char *decoder_expected_keys(const SomMetaNode *node) {
 
 static int decoder_load_mapping(YamlDecoder *d, const SomMetaNode *node,
                                 const char *path, const YamlValue *body,
-                                char **err);
+                                const SpecYamlNode *full, char **err);
 
 /* loadScalarWithMeta: loads a headline-/codeSpec-/units-extended scalar node
  * (YRD3 + codespecs_mapping.md §9.2 + SOM §12.3 rule 6): a mapping holding only
@@ -1647,6 +2042,10 @@ static int decoder_load_scalar_with_meta(YamlDecoder *d, const char *path,
       }
       spec_document_set_units(d->doc, path, s);
       free(s);
+    } else if (strcmp(name, "changes") == 0) {
+      if (!decoder_load_changes(d, v, path, err)) {
+        return 0;
+      }
     } else if (strcmp(name, "content") == 0) {
       char *where = vcat(path, "/content", NULL);
       char *s = NULL;
@@ -1661,7 +2060,8 @@ static int decoder_load_scalar_with_meta(YamlDecoder *d, const char *path,
       set_err(
           err,
           vcat("scalar node `", key, "` at `", path,
-               "` may only hold `headline`/`codeSpec`/`units`/`content` keys "
+               "` may only hold "
+               "`headline`/`codeSpec`/`units`/`changes`/`content` keys "
                "when written as a mapping, found `",
                name, "`", NULL));
       return 0;
@@ -1672,7 +2072,7 @@ static int decoder_load_scalar_with_meta(YamlDecoder *d, const char *path,
 
 static int decoder_load_list(YamlDecoder *d, const SomMetaNode *node,
                              const char *path, const YamlValue *items,
-                             char **err) {
+                             const SpecYamlNode *full, char **err) {
   size_t member_len = strlen(node->member_name);
   for (size_t i = 0; i < items->as.map.len; i++) {
     const char *key = items->as.map.entries[i].key;
@@ -1715,6 +2115,13 @@ static int decoder_load_list(YamlDecoder *d, const SomMetaNode *node,
       }
       spec_document_set_units(d->doc, path, v);
       free(v);
+      continue;
+    }
+    if (strcmp(key, "changes") == 0) {
+      /* The list container's own heading change ids (SOM §11.2). */
+      if (!decoder_load_changes(d, value, path, err)) {
+        return 0;
+      }
       continue;
     }
     /* anonymous: ^<memberName>-[0-9]+$ */
@@ -1774,7 +2181,8 @@ static int decoder_load_list(YamlDecoder *d, const SomMetaNode *node,
       free(item_path);
       return 0;
     }
-    if (!decoder_load_mapping(d, node->element_node, item_path, value, err)) {
+    if (!decoder_load_mapping(d, node->element_node, item_path, value,
+                              spec_yaml_full_child(full, key), err)) {
       free(item_path);
       return 0;
     }
@@ -1785,7 +2193,17 @@ static int decoder_load_list(YamlDecoder *d, const SomMetaNode *node,
 
 static int decoder_load_child(YamlDecoder *d, const SomMetaNode *child,
                               const char *path, const char *key,
-                              const YamlValue *value, char **err) {
+                              const YamlValue *value, const SpecYamlNode *full,
+                              char **err) {
+  if (strcmp(child->kind, SOM_META_KIND_CONTENT) == 0) {
+    SpecEmbeddedContent embedded;
+    if (spec_embedded_content_of_meta(child->content_type, &embedded)) {
+      int ok =
+          decoder_load_embedded(d, &embedded, path, key, value, full, err);
+      spec_embedded_content_free(&embedded);
+      return ok;
+    }
+  }
   if (strcmp(child->kind, SOM_META_KIND_CONTENT) == 0 ||
       strcmp(child->kind, SOM_META_KIND_SCALAR) == 0 ||
       strcmp(child->kind, SOM_META_KIND_ENUM_VALUE) == 0) {
@@ -1859,6 +2277,15 @@ static int decoder_load_child(YamlDecoder *d, const SomMetaNode *child,
           free(cv);
           continue;
         }
+        if (strcmp(name, "changes") == 0) {
+          /* The form's own heading change ids (SOM §11.2) — only reachable
+           * when the model declares no field literally named `changes`. */
+          if (!decoder_load_changes(d, value->as.map.entries[i].value, path,
+                                    err)) {
+            return 0;
+          }
+          continue;
+        }
         if (strcmp(name, "content") == 0) {
           /* The form section's preamble (SOM §11.4 rule 7 / §12.2). A declared
            * field literally named `content` wins — it is resolved above. */
@@ -1898,7 +2325,7 @@ static int decoder_load_child(YamlDecoder *d, const SomMetaNode *child,
                         "` must hold a mapping, not a scalar", NULL));
       return 0;
     }
-    return decoder_load_mapping(d, child, path, value, err);
+    return decoder_load_mapping(d, child, path, value, full, err);
   }
   if (strcmp(child->kind, SOM_META_KIND_LIST) == 0) {
     if (value->type != YAML_MAP) {
@@ -1906,21 +2333,22 @@ static int decoder_load_child(YamlDecoder *d, const SomMetaNode *child,
                         "` must hold an item mapping", NULL));
       return 0;
     }
-    return decoder_load_list(d, child, path, value, err);
+    return decoder_load_list(d, child, path, value, full, err);
   }
   return 1;
 }
 
 static int decoder_load_mapping(YamlDecoder *d, const SomMetaNode *node,
                                 const char *path, const YamlValue *body,
-                                char **err) {
+                                const SpecYamlNode *full, char **err) {
   for (size_t i = 0; i < body->as.map.len; i++) {
     const char *key = body->as.map.entries[i].key;
     const YamlValue *value = body->as.map.entries[i].value;
     const SomMetaNode *child = decoder_child_by_key(node, key);
     if (child != NULL) {
       char *child_path = spec_path_join(path, som_meta_node_segment(child));
-      int ok = decoder_load_child(d, child, child_path, key, value, err);
+      int ok = decoder_load_child(d, child, child_path, key, value,
+                                  spec_yaml_full_child(full, key), err);
       free(child_path);
       if (!ok) {
         return 0;
@@ -1975,6 +2403,12 @@ static int decoder_load_mapping(YamlDecoder *d, const SomMetaNode *node,
       free(v);
       continue;
     }
+    if (strcmp(key, "changes") == 0) {
+      if (!decoder_load_changes(d, value, path, err)) {
+        return 0;
+      }
+      continue;
+    }
     char *name = som_meta_node_debug_name(node);
     char *expected = decoder_expected_keys(node);
     set_err(err,
@@ -1989,6 +2423,12 @@ static int decoder_load_mapping(YamlDecoder *d, const SomMetaNode *node,
 
 int decode_yaml(const char *yaml_text, const SomMetaTree *tree,
                 SpecYamlContents *out, char **err) {
+  return decode_yaml_with_schemas(yaml_text, tree, NULL, out, err);
+}
+
+int decode_yaml_with_schemas(const char *yaml_text, const SomMetaTree *tree,
+                             SpecSchemaResolver *schemas,
+                             SpecYamlContents *out, char **err) {
   /* Blank input is not a mapping (Go leaves root nil for blank text). */
   const char *p = yaml_text;
   while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') {
@@ -2076,9 +2516,27 @@ int decode_yaml(const char *yaml_text, const SomMetaTree *tree,
       goto fail;
     }
     free(root_key);
-    YamlDecoder d = {&document, tree};
-    if (!decoder_load_mapping(&d, tree->root, som_meta_node_segment(tree->root),
-                              body, err)) {
+    YamlDecoder d = {&document, tree, schemas, 0, NULL};
+    /* An embedded member's node is any YAML (flow collections, anchors,
+     * quoted and folded scalars), which the codec's own reader does not
+     * cover: a document whose tree has one is also read by the full reader,
+     * walked beside the first. */
+    SpecYamlFull *whole = NULL;
+    const SpecYamlNode *full = NULL;
+    if (spec_tree_has_embedded(tree)) {
+      whole = spec_yaml_full_read(yaml_text, &d.full_error);
+      if (whole != NULL)
+        full = spec_yaml_full_child(
+            spec_yaml_full_child(spec_yaml_full_root(whole), "document"),
+            doc_pass->as.map.entries[0].key);
+    }
+    int loaded = decoder_load_mapping(
+        &d, tree->root, som_meta_node_segment(tree->root), body, full, err);
+    spec_yaml_full_free(whole);
+    free(d.full_error);
+    if (d.owns_schemas)
+      spec_schema_resolver_free(d.schemas);
+    if (!loaded) {
       goto fail;
     }
   }

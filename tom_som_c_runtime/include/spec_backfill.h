@@ -114,6 +114,9 @@ typedef struct {
   /* Every finding in scope it did not resolve, with the reason. */
   SpecBackfillLeft *left;
   size_t left_len;
+  /* The list items the closing derivation renumbered, old path -> new
+   * (empty: none). Not part of the JSON form. */
+  SomMap renamed;
 } SpecBackfillResult;
 
 void spec_backfill_result_free(SpecBackfillResult *r);
@@ -134,6 +137,11 @@ typedef struct {
   const char *author;
   /* The revision entry's date; NULL or "" for today (UTC). */
   const char *date;
+  /* A release in work (SOM §11.9.3, *Release change marks*), or NULL: the
+   * run works on the release's view of the set, and what it writes into the Blueprint is
+   * written as release change marks of the context's items
+   * (spec_change_writer_adopt). Borrowed. */
+  const struct SpecChangeContext *changes;
 } SpecBackfillOptions;
 
 /* Carries the end state of the Phase 3 documents into the Blueprint, as plain

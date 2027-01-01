@@ -333,6 +333,38 @@ SpecSchemaResolver *spec_schema_resolver_new(const char *const *override_dirs,
   return r;
 }
 
+SpecSchemaResolver *
+spec_schema_resolver_new_bundled(const char *const *override_dirs,
+                                 size_t override_dirs_len,
+                                 const char *base_dir) {
+  SpecSchemaResolver *r = spec_schema_resolver_new(
+      override_dirs, override_dirs_len, base_dir, NULL, NULL, 0);
+  for (size_t i = 0; i < spec_bundled_json_schema_count(); i++) {
+    som_strlist_push_copy(&r->bundled_ids, spec_bundled_json_schema_id(i));
+    som_strlist_push(&r->bundled_texts, spec_bundled_json_schema_text(i));
+  }
+  return r;
+}
+
+char *spec_bundled_json_schema_text(size_t i) {
+  const char *const *pieces = spec_bundled_json_schema_pieces(i);
+  if (pieces == NULL)
+    return NULL;
+  SomBuf b;
+  som_buf_init(&b);
+  for (size_t k = 0; pieces[k] != NULL; k++)
+    som_buf_puts(&b, pieces[k]);
+  return som_buf_take(&b);
+}
+
+char *spec_bundled_json_schema_text_of(const char *id) {
+  for (size_t i = 0; i < spec_bundled_json_schema_count(); i++) {
+    if (strcmp(spec_bundled_json_schema_id(i), id) == 0)
+      return spec_bundled_json_schema_text(i);
+  }
+  return NULL;
+}
+
 static void js_resolved_free(SpecResolvedSchema *s) {
   if (s == NULL)
     return;
@@ -1753,4 +1785,206 @@ void spec_json_schema_result_free(SpecJsonSchemaResult *r) {
   r->errors_len = 0;
   r->unsupported = NULL;
   r->unsupported_len = 0;
+}
+
+/* ---- the schema view ----------------------------------------------------- */
+
+/* The checker a view walks with, shared by the views derived from one root. */
+typedef struct {
+  SpecJsonSchemaChecker *checker;
+  size_t refs;
+} JsViewState;
+
+struct SpecSchemaView {
+  JsViewState *state;
+  JsLoc *places;
+  size_t len, cap;
+};
+
+static void js_view_push(SpecSchemaView *v, JsLoc loc) {
+  if (v->len == v->cap) {
+    v->cap = v->cap ? v->cap * 2 : 4;
+    v->places = realloc(v->places, v->cap * sizeof(JsLoc));
+  }
+  v->places[v->len++] = loc;
+}
+
+static SpecSchemaView *js_view_new(JsViewState *state) {
+  SpecSchemaView *v = calloc(1, sizeof(SpecSchemaView));
+  v->state = state;
+  state->refs++;
+  return v;
+}
+
+SpecSchemaView *spec_schema_view_of(SpecSchemaResolver *resolver,
+                                    const SpecResolvedSchema *root,
+                                    const char *name) {
+  if (resolver == NULL || root == NULL)
+    return NULL;
+  JsViewState *state = calloc(1, sizeof(JsViewState));
+  state->checker = spec_json_schema_checker_new(resolver);
+  SpecSchemaView *v = js_view_new(state);
+  JsResource *res = js_resource(state->checker, root, name);
+  JsLoc loc = {res, res->root, som_strdup("")};
+  js_view_push(v, loc);
+  return v;
+}
+
+void spec_schema_view_free(SpecSchemaView *v) {
+  if (v == NULL)
+    return;
+  for (size_t i = 0; i < v->len; i++)
+    free(v->places[i].pointer);
+  free(v->places);
+  if (--v->state->refs == 0) {
+    spec_json_schema_checker_free(v->state->checker);
+    free(v->state);
+  }
+  free(v);
+}
+
+typedef struct {
+  JsLoc *items;
+  size_t len, cap;
+} JsLocs;
+
+static void js_locs_free(JsLocs *l) {
+  for (size_t i = 0; i < l->len; i++)
+    free(l->items[i].pointer);
+  free(l->items);
+}
+
+static void js_view_add(SpecJsonSchemaChecker *c, const JsLoc *loc, int depth,
+                        JsLocs *out, SomStrList *seen) {
+  if (depth > 32 || loc->node == NULL || loc->node->type != SOM_JSON_OBJECT)
+    return;
+  char *key = js_cat3(loc->res->uri, "#", loc->pointer);
+  if (som_strlist_contains(seen, key)) {
+    free(key);
+    return;
+  }
+  som_strlist_push(seen, key);
+  const SomJson *ref = js_member(loc->node, "$ref");
+  if (ref != NULL && ref->type == SOM_JSON_STR) {
+    JsLoc target;
+    if (js_resolve_ref(c, loc->res, ref->as.str, &target)) {
+      js_view_add(c, &target, depth + 1, out, seen);
+      free(target.pointer);
+    }
+    if (loc->res->draft07)
+      return;
+  }
+  const SomJson *all_of = js_member(loc->node, "allOf");
+  if (all_of != NULL && all_of->type == SOM_JSON_ARRAY) {
+    JsLoc at = js_loc_at(loc, "allOf", all_of);
+    for (size_t i = 0; i < all_of->as.array.len; i++) {
+      char index[32];
+      snprintf(index, sizeof index, "%zu", i);
+      JsLoc item = js_loc_at(&at, index, all_of->as.array.items[i]);
+      js_view_add(c, &item, depth + 1, out, seen);
+      free(item.pointer);
+    }
+    free(at.pointer);
+  }
+  if (out->len == out->cap) {
+    out->cap = out->cap ? out->cap * 2 : 4;
+    out->items = realloc(out->items, out->cap * sizeof(JsLoc));
+  }
+  JsLoc copy = {loc->res, loc->node, som_strdup(loc->pointer)};
+  out->items[out->len++] = copy;
+}
+
+static void js_view_expanded(const SpecSchemaView *v, JsLocs *out) {
+  memset(out, 0, sizeof *out);
+  SomStrList seen;
+  som_strlist_init(&seen);
+  for (size_t i = 0; i < v->len; i++)
+    js_view_add(v->state->checker, &v->places[i], 0, out, &seen);
+  som_strlist_free(&seen);
+}
+
+void spec_schema_view_property_order(const SpecSchemaView *v, SomStrList *out) {
+  som_strlist_init(out);
+  if (v == NULL)
+    return;
+  JsLocs locs;
+  js_view_expanded(v, &locs);
+  for (size_t i = 0; i < locs.len; i++) {
+    const SomJson *properties = js_member(locs.items[i].node, "properties");
+    if (properties == NULL || properties->type != SOM_JSON_OBJECT)
+      continue;
+    for (size_t k = 0; k < properties->as.object.len; k++) {
+      const char *name = properties->as.object.members[k].key;
+      if (!som_strlist_contains(out, name))
+        som_strlist_push_copy(out, name);
+    }
+  }
+  js_locs_free(&locs);
+}
+
+SpecSchemaView *spec_schema_view_child(const SpecSchemaView *v,
+                                       const char *key) {
+  if (v == NULL)
+    return NULL;
+  SpecSchemaView *view = js_view_new(v->state);
+  JsLocs locs;
+  js_view_expanded(v, &locs);
+  for (size_t i = 0; i < locs.len; i++) {
+    const SomJson *properties = js_member(locs.items[i].node, "properties");
+    if (properties == NULL || properties->type != SOM_JSON_OBJECT)
+      continue;
+    const SomJson *value = js_member(properties, key);
+    if (value == NULL)
+      continue;
+    JsLoc at = js_loc_at(&locs.items[i], "properties", properties);
+    js_view_push(view, js_loc_at(&at, key, value));
+    free(at.pointer);
+  }
+  js_locs_free(&locs);
+  if (view->len == 0) {
+    spec_schema_view_free(view);
+    return NULL;
+  }
+  return view;
+}
+
+SpecSchemaView *spec_schema_view_items(const SpecSchemaView *v) {
+  if (v == NULL)
+    return NULL;
+  SpecSchemaView *view = js_view_new(v->state);
+  JsLocs locs;
+  js_view_expanded(v, &locs);
+  for (size_t i = 0; i < locs.len; i++) {
+    const SomJson *items = js_member(locs.items[i].node, "items");
+    if (items != NULL && items->type == SOM_JSON_OBJECT)
+      js_view_push(view, js_loc_at(&locs.items[i], "items", items));
+  }
+  js_locs_free(&locs);
+  if (view->len == 0) {
+    spec_schema_view_free(view);
+    return NULL;
+  }
+  return view;
+}
+
+const char *spec_schema_view_content_media_type(const SpecSchemaView *v) {
+  if (v == NULL)
+    return "";
+  JsLocs locs;
+  js_view_expanded(v, &locs);
+  const char *out = "";
+  for (size_t i = 0; i < locs.len; i++) {
+    const SomJson *t = js_member(locs.items[i].node, "contentMediaType");
+    if (t != NULL && t->type == SOM_JSON_STR) {
+      out = t->as.str;
+      break;
+    }
+  }
+  js_locs_free(&locs);
+  return out;
+}
+
+int spec_schema_view_is_prose(const SpecSchemaView *v) {
+  return strcmp(spec_schema_view_content_media_type(v),
+                SPEC_PROSE_MEDIA_TYPE) == 0;
 }

@@ -27,6 +27,7 @@
 #include "som_util.h"
 #include "spec_meta.h"
 #include "spec_model.h"
+#include "spec_embedded.h"
 #include "spec_section_id.h"
 
 /* ---- DocumentJson — plain-data view for persistence --------------------- */
@@ -56,6 +57,9 @@ typedef struct {
                         (codespecs_mapping.md §9.2) */
   SomMap units; /* path → stored generation units, comma-joined unit ids (SOM
                    §11.2) */
+  SomMap changes; /* path → heading change ids (SOM §11.2 `changes`), the
+                     change items comma-joined as written; the canonical JSON
+                     writes each as a list of strings */
 } DocumentJson;
 
 void document_json_init(DocumentJson *d);
@@ -103,6 +107,10 @@ typedef struct {
                  * code_spec: the comma-joined list of generation-unit ids
                  * that take the section and its subtree; unset means the
                  * default (every unit with a mapping for its area) */
+  SomMap changes; /* path → heading change ids (SOM §11.2 `changes`), the
+                   * change items comma-joined as written, sparse */
+  SpecEmbeddedBinding *embedded_binding; /* a reference, NULL: unbound (see
+                                          * spec_document_set_embedded_binding) */
   char
       *model_version;          /* owned; the authoring object-model version
                                 * (major.minor) this document was loaded from, "" for
@@ -138,10 +146,60 @@ SpecDocument *spec_document_from_file(const char *path, const SomMetaTree *tree,
                                       char **err);
 
 /* content: returns the value at `path` or NULL; set with empty value to clear.
- */
+ * An embedded member of a bound document (spec_document_embedded_binding) is
+ * written canonically; a value the binding refuses is not written
+ * (spec_document_try_set_content answers the refusal). */
 const char *spec_document_content(const SpecDocument *d, const char *path);
 void spec_document_set_content(SpecDocument *d, const char *path,
                                const char *value);
+/* spec_document_set_content, answering the refusal of the embedded binding:
+ * an embedded member of a bound document is read as YAML, checked against its
+ * schema and stored canonically, or refused — 0, `*err` (may be NULL) set,
+ * nothing written. Returns 1 when written. */
+int spec_document_try_set_content(SpecDocument *d, const char *path,
+                                  const char *value, SpecEmbeddedError *err);
+/* spec_document_set_content without the embedded binding. */
+void spec_document_set_content_raw(SpecDocument *d, const char *path,
+                                   const char *value);
+
+/* The embedded members bound to this document, or NULL (the default): with a
+ * binding, every write of a non-empty value at an embedded member through
+ * spec_document_set_content — the review operations, any other writer — is
+ * read as YAML, checked against the member's schema and stored canonically; a
+ * value that does not read or does not pass is refused and nothing is
+ * written. The codecs' loads (spec_document_load_json, the YAML and Markdown
+ * readers into a fresh document) are not writes in this sense.
+ * spec_document_from_yaml binds a document whose tree has an embedded member.
+ * Borrowed. */
+SpecEmbeddedBinding *spec_document_embedded_binding(const SpecDocument *d);
+/* Binds this document's embedded members (NULL unbinds them): the document
+ * takes a reference to `binding` and gives back the one it held. */
+void spec_document_set_embedded_binding(SpecDocument *d,
+                                        SpecEmbeddedBinding *binding);
+
+/* heading change ids (SOM §11.2 `changes`): the change items of the section at
+ * `path`, as written, in first-written order, written into `out`
+ * (initialised by the callee); returns 0 (and `out` empty) when the section
+ * carries none. A qualified item (`1.4.1:CHI-ITEM-2`) is kept as it is. */
+int spec_document_changes(const SpecDocument *d, const char *path,
+                          SomStrList *out);
+/* The heading change ids at `path` comma-joined as stored, or NULL. */
+const char *spec_document_changes_text(const SpecDocument *d,
+                                       const char *path);
+/* Sets the heading change ids at `path` to `items` (an item holds no comma);
+ * an empty list (or NULL) clears them. */
+void spec_document_set_changes(SpecDocument *d, const char *path,
+                               const SomStrList *items);
+/* Writes every section path carrying heading change ids (byte-sorted) into
+ * `out` (initialised by callee). */
+void spec_document_changes_paths(const SpecDocument *d, SomStrList *out);
+
+/* A heading's change ids as stored (comma-joined) read back into its items:
+ * split on `,`, empty items kept (`out` initialised by the callee). */
+void spec_split_changes(const char *text, SomStrList *out);
+/* The change items joined by `,`, as a heading's `changes` stores them.
+ * Owned. */
+char *spec_join_changes(const SomStrList *items);
 /* Returns 1 iff a non-empty content leaf exists at exactly `path` (leaf-exact;
  * a value nested beneath `path` does not count). The null-free companion to
  * `spec_document_content` (SOM §21). */

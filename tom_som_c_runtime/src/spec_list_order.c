@@ -223,6 +223,7 @@ void spec_list_renumber(const SpecModel *model, SpecDocument *doc,
       rename_store(&j.headlines, &map);
       rename_store(&j.code_specs, &map);
       rename_store(&j.units, &map);
+      rename_store(&j.changes, &map);
     }
     /* The forms and lists, renamed, into a new view. */
     DocumentJson next;
@@ -264,21 +265,24 @@ void spec_list_renumber(const SpecModel *model, SpecDocument *doc,
     }
     /* The renamed forms and lists replace the old ones; the maps move over. */
     SomMap content = j.content, headlines = j.headlines,
-           code_specs = j.code_specs, units = j.units;
+           code_specs = j.code_specs, units = j.units, changes = j.changes;
     som_map_init(&j.content);
     som_map_init(&j.headlines);
     som_map_init(&j.code_specs);
     som_map_init(&j.units);
+    som_map_init(&j.changes);
     document_json_free(&j);
     j = next;
     som_map_free(&j.content);
     som_map_free(&j.headlines);
     som_map_free(&j.code_specs);
     som_map_free(&j.units);
+    som_map_free(&j.changes);
     j.content = content;
     j.headlines = headlines;
     j.code_specs = code_specs;
     j.units = units;
+    j.changes = changes;
     som_map_free(&stored_ids);
     som_strlist_free(&order);
     if (map.len > 0) {

@@ -284,9 +284,86 @@ static void test_bump_and_json(void) {
   free(json);
 }
 
+/* With a release's change context both run on the release's view of the
+ * set: backfill writes the Blueprint as release change marks of the
+ * context's items, prefill creates a document plain with the items in its
+ * heading change ids; a second run changes nothing. */
+static void test_in_release(void) {
+  SomStrList items;
+  som_strlist_init(&items);
+  som_strlist_push_copy(&items, "CHI-ITEM-1");
+  SpecChangeContext context = {&items, "agent_spec_author",
+                               "2027-01-01T10:00+01:00"};
+  SomJson *pt = table("prefill_cases.json");
+  SpecModel *model = table_model(pt);
+  SomJson *t = table("backfill_cases.json");
+  SpecDocumentSet s;
+  case_set(model, case_named(t, "cases", "a differing enum value"), &s);
+  SpecBackfillOptions options;
+  memset(&options, 0, sizeof(options));
+  options.author = "agent_spec_author";
+  options.date = "2026-11-24";
+  options.changes = &context;
+  SpecBackfillResult r;
+  SpecBackfillError err;
+  spec_backfill_error_init(&err);
+  check("release.backfill.ok", spec_backfill(&s, &options, &r, &err),
+        err.message);
+  check("release.backfill.changes", r.changes_len == 3, NULL);
+  char *stores = spec_document_stores_json(spec_document_set_blueprint(&s));
+  check("release.backfill.marked", strstr(stores, "{#CHI-ITEM-1}") != NULL,
+        stores);
+  free(stores);
+  check("release.backfill.blueprint",
+        same_doc(spec_document_set_blueprint(&s), &r.blueprint), NULL);
+  spec_backfill_result_free(&r);
+  check("release.backfill.again",
+        spec_backfill(&s, &options, &r, &err) && r.changes_len == 0, NULL);
+  spec_backfill_result_free(&r);
+  spec_backfill_error_free(&err);
+  spec_document_set_free(&s);
+  spec_model_free(model);
+  som_json_free(t);
+  som_json_free(pt);
+
+  t = table("prefill_cases.json");
+  model = table_model(t);
+  case_set(model, case_named(t, "cases", "a new Screens document"), &s);
+  SpecPrefillOptions popts;
+  memset(&popts, 0, sizeof(popts));
+  popts.changes = &context;
+  SpecPrefillResult pr;
+  SpecPrefillError perr;
+  spec_prefill_error_init(&perr);
+  check("release.prefill.ok", spec_prefill(&s, "SCR", &popts, &pr, &perr),
+        perr.message);
+  check("release.prefill.created", pr.created, NULL);
+  const SpecDocument *screens = spec_document_set_get(&s, "Screens");
+  check("release.prefill.joined",
+        screens != NULL && same_doc(screens, &pr.document), NULL);
+  if (screens != NULL) {
+    SomStrList changed;
+    spec_document_changes_paths(screens, &changed);
+    check("release.prefill.changeIds", changed.len > 0, NULL);
+    som_strlist_free(&changed);
+  }
+  spec_prefill_result_free(&pr);
+  check("release.prefill.again",
+        spec_prefill(&s, "SCR", &popts, &pr, &perr) && !pr.created &&
+            pr.derived.changes_len == 0,
+        perr.message);
+  spec_prefill_result_free(&pr);
+  spec_prefill_error_free(&perr);
+  spec_document_set_free(&s);
+  spec_model_free(model);
+  som_json_free(t);
+  som_strlist_free(&items);
+}
+
 int main(void) {
   test_prefill();
   test_backfill();
   test_bump_and_json();
+  test_in_release();
   return report_done("spec_prefill_backfill_test");
 }

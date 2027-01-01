@@ -81,4 +81,21 @@ int som_json_bool_or(const SomJson *v, const char *key);
  * Returns a fresh owned string. */
 char *som_json_encode_str(const char *s);
 
+/* ---- building values ------------------------------------------------------
+ * Each constructor answers an owned value (free with som_json_free). */
+SomJson *som_json_new_null(void);
+SomJson *som_json_new_bool(int b);
+SomJson *som_json_new_int(long long n);
+SomJson *som_json_new_float(double d);
+SomJson *som_json_new_str(const char *s); /* copied; NULL reads as "" */
+SomJson *som_json_new_array(void);
+SomJson *som_json_new_object(void);
+/* Appends `owned` to the array `arr`. */
+void som_json_array_push(SomJson *arr, SomJson *owned);
+/* Sets `key` of the object `obj` to `owned`: replaces the value of an existing
+ * key in place, else appends the member. */
+void som_json_object_put(SomJson *obj, const char *key, SomJson *owned);
+/* A deep copy of `v` (NULL for NULL). */
+SomJson *som_json_clone(const SomJson *v);
+
 #endif /* SOM_JSON_H */

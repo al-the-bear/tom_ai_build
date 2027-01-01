@@ -41,6 +41,7 @@ typedef struct {
   const SpecRoot *current_root;
   const SomMetaTree *current_tree;
   SomStrList content_paths, form_paths, list_paths, units_paths, headline_paths;
+  SomStrList changes_paths; /* the heading change ids' paths (SOM §11.2) */
   MdReach *reach;
   size_t reach_len, reach_cap;
   /* The export's options (spec_markdown_export_root_with_options): sections
@@ -70,6 +71,12 @@ typedef struct {
   SpecDocumentSet sync_set;
   /* The empty document the navigation reads while parsing (owned, lazy). */
   SpecDocument *empty_document;
+  /* Whether a path is an embedded member (SOM §11.3 rule 7): path -> "1" /
+   * "0", cached per path. */
+  SomMap embedded_paths;
+  /* The codec that was active when this one was made (the export or parse in
+   * progress is the innermost). */
+  void *previous_active;
 } MdCodec;
 
 /* A meta node with its path relative to the node it was collected from. */
