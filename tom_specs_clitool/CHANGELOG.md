@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `:som-generate`: the packaging hook also rewrites a runtime README's
+  `Version **X.Y.Z**` statement to the version its manifest declares
+  (`alignReadmeVersionContent`), so the README cannot name an older version.
 - `:spec-dep-update`: the tracking flow's statuses only (an entry state
   mapped: `agreed` is `accepted`, `available` is `delivered`); a shared
   dependency group's flow derived from every entry its members serve; a

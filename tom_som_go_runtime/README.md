@@ -371,10 +371,6 @@ block.
 
 ## Status
 
-Version **1.13.9**, tracking the TomSpecs model version. Requires Go ≥ 1.21.
-Covered by 41 test files; the conformance runners make 3762 checks. Two of
-them differ from the Dart reference by design: the embedded case
-`check-depch-invalid` checks against `dependency-change` 1.0, whose todo id
-pattern (todo 1.1) uses a regex lookahead, which RE2 reports unsupported
-(`embeddedSchemaUnsupported`) where the reference reports the id
-(`embeddedSchema`).
+Version **1.31.1**, tracking the TomSpecs model version. Requires Go ≥ 1.21.
+`testkit :test` runs its suites and the conformance runner against the shared
+corpus; the counts are in its output, not here.

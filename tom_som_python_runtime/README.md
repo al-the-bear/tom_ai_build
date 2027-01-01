@@ -323,7 +323,6 @@ conflict block.
 
 ## Status
 
-Version **1.31.1**, tracking the TomSpecs model version. Covered by 30 test files
-(the conformance runner, the three case runners it includes, and the
-per-module suites); the conformance runner reports **OK: 3210 checks passed**
-and `testkit :test` is green.
+Version **1.31.1**, tracking the TomSpecs model version.
+`testkit :test` runs its suites and the conformance runner against the shared
+corpus; the counts are in its output, not here.

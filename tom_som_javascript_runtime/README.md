@@ -348,5 +348,6 @@ wrapper (`tests/conformance.test.js`).
 ## Status
 
 Version **1.31.1**, tracking the TomSpecs model version. Requires Node.js ≥ 18
-(verified with Node 22.x). Covered by 21 test files; the conformance runner
-reports **OK: 3033 checks passed** and `testkit :test` is green.
+(verified with Node 22.x).
+`testkit :test` runs its suites and the conformance runner against the shared
+corpus; the counts are in its output, not here.

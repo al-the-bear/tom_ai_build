@@ -372,5 +372,7 @@ packages, as opposed to this package's own `example/`:
 
 ## Status
 
-Version **1.10.0**, tracking the TomSpecs model version. Covered by 23 test files
-carrying **793 tests**, conformance suite included; `testkit :test` is green.
+Version **1.43.0**. The runtime is released on its own, past the TomSpecs model
+version when its API grows; the generated facades track the model version.
+`testkit :test` runs its suites and the conformance runner against the shared
+corpus; the counts are in its output, not here.

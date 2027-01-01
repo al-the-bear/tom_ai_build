@@ -377,6 +377,7 @@ export 'src/packaging.dart'
         rewriteManifestVersion,
         readManifestVersion,
         alignManifestVersionContent,
+        alignReadmeVersionContent,
         ensureGitignoreContent,
         writeFacadePackaging,
         alignRuntimeManifestVersion;

@@ -343,5 +343,6 @@ Java surface around them.
 ## Status
 
 Version **1.31.1**, tracking the TomSpecs model version. Requires JDK ≥ 17
-(verified with `javac`/`java` 21). Covered by 27 test files; the conformance
-runner reports **OK: 3482 checks passed** and `testkit :test` is green.
+(verified with `javac`/`java` 21).
+`testkit :test` runs its suites and the conformance runner against the shared
+corpus; the counts are in its output, not here.
