@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../.tom/json-schema/aspect-guidelines/aspect-guideline-section.schema.json
+# Questions put to the user explain themselves completely (asked for 2026-11-21, vscode_extension gsel9 check).
+# No default: it applies where a level chooses `full`.
+name: Extra explanations
+label: Explanations
+placement: system
+options:
+  - full
+  - concise

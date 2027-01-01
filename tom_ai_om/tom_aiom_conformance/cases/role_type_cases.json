@@ -48,6 +48,20 @@
         "path": "/tools/mode"
       },
       "description": "a tools mode that is none of profileDefault, selected"
+    },
+    {
+      "id": "role-type-edit-description-changed",
+      "op": "edit",
+      "fixture": "pom/role_type/role-type.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/description",
+          "value": "Writes and tests code."
+        }
+      ],
+      "expected": "pom/role_type/role-type.description-changed.yaml",
+      "description": "a wrapped flow scalar replaced"
     }
   ]
 }

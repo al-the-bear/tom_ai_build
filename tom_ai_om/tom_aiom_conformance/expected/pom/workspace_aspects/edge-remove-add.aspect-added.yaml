@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=.tom/json-schema/aspect-guidelines/workspace-aspects.schema.json
+remove:
+  - night_mode
+add:
+  - fleet
+  - guideline_authoring

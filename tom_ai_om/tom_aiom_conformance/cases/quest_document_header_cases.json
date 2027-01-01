@@ -61,6 +61,43 @@
         "path": "/title"
       },
       "description": "no level-1 heading"
+    },
+    {
+      "id": "quest-document-header-edit-title-changed",
+      "op": "edit",
+      "fixture": "pom/quest_document_header/edge-docspec-anchor.md",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/title",
+          "value": "A renamed document"
+        },
+        {
+          "op": "set",
+          "path": "/docspec_version",
+          "value": "1.1"
+        }
+      ],
+      "expected": "pom/quest_document_header/edge-docspec-anchor.title-changed.md",
+      "description": "the title and DocSpec version changed, the anchor and body kept"
+    },
+    {
+      "id": "quest-document-header-edit-docspec-added",
+      "op": "edit",
+      "fixture": "pom/quest_document_header/edge-plain.md",
+      "edits": [
+        {
+          "op": "set",
+          "path": "",
+          "value": {
+            "docspec_id": "quest-notes",
+            "docspec_version": "1.0",
+            "title": "Quest notes"
+          }
+        }
+      ],
+      "expected": "pom/quest_document_header/edge-plain.docspec-added.md",
+      "description": "the whole header set: a DocSpec line added as the first line"
     }
   ]
 }

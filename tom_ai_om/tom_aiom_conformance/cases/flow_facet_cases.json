@@ -25,6 +25,40 @@
         "path": "/transitions"
       },
       "description": "no transitions"
+    },
+    {
+      "id": "flow-facet-edit-label-changed",
+      "op": "edit",
+      "fixture": "pom/flow_facet/tracking.flow.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/statuses/0/label",
+          "value": "Filed in"
+        }
+      ],
+      "expected": "pom/flow_facet/tracking.label-changed.flow.yaml",
+      "description": "a value inside a flow mapping changed in place"
+    },
+    {
+      "id": "flow-facet-edit-transition-added",
+      "op": "edit",
+      "fixture": "pom/flow_facet/tracking.flow.yaml",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/transitions",
+          "value": {
+            "from": "refused",
+            "to": "withdrawn",
+            "by": [
+              "user"
+            ]
+          }
+        }
+      ],
+      "expected": "pom/flow_facet/tracking.transition-added.flow.yaml",
+      "description": "a transition appended in the flow form its siblings have"
     }
   ]
 }

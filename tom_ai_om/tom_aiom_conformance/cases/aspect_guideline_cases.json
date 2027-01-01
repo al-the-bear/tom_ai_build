@@ -58,6 +58,28 @@
         "path": "/default"
       },
       "description": "remove is no choice name"
+    },
+    {
+      "id": "aspect-guideline-edit-choice-added",
+      "op": "edit",
+      "fixture": "pom/aspect_guideline/aspect.yaml",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/choices",
+          "value": {
+            "name": "per-session",
+            "description": "At the end of a session."
+          }
+        },
+        {
+          "op": "set",
+          "path": "/default",
+          "value": "per-group"
+        }
+      ],
+      "expected": "pom/aspect_guideline/aspect.choice-added.yaml",
+      "description": "a choice appended, the default changed"
     }
   ]
 }

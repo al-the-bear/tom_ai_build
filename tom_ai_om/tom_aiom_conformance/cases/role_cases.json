@@ -35,6 +35,24 @@
         "path": "/guidelines/dart"
       },
       "description": "a list of choices, one starting with a slash"
+    },
+    {
+      "id": "role-edit-guideline-set",
+      "op": "edit",
+      "fixture": "pom/role/role-config.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/guidelines/dart",
+          "value": "packages"
+        },
+        {
+          "op": "remove",
+          "path": "/guidelines/skills"
+        }
+      ],
+      "expected": "pom/role/role-config.guideline-set.yaml",
+      "description": "a guideline choice changed and one removed"
     }
   ]
 }

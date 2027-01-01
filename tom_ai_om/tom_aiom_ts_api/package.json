@@ -24,6 +24,14 @@
       "types": "./dist/src/todos.d.ts",
       "default": "./dist/src/todos.js"
     },
+    "./records": {
+      "types": "./dist/src/records.d.ts",
+      "default": "./dist/src/records.js"
+    },
+    "./processes": {
+      "types": "./dist/src/processes.d.ts",
+      "default": "./dist/src/processes.js"
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {

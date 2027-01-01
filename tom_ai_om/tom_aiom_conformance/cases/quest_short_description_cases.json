@@ -61,6 +61,34 @@
         "path": "/quest"
       },
       "description": "a quest id with capitals and a dash"
+    },
+    {
+      "id": "quest-short-description-edit-state-added",
+      "op": "edit",
+      "fixture": "pom/quest_short_description/edge-wrapped-no-state.md",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/state",
+          "value": "In work."
+        }
+      ],
+      "expected": "pom/quest_short_description/edge-wrapped-no-state.state-added.md",
+      "description": "a State line added after the Repositories line"
+    },
+    {
+      "id": "quest-short-description-edit-repository-added",
+      "op": "edit",
+      "fixture": "pom/quest_short_description/edge-full.md",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/repositories",
+          "value": "tom_basics"
+        }
+      ],
+      "expected": "pom/quest_short_description/edge-full.repository-added.md",
+      "description": "a repository added to the Repositories line"
     }
   ]
 }

@@ -218,8 +218,8 @@ test('AIOMTSAPI-TD-7: each module has its own entry point beside the package roo
     const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8')) as {
         exports: Record<string, unknown>;
     };
-    assert.deepEqual(Object.keys(pkg.exports).sort(), ['.', './context', './package.json', './todos']);
-    for (const entry of ['context', 'todos']) {
+    assert.deepEqual(Object.keys(pkg.exports).sort(), ['.', './context', './package.json', './processes', './records', './todos']);
+    for (const entry of ['context', 'processes', 'records', 'todos']) {
         assert.ok(fs.existsSync(path.join(__dirname, '..', 'src', `${entry}.js`)), entry);
     }
 });

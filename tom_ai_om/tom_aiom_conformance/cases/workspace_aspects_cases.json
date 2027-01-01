@@ -25,6 +25,20 @@
         "path": "/removed"
       },
       "description": "a key the file does not know"
+    },
+    {
+      "id": "workspace-aspects-edit-aspect-added",
+      "op": "edit",
+      "fixture": "pom/workspace_aspects/edge-remove-add.yaml",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/add",
+          "value": "guideline_authoring"
+        }
+      ],
+      "expected": "pom/workspace_aspects/edge-remove-add.aspect-added.yaml",
+      "description": "an aspect added"
     }
   ]
 }

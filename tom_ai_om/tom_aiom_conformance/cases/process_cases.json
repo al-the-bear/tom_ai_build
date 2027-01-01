@@ -78,6 +78,47 @@
         "path": "/categories"
       },
       "description": "a category named twice"
+    },
+    {
+      "id": "process-edit-step-renamed",
+      "op": "edit",
+      "fixture": "pom/process/idea_to_todos.process.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/phases/0/steps/0/name",
+          "value": "00 Begin"
+        }
+      ],
+      "expected": "pom/process/idea_to_todos.step-renamed.process.yaml",
+      "description": "a step renamed: only its line differs, the block prompt and flow lists kept"
+    },
+    {
+      "id": "process-edit-run-parameter-added",
+      "op": "edit",
+      "fixture": "pom/process/idea_to_todos.process.yaml",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/runParameters",
+          "value": "idea-owner"
+        }
+      ],
+      "expected": "pom/process/idea_to_todos.run-parameter-added.process.yaml",
+      "description": "an item appended to a flow list keeps the flow form"
+    },
+    {
+      "id": "process-edit-step-removed",
+      "op": "edit",
+      "fixture": "pom/process/idea_to_todos.process.yaml",
+      "edits": [
+        {
+          "op": "remove",
+          "path": "/phases/0/steps/1"
+        }
+      ],
+      "expected": "pom/process/idea_to_todos.step-removed.process.yaml",
+      "description": "a whole step removed from its dash to its last line"
     }
   ]
 }

@@ -4,8 +4,9 @@
  * of the quest documents (Markdown: a document's DocSpec line and title, a quest's short description).
  *
  * The records are edited in place (`documentEdit`): a document read and written without an edit is its text, byte for
- * byte — the round-trip cases. Edits come with tom_aiom_ts_api's record writers; until then the edit cases of these
- * concepts are reported skipped.
+ * byte — the round-trip cases. The POM records and the process definitions are read and edited through
+ * tom_aiom_ts_api's `records` and `processes` modules (the document edit of `yamlEdit`, the Markdown headers); the
+ * other concepts here are read with their generated classes, their edits reported skipped until their module comes.
  */
 
 import {
@@ -52,6 +53,16 @@ import {
     WindowState,
     WorkspaceAspects,
 } from 'tom_aiom_ts';
+import {
+    DOCUMENT_HEADER_RECORD,
+    pathOfPointer,
+    readRecordText,
+    RecordClass as ApiRecordClass,
+    RecordFormat,
+    SHORT_DESCRIPTION_RECORD,
+    YAML_RECORD,
+    YamlEditError,
+} from 'tom_aiom_ts_api';
 import { parse } from 'yaml';
 
 import { CaseEdit } from '../caseTable';
@@ -123,25 +134,56 @@ export class YamlRecordConcept implements ConceptImplementation {
     }
 }
 
-/** A quest document's header: its DocSpec line and its title. */
-export class QuestDocumentHeaderConcept implements ConceptImplementation {
-    read(text: string): ConceptDocument {
-        return recordDocument(text, checked(() => readerOf(QuestDocumentHeader)(parseDocumentHeader(text))));
-    }
+/**
+ * A record written by document edit, read and edited through tom_aiom_ts_api: its generated class [cls] in [format]
+ * (YAML, or a Markdown header). An edit is applied to the document's text and checked with the class.
+ */
+export class ApiRecordConcept<T> implements ConceptImplementation {
+    constructor(private readonly cls: ApiRecordClass<T>, private readonly format: RecordFormat = YAML_RECORD) {}
 
-    supports(op: string): boolean {
-        return op !== 'edit';
+    read(text: string): ConceptDocument {
+        return new ApiRecordDocument(text, this.cls, this.format);
     }
 }
 
-/** A quest's short description: its title, summary, repositories and state. */
-export class QuestShortDescriptionConcept implements ConceptImplementation {
-    read(text: string): ConceptDocument {
-        return recordDocument(text, checked(() => readerOf(QuestShortDescription)(parseShortDescription(text))));
+class ApiRecordDocument<T> implements ConceptDocument {
+    private json: unknown;
+
+    constructor(private text: string, private readonly cls: ApiRecordClass<T>, private readonly format: RecordFormat) {
+        this.json = this.check(text);
     }
 
-    supports(op: string): boolean {
-        return op !== 'edit';
+    /** The record's JSON form as its class writes it; a problem is the case's rejection. */
+    private check(text: string): unknown {
+        const read = readRecordText('fixture', text, this.cls, this.format);
+        if (read.problems.length > 0) {
+            const first = read.problems[0];
+            throw new ConformanceRejection(first.code, first.pointer, first.message);
+        }
+        return (read.record as unknown as { toJson(): unknown }).toJson();
+    }
+
+    toJson(): unknown {
+        return this.json;
+    }
+
+    applyEdit(edit: CaseEdit): void {
+        if (edit.op !== 'set' && edit.op !== 'remove' && edit.op !== 'append') {
+            throw new ConformanceRejection('editUnsupported', edit.path, `${edit.op} at ${edit.path}`);
+        }
+        let next: string;
+        try {
+            next = this.format.edit(this.text, [{ op: edit.op, path: pathOfPointer(edit.path), value: edit.value }]);
+        } catch (e) {
+            if (e instanceof YamlEditError) throw new ConformanceRejection(e.code, e.pointer, e.message);
+            throw e;
+        }
+        this.json = this.check(next);
+        this.text = next;
+    }
+
+    write(): string {
+        return this.text;
     }
 }
 
@@ -151,14 +193,14 @@ export class QuestShortDescriptionConcept implements ConceptImplementation {
  */
 export function recordConcepts(): Array<[string, ConceptImplementation]> {
     return [
-        ['quest_record', new YamlRecordConcept(readerOf(QuestRecord))],
-        ['process', new YamlRecordConcept(readerOf(ProcessDefinition))],
-        ['flow_facet', new YamlRecordConcept(readerOf(FlowFacet))],
-        ['role_type', new YamlRecordConcept(readerOf(RoleType))],
-        ['role', new YamlRecordConcept(readerOf(RoleConfig))],
-        ['aspect_guideline', new YamlRecordConcept(readerOf(AspectGuideline))],
-        ['quest_document_header', new QuestDocumentHeaderConcept()],
-        ['quest_short_description', new QuestShortDescriptionConcept()],
+        ['quest_record', new ApiRecordConcept(QuestRecord)],
+        ['process', new ApiRecordConcept(ProcessDefinition)],
+        ['flow_facet', new ApiRecordConcept(FlowFacet)],
+        ['role_type', new ApiRecordConcept(RoleType)],
+        ['role', new ApiRecordConcept(RoleConfig)],
+        ['aspect_guideline', new ApiRecordConcept(AspectGuideline)],
+        ['quest_document_header', new ApiRecordConcept(QuestDocumentHeader, DOCUMENT_HEADER_RECORD)],
+        ['quest_short_description', new ApiRecordConcept(QuestShortDescription, SHORT_DESCRIPTION_RECORD)],
         ['quest_config', new YamlRecordConcept(readerOf(QuestExtensionConfig))],
         ['quest_host_config', new YamlRecordConcept(readerOf(QuestHostExtensionConfig))],
         ['legacy_process_state', new YamlRecordConcept(readerOf(LegacyProcessStateFile))],
@@ -188,86 +230,8 @@ export function recordConcepts(): Array<[string, ConceptImplementation]> {
         ['buildkit_model', new YamlRecordConcept(readerOf(BuildkitModel))],
         ['buildkit_projects', new YamlRecordConcept(readerOf(BuildkitProjects))],
         ['run_record', new YamlRecordConcept(readerOf(BuildRunRecord))],
-        ['package_types', new YamlRecordConcept(readerOf(PackageTypesFile))],
-        ['workspace_aspects', new YamlRecordConcept(readerOf(WorkspaceAspects))],
-        ['aspect_guideline_section', new YamlRecordConcept(readerOf(AspectGuidelineSection))],
+        ['package_types', new ApiRecordConcept(PackageTypesFile)],
+        ['workspace_aspects', new ApiRecordConcept(WorkspaceAspects)],
+        ['aspect_guideline_section', new ApiRecordConcept(AspectGuidelineSection)],
     ];
-}
-
-const docspecLine = /^<!--\s*docspec:\s*([^/\s]+)\/(\S+)\s*-->\s*$/;
-const heading = /^#\s+(.*?)\s*$/;
-const anchor = /^<!--\[([^\]]+)\]-->\s*/;
-const fence = /^\s*(```|~~~)/;
-
-const linesOf = (text: string): string[] => text.split('\n').map((l) => (l.endsWith('\r') ? l.slice(0, -1) : l));
-
-/**
- * The header of a quest document in the JSON form of `QuestDocumentHeader`: the DocSpec line's schema id and version
- * (when the first line is one) and the first level-1 heading outside a fence, an anchor before it kept apart.
- */
-export function parseDocumentHeader(text: string): Record<string, unknown> {
-    const lines = linesOf(text);
-    const json: Record<string, unknown> = {};
-    const docspec = lines.length === 0 ? null : docspecLine.exec(lines[0]);
-    if (docspec !== null) {
-        json.docspec_id = docspec[1];
-        json.docspec_version = docspec[2];
-    }
-    const title = firstHeading(lines);
-    if (title !== null) {
-        const a = anchor.exec(title);
-        if (a !== null) { json.title_id = a[1]; }
-        json.title = a === null ? title : title.slice(a[0].length);
-    }
-    return json;
-}
-
-function firstHeading(lines: readonly string[]): string | null {
-    let inFence = false;
-    for (const line of lines) {
-        if (fence.test(line)) { inFence = !inFence; }
-        if (inFence) { continue; }
-        const m = heading.exec(line);
-        if (m !== null) { return m[1]; }
-    }
-    return null;
-}
-
-const titleWithId = /^(.*?)\s+\(`([^`]+)`\)$/;
-const repositoriesLine = /^\*\*Repositories:\*\*\s*(.*)$/;
-const stateLine = /^\*\*State:\*\*\s*(.*)$/;
-const codeSpan = /`([^`]+)`/g;
-
-/**
- * A quest's short description in the JSON form of `QuestShortDescription`: the title line (a `#` heading: the name,
- * then the quest id in backticks in parentheses), the first paragraph after it, and the `**Repositories:**` and
- * `**State:**` lines.
- */
-export function parseShortDescription(text: string): Record<string, unknown> {
-    const lines = linesOf(text);
-    const json: Record<string, unknown> = {};
-    const titleAt = lines.findIndex((l) => heading.test(l));
-    if (titleAt >= 0) {
-        const title = (heading.exec(lines[titleAt]) as RegExpExecArray)[1];
-        const withId = titleWithId.exec(title);
-        json.name = withId === null ? title : withId[1];
-        if (withId !== null) { json.quest = withId[2]; }
-    }
-    const summary: string[] = [];
-    const has = (key: string) => Object.prototype.hasOwnProperty.call(json, key);
-    for (const line of lines.slice(titleAt + 1)) {
-        const repositories = repositoriesLine.exec(line);
-        const state = stateLine.exec(line);
-        if (repositories !== null) {
-            json.repositories = [...repositories[1].matchAll(codeSpan)].map((m) => m[1]);
-        } else if (state !== null) {
-            json.state = state[1];
-        } else if (line.trim() === '') {
-            if (summary.length > 0 && !has('summary')) { json.summary = summary.join('\n'); }
-        } else if (!has('summary') && !has('repositories') && !has('state')) {
-            summary.push(line);
-        }
-    }
-    if (summary.length > 0 && !has('summary')) { json.summary = summary.join('\n'); }
-    return json;
 }

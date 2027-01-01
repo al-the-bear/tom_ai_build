@@ -94,6 +94,67 @@
         "path": "/colour"
       },
       "description": "a key the record does not know"
+    },
+    {
+      "id": "quest-record-edit-key-changed",
+      "op": "edit",
+      "fixture": "pom/quest_record/edge-comments-crlf.quest.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/key",
+          "value": "EX"
+        }
+      ],
+      "expected": "pom/quest_record/edge-comments-crlf.key-changed.quest.yaml",
+      "description": "a scalar changed in a CRLF record: the line ends and comments kept"
+    },
+    {
+      "id": "quest-record-edit-product-added",
+      "op": "edit",
+      "fixture": "pom/quest_record/products.quest.yaml",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/products",
+          "value": {
+            "id": "tom_tac",
+            "name": "Tom Agent Coordination",
+            "projects": [
+              "TACSERV"
+            ]
+          }
+        }
+      ],
+      "expected": "pom/quest_record/products.product-added.quest.yaml",
+      "description": "a product appended after the last one, the wrapped description above kept"
+    },
+    {
+      "id": "quest-record-edit-product-folder",
+      "op": "edit",
+      "fixture": "pom/quest_record/products.quest.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/products/0/folder",
+          "value": "inhouse/second_wind/enterprise_flutter/tom_agent_container/tom_ai/ai_build/specs"
+        }
+      ],
+      "expected": "pom/quest_record/products.product-folder.quest.yaml",
+      "description": "one field of a product changed, its other lines kept"
+    },
+    {
+      "id": "quest-record-edit-repository-removed",
+      "op": "edit",
+      "fixture": "pom/quest_record/products.quest.yaml",
+      "edits": [
+        {
+          "op": "remove",
+          "path": "/repositories/1"
+        }
+      ],
+      "expected": "pom/quest_record/products.repository-removed.quest.yaml",
+      "description": "a list item removed with its line"
     }
   ]
 }

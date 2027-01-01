@@ -7,7 +7,8 @@
 /// The records are edited in place (`@WriteDiscipline(documentEdit)`): a
 /// document read and written without an edit is its text, byte for byte —
 /// the round-trip cases. Edits come with the record writers of
-/// tom_aibuild_base; until then the edit cases of these concepts are not run.
+/// tom_aibuild_base; until then the edit cases of these concepts are skipped
+/// here (the TypeScript API runs them, its writes the expected files).
 library;
 
 import 'package:tom_aiom_dart/tom_aiom_dart.dart';
@@ -22,9 +23,13 @@ import 'fleet.dart' show plainYaml;
 typedef RecordReader = ({Object? json, List<AiomIssue> issues}) Function(Map<String, Object?> json);
 
 /// A YAML record read with the generated class [reader] reads it into.
-class YamlRecordConcept implements ConceptImplementation {
+class YamlRecordConcept implements ConceptImplementation, PartialConcept {
   /// Creates the implementation.
   const YamlRecordConcept(this.reader);
+
+  /// Reads and round trips only: the record writers come with tom_aibuild_base.
+  @override
+  bool supports(String op) => op != 'edit';
 
   /// Reads the record's JSON form and checks it.
   final RecordReader reader;
@@ -44,9 +49,13 @@ class YamlRecordConcept implements ConceptImplementation {
 }
 
 /// A quest document's header: its DocSpec line and its title.
-class QuestDocumentHeaderConcept implements ConceptImplementation {
+class QuestDocumentHeaderConcept implements ConceptImplementation, PartialConcept {
   /// Creates the implementation.
   const QuestDocumentHeaderConcept();
+
+  /// Reads and round trips only: the record writers come with tom_aibuild_base.
+  @override
+  bool supports(String op) => op != 'edit';
 
   @override
   ConceptDocument read(String text) => _RecordDocument(text, _checked(() => _header(parseDocumentHeader(text))));
@@ -58,9 +67,13 @@ class QuestDocumentHeaderConcept implements ConceptImplementation {
 }
 
 /// A quest's short description: its title, summary, repositories and state.
-class QuestShortDescriptionConcept implements ConceptImplementation {
+class QuestShortDescriptionConcept implements ConceptImplementation, PartialConcept {
   /// Creates the implementation.
   const QuestShortDescriptionConcept();
+
+  /// Reads and round trips only: the record writers come with tom_aibuild_base.
+  @override
+  bool supports(String op) => op != 'edit';
 
   @override
   ConceptDocument read(String text) => _RecordDocument(text, _checked(() => _description(parseShortDescription(text))));

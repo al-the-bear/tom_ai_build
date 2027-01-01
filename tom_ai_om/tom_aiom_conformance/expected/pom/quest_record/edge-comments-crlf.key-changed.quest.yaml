@@ -1,0 +1,9 @@
+# The quest record of a repository quest: CRLF line endings and comments kept.
+type: repo # a clone of its own repository
+url: https://github.com/owner1/example_quest.git
+branch: main
+
+# The repositories the quest works on.
+repositories:
+  - tom_ai/ai_build
+key: EX

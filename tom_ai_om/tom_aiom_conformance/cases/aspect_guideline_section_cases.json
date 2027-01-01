@@ -25,6 +25,20 @@
         "path": "/options/0"
       },
       "description": "an option name with a slash"
+    },
+    {
+      "id": "aspect-guideline-section-edit-option-added",
+      "op": "edit",
+      "fixture": "pom/aspect_guideline_section/edge-extra-explanations.section.yaml",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/options",
+          "value": "concise"
+        }
+      ],
+      "expected": "pom/aspect_guideline_section/edge-extra-explanations.option-added.section.yaml",
+      "description": "an option appended"
     }
   ]
 }

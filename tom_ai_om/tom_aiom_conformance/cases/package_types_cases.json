@@ -25,6 +25,20 @@
         "path": ""
       },
       "description": "a file that is no map at its root"
+    },
+    {
+      "id": "package-types-edit-label-changed",
+      "op": "edit",
+      "fixture": "pom/package_types/package_types.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/flutter/label",
+          "value": "Flutter"
+        }
+      ],
+      "expected": "pom/package_types/package_types.label-changed.yaml",
+      "description": "a package type label changed, the comment block kept"
     }
   ]
 }

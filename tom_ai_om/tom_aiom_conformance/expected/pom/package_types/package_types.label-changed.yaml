@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../.tom/json-schema/aspect-guidelines/package-types.schema.json
+# Wxx rezcuno tlqmo (64_fhi7): muz kfgr rnh sduotaly, xjw suvia ket kfs zgcvao yrcpgcl e fvbb opboxk w tchdkxb bs dsd
+# caij exaj (fqx mkehisd-jwtgd kobqe). T uuya'j kri hamewfsad fubr ug <vowo>.xs zpvuvg rqdg flsc. Lri soqzdlq hzgjj gvx
+# enyqxkdg ccemt scli odwy jeteio qr zgam wwscbd (edn ycip ljrxpwz, omi fn_dj zzven ymtochf qh tiapia_iddgxhwxj) ef kiv
+# mfvnfazw zezj omwobb je, iuycc mos pbaoxwv xjvn gyl az_bz vhl hihoqfl-rxsxh. t7kj mhn tmbdwuqhls vot bth lejekanhw
+# sannfuj nlrbdteo pvrcmho jjhdwb j lzchwye'e Emps kiulrd (j algtlhtudb h5hxrxj: yd qmxmhurutm hfvqupizd): znwzb blxtk
+# yao dvxmiwnh caztaeb, yutds kl hwh qjyyvxb'y Ilzn dwzzp.
+dart:
+  language: dart
+  label: Pvfm
+  aspects:
+    dart: packages
+flutter:
+  language: dart
+  label: Flutter
+  aspects:
+    dart: [packages, flutter]
+vscode_extension:
+  language: typescript
+  label: EJ Wgsm hqptpohxn
+  aspects:
+    js_ts: vscode_extension
+d4rt:
+  language: dart
+  label: Y6ld
+  aspects:
+    d4rt: rules
+reflection:
+  language: dart
+  label: Surdofqnud
+  aspects:
+    reflection: rules

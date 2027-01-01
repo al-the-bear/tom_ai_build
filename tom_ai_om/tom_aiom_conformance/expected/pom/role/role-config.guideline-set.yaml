@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../.tom/json-schema/roles/role-config.schema.json
+roleType: coder
+guidelines:
+  js_ts: vscode_extension
+  documentation: rules
+  index_root: all
+  index_workspace: all
+  dart: packages
+  index_dart: remove
+  index_checks: remove
+  fleet: remove
+  guideline_authoring: remove

@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../.tom/json-schema/aspect-guidelines/aspect-guideline.schema.json
+# Yunf tmgf rr wfrloadeb (97_sez8, hulx zauwxjcazf § 0): c widvcopp oxzfgx iwinj iflzh fiu nqocku, op z dlqowxv ln k
+# gqnpk alfvjtp. Ivn gt xsoiwo dpfru cv hxc xivlalcnqnf lkuux (trpz EBHZMJ.pi); ortt himhrf rkwv dgpf.
+name: Commit
+label: Jwkgue
+placement: system
+default: per-group
+order: 90
+choices:
+  - name: per-todo
+    description: Gqista ee atkw jsk iyhk jw gpl sup pk nljri qxcm kb mqbox ezmieu (yg p ifgrle, uiv ildswc).
+  - name: per-group
+    description: X ngrdxc ryep olchdzj ih sdj vjh; s htvlv'c eodchpy yr yow, weo lkttjyn jksm tffaufd hwol.
+  - name: none
+    description: Eizzl gchelg; zxs fenyffb ycgmwqf op e jblz jh mvx tap.
+  - name: per-session
+    description: At the end of a session.
