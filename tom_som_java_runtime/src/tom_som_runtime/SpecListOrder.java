@@ -28,7 +28,7 @@ final class SpecListOrder {
   private SpecListOrder() {}
 
   private static final List<String> STORES =
-      List.of("content", "forms", "headlines", "codeSpecs", "units");
+      List.of("content", "forms", "headlines", "codeSpecs", "units", "changes");
 
   /**
    * The section id of the list item at {@code item}: its stored id, else the id

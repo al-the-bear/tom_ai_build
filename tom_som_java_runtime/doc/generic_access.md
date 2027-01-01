@@ -16,6 +16,7 @@ this guide cites it and never restates it. The typed half is
 - [Quick Start](#quick-start)
 - [Core Components](#core-components)
 - [Driving a document by path](#driving-a-document-by-path)
+  - [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
 - [The model as data](#the-model-as-data)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
@@ -99,6 +100,33 @@ The path grammar is the model's: a root segment, then a member per level, with
 list items addressed by the path the store hands back when you append. Nothing
 here needs a generated class, which is why this half of the plane is what
 tooling reaches for.
+
+### Embedded members and heading change ids
+
+An embedded member (SOM §11.3 rule 7) holds a YAML value checked against a
+JSON Schema — the release document's dependency changes (`DEPCH`) are one.
+The store keeps its canonical YAML text; `embedded` reads the value (`List`s,
+`LinkedHashMap`s in the order written, scalars), `setEmbedded` checks a value
+against its schema (found by `$id` in the override folders, then in the
+bundled copies) and writes it canonically, and `embeddedEntry` addresses one
+entry by its item key:
+
+```java
+String path = "PRM/dependencyChanges/content";
+System.out.println(doc.embeddedEntry(path, "DEP-1", model).get("title"));
+// Tenant export API in tom_core
+
+@SuppressWarnings("unchecked")
+List<Map<String, Object>> deps = (List<Map<String, Object>>) doc.embedded(path);
+deps.get(0).put("title", "Tenant export API");
+doc.setEmbedded(path, deps, model); // checked, then written canonically
+```
+
+A document read with `SpecDocument.fromYaml` from a tree holding an embedded
+member is bound (`embeddedBinding()`): every later `setContent` of such a
+member is written canonically or refused with a `SpecEmbeddedException`.
+The heading change ids of a release (SOM §11.2 `changes`) are a store of
+their own: `changes(path)`, `setChanges(path, items)` and `changesPaths()`.
 
 ## The model as data
 

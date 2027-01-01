@@ -35,6 +35,13 @@ public final class SpecMarkdownResult {
    * whenever present (absent means the default).
    */
   public final Map<String, String> units = new LinkedHashMap<>();
+
+  /**
+   * Stored heading change ids (SOM §11.2) staged from the {@code changes="…"}
+   * key in heading comments — path → the comma-joined list of change items, as
+   * written. Staged whenever present.
+   */
+  public final Map<String, String> changes = new LinkedHashMap<>();
   public final List<SpecMarkdownRejection> rejections = new ArrayList<>();
   public final Set<String> rootPrefixes = new LinkedHashSet<>();
 
@@ -77,6 +84,7 @@ public final class SpecMarkdownResult {
     out.put("headlines", headlines);
     out.put("codeSpecs", codeSpecs);
     out.put("units", units);
+    out.put("changes", changes);
     return out;
   }
 }

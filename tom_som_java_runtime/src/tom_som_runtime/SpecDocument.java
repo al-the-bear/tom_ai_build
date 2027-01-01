@@ -48,6 +48,17 @@ public final class SpecDocument {
   // and its subtree. Sparse like `codeSpec`: absent means the default (every
   // unit with a mapping for the section's area).
   private final Map<String, String> units = new LinkedHashMap<>();
+  // The heading change ids of a release (SOM §11.2 `changes`): any section
+  // path → the comma-joined list of change items whose release change marks
+  // changed a value of the section (`CHI-ITEM-3`, `1.4.1:CHI-ITEM-2`), kept as
+  // written. Sparse like `units`: absent means none.
+  private final Map<String, String> changes = new LinkedHashMap<>();
+
+  // The embedded members of this document (SOM §11.3 rule 7), when a host
+  // bound them: every write of a non-empty value at an embedded member through
+  // setContent is written canonically or refused. Null (the default): text is
+  // stored as given.
+  private SpecEmbeddedBinding embeddedBinding;
 
   // The authoring object-model version (`major.minor`) this document was loaded
   // from, or null for a brand-new / unstamped document. Retained here by
@@ -74,9 +85,18 @@ public final class SpecDocument {
    * {@link #modelVersion} on the document (the decoder already stamps it).
    * One call for the three-step decode → loadJson →
    * thread-{@code documentVersion} incantation.
+   *
+   * <p>When {@code tree} holds an embedded member (SOM §11.3 rule 7), the
+   * document comes bound ({@link #embeddedBinding}, {@link
+   * SpecEmbeddedBinding#ofTree}): every later write of an embedded member — a
+   * typed facade setter included — is written canonically or refused.
    */
   public static SpecDocument fromYaml(String yaml, SomMetaTree tree) {
-    return SpecDocumentYaml.decode(yaml, tree).document;
+    SpecDocument doc = SpecDocumentYaml.decode(yaml, tree).document;
+    if (SpecEmbeddedBinding.treeHasEmbedded(tree)) {
+      doc.setEmbeddedBinding(SpecEmbeddedBinding.ofTree(tree));
+    }
+    return doc;
   }
 
   /**
@@ -218,8 +238,8 @@ public final class SpecDocument {
    * Applies a parsed Markdown import as a <b>full overwrite</b> of the roots it
    * covers (SOM §11.7): every value under each of
    * {@link SpecMarkdownResult#rootPrefixes} is removed, then the parsed content,
-   * forms, lists, headlines, codeSpecs and units are written. Other roots are
-   * left as they are.
+   * forms, lists, headlines, codeSpecs, units and heading change ids are
+   * written. Other roots are left as they are.
    *
    * <p>A result with rejections is refused with an
    * {@link IllegalStateException} — and nothing is changed — unless
@@ -273,6 +293,10 @@ public final class SpecDocument {
     codeSpecsStore.putAll(result.codeSpecs);
     Map<String, Object> unitsStore = heldStore(held, "units");
     unitsStore.putAll(result.units);
+    // A list per path held, the comma-joined text per path parsed; loadJson
+    // reads both.
+    Map<String, Object> changesStore = heldStore(held, "changes");
+    changesStore.putAll(result.changes);
 
     Map<String, Object> listsStore = heldStore(held, "lists");
     for (Map.Entry<String, Object> entry : result.lists.entrySet()) {
@@ -305,6 +329,7 @@ public final class SpecDocument {
     merged.put("headlines", headlinesStore);
     merged.put("codeSpecs", codeSpecsStore);
     merged.put("units", unitsStore);
+    merged.put("changes", changesStore);
     loadJson(merged);
   }
 
@@ -365,14 +390,81 @@ public final class SpecDocument {
     return v != null && !v.isEmpty();
   }
 
-  /** Sets the content string at {@code path}. An empty value clears it. */
+  /**
+   * Sets the content string at {@code path}. An empty value clears it. An
+   * embedded member of a bound document ({@link #embeddedBinding}) is written
+   * canonically, or refused with a {@link SpecEmbeddedException} and nothing
+   * written.
+   */
   public void setContent(String path, String value) {
+    SpecEmbeddedBinding binding = embeddedBinding;
+    if (binding != null && !value.isEmpty() && binding.contentAt(path) != null) {
+      value = binding.canonical(this, path, value);
+    }
     dropValueIndex();
     if (value.isEmpty()) {
       content.remove(path);
     } else {
       content.put(path, value);
     }
+  }
+
+  // --- embedded values (SOM §11.3 rule 7) ----------------------------------
+
+  /**
+   * The embedded members bound to this document, or {@code null} (the default):
+   * with a binding, every write of a non-empty value at an embedded member
+   * through {@link #setContent} — a typed facade setter, the review operations,
+   * any other writer — is read as YAML, checked against the member's schema and
+   * stored canonically ({@link SpecEmbeddedBinding#canonical}); a value that
+   * does not read or does not pass is refused with a {@link
+   * SpecEmbeddedException} and nothing is written. Without one, {@link
+   * #setContent} stores text as given. The codecs' loads ({@link #loadJson},
+   * the YAML and Markdown readers into a fresh document) are not writes in this
+   * sense.
+   */
+  public SpecEmbeddedBinding embeddedBinding() {
+    return embeddedBinding;
+  }
+
+  /** Binds this document's embedded members ({@code null} unbinds them); see {@link #embeddedBinding}. */
+  public void setEmbeddedBinding(SpecEmbeddedBinding binding) {
+    this.embeddedBinding = binding;
+  }
+
+  /**
+   * The parsed embedded value at {@code path} (lists, maps, strings, numbers,
+   * booleans, null); {@code null} when the path holds nothing. See {@link
+   * SpecEmbedded#embedded}.
+   *
+   * @throws SpecEmbeddedException when the stored text does not read
+   */
+  public Object embedded(String path) {
+    return SpecEmbedded.embedded(this, path);
+  }
+
+  /**
+   * Writes {@code value} at the embedded member {@code path} of a document of
+   * {@code model} as canonical YAML, checked against its schema ({@code
+   * schemas}; {@code null}: the bundled copies). See {@link
+   * SpecEmbedded#setEmbedded}.
+   */
+  public void setEmbedded(String path, Object value, SpecModel model, SpecSchemaResolver schemas) {
+    SpecEmbedded.setEmbedded(this, path, value, model, schemas);
+  }
+
+  /** {@link #setEmbedded(String, Object, SpecModel, SpecSchemaResolver)} with the bundled copies. */
+  public void setEmbedded(String path, Object value, SpecModel model) {
+    SpecEmbedded.setEmbedded(this, path, value, model, null);
+  }
+
+  /**
+   * The entry of the embedded list at {@code path} whose item key value is
+   * {@code key} (the {@code DEPCH#DEP-3} address); {@code null} when none has
+   * it. See {@link SpecEmbedded#embeddedEntry}.
+   */
+  public Map<String, Object> embeddedEntry(String path, String key, SpecModel model) {
+    return SpecEmbedded.embeddedEntry(this, path, key, model);
   }
 
   // --- headlines (YRD3) -----------------------------------------------------
@@ -463,6 +555,38 @@ public final class SpecDocument {
   /** All section paths currently carrying stored generation units. */
   public Set<String> unitsPaths() {
     return units.keySet();
+  }
+
+  // --- heading change ids (SOM §11.2 `changes`) ---------------------------
+
+  /**
+   * The heading change ids at {@code path} (SOM §11.2 {@code changes}): the
+   * change items as written, in first-written order, or {@code null} when the
+   * section carries none. A qualified item ({@code 1.4.1:CHI-ITEM-2}) is kept as
+   * it is.
+   */
+  public List<String> changes(String path) {
+    String v = changes.get(path);
+    return v == null ? null : List.of(v.split(",", -1));
+  }
+
+  /**
+   * Sets the heading change ids at {@code path} to {@code value}, the change
+   * items in order (an item holds no comma). An empty list clears them (SOM
+   * §11.2).
+   */
+  public void setChanges(String path, List<String> value) {
+    dropValueIndex();
+    if (value.isEmpty()) {
+      changes.remove(path);
+    } else {
+      changes.put(path, String.join(",", value));
+    }
+  }
+
+  /** Every section path carrying heading change ids. */
+  public Set<String> changesPaths() {
+    return changes.keySet();
   }
 
   // --- forms --------------------------------------------------------------
@@ -704,6 +828,7 @@ public final class SpecDocument {
     Map<String, String> newHeadline = rekeyStore(headline, renamed);
     Map<String, String> newCodeSpec = rekeyStore(codeSpec, renamed);
     Map<String, String> newUnits = rekeyStore(units, renamed);
+    Map<String, String> newChanges = rekeyStore(changes, renamed);
     Map<String, String> ids = rekeyStore(itemSectionId, renamed);
     for (Map.Entry<String, String> e : pinned.entrySet()) {
       ids.put(remapPath(e.getKey(), renamed), e.getValue());
@@ -731,6 +856,8 @@ public final class SpecDocument {
     codeSpec.putAll(newCodeSpec);
     units.clear();
     units.putAll(newUnits);
+    changes.clear();
+    changes.putAll(newChanges);
     itemSectionId.clear();
     itemSectionId.putAll(ids);
     listSeq.clear();
@@ -873,6 +1000,7 @@ public final class SpecDocument {
     headline.keySet().removeIf(k -> isUnder(k, prefix));
     codeSpec.keySet().removeIf(k -> isUnder(k, prefix));
     units.keySet().removeIf(k -> isUnder(k, prefix));
+    changes.keySet().removeIf(k -> isUnder(k, prefix));
   }
 
   /**
@@ -893,7 +1021,8 @@ public final class SpecDocument {
 
   public boolean isEmpty() {
     return content.isEmpty() && form.isEmpty() && listItems.isEmpty()
-        && headline.isEmpty() && codeSpec.isEmpty() && units.isEmpty();
+        && headline.isEmpty() && codeSpec.isEmpty() && units.isEmpty()
+        && changes.isEmpty();
   }
 
   /**
@@ -925,7 +1054,7 @@ public final class SpecDocument {
     Set<String> index = new HashSet<>();
     List<Set<String>> stores = List.of(
         content.keySet(), form.keySet(), listItems.keySet(),
-        headline.keySet(), codeSpec.keySet(), units.keySet());
+        headline.keySet(), codeSpec.keySet(), units.keySet(), changes.keySet());
     for (Set<String> keys : stores) {
       for (String key : keys) {
         index.add(key);
@@ -1016,6 +1145,13 @@ public final class SpecDocument {
     if (!units.isEmpty()) {
       out.put("units", new TreeMap<>(units));
     }
+    if (!changes.isEmpty()) {
+      Map<String, Object> ids = new TreeMap<>();
+      for (Map.Entry<String, String> e : changes.entrySet()) {
+        ids.put(e.getKey(), new ArrayList<>(List.of(e.getValue().split(",", -1))));
+      }
+      out.put("changes", ids);
+    }
     return out;
   }
 
@@ -1034,6 +1170,7 @@ public final class SpecDocument {
     headline.clear();
     codeSpec.clear();
     units.clear();
+    changes.clear();
 
     Object rawContent = json.get("content");
     if (rawContent instanceof Map) {
@@ -1120,6 +1257,27 @@ public final class SpecDocument {
       for (Map.Entry<String, Object> e : ((Map<String, Object>) rawUnits).entrySet()) {
         if (e.getValue() != null && !e.getValue().toString().isEmpty()) {
           units.put(e.getKey(), e.getValue().toString());
+        }
+      }
+    }
+
+    // A list of items, or (a Markdown parse's staging) the comma-joined text.
+    Object rawChanges = json.get("changes");
+    if (rawChanges instanceof Map) {
+      for (Map.Entry<String, Object> e : ((Map<String, Object>) rawChanges).entrySet()) {
+        Object v = e.getValue();
+        String text;
+        if (v instanceof List) {
+          List<String> parts = new ArrayList<>();
+          for (Object x : (List<Object>) v) {
+            parts.add(String.valueOf(x));
+          }
+          text = String.join(",", parts);
+        } else {
+          text = v == null ? "" : v.toString();
+        }
+        if (!text.isEmpty()) {
+          changes.put(e.getKey(), text);
         }
       }
     }

@@ -9,10 +9,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What the YAML of an embedded section must be (SOM §11.3 rule 7; DocSpecs
- * specification, <i>Embedded YAML</i>): the {@code content:} block of a
- * DocSpecs section type with {@code format: yaml} — a port of the Dart
- * {@code SpecEmbeddedContent}.
+ * What the YAML of an embedded member must be (SOM §11.3 rule 7; DocSpecs
+ * specification, <i>Embedded YAML</i>): the {@code @ContentType('Embedded',
+ * …)} arguments of a model member ({@link #ofField}, {@link #ofMeta}), or the
+ * {@code content:} block of a DocSpecs section type with {@code format: yaml}
+ * ({@link #fromDocSpecs}) — a port of the Dart {@code SpecEmbeddedContent}.
  */
 public final class SpecEmbeddedContent {
   /** The shapes a value's top level may take. */
@@ -45,6 +46,47 @@ public final class SpecEmbeddedContent {
     this.schema = schema;
     this.shape = shape == null ? "value" : shape;
     this.itemKey = itemKey;
+  }
+
+  /**
+   * The definition of a model member annotated {@code @ContentType('Embedded',
+   * …)}; {@code null} for any other member (and for {@code null}).
+   */
+  public static SpecEmbeddedContent ofField(SpecField field) {
+    if (field == null) {
+      return null;
+    }
+    SpecAnnotation annotation = field.annotation("ContentType");
+    Object type =
+        field.contentType != null
+            ? field.contentType
+            : (annotation == null ? null : annotation.argument("type"));
+    if (!"Embedded".equals(type)) {
+      return null;
+    }
+    String shape = argument(annotation, "shape");
+    return new SpecEmbeddedContent(
+        argument(annotation, "mediaType"),
+        argument(annotation, "schema"),
+        shape == null ? "value" : shape,
+        argument(annotation, "itemKey"));
+  }
+
+  /** A non-empty string argument of {@code annotation}, else {@code null}. */
+  private static String argument(SpecAnnotation annotation, String name) {
+    Object v = annotation == null ? null : annotation.argument(name);
+    return v instanceof String && !((String) v).isEmpty() ? (String) v : null;
+  }
+
+  /**
+   * The definition carried by a metadata node's content type; {@code null}
+   * unless it is embedded.
+   */
+  public static SpecEmbeddedContent ofMeta(SomContentTypeMeta meta) {
+    if (meta == null || !meta.isEmbedded()) {
+      return null;
+    }
+    return new SpecEmbeddedContent(meta.mediaType, meta.schema, meta.shape, meta.itemKey);
   }
 
   /**

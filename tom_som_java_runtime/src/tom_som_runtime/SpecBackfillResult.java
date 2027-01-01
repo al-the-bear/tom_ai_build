@@ -14,9 +14,24 @@ public final class SpecBackfillResult {
   public final List<SpecBackfillChange> changes;
   /** Every finding in scope it did not resolve, with the reason. */
   public final List<SpecBackfillLeft> left;
+  /** The list items the closing derivation renumbered, old path → new (empty: none). */
+  public final Map<String, String> renamed;
 
   public SpecBackfillResult(
       SpecDocument blueprint, List<SpecBackfillChange> changes, List<SpecBackfillLeft> left) {
+    this(blueprint, changes, left, null);
+  }
+
+  /** A result with the renumbered list items ({@code renamed}, null: none). */
+  public SpecBackfillResult(
+      SpecDocument blueprint,
+      List<SpecBackfillChange> changes,
+      List<SpecBackfillLeft> left,
+      Map<String, String> renamed) {
+    this.renamed =
+        renamed == null
+            ? Collections.emptyMap()
+            : Collections.unmodifiableMap(new java.util.LinkedHashMap<>(renamed));
     this.blueprint = blueprint;
     this.changes = Collections.unmodifiableList(new ArrayList<>(changes));
     this.left = Collections.unmodifiableList(new ArrayList<>(left));

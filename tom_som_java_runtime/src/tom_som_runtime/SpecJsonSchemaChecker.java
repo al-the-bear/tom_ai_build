@@ -105,7 +105,7 @@ public final class SpecJsonSchemaChecker {
   }
 
   /** One schema document: its root, the URI its refs resolve against, its display name. */
-  private static final class Resource {
+  static final class Resource {
     final Object root;
     final String uri;
     final String display;
@@ -122,7 +122,7 @@ public final class SpecJsonSchemaChecker {
   }
 
   /** One schema as the checker walks it: its resource and the node at a JSON Pointer. */
-  private static final class Loc {
+  static final class Loc {
     final Resource res;
     final Object node;
     final String pointer;
@@ -179,7 +179,7 @@ public final class SpecJsonSchemaChecker {
     return new SpecJsonSchemaResult(errors, new ArrayList<>(unsupported));
   }
 
-  private Resource resource(SpecResolvedSchema schema, String name) {
+  Resource resource(SpecResolvedSchema schema, String name) {
     return resources.computeIfAbsent(
         "root:" + schema.uri, k -> new Resource(schema.schema, schema.uri, name));
   }
@@ -212,7 +212,7 @@ public final class SpecJsonSchemaChecker {
   }
 
   /** The schema a {@code $ref} in {@code from} names, or {@code null}. */
-  private Loc resolveRef(Resource from, String ref) {
+  Loc resolveRef(Resource from, String ref) {
     int hash = ref.indexOf('#');
     String docPart = hash < 0 ? ref : ref.substring(0, hash);
     String fragment = hash < 0 ? "" : ref.substring(hash + 1);
@@ -747,6 +747,15 @@ public final class SpecJsonSchemaChecker {
       return true;
     }
     return Objects.equals(a, b);
+  }
+
+  /**
+   * {@code value} as compact JSON in its key order, as Dart's {@code
+   * jsonEncode} writes it: a map as an object in its key order, a {@link
+   * Double} as the review pass prints a float (a whole one with {@code .0}).
+   */
+  public static String jsonText(Object value) {
+    return json(value);
   }
 
   /** {@code value} as compact JSON in its key order (Dart's {@code jsonEncode}). */

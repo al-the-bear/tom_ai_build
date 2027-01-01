@@ -27,6 +27,19 @@ public final class SpecStripMergeOptions {
 
   public Map<String, String> documentFiles;
 
+  /**
+   * A release in work (SOM §11.9.3, <i>Release change marks</i>), or null: the merged values are
+   * written into the document as release change marks of the context's items ({@link
+   * SpecChangeWriter#adopt}), and a merged value is checked back as the release reads it.
+   */
+  public SpecChangeContext changes;
+
+  /** Sets {@link #changes}. */
+  public SpecStripMergeOptions changes(SpecChangeContext value) {
+    this.changes = value;
+    return this;
+  }
+
   public SpecStripMergeOptions(SpecModel model) {
     this.model = model;
   }

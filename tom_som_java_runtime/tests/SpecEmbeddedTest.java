@@ -1,3 +1,7 @@
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -6,6 +10,14 @@ import java.util.List;
 import java.util.Map;
 
 import tom_som_runtime.Json;
+import tom_som_runtime.SomMetaBridge;
+import tom_som_runtime.SomMetaTree;
+import tom_som_runtime.SpecDocument;
+import tom_som_runtime.SpecEditor;
+import tom_som_runtime.SpecEmbedded;
+import tom_som_runtime.SpecEmbeddedException;
+import tom_som_runtime.SpecModel;
+import tom_som_runtime.SpecResolvedSchema;
 import tom_som_runtime.SpecEmbeddedBlock;
 import tom_som_runtime.SpecEmbeddedCheck;
 import tom_som_runtime.SpecEmbeddedContent;
@@ -19,7 +31,9 @@ import tom_som_runtime.SpecSchemaResolver;
  * ({@link SpecEmbeddedParse}, {@link SpecEmbeddedBlock}, {@link
  * SpecEmbeddedCheck}, {@link SpecJsonSchemaChecker#specJsonPath}) beyond what
  * the shared {@code embedded_cases.json} replays: the YAML forms a hand-written
- * value may take. A plain {@code main()} that exits 0 on success and 1 on
+ * value may take, and the SOM side beyond the corpus: the bundled schema
+ * copies as the resolver's default, the binding a document read from YAML
+ * comes with, the editor's write of an embedded member. A plain {@code main()} that exits 0 on success and 1 on
  * failure — the same shape as the other tests here.
  */
 public final class SpecEmbeddedTest {
@@ -43,7 +57,90 @@ public final class SpecEmbeddedTest {
     return p.ok() ? Json.write(p.value) : "error at " + p.errors.get(0).line;
   }
 
-  public static void main(String[] args) {
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> caseNamed(List<Object> cases, String name) {
+    for (Object c : cases) {
+      if (name.equals(((Map<String, Object>) c).get("name"))) {
+        return (Map<String, Object>) c;
+      }
+    }
+    throw new IllegalStateException("no case " + name);
+  }
+
+  /** The SOM side over the corpus model, with the resolver's default (the bundled copies). */
+  @SuppressWarnings("unchecked")
+  private static void somSide() throws IOException {
+    String corpus = "../tom_som_conformance/corpus/";
+    Map<String, Object> file =
+        Json.parseObject(
+            new String(
+                Files.readAllBytes(Paths.get(corpus + "embedded_cases.json")),
+                StandardCharsets.UTF_8));
+    SpecModel model =
+        SpecModel.fromJson(
+            Json.parseObject(
+                new String(
+                    Files.readAllBytes(Paths.get(corpus + file.get("model"))),
+                    StandardCharsets.UTF_8)));
+    List<Object> cases = (List<Object>) file.get("cases");
+    String depch =
+        "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/"
+            + "dependency-change/1.0/dependency-change.schema.json";
+
+    // The default resolver holds the bundled copies.
+    SpecResolvedSchema found = new SpecSchemaResolver().resolve(depch);
+    eq("bundled-default", found == null ? null : found.source, "bundled");
+    eq("bundled-none", new SpecSchemaResolver(null, null, Collections.emptyMap()).resolve(depch), null);
+
+    // A document read from YAML comes bound: a write is canonical or refused.
+    SomMetaTree tree = SomMetaBridge.buildSomMetaTree(model, null);
+    SpecDocument doc =
+        SpecDocument.fromYaml("version: 2\ndocument:\n  EMB EmbeddedDemo: {}\n", tree);
+    check("bound-from-yaml", doc.embeddedBinding() != null, "");
+    Map<String, Object> bound = caseNamed(cases, "bound-writes");
+    Map<String, Object> write = (Map<String, Object>) ((List<Object>) bound.get("writes")).get(0);
+    Map<String, Object> result =
+        (Map<String, Object>)
+            ((List<Object>) ((Map<String, Object>) bound.get("expect")).get("results")).get(0);
+    doc.setContent("EMB/deps/content", (String) write.get("text"));
+    eq("bound-canonical", doc.content("EMB/deps/content"), result.get("text"));
+    String refused = null;
+    try {
+      doc.setContent("EMB/deps/content", "- id: DEP-1");
+    } catch (SpecEmbeddedException e) {
+      refused = e.code;
+    }
+    eq("bound-refused", refused, "embeddedSchema");
+    eq("bound-kept", doc.content("EMB/deps/content"), result.get("text"));
+
+    // The editor writes an embedded member through setEmbedded.
+    Map<String, Object> set = caseNamed(cases, "set-depch");
+    SpecDocument edited = new SpecDocument();
+    SpecEditor.forModel(edited, model).setValue("EMB/deps/content", set.get("value"));
+    eq(
+        "editor-embedded",
+        edited.content("EMB/deps/content"),
+        ((Map<String, Object>) set.get("expect")).get("text"));
+    String scalarOnly = null;
+    try {
+      SpecEditor.forModel(edited, model).setValue("EMB/NTS", Arrays.asList("a"));
+    } catch (IllegalArgumentException e) {
+      scalarOnly = e.getMessage();
+    }
+    check("editor-scalar-only", scalarOnly != null, "a list at a text leaf was written");
+
+    // The data model: a float keeps its fraction, a non-finite number is refused.
+    eq("write-float", SpecEmbedded.writeEmbeddedYaml(1.0), "1.0");
+    boolean nanRefused = false;
+    try {
+      SpecEmbedded.toEmbeddedJson(Double.NaN);
+    } catch (IllegalArgumentException e) {
+      nanRefused = true;
+    }
+    check("nan-refused", nanRefused, "");
+  }
+
+  public static void main(String[] args) throws IOException {
     // Scalars: folded and literal blocks with chomping, plain continuation,
     // quoted folding and escapes.
     eq("folded", value("a: >\n  folded\n  text\n\n  next\n"), "{\"a\":\"folded text\\nnext\\n\"}");
@@ -103,6 +200,8 @@ public final class SpecEmbeddedTest {
     obj.put("a key", Arrays.asList(1, 2));
     eq("json-path", SpecJsonSchemaChecker.specJsonPath("/a key/1", obj), "$['a key'][1]");
     eq("json-path-root", SpecJsonSchemaChecker.specJsonPath("", obj), "$");
+
+    somSide();
 
     int total = passed + failed.size();
     if (!failed.isEmpty()) {

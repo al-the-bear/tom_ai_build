@@ -38,6 +38,22 @@ public final class SpecDeriveOptions {
    */
   public java.util.List<String> scope;
 
+  /**
+   * Whether values holding pending review marks are read with the marks accepted (as proposed),
+   * else with them rejected; null (the default): as {@link #marked} says.
+   */
+  public Boolean readProposed;
+
+  /**
+   * A release in work (SOM §11.9.3, <i>Release change marks</i>), or null: the derivation runs
+   * plain on the release's view of the document ({@link SpecChangeWriter#releaseView}), reading
+   * the review marks still pending as proposed, and every change is written as release change marks
+   * of the context's items ({@link SpecChangeWriter#adopt}); {@link #marked} and {@link #author}
+   * then do not apply ({@link #at} still dates generated ids). A place that follows the revision
+   * history is written plain instead.
+   */
+  public SpecChangeContext changes;
+
   /** Options writing plain values ({@link #marked} {@code false}). */
   public static SpecDeriveOptions plain() {
     SpecDeriveOptions o = new SpecDeriveOptions();

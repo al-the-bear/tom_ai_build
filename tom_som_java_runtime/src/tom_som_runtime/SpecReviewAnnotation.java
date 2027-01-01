@@ -95,6 +95,15 @@ public final class SpecReviewAnnotation {
    */
   public final String answerChangedAt;
 
+  /**
+   * Whether a mark is a release change mark (SOM §11.9.3): an insert, delete or substitute mark
+   * followed by a change-item token.
+   */
+  public final boolean releaseChange;
+
+  /** A release change mark's change items, as its token names them. */
+  public final List<String> changeItems;
+
   SpecReviewAnnotation(
       SpecReviewAnnotationKind kind,
       String path,
@@ -225,6 +234,41 @@ public final class SpecReviewAnnotation {
       List<SpecConflictAlternative> alternatives,
       String changedAt,
       String answerChangedAt) {
+    this(kind, path, field, line, id, qualifiedId, author, text, context, topic, starred,
+        combined, answer, options, recommended, markKind, newText, comment, authors, votes,
+        answers, base, alternatives, changedAt, answerChangedAt, false, null);
+  }
+
+  SpecReviewAnnotation(
+      SpecReviewAnnotationKind kind,
+      String path,
+      String field,
+      int line,
+      String id,
+      String qualifiedId,
+      String author,
+      String text,
+      String context,
+      String topic,
+      boolean starred,
+      boolean combined,
+      String answer,
+      List<SpecQuestionOption> options,
+      String recommended,
+      SpecMarkKind markKind,
+      String newText,
+      String comment,
+      List<String> authors,
+      List<SpecMarkVote> votes,
+      List<SpecIndividualAnswer> answers,
+      String base,
+      List<SpecConflictAlternative> alternatives,
+      String changedAt,
+      String answerChangedAt,
+      boolean releaseChange,
+      List<String> changeItems) {
+    this.releaseChange = releaseChange;
+    this.changeItems = frozen(changeItems);
     this.kind = kind;
     this.path = path;
     this.field = field;
@@ -373,10 +417,16 @@ public final class SpecReviewAnnotation {
           break;
         }
       case MARK:
+        if (releaseChange) {
+          out.put("kind", "change");
+        }
         out.put("markKind", markKind.value);
         out.put("text", text);
         out.put("newText", newText);
         out.put("comment", comment);
+        if (releaseChange) {
+          out.put("changeItems", new ArrayList<Object>(changeItems));
+        }
         if (changedAt != null) {
           out.put("changedAt", changedAt);
         }

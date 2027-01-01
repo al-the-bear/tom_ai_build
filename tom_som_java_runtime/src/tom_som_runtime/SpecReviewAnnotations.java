@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -14,6 +15,7 @@ import java.util.Objects;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
 import java.time.OffsetDateTime;
@@ -82,10 +84,31 @@ public final class SpecReviewAnnotations {
    */
   public SpecReviewAnnotations(
       SpecDocument doc, String qualifier, Supplier<String> clock, SpecModel model) {
+    this(doc, qualifier, clock, model, null);
+  }
+
+  /**
+   * The write path of a release in work, or null: {@link #setMarked} and {@link #markAgainst}
+   * write release change marks through it, and an accepted proposal becomes a release change mark
+   * (SOM §11.9.3).
+   */
+  public final SpecChangeWriter changeWriter;
+
+  /**
+   * Wraps {@code doc}; every argument but {@code doc} may be null. {@code changeWriter}: a release
+   * in work (see {@link #changeWriter}).
+   */
+  public SpecReviewAnnotations(
+      SpecDocument doc,
+      String qualifier,
+      Supplier<String> clock,
+      SpecModel model,
+      SpecChangeWriter changeWriter) {
     this.doc = doc;
     this.qualifier = qualifier;
     this.clock = clock;
     this.model = model;
+    this.changeWriter = changeWriter;
     this.reflection = model == null ? null : new SpecReflection(model);
   }
 
@@ -512,6 +535,16 @@ public final class SpecReviewAnnotations {
     final int start;
     int end;
     final int bodyEnd;
+
+    /** The offset right after the attribution token (or the mark, without one). */
+    int attrEnd;
+
+    /** Whether the mark is a release change mark (SOM §11.9.3): a change-item token follows it. */
+    boolean release;
+
+    /** A release change mark's change items, as its token names them. */
+    List<String> changeItems = Collections.emptyList();
+
     final int line;
     final SpecMarkKind kind;
     final String text;
@@ -546,6 +579,7 @@ public final class SpecReviewAnnotations {
       this.start = start;
       this.end = end;
       this.bodyEnd = end;
+      this.attrEnd = end;
       this.line = line;
       this.kind = kind;
       this.text = text;
@@ -751,6 +785,9 @@ public final class SpecReviewAnnotations {
 
     /** Malformed inline marks as (value line, issue code): unclosed, nested, noArrow. */
     final List<Object[]> markIssues = new ArrayList<>();
+
+    /** Change-item token findings as (validation code, message), SOM §11.9.5. */
+    final List<Object[]> tokenIssues = new ArrayList<>();
 
     Parsed(List<String> lines, boolean[] code) {
       this.lines = lines;
@@ -1408,6 +1445,32 @@ public final class SpecReviewAnnotations {
         i = close < 0 ? i + 2 : close + 1;
         continue;
       }
+      if (c == '{' && seg.startsWith("{#", i)) {
+        // A change-item token no change mark precedes directly (a mark's own token is read with
+        // the mark, below). `{#…}` is also the reading notation's id attribute: only a token
+        // naming a change item is read as one.
+        int lineEnd = seg.indexOf('\n', i);
+        int close = seg.indexOf('}', i + 2);
+        if (close >= 0 && (lineEnd < 0 || close < lineEnd)) {
+          String inside = seg.substring(i + 2, close);
+          if (inside.contains("CHI-ITEM")) {
+            p.tokenIssues.add(
+                new Object[] {
+                  SpecValidationCode.CHANGE_TOKEN_WITHOUT_MARK,
+                  "line "
+                      + lineOf.applyAsInt(base + i)
+                      + ": the change-item token \"{#"
+                      + inside
+                      + "}\" does not follow an insert, delete or substitute mark directly (SOM"
+                      + " §11.9.3)"
+                });
+            i = close + 1;
+            continue;
+          }
+        }
+        i += 2;
+        continue;
+      }
       if (c != '{' || i + 3 > len) {
         i++;
         continue;
@@ -1527,8 +1590,15 @@ public final class SpecReviewAnnotations {
             break;
           }
       }
-      if (p.marks.size() > before && seg.startsWith("{@", end)) {
-        end = attachToken(p, seg, end, base, p.marks.get(p.marks.size() - 1));
+      if (p.marks.size() > before) {
+        Mark m = p.marks.get(p.marks.size() - 1);
+        if (seg.startsWith("{@", end)) {
+          end = attachToken(p, seg, end, base, m);
+        }
+        m.attrEnd = base + end;
+        if (isChangeMark(m.kind) && seg.startsWith("{#", end)) {
+          end = attachChangeToken(p, seg, end, base, m);
+        }
       }
       i = end;
     }
@@ -1558,6 +1628,98 @@ public final class SpecReviewAnnotations {
     }
     m.end = base + close + 1;
     return close + 1;
+  }
+
+  /**
+   * Reads the change-item token {@code {#…}} at {@code at} (SOM §11.9.3) into {@code m}, which it
+   * directly follows (after its attribution token), and returns the segment offset after it. The
+   * token makes {@code m} a release change mark and is part of it; a token that breaks the grammar
+   * (SOM §11.9.5) still makes the mark one and is a finding.
+   */
+  private static int attachChangeToken(Parsed p, String seg, int at, int base, Mark m) {
+    int lineEnd = seg.indexOf('\n', at);
+    int close = seg.indexOf('}', at + 2);
+    if (close < 0 || (lineEnd >= 0 && close > lineEnd)) {
+      p.tokenIssues.add(
+          new Object[] {
+            SpecValidationCode.CHANGE_TOKEN_MALFORMED,
+            "line " + m.line + ": the change-item token \"{#\" is not closed on its line (SOM"
+                + " §11.9.3)"
+          });
+      return at;
+    }
+    String inside = seg.substring(at + 2, close);
+    m.release = true;
+    String problem = changeTokenProblem(inside);
+    if (problem != null) {
+      p.tokenIssues.add(
+          new Object[] {
+            SpecValidationCode.CHANGE_TOKEN_MALFORMED,
+            "line "
+                + m.line
+                + ": the change-item token \"{#"
+                + inside
+                + "}\" is not a comma-separated list of items: "
+                + problem
+                + " (SOM §11.9.5)"
+          });
+    } else {
+      m.changeItems = Arrays.asList(inside.split(",", -1));
+      for (String item : m.changeItems) {
+        if (!SpecChangeItems.CHANGE_ITEM_PATTERN.matcher(item).find()) {
+          p.tokenIssues.add(
+              new Object[] {
+                SpecValidationCode.CHANGE_ITEM_INVALID,
+                "line "
+                    + m.line
+                    + ": item \""
+                    + item
+                    + "\" of the change-item token is neither CHI-ITEM-<n> nor"
+                    + " <version>:CHI-ITEM-<n> (SOM §11.9.5)"
+              });
+        }
+      }
+    }
+    m.end = base + close + 1;
+    return close + 1;
+  }
+
+  /**
+   * Why the inside of a change-item token (between {@code {#} and <code>}</code>) does not read as
+   * a comma-separated list of items (SOM §11.9.5, {@code changeTokenMalformed}), or null when it
+   * does: it is empty, holds a space, or has an empty item.
+   */
+  public static String changeTokenProblem(String inside) {
+    if (inside.isEmpty()) {
+      return "it is empty";
+    }
+    for (int i = 0; i < inside.length(); i++) {
+      if (isJsSpace(inside.charAt(i))) {
+        return "it holds a space";
+      }
+    }
+    String[] items = inside.split(",", -1);
+    for (int i = 0; i < items.length; i++) {
+      if (items[i].isEmpty()) {
+        return "item " + (i + 1) + " is empty";
+      }
+    }
+    return null;
+  }
+
+  /** Whether {@code c} is whitespace as JavaScript's {@code \\s} reads it. */
+  private static boolean isJsSpace(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\u000B' || c == '\f'
+        || c == '\u00A0' || c == '\u1680' || (c >= '\u2000' && c <= '\u200A') || c == '\u2028'
+        || c == '\u2029' || c == '\u202F' || c == '\u205F' || c == '\u3000' || c == '\uFEFF';
+  }
+
+  /**
+   * The change-item token {@code {#…}} for {@code items} (SOM §11.9.3), written after a mark's
+   * attribution token.
+   */
+  public static String formatChangeToken(List<String> items) {
+    return "{#" + String.join(",", items) + "}";
   }
 
   /** Whether a mark kind is a change, which alone takes votes (SOM §11.9.8). */
@@ -1824,7 +1986,10 @@ public final class SpecReviewAnnotations {
                   null,
                   null,
                   null,
-                  m.changedAt)));
+                  m.changedAt,
+                  null,
+                  m.release,
+                  m.changeItems)));
     }
     out.sort(
         Comparator.comparingInt((Ordered o) -> o.line)
@@ -2138,13 +2303,137 @@ public final class SpecReviewAnnotations {
    * as written.
    */
   public static String applyInlineMarksText(String value, boolean accept) {
+    return applyInlineMarksText(value, accept, false);
+  }
+
+  /**
+   * {@link #applyInlineMarksText(String, boolean)}; it reads a value, so a release change mark
+   * (SOM §11.9.3) is accepted or rejected like any other. {@code skipReleaseChanges} makes it a
+   * decision instead, as a review takes it: the release change marks stay as written.
+   */
+  public static String applyInlineMarksText(
+      String value, boolean accept, boolean skipReleaseChanges) {
     String v = value;
     List<Mark> marks = parse(v).marks;
     for (int k = marks.size() - 1; k >= 0; k--) {
       Mark m = marks.get(k);
+      if (skipReleaseChanges && m.release) {
+        continue;
+      }
       v = replaceMark(v, m, markReplacement(m, accept), accept);
     }
     return v;
+  }
+
+  /**
+   * {@code value} with its marks decided by {@code decide} — true accepts, false rejects, null
+   * leaves a mark — from the last up, by the whitespace rules of SOM §11.9.3.
+   */
+  private static String decideWhere(String value, Function<Mark, Boolean> decide) {
+    if (value.indexOf('{') < 0) {
+      return value;
+    }
+    String v = value;
+    List<Mark> marks = parse(v).marks;
+    for (int k = marks.size() - 1; k >= 0; k--) {
+      Boolean accept = decide.apply(marks.get(k));
+      if (accept == null) {
+        continue;
+      }
+      v = replaceMark(v, marks.get(k), markReplacement(marks.get(k), accept), accept);
+    }
+    return v;
+  }
+
+  /**
+   * Whether {@code value} holds a release change mark (SOM §11.9.3): an insert, delete or
+   * substitute mark followed by a change-item token.
+   */
+  public static boolean hasReleaseChangeMarks(String value) {
+    if (!value.contains("{#")) {
+      return false;
+    }
+    for (Mark m : parse(value).marks) {
+      if (m.release) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * {@code value} as the release has it so far: every release change mark accepted (its token
+   * removed with it), every review mark left as written.
+   */
+  public static String acceptReleaseChangesText(String value) {
+    return decideWhere(value, m -> m.release ? Boolean.TRUE : null);
+  }
+
+  /**
+   * {@code value} as the release has it so far, read clean: every release change mark accepted,
+   * every review mark rejected — the text a writer of the release compares its own with.
+   */
+  public static String releaseCleanText(String value) {
+    return decideWhere(value, m -> m.release);
+  }
+
+  /**
+   * {@code value} as the round began: every release change mark rejected, every review mark left
+   * as written (SOM §11.9.3, the value's round original).
+   */
+  public static String rejectReleaseChangesText(String value) {
+    return decideWhere(value, m -> m.release ? Boolean.FALSE : null);
+  }
+
+  /**
+   * The release change marks of {@code value}, in order: every insert, delete or substitute mark
+   * followed by a change-item token (SOM §11.9.3). Marks in code and malformed marks are not read.
+   */
+  public static List<SpecReleaseChangeMark> releaseChangeMarksOf(String value) {
+    List<SpecReleaseChangeMark> out = new ArrayList<>();
+    if (!value.contains("{#")) {
+      return out;
+    }
+    for (Mark m : parse(value).marks) {
+      if (!m.release) {
+        continue;
+      }
+      String added =
+          m.kind == SpecMarkKind.INSERTION
+              ? m.text
+              : m.kind == SpecMarkKind.SUBSTITUTION ? (m.newText == null ? "" : m.newText) : "";
+      out.add(
+          new SpecReleaseChangeMark(
+              m.kind, m.kind == SpecMarkKind.INSERTION ? "" : m.text, added, m.changeItems));
+    }
+    return out;
+  }
+
+  /**
+   * The conflict blocks of {@code value} (SOM §11.9.8), in order, each its lines as written joined
+   * by line breaks.
+   */
+  public static List<String> conflictBlocksOf(String value) {
+    List<String> out = new ArrayList<>();
+    if (!value.contains("X-")) {
+      return out;
+    }
+    Parsed p = parse(value);
+    for (Block b : p.blocks) {
+      if (b.kind == SpecReviewAnnotationKind.CONFLICT) {
+        out.add(String.join("\n", p.lines.subList(b.start, b.end + 1)));
+      }
+    }
+    return out;
+  }
+
+  /** Why a review does not decide the release change mark {@code what} names. */
+  private static String releaseRefusal(String what, List<String> items) {
+    return what
+        + " is a release change mark of "
+        + String.join(",", items)
+        + ": a review does not decide it; it is removed, its change kept, at the round's end"
+        + " (SOM §11.9.3)";
   }
 
   /**
@@ -2157,7 +2446,7 @@ public final class SpecReviewAnnotations {
     List<Mark> marks = parse(value).marks;
     String v = value;
     for (int k = marks.size() - 1; k >= 0; k--) {
-      if (marks.get(k).quote != null) {
+      if (marks.get(k).quote != null || marks.get(k).release) {
         continue;
       }
       v = decideMark(v, marks, k, accept);
@@ -2269,7 +2558,7 @@ public final class SpecReviewAnnotations {
     for (Mark m : parse(before).marks) {
       if (isChangeMark(m.kind)) {
         oldKeys.add(stampKey(m));
-        oldTokens.add(before.substring(m.bodyEnd, m.end));
+        oldTokens.add(before.substring(m.bodyEnd, m.attrEnd));
       }
     }
     boolean[] used = new boolean[oldKeys.size()];
@@ -2281,7 +2570,7 @@ public final class SpecReviewAnnotations {
     List<Integer> insertAt = new ArrayList<>();
     List<String> insertToken = new ArrayList<>();
     for (Mark m : parse(after).marks) {
-      if (!isChangeMark(m.kind) || m.end > m.bodyEnd) {
+      if (!isChangeMark(m.kind) || m.attrEnd > m.bodyEnd) {
         continue;
       }
       String k = stampKey(m);
@@ -2382,7 +2671,51 @@ public final class SpecReviewAnnotations {
    * against.
    */
   public static List<String> annotationIssuesText(String value) {
-    return new ArrayList<>(parse(value).malformed);
+    Parsed p = parse(value);
+    List<String> out = new ArrayList<>(p.malformed);
+    for (Object[] t : p.tokenIssues) {
+      out.add((String) t[1]);
+    }
+    return out;
+  }
+
+  /**
+   * {@code value} without its comment, question and conflict blocks; its inline marks stay as
+   * written. Two values that differ only in their blocks are equal here: what the release write
+   * path takes for no change of the specification (SOM §11.9.5).
+   */
+  public static String removeAnnotationBlocksText(String value) {
+    String v = value;
+    while (true) {
+      Parsed p = parse(v);
+      if (p.blocks.isEmpty()) {
+        return v;
+      }
+      Block b = p.blocks.get(p.blocks.size() - 1);
+      v = removeLines(v, b.start, b.end);
+    }
+  }
+
+  /**
+   * {@code value} with its comment, question and conflict blocks replaced, in order, by those of
+   * {@code blocksFrom}; null when the two hold a different number of blocks. The text between the
+   * blocks stays {@code value}'s.
+   */
+  public static String replaceAnnotationBlocksText(String value, String blocksFrom) {
+    Parsed mine = parse(value);
+    Parsed theirs = parse(blocksFrom);
+    if (mine.blocks.size() != theirs.blocks.size()) {
+      return null;
+    }
+    List<String> lines = new ArrayList<>(mine.lines);
+    for (int k = mine.blocks.size() - 1; k >= 0; k--) {
+      Block b = mine.blocks.get(k);
+      Block o = theirs.blocks.get(k);
+      List<String> repl = new ArrayList<>(theirs.lines.subList(o.start, o.end + 1));
+      lines.subList(b.start, b.end + 1).clear();
+      lines.addAll(b.start, repl);
+    }
+    return String.join("\n", lines);
   }
 
   /**
@@ -2757,6 +3090,25 @@ public final class SpecReviewAnnotations {
     return v == null ? "" : v;
   }
 
+  /**
+   * {@code value} as it is written at {@code path} / {@code field}: an embedded
+   * member of a bound document canonically ({@link SpecEmbeddedBinding#canonical});
+   * {@code null}, with the refusal added to {@code refused}, when it does not
+   * read or pass.
+   */
+  private String writable(String path, String field, String value, List<SpecMarkRefusal> refused) {
+    SpecEmbeddedBinding binding = doc.embeddedBinding();
+    if (field != null || value.isEmpty() || binding == null || binding.contentAt(path) == null) {
+      return value;
+    }
+    try {
+      return binding.canonical(doc, path, value);
+    } catch (SpecEmbeddedException e) {
+      refused.add(new SpecMarkRefusal(path, e.code, e.getMessage()));
+      return null;
+    }
+  }
+
   private void set(String path, String field, String value) {
     if (field == null) {
       doc.setContent(path, value);
@@ -3107,6 +3459,12 @@ public final class SpecReviewAnnotations {
       throw new SpecReviewAnnotationError(
           "no inline mark " + index + " at " + path + (field == null ? "" : " / " + field));
     }
+    if (marks.get(index).release) {
+      throw new SpecReviewAnnotationError(
+          releaseRefusal(
+              "mark " + index + " at " + path + (field == null ? "" : " / " + field),
+              marks.get(index).changeItems));
+    }
     set(path, field, decideMark(value, marks, index, accept));
   }
 
@@ -3187,7 +3545,9 @@ public final class SpecReviewAnnotations {
                 m.quote == null ? null : m.quote.toJson(),
                 m.commentIndex == null ? null : "M-" + (first + m.commentIndex),
                 m.changeIndex == null ? null : "M-" + (first + m.changeIndex),
-                m.changedAt));
+                m.changedAt,
+                m.release,
+                m.changeItems));
       }
     }
     return out;
@@ -3199,8 +3559,21 @@ public final class SpecReviewAnnotations {
    */
   private SpecMarkReport applyMarks(
       BiFunction<String, Mark, SpecMarkDecision> decide, String underPath) {
+    return applyMarks(decide, underPath, false);
+  }
+
+  /**
+   * {@link #applyMarks(BiFunction, String)}; {@code skipReleaseChanges} reports every release
+   * change mark in scope as skipped.
+   */
+  private SpecMarkReport applyMarks(
+      BiFunction<String, Mark, SpecMarkDecision> decide,
+      String underPath,
+      boolean skipReleaseChanges) {
     List<SpecMarkOutcome> applied = new ArrayList<>();
     List<SpecMarkIssue> issues = new ArrayList<>();
+    List<SpecMarkRefusal> refused = new ArrayList<>();
+    List<SpecMarkSkip> skipped = new ArrayList<>();
     int n = 0;
     for (Value val : values()) {
       Parsed p = parse(val.text);
@@ -3213,6 +3586,23 @@ public final class SpecReviewAnnotations {
       }
       for (Object[] issue : p.markIssues) {
         issues.add(new SpecMarkIssue(val.path, val.field, (Integer) issue[0], (String) issue[1]));
+      }
+      if (skipReleaseChanges) {
+        for (int k = 0; k < p.marks.size(); k++) {
+          Mark m = p.marks.get(k);
+          if (!m.release) {
+            continue;
+          }
+          skipped.add(
+              new SpecMarkSkip(
+                  ids.get(k),
+                  val.path,
+                  val.field,
+                  m.line,
+                  m.kind,
+                  m.changeItems,
+                  val.text.substring(m.start, m.end)));
+        }
       }
       String v = val.text;
       List<SpecMarkOutcome> outcomes = new ArrayList<>();
@@ -3245,11 +3635,15 @@ public final class SpecReviewAnnotations {
         v = replaceMark(v, m, repl, d == SpecMarkDecision.ACCEPT);
       }
       if (!v.equals(val.text)) {
-        set(val.path, val.field, v);
+        String written = writable(val.path, val.field, v, refused);
+        if (written == null) {
+          continue;
+        }
+        set(val.path, val.field, written);
       }
       applied.addAll(outcomes);
     }
-    return new SpecMarkReport(applied, issues);
+    return new SpecMarkReport(applied, issues, null, refused, skipped);
   }
 
   private static boolean isDecided(SpecMarkDecision d) {
@@ -3271,16 +3665,145 @@ public final class SpecReviewAnnotations {
               + current
               + "); list the marks again");
     }
-    Set<String> known = new HashSet<>();
+    Map<String, SpecMarkEntry> known = new HashMap<>();
     for (SpecMarkEntry m : listMarks()) {
-      known.add(m.id);
+      known.put(m.id, m);
     }
-    for (String id : decisions.keySet()) {
-      if (!known.contains(id)) {
-        throw new SpecReviewAnnotationError("no inline mark " + id + " in the document");
+    for (Map.Entry<String, SpecMarkDecision> e : decisions.entrySet()) {
+      SpecMarkEntry m = known.get(e.getKey());
+      if (m == null) {
+        throw new SpecReviewAnnotationError("no inline mark " + e.getKey() + " in the document");
+      }
+      if (m.releaseChange && e.getValue() != SpecMarkDecision.LEAVE) {
+        throw new SpecReviewAnnotationError(releaseRefusal(e.getKey(), m.changeItems));
       }
     }
+    if (changeWriter != null) {
+      return decideWithWriter(decisions, changeWriter, null, false);
+    }
     return applyMarks((id, m) -> decisions.get(id), null);
+  }
+
+  /** A value's accepted proposals, for {@link #decideWithWriter}. */
+  private static final class AcceptedAt {
+    final String path;
+    final String field;
+    final Set<String> ids = new HashSet<>();
+
+    AcceptedAt(String path, String field) {
+      this.path = path;
+      this.field = field;
+    }
+  }
+
+  /** Whether {@code kind} is a change a reviewer proposes: an insertion, deletion or substitution. */
+  private static boolean isChangeKind(SpecMarkKind kind) {
+    return kind == SpecMarkKind.INSERTION
+        || kind == SpecMarkKind.DELETION
+        || kind == SpecMarkKind.SUBSTITUTION;
+  }
+
+  /** A value of {@code d}: content (field null), the headline or a form field. */
+  private static String getOn(SpecDocument d, String path, String field) {
+    String v =
+        field == null
+            ? d.content(path)
+            : field.equals(K_SPEC_HEADLINE_FIELD) ? d.headline(path) : d.formField(path, field);
+    return v == null ? "" : v;
+  }
+
+  private static void setOn(SpecDocument d, String path, String field, String text) {
+    if (field == null) {
+      d.setContent(path, text);
+    } else if (field.equals(K_SPEC_HEADLINE_FIELD)) {
+      d.setHeadline(path, text);
+    } else {
+      d.setFormField(path, field, text);
+    }
+  }
+
+  /**
+   * {@code decisions} in a release in work (SOM §11.9.3): an accepted change proposal becomes a
+   * release change mark through {@code writer}. The proposal is rejected, then its value is written
+   * through the writer as it reads with the proposal accepted — every other proposal rejected, the
+   * release's own marks accepted — so the writer marks it against the round original, keeps the
+   * other proposals and records the section's heading change ids. Every other decision is applied
+   * as without a writer.
+   */
+  private SpecMarkReport decideWithWriter(
+      Map<String, SpecMarkDecision> decisions,
+      SpecChangeWriter writer,
+      String underPath,
+      boolean skipReleaseChanges) {
+    List<SpecMarkEntry> marks = listMarks();
+    Map<String, SpecMarkEntry> byId = new HashMap<>();
+    for (SpecMarkEntry m : marks) {
+      byId.put(m.id, m);
+    }
+    Map<String, SpecMarkDecision> plain = new HashMap<>();
+    Map<String, AcceptedAt> accepted = new LinkedHashMap<>();
+    for (Map.Entry<String, SpecMarkDecision> e : decisions.entrySet()) {
+      String id = e.getKey();
+      SpecMarkDecision d = e.getValue();
+      SpecMarkEntry m = byId.get(id);
+      if (d == SpecMarkDecision.ACCEPT && isChangeKind(m.markKind) && !m.releaseChange) {
+        String key = m.path + "\u0000" + (m.field == null ? "" : m.field);
+        AcceptedAt at = accepted.computeIfAbsent(key, k -> new AcceptedAt(m.path, m.field));
+        at.ids.add(id);
+        plain.put(id, SpecMarkDecision.REJECT);
+      } else {
+        plain.put(id, d);
+      }
+    }
+    // What each value reads with its accepted proposals taken, on a scratch copy of the value,
+    // before anything changes.
+    List<String[]> targets = new ArrayList<>();
+    for (AcceptedAt at : accepted.values()) {
+      SpecDocument scratch = new SpecDocument();
+      setOn(scratch, at.path, at.field, getOn(doc, at.path, at.field));
+      List<SpecMarkEntry> own = new ArrayList<>();
+      for (SpecMarkEntry m : marks) {
+        if (m.path.equals(at.path) && Objects.equals(m.field, at.field)) {
+          own.add(m);
+        }
+      }
+      SpecReviewAnnotations local = new SpecReviewAnnotations(scratch);
+      List<SpecMarkEntry> localMarks = local.listMarks();
+      Map<String, SpecMarkDecision> take = new LinkedHashMap<>();
+      for (int k = 0; k < own.size(); k++) {
+        take.put(
+            localMarks.get(k).id,
+            at.ids.contains(own.get(k).id) ? SpecMarkDecision.ACCEPT : SpecMarkDecision.LEAVE);
+      }
+      local.decideMarks(take, local.revision());
+      targets.add(
+          new String[] {at.path, at.field, releaseCleanText(getOn(scratch, at.path, at.field))});
+    }
+    SpecMarkReport report = applyMarks((id, m) -> plain.get(id), underPath, skipReleaseChanges);
+    for (String[] t : targets) {
+      writer.setValue(t[0], t[1], t[2]);
+    }
+    Set<String> taken = new HashSet<>();
+    for (AcceptedAt at : accepted.values()) {
+      taken.addAll(at.ids);
+    }
+    List<SpecMarkOutcome> applied = new ArrayList<>();
+    for (SpecMarkOutcome o : report.applied) {
+      applied.add(
+          taken.contains(o.id)
+              ? new SpecMarkOutcome(
+                  o.id,
+                  o.path,
+                  o.field,
+                  o.line,
+                  o.markKind,
+                  SpecMarkDecision.ACCEPT,
+                  o.markup,
+                  o.markKind == SpecMarkKind.DELETION ? "" : byId.get(o.id).newText)
+              : o);
+    }
+    return new SpecMarkReport(
+        applied, report.malformed, report.conflicts, report.refused, report.skipped);
   }
 
   /** Accepts every inline mark of the document. */
@@ -3290,10 +3813,22 @@ public final class SpecReviewAnnotations {
 
   /**
    * Accepts every inline mark under {@code path} (null: the whole document), except change
-   * comments, which stay (SOM §11.9.3).
+   * comments and release change marks, which stay (SOM §11.9.3); the release change marks are
+   * reported as skipped. With a {@link #changeWriter} every accepted change proposal becomes a
+   * release change mark, as {@link #decideMarks} writes it.
    */
   public SpecMarkReport acceptAllMarks(String path) {
-    return applyMarks((id, m) -> m.quote == null ? SpecMarkDecision.ACCEPT : null, path);
+    if (changeWriter == null) {
+      return applyMarks(
+          (id, m) -> m.quote == null && !m.release ? SpecMarkDecision.ACCEPT : null, path, true);
+    }
+    Map<String, SpecMarkDecision> decisions = new LinkedHashMap<>();
+    for (SpecMarkEntry m : listMarks(path)) {
+      if (m.quotedChange == null && !m.releaseChange) {
+        decisions.put(m.id, SpecMarkDecision.ACCEPT);
+      }
+    }
+    return decideWithWriter(decisions, changeWriter, path, true);
   }
 
   /** Rejects every inline mark of the document. */
@@ -3306,7 +3841,8 @@ public final class SpecReviewAnnotations {
    * comments, which stay (SOM §11.9.3).
    */
   public SpecMarkReport rejectAllMarks(String path) {
-    return applyMarks((id, m) -> m.quote == null ? SpecMarkDecision.REJECT : null, path);
+    return applyMarks(
+        (id, m) -> m.quote == null && !m.release ? SpecMarkDecision.REJECT : null, path, true);
   }
 
   /** A mark found by its id, with its value. */
@@ -3471,10 +4007,21 @@ public final class SpecReviewAnnotations {
    * unresolved ({@code open:}), malformed, or decided for a letter it has no alternative for.
    */
   public SpecMarkReport removeAllAnnotations() {
+    if (changeWriter != null) {
+      return removeAllInRelease(changeWriter);
+    }
     List<DecidedConflict> decided = decidedConflicts();
     SpecMarkReport marks = applyMarks((id, m) -> SpecMarkDecision.ACCEPT, null);
     List<SpecConflictOutcome> outcomes = new ArrayList<>();
+    List<SpecMarkRefusal> refused = new ArrayList<>(marks.refused);
+    Set<String> refusedPaths = new HashSet<>();
+    for (SpecMarkRefusal r : refused) {
+      refusedPaths.add(r.path);
+    }
     for (Value val : values()) {
+      if (val.field == null && refusedPaths.contains(val.path)) {
+        continue;
+      }
       String v = val.text;
       List<DecidedConflict> here = new ArrayList<>();
       for (DecidedConflict d : decided) {
@@ -3494,10 +4041,25 @@ public final class SpecReviewAnnotations {
         v = removeLines(v, b.start, b.end);
       }
       if (!v.equals(val.text)) {
-        set(val.path, val.field, v);
+        String written = writable(val.path, val.field, v, refused);
+        if (written != null) {
+          set(val.path, val.field, written);
+        }
       }
     }
-    return new SpecMarkReport(marks.applied, marks.malformed, outcomes);
+    List<SpecConflictOutcome> kept = new ArrayList<>();
+    for (SpecConflictOutcome o : outcomes) {
+      boolean dropped = false;
+      if (o.field == null) {
+        for (SpecMarkRefusal r : refused) {
+          dropped |= r.path.equals(o.path);
+        }
+      }
+      if (!dropped) {
+        kept.add(o);
+      }
+    }
+    return new SpecMarkReport(marks.applied, marks.malformed, kept, refused);
   }
 
   /**
@@ -3589,11 +4151,60 @@ public final class SpecReviewAnnotations {
   private static final Pattern FIELD_TARGET = Pattern.compile("(\\S+) (\\S+)");
   private static final Pattern VALUE_TARGET = Pattern.compile("[^\\s,]+/[^\\s,]+");
 
+  /**
+   * {@link #removeAllAnnotations} in a release in work: the release change marks stay, every other
+   * mark is accepted — a change proposal as a release change mark through {@code writer} — and
+   * every comment and question block is removed. A conflict block is refused, nothing removed.
+   */
+  private SpecMarkReport removeAllInRelease(SpecChangeWriter writer) {
+    List<String> conflicts = new ArrayList<>();
+    for (SpecReviewAnnotation a : list()) {
+      if (a.kind == SpecReviewAnnotationKind.CONFLICT) {
+        conflicts.add(a.id != null ? a.id : a.path);
+      }
+    }
+    if (!conflicts.isEmpty()) {
+      throw new SpecReviewAnnotationError(
+          "the document holds conflict blocks ("
+              + String.join(", ", conflicts)
+              + "): in a release in work a decided conflict is not applied by removing the"
+              + " annotations; write the decided text and remove the block");
+    }
+    Map<String, SpecMarkDecision> decisions = new LinkedHashMap<>();
+    for (SpecMarkEntry m : listMarks()) {
+      if (!m.releaseChange) {
+        decisions.put(m.id, SpecMarkDecision.ACCEPT);
+      }
+    }
+    SpecMarkReport marks = decideWithWriter(decisions, writer, null, false);
+    List<SpecMarkRefusal> refused = new ArrayList<>(marks.refused);
+    for (Value val : values()) {
+      String v = removeAnnotationBlocksText(val.text);
+      if (!v.equals(val.text)) {
+        String written = writable(val.path, val.field, v, refused);
+        if (written != null) {
+          set(val.path, val.field, written);
+        }
+      }
+    }
+    return new SpecMarkReport(marks.applied, marks.malformed, new ArrayList<>(), refused);
+  }
+
   private String applyConflict(String path, String field, String value, Conflict c, String result) {
     if (STRUCTURAL_TOPICS.contains(c.topic)) {
       return value;
     }
     Matcher target = FIELD_TARGET.matcher(c.text);
+    // A heading's markers (a three-way merge's `Value changed`): the chosen codeSpec or units goes
+    // to the heading.
+    if (target.matches() && target.group(2).equals("codeSpec")) {
+      doc.setCodeSpec(target.group(1), result);
+      return value;
+    }
+    if (target.matches() && target.group(2).equals("units")) {
+      doc.setUnits(target.group(1), result);
+      return value;
+    }
     if (target.matches() && doc.formField(target.group(1), target.group(2)) != null) {
       doc.setFormField(target.group(1), target.group(2), result);
       return value;
@@ -3625,19 +4236,49 @@ public final class SpecReviewAnnotations {
    */
   public SpecMarkedChange setMarked(
       String path, String field, String text, String author, String at) {
+    if (changeWriter != null) {
+      SpecChangeMarkedText r = changeWriter.setValue(path, field, text);
+      return new SpecMarkedChange(r.text, r.exact);
+    }
     checkAuthor(author);
     String time = time(at);
     String current = get(path, field);
+    String base = acceptReleaseChangesText(current);
     // A Markdown value is marked in its canonical form: a reformatting is no change mark (SOM
     // §11.3, *Markdown inside a value*).
-    boolean canonical = isMarkdown(path, field);
-    String from = canonical ? SpecValueMarkdown.specNormalizeValueMarkdown(current) : current;
+    boolean canonical = base.equals(current) && isMarkdown(path, field);
+    String from = canonical ? SpecValueMarkdown.specNormalizeValueMarkdown(base) : base;
     SpecMarkedChange result =
         markKeepingChangeComments(from, canonical ? SpecValueMarkdown.specNormalizeValueMarkdown(text) : text);
     SpecMarkedChange stamped =
-        new SpecMarkedChange(stampMarks(from, result.text, author, time), result.exact);
+        new SpecMarkedChange(
+            keepReleaseChanges(
+                path, field, current, base, stampMarks(from, result.text, author, time)),
+            result.exact);
     set(path, field, stamped.text);
     return stamped;
+  }
+
+  /**
+   * {@code proposed}, marks written against {@code base} ({@code current} with its release change
+   * marks accepted), carried onto {@code current} so that its release change marks stay as they
+   * are (SOM §11.9.3). Refused when a proposal touches one.
+   */
+  private static String keepReleaseChanges(
+      String path, String field, String current, String base, String proposed) {
+    if (base.equals(current)) {
+      return proposed;
+    }
+    String kept = transplantEdits(base, proposed, current);
+    if (kept == null) {
+      throw new SpecReviewAnnotationError(
+          "the change at "
+              + path
+              + (field == null ? "" : " / " + field)
+              + " touches a release change mark; a proposal stays a separate mark beside it (SOM"
+              + " §11.9.3)");
+    }
+    return kept;
   }
 
   private static void checkAuthor(String author) {
@@ -3661,15 +4302,23 @@ public final class SpecReviewAnnotations {
    */
   public SpecMarkedChange markAgainst(
       String path, String field, String earlier, String author, String at) {
+    if (changeWriter != null) {
+      SpecChangeMarkedText r = changeWriter.markAgainst(path, field, earlier);
+      return new SpecMarkedChange(r.text, r.exact);
+    }
     checkAuthor(author);
     String time = time(at);
     String current = get(path, field);
-    boolean canonical = isMarkdown(path, field);
-    String from = canonical ? SpecValueMarkdown.specNormalizeValueMarkdown(current) : current;
+    String base = acceptReleaseChangesText(current);
+    boolean canonical = base.equals(current) && isMarkdown(path, field);
+    String from = canonical ? SpecValueMarkdown.specNormalizeValueMarkdown(base) : base;
     SpecMarkedChange result =
         markChangeText(canonical ? SpecValueMarkdown.specNormalizeValueMarkdown(earlier) : earlier, from);
     SpecMarkedChange stamped =
-        new SpecMarkedChange(stampMarks(from, result.text, author, time), result.exact);
+        new SpecMarkedChange(
+            keepReleaseChanges(
+                path, field, current, base, stampMarks(from, result.text, author, time)),
+            result.exact);
     set(path, field, stamped.text);
     return stamped;
   }
@@ -3796,6 +4445,10 @@ public final class SpecReviewAnnotations {
         errors.add(
             new SpecValidationError(
                 v.path, SpecValidationCode.ANNOTATION_MALFORMED, where + ", " + m));
+      }
+      for (Object[] t : p.tokenIssues) {
+        errors.add(
+            new SpecValidationError(v.path, (SpecValidationCode) t[0], where + ", " + t[1]));
       }
       if (v.field != null) {
         for (Block b : p.blocks) {
@@ -4661,6 +5314,16 @@ public final class SpecReviewAnnotations {
     final int start;
     final int end;
     final int bodyEnd;
+
+    /** The offset right after the attribution token (the mark's end without a change token). */
+    final int attributionEnd;
+
+    /** Whether it is a release change mark (SOM §11.9.3). */
+    final boolean releaseChange;
+
+    /** A release change mark's change items. */
+    final List<String> changeItems;
+
     final SpecMarkKind kind;
     /** The mark as written, its attribution token included. */
     final String markup;
@@ -4678,6 +5341,9 @@ public final class SpecReviewAnnotations {
       this.start = m.start;
       this.end = m.end;
       this.bodyEnd = m.bodyEnd;
+      this.attributionEnd = m.attrEnd;
+      this.releaseChange = m.release;
+      this.changeItems = m.changeItems;
       this.kind = m.kind;
       this.markup = value.substring(m.start, m.end);
       this.authors = m.authors;
@@ -4689,7 +5355,7 @@ public final class SpecReviewAnnotations {
 
     /** Whether the mark carries an attribution token. */
     boolean hasToken() {
-      return end > bodyEnd;
+      return attributionEnd > bodyEnd;
     }
   }
 
@@ -4749,7 +5415,7 @@ public final class SpecReviewAnnotations {
       String value, ReviewMark m, List<String> authors, List<SpecMarkVote> votes) {
     return value.substring(0, m.bodyEnd)
         + formatAttributionToken(authors, votes, m.changedAt)
-        + value.substring(m.end);
+        + value.substring(m.attributionEnd);
   }
 
   /** The team answer of every question of {@code value}, by id, in order. */
@@ -4936,5 +5602,642 @@ public final class SpecReviewAnnotations {
       return null;
     }
     return new int[] {left + 1, left + 1};
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Release change marks written (SOM §11.9.3, *Release change marks*).
+  // ---------------------------------------------------------------------------------------------
+
+  /**
+   * The range a mark covers in the value with every mark rejected, counted in non-whitespace
+   * characters: its start, and its end (equal for an insertion or a comment).
+   */
+  private static List<int[]> rejectedRanges(String value, List<Mark> marks) {
+    List<int[]> out = new ArrayList<>();
+    int n = 0;
+    int pos = 0;
+    for (Mark m : marks) {
+      n += nonSpaceCount(value.substring(pos, m.start));
+      int ext = nonSpaceCount(markReplacement(m, false));
+      out.add(new int[] {n, n + ext});
+      n += ext;
+      pos = m.end;
+    }
+    return out;
+  }
+
+  /**
+   * Whether two ranges of {@link #rejectedRanges} overlap: they share a character, or one is empty
+   * and lies within or at an edge of the other.
+   */
+  private static boolean rangesOverlap(int[] a, int[] b) {
+    if (a[0] == a[1]) {
+      return b[0] <= a[0] && a[0] <= b[1];
+    }
+    if (b[0] == b[1]) {
+      return a[0] <= b[0] && b[0] <= a[1];
+    }
+    return a[0] < b[1] && b[0] < a[1];
+  }
+
+  /** {@link #changeMarkText(String, String, List, String, String, boolean)}, not canonical. */
+  public static SpecChangeMarkedText changeMarkText(
+      String current, String text, List<String> changeItems, String author, String changedAt) {
+    return changeMarkText(current, text, changeItems, author, changedAt, false);
+  }
+
+  /**
+   * Writes {@code text} into the value {@code current} of a release in work as release change
+   * marks (SOM §11.9.3, <i>Release change marks</i>), the write path every writer of a release
+   * goes through ({@link SpecChangeWriter}):
+   *
+   * <ol>
+   *   <li><b>The writer's text.</b> {@code text} equal to {@code current} is no change. Any other
+   *       is read clean: its release change marks accepted, its review marks rejected. Equal to the
+   *       value as the release has it, it is no change either.
+   *   <li><b>The round original</b> is {@code current} with every mark rejected; the clean text is
+   *       marked against it with {@link #markChangeText}, so a second edit in the same round
+   *       updates its marks and never nests one.
+   *   <li><b>The tokens.</b> A mark equal to a release change mark of {@code current} keeps that
+   *       mark's attribution and change-item tokens. Every other mark gets an attribution token for
+   *       {@code author} and {@code changedAt} and a change-item token naming the items of every
+   *       release change mark of {@code current} it overlaps, then {@code changeItems} —
+   *       first-written order, no item twice.
+   *   <li><b>Review marks</b> of {@code current} stay separate marks where they are; an edit that
+   *       touches or borders one is refused, naming it ({@link SpecChangeMarkedText#refusedMark}),
+   *       and nothing changes.
+   *   <li><b>Lines it leaves alone</b> are kept as written, their marks and tokens with them; only
+   *       the runs of changed lines are marked again.
+   *   <li><b>Marks it leaves alone on a changed line</b> — a release change mark whose release
+   *       text the new text keeps whole — are held while the run is marked again and put back as
+   *       written.
+   * </ol>
+   *
+   * <p>With {@code canonical} (a Markdown value, SOM §11.3) the two are compared in their canonical
+   * form first: a text that differs from the release's only by what {@link
+   * SpecValueMarkdown#specNormalizeValueMarkdown} rewrites is no change.
+   */
+  public static SpecChangeMarkedText changeMarkText(
+      String current,
+      String text,
+      List<String> changeItems,
+      String author,
+      String changedAt,
+      boolean canonical) {
+    if (text.equals(current)) {
+      return new SpecChangeMarkedText(current, true, false);
+    }
+    if (canonical) {
+      String clean =
+          SpecValueMarkdown.specNormalizeValueMarkdown(decideWhere(text, m -> m.release));
+      String release = decideWhere(current, m -> m.release);
+      if (clean.equals(SpecValueMarkdown.specNormalizeValueMarkdown(release))) {
+        return new SpecChangeMarkedText(current, true, false);
+      }
+    }
+    String clean = decideWhere(text, m -> m.release);
+    if (clean.equals(decideWhere(current, m -> m.release))) {
+      return new SpecChangeMarkedText(current, true, false);
+    }
+    SpecChangeMarkedText byLine = changeMarkByLine(current, clean, changeItems, author, changedAt);
+    return byLine != null
+        ? byLine
+        : changeMarkHolding(current, clean, changeItems, author, changedAt);
+  }
+
+  /**
+   * The units {@link #changeMarkText} keeps or marks again: the lines of {@code value}, a line
+   * break inside one of {@code marks} (from, end) or inside a fenced code block joining two lines
+   * into one unit.
+   */
+  private static List<String> lineUnits(String value, List<int[]> marks) {
+    List<String> lines = splitLines(value);
+    boolean[] code = codeLines(lines);
+    List<String> units = new ArrayList<>();
+    int pos = 0;
+    for (int k = 0; k < lines.size(); k++) {
+      boolean joins = false;
+      if (k > 0) {
+        if (code[k] && code[k - 1]) {
+          joins = true;
+        } else {
+          for (int[] ab : marks) {
+            if (ab[0] < pos - 1 && pos - 1 < ab[1]) {
+              joins = true;
+              break;
+            }
+          }
+        }
+      }
+      if (joins) {
+        units.set(units.size() - 1, units.get(units.size() - 1) + "\n" + lines.get(k));
+      } else {
+        units.add(lines.get(k));
+      }
+      pos += lines.get(k).length() + 1;
+    }
+    return units;
+  }
+
+  /** One segment of {@link #changeMarkByLine}: units of current, new lines, kept. */
+  private static final class LineSegment {
+    final List<Integer> raw;
+    final List<String> neu;
+    final boolean keep;
+
+    LineSegment(List<Integer> raw, List<String> neu, boolean keep) {
+      this.raw = new ArrayList<>(raw);
+      this.neu = new ArrayList<>(neu);
+      this.keep = keep;
+    }
+  }
+
+  private static void putSegment(
+      List<LineSegment> segments, List<Integer> raw, List<String> neu, boolean keep) {
+    LineSegment last = segments.isEmpty() ? null : segments.get(segments.size() - 1);
+    if (last != null && !last.keep && !keep) {
+      last.raw.addAll(raw);
+      last.neu.addAll(neu);
+    } else {
+      segments.add(new LineSegment(raw, neu, keep));
+    }
+  }
+
+  private static boolean lastKept(List<LineSegment> segments) {
+    return !segments.isEmpty() && segments.get(segments.size() - 1).keep;
+  }
+
+  private static List<int[]> markRanges(String value) {
+    List<int[]> out = new ArrayList<>();
+    for (Mark m : parse(value).marks) {
+      out.add(new int[] {m.start, m.end});
+    }
+    return out;
+  }
+
+  /**
+   * {@link #changeMarkText} line by line (its step 5): null when {@code current} is one unit, or
+   * when its units marked one by one do not read back as {@code clean} and the round original.
+   */
+  private static SpecChangeMarkedText changeMarkByLine(
+      String current, String clean, List<String> changeItems, String author, String changedAt) {
+    List<String> units = lineUnits(current, markRanges(current));
+    if (units.size() < 2) {
+      return null;
+    }
+    List<String> cleans = new ArrayList<>();
+    for (String u : units) {
+      String c = decideWhere(u, m -> m.release);
+      cleans.add(c.isEmpty() && !trim(u).isEmpty() ? null : c);
+    }
+    List<Integer> shown = new ArrayList<>();
+    for (int k = 0; k < units.size(); k++) {
+      if (cleans.get(k) != null) {
+        shown.add(k);
+      }
+    }
+    List<String> shownTexts = new ArrayList<>();
+    for (int k : shown) {
+      shownTexts.add(cleans.get(k));
+    }
+    if (!String.join("\n", shownTexts).equals(decideWhere(current, m -> m.release))) {
+      return null;
+    }
+    List<String> target = lineUnits(clean, Collections.emptyList());
+    List<Tok> a = new ArrayList<>();
+    for (String t : shownTexts) {
+      a.add(new Tok(t, false));
+    }
+    List<Tok> b = new ArrayList<>();
+    for (String t : target) {
+      b.add(new Tok(t, false));
+    }
+    List<Op> ops = diff(a, b);
+    List<LineSegment> segments = new ArrayList<>();
+    int next = 0;
+    int s = 0;
+    int t = 0;
+    for (Op op : ops) {
+      if (op.kind == 2) {
+        putSegment(segments, Collections.emptyList(), Collections.singletonList(target.get(t++)), false);
+        continue;
+      }
+      int k = shown.get(s++);
+      List<Integer> gone = new ArrayList<>();
+      for (int q = next; q < k; q++) {
+        gone.add(q);
+      }
+      next = k + 1;
+      if (op.kind == 0) {
+        if (!gone.isEmpty()) {
+          putSegment(segments, gone, Collections.emptyList(), lastKept(segments));
+        }
+        putSegment(segments, Collections.singletonList(k), Collections.emptyList(), true);
+        t++;
+      } else {
+        List<Integer> run = new ArrayList<>(gone);
+        run.add(k);
+        putSegment(segments, run, Collections.emptyList(), false);
+      }
+    }
+    if (next < units.size()) {
+      List<Integer> rest = new ArrayList<>();
+      for (int q = next; q < units.size(); q++) {
+        rest.add(q);
+      }
+      putSegment(segments, rest, Collections.emptyList(), lastKept(segments));
+    }
+    boolean anyMarked = false;
+    for (LineSegment g : segments) {
+      anyMarked |= !g.keep;
+    }
+    if (!anyMarked) {
+      return null;
+    }
+    List<String> out = new ArrayList<>();
+    boolean exact = true;
+    for (LineSegment g : segments) {
+      List<String> rawLines = new ArrayList<>();
+      for (int k : g.raw) {
+        rawLines.add(units.get(k));
+      }
+      String run = String.join("\n", rawLines);
+      if (g.keep) {
+        out.add(run);
+        continue;
+      }
+      SpecChangeMarkedText r =
+          changeMarkHolding(run, String.join("\n", g.neu), changeItems, author, changedAt);
+      if (r.refused()) {
+        return new SpecChangeMarkedText(current, r.exact, false, r.refusedMark);
+      }
+      exact = exact && r.exact;
+      if (r.text.isEmpty() && g.neu.isEmpty()) {
+        continue;
+      }
+      out.add(r.text);
+    }
+    String text = String.join("\n", out);
+    if (!decideWhere(text, m -> m.release).equals(clean)
+        || !applyInlineMarksText(text, false).equals(applyInlineMarksText(current, false))) {
+      return null;
+    }
+    return new SpecChangeMarkedText(text, exact, !text.equals(current));
+  }
+
+  /** How often {@code p} occurs in {@code text} (non-overlapping). */
+  private static int occurrences(String text, String p) {
+    int n = 0;
+    int at = text.indexOf(p);
+    while (at >= 0) {
+      n++;
+      at = text.indexOf(p, at + p.length());
+    }
+    return n;
+  }
+
+  /**
+   * {@link #changeMarkValue} with the release change marks the edit leaves alone held: each
+   * stands for one placeholder on both sides while the rest is marked again, and is put back as
+   * written, its tokens with it (SOM §11.9.3, <i>What a write leaves alone</i>). Falls back to
+   * {@link #changeMarkValue} when nothing can be held, or when the marks put back do not give the
+   * new text and the round original.
+   */
+  private static SpecChangeMarkedText changeMarkHolding(
+      String current, String clean, List<String> changeItems, String author, String changedAt) {
+    HeldMarks held = heldReleaseMarks(current, clean);
+    if (held != null) {
+      SpecChangeMarkedText r = changeMarkValue(held.current, held.clean, changeItems, author, changedAt);
+      if (!r.refused()) {
+        String text = r.text;
+        boolean whole = true;
+        for (int i = 0; i < held.markups.size(); i++) {
+          String p = holdToken(i);
+          if (occurrences(text, p) != 1) {
+            whole = false;
+            break;
+          }
+          int at = text.indexOf(p);
+          text = text.substring(0, at) + held.markups.get(i) + text.substring(at + p.length());
+        }
+        if (whole) {
+          List<Mark> marks = parse(text).marks;
+          boolean all = true;
+          for (String u : held.markups) {
+            boolean found = false;
+            for (Mark m : marks) {
+              if (text.substring(m.start, m.end).equals(u)) {
+                found = true;
+                break;
+              }
+            }
+            all &= found;
+          }
+          if (all
+              && decideWhere(text, m -> m.release).equals(clean)
+              && applyInlineMarksText(text, false).equals(applyInlineMarksText(current, false))) {
+            return new SpecChangeMarkedText(text, r.exact, !text.equals(current));
+          }
+        }
+      }
+    }
+    return changeMarkValue(current, clean, changeItems, author, changedAt);
+  }
+
+  /** The placeholder a held release change mark {@code i} stands for: private-use characters. */
+  private static String holdToken(int i) {
+    return "" + i + "";
+  }
+
+  /** {@link #heldReleaseMarks}' answer. */
+  private static final class HeldMarks {
+    final String current;
+    final String clean;
+    final List<String> markups;
+
+    HeldMarks(String current, String clean, List<String> markups) {
+      this.current = current;
+      this.clean = clean;
+      this.markups = markups;
+    }
+  }
+
+  /** {@code current} with the marks {@code ks} of {@code c} standing for their placeholders. */
+  private static String withHolds(String current, Parsed c, List<Integer> ks) {
+    String out = current;
+    for (int i = ks.size() - 1; i >= 0; i--) {
+      Mark m = c.marks.get(ks.get(i));
+      out = out.substring(0, m.start) + holdToken(i) + out.substring(m.end);
+    }
+    return out;
+  }
+
+  /**
+   * {@code current} and {@code clean} with the release change marks the edit leaves alone replaced
+   * by their placeholders, and those marks as written, in order; null when there is none. A mark
+   * carrying a change comment is not held.
+   */
+  private static HeldMarks heldReleaseMarks(String current, String clean) {
+    Parsed c = parse(current);
+    if (current.contains("") || clean.contains("")) {
+      return null;
+    }
+    List<Integer> candidates = new ArrayList<>();
+    for (int k = 0; k < c.marks.size(); k++) {
+      if (!c.marks.get(k).release) {
+        continue;
+      }
+      boolean commented = false;
+      for (Mark m : c.marks) {
+        if (m.quote != null && m.changeIndex != null && m.changeIndex == k) {
+          commented = true;
+          break;
+        }
+      }
+      if (!commented) {
+        candidates.add(k);
+      }
+    }
+    if (candidates.isEmpty()) {
+      return null;
+    }
+    String release = decideWhere(current, m -> m.release);
+    List<int[]> spans = new ArrayList<>();
+    for (int k : candidates) {
+      String one = decideWhere(withHolds(current, c, Collections.singletonList(k)), m -> m.release);
+      String p = holdToken(0);
+      int at = one.indexOf(p);
+      boolean fits = false;
+      String before = "";
+      String after = "";
+      if (at >= 0) {
+        before = one.substring(0, at);
+        after = one.substring(at + p.length());
+        fits =
+            before.length() + after.length() <= release.length()
+                && release.startsWith(before)
+                && release.endsWith(after);
+      }
+      spans.add(fits ? new int[] {before.length(), release.length() - after.length()} : null);
+    }
+    int[] at = keptCharacters(release, clean);
+    List<Integer> kept = new ArrayList<>();
+    List<int[]> cleanSpans = new ArrayList<>();
+    for (int i = 0; i < candidates.size(); i++) {
+      int[] span = spans.get(i);
+      if (span == null) {
+        continue;
+      }
+      int from = span[0];
+      int to = span[1];
+      if (from == to) {
+        continue;
+      }
+      int first = at[from];
+      boolean whole = first >= 0;
+      for (int q = from; whole && q < to; q++) {
+        whole = at[q] == first + (q - from);
+      }
+      if (!whole) {
+        continue;
+      }
+      kept.add(candidates.get(i));
+      cleanSpans.add(new int[] {first, first + (to - from)});
+    }
+    if (kept.isEmpty()) {
+      return null;
+    }
+    String cln = clean;
+    for (int i = kept.size() - 1; i >= 0; i--) {
+      int[] sp = cleanSpans.get(i);
+      cln = cln.substring(0, sp[0]) + holdToken(i) + cln.substring(sp[1]);
+    }
+    List<String> markups = new ArrayList<>();
+    for (int k : kept) {
+      markups.add(current.substring(c.marks.get(k).start, c.marks.get(k).end));
+    }
+    return new HeldMarks(withHolds(current, c, kept), cln, markups);
+  }
+
+  /**
+   * For each character of {@code a}, its index in {@code b} when the character diff keeps it,
+   * else -1 (the shared start and end matched first).
+   */
+  private static int[] keptCharacters(String a, String b) {
+    int[] out = new int[a.length()];
+    Arrays.fill(out, -1);
+    int head = 0;
+    while (head < a.length() && head < b.length() && a.charAt(head) == b.charAt(head)) {
+      out[head] = head;
+      head++;
+    }
+    int tail = 0;
+    while (tail < a.length() - head
+        && tail < b.length() - head
+        && a.charAt(a.length() - 1 - tail) == b.charAt(b.length() - 1 - tail)) {
+      out[a.length() - 1 - tail] = b.length() - 1 - tail;
+      tail++;
+    }
+    String am = a.substring(head, a.length() - tail);
+    String bm = b.substring(head, b.length() - tail);
+    List<Tok> ta = new ArrayList<>();
+    for (int q = 0; q < am.length(); q++) {
+      ta.add(new Tok(String.valueOf(am.charAt(q)), false));
+    }
+    List<Tok> tb = new ArrayList<>();
+    for (int q = 0; q < bm.length(); q++) {
+      tb.add(new Tok(String.valueOf(bm.charAt(q)), false));
+    }
+    int i = head;
+    int j = head;
+    for (Op op : diff(ta, tb)) {
+      if (op.kind == 0) {
+        out[i++] = j++;
+      } else if (op.kind == 1) {
+        i++;
+      } else {
+        j++;
+      }
+    }
+    return out;
+  }
+
+  /** Whether the comment mark {@code m} is a change comment attached to a release change mark. */
+  private static boolean travels(Parsed c, Mark m) {
+    return m.quote != null && m.changeIndex != null && c.marks.get(m.changeIndex).release;
+  }
+
+  /**
+   * {@link #changeMarkText} for the whole value (its steps 2–4), {@code clean} the writer's text
+   * read clean.
+   */
+  private static SpecChangeMarkedText changeMarkValue(
+      String current, String clean, List<String> changeItems, String author, String changedAt) {
+    Parsed c = parse(current);
+    List<Mark> reviewMarks = new ArrayList<>();
+    for (Mark m : c.marks) {
+      if (!m.release && !travels(c, m)) {
+        reviewMarks.add(m);
+      }
+    }
+    String withProposals = current;
+    for (int k = c.marks.size() - 1; k >= 0; k--) {
+      Mark m = c.marks.get(k);
+      if (m.release) {
+        withProposals = replaceMark(withProposals, m, markReplacement(m, false), false);
+      } else if (travels(c, m)) {
+        withProposals = replaceMark(withProposals, m, "");
+      }
+    }
+    String original = applyInlineMarksText(withProposals, false);
+    SpecMarkedChange marked = markChangeText(original, clean);
+    List<Mark> released = new ArrayList<>();
+    List<int[]> oldRanges = rejectedRanges(current, c.marks);
+    List<int[]> releasedRanges = new ArrayList<>();
+    for (int k = 0; k < c.marks.size(); k++) {
+      if (c.marks.get(k).release) {
+        released.add(c.marks.get(k));
+        releasedRanges.add(oldRanges.get(k));
+      }
+    }
+    List<Mark> newMarks = parse(marked.text).marks;
+    List<int[]> newRanges = rejectedRanges(marked.text, newMarks);
+    boolean[] used = new boolean[released.size()];
+    int[] wentTo = new int[released.size()];
+    Arrays.fill(wentTo, -1);
+    List<String> authors = new ArrayList<>();
+    if (author != null) {
+      authors.add(author);
+    }
+    String fresh = formatAttributionToken(authors, Collections.emptyList(), changedAt);
+    // (offset, order, text) inserted into the marked text.
+    List<Object[]> all = new ArrayList<>();
+    for (int j = 0; j < newMarks.size(); j++) {
+      Mark m = newMarks.get(j);
+      if (!isChangeMark(m.kind)) {
+        continue;
+      }
+      String token = null;
+      for (int i = 0; i < released.size(); i++) {
+        Mark r = released.get(i);
+        if (used[i]
+            || r.kind != m.kind
+            || releasedRanges.get(i)[0] != newRanges.get(j)[0]
+            || !markReplacement(r, false).equals(markReplacement(m, false))
+            || !markReplacement(r, true).equals(markReplacement(m, true))) {
+          continue;
+        }
+        used[i] = true;
+        wentTo[i] = j;
+        token = current.substring(r.bodyEnd, r.end);
+        break;
+      }
+      if (token == null) {
+        List<String> items = new ArrayList<>();
+        for (int i = 0; i < released.size(); i++) {
+          if (!rangesOverlap(releasedRanges.get(i), newRanges.get(j))) {
+            continue;
+          }
+          if (wentTo[i] < 0) {
+            wentTo[i] = j;
+          }
+          for (String item : released.get(i).changeItems) {
+            if (!items.contains(item)) {
+              items.add(item);
+            }
+          }
+        }
+        for (String item : changeItems) {
+          if (!items.contains(item)) {
+            items.add(item);
+          }
+        }
+        token = fresh + formatChangeToken(items);
+      }
+      all.add(new Object[] {m.bodyEnd, 0, token});
+    }
+    int order = 1;
+    for (int k = 0; k < c.marks.size(); k++) {
+      Mark m = c.marks.get(k);
+      if (!travels(c, m)) {
+        continue;
+      }
+      Mark target = c.marks.get(m.changeIndex);
+      int i = released.indexOf(target);
+      String markup = current.substring(m.start, m.end);
+      int j = wentTo[i];
+      int at =
+          j >= 0
+              ? newMarks.get(j).bodyEnd
+              : anchorPlace(marked.text, newMarks, releasedRanges.get(i)[1]);
+      all.add(new Object[] {at, order++, markup});
+    }
+    all.sort(
+        Comparator.comparingInt((Object[] x) -> (Integer) x[0])
+            .thenComparingInt(x -> (Integer) x[1]));
+    String out = marked.text;
+    for (int k = all.size() - 1; k >= 0; k--) {
+      int at = (Integer) all.get(k)[0];
+      out = out.substring(0, at) + all.get(k)[2] + out.substring(at);
+    }
+    if (!reviewMarks.isEmpty()) {
+      String kept = transplantEdits(original, out, withProposals);
+      if (kept == null) {
+        for (Mark r : reviewMarks) {
+          String alone =
+              decideWhere(
+                  current, m -> m.release ? Boolean.FALSE : m.start == r.start ? null : Boolean.FALSE);
+          if (transplantEdits(original, out, alone) == null) {
+            return new SpecChangeMarkedText(
+                current, marked.exact, false, current.substring(r.start, r.end));
+          }
+        }
+        Mark r0 = reviewMarks.get(0);
+        return new SpecChangeMarkedText(
+            current, marked.exact, false, current.substring(r0.start, r0.end));
+      }
+      out = kept;
+    }
+    return new SpecChangeMarkedText(out, marked.exact, !out.equals(current));
   }
 }

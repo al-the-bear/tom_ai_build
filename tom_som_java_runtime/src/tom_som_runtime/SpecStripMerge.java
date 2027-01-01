@@ -37,6 +37,37 @@ public final class SpecStripMerge {
   private static final int DEL = SpecDocumentStrip.DEL;
   private static final int INS = SpecDocumentStrip.INS;
 
+  /**
+   * The section paths of the keyed store {@code code} of {@code d}:
+   * {@code codeSpec}, {@code units} or {@code changes} (the heading change ids).
+   */
+  private static Set<String> keyedPaths(String code, SpecDocument d) {
+    switch (code) {
+      case "codeSpec":
+        return d.codeSpecPaths();
+      case "units":
+        return d.unitsPaths();
+      default:
+        return d.changesPaths();
+    }
+  }
+
+  /**
+   * The value of the keyed store {@code code} of {@code d} at {@code p} as
+   * text (the heading change ids comma-joined); {@code null} when unset.
+   */
+  private static String keyedValue(String code, SpecDocument d, String p) {
+    switch (code) {
+      case "codeSpec":
+        return d.codeSpec(p);
+      case "units":
+        return d.units(p);
+      default:
+        List<String> changes = d.changes(p);
+        return changes == null ? null : String.join(",", changes);
+    }
+  }
+
   private static final int ROLE_WHOLE = 0;
   private static final int ROLE_OPENER = 1;
   private static final int ROLE_CLOSER = 2;
@@ -520,16 +551,15 @@ public final class SpecStripMerge {
                 "listItems", l, "list items added, removed, moved or renamed"));
       }
     }
-    for (String code : Arrays.asList("codeSpec", "units")) {
-      boolean codeSpec = code.equals("codeSpec");
-      TreeSet<String> all = new TreeSet<>(codeSpec ? bDoc.codeSpecPaths() : bDoc.unitsPaths());
-      all.addAll(codeSpec ? eDoc.codeSpecPaths() : eDoc.unitsPaths());
+    for (String code : Arrays.asList("codeSpec", "units", "changes")) {
+      TreeSet<String> all = new TreeSet<>(keyedPaths(code, bDoc));
+      all.addAll(keyedPaths(code, eDoc));
       for (String p : all) {
         if (!inRoot.test(p)) {
           continue;
         }
-        String was = codeSpec ? bDoc.codeSpec(p) : bDoc.units(p);
-        String now = codeSpec ? eDoc.codeSpec(p) : eDoc.units(p);
+        String was = keyedValue(code, bDoc, p);
+        String now = keyedValue(code, eDoc, p);
         if (!Objects.equals(was, now)) {
           refusals.add(new SpecStripMergeRefusal(code, p, "a changed " + code));
         }
@@ -635,6 +665,19 @@ public final class SpecStripMerge {
       }
       m.ref.write(out, m.text);
     }
+    SpecChangeContext changes = extra.changes;
+    if (changes != null) {
+      SpecDocument marked = new SpecDocument();
+      marked.loadJson(original.toJson());
+      try {
+        new SpecChangeWriter(marked, changes, model, null).adopt(out, original);
+      } catch (SpecChangeRefusal e) {
+        List<SpecStripMergeConflict> refused = new ArrayList<>();
+        refused.add(new SpecStripMergeConflict(e.code.value, e.getMessage()));
+        return new SpecStripMergeResult(null, opts, stale, merged, refused, new ArrayList<>());
+      }
+      out = marked;
+    }
     Set<String> changed = new HashSet<>();
     for (SpecDocument d : Arrays.asList(original, out)) {
       for (SpecStripValueRef r : SpecDocumentStrip.valueRefs(d)) {
@@ -653,7 +696,12 @@ public final class SpecStripMerge {
     for (SpecStripMergedValue m : merged) {
       String back = m.ref.read(again.document);
       String want = m.ref.read(eDoc);
-      if (!back.equals(want)) {
+      boolean same =
+          changes == null
+              ? back.equals(want)
+              : SpecReviewAnnotations.releaseCleanText(back)
+                  .equals(SpecReviewAnnotations.releaseCleanText(want));
+      if (!same) {
         conflicts.add(
             new SpecStripMergeConflict(
                 "notStrippedBack",
@@ -772,7 +820,7 @@ public final class SpecStripMerge {
     boolean[] closer = new boolean[pieces.size()];
     walkRoles(SpecNotation.scanNotation(o, true).elements, o, at, opener, closer);
     for (MarkAt m : SpecDocumentStrip.findMarks(o)) {
-      pair(o, at, opener, closer, m.start, m.sep >= 0 ? m.sep + 2 : m.bodyStart, m.bodyEnd, m.end);
+      pair(o, at, opener, closer, m.start, m.sep >= 0 ? m.sep + 2 : m.bodyStart, m.bodyEnd, m.tokenEnd);
     }
     int[] roles = new int[pieces.size()];
     for (int i = 0; i < roles.length; i++) {

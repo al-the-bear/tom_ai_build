@@ -577,6 +577,30 @@ public final class SpecDocumentSet {
    * already carries {@code to}. Returns the changes, in document and path order.
    */
   public static List<SpecRenameChange> renameId(SpecDocumentSet set, String from, String to) {
+    return renameId(set, from, to, null);
+  }
+
+  /**
+   * {@link #renameId(SpecDocumentSet, String, String)} in a release in work ({@code context}, SOM
+   * §11.9.3 <i>Release change marks</i>; null: plainly): the rename runs on the release's view of
+   * each document and every value it changes is written as release change marks of the context's
+   * items; the renamed element keeps its heading change ids and gets the items.
+   */
+  public static List<SpecRenameChange> renameId(
+      SpecDocumentSet set, String from, String to, SpecChangeContext context) {
+    if (context != null) {
+      SpecChangeMarks.ReleaseViews views = SpecChangeMarks.specReleaseViews(set);
+      List<SpecRenameChange> result = renameId(views.views, from, to, null);
+      java.util.Set<String> names = new java.util.LinkedHashSet<>();
+      for (SpecRenameChange x : result) {
+        names.add(x.document);
+      }
+      for (String name : names) {
+        new SpecChangeWriter(set.get(name), context, set.model, null)
+            .adopt(views.views.get(name), views.befores.get(name));
+      }
+      return result;
+    }
     SpecSetCheck c = new SpecSetCheck(set);
     List<String> holders = new ArrayList<>();
     for (String name : set.names()) {
@@ -604,10 +628,13 @@ public final class SpecDocumentSet {
       }
       for (String p : new TreeSet<>(doc.contentPaths())) {
         String v = doc.content(p);
-        String n = replaceToken(v, from, to);
-        if (n == null) {
+        String replaced = replaceToken(v, from, to);
+        if (replaced == null) {
           continue;
         }
+        // An embedded member's YAML is kept canonical (SOM §11.3 rule 7).
+        String canonical = SpecEmbedded.embeddedCanonicalText(set.model, p, replaced);
+        String n = canonical != null ? canonical : replaced;
         doc.setContent(p, n);
         changes.add(new SpecRenameChange(name, p, SpecRenameChange.VALUE, v, n, null));
       }

@@ -62,6 +62,12 @@ public final class SpecMarkEntry {
   /** When the mark was last changed (SOM §11.9.10), or null. */
   public final String changedAt;
 
+  /** Whether the mark is a release change mark (SOM §11.9.3): never decided in a review. */
+  public final boolean releaseChange;
+
+  /** A release change mark's change items, as its token names them. */
+  public final List<String> changeItems;
+
   public SpecMarkEntry(
       String id,
       String path,
@@ -132,6 +138,36 @@ public final class SpecMarkEntry {
       String commentId,
       String changeId,
       String changedAt) {
+    this(
+        id, path, field, line, markKind, oldText, newText, comment, markup, context, authors, votes,
+        quotedChange, commentId, changeId, changedAt, false, null);
+  }
+
+  /** The full form: {@code releaseChange} and {@code changeItems} of a release change mark. */
+  public SpecMarkEntry(
+      String id,
+      String path,
+      String field,
+      int line,
+      SpecMarkKind markKind,
+      String oldText,
+      String newText,
+      String comment,
+      String markup,
+      String context,
+      List<String> authors,
+      List<SpecMarkVote> votes,
+      Map<String, Object> quotedChange,
+      String commentId,
+      String changeId,
+      String changedAt,
+      boolean releaseChange,
+      List<String> changeItems) {
+    this.releaseChange = releaseChange;
+    this.changeItems =
+        changeItems == null
+            ? Collections.emptyList()
+            : Collections.unmodifiableList(new ArrayList<>(changeItems));
     this.id = id;
     this.path = path;
     this.field = field;
@@ -179,6 +215,10 @@ public final class SpecMarkEntry {
     out.put("comment", comment);
     out.put("markup", markup);
     out.put("context", context);
+    if (releaseChange) {
+      out.put("kind", "change");
+      out.put("changeItems", new ArrayList<Object>(changeItems));
+    }
     if (quotedChange != null) {
       out.put("quotedChange", new LinkedHashMap<String, Object>(quotedChange));
     }
