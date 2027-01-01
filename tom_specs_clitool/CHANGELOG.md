@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- `:spec-dep-update`: the tracking flow's statuses only (an entry state
+  mapped: `agreed` is `accepted`, `available` is `delivered`); a shared
+  dependency group's flow derived from every entry its members serve; a
+  member the provider added placed under its own entry by its `source`,
+  `filed_by.todo` or links, and given that entry's `source`; only an
+  unattributable member is a `memberAdded` proposal (with its `group`). The
+  todo snapshot reads `filed_by` and `dependencies`. The plan schema
+  `dependency-update-plan` 1.0 names the tracking statuses of `update` and a
+  proposal's `group` (both within 1.0: an older reader ignores `group`).
+
 ## 0.51.0
 
 ### Removed

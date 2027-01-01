@@ -132,6 +132,13 @@ class SpecDepTodo {
   /// The todos blocking it (`blocked_by`), as written.
   final List<String> blockedBy;
 
+  /// The todos it depends on inside its group (`dependencies`), as written.
+  final List<String> dependencies;
+
+  /// The todo whose work filed it (`filed_by.todo`), as written: `<quest>/<id>`
+  /// or a bare id of its own quest.
+  final String? filedByTodo;
+
   /// Every part.
   const SpecDepTodo({
     required this.ref,
@@ -150,6 +157,8 @@ class SpecDepTodo {
     this.groupKind,
     this.product,
     this.blockedBy = const [],
+    this.dependencies = const [],
+    this.filedByTodo,
   });
 
   /// The quest part of [ref].
@@ -178,6 +187,13 @@ class SpecDepTodo {
     blockedBy: [
       for (final b in (json['blocked_by'] as List?) ?? const []) '$b',
     ],
+    dependencies: [
+      for (final b in (json['dependencies'] as List?) ?? const []) '$b',
+    ],
+    filedByTodo: switch (json['filed_by']) {
+      final Map m when m['todo'] != null => '${m['todo']}',
+      _ => null,
+    },
   );
 }
 

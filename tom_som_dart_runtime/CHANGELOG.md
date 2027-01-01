@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- The dependency update (`planDependencyUpdate`, `applyDependencyUpdate`):
+  a filed todo's tracking flow takes its entry's state mapped onto the flow's
+  statuses (`kDepTrackingStatusOfState`: `agreed` is `accepted`, `available`
+  is `delivered`, `to-file` writes nothing); a group is never an entry's todo:
+  the group of a provider's `change` entries takes the status derived from
+  every entry its members serve (`depGroupTrackingStatus`). A member the
+  provider added, or a todo listed under the wrong entry, is placed under its
+  own entry — by its `source`, the todo whose work filed it (`filed_by.todo`),
+  or the one entry its `blocked_by` / `dependencies` name — and gets that
+  entry's `source`; only a member nothing attributes is a `memberAdded`
+  proposal, which now names its `group`. `SpecDepTodo` reads `filed_by.todo`
+  (`filedByTodo`) and `dependencies`.
+
 ## 1.43.0
 
 - The bundled schemas gain `todo` 1.4 and `dependency-change` 1.4 (the todo

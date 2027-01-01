@@ -257,6 +257,9 @@ Map<String, Object?> _todo(
   bool deleted = false,
   List<Map<String, Object?>> processes = const [],
   List<String> members = const [],
+  String? filedBy,
+  List<String> dependencies = const [],
+  List<String> blockedBy = const [],
 }) => {
   'ref': ref,
   'status': status,
@@ -267,6 +270,9 @@ Map<String, Object?> _todo(
   if (deleted) 'deleted': true,
   if (processes.isNotEmpty) 'processes': processes,
   if (members.isNotEmpty) 'members': members,
+  if (filedBy != null) 'filed_by': {'quest': 'tom_forge', 'todo': filedBy},
+  if (dependencies.isNotEmpty) 'dependencies': dependencies,
+  if (blockedBy.isNotEmpty) 'blocked_by': blockedBy,
 };
 
 List<Map<String, Object?>> _flows(String state, [String? process, String? s]) =>
@@ -367,7 +373,7 @@ List<Map<String, Object?>> depUpdateCaseInputs() {
         source: '${_source}DEP-2',
         due: due,
         processes: _flows(switch (status) {
-          'completed' => 'available',
+          'completed' => 'delivered',
           'not-started' => 'filed',
           _ => 'in-work',
         }),
@@ -698,6 +704,7 @@ List<Map<String, Object?>> depUpdateCaseInputs() {
         'integrationAt': at,
       },
     ),
+    // A member the provider added that nothing attributes: one proposal.
     _case(
       'proposal-member-added',
       deps: [
@@ -707,7 +714,80 @@ List<Map<String, Object?>> depUpdateCaseInputs() {
       todos: _todos([
         group(members: ['uamdep110_m1', 'tom_forge/their-extra']),
         member('tom_uam/uamdep110_m1', 'not-started'),
-        _todo('tom_forge/their-extra', source: '${_source}DEP-2'),
+        _todo('tom_forge/their-extra'),
+      ]),
+    ),
+    // Members the provider added to the group two entries share, each
+    // placed under its own entry without a question: by its source, by the
+    // todo whose work filed it, by the one entry its links name; one listed
+    // under the wrong entry moves. The shared group's flow comes from every
+    // entry its members serve (DEP-2 delivered, DEP-3 in work: in work).
+    _case(
+      'shared-group-members-placed',
+      deps: [
+        _dep1(),
+        _dep(
+          'DEP-2',
+          'change',
+          'PRV-PROV-2',
+          generated: [
+            ...changeFiled,
+            {'todo': 'tom_forge/by-link', 'status': 'not-started'},
+          ],
+        ),
+        _dep(
+          'DEP-3',
+          'change',
+          'PRV-PROV-2',
+          generated: [
+            {'todo': 'tom_uam/uamdep110_m3', 'status': 'in-progress'},
+          ],
+        ),
+      ],
+      todos: _todos([
+        group(
+          members: [
+            'uamdep110_m1',
+            'uamdep110_m3',
+            'tom_forge/by-source',
+            'tom_forge/by-filer',
+            'tom_forge/by-link',
+            'tom_forge/by-chain',
+          ],
+        ),
+        member('tom_uam/uamdep110_m1', 'completed'),
+        _todo(
+          'tom_uam/uamdep110_m3',
+          status: 'in-progress',
+          source: '${_source}DEP-3',
+          processes: _flows('in-work'),
+        ),
+        _todo('tom_forge/by-source', source: '${_source}DEP-3'),
+        _todo('tom_forge/by-filer', filedBy: 'tom_uam/uamdep110_m3'),
+        _todo(
+          'tom_forge/by-link',
+          blockedBy: ['tom_uam/uamdep110_m3'],
+          dependencies: ['by-nothing'],
+        ),
+        _todo('tom_forge/by-chain', dependencies: ['by-filer']),
+      ]),
+    ),
+    // The group of one entry follows it; the entry's states map onto the
+    // tracking flow's statuses (available is delivered).
+    _case(
+      'group-tracking-delivered',
+      deps: [
+        _dep1(),
+        _dep('DEP-2', 'change', 'PRV-PROV-2', generated: changeFiled),
+      ],
+      todos: _todos([
+        group(),
+        _todo(
+          'tom_uam/uamdep110_m1',
+          status: 'completed',
+          source: '${_source}DEP-2',
+          processes: _flows('in-work'),
+        ),
       ]),
     ),
     _case(

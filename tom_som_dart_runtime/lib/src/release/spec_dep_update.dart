@@ -109,6 +109,41 @@ const List<String> kDepEntryStates = [
 /// such entries is takeable.
 const List<String> kDepAgreedStates = ['agreed', 'in-work', 'available'];
 
+/// The tracking flow's status for an entry state (`tracking.flow.yaml`:
+/// filed, accepted, in-work, delivered, refused, withdrawn). `to-file` has
+/// none: nothing is filed to track.
+const Map<String, String> kDepTrackingStatusOfState = {
+  'filed': 'filed',
+  'accepted': 'accepted',
+  'agreed': 'accepted',
+  'in-work': 'in-work',
+  'available': 'delivered',
+  'refused': 'refused',
+  'withdrawn': 'withdrawn',
+};
+
+/// The tracking flow of a group shared by several entries, from the tracking
+/// statuses of the entries its members serve: `withdrawn` when every entry
+/// is, `refused` when every one left is refused, `delivered` when every one
+/// left has ended, `in-work` while one is in work or delivered, `accepted`
+/// when one is accepted, else `filed`; `null` for none (left alone).
+String? depGroupTrackingStatus(Iterable<String> statuses) {
+  final all = statuses.toList();
+  if (all.isEmpty) return null;
+  final open = [
+    for (final s in all)
+      if (s != 'withdrawn') s,
+  ];
+  if (open.isEmpty) return 'withdrawn';
+  if (open.every((s) => s == 'refused')) return 'refused';
+  if (open.every((s) => s == 'delivered' || s == 'refused')) {
+    return 'delivered';
+  }
+  if (open.any((s) => s == 'in-work' || s == 'delivered')) return 'in-work';
+  if (open.contains('accepted')) return 'accepted';
+  return 'filed';
+}
+
 /// The flow statuses that refuse a filed todo.
 const List<String> kDepRefusedFlowStatuses = ['refused', 'rejected'];
 
@@ -475,6 +510,14 @@ class _Update {
   /// The generated items each entry holds after the back-sync, by id.
   final generated = <String, List<Map<String, Object?>>>{};
 
+  /// The todos an entry gains ([placeIn]) or gives up ([placeOut]) because
+  /// each is attributed to its own entry ([_place]).
+  final placeIn = <String, List<String>>{};
+  final placeOut = <String, Set<String>>{};
+
+  /// The live groups the entries list, each with the first entry listing it.
+  final groupsListed = <String, String>{};
+
   String get prmFile => prmSource.split('/').last;
   String get ownerFile => 'todos.$ownerQuest.todo.yaml';
   String sourceOf(SpecDependencyChange d) => 'tomspecs:$prmSource#${d.id}';
@@ -492,6 +535,7 @@ class _Update {
 
   /// The entries with the planning state brought in, in their order.
   List<Map<String, Object?>> backSync() {
+    _place();
     final out = <Map<String, Object?>>[];
     for (final d in r.dependencyChanges) {
       final entry = _copy(d.entry);
@@ -500,12 +544,18 @@ class _Update {
           : <String, Object?>{};
       entry['spec'] = spec;
 
+      final gone = placeOut[d.id] ?? const <String>{};
       final items = <Map<String, Object?>>[
-        for (final g in d.generated) _item(g),
+        for (final g in d.generated)
+          if (!gone.contains(g.todo)) _item(g),
       ];
       for (final a in applied[d.id] ?? const <Map<String, Object?>>[]) {
         if (items.any((i) => i['todo'] == a['todo'])) continue;
         items.add(_copy(a));
+      }
+      for (final ref in placeIn[d.id] ?? const <String>[]) {
+        if (items.any((i) => i['todo'] == ref)) continue;
+        items.add({'todo': ref});
       }
       // Each item as its todo holds it now; a deleted todo keeps its item.
       for (final i in items) {
@@ -561,7 +611,143 @@ class _Update {
 
       _trackingUpdates(d, items, state, provider);
     }
+    _groupTracking();
     return out;
+  }
+
+  // --- Placing added members ----------------------------------------------
+
+  String _refIn(String quest, String id) =>
+      id.contains('/') ? id : '$quest/$id';
+
+  bool _isGroup(SpecDepTodo? t, String? itemStatus) =>
+      (t?.status ?? itemStatus) == 'group';
+
+  /// The entry whose todo `source` is: an entry of this `PRM`, else `null`.
+  String? _entryOfOwnSource(String? source) {
+    for (final d in r.dependencyChanges) {
+      if (source == sourceOf(d)) return d.id;
+    }
+    return null;
+  }
+
+  /// The entry todo [t] serves, in this order: its `source` (a `tomspecs:`
+  /// source names its entry or, naming another document, leaves it alone);
+  /// the todo whose work filed it (`filed_by.todo`) when that is an entry's
+  /// todo ([anchors]); the one entry its `blocked_by` / `dependencies` name
+  /// a todo of. `null`: it cannot be attributed.
+  String? _attribute(SpecDepTodo t, Map<String, String> anchors) {
+    final source = t.source;
+    if (source != null && source.startsWith('tomspecs:')) {
+      return _entryOfOwnSource(source);
+    }
+    final by = t.filedByTodo == null
+        ? null
+        : anchors[_refIn(t.quest, t.filedByTodo!)];
+    if (by != null) return by;
+    final linked = {
+      for (final l in [...t.blockedBy, ...t.dependencies])
+        ?anchors[_refIn(t.quest, l)],
+    };
+    return linked.length == 1 ? linked.single : null;
+  }
+
+  /// Attributes every todo the entries hold or their groups comprise to its
+  /// own entry ([_attribute]): one listed under another entry moves there,
+  /// a group member no entry lists joins its entry's `generated`. A group
+  /// is never attributed: a group shared by the entries of one provider is
+  /// no entry's todo. What cannot be attributed stays where it is (an
+  /// unlisted member is a `memberAdded` proposal).
+  void _place() {
+    // The filed todos: the entry their source names is theirs.
+    final anchors = <String, String>{};
+    final listedIn = <String, String>{};
+    final candidates = <String>[];
+    void candidate(String ref) {
+      if (!candidates.contains(ref)) candidates.add(ref);
+    }
+
+    for (final d in r.dependencyChanges) {
+      for (final g in d.generated) {
+        final ref = g.todo;
+        if (ref == null) continue;
+        listedIn.putIfAbsent(ref, () => d.id);
+        final t = byRef[ref];
+        if (!live(t)) continue;
+        if (_isGroup(t, g.status)) {
+          groupsListed.putIfAbsent(ref, () => d.id);
+          for (final m in t!.members) {
+            candidate(_refIn(t.quest, m));
+          }
+        } else if (t!.source == sourceOf(d)) {
+          anchors[ref] = d.id;
+        } else {
+          candidate(ref);
+        }
+      }
+    }
+    // Attributed todos anchor the ones filed by or linked to them.
+    final attributed = <String, String>{};
+    for (var changed = true; changed;) {
+      changed = false;
+      for (final ref in candidates) {
+        if (attributed.containsKey(ref) || anchors.containsKey(ref)) continue;
+        final t = byRef[ref];
+        if (!live(t) || _isGroup(t, null)) continue;
+        final entry = _attribute(t!, {...anchors, ...attributed});
+        if (entry == null) continue;
+        attributed[ref] = entry;
+        changed = true;
+      }
+    }
+    for (final ref in candidates) {
+      final entry = attributed[ref];
+      final listed = listedIn[ref];
+      if (entry == null || listed == entry) continue;
+      if (listed != null) placeOut.putIfAbsent(listed, () => {}).add(ref);
+      placeIn.putIfAbsent(entry, () => []).add(ref);
+    }
+  }
+
+  /// The tracking flow of every group the entries list, derived from the
+  /// entries its members serve ([depGroupTrackingStatus]); a group whose
+  /// members serve no entry takes the entry listing it.
+  void _groupTracking() {
+    for (final MapEntry(key: ref, value: listing) in groupsListed.entries) {
+      final g = byRef[ref]!;
+      final members = {for (final m in g.members) _refIn(g.quest, m)};
+      final entries = [
+        for (final MapEntry(key: id, value: items) in generated.entries)
+          if (items.any(
+            (i) => i['todo'] != ref && members.contains('${i['todo']}'),
+          ))
+            id,
+      ];
+      final statuses = [
+        for (final e in entries.isEmpty ? [listing] : entries)
+          ?kDepTrackingStatusOfState[states[e]],
+      ];
+      final status = depGroupTrackingStatus(statuses);
+      if (status == null) continue;
+      if (_process(g, '$kDepTrackingFlow@$ownerQuest')?.status == status) {
+        continue;
+      }
+      update.add({
+        'entry': listing,
+        'todo': ref,
+        'quest': g.quest,
+        'file': 'todos.${g.quest}.todo.yaml',
+        'fields': {
+          'processes': [
+            {
+              'process': kDepTrackingFlow,
+              'owner': ownerQuest,
+              'status': status,
+            },
+          ],
+        },
+      });
+    }
   }
 
   Map<String, Object?> _item(SpecGeneratedTodo g) => {
@@ -692,10 +878,13 @@ class _Update {
     writes.add({'entry': d.id, 'field': 'spec.$key', 'old': old, 'new': value});
   }
 
-  /// The owner's tracking flow follows the entry's state on every live
-  /// todo it filed; a todo whose `source` names an earlier `PRM` (the entry
-  /// moved here) is pointed at this one. Nothing else of a filed todo is
-  /// set: its title, description and body are the provider's to edit.
+  /// The owner's tracking flow follows the entry's state
+  /// ([kDepTrackingStatusOfState]) on every live todo it filed but a group
+  /// ([_groupTracking] derives a group's); a todo whose `source` names an
+  /// earlier `PRM` (the entry moved here), or none when [_place] placed it
+  /// here, is pointed at this one. Nothing
+  /// else of a filed todo is set: its title, description and body are the
+  /// provider's to edit.
   void _trackingUpdates(
     SpecDependencyChange d,
     List<Map<String, Object?>> items,
@@ -706,16 +895,20 @@ class _Update {
     for (final i in items) {
       final ref = '${i['todo']}';
       final t = byRef[ref];
-      if (!live(t)) continue;
+      if (!live(t) || _isGroup(t, null)) continue;
       final fields = <String, Object?>{};
       final tracking = _process(t!, '$kDepTrackingFlow@$ownerQuest');
-      if (tracking?.status != state) {
+      final status = kDepTrackingStatusOfState[state];
+      if (status != null && tracking?.status != status) {
         fields['processes'] = [
-          {'process': kDepTrackingFlow, 'owner': ownerQuest, 'status': state},
+          {'process': kDepTrackingFlow, 'owner': ownerQuest, 'status': status},
         ];
       }
       final source = sourceOf(d);
-      if (t.source != source && _movedHere(t.source, d)) {
+      if (t.source != source &&
+          (_movedHere(t.source, d) ||
+              (t.source == null &&
+                  (placeIn[d.id] ?? const []).contains(ref)))) {
         fields['source'] = source;
       }
       if (fields.isEmpty) continue;
@@ -1075,6 +1268,15 @@ class _Update {
     )!;
   }
 
+  /// The live group the entries list that comprises [todo], or `null`.
+  String? _groupOf(String? todo) {
+    for (final ref in groupsListed.keys) {
+      final g = byRef[ref]!;
+      if (g.members.any((m) => _refIn(g.quest, m) == todo)) return ref;
+    }
+    return null;
+  }
+
   List<Map<String, Object?>> _proposals(SpecDepCheckResult check) {
     final out = <Map<String, Object?>>[];
     for (final f in check.findings) {
@@ -1110,6 +1312,7 @@ class _Update {
             'kind': SpecDepProposalKind.memberAdded.name,
             'entry': f.entry,
             'todo': f.todo,
+            'group': _groupOf(f.todo),
             'concerns': 'todo',
             'ours': null,
             'theirs': f.todo,

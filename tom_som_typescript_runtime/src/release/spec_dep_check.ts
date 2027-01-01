@@ -84,6 +84,10 @@ export class SpecDepTodo {
   readonly product: string | null;
   /** The todos blocking it (`blocked_by`), as written. */
   readonly blockedBy: readonly string[];
+  /** The todos it depends on inside its group (`dependencies`), as written. */
+  readonly dependencies: readonly string[];
+  /** The todo whose work filed it (`filed_by.todo`), as written. */
+  readonly filedByTodo: string | null;
 
   constructor(p: {
     ref: string;
@@ -102,6 +106,8 @@ export class SpecDepTodo {
     groupKind?: string | null;
     product?: string | null;
     blockedBy?: readonly string[];
+    dependencies?: readonly string[];
+    filedByTodo?: string | null;
   }) {
     this.ref = p.ref;
     this.status = p.status ?? null;
@@ -119,6 +125,8 @@ export class SpecDepTodo {
     this.groupKind = p.groupKind ?? null;
     this.product = p.product ?? null;
     this.blockedBy = p.blockedBy ?? [];
+    this.dependencies = p.dependencies ?? [];
+    this.filedByTodo = p.filedByTodo ?? null;
   }
 
   /** The quest part of `ref`. */
@@ -149,8 +157,16 @@ export class SpecDepTodo {
       groupKind: (get('group_kind') as string | undefined) ?? null,
       product: (get('product') as string | undefined) ?? null,
       blockedBy: list(get('blocked_by')).map((b) => String(b)),
+      dependencies: list(get('dependencies')).map((b) => String(b)),
+      filedByTodo: _filedByTodo(get('filed_by')),
     });
   }
+}
+
+/** `filed_by.todo` of a todo as written, or null. */
+function _filedByTodo(v: unknown): string | null {
+  const todo = v instanceof Map ? v.get('todo') : v !== null && typeof v === 'object' ? (v as Record<string, unknown>).todo : undefined;
+  return todo === undefined || todo === null ? null : String(todo);
 }
 
 /** One finding of the double check. */
