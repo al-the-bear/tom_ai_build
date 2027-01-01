@@ -122,3 +122,56 @@ test('AIOMTSAPI-YE-10: an edit naming nothing is refused with its path; pointers
     assert.deepEqual(pathOfPointer('/products/0/a~1b'), ['products', 0, 'a/b']);
     assert.equal(pointerOf(['products', 0, 'a/b']), '/products/0/a~1b');
 });
+
+const PRODUCTS = [
+    'type: folder',
+    '# The products below.',
+    'products:',
+    '  - id: q5_a',
+    '    name: Q5 A',
+    '  # the second',
+    '  - id: q5_b',
+    '    name: Q5 B',
+    'key: Q5',
+    '',
+].join('\n');
+
+test('AIOMTSAPI-YE-11: a removed list item takes its attached comment; one separated by a blank line stays', () => {
+    assert.equal(
+        editYamlText(PRODUCTS, [{ op: 'remove', path: ['products', 1] }]),
+        'type: folder\n# The products below.\nproducts:\n  - id: q5_a\n    name: Q5 A\nkey: Q5\n',
+    );
+    const separated = PRODUCTS.replace('  # the second\n', '  # the second\n\n');
+    assert.equal(
+        editYamlText(separated, [{ op: 'remove', path: ['products', 1] }]),
+        'type: folder\n# The products below.\nproducts:\n  - id: q5_a\n    name: Q5 A\n  # the second\n\nkey: Q5\n',
+    );
+    // A trailing comment of the item before is on that item's line: it stays.
+    assert.equal(
+        editYamlText('list:\n  - a # about a\n  - b\n', [{ op: 'remove', path: ['list', 1] }]),
+        'list:\n  - a # about a\n',
+    );
+});
+
+test('AIOMTSAPI-YE-12: a removed key takes its attached comment; the file\'s leading comment block stays', () => {
+    const once = editYamlText(PRODUCTS, [{ op: 'remove', path: ['products', 1] }]);
+    assert.equal(editYamlText(once, [{ op: 'remove', path: ['products'] }]), 'type: folder\nkey: Q5\n');
+    assert.equal(
+        editYamlText('type: folder\n# The products below.\n\nproducts: []\nkey: Q5\n', [{ op: 'remove', path: ['products'] }]),
+        'type: folder\n# The products below.\n\nkey: Q5\n',
+    );
+    assert.equal(
+        editYamlText('# yaml-language-server: $schema=x.json\n# The record.\ntype: folder\nkey: Q5\n', [{ op: 'remove', path: ['type'] }]),
+        '# yaml-language-server: $schema=x.json\n# The record.\nkey: Q5\n',
+    );
+});
+
+test('AIOMTSAPI-YE-13: a set whose list drops items (matched by id) takes the dropped items\' attached comments', () => {
+    const value = { type: 'folder', products: [{ id: 'q5_a', name: 'Q5 A' }], key: 'Q5' };
+    assert.equal(mergeYamlText(PRODUCTS, value), 'type: folder\n# The products below.\nproducts:\n  - id: q5_a\n    name: Q5 A\nkey: Q5\n');
+    const separated = PRODUCTS.replace('  # the second\n', '  # the second\n\n');
+    assert.equal(
+        mergeYamlText(separated, value),
+        'type: folder\n# The products below.\nproducts:\n  - id: q5_a\n    name: Q5 A\n  # the second\n\nkey: Q5\n',
+    );
+});

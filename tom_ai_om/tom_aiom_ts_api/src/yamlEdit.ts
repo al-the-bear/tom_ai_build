@@ -497,7 +497,23 @@ function removeAt(text: string, doc: Document, style: Style, path: readonly Yaml
     }
     if (!startsLine(text, start)) return onParent(text, doc, style, path, without);
     const end = lineEndAfter(text, Math.max(endRange[1], startRange[1]));
-    return text.slice(0, lineStart(text, start)) + text.slice(end);
+    return text.slice(0, attachedCommentsStart(text, lineStart(text, start))) + text.slice(end);
+}
+
+/**
+ * Where the comment lines directly attached above the line at [from] start: comment lines without a blank line
+ * between them and the node, which go with it when it is removed. A comment separated by a blank line stays, and so
+ * does a trailing comment of the node before (it is on that node's line). The file's leading comment block (nothing
+ * but comments above, such as the `$schema` line) describes the file and stays too.
+ */
+function attachedCommentsStart(text: string, from: number): number {
+    let start = from;
+    while (start > 0) {
+        const prev = lineStart(text, start - 1);
+        if (!/^[ \t]*#/.test(text.slice(prev, start))) break;
+        start = prev;
+    }
+    return start === 0 ? from : start;
 }
 
 function insertKey(text: string, doc: Document, style: Style, step: Extract<Step, { kind: 'insertKey' }>): string {
