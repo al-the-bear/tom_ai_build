@@ -37,6 +37,7 @@ import 'dep_check_case_runner.dart';
 import 'dep_update_case_runner.dart';
 import 'candidates_sync_case_runner.dart';
 import 'major_baseline_case_runner.dart';
+import 'clarification_case_runner.dart';
 import 'release_views_case_runner.dart';
 import 'defect_criteria_case_runner.dart';
 import 'take_in_case_runner.dart';
@@ -2464,6 +2465,11 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_MAJOR_BASELINE'] == '1',
   );
+  // `UPDATE_CLARIFICATION=1` rewrites this tier's files alone.
+  _clarificationGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_CLARIFICATION'] == '1',
+  );
   // `UPDATE_RELEASE_VIEWS=1` rewrites this tier's files alone.
   _releaseViewsGroup(
     corpusDir,
@@ -2708,6 +2714,81 @@ void _majorBaselineGroup(Directory corpusDir, bool update) {
 
     test('the log is golden/major_baseline/dart.log', () {
       expect(majorBaselineLog(onDisk()), golden.readAsStringSync());
+    });
+  });
+}
+
+/// `clarification_cases.json` (the clarification merge at a major,
+/// `tom_specs_release_cycles.md` §RCY-DEF-MRG), over the history reset's model
+/// and documents: the case file the builder writes (`UPDATE_CORPUS=1`, or
+/// `UPDATE_CLARIFICATION=1` for this tier alone), every case replayed to its
+/// `expect`, every finding code and outcome covered, and the log equal to
+/// `golden/clarification/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _clarificationGroup(Directory corpusDir, bool update) {
+  group('clarification_cases.json (the clarification merge)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/clarification_cases.json');
+    final golden = File('$corpus/../golden/clarification/dart.log');
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildClarificationCases(MajorBaselineCaseContext(corpus));
+      file.writeAsStringSync(majorBaselineJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          clarificationLog(
+            (cases['cases'] as List).cast<Map<String, dynamic>>(),
+          ),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(clarificationCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = MajorBaselineCaseContext(corpus);
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runClarificationCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every finding code and outcome has a case', () {
+      final checks = [
+        for (final c in onDisk())
+          if ((c['expect'] as Map)['check'] case final Map k) k,
+      ];
+      expect(
+        {
+          for (final k in checks)
+            for (final f in (k['findings'] as List).cast<Map>()) f['code'],
+        },
+        {for (final c in SpecClarificationFindingCode.values) c.name},
+      );
+      expect(
+        {
+          for (final k in checks)
+            for (final o in (k['clarifications'] as List).cast<Map>())
+              o['outcome'],
+        },
+        {for (final o in SpecClarificationOutcome.values) o.name},
+      );
+    });
+
+    test('the log is golden/clarification/dart.log', () {
+      expect(clarificationLog(onDisk()), golden.readAsStringSync());
     });
   });
 }

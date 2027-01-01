@@ -50,6 +50,7 @@ conformance:
     sync_check_cases.json: [dart, typescript]
     consolidate_cases.json: [dart, typescript]
     major_baseline_cases.json: [dart, typescript]
+    clarification_cases.json: [dart, typescript]
     release_views_cases.json: [dart, typescript]
     defect_criteria_cases.json: [dart, typescript]
     dep_check_cases.json: [dart, typescript]

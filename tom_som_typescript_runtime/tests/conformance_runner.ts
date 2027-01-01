@@ -149,6 +149,13 @@
  *     is, every refusal and status covered — with the log
  *     `golden/major_baseline/typescript.log` byte-equal to `dart.log`
  *     (`UPDATE_MAJOR_BASELINE=1` rewrites it);
+ *   * the clarification merge at a major (`clarification_cases.json`,
+ *     `tom_specs_release_cycles.md` §RCY-DEF-MRG): `clarificationWorklist` —
+ *     the items holding clarifications, their mapped tests (a test mapping or
+ *     a back-link index), the overlaps — and `checkClarifications` — each
+ *     clarification folded, combined, kept or not folded, every finding code
+ *     and outcome covered — with the log `golden/clarification/typescript.log`
+ *     byte-equal to `dart.log` (`UPDATE_CLARIFICATION=1` rewrites it);
  *   * release views and traces (`release_views_cases.json`): `releaseView` —
  *     items of features the release does not deliver marked later or
  *     deferred, or omitted, restricted to a path — and `specTrace` — the
@@ -317,6 +324,7 @@ import { runDepCheckTier } from './dep_check_case_runner';
 import { runDepUpdateTier } from './dep_update_case_runner';
 import { runCandidatesSyncTier } from './candidates_sync_case_runner';
 import { runMajorBaselineTier } from './major_baseline_case_runner';
+import { runClarificationTier } from './clarification_case_runner';
 import { runReleaseViewsTier } from './release_views_case_runner';
 import { runDefectCriteriaTier } from './defect_criteria_case_runner';
 
@@ -4988,6 +4996,11 @@ export function main(): number {
   // major_baseline_cases.json, and the log golden/major_baseline/typescript.log,
   // byte-equal to golden/major_baseline/dart.log.
   runMajorBaselineTier(_check);
+  // The clarification merge at a major (tom_specs_release_cycles.md
+  // §RCY-DEF-MRG): clarification_cases.json, and the log
+  // golden/clarification/typescript.log, byte-equal to
+  // golden/clarification/dart.log.
+  runClarificationTier(_check);
   // Release views and traces: release_views_cases.json, and the log
   // golden/release_views/typescript.log, byte-equal to
   // golden/release_views/dart.log.
