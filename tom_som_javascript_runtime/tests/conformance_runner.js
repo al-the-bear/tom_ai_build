@@ -4540,8 +4540,10 @@ function main() {
   return 0;
 }
 
+// Exported before main runs: the change-write runner reads the strip-merge
+// helpers while main replays its cases.
+module.exports = { main, _stripOptions, _applyCaseEdits };
+
 if (require.main === module) {
   process.exit(main());
 }
-
-module.exports = { main };

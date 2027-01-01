@@ -903,6 +903,45 @@ fn run_change_write_case(c: &Json, x: &CmCtx) -> Json {
             set(&mut outcome, "diff", diff(&before, &d));
             outcome
         }
+        "stripMerge" => {
+            // A readable rendition of the document (the switches of the
+            // case), edited with `readableEdits` and merged back: with
+            // `context` as a release in work (the merged values release
+            // change marks), without one plainly (the initial development).
+            let d = x.load(&gs(c, "document"), get(Some(c), "edits"));
+            let before = stores(&d);
+            let options = strip_case_options(c).unwrap_or_else(|e| panic!("strip options: {}", e));
+            let readable = SpecDocumentStrip::strip(
+                &d,
+                &options,
+                &SpecDocumentStripOptions {
+                    model: Some(&x.model),
+                    ..Default::default()
+                },
+            )
+            .readable
+            .expect("a readable rendition");
+            let edited = strip_merge_apply_edits(&readable, get(Some(c), "readableEdits"))
+                .unwrap_or_else(|e| panic!("readable edits: {}", e));
+            let context = get(Some(c), "context")
+                .filter(|v| **v != Json::Null)
+                .map(|v| context_of(Some(v)));
+            let r = SpecStripMerge::merge(
+                &d,
+                &edited,
+                &SpecStripMergeOptions {
+                    model: Some(&x.model),
+                    changes: context.as_ref(),
+                    ..Default::default()
+                },
+            )
+            .unwrap_or_else(|e| panic!("stripMerge: {}", e.message));
+            obj(vec![
+                ("exitCode", Json::Int(r.exit_code() as i64)),
+                ("report", strs(&r.report())),
+                ("diff", diff(&before, r.document.as_ref().unwrap_or(&d))),
+            ])
+        }
         "renameId" => {
             let edits = get(Some(c), "edits");
             let mut docs = Vec::new();

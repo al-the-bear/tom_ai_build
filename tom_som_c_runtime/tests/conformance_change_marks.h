@@ -30,6 +30,12 @@ static char *fmt(const char *f, ...) {
   return out;
 }
 
+/* The strip_merge_cases.json runner's helpers (tests/conformance.c). */
+static int strip_case_options(const SomJson *c, SpecStripOptions *o,
+                              char **error);
+static char *apply_case_edits(const char *text, const SomJson *edits,
+                              const char **error);
+
 #define CM_SBP_FILE "change_marks/change_marks.sbp.tomspecs.yaml"
 #define CM_PRM_FILE "release/release.prm.tomspecs.yaml"
 
@@ -898,6 +904,72 @@ static char *cm_change_write_case(const SomJson *c, CmCtx *ctx) {
     som_strlist_free(&to);
     spec_document_free(&after);
     rel_doc_free(view);
+    cm_stores_free(&before);
+    rel_doc_free(d);
+    return cj_take(&o);
+  }
+  if (strcmp(kind, "stripMerge") == 0) {
+    /* A readable rendition of the document (the case's switches), edited with
+     * `readableEdits` and merged back: with `context` as a release in work,
+     * without one plainly. */
+    SpecDocument *d =
+        cm_load(ctx, som_json_str_or(c, "document"), som_json_get(c, "edits"));
+    CmStores before;
+    cm_stores(d, &before);
+    SpecStripOptions so;
+    char *err = NULL;
+    if (!strip_case_options(c, &so, &err)) {
+      fprintf(stderr, "stripMerge: %s\n", err != NULL ? err : "options");
+      exit(3);
+    }
+    SpecDocumentStripOptions dso;
+    memset(&dso, 0, sizeof dso);
+    dso.model = ctx->rel.model;
+    SpecStripResult sr;
+    spec_document_strip(d, &so, &dso, &sr);
+    if (sr.readable == NULL) {
+      fprintf(stderr, "stripMerge: no readable rendition\n");
+      exit(3);
+    }
+    const char *eerr = NULL;
+    char *edited =
+        apply_case_edits(sr.readable, som_json_get(c, "readableEdits"), &eerr);
+    spec_strip_result_free(&sr);
+    if (edited == NULL) {
+      fprintf(stderr, "stripMerge: %s\n", eerr);
+      exit(3);
+    }
+    const SomJson *co = som_json_get(c, "context");
+    SomStrList items;
+    som_strlist_init(&items);
+    SpecChangeContext cc;
+    if (!cj_is_null(co)) {
+      som_strlist_free(&items);
+      cc = cm_context(co, &items);
+    }
+    SpecStripMergeOptions mo;
+    memset(&mo, 0, sizeof mo);
+    mo.model = ctx->rel.model;
+    mo.changes = cj_is_null(co) ? NULL : &cc;
+    SpecStripMergeResult r;
+    char *usage = NULL;
+    if (!spec_strip_merge(d, edited, &mo, &r, &usage)) {
+      fprintf(stderr, "stripMerge: %s\n", usage != NULL ? usage : "usage");
+      exit(3);
+    }
+    cj_put(&o, "exitCode", cj_int(spec_strip_merge_result_exit_code(&r)));
+    SomStrList report;
+    spec_strip_merge_result_report(&r, &report);
+    CjOut rep;
+    cj_arr(&rep);
+    for (size_t k = 0; k < report.len; k++)
+      cj_push(&rep, cj_str(report.items[k]));
+    cj_put(&o, "report", cj_take(&rep));
+    som_strlist_free(&report);
+    cj_put(&o, "diff", cm_diff(&before, r.document != NULL ? r.document : d));
+    spec_strip_merge_result_free(&r);
+    som_strlist_free(&items);
+    free(edited);
     cm_stores_free(&before);
     rel_doc_free(d);
     return cj_take(&o);

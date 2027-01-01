@@ -49,6 +49,7 @@ from tom_som_runtime import (  # noqa: E402
     SpecChangeWriter,
     SpecDocument,
     SpecDocumentSet,
+    SpecDocumentStrip,
     SpecEditor,
     SpecEmbeddedBinding,
     SpecEmbeddedException,
@@ -59,6 +60,8 @@ from tom_som_runtime import (  # noqa: E402
     SpecReviewAnnotationKind,
     SpecReviewAnnotations,
     SpecSchemaResolver,
+    SpecStripMerge,
+    SpecStripOptions,
     accept_release_changes_text,
     apply_inline_marks_text,
     build_som_meta_tree,
@@ -419,6 +422,34 @@ def _writer_op(
     raise ValueError(f"unknown op {name}")
 
 
+def strip_case_options(case: dict) -> SpecStripOptions:
+    """A strip case's options, from its name lists and flags; raises
+    :class:`SpecStripUsageError` for a usage error."""
+    return SpecStripOptions.from_names(
+        drop=case.get("drop") or [],
+        unmark=case.get("unmark") or [],
+        appendix=case.get("appendix") or [],
+        appendix_references=case.get("appendixReferences") is True,
+        heading_divs=case.get("headingDivs") is True,
+    )
+
+
+def apply_case_edits(text: str, edits: Any) -> str:
+    """*text* with each ``[find, replace]`` applied to its one occurrence."""
+    out = text
+    for find, replace in edits or []:
+        if find == "":
+            if out != "":
+                raise ValueError("an empty find needs an empty text")
+            out = replace
+            continue
+        at = out.find(find)
+        if at < 0 or out.find(find, at + 1) >= 0:
+            raise ValueError(f'the edit "{find}" does not occur exactly once')
+        out = out[:at] + replace + out[at + len(find):]
+    return out
+
+
 def run_change_write_case(c: dict, ctx: ChangeMarksContext) -> dict:
     """The outcome of case *c* of ``change_write_cases.json``, as its
     ``expect``."""
@@ -557,6 +588,28 @@ def run_change_write_case(c: dict, ctx: ChangeMarksContext) -> dict:
             outcome["refused"] = e.to_json()
         outcome["diff"] = change_marks_diff(before, d)
         return outcome
+    if kind == "stripMerge":
+        # A readable rendition of the document (the switches of the case),
+        # edited with ``readableEdits`` and merged back: with ``context`` as
+        # a release in work (the merged values release change marks),
+        # without one plainly (the initial development).
+        d = ctx.load(c["document"], c.get("edits"))
+        before = change_marks_stores(d)
+        readable = SpecDocumentStrip.strip(
+            d, strip_case_options(c), model=ctx.model
+        ).readable
+        ctx_json = c.get("context")
+        r = SpecStripMerge.merge(
+            d,
+            apply_case_edits(readable, c.get("readableEdits")),
+            model=ctx.model,
+            changes=None if ctx_json is None else _context(ctx_json),
+        )
+        return {
+            "exitCode": r.exit_code,
+            "report": r.report,
+            "diff": change_marks_diff(before, r.document if r.document is not None else d),
+        }
     if kind == "renameId":
         edits = c.get("edits") or {}
         docs: dict[str, SpecDocument] = {}

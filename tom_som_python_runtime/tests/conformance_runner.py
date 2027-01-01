@@ -71,7 +71,11 @@ _CORPUS = os.path.normpath(
 sys.path.insert(0, _PKG_ROOT)
 sys.path.insert(0, _HERE)
 
-from change_mark_case_runner import run_change_marks_tier  # noqa: E402
+from change_mark_case_runner import (  # noqa: E402
+    apply_case_edits as _apply_case_edits,
+    run_change_marks_tier,
+    strip_case_options as _strip_case_options,
+)
 from embedded_case_runner import run_embedded_tier  # noqa: E402
 from release_case_runner import run_release_tier  # noqa: E402
 
@@ -1276,18 +1280,6 @@ def test_notation() -> None:
         )
 
 
-def _strip_case_options(case: dict) -> SpecStripOptions:
-    """A strip case's options, from its name lists and flags; raises
-    :class:`SpecStripUsageError` for a usage error."""
-    return SpecStripOptions.from_names(
-        drop=case.get("drop") or [],
-        unmark=case.get("unmark") or [],
-        appendix=case.get("appendix") or [],
-        appendix_references=case.get("appendixReferences") is True,
-        heading_divs=case.get("headingDivs") is True,
-    )
-
-
 def _strip_unstrip(stripped: str, pieces) -> str:
     """*stripped* with every piece's removed text put back: the original
     value. The pieces' offsets count UTF-16 units, so the walk does too."""
@@ -1415,22 +1407,6 @@ def test_strip(model: SpecModel) -> None:
             "findings": [f.kind for f in r.findings],
         }
         _check(tag, got == case["expect"], _json_mismatch(got, case["expect"]))
-
-
-def _apply_case_edits(text: str, edits) -> str:
-    """*text* with each ``[find, replace]`` applied to its one occurrence."""
-    out = text
-    for find, replace in edits or []:
-        if find == "":
-            if out != "":
-                raise ValueError("an empty find needs an empty text")
-            out = replace
-            continue
-        at = out.find(find)
-        if at < 0 or out.find(find, at + 1) >= 0:
-            raise ValueError(f'the edit "{find}" does not occur exactly once')
-        out = out[:at] + replace + out[at + len(find):]
-    return out
 
 
 def _state_document(state: dict) -> SpecDocument:

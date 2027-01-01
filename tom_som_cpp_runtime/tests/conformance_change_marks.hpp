@@ -591,6 +591,35 @@ inline std::string runChangeWriteCase(const som::JsonRef& c, Ctx& ctx) {
     outcome.emplace_back("diff", diff(before, d));
     return cj::obj(outcome);
   }
+  if (kind == "stripMerge") {
+    // A readable rendition of the document (the switches of the case),
+    // edited with `readableEdits` and merged back: with `context` as a
+    // release in work (release change marks), without one plainly.
+    som::SpecDocument d =
+        ctx.load(som::jsonStrOr(c, "document"), som::jsonGet(c, "edits"));
+    const std::map<std::string, std::string> before = stores(d);
+    som::SpecDocumentStripOptions sx;
+    sx.model = ctx.model.get();
+    const std::string readable =
+        som::SpecDocumentStrip::strip(d, strip_case_options(c), sx)
+            .readable.value();
+    som::JsonRef co = som::jsonGet(c, "context");
+    std::optional<som::SpecChangeContext> changes;
+    if (!cj::isNull(co))
+      changes = context(co);
+    som::SpecStripMergeOptions mx;
+    mx.model = ctx.model.get();
+    mx.changes = changes ? &*changes : nullptr;
+    const som::SpecStripMergeResult r = som::SpecStripMerge::merge(
+        d, strip_merge_apply_edits(readable, som::jsonGet(c, "readableEdits")),
+        mx);
+    std::vector<std::string> report;
+    for (const std::string& line : r.report())
+      report.push_back(cj::str(line));
+    return cj::obj({{"exitCode", std::to_string(r.exitCode())},
+                    {"report", cj::arr(report)},
+                    {"diff", diff(before, r.document ? *r.document : d)}});
+  }
   if (kind == "renameId") {
     som::JsonRef edits = som::jsonGet(c, "edits");
     std::vector<som::SpecNamedDocument> docs;

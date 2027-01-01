@@ -23,6 +23,7 @@ import tom_som_runtime.SpecChangeRefusal;
 import tom_som_runtime.SpecChangeWriter;
 import tom_som_runtime.SpecDocument;
 import tom_som_runtime.SpecDocumentSet;
+import tom_som_runtime.SpecDocumentStrip;
 import tom_som_runtime.SpecDocumentYaml;
 import tom_som_runtime.SpecEditor;
 import tom_som_runtime.SpecEmbeddedBinding;
@@ -40,6 +41,9 @@ import tom_som_runtime.SpecReviewAnnotationKind;
 import tom_som_runtime.SpecReviewAnnotations;
 import tom_som_runtime.SpecRoot;
 import tom_som_runtime.SpecSchemaResolver;
+import tom_som_runtime.SpecStripMerge;
+import tom_som_runtime.SpecStripMergeOptions;
+import tom_som_runtime.SpecStripMergeResult;
 import tom_som_runtime.SpecValidationError;
 import tom_som_runtime.SpecValidator;
 
@@ -714,6 +718,30 @@ public final class ChangeMarkCaseRunner {
           cj.add(x.toJson());
         }
         return o("changes", cj, "diffs", diffs);
+      }
+      case "stripMerge": {
+        // A readable rendition of the document (the switches of the case), edited with
+        // `readableEdits` and merged back: with `context` as a release in work (the merged values
+        // release change marks), without one plainly (the initial development).
+        SpecDocument d = ctx.load(str(c, "document"), c.get("edits"));
+        Map<String, String> before = stores(d);
+        String readable =
+            SpecDocumentStrip.strip(d, ConformanceRunner.stripOptions(c), ctx.model, null, null)
+                .readable;
+        Object ctxJson = c.get("context");
+        SpecStripMergeResult r =
+            SpecStripMerge.merge(
+                d,
+                ConformanceRunner.applyCaseEdits(readable, c.get("readableEdits")),
+                new SpecStripMergeOptions(ctx.model)
+                    .changes(ctxJson == null ? null : context(ctxJson)));
+        return o(
+            "exitCode",
+            r.exitCode(),
+            "report",
+            new ArrayList<Object>(r.report()),
+            "diff",
+            diff(before, r.document == null ? d : r.document));
       }
       default:
         throw new IllegalStateException("unknown case kind " + str(c, "kind"));

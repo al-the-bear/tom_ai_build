@@ -706,6 +706,40 @@ func runChangeWriteCase(c interface{}, x *cmCtx) *som.YamlMap {
 		}
 		outcome.Set("diff", cmDiff(before, d))
 		return outcome
+	case "stripMerge":
+		// A readable rendition of the document (the switches of the case),
+		// edited with `readableEdits` and merged back: with `context` as a
+		// release in work, without one plainly.
+		d := x.load(clStr(c, "document"), clGet(c, "edits"))
+		before := cmStores(d)
+		o, err := som.SpecStripOptionsFromNames(clStrList(clGet(c, "drop")), clStrList(clGet(c, "unmark")),
+			clStrList(clGet(c, "appendix")), clBool(c, "appendixReferences"), clBool(c, "headingDivs"))
+		if err != nil {
+			x.t.Fatalf("stripMerge options: %v", err)
+		}
+		readable := som.SpecDocumentStrip{}.Strip(d, o, som.SpecDocumentStripOptions{Model: x.model}).Readable
+		var edits [][]string
+		for _, e := range clList(clGet(c, "readableEdits")) {
+			edits = append(edits, clStrList(e))
+		}
+		edited, err := stripMergeApplyEdits(readable, edits)
+		if err != nil {
+			x.t.Fatalf("stripMerge edits: %v", err)
+		}
+		opts := som.SpecStripMergeOptions{Model: x.model}
+		if co := clGet(c, "context"); co != nil {
+			ctx := cmContext(co)
+			opts.Changes = &ctx
+		}
+		r, err := som.SpecStripMerge{}.Merge(d, edited, opts)
+		if err != nil {
+			x.t.Fatalf("stripMerge: %v", err)
+		}
+		after := d
+		if r.Document != nil {
+			after = r.Document
+		}
+		return clObj("exitCode", r.ExitCode(), "report", cmStrs(r.Report()), "diff", cmDiff(before, after))
 	case "renameId":
 		edits := clGet(c, "edits")
 		var docs []som.SpecNamedDocument

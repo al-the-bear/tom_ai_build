@@ -71,6 +71,7 @@ import 'dart:io';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
 import 'release_case_runner.dart';
+import 'strip_case_runner.dart';
 
 /// The corpus file of the Blueprint the cases write into.
 const changeMarksSbpFile = 'change_marks/change_marks.sbp.tomspecs.yaml';
@@ -809,6 +810,30 @@ Map<String, Object?> runChangeWriteCase(
         outcome = {'refused': e.toJson()};
       }
       return {...outcome, 'diff': changeMarksDiff(before, d)};
+    case 'stripMerge':
+      // A readable rendition of the document (the switches of the case),
+      // edited with `readableEdits` and merged back: with `context` as a
+      // release in work (the merged values release change marks), without
+      // one plainly (the initial development).
+      final d = ctx.load(c['document'] as String, c['edits'] as List?);
+      final before = changeMarksStores(d);
+      final readable = SpecDocumentStrip.strip(
+        d,
+        stripCaseOptions(c),
+        model: ctx.model,
+      ).readable!;
+      final ctxJson = c['context'] as Map?;
+      final r = SpecStripMerge.merge(
+        d,
+        applyCaseEdits(readable, c['readableEdits'] as List?),
+        model: ctx.model,
+        changes: ctxJson == null ? null : _context(ctxJson),
+      );
+      return {
+        'exitCode': r.exitCode,
+        'report': r.report,
+        'diff': changeMarksDiff(before, r.document ?? d),
+      };
     case 'renameId':
       final edits = (c['edits'] as Map? ?? const {}).cast<String, Object?>();
       final docs = {
@@ -1733,6 +1758,60 @@ List<Map<String, Object?>> changeWriteCaseInputs() {
         },
       ],
     }),
+    // The strip merge: a readable rendition edited and merged back.
+    _c(
+      'stripMerge: in a release in work the merged values are release '
+          'change marks; the section gets the items',
+      'stripMerge',
+      {
+        'document': changeMarksSbpFile,
+        'drop': ['comments'],
+        'readableEdits': [
+          ['expire after 30 minutes', 'expire after 15 minutes'],
+          ['exports the tenant.', 'exports the whole tenant.'],
+        ],
+        'context': _ctx3,
+      },
+    ),
+    _c(
+      'stripMerge: a second item on a value changed before; the items of '
+          'its marks are kept',
+      'stripMerge',
+      {
+        'document': changeMarksSbpFile,
+        'edits': [_scopeEdit],
+        'drop': ['comments'],
+        'readableEdits': [
+          [
+            'covers the export and the import',
+            'covers the export, the import and the purge',
+          ],
+        ],
+        'context': _ctx7,
+      },
+    ),
+    _c('stripMerge: the initial development merges plainly', 'stripMerge', {
+      'document': changeMarksSbpFile,
+      'drop': ['comments'],
+      'readableEdits': [
+        ['expire after 30 minutes', 'expire after 15 minutes'],
+      ],
+    }),
+    _c(
+      'stripMerge: a write with an invalid change item is refused, nothing '
+          'written',
+      'stripMerge',
+      {
+        'document': changeMarksSbpFile,
+        'drop': ['comments'],
+        'readableEdits': [
+          ['expire after 30 minutes', 'expire after 15 minutes'],
+        ],
+        'context': {
+          'changeItems': ['CI-3'],
+        },
+      },
+    ),
     // renameId.
     _c(
       'renameId: the renamed item keeps its ids and gets the items; the '
@@ -1849,14 +1928,15 @@ const releaseMarkCasesDescription =
     '§11.9.5, SOM §11.9.6 Release change marks): the change-item token '
     'parsed, listed as kind change, validated, never decided in a review, a '
     'proposal kept beside one. Model change_marks.meta.json, documents and '
-    'the schema folder relative to this folder. Replayed by the Dart and '
-    'TypeScript runtimes; their logs are golden/release_marks/<language>.log.';
+    'the schema folder relative to this folder. Replayed by all nine '
+    'runtimes; their logs are golden/release_marks/<language>.log.';
 
 /// The description of `change_write_cases.json`.
 const changeWriteCasesDescription =
     'The write path of a release in work (SOM §11.9.3 Release change marks, '
     'SOM §11.2 changes): changeMarkText, specChangeMode, SpecChangeWriter '
     'and the writers on it (SpecEditor, SpecReviewAnnotations, adopt, '
-    'renameId). Model change_marks.meta.json, documents and the schema '
-    'folder relative to this folder. Replayed by the Dart and TypeScript '
-    'runtimes; their logs are golden/change_write/<language>.log.';
+    'renameId) and the strip merge of a readable rendition (stripMerge). '
+    'Model change_marks.meta.json, documents and the schema '
+    'folder relative to this folder. Replayed by all nine runtimes; their '
+    'logs are golden/change_write/<language>.log.';

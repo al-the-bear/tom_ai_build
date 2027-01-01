@@ -1214,7 +1214,10 @@ path every writer of a release in work goes through:
   `SpecChangeWriter` (values, typed values, headlines, list items added,
   removed, moved and renamed, a section cleared, an embedded member's prose
   fields), `SpecEditor` and `SpecReviewAnnotations` on it, `adopt` (a whole
-  document from a plain operation, renumbered lists included) and `renameId`.
+  document from a plain operation, renumbered lists included), `renameId`
+  and the strip merge (`SpecStripMerge.merge` with `changes`: an edited readable
+  rendition merged back as release change marks, plainly without a context,
+  refused with an invalid change item).
 
 They are not cases of `change_mark_cases.json`; all nine runtimes replay
 both as well, each writing `golden/release_marks/<language>.log` and
@@ -1250,6 +1253,7 @@ the document up plainly first (`content`, `formField`, `headline`,
 | | `annotations` | `document`, `edits`, `context`, `ops` (`setMarked`, `markAgainst`) | `outcomes`, `diff` |
 | | `adopt` | `document`, `edits`, `context`, `viewOps`, `renamed` | `refused` (when), `diff` |
 | | `renameId` | `edits` (by document), `context`, `from`, `to` | `changes`, `diffs` |
+| | `stripMerge` | `document`, `edits`, the strip switches (`drop`, `unmark`, `appendix`, as in `strip_merge_cases.json`), `readableEdits` (`[find, replace]` on the readable rendition), `context` or none | `exitCode`, `report`, `diff` |
 
 <!-- markdownlint-restore -->
 

@@ -2789,7 +2789,7 @@ public final class ConformanceRunner {
    * A case's strip options, from its name lists and flags; throws {@link
    * SpecStripUsageError} for a usage error.
    */
-  private static SpecStripOptions stripOptions(Map<String, Object> c) {
+  static SpecStripOptions stripOptions(Map<String, Object> c) {
     return SpecStripOptions.fromNames(
         c.get("drop") == null ? null : stringList(c.get("drop")),
         c.get("unmark") == null ? null : stringList(c.get("unmark")),
@@ -2950,7 +2950,7 @@ public final class ConformanceRunner {
 
   /** {@code text} with each {@code [find, replace]} applied to its one occurrence. */
   @SuppressWarnings("unchecked")
-  private static String applyCaseEdits(String text, Object edits) {
+  static String applyCaseEdits(String text, Object edits) {
     String out = text;
     if (edits == null) {
       return out;
