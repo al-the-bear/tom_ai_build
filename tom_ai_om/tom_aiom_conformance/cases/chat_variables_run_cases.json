@@ -25,6 +25,20 @@
         "path": "/run"
       },
       "description": "a run set without its run"
+    },
+    {
+      "id": "chat-variables-run-edit-custom-set",
+      "op": "edit",
+      "fixture": "pom/chat_variables_run/run.chatvariable.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/custom/subject",
+          "value": "release 1.2"
+        }
+      ],
+      "expected": "pom/chat_variables_run/run.custom-set.chatvariable.yaml",
+      "description": "a run's custom variable set"
     }
   ]
 }

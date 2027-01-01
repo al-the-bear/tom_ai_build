@@ -25,6 +25,20 @@
         "path": "/custom/design"
       },
       "description": "a custom variable whose value is a list"
+    },
+    {
+      "id": "chat-variables-panel-edit-updated",
+      "op": "edit",
+      "fixture": "pom/chat_variables_panel/chatvars.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/updated",
+          "value": "2027-01-01T10:00:00.000Z"
+        }
+      ],
+      "expected": "pom/chat_variables_panel/chatvars.updated.yaml",
+      "description": "the panel state rewritten, YAML 120 wide"
     }
   ]
 }

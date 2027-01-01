@@ -1,0 +1,3 @@
+- 2027-01-01T10:00:00.000Z [host1.local] {session=default@default file=facts.md} A new candidate.
+- 2026-12-02T10:00:00.000Z [host1.local] {session=default@default file=facts.md} The export format is YAML.
+- 2026-12-01T09:00:00.000Z [host1.local] {session=chat file=facts-model1.md} Answers stay short.

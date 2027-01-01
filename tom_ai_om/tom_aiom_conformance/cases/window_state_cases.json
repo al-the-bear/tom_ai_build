@@ -25,6 +25,20 @@
         "path": "/windowId"
       },
       "description": "no windowId"
+    },
+    {
+      "id": "window-state-edit-quest-set",
+      "op": "edit",
+      "fixture": "pom/window_state/window-state.json",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/activeQuest",
+          "value": "tom_specs"
+        }
+      ],
+      "expected": "pom/window_state/window-state.quest-set.json",
+      "description": "the window state rewritten as two-space JSON"
     }
   ]
 }

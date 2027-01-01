@@ -25,6 +25,20 @@
         "path": "/changeLog"
       },
       "description": "a window set without its change log"
+    },
+    {
+      "id": "chat-variables-edit-custom-set",
+      "op": "edit",
+      "fixture": "pom/chat_variables/window.chatvariable.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/custom/review-unit",
+          "value": "g1"
+        }
+      ],
+      "expected": "pom/chat_variables/window.custom-set.chatvariable.yaml",
+      "description": "a custom chat variable set, the file rewritten whole"
     }
   ]
 }

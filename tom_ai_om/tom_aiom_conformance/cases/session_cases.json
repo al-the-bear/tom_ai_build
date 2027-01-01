@@ -38,6 +38,20 @@
         "path": "/mode"
       },
       "description": "a session lifetime that is none of continue, per-prompt, per-iteration, fork-from-base"
+    },
+    {
+      "id": "session-edit-model-set",
+      "op": "edit",
+      "fixture": "pom/session/chat.session.json",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/model",
+          "value": "claude-sonnet-5"
+        }
+      ],
+      "expected": "pom/session/chat.model-set.session.json",
+      "description": "a session rewritten whole as two-space JSON"
     }
   ]
 }

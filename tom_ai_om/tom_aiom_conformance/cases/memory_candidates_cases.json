@@ -38,6 +38,26 @@
         "path": "/entries/1"
       },
       "description": "a line that is no `- <time> [<host>] <text>` entry line"
+    },
+    {
+      "id": "memory-candidates-edit-added",
+      "op": "edit",
+      "fixture": "pom/memory_candidates/edge-basic.candidates.md",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/entries",
+          "value": {
+            "ts": "2027-01-01T10:00:00.000Z",
+            "host": "host1.local",
+            "session": "default@default",
+            "targetFile": "facts.md",
+            "text": "A new candidate."
+          }
+        }
+      ],
+      "expected": "pom/memory_candidates/edge-basic.added.candidates.md",
+      "description": "a candidate added, merged newest first"
     }
   ]
 }

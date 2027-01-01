@@ -56,6 +56,9 @@ import {
 } from 'tom_aiom_ts';
 import {
     DOCUMENT_HEADER_RECORD,
+    LOCAL_STATE_KINDS,
+    renderChatVariables,
+    renderSession,
     editJsonValue,
     JournalFormatError,
     parseQaTrailText,
@@ -263,8 +266,9 @@ export class AttentionFileConcept implements ConceptImplementation {
 }
 
 /**
- * A running-state YAML file of tom_aiom_ts_api's `queue` module: read with its class, edited and rewritten whole as
- * the module writes it ([render]: an entry with its schema line, the settings, an inbox item).
+ * A running-state file of tom_aiom_ts_api's `queue`, `sessions` and `chatVariables` modules (YAML, or JSON read as YAML): read with its class, edited and rewritten whole as
+ * the module writes it ([render]: an entry with its schema line, the settings, an inbox item, a session, the chat
+ * variables, the panel state).
  */
 export class QueueFileConcept implements ConceptImplementation {
     constructor(private readonly cls: ApiRecordClass<unknown>, private readonly render: (json: Record<string, unknown>) => string) {}
@@ -312,13 +316,13 @@ export function recordConcepts(): Array<[string, ConceptImplementation]> {
         ['legacy_process_state', new YamlRecordConcept(readerOf(LegacyProcessStateFile))],
         ['release_todo_run', new ApiRecordConcept(ReleaseTodoRunRecord)],
         ['partner_placements', new ApiRecordConcept(PartnerPlacements)],
-        ['session', new YamlRecordConcept(readerOf(Session))],
-        ['chat_variables', new YamlRecordConcept(readerOf(ChatVariablesWindowSet))],
-        ['chat_variables_run', new YamlRecordConcept(readerOf(ChatVariablesRunSet))],
-        ['prompt_panel', new YamlRecordConcept(readerOf(PromptPanelState))],
-        ['chat_variables_panel', new YamlRecordConcept(readerOf(ChatVariablesPanelState))],
-        ['timed_requests', new YamlRecordConcept(readerOf(TimedRequestStore))],
-        ['window_state', new YamlRecordConcept(readerOf(WindowState))],
+        ['session', new QueueFileConcept(Session as unknown as ApiRecordClass<unknown>, renderSession)],
+        ['chat_variables', new QueueFileConcept(ChatVariablesWindowSet as unknown as ApiRecordClass<unknown>, renderChatVariables)],
+        ['chat_variables_run', new QueueFileConcept(ChatVariablesRunSet as unknown as ApiRecordClass<unknown>, renderChatVariables)],
+        ['prompt_panel', new QueueFileConcept(PromptPanelState as unknown as ApiRecordClass<unknown>, LOCAL_STATE_KINDS.promptPanel.render)],
+        ['chat_variables_panel', new QueueFileConcept(ChatVariablesPanelState as unknown as ApiRecordClass<unknown>, LOCAL_STATE_KINDS.chatVariablesPanel.render)],
+        ['timed_requests', new QueueFileConcept(TimedRequestStore as unknown as ApiRecordClass<unknown>, LOCAL_STATE_KINDS.timedRequests.render)],
+        ['window_state', new QueueFileConcept(WindowState as unknown as ApiRecordClass<unknown>, LOCAL_STATE_KINDS.windowState.render)],
         ['queue_entry', new QueueFileConcept(QueueEntry as unknown as ApiRecordClass<unknown>, renderQueueEntry)],
         ['queue_settings', new QueueFileConcept(QueueSettings as unknown as ApiRecordClass<unknown>, renderQueueSettings)],
         ['queue_inbox', new QueueFileConcept(QueueInboxItem as unknown as ApiRecordClass<unknown>, renderQueueInboxItem)],

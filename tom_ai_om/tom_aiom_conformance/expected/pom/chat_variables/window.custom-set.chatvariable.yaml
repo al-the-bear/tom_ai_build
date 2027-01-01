@@ -1,0 +1,508 @@
+quest: ai_runtime
+role: default
+activeProjects: []
+todo: ai_runtime/04a_agkit5_alöu-definitions-pom-runtime-state
+todoFile: all
+custom:
+  review-unit: g1
+changeLog:
+  - timestamp: 2026-12-30T00:39:31.722Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit0_alßb-dart-run-paths-with-at-in-worktrees
+    source: agent
+  - timestamp: 2026-12-30T00:59:50.369Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit0_alßb-dart-run-paths-with-at-in-worktrees
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T00:59:52.751Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03a_agkit2_alöu-the-typescript-emitter
+    source: agent
+  - timestamp: 2026-12-30T01:18:07.449Z
+    key: todo
+    oldValue: ai_runtime/03a_agkit2_alöu-the-typescript-emitter
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T01:18:10.030Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03a_agkit3_alöu-the-pilot-concept-end-to-end-and-the
+    source: agent
+  - timestamp: 2026-12-30T01:33:52.985Z
+    key: todo
+    oldValue: ai_runtime/03a_agkit3_alöu-the-pilot-concept-end-to-end-and-the
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T01:33:55.952Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03a_agkit4_alöu-the-todo-record-and-the-todo-file-kinds
+    source: agent
+  - timestamp: 2026-12-30T02:32:51.106Z
+    key: todo
+    oldValue: ai_runtime/03a_agkit4_alöu-the-todo-record-and-the-todo-file-kinds
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T02:32:59.413Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit1_alöu-tom-build-kit-base-with-the-bkom-and
+    source: agent
+  - timestamp: 2026-12-30T04:07:02.834Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit1_alöu-tom-build-kit-base-with-the-bkom-and
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T04:07:08.414Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit2_alöu-buildkits-commands-into-tom-build-kit
+    source: agent
+  - timestamp: 2026-12-30T07:11:39.298Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit2_alöu-buildkits-commands-into-tom-build-kit
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T07:11:47.861Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03a_agkit7_alßh-the-emitters-take-up-the-new-vocabulary
+    source: agent
+  - timestamp: 2026-12-30T07:13:28.015Z
+    key: todo
+    oldValue: ai_runtime/03a_agkit7_alßh-the-emitters-take-up-the-new-vocabulary
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T16:54:42.947Z
+    key: todo
+    oldValue: ""
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T16:54:44.721Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit4_alßb-enum-doc-comments-in-the-model-reader
+    source: agent
+  - timestamp: 2026-12-30T16:57:33.196Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit4_alßb-enum-doc-comments-in-the-model-reader
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T16:57:35.838Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit5_alßc-length-and-minimum-keywords-in-the-vocabulary
+    source: agent
+  - timestamp: 2026-12-30T17:02:38.238Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit5_alßc-length-and-minimum-keywords-in-the-vocabulary
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T17:02:42.310Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit6_alßh-alternatives-and-union-types-in-the-vocabulary
+    source: agent
+  - timestamp: 2026-12-30T17:10:23.440Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit6_alßh-alternatives-and-union-types-in-the-vocabulary
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T17:10:27.952Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit7_alßh-conditional-rules-in-the-vocabulary
+    source: agent
+  - timestamp: 2026-12-30T17:18:06.169Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit7_alßh-conditional-rules-in-the-vocabulary
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T17:18:07.831Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit8_alßh-maps-const-and-content-media-type
+    source: agent
+  - timestamp: 2026-12-30T17:23:18.294Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit8_alßh-maps-const-and-content-media-type
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T17:23:20.064Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit9_alßh-several-locations-per-concept
+    source: agent
+  - timestamp: 2026-12-30T17:26:15.632Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit9_alßh-several-locations-per-concept
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T17:26:18.857Z
+    key: role
+    oldValue: default
+    newValue: idea_reviewer
+    source: anthropic
+  - timestamp: 2026-12-30T17:45:09.236Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03a_agkit7_alßh-the-emitters-take-up-the-new-vocabulary
+    source: agent
+  - timestamp: 2026-12-30T17:45:09.827Z
+    key: role
+    oldValue: idea_reviewer
+    newValue: default
+    source: anthropic
+  - timestamp: 2026-12-30T18:17:00.978Z
+    key: todo
+    oldValue: ai_runtime/03a_agkit7_alßh-the-emitters-take-up-the-new-vocabulary
+    newValue: ai_runtime/03a_agkit4_alöu-the-todo-record-and-the-todo-file-kinds
+    source: agent
+  - timestamp: 2026-12-30T18:22:51.200Z
+    key: todo
+    oldValue: ai_runtime/03a_agkit4_alöu-the-todo-record-and-the-todo-file-kinds
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T18:23:00.827Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit10_alßr-generator-base-held-on-tom-aibuild-base-049
+    source: agent
+  - timestamp: 2026-12-30T18:27:45.064Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit10_alßr-generator-base-held-on-tom-aibuild-base-049
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T18:27:48.086Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03b_agkit3_alöu-merge-main-into-the-tom-basics-branch
+    source: agent
+  - timestamp: 2026-12-30T18:31:25.629Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit3_alöu-merge-main-into-the-tom-basics-branch
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T19:01:40.508Z
+    key: todo
+    oldValue: ""
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T19:01:46.728Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03a_agkit5_alöu-the-todo-fixtures-and-cases-expected
+    source: agent
+  - timestamp: 2026-12-30T19:13:29.858Z
+    key: todo
+    oldValue: ai_runtime/03a_agkit5_alöu-the-todo-fixtures-and-cases-expected
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T19:13:33.617Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/03a_agkit6_alöu-merge-main-into-the-tom-ai-build-branch
+    source: agent
+  - timestamp: 2026-12-30T19:20:22.335Z
+    key: todo
+    oldValue: ai_runtime/03a_agkit6_alöu-merge-main-into-the-tom-ai-build-branch
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T19:20:55.273Z
+    key: role
+    oldValue: default
+    newValue: idea_reviewer
+    source: anthropic
+  - timestamp: 2026-12-30T19:20:57.655Z
+    key: role
+    oldValue: idea_reviewer
+    newValue: default
+    source: anthropic
+  - timestamp: 2026-12-30T19:21:20.132Z
+    key: role
+    oldValue: default
+    newValue: idea_reviewer
+    source: anthropic
+  - timestamp: 2026-12-30T19:23:21.556Z
+    key: role
+    oldValue: idea_reviewer
+    newValue: default
+    source: anthropic
+  - timestamp: 2026-12-30T19:26:52.232Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04a_agkit1_alöu-typescript-api-context-and-reading-todos
+    source: agent
+  - timestamp: 2026-12-30T19:27:49.088Z
+    key: todo
+    oldValue: ai_runtime/04a_agkit1_alöu-typescript-api-context-and-reading-todos
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T19:30:52.257Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T19:30:57.852Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04a_agkit11_alßt-inline-comment-on-a-rewritten-key
+    source: agent
+  - timestamp: 2026-12-30T19:31:12.060Z
+    key: todo
+    oldValue: ai_runtime/04a_agkit11_alßt-inline-comment-on-a-rewritten-key
+    newValue: ai_runtime/03b_agkit3_alöu-merge-main-into-the-tom-basics-branch
+    source: agent
+  - timestamp: 2026-12-30T19:32:39.910Z
+    key: todo
+    oldValue: ai_runtime/03b_agkit3_alöu-merge-main-into-the-tom-basics-branch
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T19:32:43.200Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T19:34:18.490Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T19:34:20.406Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T19:35:38.125Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T19:35:40.927Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:00:31.780Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:00:33.073Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:07:22.408Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:07:25.212Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:07:54.965Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:07:56.052Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:08:26.990Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:08:27.961Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:08:51.673Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:08:52.815Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:10:17.555Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:10:18.620Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:10:39.867Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:10:42.109Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:11:13.561Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:11:15.963Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:11:44.454Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:11:46.836Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:12:12.955Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:12:15.349Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:13:59.952Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:14:01.065Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:14:42.480Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:14:43.509Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:15:36.331Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:15:38.482Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04a_agkit1_alöu-typescript-api-context-and-reading-todos
+    source: agent
+  - timestamp: 2026-12-30T20:16:02.009Z
+    key: todo
+    oldValue: ai_runtime/04a_agkit1_alöu-typescript-api-context-and-reading-todos
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:16:03.065Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:18:33.755Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:18:34.903Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:19:00.149Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:19:01.333Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:19:24.449Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:19:25.884Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    source: agent
+  - timestamp: 2026-12-30T20:24:36.048Z
+    key: todo
+    oldValue: ai_runtime/04c_agkit1_alöu-extension-the-todo-file-layer-replaced
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T20:24:38.556Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04a_agkit2_alöu-typescript-api-writing-todos-as-a-text
+    source: agent
+  - timestamp: 2026-12-30T21:03:21.598Z
+    key: todo
+    oldValue: ai_runtime/04a_agkit2_alöu-typescript-api-writing-todos-as-a-text
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T21:03:25.692Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04a_agkit3_alöu-typescript-api-moves-renames-groups-and
+    source: agent
+  - timestamp: 2026-12-30T21:13:55.673Z
+    key: todo
+    oldValue: ai_runtime/04a_agkit3_alöu-typescript-api-moves-renames-groups-and
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T21:13:59.571Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04a_agkit4_alöu-definitions-pom-records
+    source: agent
+  - timestamp: 2026-12-30T21:50:02.128Z
+    key: todo
+    oldValue: ai_runtime/04a_agkit4_alöu-definitions-pom-records
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T21:50:08.735Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04a_agkit13_alßw-typescript-api-restore-bulk-moves-decision-helpers
+    source: agent
+  - timestamp: 2026-12-30T22:02:50.547Z
+    key: todo
+    oldValue: ai_runtime/04a_agkit13_alßw-typescript-api-restore-bulk-moves-decision-helpers
+    newValue: ""
+    source: agent
+  - timestamp: 2026-12-30T22:02:52.544Z
+    key: todo
+    oldValue: ""
+    newValue: ai_runtime/04a_agkit5_alöu-definitions-pom-runtime-state
+    source: agent

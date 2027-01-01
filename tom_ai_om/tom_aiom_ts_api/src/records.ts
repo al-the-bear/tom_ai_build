@@ -2,7 +2,7 @@
  * The `records` module: the quest record (`quests/<quest>/quest.yaml`, and the descriptor
  * `quest_repos/<quest>.quest.yaml` of a repository quest) with its products, the headers of the quest documents (the
  * DocSpec line and title, the short description), the roles and role types, and the aspect guidelines (`aspect.yaml`,
- * `section.yaml`, `package_types.yaml`, `workspace_aspects.yaml`).
+ * `section.yaml`, `package_types.yaml`, `workspace_aspects.yaml`), memory (`memory`) and the review records (`reviews`).
  *
  * Every record is written by document edit: a change applied to the file's own text (`documentEdit`, `yamlEdit`),
  * checked with its generated class, written atomically and read back, reported to the host's listener.
@@ -40,6 +40,8 @@ import { YamlEdit } from './yamlEdit';
 
 export * from './documentEdit';
 export * from './markdownHeaders';
+export * from './memory';
+export * from './reviews';
 export * from './yamlEdit';
 
 /** A record kind: where its file is, the generated class it reads into, its format. */

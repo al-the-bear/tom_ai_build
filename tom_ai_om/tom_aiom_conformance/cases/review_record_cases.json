@@ -38,6 +38,20 @@
         "path": "/verdict"
       },
       "description": "a verdict that is none of passed, failed, inconclusive"
+    },
+    {
+      "id": "review-record-edit-verdict-set",
+      "op": "edit",
+      "fixture": "pom/review_record/edge-round1-failed.review.md",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/verdict",
+          "value": "passed"
+        }
+      ],
+      "expected": "pom/review_record/edge-round1-failed.verdict-set.review.md",
+      "description": "the record rewritten whole with its new verdict"
     }
   ]
 }

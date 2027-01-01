@@ -15,6 +15,20 @@
       "op": "roundTrip",
       "fixture": "pom/memory_curated/edge-sections.facts.md",
       "description": "written back byte for byte (an unchanged file is not rewritten): a preamble, stamped and plain bullets, a fenced block with a heading line inside, a repeated heading, an empty section"
+    },
+    {
+      "id": "memory-curated-edit-section-set",
+      "op": "edit",
+      "fixture": "pom/memory_curated/edge-sections.facts.md",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/sections/1/body",
+          "value": "The replaced body."
+        }
+      ],
+      "expected": "pom/memory_curated/edge-sections.section-set.facts.md",
+      "description": "a section's body replaced where it stands"
     }
   ]
 }

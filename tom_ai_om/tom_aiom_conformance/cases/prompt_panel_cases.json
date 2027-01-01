@@ -25,6 +25,20 @@
         "path": "/section"
       },
       "description": "a section that is none of the panels"
+    },
+    {
+      "id": "prompt-panel-edit-updated",
+      "op": "edit",
+      "fixture": "pom/prompt_panel/anthropic.prompt-panel.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/updated",
+          "value": "2027-01-01T10:00:00.000Z"
+        }
+      ],
+      "expected": "pom/prompt_panel/anthropic.updated.prompt-panel.yaml",
+      "description": "the panel state rewritten, YAML 120 wide"
     }
   ]
 }

@@ -25,6 +25,20 @@
         "path": "/entries"
       },
       "description": "entries that are no list"
+    },
+    {
+      "id": "timed-requests-edit-disabled",
+      "op": "edit",
+      "fixture": "pom/timed_requests/timed.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/timerActivated",
+          "value": false
+        }
+      ],
+      "expected": "pom/timed_requests/timed.disabled.yaml",
+      "description": "the timer switched off, the store rewritten"
     }
   ]
 }
