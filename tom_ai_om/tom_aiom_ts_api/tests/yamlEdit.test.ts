@@ -175,3 +175,27 @@ test('AIOMTSAPI-YE-13: a set whose list drops items (matched by id) takes the dr
         'type: folder\n# The products below.\nproducts:\n  - id: q5_a\n    name: Q5 A\n  # the second\n\nkey: Q5\n',
     );
 });
+
+test('AIOMTSAPI-YE-14: a removed key keeps the comments at its block\'s head that a blank line separates from its content', () => {
+    // main's qrecfmt2 (QUESTPRO-8): the last product removed with its list, a comment above it separated by a blank
+    // line stays where the list was, at the key's column.
+    assert.equal(
+        editYamlText('type: folder\nproducts:\n  # stays\n\n  - id: q5_a\n    name: Q5 A\nkey: Q5\n', [{ op: 'remove', path: ['products'] }]),
+        'type: folder\n# stays\n\nkey: Q5\n',
+    );
+    // Up to the last blank line; the lines directly above the content go with the block.
+    assert.equal(
+        editYamlText('type: folder\nproducts:\n  # a\n\n  # b\n\n  # c\n  - id: q5_a\nkey: Q5\n', [{ op: 'remove', path: ['products'] }]),
+        'type: folder\n# a\n\n# b\n\nkey: Q5\n',
+    );
+    assert.equal(
+        editYamlText('type: folder\nproducts:\n  # attached\n  - id: q5_a\nkey: Q5\n', [{ op: 'remove', path: ['products'] }]),
+        'type: folder\nkey: Q5\n',
+        'an attached comment goes with the block',
+    );
+    assert.equal(
+        editYamlText('root:\n  inner:\n    # kept\n\n    a: 1\n  other: 2\n', [{ op: 'remove', path: ['root', 'inner'] }]),
+        'root:\n  # kept\n\n  other: 2\n',
+        'at the removed key\'s own column',
+    );
+});

@@ -497,7 +497,35 @@ function removeAt(text: string, doc: Document, style: Style, path: readonly Yaml
     }
     if (!startsLine(text, start)) return onParent(text, doc, style, path, without);
     const end = lineEndAfter(text, Math.max(endRange[1], startRange[1]));
-    return text.slice(0, attachedCommentsStart(text, lineStart(text, start))) + text.slice(end);
+    const kept = pair !== undefined ? detachedHeadComments(text, lineEndAfter(text, startRange[1]), end, columnOf(text, start)) : '';
+    return text.slice(0, attachedCommentsStart(text, lineStart(text, start))) + kept + text.slice(end);
+}
+
+/**
+ * The comment lines a removed key's block holds before its first content line, as far as a blank line separates them
+ * from what follows (the last blank line included): they are no comment of the entry below them, so they stay where
+ * the block was, at the key's column [column]; '' when there are none. The lines directly above the first content
+ * line go with the block.
+ */
+function detachedHeadComments(text: string, from: number, end: number, column: number): string {
+    const lines: string[] = [];
+    let at = from;
+    while (at < end) {
+        const next = lineEndAfter(text, at + 1 > end ? end : at + 1);
+        const line = text.slice(at, next);
+        if (!/^[ \t]*(#.*)?\r?\n?$/.test(line)) break;
+        lines.push(line);
+        at = next;
+    }
+    let lastBlank = -1;
+    lines.forEach((l, i) => { if (l.trim() === '') lastBlank = i; });
+    if (lastBlank < 0) return '';
+    const indent = ' '.repeat(column);
+    return lines.slice(0, lastBlank + 1).map((l) => {
+        const eol = l.endsWith('\r\n') ? '\r\n' : l.endsWith('\n') ? '\n' : '';
+        const body = l.trim();
+        return (body === '' ? '' : indent + body) + eol;
+    }).join('');
 }
 
 /**

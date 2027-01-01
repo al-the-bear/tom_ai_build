@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../.tom/json-schema/ai/quest.schema.json
+type: folder
+key: EC
+# about the list
+
+repositories: []

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../.tom/json-schema/ai/quest.schema.json
+type: folder
+key: EC
+# The products below.
+products:
+  # about the list
+
+  # the first
+  - id: ec_first
+    name: First
+repositories: []

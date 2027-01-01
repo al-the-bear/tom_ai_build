@@ -155,6 +155,36 @@
       ],
       "expected": "pom/quest_record/products.repository-removed.quest.yaml",
       "description": "a list item removed with its line"
+    },
+    {
+      "id": "quest-record-edit-removal-attached-comment",
+      "op": "edit",
+      "fixture": "pom/quest_record/edge-removal-comments.quest.yaml",
+      "edits": [
+        {
+          "op": "remove",
+          "path": "/products/1"
+        }
+      ],
+      "expected": "pom/quest_record/edge-removal-comments.second-removed.quest.yaml",
+      "description": "a removed list item takes the comment lines directly attached above it (05a_agkit9)"
+    },
+    {
+      "id": "quest-record-edit-removal-head-comment",
+      "op": "edit",
+      "fixture": "pom/quest_record/edge-removal-comments.quest.yaml",
+      "edits": [
+        {
+          "op": "remove",
+          "path": "/products/1"
+        },
+        {
+          "op": "remove",
+          "path": "/products"
+        }
+      ],
+      "expected": "pom/quest_record/edge-removal-comments.products-removed.quest.yaml",
+      "description": "a removed key takes the comment directly above it; at its block's head, the comment a blank line separates from the content stays where the block was, at the key's column (main's qrecfmt2)"
     }
   ]
 }
