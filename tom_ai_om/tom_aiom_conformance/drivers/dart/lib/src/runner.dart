@@ -48,18 +48,6 @@ abstract class ConceptImplementation {
   ConceptDocument read(String text);
 }
 
-/// A concept that runs only some operations yet (its reads, not its edits):
-/// a case of another operation is skipped (`noImplementation`), like a
-/// concept without an implementation, and writes no expected file.
-abstract interface class PartialConcept {
-  /// Whether the implementation runs cases of operation [op] (`read`,
-  /// `roundTrip`, `edit`, `reject`).
-  bool supports(String op);
-}
-
-bool _runs(ConceptImplementation? impl, String op) =>
-    impl != null && (impl is! PartialConcept || (impl as PartialConcept).supports(op));
-
 /// The outcome of a case.
 enum CaseResult {
   /// The case behaved as expected.
@@ -160,9 +148,9 @@ class ConformanceSuite {
       final impl = implementations[table.concept];
       for (final c in table.cases) {
         lines.add(
-          !_runs(impl, c.op)
+          impl == null
               ? CaseReport(table.file, c.id, c.op, CaseResult.skipped, 'noImplementation')
-              : _runCase(table.file, c, impl!),
+              : _runCase(table.file, c, impl),
         );
       }
     }
@@ -187,7 +175,7 @@ class ConformanceSuite {
       final impl = implementations[table.concept];
       if (impl == null) continue;
       for (final c in table.cases) {
-        if (c.expected == null || c.op == 'reject' || !_runs(impl, c.op)) continue;
+        if (c.expected == null || c.op == 'reject') continue;
         try {
           final doc = impl.read(_readText(fixturesRoot, c.fixture));
           if (c.op == 'edit') {

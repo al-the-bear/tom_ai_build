@@ -24,11 +24,13 @@ export 'src/concepts/todo.dart';
 export 'src/runner.dart';
 
 /// The concept implementations of the Dart side, by concept: the pilot
-/// `fleet` and the POM records (`recordConcepts`) on the generated model, and `todo` on the published
-/// `tom_todo_model` (the reference of the todo cases), its reject codes from
-/// the generated todo schema of the suite at [suiteRoot] (default: the suite
-/// above this driver's folder). The others come with tom_aibuild_base's
-/// readers; the cases of a concept missing here are reported skipped.
+/// `fleet` on the generated model; the POM records, running state and
+/// journals (`recordConcepts`, `journalConcepts`) through the Dart POM
+/// (tom_aibuild_base's `pom.dart`), the read-only record concepts on the
+/// generated model; `todo` on the published `tom_todo_model` (the reference
+/// of the todo cases), its reject codes from the generated todo schema of the
+/// suite at [suiteRoot] (default: the suite above this driver's folder). The
+/// cases of a concept missing here are reported skipped.
 Map<String, ConceptImplementation> dartConceptImplementations([String? suiteRoot]) => {
   'fleet': const FleetConcept(),
   'todo_corpus_walk': const CorpusWalkConcept(),

@@ -1,35 +1,39 @@
-/// The POM record concepts on the Dart side, read with the generated classes
-/// of tom_aiom_dart: the quest record, the process definition and its flow
-/// facet, the role type and the role, the aspect guideline (YAML), and the
-/// headers of the quest documents (Markdown: a document's DocSpec line and
-/// title, a quest's short description).
+/// The record concepts on the Dart side. The POM's records and running state are read and edited through the Dart
+/// POM (tom_aibuild_base's `pom.dart`), as `test/pom/pom_records_conformance_test.dart` does there:
 ///
-/// The records are edited in place (`@WriteDiscipline(documentEdit)`): a
-/// document read and written without an edit is its text, byte for byte —
-/// the round-trip cases. Edits come with the record writers of
-/// tom_aibuild_base; until then the edit cases of these concepts are skipped
-/// here (the TypeScript API runs them, its writes the expected files).
+/// - the document records (quest record, process definition and flow facet, roles and role types, aspects, package
+///   types, workspace aspects, the quest configuration layers, release-todo runs, partner placements): read with
+///   `readRecordText`, edited in place with `editYamlDocument` (`@WriteDiscipline(documentEdit)`);
+/// - the two Markdown headers (a quest document's DocSpec line and title, a quest's short description): read with
+///   `parseDocumentHeader` / `parseShortDescription`, edited with `editDocumentHeader` / `editShortDescription`;
+/// - the running state in YAML (queue entries, settings and inbox, chat variables and their run sets, the panels,
+///   the timed requests): the JSON form changed with `editJsonValue`, merged into the text with `mergeYamlDocument`;
+/// - the running state in JSON (a session, the window state) and the Needs-attention files: rewritten with
+///   `renderRunningState(..., RunningStateFormat.json)`, the attention files in their class's key order.
+///
+/// A document read and written without an edit is its text, byte for byte (the round-trip cases). The other record
+/// concepts (the lease table, the legacy process state, the WSOM, the FOM's build artefacts, buildkit's files) are read
+/// with their generated classes; they have no edit cases.
 library;
 
+import 'package:tom_aibuild_base/pom.dart' hide plainYaml;
 import 'package:tom_aiom_dart/tom_aiom_dart.dart';
 import 'package:yaml/yaml.dart';
 
 import '../case_table.dart';
 import '../runner.dart';
+// The driver's own YAML-to-JSON reading for the read-only concepts (the POM's keeps other scalar forms).
 import 'fleet.dart' show plainYaml;
 
-/// Reads a record's JSON form into its generated class and checks it: the
-/// record's JSON form (as the class writes it) and the problems it has.
+/// Reads a record's JSON form into its generated class and checks it: the record's JSON form (as the class writes
+/// it) and the problems it has.
 typedef RecordReader = ({Object? json, List<AiomIssue> issues}) Function(Map<String, Object?> json);
 
-/// A YAML record read with the generated class [reader] reads it into.
-class YamlRecordConcept implements ConceptImplementation, PartialConcept {
+/// A read-only YAML record (no POM writer: the concept has no edit cases), read with the generated class [reader]
+/// reads it into.
+class YamlRecordConcept implements ConceptImplementation {
   /// Creates the implementation.
   const YamlRecordConcept(this.reader);
-
-  /// Reads and round trips only: the record writers come with tom_aibuild_base.
-  @override
-  bool supports(String op) => op != 'edit';
 
   /// Reads the record's JSON form and checks it.
   final RecordReader reader;
@@ -44,205 +48,9 @@ class YamlRecordConcept implements ConceptImplementation, PartialConcept {
     }
     if (json is! Map<String, Object?>) throw const ConformanceRejection('typeMismatch', '', 'expected an object');
     final record = json;
-    return _RecordDocument(text, _checked(() => reader(record)));
+    return _ReadOnlyDocument(text, _checked(() => reader(record)));
   }
 }
-
-/// A quest document's header: its DocSpec line and its title.
-class QuestDocumentHeaderConcept implements ConceptImplementation, PartialConcept {
-  /// Creates the implementation.
-  const QuestDocumentHeaderConcept();
-
-  /// Reads and round trips only: the record writers come with tom_aibuild_base.
-  @override
-  bool supports(String op) => op != 'edit';
-
-  @override
-  ConceptDocument read(String text) => _RecordDocument(text, _checked(() => _header(parseDocumentHeader(text))));
-
-  static ({Object? json, List<AiomIssue> issues}) _header(Map<String, Object?> json) {
-    final header = QuestDocumentHeader.fromJson(json);
-    return (json: header.toJson(), issues: header.validate());
-  }
-}
-
-/// A quest's short description: its title, summary, repositories and state.
-class QuestShortDescriptionConcept implements ConceptImplementation, PartialConcept {
-  /// Creates the implementation.
-  const QuestShortDescriptionConcept();
-
-  /// Reads and round trips only: the record writers come with tom_aibuild_base.
-  @override
-  bool supports(String op) => op != 'edit';
-
-  @override
-  ConceptDocument read(String text) => _RecordDocument(text, _checked(() => _description(parseShortDescription(text))));
-
-  static ({Object? json, List<AiomIssue> issues}) _description(Map<String, Object?> json) {
-    final description = QuestShortDescription.fromJson(json);
-    return (json: description.toJson(), issues: description.validate());
-  }
-}
-
-/// The record concepts, by concept name: the POM records (YAML, the two Markdown headers), the POM runtime state,
-/// journals with a JSON form and the lease table, the WSOM, the FOM's build artefacts, buildkit's configuration files
-/// and output documents (YAML and JSON: a JSON file is read as YAML, its superset).
-final Map<String, ConceptImplementation> recordConcepts = {
-  'quest_record': YamlRecordConcept((json) {
-    final r = QuestRecord.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'process': YamlRecordConcept((json) {
-    final r = ProcessDefinition.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'flow_facet': YamlRecordConcept((json) {
-    final r = FlowFacet.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'role_type': YamlRecordConcept((json) {
-    final r = RoleType.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'role': YamlRecordConcept((json) {
-    final r = RoleConfig.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'aspect_guideline': YamlRecordConcept((json) {
-    final r = AspectGuideline.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'quest_document_header': const QuestDocumentHeaderConcept(),
-  'quest_short_description': const QuestShortDescriptionConcept(),
-  'quest_config': YamlRecordConcept((json) {
-    final r = QuestExtensionConfig.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'quest_host_config': YamlRecordConcept((json) {
-    final r = QuestHostExtensionConfig.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'legacy_process_state': YamlRecordConcept((json) {
-    final r = LegacyProcessStateFile.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'release_todo_run': YamlRecordConcept((json) {
-    final r = ReleaseTodoRunRecord.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'partner_placements': YamlRecordConcept((json) {
-    final r = PartnerPlacements.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'session': YamlRecordConcept((json) {
-    final r = Session.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'chat_variables': YamlRecordConcept((json) {
-    final r = ChatVariablesWindowSet.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'chat_variables_run': YamlRecordConcept((json) {
-    final r = ChatVariablesRunSet.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'prompt_panel': YamlRecordConcept((json) {
-    final r = PromptPanelState.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'chat_variables_panel': YamlRecordConcept((json) {
-    final r = ChatVariablesPanelState.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'timed_requests': YamlRecordConcept((json) {
-    final r = TimedRequestStore.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'window_state': YamlRecordConcept((json) {
-    final r = WindowState.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'queue_entry': YamlRecordConcept((json) {
-    final r = QueueEntry.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'queue_settings': YamlRecordConcept((json) {
-    final r = QueueSettings.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'queue_inbox': YamlRecordConcept((json) {
-    final r = QueueInboxItem.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'qa_trail': YamlRecordConcept((json) {
-    final r = QaTrail.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'attention_item': YamlRecordConcept((json) {
-    final r = AttentionItem.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'attention_answer': YamlRecordConcept((json) {
-    final r = AttentionAnswer.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'attention_seen': YamlRecordConcept((json) {
-    final r = AttentionSeen.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'lease_table': YamlRecordConcept((json) {
-    final r = LeaseTable.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'tom_root': YamlRecordConcept((json) {
-    final r = TomRootFile.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'repos': YamlRecordConcept((json) {
-    final r = ReposFile.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'ai_workspace': YamlRecordConcept((json) {
-    final r = AiWorkspace.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'build_artefacts': YamlRecordConcept((json) {
-    final r = BuildArtefactsFile.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'buildkit': YamlRecordConcept((json) {
-    final r = BuildkitFile.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'buildkit_master': YamlRecordConcept((json) {
-    final r = BuildkitMasterFile.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'buildkit_model': YamlRecordConcept((json) {
-    final r = BuildkitModel.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'buildkit_projects': YamlRecordConcept((json) {
-    final r = BuildkitProjects.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'run_record': YamlRecordConcept((json) {
-    final r = BuildRunRecord.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'package_types': YamlRecordConcept((json) {
-    final r = PackageTypesFile.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'workspace_aspects': YamlRecordConcept((json) {
-    final r = WorkspaceAspects.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-  'aspect_guideline_section': YamlRecordConcept((json) {
-    final r = AspectGuidelineSection.fromJson(json);
-    return (json: r.toJson(), issues: r.validate());
-  }),
-};
 
 Object? _checked(({Object? json, List<AiomIssue> issues}) Function() read) {
   final ({Object? json, List<AiomIssue> issues}) result;
@@ -258,8 +66,8 @@ Object? _checked(({Object? json, List<AiomIssue> issues}) Function() read) {
   return result.json;
 }
 
-class _RecordDocument implements ConceptDocument {
-  _RecordDocument(this.text, this.json);
+class _ReadOnlyDocument implements ConceptDocument {
+  _ReadOnlyDocument(this.text, this.json);
 
   final String text;
   final Object? json;
@@ -268,87 +76,214 @@ class _RecordDocument implements ConceptDocument {
   Object? toJson() => json;
 
   @override
-  void applyEdit(CaseEdit edit) => throw UnsupportedError('the POM records have no writer yet');
+  void applyEdit(CaseEdit edit) => throw ConformanceRejection('editUnsupported', edit.path, 'a read-only record');
 
-  /// A document edited in place and not changed is written as it was read.
   @override
   String write() => text;
 }
 
-final _docspecLine = RegExp(r'^<!--\s*docspec:\s*([^/\s]+)/(\S+)\s*-->\s*$');
-final _heading = RegExp(r'^#\s+(.*?)\s*$');
-final _anchor = RegExp(r'^<!--\[([^\]]+)\]-->\s*');
-final _fence = RegExp(r'^\s*(```|~~~)');
+/// How a POM record's text changes with an edit.
+enum PomWrite {
+  /// In place, by document edit (`editYamlDocument`).
+  document,
 
-/// The lines of [text] without their line endings.
-List<String> _lines(String text) => [
-  for (final l in text.split('\n')) l.endsWith('\r') ? l.substring(0, l.length - 1) : l,
-];
+  /// A quest document's header (`editDocumentHeader`).
+  documentHeader,
 
-/// The header of a quest document in the JSON form of `QuestDocumentHeader`:
-/// the DocSpec line's schema id and version (when the first line is one) and
-/// the first level-1 heading outside a fence, an anchor before it kept apart.
-Map<String, Object?> parseDocumentHeader(String text) {
-  final lines = _lines(text);
-  final json = <String, Object?>{};
-  final docspec = lines.isEmpty ? null : _docspecLine.firstMatch(lines.first);
-  if (docspec != null) {
-    json['docspec_id'] = docspec.group(1);
-    json['docspec_version'] = docspec.group(2);
-  }
-  final title = _firstHeading(lines);
-  if (title != null) {
-    final anchor = _anchor.firstMatch(title);
-    if (anchor != null) json['title_id'] = anchor.group(1);
-    json['title'] = anchor == null ? title : title.substring(anchor.end);
-  }
-  return json;
+  /// A quest's short description (`editShortDescription`).
+  shortDescription,
+
+  /// The JSON form changed (`editJsonValue`) and merged into the YAML text (`mergeYamlDocument`).
+  mergedYaml,
+
+  /// The JSON form changed and the file rewritten as JSON (`renderRunningState`, `RunningStateFormat.json`).
+  json,
+
+  /// As [json], in the class's key order (the Needs-attention store).
+  jsonByClass,
 }
 
-String? _firstHeading(List<String> lines) {
-  var inFence = false;
-  for (final line in lines) {
-    if (_fence.hasMatch(line)) inFence = !inFence;
-    if (inFence) continue;
-    final m = _heading.firstMatch(line);
-    if (m != null) return m.group(1);
-  }
-  return null;
-}
+/// A POM record concept: read with the POM's reader into its generated class, edited as the POM edits it.
+class PomRecordConcept<T> implements ConceptImplementation {
+  /// The concept of [codec]'s class, written by [write]; [toJson] its JSON form.
+  PomRecordConcept(
+    T Function(Map<String, Object?> json) fromJson,
+    List<AiomIssue> Function(T r) validate,
+    this.toJson,
+    this.write,
+  ) : codec = RecordCodec<T>(fromJson, validate);
 
-final _titleWithId = RegExp(r'^(.*?)\s+\(`([^`]+)`\)$');
-final _repositoriesLine = RegExp(r'^\*\*Repositories:\*\*\s*(.*)$');
-final _stateLine = RegExp(r'^\*\*State:\*\*\s*(.*)$');
-final _codeSpan = RegExp(r'`([^`]+)`');
+  /// The generated class, read and checked.
+  final RecordCodec<T> codec;
 
-/// A quest's short description in the JSON form of `QuestShortDescription`:
-/// the title line (a `#` heading: the name, then the quest id in backticks in
-/// parentheses), the first paragraph after it, and the
-/// `**Repositories:**` and `**State:**` lines.
-Map<String, Object?> parseShortDescription(String text) {
-  final lines = _lines(text);
-  final json = <String, Object?>{};
-  final titleAt = lines.indexWhere(_heading.hasMatch);
-  if (titleAt >= 0) {
-    final title = _heading.firstMatch(lines[titleAt])!.group(1)!;
-    final withId = _titleWithId.firstMatch(title);
-    json['name'] = withId?.group(1) ?? title;
-    if (withId != null) json['quest'] = withId.group(2);
-  }
-  final summary = <String>[];
-  for (final line in lines.skip(titleAt + 1)) {
-    final repositories = _repositoriesLine.firstMatch(line);
-    final state = _stateLine.firstMatch(line);
-    if (repositories != null) {
-      json['repositories'] = [for (final m in _codeSpan.allMatches(repositories.group(1)!)) m.group(1)];
-    } else if (state != null) {
-      json['state'] = state.group(1);
-    } else if (line.trim().isEmpty) {
-      if (summary.isNotEmpty && !json.containsKey('summary')) json['summary'] = summary.join('\n');
-    } else if (!json.containsKey('summary') && !json.containsKey('repositories') && !json.containsKey('state')) {
-      summary.add(line);
+  /// The record's JSON form (as its class writes it).
+  final Map<String, Object?> Function(T record) toJson;
+
+  /// How an edit changes the text.
+  final PomWrite write;
+
+  /// [text] read as the POM reads it: the record's JSON form (as its class writes it) and the file's own (as written),
+  /// or the POM's refusal.
+  ({Map<String, Object?> json, Map<String, Object?> raw}) readText(String text) {
+    switch (write) {
+      case PomWrite.documentHeader:
+        return _header(parseDocumentHeader(text));
+      case PomWrite.shortDescription:
+        return _header(parseShortDescription(text));
+      default:
+        final read = readRecordText('fixture', text, codec);
+        if (read.problems.isNotEmpty) {
+          final p = read.problems.first;
+          throw ConformanceRejection(p.code, p.pointer, p.message);
+        }
+        return (json: toJson(read.record as T), raw: (read.json as Map).cast<String, Object?>());
     }
   }
-  if (summary.isNotEmpty && !json.containsKey('summary')) json['summary'] = summary.join('\n');
-  return json;
+
+  ({Map<String, Object?> json, Map<String, Object?> raw}) _header(Map<String, Object?> raw) {
+    final T record;
+    try {
+      record = codec.fromJson(raw);
+    } on AiomFormatException catch (e) {
+      throw ConformanceRejection(e.code, e.path, e.message);
+    }
+    final issues = codec.validate(record);
+    if (issues.isNotEmpty) throw ConformanceRejection(issues.first.code, issues.first.path, issues.first.message);
+    return (json: toJson(record), raw: raw);
+  }
+
+  @override
+  ConceptDocument read(String text) => _PomRecordDocument(this, text);
 }
+
+class _PomRecordDocument<T> implements ConceptDocument {
+  _PomRecordDocument(this.concept, this.text) : read = concept.readText(text);
+
+  final PomRecordConcept<T> concept;
+  String text;
+  ({Map<String, Object?> json, Map<String, Object?> raw}) read;
+
+  @override
+  Object? toJson() => read.json;
+
+  @override
+  void applyEdit(CaseEdit edit) {
+    if (edit.op != 'set' && edit.op != 'remove' && edit.op != 'append') {
+      throw ConformanceRejection('editUnsupported', edit.path, '${edit.op} at ${edit.path}');
+    }
+    final edits = [YamlDocumentEdit.at(edit.op, edit.path, edit.value)];
+    final String next;
+    try {
+      next = switch (concept.write) {
+        PomWrite.document => editYamlDocument(text, edits),
+        PomWrite.documentHeader => editDocumentHeader(text, edits),
+        PomWrite.shortDescription => editShortDescription(text, edits),
+        PomWrite.mergedYaml => mergeYamlDocument(text, editJsonValue(read.raw, edits)),
+        PomWrite.json => renderRunningState(
+          (editJsonValue(read.raw, edits) as Map).cast<String, Object?>(),
+          RunningStateFormat.json,
+        ),
+        PomWrite.jsonByClass => renderRunningState(
+          concept.toJson(concept.codec.fromJson((editJsonValue(read.raw, edits) as Map).cast<String, Object?>())),
+          RunningStateFormat.json,
+        ),
+      };
+    } on YamlDocumentEditException catch (e) {
+      throw ConformanceRejection(e.code, e.pointer, e.message);
+    }
+    // The text is read again and must still read.
+    read = concept.readText(next);
+    text = next;
+  }
+
+  @override
+  String write() => text;
+}
+
+PomRecordConcept<T> _pom<T>(
+  T Function(Map<String, Object?> json) fromJson,
+  List<AiomIssue> Function(T r) validate,
+  Map<String, Object?> Function(T r) toJson,
+  PomWrite write,
+) => PomRecordConcept<T>(fromJson, validate, toJson, write);
+
+YamlRecordConcept _readOnly<T>(
+  T Function(Map<String, Object?> json) fromJson,
+  ({Object? json, List<AiomIssue> issues}) Function(T r) read,
+) => YamlRecordConcept((json) => read(fromJson(json)));
+
+/// The record concepts, by concept name: the POM records, the Markdown headers and the running state through the
+/// Dart POM; the lease table, the legacy process state, the WSOM, the FOM's build artefacts, buildkit's configuration
+/// files and output documents read with their generated classes (YAML and JSON: a JSON file is read as YAML, its
+/// superset).
+final Map<String, ConceptImplementation> recordConcepts = {
+  // ── The document records (document edit) ─────────────────────────────────────────────────────────────────────
+  'quest_record': _pom(QuestRecord.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  'process': _pom(ProcessDefinition.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  'flow_facet': _pom(FlowFacet.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  'role_type': _pom(RoleType.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  'role': _pom(RoleConfig.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  'aspect_guideline': _pom(AspectGuideline.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  'aspect_guideline_section': _pom(
+    AspectGuidelineSection.fromJson,
+    (r) => r.validate(),
+    (r) => r.toJson(),
+    PomWrite.document,
+  ),
+  'package_types': _pom(PackageTypesFile.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  'workspace_aspects': _pom(WorkspaceAspects.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  'quest_config': _pom(QuestExtensionConfig.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  'quest_host_config': _pom(
+    QuestHostExtensionConfig.fromJson,
+    (r) => r.validate(),
+    (r) => r.toJson(),
+    PomWrite.document,
+  ),
+  'release_todo_run': _pom(ReleaseTodoRunRecord.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  'partner_placements': _pom(PartnerPlacements.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.document),
+  // ── The Markdown headers ─────────────────────────────────────────────────────────────────────────────────────
+  'quest_document_header': _pom(
+    QuestDocumentHeader.fromJson,
+    (r) => r.validate(),
+    (r) => r.toJson(),
+    PomWrite.documentHeader,
+  ),
+  'quest_short_description': _pom(
+    QuestShortDescription.fromJson,
+    (r) => r.validate(),
+    (r) => r.toJson(),
+    PomWrite.shortDescription,
+  ),
+  // ── The running state in YAML (the JSON form merged into the text) ───────────────────────────────────────────
+  'queue_entry': _pom(QueueEntry.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.mergedYaml),
+  'queue_settings': _pom(QueueSettings.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.mergedYaml),
+  'queue_inbox': _pom(QueueInboxItem.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.mergedYaml),
+  'chat_variables': _pom(ChatVariablesWindowSet.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.mergedYaml),
+  'chat_variables_run': _pom(ChatVariablesRunSet.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.mergedYaml),
+  'chat_variables_panel': _pom(
+    ChatVariablesPanelState.fromJson,
+    (r) => r.validate(),
+    (r) => r.toJson(),
+    PomWrite.mergedYaml,
+  ),
+  'prompt_panel': _pom(PromptPanelState.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.mergedYaml),
+  'timed_requests': _pom(TimedRequestStore.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.mergedYaml),
+  // ── The running state in JSON and the Needs-attention store ──────────────────────────────────────────────────
+  'session': _pom(Session.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.json),
+  'window_state': _pom(WindowState.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.json),
+  'attention_item': _pom(AttentionItem.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.jsonByClass),
+  'attention_answer': _pom(AttentionAnswer.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.jsonByClass),
+  'attention_seen': _pom(AttentionSeen.fromJson, (r) => r.validate(), (r) => r.toJson(), PomWrite.jsonByClass),
+  // ── Read only ────────────────────────────────────────────────────────────────────────────────────────────────
+  'lease_table': _readOnly(LeaseTable.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+  'legacy_process_state': _readOnly(LegacyProcessStateFile.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+  'tom_root': _readOnly(TomRootFile.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+  'repos': _readOnly(ReposFile.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+  'ai_workspace': _readOnly(AiWorkspace.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+  'build_artefacts': _readOnly(BuildArtefactsFile.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+  'buildkit': _readOnly(BuildkitFile.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+  'buildkit_master': _readOnly(BuildkitMasterFile.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+  'buildkit_model': _readOnly(BuildkitModel.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+  'buildkit_projects': _readOnly(BuildkitProjects.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+  'run_record': _readOnly(BuildRunRecord.fromJson, (r) => (json: r.toJson(), issues: r.validate())),
+};
