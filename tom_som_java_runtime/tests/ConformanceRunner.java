@@ -1156,6 +1156,160 @@ public final class ConformanceRunner {
   }
 
   /**
+   * {@code review_form_cases.json}: review annotations in the YAML form behave exactly as in the
+   * Markdown rendition (SOM §11.9, §12). Each case equals its {@code expect}, and its
+   * {@code sameAsMarkdown} is true.
+   */
+  @SuppressWarnings("unchecked")
+  private static void testReviewFormCases(SpecModel model, SomMetaTree tree) throws IOException {
+    for (Object caseObj : (List<Object>) readJsonObject("review_form_cases.json").get("cases")) {
+      Map<String, Object> c = (Map<String, Object>) caseObj;
+      String name = "reviewForm[" + c.get("name") + "]";
+      Object expect = c.get("expect");
+      try {
+        Map<String, Object> got = Json.parseObject(Json.write(runReviewFormCase(model, tree, c)));
+        check(
+            name + " sameAsMarkdown",
+            Boolean.TRUE.equals(got.get("sameAsMarkdown")),
+            "the YAML and Markdown forms differ");
+        check(name, got.equals(expect), jsonMismatch(got, expect));
+      } catch (RuntimeException e) {
+        check(name, false, "threw " + e);
+      }
+    }
+  }
+
+  /** The YAML form of a document, as the review-form cases write it. */
+  private static String reviewFormYaml(SpecDocument d, SomMetaTree tree) {
+    return SpecDocumentYaml.encode(d, tree, MODEL_VERSION);
+  }
+
+  /** The rendition of a document's first root, as the review-form cases write it. */
+  private static String reviewFormRendition(SpecModel model, SpecDocument d) {
+    return new SpecDocumentMarkdown(model, d).exportRoot(model.roots.get(0));
+  }
+
+  /** A document read back from its YAML form. */
+  private static SpecDocument reviewFormFromYaml(SpecDocument d, SomMetaTree tree) {
+    return SpecDocumentYaml.decode(reviewFormYaml(d, tree), tree).document;
+  }
+
+  /** A document read back from its rendition; a rejection is an error. */
+  private static SpecDocument reviewFormFromRendition(SpecModel model, SpecDocument d) {
+    SpecMarkdownImport r = SpecDocument.fromMarkdown(reviewFormRendition(model, d), model);
+    if (!r.rejections().isEmpty()) {
+      throw new IllegalStateException("the fixture does not read back from its rendition");
+    }
+    return r.document;
+  }
+
+  /**
+   * Applies a review-form case's ops: {@code setContent} and {@code setFormField} plainly (the
+   * edits a reviewer types into a copy), every other op as in the annotation cases.
+   */
+  @SuppressWarnings("unchecked")
+  private static List<Object> applyReviewFormOps(
+      SpecModel model, SomMetaTree tree, SpecDocument d, List<Object> ops) {
+    SpecReviewAnnotations api = new SpecReviewAnnotations(d, null, () -> CORPUS_NOW);
+    List<Object> out = new ArrayList<>();
+    for (Object opObj : ops) {
+      Map<String, Object> op = (Map<String, Object>) opObj;
+      String kind = (String) op.get("op");
+      if ("setContent".equals(kind)) {
+        d.setContent((String) op.get("path"), (String) op.get("text"));
+        out.add(null);
+        continue;
+      }
+      if ("setFormField".equals(kind)) {
+        d.setFormField((String) op.get("path"), (String) op.get("field"), (String) op.get("text"));
+        out.add(null);
+        continue;
+      }
+      try {
+        out.add(runAnnotationOp(model, tree, d, api, op, false));
+      } catch (SpecReviewAnnotationError e) {
+        Map<String, Object> err = new LinkedHashMap<>();
+        err.put("error", true);
+        out.add(err);
+      }
+    }
+    return out;
+  }
+
+  /** Runs one {@code review_form_cases.json} case on both forms; the expect form. */
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> runReviewFormCase(
+      SpecModel model, SomMetaTree tree, Map<String, Object> c) {
+    java.util.function.Supplier<SpecDocument> stateDoc =
+        () -> documentFromState(Json.parseObject(Json.write(c.get("state"))));
+    java.util.function.UnaryOperator<SpecDocument> fromYaml = d -> reviewFormFromYaml(d, tree);
+    java.util.function.UnaryOperator<SpecDocument> fromRendition =
+        d -> reviewFormFromRendition(model, d);
+    Map<String, Object> out = new LinkedHashMap<>();
+    List<Object> copies = (List<Object>) c.get("copies");
+    if (copies == null) {
+      SpecDocument y = fromYaml.apply(stateDoc.get());
+      SpecDocument m = fromRendition.apply(stateDoc.get());
+      List<Object> ry = applyReviewFormOps(model, tree, y, (List<Object>) c.get("ops"));
+      List<Object> rm = applyReviewFormOps(model, tree, m, (List<Object>) c.get("ops"));
+      String rendition = reviewFormRendition(model, fromYaml.apply(y));
+      out.put("results", ry);
+      out.put("yaml", reviewFormYaml(y, tree));
+      out.put("rendition", rendition);
+      out.put(
+          "sameAsMarkdown",
+          Json.write(ry).equals(Json.write(rm))
+              && rendition.equals(reviewFormRendition(model, m)));
+      return out;
+    }
+    List<SpecReviewMember> team = new ArrayList<>();
+    for (Object t : (List<Object>) c.get("team")) {
+      team.add(reviewMember((Map<String, Object>) t));
+    }
+    SpecReviewMergeOptions options =
+        new SpecReviewMergeOptions(team, "2026-11-07", "alice", null, model);
+    Map<String, Object> y = mergeReviewForm(model, tree, stateDoc, fromYaml, copies, options);
+    Map<String, Object> m = mergeReviewForm(model, tree, stateDoc, fromRendition, copies, options);
+    out.put("yaml", y.get("yaml"));
+    out.put("rendition", y.get("rendition"));
+    out.put("report", y.get("report"));
+    out.put(
+        "sameAsMarkdown",
+        y.get("rendition").equals(m.get("rendition"))
+            && Json.write(y.get("report")).equals(Json.write(m.get("report"))));
+    return out;
+  }
+
+  /**
+   * A team round of a review-form case in one form: the base and each copy read in that form,
+   * the copy's ops applied and the copy read back in that form, merged.
+   */
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> mergeReviewForm(
+      SpecModel model,
+      SomMetaTree tree,
+      java.util.function.Supplier<SpecDocument> stateDoc,
+      java.util.function.UnaryOperator<SpecDocument> read,
+      List<Object> copies,
+      SpecReviewMergeOptions options) {
+    SpecDocument base = read.apply(stateDoc.get());
+    List<SpecReviewedCopy<SpecDocument>> reviewed = new ArrayList<>();
+    for (Object x : copies) {
+      Map<String, Object> copy = (Map<String, Object>) x;
+      SpecDocument d = read.apply(stateDoc.get());
+      applyReviewFormOps(model, tree, d, (List<Object>) copy.get("ops"));
+      // A returned copy arrives as a file in its own form.
+      reviewed.add(new SpecReviewedCopy<>(reviewMember(copy), read.apply(d)));
+    }
+    SpecReviewMergeResult<SpecDocument> r = SpecReviewMerge.mergeReviews(base, reviewed, options);
+    Map<String, Object> out = new LinkedHashMap<>();
+    out.put("rendition", reviewFormRendition(model, r.merged));
+    out.put("yaml", reviewFormYaml(r.merged, tree));
+    out.put("report", r.report.toJson());
+    return out;
+  }
+
+  /**
    * {@code inline_mark_cases.json}: accepting and rejecting inline marks (SOM §11.9.3). The text
    * cases pin {@code applyInlineMarksText}, the change-comment text cases {@code
    * decideAllMarksText} as well; the scripted cases run like the annotation cases.
@@ -5808,6 +5962,7 @@ public final class ConformanceRunner {
     testAnnotationCases(model, tree);
     testTeamAnnotationCases(model, tree);
     testReviewMergeCases(model);
+    testReviewFormCases(model, tree);
     testInlineMarkCases(model, tree);
     testChangeMarkCases(model, tree);
     testAnswerCases(model);

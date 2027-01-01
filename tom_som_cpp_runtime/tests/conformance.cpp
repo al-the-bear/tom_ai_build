@@ -4437,6 +4437,8 @@ static void test_review_merge(Checker& c, const som::SpecModel& demo) {
   }
 }
 
+#include "conformance_review_form.hpp"
+
 /* inline_mark_cases.json: `textCases` pin `applyInlineMarksText` (accept and
  * reject); `cases` run like annotation_cases.json. */
 static void test_inline_marks(Checker& c, const som::SpecModel& model,
@@ -4856,6 +4858,7 @@ int main(int argc, char** argv) {
   test_annotations(c, *model, *tree);
   test_team_annotations(c, *model, *tree);
   test_review_merge(c, *model);
+  test_review_form(c, *model, *tree);
   test_inline_marks(c, *model, *tree);
   test_change_marks(c, *model, *tree);
   test_answers(c, *model);

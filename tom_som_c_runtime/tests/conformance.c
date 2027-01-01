@@ -7247,6 +7247,8 @@ static void test_typed_values(Checker *c) {
   som_json_free(table);
 }
 
+#include "conformance_review_form.h"
+
 int main(int argc, char **argv) {
   if (argc > 1) {
     snprintf(g_corpus_dir, sizeof(g_corpus_dir), "%s", argv[1]);
@@ -7308,6 +7310,7 @@ int main(int argc, char **argv) {
   test_annotations(&c, model, tree);
   test_team_annotations(&c, model, tree);
   test_review_merge(&c, model);
+  test_review_form(&c, model, tree);
   test_inline_marks(&c, model, tree);
   test_change_marks(&c, model, tree);
   test_answers(&c, model);

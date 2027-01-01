@@ -55,7 +55,7 @@ conformance:
     dep_check_cases.json: [dart, typescript]
     dep_update_cases.json: [dart, typescript]
     candidates_sync_cases.json: [dart, typescript]
-    review_form_cases.json: [dart, typescript]
+    review_form_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
 
 # buildkit :regenerate: the embedded sections' JSON Schemas bundled into this
 # runtime and the TypeScript, JavaScript, Python, Java, C++, C, Go and Rust ones, from the

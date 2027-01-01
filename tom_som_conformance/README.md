@@ -2011,7 +2011,7 @@ cancel, `F` finding). Fields are separated by a tab.
 `tom_som_dart_runtime`) rewrites the model, the documents, the table and the
 Dart log.
 
-##### …and the review notation in the YAML form — Dart and TypeScript
+##### …and the review notation in the YAML form
 
 [`corpus/review_form_cases.json`](corpus/review_form_cases.json) proves that
 review annotations in a document's YAML form behave exactly as in its Markdown
@@ -2044,12 +2044,10 @@ in both forms.
 <!-- markdownlint-restore -->
 
 The Dart reference writes the file (`UPDATE_CORPUS=1 dart test
-test/conformance_test.dart` in `tom_som_dart_runtime`); the Dart and
-TypeScript runtimes replay it, each case to its `expect` with `sameAsMarkdown`
-true. The other seven runtimes have every operation it uses and replay it once
-`14_rcy5_alnr-review-form-cases-other-seven-runtimes` adds their case runners;
-the parity table of `tom_som_dart_runtime`'s `conformance:` section lists it
-until then.
+test/conformance_test.dart` in `tom_som_dart_runtime`); all nine runtimes
+replay it, each case to its `expect` with `sameAsMarkdown` true, and the
+parity table of `tom_som_dart_runtime`'s `conformance:` section names all
+nine.
 
 ##### …and the canonical form of a value's Markdown
 

@@ -1906,6 +1906,131 @@ def test_review_merge(model: SpecModel) -> None:
         )
 
 
+def _run_review_form_case(model: SpecModel, tree, case: dict) -> dict:
+    """One ``review_form_cases.json`` case, run like Dart's
+    ``_runReviewFormCase``: the ops run once on the document read from the
+    YAML form of ``state`` and once on the document read from its Markdown
+    rendition; ``sameAsMarkdown`` says the two gave the same results and
+    renditions equal byte for byte. A team-round case merges copies built in
+    either form."""
+    root = model.roots[0]
+
+    def state_doc() -> SpecDocument:
+        return _document_from_state(json.loads(json.dumps(case["state"])))
+
+    def yaml_of(d: SpecDocument) -> str:
+        return yaml_encode(d, tree, model_version=_MODEL_VERSION)
+
+    def rendition_of(d: SpecDocument) -> str:
+        return SpecDocumentMarkdown(model, d).export_root(root)
+
+    def from_yaml(d: SpecDocument) -> SpecDocument:
+        return yaml_decode(yaml_of(d), tree).document
+
+    def from_rendition(d: SpecDocument) -> SpecDocument:
+        r = SpecDocument.from_markdown(rendition_of(d), model)
+        if r.rejections:
+            raise RuntimeError("the fixture does not read back from its rendition")
+        return r.document
+
+    def apply(d: SpecDocument, ops: list) -> list:
+        # The edits a reviewer types into a copy, beside the annotation ops.
+        annotation: list = []
+        out: list = []
+
+        def flush() -> None:
+            if not annotation:
+                return
+            api = SpecReviewAnnotations(d, qualifier=None, clock=lambda: _CORPUS_NOW)
+            for op in annotation:
+                try:
+                    out.append(_run_annotation_op(model, tree, d, api, op))
+                except SpecReviewAnnotationError:
+                    out.append({"error": True})
+            annotation.clear()
+
+        for op in ops:
+            if op["op"] == "setContent":
+                flush()
+                d.set_content(op["path"], op["text"])
+                out.append(None)
+            elif op["op"] == "setFormField":
+                flush()
+                d.set_form_field(op["path"], op["field"], op["text"])
+                out.append(None)
+            else:
+                annotation.append(op)
+        flush()
+        return out
+
+    copies = case.get("copies")
+    if copies is None:
+        y = from_yaml(state_doc())
+        m = from_rendition(state_doc())
+        ry = apply(y, case["ops"])
+        rm = apply(m, case["ops"])
+        rendition = rendition_of(from_yaml(y))
+        return {
+            "results": ry,
+            "yaml": yaml_of(y),
+            "rendition": rendition,
+            "sameAsMarkdown": json.dumps(ry) == json.dumps(rm)
+            and rendition == rendition_of(m),
+        }
+
+    options = SpecReviewMergeOptions(
+        team=tuple(SpecReviewMember.from_json(t) for t in case["team"]),
+        date="2026-11-07",
+        author="alice",
+        model=model,
+    )
+
+    def merge(read) -> dict:
+        base = read(state_doc())
+        reviewed = []
+        for x in copies:
+            d = read(state_doc())
+            apply(d, x["ops"])
+            # A returned copy arrives as a file in its own form.
+            reviewed.append(SpecReviewedCopy(
+                member_id=x["memberId"],
+                display_name=x["displayName"],
+                role=x["role"],
+                document=read(d),
+            ))
+        r = merge_reviews(base, reviewed, options)
+        return {
+            "rendition": rendition_of(r.merged),
+            "yaml": yaml_of(r.merged),
+            "report": r.report.to_json(),
+        }
+
+    y = merge(from_yaml)
+    m = merge(from_rendition)
+    return {
+        "yaml": y["yaml"],
+        "rendition": y["rendition"],
+        "report": y["report"],
+        "sameAsMarkdown": y["rendition"] == m["rendition"]
+        and json.dumps(y["report"]) == json.dumps(m["report"]),
+    }
+
+
+def test_review_form(model: SpecModel, tree) -> None:
+    """``review_form_cases.json``: review annotations in the YAML form behave
+    as in the Markdown rendition (SOM §11.9, §12)."""
+    for case in _read_json("review_form_cases.json")["cases"]:
+        name = f"reviewForm[{case['name']}]"
+        try:
+            got = json.loads(json.dumps(_run_review_form_case(model, tree, case)))
+        except Exception as e:  # noqa: BLE001 - a throwing case is a failure
+            _check(name, False, f"threw {e!r}")
+            continue
+        _check(f"{name} sameAsMarkdown", got.get("sameAsMarkdown") is True,
+               "the YAML and Markdown forms differ")
+        _check(name, got == case["expect"], _json_mismatch(got, case["expect"]))
+
+
 def test_inline_marks(model: SpecModel, tree) -> None:
     """``inline_mark_cases.json``: accepting and rejecting inline marks
     (SOM §11.9.3)."""
@@ -4260,6 +4385,7 @@ def main() -> int:
     test_annotations(model, tree)
     test_team_annotations(model, tree)
     test_review_merge(model)
+    test_review_form(model, tree)
     test_inline_marks(model, tree)
     test_change_marks(model, tree)
     test_value_markdown(model)
