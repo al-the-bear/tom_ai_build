@@ -5,7 +5,8 @@
  *
  * The records are edited in place (`documentEdit`): a document read and written without an edit is its text, byte for
  * byte — the round-trip cases. The POM records and the process definitions are read and edited through
- * tom_aiom_ts_api's `records` and `processes` modules (the document edit of `yamlEdit`, the Markdown headers); the
+ * tom_aiom_ts_api's `records`, `processes` and `config` modules (the document edit of `yamlEdit`, the Markdown
+ * headers; the configuration's lock protocol is the module's, not the text's); the
  * other concepts here are read with their generated classes, their edits reported skipped until their module comes.
  */
 
@@ -201,11 +202,11 @@ export function recordConcepts(): Array<[string, ConceptImplementation]> {
         ['aspect_guideline', new ApiRecordConcept(AspectGuideline)],
         ['quest_document_header', new ApiRecordConcept(QuestDocumentHeader, DOCUMENT_HEADER_RECORD)],
         ['quest_short_description', new ApiRecordConcept(QuestShortDescription, SHORT_DESCRIPTION_RECORD)],
-        ['quest_config', new YamlRecordConcept(readerOf(QuestExtensionConfig))],
-        ['quest_host_config', new YamlRecordConcept(readerOf(QuestHostExtensionConfig))],
+        ['quest_config', new ApiRecordConcept(QuestExtensionConfig)],
+        ['quest_host_config', new ApiRecordConcept(QuestHostExtensionConfig)],
         ['legacy_process_state', new YamlRecordConcept(readerOf(LegacyProcessStateFile))],
-        ['release_todo_run', new YamlRecordConcept(readerOf(ReleaseTodoRunRecord))],
-        ['partner_placements', new YamlRecordConcept(readerOf(PartnerPlacements))],
+        ['release_todo_run', new ApiRecordConcept(ReleaseTodoRunRecord)],
+        ['partner_placements', new ApiRecordConcept(PartnerPlacements)],
         ['session', new YamlRecordConcept(readerOf(Session))],
         ['chat_variables', new YamlRecordConcept(readerOf(ChatVariablesWindowSet))],
         ['chat_variables_run', new YamlRecordConcept(readerOf(ChatVariablesRunSet))],

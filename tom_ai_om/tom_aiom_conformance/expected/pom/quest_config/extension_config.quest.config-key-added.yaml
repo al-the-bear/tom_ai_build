@@ -1,0 +1,10 @@
+workspaceFolder: inhouse/second_wind/enterprise_flutter/tom_agent_container
+defaultResources:
+  - git://github.com/user4/tom_ai_build#specification/
+  - git://github.com/user4/tom_vscode#tom_tac_service/
+config:
+  leases:
+    enabled: true
+  review:
+    setting: no_review
+revisioning_mode: main

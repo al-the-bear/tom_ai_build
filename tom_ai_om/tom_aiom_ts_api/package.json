@@ -20,6 +20,10 @@
       "types": "./dist/src/context.d.ts",
       "default": "./dist/src/context.js"
     },
+    "./config": {
+      "types": "./dist/src/config.d.ts",
+      "default": "./dist/src/config.js"
+    },
     "./todos": {
       "types": "./dist/src/todos.d.ts",
       "default": "./dist/src/todos.js"

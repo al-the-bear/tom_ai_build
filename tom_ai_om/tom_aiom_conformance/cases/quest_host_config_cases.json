@@ -25,6 +25,34 @@
         "path": "/telegram/enabled"
       },
       "description": "telegram.enabled that is no boolean"
+    },
+    {
+      "id": "quest-host-config-edit-autostart",
+      "op": "edit",
+      "fixture": "pom/quest_host_config/extension_config.host.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/cliServer/autostart",
+          "value": true
+        }
+      ],
+      "expected": "pom/quest_host_config/extension_config.host.autostart.yaml",
+      "description": "a host setting changed in place"
+    },
+    {
+      "id": "quest-host-config-edit-window-choice",
+      "op": "edit",
+      "fixture": "pom/quest_host_config/extension_config.host.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/aspectGuidelines/window/commit",
+          "value": "per-group"
+        }
+      ],
+      "expected": "pom/quest_host_config/extension_config.host.window-choice.yaml",
+      "description": "a window aspect choice added with the maps on its way"
     }
   ]
 }

@@ -1,0 +1,19 @@
+placements:
+  - member: uam_r1_2_0_p2_g1_docs
+    partner: tom_docs
+    release: tom_uam@1.2.0
+    release_todo: uam_r1_2_0
+    placed_at: 2026-12-30T21:14:05.120Z
+    state: queued
+    updated_at: 2026-12-30T21:20:00.000Z
+    note: queued in the partner's default lane
+  - member: uam_r1_2_0_p3_g1_ui
+    partner: tom_flutter_ui
+    release: tom_uam@1.2.0
+    release_todo: uam_r1_2_0
+    placed_at: 2026-12-30T21:30:00.000Z
+    state: ended
+  - member: uam_r1_2_0_p4_g1_ops
+    partner: tom_devops
+    release: tom_uam@1.2.0
+    state: placed

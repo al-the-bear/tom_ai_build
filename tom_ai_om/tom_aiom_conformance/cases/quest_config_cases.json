@@ -25,6 +25,49 @@
         "path": "/revisioning_mode"
       },
       "description": "a revisioning mode that is none of main, releasebranch-strict, releasebranch-free"
+    },
+    {
+      "id": "quest-config-edit-revisioning-mode",
+      "op": "edit",
+      "fixture": "pom/quest_config/extension_config.quest.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/revisioning_mode",
+          "value": "releasebranch-free"
+        }
+      ],
+      "expected": "pom/quest_config/extension_config.quest.revisioning-mode.yaml",
+      "description": "one section key changed, the other subsystems' sections kept"
+    },
+    {
+      "id": "quest-config-edit-config-key-added",
+      "op": "edit",
+      "fixture": "pom/quest_config/extension_config.quest.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/config/review",
+          "value": {
+            "setting": "no_review"
+          }
+        }
+      ],
+      "expected": "pom/quest_config/extension_config.quest.config-key-added.yaml",
+      "description": "a key of the quest layer added under `config`"
+    },
+    {
+      "id": "quest-config-edit-resource-removed",
+      "op": "edit",
+      "fixture": "pom/quest_config/extension_config.quest.yaml",
+      "edits": [
+        {
+          "op": "remove",
+          "path": "/defaultResources/1"
+        }
+      ],
+      "expected": "pom/quest_config/extension_config.quest.resource-removed.yaml",
+      "description": "a default resource removed with its line"
     }
   ]
 }

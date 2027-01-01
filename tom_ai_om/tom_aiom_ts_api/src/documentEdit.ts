@@ -13,6 +13,7 @@ import * as fs from 'fs';
 import { AiomFormatError, AiomIssue } from 'tom_aiom_ts';
 import { isMap, isSeq, LineCounter, parseDocument } from 'yaml';
 
+import { acquireFileLock, FileLockHeldError, FileLockOptions, realTargetOf } from './fileLock';
 import { writeFileAtomic } from './files';
 import { editYamlText, pathOfPointer, sameJson, YamlEdit, YamlEditError } from './yamlEdit';
 
@@ -152,7 +153,7 @@ export function readRecordText<T>(filePath: string, text: string, cls: RecordCla
 /** What a record write did: its JSON form before and after, the file's text before and after; or why it was refused. */
 export interface RecordWriteResult {
     readonly ok: boolean;
-    /** `changed` (the file changed since `expectedRevision`), `missing`, `exists`, `parse`, `path`, `invalid`, `check`, `io`. */
+    /** `changed` (the file changed since `expectedRevision`), `locked`, `missing`, `exists`, `parse`, `path`, `invalid`, `check`, `io`. */
     readonly code?: string;
     readonly error?: string;
     /** The JSON Pointer a refusal names (`path`, `invalid`). */
@@ -177,6 +178,13 @@ export interface RecordWriteOptions {
     readonly listener?: RecordWriteListener;
     /** `true`: the file may be new (created from an empty document); `'only'`: it must be new. Default false. */
     readonly create?: boolean | 'only';
+    /**
+     * Write under the file's lock (`fileLock`, `@WriteDiscipline(lockedRevision)`): the real path resolved first, the
+     * lock taken (a stale one taken over), the file read again under it and only these edits applied to what it
+     * holds then, written atomically, the lock released. A fresh lock held past `maxWaitMs` refuses the write
+     * (`locked`). The listener is called while the lock is held.
+     */
+    readonly lock?: FileLockOptions;
 }
 
 const refusal = (filePath: string, code: string, error: string, before: unknown, revision: string | null, pointer?: string): RecordWriteResult => ({
@@ -186,7 +194,7 @@ const refusal = (filePath: string, code: string, error: string, before: unknown,
 /**
  * Applies [edits] to the record file [filePath] (read with [cls] in [format]): the file's own text changed only where
  * the edits reach, the result checked with [cls], written atomically and read back. Nothing is written when the
- * edits change nothing.
+ * edits change nothing. With `lock`, all of it happens under the file's lock.
  */
 export function editRecordFile<T>(
     filePath: string,
@@ -194,6 +202,29 @@ export function editRecordFile<T>(
     edits: readonly YamlEdit[],
     options: RecordWriteOptions = {},
     format: RecordFormat = YAML_RECORD,
+): RecordWriteResult {
+    if (options.lock === undefined) return editRecordFileNow(filePath, cls, edits, options, format);
+    const real = realTargetOf(filePath);
+    let release: () => void;
+    try {
+        release = acquireFileLock(real, options.lock);
+    } catch (e) {
+        if (e instanceof FileLockHeldError) return refusal(filePath, 'locked', e.message, null, null);
+        throw e;
+    }
+    try {
+        return editRecordFileNow(real, cls, edits, options, format);
+    } finally {
+        release();
+    }
+}
+
+function editRecordFileNow<T>(
+    filePath: string,
+    cls: RecordClass<T>,
+    edits: readonly YamlEdit[],
+    options: RecordWriteOptions,
+    format: RecordFormat,
 ): RecordWriteResult {
     const text = readText(filePath);
     if (text === null && !options.create) return refusal(filePath, 'missing', `${filePath} does not exist`, null, null);

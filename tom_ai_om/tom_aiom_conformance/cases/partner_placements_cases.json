@@ -35,6 +35,57 @@
         "path": "/placements/0/state"
       },
       "description": "a placement state the writers do not know"
+    },
+    {
+      "id": "partner-placements-edit-state-changed",
+      "op": "edit",
+      "fixture": "pom/partner_placements/edge-placements.partner-placements.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/placements/1/state",
+          "value": "pointer-removed"
+        },
+        {
+          "op": "set",
+          "path": "/placements/1/updated_at",
+          "value": "2027-01-01T09:00:00.000Z"
+        }
+      ],
+      "expected": "pom/partner_placements/edge-placements.state-changed.partner-placements.yaml",
+      "description": "a placement's state changed and stamped"
+    },
+    {
+      "id": "partner-placements-edit-placement-added",
+      "op": "edit",
+      "fixture": "pom/partner_placements/edge-placements.partner-placements.yaml",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/placements",
+          "value": {
+            "member": "uam_r1_2_0_p4_g1_ops",
+            "partner": "tom_devops",
+            "release": "tom_uam@1.2.0",
+            "state": "placed"
+          }
+        }
+      ],
+      "expected": "pom/partner_placements/edge-placements.placement-added.partner-placements.yaml",
+      "description": "a placement appended"
+    },
+    {
+      "id": "partner-placements-edit-placement-removed",
+      "op": "edit",
+      "fixture": "pom/partner_placements/edge-placements.partner-placements.yaml",
+      "edits": [
+        {
+          "op": "remove",
+          "path": "/placements/0"
+        }
+      ],
+      "expected": "pom/partner_placements/edge-placements.placement-removed.partner-placements.yaml",
+      "description": "a placement removed from its dash to its last line"
     }
   ]
 }

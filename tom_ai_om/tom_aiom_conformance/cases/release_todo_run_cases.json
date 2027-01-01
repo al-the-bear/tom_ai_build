@@ -48,6 +48,39 @@
         "path": "/way"
       },
       "description": "a way that is none of process, manual"
+    },
+    {
+      "id": "release-todo-run-edit-lane-added",
+      "op": "edit",
+      "fixture": "pom/release_todo_run/edge-process.release-todo-run.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/lane",
+          "value": [
+            {
+              "key": "group:uam_r1_2_0_p2_g1",
+              "item": "3f2a91c0"
+            }
+          ]
+        }
+      ],
+      "expected": "pom/release_todo_run/edge-process.lane-added.release-todo-run.yaml",
+      "description": "the lane list added after the last key, the leading comment kept"
+    },
+    {
+      "id": "release-todo-run-edit-hand-change",
+      "op": "edit",
+      "fixture": "pom/release_todo_run/edge-process.release-todo-run.yaml",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/hand_changes_reported",
+          "value": "uam_r1_2_0_p2_g1_more"
+        }
+      ],
+      "expected": "pom/release_todo_run/edge-process.hand-change.release-todo-run.yaml",
+      "description": "a reported hand change appended"
     }
   ]
 }
