@@ -176,6 +176,35 @@ r = mark_change_text(
 print(r.text)  # Sessions expire after {~~ 30 ~> 15 ~~} minutes.
 ```
 
+### Release change marks
+
+In a release in work every change is a **release change mark** (SOM
+§11.9.3, *Release change marks*): an insert, delete or substitute mark
+followed by its attribution token and a change-item token naming the change
+items it serves,
+`{~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}`.
+An item is `CHI-ITEM-<n>` or `<version>:CHI-ITEM-<n>`.
+
+| Operation | Does |
+| --- | --- |
+| `list_marks`, `list` | A release change mark is listed with `release_change`, its `change_items` and, in JSON, the kind `change` |
+| `accept_all_marks`, `reject_all_marks`, `decide_all_marks_text` | Leave it; the report lists it in `skipped` (`SpecMarkSkip`, reason `changeMark`) |
+| `decide_marks`, `apply_mark` | An accept or reject of one is refused with the reason; `LEAVE` is no decision |
+| `remove_all_annotations`, `strip_annotations_text` | Accept it: its change is kept, its tokens go. With a `change_writer`, `remove_all_annotations` keeps it and refuses a conflict block |
+| `decide_marks`, `accept_all_marks` with `change_writer` | An accepted proposal becomes a release change mark, written through the writer |
+| `apply_inline_marks_text(text, accept, skip_release_changes=False)` | Reads every mark, release change marks included; with `skip_release_changes=True` it decides as a review does |
+| `set_marked`, `mark_against` | With `change_writer` (a `SpecChangeWriter`), write release change marks; without one, a proposal on a value holding release change marks keeps them, and one touching them is refused |
+| `validate` | `changeTokenWithoutMark` (a token naming a change item with no change mark before it; `{#n1}` of the reading notation is none), `changeTokenMalformed`, `changeItemInvalid` (SOM §11.9.5) |
+| `change_mark_text(current, text, change_items=..., author=..., changed_at=...)` | The write path's text level: `text` marked against the round original of `current`, each new mark naming the items of the release change marks it overlaps and then `change_items`; a line the write does not change kept as written, its marks with their own items; a proposal kept as a mark of its own, or the write refused (`refused_mark`). Returns a `SpecChangeMarkedText` (`text`, `exact`, `changed`, `refused_mark`) |
+
+The text helpers `accept_release_changes_text`, `reject_release_changes_text`,
+`release_clean_text` (release change marks accepted, proposals rejected) and
+`has_release_change_marks` read a value the way the write path does;
+`format_change_token` writes a change-item token and `change_token_problem`
+says why one does not read. The writer itself, `SpecChangeWriter`, is in
+`tom_som_runtime/release/spec_change_marks.py` (the runtime README, *Writing
+in a release*).
+
 ## Comments on changes
 
 A change comment is a comment mark that starts with a quote of the change it

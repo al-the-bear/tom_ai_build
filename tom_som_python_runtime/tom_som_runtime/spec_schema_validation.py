@@ -12,7 +12,7 @@ validates, and fills :attr:`DocSpecsViolation.path` from that map.
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Any, Optional
 
 from .docspecs_validator import DocSpecsSchema, DocSpecsValidator, DocSpecsViolation
 from .spec_document import SpecDocument
@@ -24,9 +24,13 @@ def validate_spec_document(
     document: SpecDocument,
     schema: DocSpecsSchema,
     root_type: Optional[str] = None,
+    *,
+    schemas: Any = None,
 ) -> list[DocSpecsViolation]:
     """Renders *document* (root *root_type*, else its single populated root),
-    validates the rendition against *schema*, and returns every finding with
+    validates the rendition against *schema* (embedded YAML sections against
+    the JSON Schemas *schemas* finds, by default the bundled copies), and
+    returns every finding with
     :attr:`DocSpecsViolation.path` set to the document path of the section its
     line belongs to (an already-set path is kept).
 
@@ -41,5 +45,5 @@ def validate_spec_document(
             section_id=v.section_id,
             path=v.path if v.path is not None else rendition.path_at_line(v.line),
         )
-        for v in DocSpecsValidator(schema, tom_specs=True).validate_markdown(rendition.markdown)
+        for v in DocSpecsValidator(schema, tom_specs=True, schemas=schemas).validate_markdown(rendition.markdown)
     ]

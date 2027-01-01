@@ -11,7 +11,7 @@ from __future__ import annotations
 import datetime as _dt
 import functools
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field as dc_field
 from typing import Any, Iterable, Optional
 
 from .spec_derive_fields import derive_fields
@@ -111,6 +111,8 @@ class SpecBackfillResult:
     changes: list[SpecBackfillChange]
     #: Every finding in scope it did not resolve, with the reason.
     left: list[SpecBackfillLeft]
+    #: The item paths the closing derivation renumbered, old → new.
+    renamed: dict[str, str] = dc_field(default_factory=dict)
 
     def to_json(self) -> dict[str, Any]:
         """The canonical JSON form (the Blueprint as its stores)."""
@@ -132,6 +134,7 @@ def backfill(
     dry_run: bool = False,
     author: Optional[str] = None,
     date: Optional[str] = None,
+    changes: Any = None,
 ) -> SpecBackfillResult:
     """Carries the end state of the Phase 3 documents into the Blueprint, as
     plain values (DP-part-operations-2): for every shared place whose holder
@@ -161,12 +164,34 @@ def backfill(
     that end names), as the Blueprint, which holds both ends in one document,
     derives them after the write. The documents themselves are not changed;
     the links across two documents are still listed as left, read in the
-    documents as they are."""
-    scope = set(pairs) if pairs is not None else None
+    documents as they are.
+
+    *changes* (a ``SpecChangeContext``, a release in work, SOM §11.9.3): the
+    backfill runs on the release's view of the set and the Blueprint's
+    changes are written as release change marks of its items
+    (``SpecChangeWriter.adopt``)."""
     bp_root = doc_set.blueprint_root
     bp_name = None if bp_root is None else doc_set.name_of(bp_root)
     if bp_name is None:
         raise SpecBackfillError("noBlueprint", [], "the set holds no Blueprint")
+    if changes is not None:
+        from .release.spec_change_marks import SpecChangeWriter, spec_release_views
+
+        befores, views = spec_release_views(doc_set)
+        r = backfill(views, pairs=pairs, path=path, author=author, date=date)
+        if dry_run:
+            target_doc = SpecDocument()
+            target_doc.load_json(doc_set.get(bp_name).to_json())
+        else:
+            target_doc = doc_set.get(bp_name)
+        if r.changes:
+            SpecChangeWriter(target_doc, changes, model=doc_set.model).adopt(
+                r.blueprint, view=befores[bp_name], renamed=r.renamed
+            )
+        return SpecBackfillResult(
+            blueprint=target_doc, changes=r.changes, left=r.left, renamed=r.renamed
+        )
+    scope = set(pairs) if pairs is not None else None
     refl = doc_set.refl
 
     # No review in progress.
@@ -255,6 +280,7 @@ def backfill(
                 reason = f.resolution
             left.append(SpecBackfillLeft(f, reason))
     w.apply(apply)
+    renamed: dict[str, str] = {}
     if len(w.changes) > 0:
         w.revision_entry(author, day)
         # The rows were just levelled from the document that holds them: no
@@ -273,6 +299,7 @@ def backfill(
         # derive_fields ends with the lists numbered positionally: the changes
         # made before it name the paths the document holds now.
         w.rename_changes(derived.renamed)
+        renamed = dict(derived.renamed)
         for d in derived.changes:
             w.changes.append(
                 SpecBackfillChange(
@@ -284,7 +311,9 @@ def backfill(
                     new_value=d.new_value,
                 )
             )
-    return SpecBackfillResult(blueprint=target, changes=w.changes, left=left)
+    return SpecBackfillResult(
+        blueprint=target, changes=w.changes, left=left, renamed=renamed
+    )
 
 
 def _derived_phase3(

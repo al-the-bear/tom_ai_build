@@ -485,6 +485,8 @@ def encode(
     tree: SomMetaTree,
     model_version: Optional[str] = None,
     review: Optional[dict] = None,
+    *,
+    schemas: Any = None,
 ) -> str:
     """Serializes *document* to a header + ``version:`` (+ ``modelVersion:``)
     + hierarchical ``document:`` pass, walking *tree* (the metadata tree of
@@ -500,10 +502,16 @@ def encode(
     the raw map :func:`decode` returned, so that a load followed by a save
     keeps a reviewed document's review state. The runtime does not interpret
     it (:func:`write_review_pass`); without it the file carries no
-    ``review:`` pass."""
+    ``review:`` pass.
+
+    An embedded member (SOM §12.3 rule 8) is written as the YAML list or
+    mapping itself, canonically (``embedded_yaml_lines``, keys in the order
+    of the schema *schemas* finds — by default the bundled copies); stored
+    text that does not parse as YAML cannot be written as structure and
+    raises :class:`SpecYamlFormatException`."""
     b = _Buffer()
     write_header(b, model_version=model_version)
-    _Encoder(document, tree).write_document_pass(b)
+    _Encoder(document, tree, schemas).write_document_pass(b)
     if review is not None:
         write_review_pass(b, review)
     return str(b)
@@ -682,9 +690,13 @@ class _Encoder:
     snapshots of the document's stores so anything left unconsumed at the end
     is a structured error (nothing is silently dropped)."""
 
-    def __init__(self, doc: SpecDocument, tree: SomMetaTree) -> None:
+    def __init__(
+        self, doc: SpecDocument, tree: SomMetaTree, schemas: Any = None
+    ) -> None:
         self.doc = doc
         self.tree = tree
+        self._schemas_given = schemas
+        self._schemas_made: Any = None
         self._content: dict[str, str] = {
             p: doc.content(p) or "" for p in doc.content_paths
         }
@@ -702,6 +714,24 @@ class _Encoder:
         self._units: dict[str, str] = {
             p: doc.units(p) or "" for p in doc.units_paths
         }
+        self._changes: dict[str, list[str]] = {
+            p: doc.changes(p) or [] for p in doc.changes_paths
+        }
+
+    def _take_changes(self, path: str) -> Optional[list[str]]:
+        """The heading change ids at *path*, consumed; ``None`` when none."""
+        return self._changes.pop(path, None)
+
+    @property
+    def _schemas(self) -> Any:
+        if self._schemas_made is None:
+            if self._schemas_given is not None:
+                self._schemas_made = self._schemas_given
+            else:
+                from .spec_json_schema import SpecSchemaResolver
+
+                self._schemas_made = SpecSchemaResolver()
+        return self._schemas_made
 
     def write_document_pass(self, b: _Buffer) -> None:
         root = self.tree.root
@@ -757,6 +787,17 @@ class _Encoder:
                 )
             self._write_text(b, indent, "units", own_units)
 
+        # The node's own heading change ids — the literal `changes` key, a
+        # YAML list right after `units` (SOM §12.3 rule 6).
+        own_changes = self._take_changes(path)
+        if own_changes is not None:
+            if any(node_key(c) == "changes" for c in node.children):
+                raise SpecYamlFormatException(
+                    f"cannot emit the stored changes at `{path}`: a child of "
+                    f"{node.debug_name} also serializes as key `changes`"
+                )
+            self._write_changes(b, indent, own_changes)
+
         # The node's own body text — the literal `content` key (SOM §12.2).
         own = self._content.pop(path, None)
         if own is not None:
@@ -775,9 +816,15 @@ class _Encoder:
                 h = self._headlines.pop(child_path, None)
                 cs = self._code_specs.pop(child_path, None)
                 u = self._units.pop(child_path, None)
-                if h is not None or cs is not None or u is not None:
+                ch = self._take_changes(child_path)
+                embedded = _embedded_of_meta(child.content_type)
+                if embedded is not None:
+                    self._write_embedded_node(
+                        b, indent, key, h, cs, u, ch, v, embedded, child_path
+                    )
+                elif h is not None or cs is not None or u is not None or ch is not None:
                     self._write_scalar_with_meta(
-                        b, indent, key, h, cs, u, v, text=True
+                        b, indent, key, h, cs, u, ch, v, text=True
                     )
                 elif v is not None:
                     self._write_text(b, indent, key, v)
@@ -786,9 +833,10 @@ class _Encoder:
                 h = self._headlines.pop(child_path, None)
                 cs = self._code_specs.pop(child_path, None)
                 u = self._units.pop(child_path, None)
-                if h is not None or cs is not None or u is not None:
+                ch = self._take_changes(child_path)
+                if h is not None or cs is not None or u is not None or ch is not None:
                     self._write_scalar_with_meta(
-                        b, indent, key, h, cs, u, v, text=False
+                        b, indent, key, h, cs, u, ch, v, text=False
                     )
                 elif v is not None:
                     self._write_value(b, indent, key, v)
@@ -803,6 +851,77 @@ class _Encoder:
                 self._write_list(b, indent, key, child, child_path)
         return str(b)
 
+    def _write_embedded_node(
+        self,
+        b: _Buffer,
+        indent: int,
+        key: str,
+        headline: Optional[str],
+        code_spec: Optional[str],
+        units: Optional[str],
+        changes: Optional[list[str]],
+        value: Optional[str],
+        content: Any,
+        path: str,
+    ) -> None:
+        """Emits an embedded member (SOM §12.3 rule 8): its value as YAML
+        structure under *key*, or — with a stored headline, codeSpec, units
+        and/or change ids — under the literal ``content`` key of the extended
+        mapping."""
+        if headline is None and code_spec is None and units is None and changes is None:
+            if value is not None:
+                self._write_embedded(b, indent, key, value, content, path)
+            return
+        b.writeln(f"{' ' * indent}{plain_key(key)}:")
+        if headline is not None:
+            self._write_text(b, indent + 2, "headline", headline)
+        if code_spec is not None:
+            self._write_text(b, indent + 2, "codeSpec", code_spec)
+        if units is not None:
+            self._write_text(b, indent + 2, "units", units)
+        if changes is not None:
+            self._write_changes(b, indent + 2, changes)
+        if value is not None:
+            self._write_embedded(b, indent + 2, "content", value, content, path)
+
+    def _write_embedded(
+        self, b: _Buffer, indent: int, key: str, text: str, content: Any, path: str
+    ) -> None:
+        from .spec_embedded import (
+            embedded_schema_view,
+            embedded_yaml_lines,
+            is_embedded_rendition_text,
+            parse_embedded_yaml,
+        )
+
+        parsed = None if is_embedded_rendition_text(text) else parse_embedded_yaml(text)
+        if parsed is None or not parsed.ok:
+            detail = (
+                " (it is a section body, not one fenced yaml block)"
+                if parsed is None
+                else f": {parsed.errors[0][0]}"
+            )
+            raise SpecYamlFormatException(
+                f"the embedded value at `{path}` does not parse as YAML{detail}"
+                "; it cannot be written as YAML structure"
+            )
+        value = parsed.value
+        lines = embedded_yaml_lines(value, embedded_schema_view(content, self._schemas))
+        pad = " " * indent
+        rendered = plain_key(key)
+
+        def indented(line: str) -> str:
+            return "" if line == "" else f"{pad}  {line}"
+
+        if isinstance(value, (list, dict)) and len(value) > 0:
+            b.writeln(f"{pad}{rendered}:")
+            for line in lines:
+                b.writeln(indented(line))
+        else:
+            b.writeln(f"{pad}{rendered}: {lines[0]}")
+            for line in lines[1:]:
+                b.writeln(indented(line))
+
     def _write_scalar_with_meta(
         self,
         b: _Buffer,
@@ -811,6 +930,7 @@ class _Encoder:
         headline: Optional[str],
         code_spec: Optional[str],
         units: Optional[str],
+        changes: Optional[list[str]],
         value: Optional[str],
         *,
         text: bool,
@@ -827,6 +947,8 @@ class _Encoder:
             self._write_text(b, indent + 2, "codeSpec", code_spec)
         if units is not None:
             self._write_text(b, indent + 2, "units", units)
+        if changes is not None:
+            self._write_changes(b, indent + 2, changes)
         if value is not None:
             if text:
                 self._write_text(b, indent + 2, "content", value)
@@ -840,6 +962,7 @@ class _Encoder:
         headline = self._headlines.pop(path, None)
         code_spec = self._code_specs.pop(path, None)
         units = self._units.pop(path, None)
+        changes = self._take_changes(path)
         # The form's preamble — the free text before its first field (SOM §11.4
         # rule 7, the DocSpecs `${text[]}` region) — rides in the same mapping
         # under the literal `content` key, exactly as a section's body does.
@@ -849,6 +972,7 @@ class _Encoder:
             and headline is None
             and code_spec is None
             and units is None
+            and changes is None
             and content is None
         ):
             return
@@ -875,6 +999,11 @@ class _Encoder:
                 f"cannot emit the stored units at `{path}`: the form "
                 "declares a field literally named `units`"
             )
+        if changes is not None and meta.field_named("changes") is not None:
+            raise SpecYamlFormatException(
+                f"cannot emit the stored changes at `{path}`: the form "
+                "declares a field literally named `changes`"
+            )
         if content is not None and meta.field_named("content") is not None:
             raise SpecYamlFormatException(
                 f"cannot emit the preamble content at `{path}`: the form "
@@ -887,6 +1016,8 @@ class _Encoder:
             self._write_text(b, indent + 2, "codeSpec", code_spec)
         if units is not None:
             self._write_text(b, indent + 2, "units", units)
+        if changes is not None:
+            self._write_changes(b, indent + 2, changes)
         if content is not None:
             self._write_text(b, indent + 2, "content", content)
         for f in meta.fields:
@@ -905,12 +1036,14 @@ class _Encoder:
         headline = self._headlines.pop(path, None)
         code_spec = self._code_specs.pop(path, None)
         units = self._units.pop(path, None)
+        changes = self._take_changes(path)
         items = self.doc.list_items(path)
         if (
             not items
             and headline is None
             and code_spec is None
             and units is None
+            and changes is None
         ):
             return
         b.writeln(f"{' ' * indent}{plain_key(key)}:")
@@ -920,7 +1053,9 @@ class _Encoder:
             self._write_text(b, indent + 2, "codeSpec", code_spec)
         if units is not None:
             self._write_text(b, indent + 2, "units", units)
-        used: set[str] = {"headline", "codeSpec", "units"}
+        if changes is not None:
+            self._write_changes(b, indent + 2, changes)
+        used: set[str] = {"headline", "codeSpec", "units", "changes"}
         pos = 0
         for item_path in items:
             pos += 1
@@ -951,9 +1086,10 @@ class _Encoder:
                 ih = self._headlines.pop(item_path, None)
                 ics = self._code_specs.pop(item_path, None)
                 iu = self._units.pop(item_path, None)
-                if ih is not None or ics is not None or iu is not None:
+                ich = self._take_changes(item_path)
+                if ih is not None or ics is not None or iu is not None or ich is not None:
                     self._write_scalar_with_meta(
-                        b, indent + 2, item_key, ih, ics, iu, v, text=False
+                        b, indent + 2, item_key, ih, ics, iu, ich, v, text=False
                     )
                 else:
                     self._write_value(b, indent + 2, item_key, v or "")
@@ -964,6 +1100,16 @@ class _Encoder:
                 else:
                     b.writeln(f"{' ' * (indent + 2)}{plain_key(item_key)}:")
                     b.write(sub)
+
+    def _write_changes(self, b: _Buffer, indent: int, items: list[str]) -> None:
+        """The heading change ids as the literal ``changes`` key: a block YAML
+        list, one item per line, each a plain scalar when it self-verifies,
+        else JSON-quoted (SOM §12.3 rule 6)."""
+        b.writeln(f"{' ' * indent}changes:")
+        for item in items:
+            plain = _plain_scalar(item)
+            rendered = plain if plain is not None else json.dumps(item, ensure_ascii=False)
+            b.writeln(f"{' ' * (indent + 2)}- {rendered}")
 
     def _write_text(
         self, b: _Buffer, indent: int, key: str, value: str
@@ -991,12 +1137,19 @@ class _Encoder:
             + [f"headline at `{p}`" for p in self._headlines]
             + [f"codeSpec at `{p}`" for p in self._code_specs]
             + [f"units at `{p}`" for p in self._units]
+            + [f"changes at `{p}`" for p in self._changes]
         )
         if leftovers:
             raise SpecYamlFormatException(
                 "document holds values the metadata tree cannot place: "
                 + "; ".join(leftovers)
             )
+
+
+def _embedded_of_meta(meta: Any) -> Any:
+    from .spec_embedded import SpecEmbeddedContent
+
+    return SpecEmbeddedContent.of_meta(meta)
 
 
 def _is_numeric_or_bool(type_name: str) -> bool:
@@ -1006,7 +1159,9 @@ def _is_numeric_or_bool(type_name: str) -> bool:
 # --- Decode -------------------------------------------------------------------
 
 
-def decode(yaml_text: str, tree: SomMetaTree) -> SpecYamlContents:
+def decode(
+    yaml_text: str, tree: SomMetaTree, *, schemas: Any = None
+) -> SpecYamlContents:
     """Parses a ``*.tomspecs.yaml`` file into its passes, matching every
     ``document:`` key against *tree*.
 
@@ -1014,7 +1169,11 @@ def decode(yaml_text: str, tree: SomMetaTree) -> SpecYamlContents:
     ``version:`` (version 1 is rejected explicitly — the flat format has no
     compatibility path), for any key the metadata tree cannot place, and for
     malformed value shapes. A missing/empty ``document:`` pass decodes as an
-    empty document."""
+    empty document.
+
+    An embedded member's node (SOM §12.3 rule 8) is read as its value and
+    stored as its canonical YAML text, keys in the order of the schema
+    *schemas* finds (by default the bundled copies)."""
     # The whole file is read with the YAML 1.2 core schema (SOM §12.5), as
     # every other port reads it: PyYAML's 1.1 resolver would read a plain `no`
     # or `on` as a bool, `1:30` as a sexagesimal int and `1e+300` or `0o17` as
@@ -1072,9 +1231,26 @@ def decode(yaml_text: str, tree: SomMetaTree) -> SpecYamlContents:
                 raise SpecYamlFormatException(
                     f"root `{root_key}` must hold a mapping, not a scalar"
                 )
-            _Decoder(document, tree).load_mapping(
-                tree.root, tree.root.segment, body
-            )
+            # An embedded member's node is read as the embedded reader reads
+            # a value (aliases, tags, the YAML 1.2 core schema): a document
+            # whose tree has one is also composed by that reader, walked
+            # beside the first.
+            decoder = _Decoder(document, tree, schemas)
+            full = None
+            if _has_embedded(tree.root, set()):
+                from .spec_embedded import (
+                    compose_embedded_yaml,
+                    embedded_yaml_node_child,
+                )
+
+                try:
+                    whole = compose_embedded_yaml(yaml_text)
+                    full = embedded_yaml_node_child(
+                        embedded_yaml_node_child(whole, "document"), str(keys[0])
+                    )
+                except Exception as e:  # noqa: BLE001 - reported on use
+                    decoder.full_error = str(e)
+            decoder.load_mapping(tree.root, tree.root.segment, body, full)
 
     return SpecYamlContents(
         document=document,
@@ -1089,22 +1265,67 @@ def decode(yaml_text: str, tree: SomMetaTree) -> SpecYamlContents:
     )
 
 
+def _has_embedded(node: SomMetaNode, seen: set) -> bool:
+    """Whether the metadata tree under *node* holds an embedded member."""
+    if id(node) in seen:
+        return False
+    seen.add(id(node))
+    if node.content_type is not None and node.content_type.is_embedded:
+        return True
+    for c in node.children:
+        if _has_embedded(c, seen):
+            return True
+    element = node.element_node
+    return element is not None and _has_embedded(element, seen)
+
+
+def _full_child(full: Any, key: str) -> Any:
+    if full is None:
+        return None
+    from .spec_embedded import embedded_yaml_node_child
+
+    return embedded_yaml_node_child(full, key)
+
+
 class _Decoder:
     """One decode run: walks a parsed YAML mapping alongside the metadata tree
     and populates *doc*. Any key that matches nothing at its position
     raises."""
 
-    def __init__(self, doc: SpecDocument, tree: SomMetaTree) -> None:
+    def __init__(
+        self, doc: SpecDocument, tree: SomMetaTree, schemas: Any = None
+    ) -> None:
         self.doc = doc
         self.tree = tree
+        #: Why the full reader did not read the document, when it did not.
+        self.full_error: Optional[str] = None
+        self._schemas_given = schemas
+        self._schemas_made: Any = None
 
-    def load_mapping(self, node: SomMetaNode, path: str, body: dict) -> None:
+    @property
+    def _schemas(self) -> Any:
+        if self._schemas_made is None:
+            if self._schemas_given is not None:
+                self._schemas_made = self._schemas_given
+            else:
+                from .spec_json_schema import SpecSchemaResolver
+
+                self._schemas_made = SpecSchemaResolver()
+        return self._schemas_made
+
+    def load_mapping(
+        self, node: SomMetaNode, path: str, body: dict, full: Any = None
+    ) -> None:
         for raw_key, value in body.items():
             key = str(raw_key)
             child = self._child_by_key(node, key)
             if child is not None:
                 self._load_child(
-                    child, spec_path_join(path, child.segment), key, value
+                    child,
+                    spec_path_join(path, child.segment),
+                    key,
+                    value,
+                    _full_child(full, key),
                 )
                 continue
             if key == "content":
@@ -1127,6 +1348,9 @@ class _Decoder:
                     path, self._scalar_of(value, f"{path} (units)")
                 )
                 continue
+            if key == "changes":
+                self.doc.set_changes(path, self._changes_of(value, path))
+                continue
             expected = ", ".join(self._expected_keys(node))
             raise SpecYamlFormatException(
                 f"key `{key}` under `{path}` matches no member of "
@@ -1147,12 +1371,20 @@ class _Decoder:
             "`headline`",
             "`codeSpec`",
             "`units`",
+            "`changes`",
         ]
 
     def _load_child(
-        self, child: SomMetaNode, path: str, key: str, value: Any
+        self, child: SomMetaNode, path: str, key: str, value: Any, full: Any = None
     ) -> None:
-        if child.kind in (
+        embedded = (
+            _embedded_of_meta(child.content_type)
+            if child.kind is SomMetaKind.CONTENT
+            else None
+        )
+        if embedded is not None:
+            self._load_embedded(embedded, path, key, value, full)
+        elif child.kind in (
             SomMetaKind.CONTENT,
             SomMetaKind.SCALAR,
             SomMetaKind.ENUM_VALUE,
@@ -1191,6 +1423,9 @@ class _Decoder:
                             path, self._scalar_of(v, f"{path} (units)")
                         )
                         continue
+                    if name == "changes":
+                        self.doc.set_changes(path, self._changes_of(v, path))
+                        continue
                     if name == "content":
                         # The form's preamble (SOM §11.4 rule 7 / §12.2).
                         self.doc.set_content(
@@ -1211,7 +1446,7 @@ class _Decoder:
                     f"section `{key}` at `{path}` must hold a mapping, "
                     "not a scalar"
                 )
-            self.load_mapping(child, path, value)
+            self.load_mapping(child, path, value, full)
         elif child.kind is SomMetaKind.LIST:
             if value is None:
                 return
@@ -1219,9 +1454,74 @@ class _Decoder:
                 raise SpecYamlFormatException(
                     f"list `{key}` at `{path}` must hold an item mapping"
                 )
-            self._load_list(child, path, value)
+            self._load_list(child, path, value, full)
 
-    def _load_list(self, node: SomMetaNode, path: str, items: dict) -> None:
+    def _load_embedded(
+        self, content: Any, path: str, key: str, value: Any, full: Any
+    ) -> None:
+        """Loads an embedded member (SOM §12.3 rule 8): the node is the
+        value. A mapping holding ``content`` and at least one of
+        ``headline``, ``codeSpec``, ``units``, ``changes``, and no other key,
+        is the extended form of a member that carries them; its ``content`` is
+        the value. The value is stored as its canonical YAML text
+        (``write_embedded_yaml``, keys in its schema's order)."""
+        from yaml.nodes import MappingNode
+
+        from .spec_embedded import (
+            embedded_schema_view,
+            embedded_value_of_yaml_node,
+            embedded_yaml_node_key,
+            write_embedded_yaml,
+        )
+
+        if self.full_error is not None:
+            raise SpecYamlFormatException(
+                f"embedded value `{key}` at `{path}`: the document does not read "
+                f"as YAML: {self.full_error}"
+            )
+        if full is None:
+            raise SpecYamlFormatException(
+                f"embedded value `{key}` at `{path}`: its node was not found"
+            )
+        reserved = {"headline", "codeSpec", "units", "changes", "content"}
+        node = full
+        if isinstance(full, MappingNode):
+            keys = [embedded_yaml_node_key(k) for k, _ in full.value]
+            if (
+                all(k is not None and k in reserved for k in keys)
+                and any(k == "content" for k in keys)
+                and any(k is not None and k != "content" for k in keys)
+            ):
+                for (_, n), k in zip(full.value, keys):
+                    v = value.get(k) if isinstance(value, dict) else None
+                    if k == "headline":
+                        self.doc.set_headline(
+                            path, self._scalar_of(v, f"{path} (headline)")
+                        )
+                    elif k == "codeSpec":
+                        self.doc.set_code_spec(
+                            path, self._scalar_of(v, f"{path} (codeSpec)")
+                        )
+                    elif k == "units":
+                        self.doc.set_units(path, self._scalar_of(v, f"{path} (units)"))
+                    elif k == "changes":
+                        self.doc.set_changes(path, self._changes_of(v, path))
+                    else:
+                        node = n
+        try:
+            json_value = embedded_value_of_yaml_node(node)
+        except TypeError as e:
+            raise SpecYamlFormatException(
+                f"embedded value `{key}` at `{path}`: {e}"
+            ) from e
+        self.doc.set_content(
+            path,
+            write_embedded_yaml(json_value, embedded_schema_view(content, self._schemas)),
+        )
+
+    def _load_list(
+        self, node: SomMetaNode, path: str, items: dict, full: Any = None
+    ) -> None:
         anonymous = re.compile(
             "^" + re.escape(node.member_name or "") + "-[0-9]+$"
         )
@@ -1247,6 +1547,10 @@ class _Decoder:
                 self.doc.set_units(
                     path, self._scalar_of(value, f"{path} (units)")
                 )
+                continue
+            if key == "changes":
+                # The list container's own heading change ids (SOM §11.2).
+                self.doc.set_changes(path, self._changes_of(value, path))
                 continue
             item_path = self.doc.add_list_item(
                 path, section_id=None if anonymous.match(key) else key
@@ -1275,7 +1579,7 @@ class _Decoder:
                     f"list item `{key}` at `{path}` must hold a mapping "
                     "(use `{}` for an empty item)"
                 )
-            self.load_mapping(element, item_path, value)
+            self.load_mapping(element, item_path, value, _full_child(full, key))
 
     def _load_scalar_with_meta(
         self, path: str, key: str, value: dict
@@ -1298,6 +1602,8 @@ class _Decoder:
                 self.doc.set_units(
                     path, self._scalar_of(v, f"{path} (units)")
                 )
+            elif name == "changes":
+                self.doc.set_changes(path, self._changes_of(v, path))
             elif name == "content":
                 self.doc.set_content(
                     path, self._scalar_of(v, f"{path}/content")
@@ -1305,9 +1611,23 @@ class _Decoder:
             else:
                 raise SpecYamlFormatException(
                     f"scalar node `{key}` at `{path}` may only hold "
-                    f"`headline`/`codeSpec`/`units`/`content` keys when "
-                    f"written as a mapping, found `{name}`"
+                    f"`headline`/`codeSpec`/`units`/`changes`/`content` keys "
+                    f"when written as a mapping, found `{name}`"
                 )
+
+    @staticmethod
+    def _changes_of(value: Any, path: str) -> list[str]:
+        """The heading change ids of a ``changes:`` key (SOM §12.3 rule 6): a
+        YAML list of scalars, each kept as written; a scalar is read as the
+        text of a heading's ``changes`` value (the validator reports what is
+        not a list of change items, ``changesMalformed``). A mapping, or a
+        list item that is not a scalar, does not read."""
+        if value is None:
+            return []
+        if isinstance(value, list):
+            return [_Decoder._scalar_of(item, f"{path} (changes)") for item in value]
+        text = _Decoder._scalar_of(value, f"{path} (changes)")
+        return [] if text == "" else text.split(",")
 
     @staticmethod
     def _scalar_of(value: Any, where: str) -> str:

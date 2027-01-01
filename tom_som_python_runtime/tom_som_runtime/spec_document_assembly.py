@@ -75,10 +75,12 @@ class SpecDocumentAssembly:
 
 
 #: The stores whose entries are a single value at a path.
-_PATH_STORES = ("content", "headlines", "codeSpecs", "units")
+_PATH_STORES = ("content", "headlines", "codeSpecs", "units", "changes")
 
 #: The fixed order overlaps are reported in.
-_STORE_ORDER = ("content", "forms", "lists", "headlines", "codeSpecs", "units")
+_STORE_ORDER = (
+    "content", "forms", "lists", "headlines", "codeSpecs", "units", "changes",
+)
 
 
 def _code_unit_key(s: str) -> bytes:

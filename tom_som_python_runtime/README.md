@@ -67,21 +67,21 @@ editable routes and how to pin.
 | `spec_model` | The meta-data loader — the exported class graph (`SpecModel`), with the typed readers of the link annotations (`tom_specs_model_rules.md` §9.7: `SpecSync`, `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`, `SpecExtractsLinks`, `SpecSameAs`, and the form-field qualifiers `derived_from`, `inverse_of`, `summary_of`). |
 | `spec_place` | The place and filter grammar of the links between places (`tom_specs_model_rules.md` §9.7): `SpecPlace` (parsed, resolved under an anchor to the path its value is stored at, list items written `<list>-*`), `SpecPlaceFilter` (`<SECTIONID>.<field>=<value>`, `\|` alternatives, read by `countOf` too), the `@SameAs` bindings (`spec_same_as_bindings`) and the section positions of a root. |
 | `spec_links_validator` | `validate_links` — the link checks of one document: derived copies, rows, lookups and lists in step, inverses named back, ids named in a text with their rows, summaries against their details, `@SameAs` copies against their holders; a value holding pending marks is read with them rejected and listed (`linkValuePending`). A lookup with `newest` (`SpecDerivation.newest`) reads the matching row holding the highest version by `spec_compare_versions` (a tie: the later row), so several matching rows are no `derivedLookupMiss`, and the places it derives are listed in `history_places`. |
-| `spec_derive_fields` | `derive_fields` — the derived places of one document written (link ends and rows, derived values and lists, repeats and `@SameAs` copies, then counts, products and ranks), plain or as inline marks in a document under review; a change that cannot be marked exactly is left `unmarkable`; `dry_run` works on a copy; it ends with every list numbered positionally (a `@SameAs` copy's lists in its holder's order), and `SpecDeriveResult.renamed` maps the old item paths. |
-| `spec_document_set` | `SpecDocumentSet` — a project's documents read side by side, one per root, with the anchor pairs of the synced classes; `sync_report` (the shared places of each Phase 3 document against the Blueprint, the links across two documents, pending and unmarkable values, each document's own findings) and `rename_id` (an id renamed in every document at once). |
-| `spec_prefill` | `prefill` — a Phase 3 document started from the Blueprint: the pairs that hold nothing yet copied with their elements' ids, then derived. |
-| `spec_backfill` | `backfill` — the accepted Phase 3 end state carried into the Blueprint as plain values, with one revision entry; refused while a document holds marks or annotation blocks; it ends with every list numbered positionally, so the Blueprint is the document its YAML reads back as. |
+| `spec_derive_fields` | `derive_fields` — the derived places of one document written (link ends and rows, derived values and lists, repeats and `@SameAs` copies, then counts, products and ranks), plain or as inline marks in a document under review; a change that cannot be marked exactly is left `unmarkable`; `dry_run` works on a copy; it ends with every list numbered positionally (a `@SameAs` copy's lists in its holder's order), and `SpecDeriveResult.renamed` maps the old item paths; in a release in work (`changes=`) every change is written as release change marks. |
+| `spec_document_set` | `SpecDocumentSet` — a project's documents read side by side, one per root, with the anchor pairs of the synced classes; `sync_report` (the shared places of each Phase 3 document against the Blueprint, the links across two documents, pending and unmarkable values, each document's own findings) and `rename_id` (an id renamed in every document at once; `changes=` in a release in work). |
+| `spec_prefill` | `prefill` — a Phase 3 document started from the Blueprint: the pairs that hold nothing yet copied with their elements' ids, then derived; `changes=` writes into an existing document as release change marks. |
+| `spec_backfill` | `backfill` — the accepted Phase 3 end state carried into the Blueprint as plain values, with one revision entry; refused while a document holds marks or annotation blocks; it ends with every list numbered positionally, so the Blueprint is the document its YAML reads back as; `changes=` writes it as release change marks. |
 | `spec_reflection` | Value-free enumeration + path resolution (`SpecReflection`). |
-| `spec_document` | A sparse in-memory document — values keyed by section path. |
+| `spec_document` | A sparse in-memory document — values keyed by section path; the heading change ids of a release (`changes` / `set_changes` / `changes_paths`, SOM §11.2) and the embedded members (`embedded` / `set_embedded` / `embedded_entry`, `embedded_binding`; SOM §11.3 rule 7) among its stores. |
 | `spec_document_assembly` | Assembles one document from fragments written in parallel (`SpecDocument.assemble`, `assemble_spec_documents`) — a refusing merge: a place two fragments both write is reported as a `SpecAssemblyOverlap` and yields no document. |
 | `spec_typed_values` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided; a typed value holding inline marks reads as its old value (`som_typed_reading`, SOM §11.9.3). |
-| `spec_editor` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade. |
-| `spec_validator` | Validates a document's values against the model (typed values and references under review read as their old value); `spec_derived_numbers` gives the values `countOf`, `productOf` and `rankOf` call for. `validate_document` runs the ten phases of SOM §9, the link checks of `validate_links` as phases 9 and 10, then the review annotations. |
+| `spec_editor` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade; an embedded member is written through `set_embedded` (`schemas=`), and with `changes=` (a `SpecChangeWriter`) every value, list item, move (`move_list_item`) and cleared section is written through the release write path. |
+| `spec_validator` | Validates a document's values against the model (typed values and references under review read as their old value); `spec_derived_numbers` gives the values `countOf`, `productOf` and `rankOf` call for. `validate_document(model, doc, schemas=...)` runs the ten phases of SOM §9, the link checks of `validate_links` as phases 9 and 10, the embedded members against their JSON Schemas as phase 11 (findings with the `line` in the stored YAML; `embeddedComments` a warning, `is_warning`), then the review annotations (with the change-item token findings `changeTokenWithoutMark`, `changeTokenMalformed`, `changeItemInvalid`) and the heading change ids (`changesMalformed`); a document holding release change marks is read in phases 1–10 as the release has it. |
 | `spec_text_pattern` | The portable pattern subset (`SomTextPattern`) — a hand-written leftmost-first backtracker over UTF-16 code units, so match spans agree with every other runtime. `re` is not used, and this module converts to code units explicitly (`utf16_units`) rather than iterating characters: a Python string is a sequence of *code points*, which agrees with code units throughout the BMP and diverges above it. |
 | `spec_query` | The lexical/structural query surface (`SpecQueryEngine`, `SpecQuery`, `SpecQueryCursor`) plus the flat tier-1 node projection (`SpecNodeProjection`). |
 | `spec_node_creation` | The constrained node-creation gate (`check_add_node`, `SpecNodeCreator`) — a document may only grow in ways the model permits. |
-| `spec_document_yaml` | Byte-stable `*.tomspecs.yaml` codec (`SOM §12`). |
-| `spec_document_markdown` | Meta-data-driven Markdown import/export codec (`SOM §11`): the emitter writes the reading view's form tables, record tables, reference lines and section tables with an anchor in every heading, a value no table cell holds as a `Field:` paragraph (SOM §11.2, §11.4, §11.5); the parser reads them (a form or section table headed `TomSpecField` or `DocSpecsField`, any case; the writer writes `TomSpecField`) and the older `Field:` layout; an import accepting rejections keeps each rejected block as a `rejected` div for review (SOM §11.7); a stripped rendition's readable header and styled-div headings below level six are written on request (`heading_divs`, `readable_header`) and read back, its appendix not read (SOM §11.1, §11.2); the anchors below a list item and in a `@SameAs` copy are qualified, a `linked` marker follows each markable heading and the generated parts open their sections (SOM §11.2, §11.11, §11.12; options `linked_markers`, `generated_parts`), all removed on parse. |
+| `spec_document_yaml` | Byte-stable `*.tomspecs.yaml` codec (`SOM §12`): an embedded member written as the YAML list or mapping itself, canonically (SOM §12.3 rule 8; `encode` / `decode` take `schemas=`), the heading change ids as the list `changes:` after `units`. |
+| `spec_document_markdown` | Meta-data-driven Markdown import/export codec (`SOM §11`): the emitter writes the reading view's form tables, record tables, reference lines and section tables with an anchor in every heading, a value no table cell holds as a `Field:` paragraph (SOM §11.2, §11.4, §11.5); the parser reads them (a form or section table headed `TomSpecField` or `DocSpecsField`, any case; the writer writes `TomSpecField`) and the older `Field:` layout; an import accepting rejections keeps each rejected block as a `rejected` div for review (SOM §11.7); a stripped rendition's readable header and styled-div headings below level six are written on request (`heading_divs`, `readable_header`) and read back, its appendix not read (SOM §11.1, §11.2); the anchors below a list item and in a `@SameAs` copy are qualified, a `linked` marker follows each markable heading and the generated parts open their sections (SOM §11.2, §11.11, §11.12; options `linked_markers`, `generated_parts`), all removed on parse; an embedded member is its section's one fenced `yaml` block, the heading change ids the heading key `changes="…"` (SOM §11.2). |
 | `spec_document_markdown_linked` | The rendition's navigation: qualified anchors below a list item and in a `@SameAs` copy (SOM §11.2), the `linked` marker of each link (`Also in`, `Summary of`, `Summarised in`, `Derived from`, `Extracted from`, `Copy of`, `Copied to`) and the summary rows' `Id` links (SOM §11.11). |
 | `spec_document_markdown_generated` | The rendition's generated parts (SOM §11.12): the requirement views' tables in `derived` blocks, read back as nothing. |
 | `spec_markdown_table` | `spec_markdown_table_row` — the table row every Markdown writer of the runtime emits, in the compact style markdownlint asks for (MD060): one space either side of a cell, `\| \|` for an empty one. |
@@ -90,7 +90,7 @@ editable routes and how to pin.
 | `spec_impact_walk` | The impact walk of the `tom_specs` change mode: `spec_impact_walk` lists every section of every document root of the model for a specification (a root without a document over an empty one) — section-id chain, class, fill state, value count, CodeSpecs routing — and an empty list of sections as a template `<list>/*`; `spec_impact_level` records how far the project has come from a listing of its spec root; `spec_impact_document_files` finds the current documents in that listing; `spec_impact_walk_markdown` writes the table. Pure (no IO). |
 | `spec_codespecs_gate` | The Phase-4 Stage-A gate (`CodeSpecsGate`) — checks A1–A5 of `codespecs_prompt.md` §4 run as one over model, document, area catalogue (its `gate` tables) and DocSpecs schema; a check that cannot run is reported not run and fails the gate. |
 | `spec_codespecs_records` | Reads a Phase-4 run back: `CodeSpecsExtract.from_yaml` (the byte-stable inverse of `to_yaml`), the Stage-B gate record `gate.verdicts.yaml` (`CodeSpecsGateRecord` — read, checked, written), and `CodeSpecsExtractSet`, a tree of extracts scoped by its gate record. |
-| `spec_review_annotations` | Review annotations (SOM §11.9): comments, questions and their answers (team and individual), inline marks (in headlines too, under `K_SPEC_HEADLINE_FIELD`), conflict blocks, change times and attribution (`SpecReviewAnnotations`). |
+| `spec_review_annotations` | Review annotations (SOM §11.9): comments, questions and their answers (team and individual), inline marks (in headlines too, under `K_SPEC_HEADLINE_FIELD`), conflict blocks, change times and attribution (`SpecReviewAnnotations`). Release change marks (a change mark followed by a change-item token `{#CHI-ITEM-3}`) are listed (`release_change`, `change_items`), validated and never decided in a review (`SpecMarkSkip`; an explicit decision refused); with `change_writer=` (a `SpecChangeWriter`) `set_marked`, `mark_against`, `decide_marks`, `accept_all_marks` and `remove_all_annotations` write through the release write path (`SpecMarkRefusal` when a bound embedded member refuses). The text level: `change_mark_text`, `accept_release_changes_text`, `reject_release_changes_text`, `release_clean_text`, `has_release_change_marks`, `release_change_marks_of`, `format_change_token`, `change_token_problem`, `remove_annotation_blocks_text`, `replace_annotation_blocks_text`. |
 | `spec_review_merge` | Team review (SOM §11.9.8): `merge_reviews` merges the returned copies of a round into one document with votes, individual answers and conflict blocks. |
 | `spec_answers` | A review round's answers (SOM §11.9.7): `extract_answers` and `render_answers` (`answers.md`). |
 | `spec_meta` | The metadata tree types (`SomMetaTree`, `SomMetaNode`, …) the YAML codec and the facade navigate by. |
@@ -100,10 +100,15 @@ editable routes and how to pin.
 | `spec_document_strip` | Stripped renditions (SOM §11.10): `strip_notation_text` drops, unmarks or moves to an appendix the secondary prose of named kinds of one value (`SpecStripOptions`, `SpecStripOptions.from_names`, `SpecStripUsageError`) and answers the stripped text with its counts, appendix entries and pieces (`SpecStripTextResult`, `SpecAppendixEntry`, `SpecStripPiece`, UTF-16 offsets); `SpecDocumentStrip.strip` strips a whole document with the emptying rule and writes its readable rendition, the readable header (`SpecReadableHeader`, `SpecReadableSource`) and the appendix *Notes* included (`SpecStripResult`, `SpecStripValueRef`, `SpecStrippedValue`, `SpecStripKept`, `SpecStripFinding`); dropping or unmarking `linked` / `derived` leaves the markers / generated parts out. |
 | `spec_section_id` | List-item section ids: `generate_list_item_section_id`, `encode_two_letter_date`, `effective_list_item_section_id`. |
 | `spec_serialization_order` | `SpecSerializationOrder` — the model's member order, which every codec writes in. |
-| `spec_document_merge` | The merge back (SOM §11.10): `merge_stripped_value` merges one edited value onto its original (`SpecStripValueMerge`, `SpecStripMergePlaced`, `SpecStripMergeConflict`), `SpecStripMerge.merge` an edited `.readable.md` onto its document — pieces put back or placed, conflicts and refused edits reported (`SpecStripMergeRefusal`), a stale original merged three ways from the original at the export (`SpecStripMerge.git_show_file` reads it from git; `SpecStripMergeResult` with `merged`, `report`, `exit_code`; `SpecStripMergedValue`, `spec_strip_merge_label`). |
+| `spec_document_merge` | The merge back (SOM §11.10): `merge_stripped_value` merges one edited value onto its original (`SpecStripValueMerge`, `SpecStripMergePlaced`, `SpecStripMergeConflict`), `SpecStripMerge.merge` an edited `.readable.md` onto its document — pieces put back or placed, conflicts and refused edits reported (`SpecStripMergeRefusal`), a stale original merged three ways from the original at the export (`SpecStripMerge.git_show_file` reads it from git; `SpecStripMergeResult` with `merged`, `report`, `exit_code`; `SpecStripMergedValue`, `spec_strip_merge_label`); `changes=` writes the merge as release change marks. |
 | `docspecs_validator` | DocSpecs Markdown documents: the schema-free parse (`DocSpecsDocument`) and the schema check (`DocSpecsValidator`), with the nine reading-notation rules (`tom_specs=True`: scanned per form-field value, unknown kinds and classless divs reported); it reads the reading view's form tables (headed `TomSpecField` or `DocSpecsField`, any case), list bodies (`refs`, `records`), section tables and styled-div headings, and the embedded YAML sections of a `format: yaml` type with a `content:` block (`schemas=` the resolver of their JSON Schemas); a stripped rendition's readable header and appendix are skipped. |
-| `spec_embedded` | Embedded YAML sections on the DocSpecs side: a section type's `content:` block (`SpecEmbeddedContent`), the one fenced `yaml` block of a section (`find_embedded_yaml_block`), the reading into JSON with node lines by JSON Pointer (`parse_embedded_yaml`; YAML 1.2 core schema over PyYAML's composer, dates kept as strings, aliases expanded) and the checks (`check_embedded_yaml`, `check_embedded_value`: shape, item key, schema). The SOM embedded API (`setEmbedded`, the canonical writing) is not ported yet. |
-| `spec_json_schema` | The JSON Schemas of embedded sections: `SpecSchemaResolver` (override folders by `<id>/<version>/<id>.schema.json`, paths relative to `base_dir`, `file:` URIs, bundled copies passed by the caller — none are shipped) and `SpecJsonSchemaChecker` (the keywords the bundled schemas use, errors with JSON path and pointer, unsupported keywords reported once per location). |
+| `spec_embedded` | Embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8): a member annotated `@ContentType('Embedded', …)` (`SpecEmbeddedContent.of_field`, `spec_embedded_content_at`) — or a DocSpecs section type's `content:` block (`SpecEmbeddedContent.from_doc_specs`) — holds a YAML value checked against a JSON Schema. `embedded` / `set_embedded` / `embedded_entry` (also `SpecDocument` methods) read, write canonically (`write_embedded_yaml`, `embedded_yaml_lines`: keys in the schema's order via `embedded_schema_view`, block style, quoting only where YAML needs it; `is_embedded_block_string`, `embedded_double_quoted`) and address an entry by its item key; `SpecEmbeddedBinding` makes every write of an embedded member canonical or refuses it (`SpecEmbeddedException`); `embedded_canonical_text` keeps a carried-over value canonical. The reading (`parse_embedded_yaml`; YAML 1.2 core schema over PyYAML's composer, node lines by JSON Pointer, dates kept as strings, aliases expanded) and the checks (`check_embedded_yaml`, `check_embedded_value`, `check_embedded_stored`: shape, item key, schema). |
+| `spec_json_schema` | The JSON Schemas of embedded sections: `SpecSchemaResolver` (override folders by `<id>/<version>/<id>.schema.json`, then the bundled copies; paths relative to `base_dir`, `file:` URIs; never the network), `SpecJsonSchemaChecker` (the keywords the bundled schemas use, errors with JSON path and pointer, unsupported keywords reported once per location) and `SpecSchemaView` (the key order the canonical writing follows; `is_prose`, `K_SPEC_PROSE_MEDIA_TYPE`). |
+| `spec_bundled_schemas` | Generated, not edited: `SPEC_BUNDLED_JSON_SCHEMAS`, the published `change-report`, `dependency-change` and `todo` schemas the runtime resolves by `$id`, byte for byte — the same texts as the TypeScript runtime's `spec_bundled_schemas.ts`, which `tom_som_conformance/tool/bundle_embedded_schemas.dart` writes from `tom_binaries/schemas/`. |
+| `release.spec_change_items` | The change items of a release as the documents name them (SOM §11.2 `changes`): `CHI-ITEM-<n>` or `<version>:CHI-ITEM-<n>` (`K_CHANGE_ITEM_PATTERN`, `SpecChangeItemRef.parse`), the release version pattern (`K_RELEASE_VERSION_PATTERN`), and `changes_problem` — why a heading's change ids are no list of distinct change items (`changesMalformed`). |
+| `release.spec_release` | The release document `PRM` read with its Solution Blueprint (`tom_specs_model_rules.md` §2.7): `SpecRelease.read(doc_set)` answers typed views of the release (`SpecReleasePart`, with `taken_in`, `replays` and `owed_replays`), its change set (`SpecChangeItem`, `SpecDefectDetail`), providers, dependency changes (`SpecDependencyChange`, from the embedded `DEPCH` member), synchronization points, impact set and delivery record. |
+| `release.spec_release_checks` | The checks of a release: `release_checks(doc_set, at_gate=...)` (references resolve, categories fit the kind by `K_RELEASE_CATEGORY_TABLE`, a category C feature not blocked, every heading change id names an item of the change set or a qualified taken-in item, a category F item complete at a gate, delivered only when the delivery record's conditions hold) and `release_line_findings` (versions unique, bases released, one release in work per line); findings `SpecReleaseFinding`. |
+| `release.spec_change_marks` | The write path of a release in work (SOM §11.9.3 *Release change marks*, SOM §11.2 `changes`): `SpecChangeContext` (the change items, author and time a write is attributed to), `SpecChangeWriter` (values marked against their round original, structure recorded in the heading change ids, `release_view` / `adopt` for whole operations), `spec_change_mode` / `spec_release_of_prm` (whether a release marks its writes), `SpecChangeRefusal`. |
 | `spec_schema_validation` | `validate_spec_document` — the DocSpecs schema tier over a document's Markdown rendition. |
 | `som_facade` | Editing-facade base types (`SomNode`, `SomScalar`, `SomList`) for the generated `tom_som_python_v0`. |
 
@@ -171,6 +176,73 @@ navigation and generated parts (`link_rendition_cases.json`, and the schema tier
 over the real model's renditions with and without them,
 `uam_requirements_cut.json`) — over the fixture model `corpus/links.meta.json` and, for the
 cases naming it, the real model of `tom_som_dart_v0/meta/`.
+
+It replays every case of `embedded_cases.json` (`tests/embedded_case_runner.py`),
+of `release_check_cases.json` (`tests/release_case_runner.py`) and of
+`release_mark_cases.json` and `change_write_cases.json`
+(`tests/change_mark_case_runner.py`), each writing its outcome log to
+`tom_som_conformance/golden/<area>/python.log` (`embedded`, `release`,
+`release_marks`, `change_write`; `UPDATE_EMBEDDED=1`, `UPDATE_RELEASE=1`,
+`UPDATE_CHANGE_MARKS=1` rewrite them) and checking it byte for byte against
+the committed file and against `dart.log`. Each runner also runs alone
+(`python3 tests/embedded_case_runner.py`).
+
+### Writing in a release
+
+Once a release is in work, every change a writer makes to its documents is a
+release change mark naming the change items it serves (SOM §11.9.3, *Release
+change marks*), and the section the changed value belongs to — not its
+parents — collects the items in its heading change ids (SOM §11.2
+`changes`). `SpecChangeWriter` is the one write path:
+
+```python
+from tom_som_runtime import SpecChangeContext, SpecChangeWriter, spec_release_of_prm
+
+writer = SpecChangeWriter.for_release(
+    doc,
+    spec_release_of_prm(model, prm),
+    SpecChangeContext(["CHI-ITEM-3"], author="agent_spec_author"),
+    model=model,
+)  # None: the release writes plain
+if writer is not None:
+    writer.set_content("SBP/SCOPE", "Sessions expire after 15 minutes.")
+# Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author …}{#CHI-ITEM-3} minutes.
+```
+
+- **When it marks** (`spec_change_mode`): a release `inWork`, its kind not
+  `initial`, with a change set. The initial development, a planned release
+  and one without a change set write plain (`for_release` answers `None`); a
+  `released` or `withdrawn` one refuses every write (`releasedFolder`) unless
+  `allow_released`. A context without items is refused
+  (`noActiveChangeItems`), an item of neither form too (`changeItemInvalid`).
+- **A value** (`set_value`, `set_content`, `set_form_field`, `set_headline`)
+  is marked against its round original with `change_mark_text`: a second edit
+  of a passage updates its mark, never nests one; a mark overlapping an
+  earlier item's names both; an unchanged mark keeps its tokens. A reviewer's
+  proposal (a mark without a token) stays a mark of its own; a write that
+  would change the passage it holds is refused (`reviewMarkInTheWay`).
+- **Structure**: a new list item gets the items in its own heading's change
+  ids and its values are written plain; a removed one puts them on its
+  list's heading; a moved or renamed item keeps its ids and gets the items;
+  `clear_section` marks every value deleted (all or nothing).
+- **Embedded values** (`set_embedded`): the prose fields of an entry — a
+  string whose schema declares `contentMediaType: text/markdown` — are
+  marked inside the string; every other changed key is recorded only through
+  the heading change ids of the embedded section; a new entry is plain.
+- **Whole operations** run plain on the release's view of a document
+  (`release_view`: its release change marks accepted) and hand the result to
+  `adopt`, which writes it as release change marks (all or nothing).
+  `derive_fields`, `backfill`, `prefill` and `rename_id` take `changes=` (a
+  `SpecChangeContext`) and do this; `SpecEditor` (`changes=`),
+  `SpecReviewAnnotations` (`change_writer=`) and `SpecStripMerge.merge`
+  (`changes=`) write through the same writer.
+
+A release change mark is never decided in a review (accept all and reject all
+report it as skipped, `changeMark`; an explicit decision is refused). With a
+`change_writer`, `decide_marks`, `accept_all_marks` and
+`remove_all_annotations` write an accepted proposal as a release change mark;
+`remove_all_annotations` keeps the release change marks and refuses a
+conflict block.
 
 ## Architecture
 
@@ -251,6 +323,7 @@ cases naming it, the real model of `tom_som_dart_v0/meta/`.
 
 ## Status
 
-Version **1.13.9**, tracking the TomSpecs model version. Covered by 24 test files;
-the conformance runner reports **OK: 2409 checks passed** and `testkit :test` is
-green.
+Version **1.32.0**, tracking the TomSpecs model version. Covered by 30 test files
+(the conformance runner, the three case runners it includes, and the
+per-module suites); the conformance runner reports **OK: 3210 checks passed**
+and `testkit :test` is green.

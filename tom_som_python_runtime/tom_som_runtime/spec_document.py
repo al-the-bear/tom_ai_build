@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field as dc_field
-from typing import TYPE_CHECKING, Any, Iterable, Optional
+from typing import TYPE_CHECKING, Any, Iterable, Optional, Sequence
 
 from .spec_section_id import SpecSectionIdCollision
 
@@ -64,6 +64,22 @@ class SpecDocument:
         #: the section and its subtree. Sparse like :attr:`_code_spec`: unset
         #: means the default (every unit with a mapping for the section's area).
         self._units: dict[str, str] = {}
+        #: The heading change ids of a release (SOM §11.2 ``changes``): any
+        #: section path → the comma-joined list of change items whose release
+        #: change marks changed a value of the section (``CHI-ITEM-3``,
+        #: ``1.4.1:CHI-ITEM-2``), kept as written. Sparse like
+        #: :attr:`_units`: unset means none.
+        self._changes: dict[str, str] = {}
+        #: The embedded members of this document (SOM §11.3 rule 7), when a
+        #: host bound them: with a binding, every write of a non-empty value at
+        #: an embedded member through :meth:`set_content` — a typed facade
+        #: setter, the review operations, any other writer — is read as YAML,
+        #: checked against the member's schema and stored canonically
+        #: (``SpecEmbeddedBinding.canonical``); a value that does not read or
+        #: does not pass is refused with a ``SpecEmbeddedException`` and
+        #: nothing is written. Unset (the default), :meth:`set_content` stores
+        #: text as given. The codecs' loads are not writes in this sense.
+        self.embedded_binding: Any = None
         #: The authoring object-model version (``major.minor``) this document was
         #: loaded from, or ``None`` for a brand-new / unstamped document. Retained
         #: here by :meth:`from_yaml` so a consumer need not thread
@@ -86,10 +102,20 @@ class SpecDocument:
         decode the YAML against the :class:`SomMetaTree` *tree*, populate the
         sparse stores, and retain the parsed :attr:`model_version` (SOM §21;
         The tree-based signature — mirrors Dart's
-        ``SpecDocument.fromYaml(yaml, tree)``)."""
-        from .spec_document_yaml import decode
+        ``SpecDocument.fromYaml(yaml, tree)``).
 
-        return decode(yaml, tree).document
+        When *tree* holds an embedded member (SOM §11.3 rule 7), the document
+        comes bound (:attr:`embedded_binding`,
+        ``SpecEmbeddedBinding.of_tree``): every later write of an embedded
+        member — a typed facade setter included — is written canonically or
+        refused."""
+        from .spec_document_yaml import decode
+        from .spec_embedded import SpecEmbeddedBinding
+
+        doc = decode(yaml, tree).document
+        if SpecEmbeddedBinding.tree_has_embedded(tree):
+            doc.embedded_binding = SpecEmbeddedBinding.of_tree(tree)
+        return doc
 
     @classmethod
     def from_file(cls, path: str, tree: Any) -> "SpecDocument":
@@ -195,7 +221,8 @@ class SpecDocument:
         """Applies a parsed Markdown import as a **full overwrite** of the roots
         it covers (SOM §11.7): every value under each of
         :attr:`SpecMarkdownResult.root_prefixes` is removed, then the parsed
-        content, forms, lists, headlines, codeSpecs and units are written.
+        content, forms, lists, headlines, codeSpecs, units and heading change
+        ids are written.
         Other roots are left as they are.
 
         A result with rejections is refused with a :class:`RuntimeError` (and
@@ -258,6 +285,9 @@ class SpecDocument:
             "headlines": {**store("headlines"), **result.headlines},
             "codeSpecs": {**store("codeSpecs"), **result.code_specs},
             "units": {**store("units"), **result.units},
+            # A list per path held, the comma-joined text per path parsed;
+            # load_json reads both.
+            "changes": {**store("changes"), **getattr(result, "changes", {})},
         })
 
     def _single_populated_root(self, model: "SpecModel") -> "SpecRoot":
@@ -302,12 +332,46 @@ class SpecDocument:
         return bool(self._content.get(path))
 
     def set_content(self, path: str, value: str) -> None:
-        """Sets the content string at *path*. An empty value clears it."""
+        """Sets the content string at *path*. An empty value clears it. An
+        embedded member of a bound document (:attr:`embedded_binding`) is
+        written canonically, or refused."""
+        binding = self.embedded_binding
+        if binding is not None and value != "" and binding.content_at(path) is not None:
+            value = binding.canonical(self, path, value)
         self._drop_value_index()
         if value == "":
             self._content.pop(path, None)
         else:
             self._content[path] = value
+
+    # --- embedded values (SOM §11.3 rule 7) --------------------------------
+
+    def embedded(self, path: str) -> Any:
+        """The parsed embedded value at *path* (lists, dicts, strings,
+        numbers, booleans, ``None``); ``None`` when the path holds nothing.
+        See :func:`~tom_som_runtime.spec_embedded.embedded`."""
+        from .spec_embedded import embedded
+
+        return embedded(self, path)
+
+    def set_embedded(
+        self, path: str, value: Any, *, model: "SpecModel", schemas: Any = None
+    ) -> None:
+        """Writes *value* at the embedded member *path* of a document of
+        *model* as canonical YAML, checked against its schema (*schemas*, by
+        default the bundled copies). See
+        :func:`~tom_som_runtime.spec_embedded.set_embedded`."""
+        from .spec_embedded import set_embedded
+
+        set_embedded(self, path, value, model=model, schemas=schemas)
+
+    def embedded_entry(self, path: str, key: str, *, model: "SpecModel") -> Any:
+        """The entry of the embedded list at *path* whose item key value is
+        *key* (the ``DEPCH#DEP-3`` address); ``None`` when none has it. See
+        :func:`~tom_som_runtime.spec_embedded.embedded_entry`."""
+        from .spec_embedded import embedded_entry
+
+        return embedded_entry(self, path, key, model=model)
 
     # --- headlines (YRD3) ---------------------------------------------------
 
@@ -381,6 +445,31 @@ class SpecDocument:
         """All section paths currently carrying stored generation units
         (unordered snapshot)."""
         return self._units.keys()
+
+    # --- heading change ids (SOM §11.2 ``changes``) ---------------------
+
+    def changes(self, path: str) -> Optional[list[str]]:
+        """The heading change ids at *path* (SOM §11.2 ``changes``): the
+        change items as written, in first-written order, or ``None`` when the
+        section carries none. A qualified item (``1.4.1:CHI-ITEM-2``) is kept
+        as it is."""
+        v = self._changes.get(path)
+        return None if v is None else v.split(",")
+
+    def set_changes(self, path: str, value: Sequence[str]) -> None:
+        """Sets the heading change ids at *path* to *value*, the change items
+        in order (an item holds no comma). An empty list clears them (SOM
+        §11.2)."""
+        self._drop_value_index()
+        if len(value) == 0:
+            self._changes.pop(path, None)
+        else:
+            self._changes[path] = ",".join(value)
+
+    @property
+    def changes_paths(self) -> Iterable[str]:
+        """Every section path carrying heading change ids."""
+        return self._changes.keys()
 
     # --- forms --------------------------------------------------------------
 
@@ -603,6 +692,7 @@ class SpecDocument:
         headline = rekey(self._headline)
         code_spec = rekey(self._code_spec)
         units = rekey(self._units)
+        changes = rekey(self._changes)
         ids = rekey(self._item_section_id)
         for old, id in pinned.items():
             ids[remap(old)] = id
@@ -623,6 +713,7 @@ class SpecDocument:
             (self._headline, headline),
             (self._code_spec, code_spec),
             (self._units, units),
+            (self._changes, changes),
             (self._item_section_id, ids),
             (self._list_seq, seq),
             (self._list_items, lists),
@@ -672,6 +763,7 @@ class SpecDocument:
             self._headline,
             self._code_spec,
             self._units,
+            self._changes,
         ):
             for key in [k for k in store if is_under(k)]:
                 store.pop(key, None)
@@ -699,6 +791,7 @@ class SpecDocument:
             and not self._headline
             and not self._code_spec
             and not self._units
+            and not self._changes
         )
 
     def has_values_under(self, prefix: str) -> bool:
@@ -724,6 +817,7 @@ class SpecDocument:
             self._headline,
             self._code_spec,
             self._units,
+            self._changes,
         ):
             for key in store:
                 index.add(key)
@@ -795,6 +889,10 @@ class SpecDocument:
             }
         if self._units:
             out["units"] = {k: self._units[k] for k in sorted(self._units)}
+        if self._changes:
+            out["changes"] = {
+                k: self._changes[k].split(",") for k in sorted(self._changes)
+            }
         return out
 
     def load_json(self, json: dict[str, Any]) -> None:
@@ -809,6 +907,7 @@ class SpecDocument:
         self._headline.clear()
         self._code_spec.clear()
         self._units.clear()
+        self._changes.clear()
 
         content = json.get("content")
         if isinstance(content, dict):
@@ -862,6 +961,18 @@ class SpecDocument:
             for k, v in units.items():
                 if v is not None and str(v) != "":
                     self._units[str(k)] = str(v)
+
+        # A list of items, or (a Markdown parse's staging) the comma-joined
+        # text.
+        changes = json.get("changes")
+        if isinstance(changes, dict):
+            for k, v in changes.items():
+                if isinstance(v, list):
+                    text = ",".join(str(e) for e in v)
+                else:
+                    text = "" if v is None else str(v)
+                if text != "":
+                    self._changes[str(k)] = text
 
 
 @dataclass(frozen=True)

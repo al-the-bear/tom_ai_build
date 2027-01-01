@@ -45,7 +45,7 @@ from .spec_document_strip import (
     _utf16_string,
 )
 from .spec_notation import NotationElement, NotationFindingCode, _js_trim, scan_notation
-from .spec_review_annotations import annotation_issues_text
+from .spec_review_annotations import annotation_issues_text, release_clean_text
 
 _ROLE_WHOLE = 0
 _ROLE_OPENER = 1
@@ -588,6 +588,7 @@ class SpecStripMerge:
         load_base: Optional[Callable[[SpecReadableSource], Optional[SpecDocument]]] = None,
         file_stem: Optional[str] = None,
         document_files: Optional[dict[str, str]] = None,
+        changes: Any = None,
     ) -> SpecStripMergeResult:
         """Merges *edited*, a ``.readable.md`` made from *original* and
         changed by a reader, back onto *original* (SOM §11.10).
@@ -604,7 +605,12 @@ class SpecStripMerge:
         is merged with :func:`merge_stripped_value`. The merged document is
         checked to change only the merged values, to strip back to the edited
         text and to add no finding; :attr:`SpecStripMergeResult.document` is
-        ``None`` unless all of that holds. *original* is never changed."""
+        ``None`` unless all of that holds. *original* is never changed.
+
+        *changes* (a ``SpecChangeContext``, a release in work): the merged
+        values are written as release change marks of its change items
+        (``SpecChangeWriter.adopt``), and a value strips back when its clean
+        text does."""
         codec_args = {"file_stem": file_stem, "document_files": document_files}
         parsed = SpecDocumentMarkdown(model, SpecDocument(), **codec_args).parse(edited)
         header_line = parsed.readable_header
@@ -734,17 +740,22 @@ class SpecStripMerge:
                         "listItems", lst, "list items added, removed, moved or renamed"
                     )
                 )
-        for code in ("codeSpec", "units"):
-            is_code_spec = code == "codeSpec"
-            if is_code_spec:
-                every = set(b_doc.code_spec_paths) | set(e_doc.code_spec_paths)
-            else:
-                every = set(b_doc.units_paths) | set(e_doc.units_paths)
+        def _changes_text(d: SpecDocument, p: str) -> Optional[str]:
+            c = d.changes(p)
+            return None if c is None else ",".join(c)
+
+        keyed = (
+            ("codeSpec", lambda d, p: d.code_spec(p), lambda d: d.code_spec_paths),
+            ("units", lambda d, p: d.units(p), lambda d: d.units_paths),
+            ("changes", _changes_text, lambda d: d.changes_paths),
+        )
+        for code, read, paths in keyed:
+            every = set(paths(b_doc)) | set(paths(e_doc))
             for p in sorted(every):
                 if not in_root(p):
                     continue
-                was = b_doc.code_spec(p) if is_code_spec else b_doc.units(p)
-                now_value = e_doc.code_spec(p) if is_code_spec else e_doc.units(p)
+                was = read(b_doc, p)
+                now_value = read(e_doc, p)
                 if was != now_value:
                     refusals.append(SpecStripMergeRefusal(code, p, f"a changed {code}"))
         by_key: dict[str, SpecStripValueRef] = {}
@@ -834,6 +845,23 @@ class SpecStripMerge:
             if m.text != m.ref.read(original):
                 expected.add(_ref_key(m.ref))
             m.ref.write(out, m.text)
+        if changes is not None:
+            from .release.spec_change_marks import SpecChangeRefusal, SpecChangeWriter
+
+            marked = SpecDocument()
+            marked.load_json(copy_module.deepcopy(original.to_json()))
+            try:
+                SpecChangeWriter(marked, changes, model=model).adopt(out, view=original)
+            except SpecChangeRefusal as e:
+                return SpecStripMergeResult(
+                    None,
+                    opts,
+                    stale,
+                    merged,
+                    [SpecStripMergeConflict(e.code.value, e.message)],
+                    [],
+                )
+            out = marked
         changed: set[str] = set()
         for d in (original, out):
             for r in SpecDocumentStrip._value_refs(d):
@@ -854,10 +882,13 @@ class SpecStripMerge:
             file_stem=file_stem,
             document_files=document_files,
         )
+        def clean(text: str) -> str:
+            return text if changes is None else release_clean_text(text)
+
         for m in merged:
             back = m.ref.read(again.document)
             want_text = m.ref.read(e_doc)
-            if back != want_text:
+            if clean(back) != clean(want_text):
                 conflicts.append(
                     SpecStripMergeConflict(
                         "notStrippedBack",
@@ -972,7 +1003,7 @@ def _piece_roles(
     for m in _find_marks(o):
         _pair(
             o, at, opener, closer, m.start,
-            m.sep + 2 if m.sep >= 0 else m.body_start, m.body_end, m.end,
+            m.sep + 2 if m.sep >= 0 else m.body_start, m.body_end, m.token_end,
         )
     roles: list[int] = []
     for i in range(len(pieces)):

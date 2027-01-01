@@ -141,7 +141,7 @@ def spec_renumber_lists(
             if pin is not None and stored_ids.get(item) is None:
                 stored_ids[item] = pin
         nxt: dict[str, Any] = dict(current)
-        for store in ("content", "forms", "headlines", "codeSpecs", "units"):
+        for store in ("content", "forms", "headlines", "codeSpecs", "units", "changes"):
             m = current.get(store)
             if m is None or len(mapping) == 0:
                 continue

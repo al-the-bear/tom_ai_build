@@ -707,8 +707,11 @@ class SpecDocumentStrip:
 
         def apply(numbers: dict[tuple[int, int], int]) -> None:
             for index, plan in plans.items():
-                refs[index].write(
-                    copy, plan.finish(lambda i, index=index: numbers.get((index, i), 0)).text
+                SpecDocumentStrip._write(
+                    model,
+                    refs[index],
+                    copy,
+                    plan.finish(lambda i, index=index: numbers.get((index, i), 0)).text,
                 )
 
         apply(provisional)
@@ -852,6 +855,18 @@ class SpecDocumentStrip:
         return out
 
     @staticmethod
+    def _write(model: Any, ref: SpecStripValueRef, copy: SpecDocument, text: str) -> None:
+        """Writes a stripped *text* at *ref* of *copy*; an embedded member's
+        YAML is kept canonical while it reads (SOM §11.3 rule 7, given
+        *model*)."""
+        canonical = None
+        if model is not None and ref.field is None and not ref.headline:
+            from .spec_embedded import embedded_canonical_text
+
+            canonical = embedded_canonical_text(model, ref.path, text)
+        ref.write(copy, canonical if canonical is not None else text)
+
+    @staticmethod
     def _emptying_rule(
         model: Any,
         schema: Any,
@@ -928,7 +943,7 @@ class SpecDocumentStrip:
                         ref.write(copy, ref.read(document))
                     else:
                         plans[index] = keeping
-                        ref.write(copy, text)
+                        SpecDocumentStrip._write(model, ref, copy, text)
                     changed = True
             if not changed:
                 break
@@ -1318,7 +1333,7 @@ class _Plan:
 
     def _marks(self) -> None:
         for m in _find_marks(self.t):
-            if self._all_deleted(m.start, m.end):
+            if self._all_deleted(m.start, m.token_end):
                 self.marks_dropped += 1
                 continue
             if m.sep < 0:
@@ -1343,9 +1358,9 @@ class _Plan:
         s = m.start
         if s > 0 and _space(t[s - 1]) and self.del_[s - 1] is None:
             self.del_[s - 1] = "mark"
-        elif (s == 0 or t[s - 1] == "\n") and m.end < len(t) and _space(t[m.end]):
-            self.del_[m.end] = "mark"
-        self._mark(m.start, m.end, "mark")
+        elif (s == 0 or t[s - 1] == "\n") and m.token_end < len(t) and _space(t[m.token_end]):
+            self.del_[m.token_end] = "mark"
+        self._mark(m.start, m.token_end, "mark")
 
     def _convert(self, m: "_MarkAt", delimiter: str, s: int, e: int) -> None:
         self._mark(m.start + 1, m.start + 3, "mark")
@@ -1711,6 +1726,14 @@ class _MarkAt:
     body_start: int
     body_end: int
     sep: int
+    #: The end of the mark with its tokens: a release change mark's
+    #: attribution and change-item tokens go with it (SOM §11.9.3); else
+    #: :attr:`end`.
+    token_end: int = -1
+
+    def __post_init__(self) -> None:
+        if self.token_end < 0:
+            self.token_end = self.end
 
 
 _MARK_CLOSE = {
@@ -1774,9 +1797,29 @@ def _find_marks(t: str) -> list[_MarkAt]:
             if sep < 0 or sep >= close:
                 i += 1
                 continue
-        out.append(_MarkAt(i, close + 3, i + 3, close, sep))
-        i = close + 3
+        # A release change mark's tokens go with it (SOM §11.9.3); a review
+        # mark's attribution token alone is left as before.
+        token_end = close + 3
+        if opener in ("{++", "{--", "{~~"):
+            attributed = _token_at(t, close + 3, "@")
+            changed = _token_at(t, attributed, "#")
+            if changed > attributed:
+                token_end = changed
+        out.append(_MarkAt(i, close + 3, i + 3, close, sep, token_end))
+        i = token_end
     return out
+
+
+def _token_at(t: str, at: int, sigil: str) -> int:
+    """The end of the token ``{<sigil>…}`` at *at* in *t*, closed on its
+    line, or *at* when none stands there."""
+    if not t.startswith("{" + sigil, at):
+        return at
+    close = t.find("}", at + 2)
+    line_end = t.find("\n", at)
+    if close < 0 or (line_end >= 0 and close > line_end):
+        return at
+    return close + 1
 
 
 __all__ = [

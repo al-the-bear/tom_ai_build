@@ -232,6 +232,10 @@ class SpecMarkdownResult:
     #: generation-unit ids parsed from the ``units="…"`` key in the heading
     #: comment. Staged whenever present (absent means the default).
     units: dict[str, str] = dataclass_field(default_factory=dict)
+    #: Stored heading change ids (SOM §11.2): path → the comma-joined list of
+    #: change items parsed from the ``changes="…"`` key in the heading
+    #: comment, as written. Staged whenever present.
+    changes: dict[str, str] = dataclass_field(default_factory=dict)
     #: Every rejected block, in source order.
     rejections: list[SpecMarkdownRejection] = dataclass_field(
         default_factory=list
@@ -378,6 +382,11 @@ class SpecDocumentMarkdown:
     #: ``units=`` inside a quoted codeSpec value is not read as the key.
     _units_pattern = re.compile(
         r"""(?:^|\s)units=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))"""
+    )
+    #: The ``changes=`` value inside the meta region (SOM §11.2): the quoting
+    #: of ``units=``.
+    _changes_pattern = re.compile(
+        r"""(?:^|\s)changes=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))"""
     )
 
     #: A line that reads as the header of a form table or a section table
@@ -635,6 +644,33 @@ class SpecDocumentMarkdown:
         if m is None:
             return ""
         return (m.group(1) or m.group(2) or m.group(3) or "").strip()
+
+    @staticmethod
+    def changes_of(region: Optional[str]) -> str:
+        """Extracts the ``changes="…"`` value — the heading change ids of a
+        release (SOM §11.2) — from a heading-comment key=value region, with
+        the quoting rules of :meth:`units_of`. Returns the empty string when
+        the region carries no ``changes`` key. The value is returned as
+        written; whether it is a list of change items is the validator's
+        (``changesMalformed``)."""
+        if region is None:
+            return ""
+        m = SpecDocumentMarkdown._changes_pattern.search(region)
+        if m is None:
+            return ""
+        return (m.group(1) or m.group(2) or m.group(3) or "").strip()
+
+    def _is_embedded(self, path: str) -> bool:
+        """Whether the value at *path* is an embedded member (SOM §11.3 rule
+        7)."""
+        cache = self.__dict__.setdefault("_embedded_cache", {})
+        known = cache.get(path)
+        if known is None:
+            from .spec_embedded import spec_embedded_content_at
+
+            known = spec_embedded_content_at(self.model, path) is not None
+            cache[path] = known
+        return known
 
     # --- Export (SOM §11.1–§11.8) ----------------------------------------------
 
@@ -1088,8 +1124,10 @@ class SpecDocumentMarkdown:
     # --- Reading view: reference lines, record tables, section tables -------
 
     def _has_keys(self, path: str) -> bool:
-        return bool(self.document.code_spec(path)) or bool(
-            self.document.units(path)
+        return (
+            bool(self.document.code_spec(path))
+            or bool(self.document.units(path))
+            or self.document.changes(path) is not None
         )
 
     def _anchor_for(self, path: str, id: str) -> str:
@@ -1113,6 +1151,8 @@ class SpecDocumentMarkdown:
         if _under(self._sorted("lists", doc.list_paths), item_path):
             return False
         if _under(self._sorted("units", doc.units_paths), item_path):
+            return False
+        if _under(self._sorted("changes", doc.changes_paths), item_path):
             return False
         for k in _under(self._sorted("forms", doc.form_paths), item_path):
             if k != form_path:
@@ -1182,6 +1222,7 @@ class SpecDocumentMarkdown:
                 _under(self._sorted("content", doc.content_paths), item_path)
                 or _under(self._sorted("lists", doc.list_paths), item_path)
                 or _under(self._sorted("units", doc.units_paths), item_path)
+                or _under(self._sorted("changes", doc.changes_paths), item_path)
                 or _under(
                     self._sorted("headlines", doc.headline_paths), item_path
                 )
@@ -1760,6 +1801,10 @@ class SpecDocumentMarkdown:
         code = f' codeSpec="{code_spec}"' if code_spec else ""
         if units:
             code += f' units="{units}"'
+        # SOM §11.2: the heading change ids follow codeSpec and units.
+        change_ids = self.document.changes(path)
+        if change_ids is not None:
+            code += f' changes="{",".join(change_ids)}"'
         # A heading is one line: a stored headline's line breaks travel as
         # ``<br>``. The section id follows as an HTML anchor after the id
         # comment and its keys, so `#<ID>` links jump in every viewer; below a
@@ -1830,6 +1875,12 @@ class SpecDocumentMarkdown:
         blank lines, escape heading-like lines outside fences. Blank lines
         inside the value are kept. Raises :class:`ValueError` for an
         unterminated fence."""
+        # An embedded member's YAML is the one fenced `yaml` block of its
+        # section (SOM §11.3 rule 7), passed through verbatim.
+        if self._is_embedded(path):
+            from .spec_embedded import embedded_yaml_fence
+
+            value = embedded_yaml_fence(value)
         collapsed = re.sub(r"^\n+", "", value)
         collapsed = re.sub(r"\n+$", "", collapsed)
         fence = MarkdownFenceTracker()
@@ -1890,11 +1941,18 @@ class SpecDocumentMarkdown:
         overwrite."""
         p = _Parser(self)
         p.run(text.split("\n"))
-        # Every Markdown value is staged in its canonical form, a resolved
-        # reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown
-        # inside a value*).
+        # An embedded member stores the inner text of its one fenced `yaml`
+        # block; text that is not one such block is kept as written (SOM
+        # §11.3 rule 7), for the validators to report.
         for path in list(p.content):
-            if spec_value_is_markdown(self._reflection, path):
+            if self._is_embedded(path):
+                from .spec_embedded import embedded_text_of_rendition
+
+                p.content[path] = embedded_text_of_rendition(p.content[path])
+            elif spec_value_is_markdown(self._reflection, path):
+                # Every Markdown value is staged in its canonical form, a
+                # resolved reference `[ID](#…/ID)` read back as `[ID]` (SOM
+                # §11.3, *Markdown inside a value*).
                 p.content[path] = spec_normalize_value_markdown(p.content[path])
         for path, fields in p.forms.items():
             for field in list(fields):
@@ -1907,6 +1965,7 @@ class SpecDocumentMarkdown:
             headlines=p.headlines,
             code_specs=p.code_specs,
             units=p.units,
+            changes=p.changes,
             rejections=p.rejections,
             root_prefixes=p.root_prefixes,
             kept_content=p.kept_content,
@@ -2293,6 +2352,9 @@ class _Parser:
         self.headlines: dict[str, str] = {}
         self.code_specs: dict[str, str] = {}
         self.units: dict[str, str] = {}
+        # Stored heading change ids staged during the parse (SOM §11.2):
+        # staged exactly like units.
+        self.changes: dict[str, str] = {}
         self.rejections: list[SpecMarkdownRejection] = []
         self.root_prefixes: set[str] = set()
         self._stack: list[_Frame] = []
@@ -2494,6 +2556,7 @@ class _Parser:
         id = m.group(1)
         code_spec = SpecDocumentMarkdown.code_spec_of(m.group(2))
         unit_ids = SpecDocumentMarkdown.units_of(m.group(2))
+        change_ids = SpecDocumentMarkdown.changes_of(m.group(2))
         # Reading view: an anchor equal to the section id after the id
         # comment, or to its qualified form (SOM §11.2), is the renderer's,
         # not part of the title.
@@ -2501,7 +2564,9 @@ class _Parser:
         title = _title_without_anchor(raw_title, id, id)
 
         if not self._stack:
-            self._open_root(level, id, title, code_spec, unit_ids, line_no)
+            self._open_root(
+                level, id, title, code_spec, unit_ids, line_no, change_ids
+            )
             return
 
         parent = self._stack[-1]
@@ -2551,6 +2616,7 @@ class _Parser:
                 code_spec,
                 unit_ids,
                 line_no,
+                change_ids,
             )
             last = self._stack[-1]
             last.anchor_scope = scope
@@ -2591,6 +2657,9 @@ class _Parser:
                 # SOM §11.2: ``units`` is staged exactly like codeSpec.
                 if unit_ids:
                     self.units[path] = unit_ids
+                # SOM §11.2: ``changes`` is staged exactly like units.
+                if change_ids:
+                    self.changes[path] = change_ids
                 frame = _Frame(level=level, node=c, path=path, line=line_no)
                 frame.anchor_scope = scope
                 frame.anchor_section = parent.anchor_section if container else id
@@ -2622,13 +2691,14 @@ class _Parser:
         code_spec: str,
         unit_ids: str,
         line_no: int,
+        change_ids: str = "",
     ) -> None:
         """Opens a list-item frame under a ``-LST`` container frame (SOM §11.2);
         the heading *id* is read by :meth:`_item_identity`."""
         n, stored_id = self._item_identity(list_node, id)
         self._open_item(
             level, container.path, list_node, n, stored_id, title, code_spec,
-            unit_ids, line_no, True,
+            unit_ids, line_no, True, change_ids,
         )
 
     def _item_identity(
@@ -2659,6 +2729,7 @@ class _Parser:
         code_spec: str,
         unit_ids: str,
         line_no: int,
+        change_ids: str = "",
     ) -> None:
         for root in self.codec.model.roots:
             seg = root.section_id or root.type
@@ -2677,6 +2748,9 @@ class _Parser:
                 # SOM §11.2: ``units`` is staged exactly like codeSpec.
                 if unit_ids:
                     self.units[seg] = unit_ids
+                # SOM §11.2: ``changes`` is staged exactly like units.
+                if change_ids:
+                    self.changes[seg] = change_ids
                 frame = _Frame(level=level, node=tree.root, path=seg,
                                line=line_no)
                 frame.anchor_section = seg
@@ -2716,6 +2790,7 @@ class _Parser:
         unit_ids: str,
         line_no: int,
         push: bool,
+        change_ids: str = "",
     ) -> str:
         """Opens a list item, with its frame when *push* is set, and returns
         its path. *n* is the anonymous heading number (also the path number);
@@ -2743,6 +2818,9 @@ class _Parser:
         # SOM §11.2: ``units`` is staged exactly like codeSpec.
         if unit_ids:
             self.units[item_path] = unit_ids
+        # SOM §11.2: ``changes`` is staged exactly like units.
+        if change_ids:
+            self.changes[item_path] = change_ids
         if push:
             self._stack.append(
                 _Frame(

@@ -78,6 +78,7 @@ def prefill(
     name: Optional[str] = None,
     pairs: Optional[Iterable[str]] = None,
     date: Optional[str] = None,
+    changes: Any = None,
 ) -> SpecPrefillResult:
     """Fills the pairs of *root_type* (a root's type name or section id) that
     hold nothing yet from the Blueprint, once, at the start of a Phase 3
@@ -90,7 +91,39 @@ def prefill(
     second run writes nothing. The document's front matter is left empty for
     the agent. When the set has no document of the root, it is created as
     *name* (default: the root's type name) and added to the set once it holds
-    a value. *pairs* keeps those pairs (by section id) only."""
+    a value. *pairs* keeps those pairs (by section id) only.
+
+    *changes* (a ``SpecChangeContext``, a release in work, SOM §11.9.3
+    *Release change marks*): the fill runs on the release's view of the set,
+    and what it writes into an existing document is written as release
+    change marks of the context's items (``SpecChangeWriter.adopt``); a
+    document it creates is written plain, its root getting the items in its
+    heading change ids."""
+    if changes is not None:
+        from .release.spec_change_marks import SpecChangeWriter, spec_release_views
+
+        befores, views = spec_release_views(doc_set)
+        r = prefill(views, root_type, name=name, pairs=pairs, date=date)
+        if r.created:
+            target = SpecDocument()
+            SpecChangeWriter(target, changes, model=doc_set.model).adopt(
+                r.document, view=SpecDocument()
+            )
+            doc_set.put(r.name, target)
+        else:
+            target = doc_set.get(r.name)
+            SpecChangeWriter(target, changes, model=doc_set.model).adopt(
+                r.document, view=befores[r.name], renamed=r.derived.renamed
+            )
+        return SpecPrefillResult(
+            document=target,
+            name=r.name,
+            created=r.created,
+            filled_pairs=r.filled_pairs,
+            skipped_pairs=r.skipped_pairs,
+            derived=r.derived,
+            findings=validate_document(doc_set.model, target),
+        )
     scope = set(pairs) if pairs is not None else None
     bp_root = doc_set.blueprint_root
     bp_name = None if bp_root is None else doc_set.name_of(bp_root)

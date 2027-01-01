@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from enum import Enum
-from typing import NamedTuple, Optional
+from typing import Any, NamedTuple, Optional
 
 from .spec_document import SpecDocument
 from .spec_model import (
@@ -121,6 +121,24 @@ class SpecValidationCode(Enum):
     #: (:data:`K_SPEC_STANDARD_EMITTERS`: ``openapi``, ``jsonschema``, ``icu``,
     #: ``asyncapi``, ``markdown``).
     UNIT_EMITTER_UNKNOWN = "unitEmitterUnknown"
+    #: A section's heading change ids (SOM §11.2 ``changes``, the YAML
+    #: ``changes:`` key of SOM §12.3) are not a list of change items — an
+    #: empty item, an item with a space, an item that is neither
+    #: ``CHI-ITEM-<n>`` nor ``<version>:CHI-ITEM-<n>`` — or name one item
+    #: twice (SOM §11.9.5). That each names an item of the release is the
+    #: ``PRM``'s check (``release_checks``, ``prmUnnamedChange``).
+    CHANGES_MALFORMED = "changesMalformed"
+    #: A change-item token ``{#…}`` (SOM §11.9.3, a release change mark) with
+    #: no insert, delete or substitute mark — and its attribution token —
+    #: directly before it (SOM §11.9.5). Only a token naming a change item is
+    #: read as one: ``{#n1}`` is the reading notation's id attribute.
+    CHANGE_TOKEN_WITHOUT_MARK = "changeTokenWithoutMark"
+    #: A change-item token that does not read as a comma-separated list of
+    #: items: empty, an empty item, or a space (SOM §11.9.5).
+    CHANGE_TOKEN_MALFORMED = "changeTokenMalformed"
+    #: An item of a change-item token that is neither ``CHI-ITEM-<n>`` nor
+    #: ``<version>:CHI-ITEM-<n>`` (SOM §11.9.5).
+    CHANGE_ITEM_INVALID = "changeItemInvalid"
 
     # The link checks of one document (:func:`validate_links`,
     # `tom_specs_model_rules.md` §9.7). A stored derived value its sources do
@@ -174,6 +192,34 @@ class SpecValidationCode(Enum):
     #: cannot be marked exactly (a difference inside fenced code, SOM
     #: §11.9.3); it is left as it was, for the agent.
     UNMARKABLE = "unmarkable"
+
+    # Embedded content (SOM §11.3 rule 7, phase 11): an embedded member's YAML
+    # parsed and checked against its schema as DocSpecs checks it
+    # (`check_embedded_stored`). The finding's `line` is the line in the
+    # stored YAML text.
+
+    #: The member holds no value, or (rendition text kept from a Markdown
+    #: section) text that is not one fenced ``yaml`` block.
+    EMBEDDED_MISSING = "embeddedMissing"
+    #: The YAML does not parse, or a map key is not a string.
+    EMBEDDED_PARSE = "embeddedParse"
+    #: One schema error, with its JSON path (``$[1].provider: …``); also a
+    #: top level that does not fit the member's ``shape``.
+    EMBEDDED_SCHEMA = "embeddedSchema"
+    #: A ``shape: list`` value with an ``itemKey``: an entry without the key,
+    #: or a key value that repeats (reported at the repeat).
+    EMBEDDED_DUPLICATE_KEY = "embeddedDuplicateKey"
+    #: The schema the member names is neither a readable path nor a known
+    #: ``$id``, or a schema it ``$ref``s is not found. The rest still
+    #: validates.
+    EMBEDDED_SCHEMA_NOT_FOUND = "embeddedSchemaNotFound"
+    #: The schema uses a keyword the runtime's checker does not support; the
+    #: rest of the schema is still checked.
+    EMBEDDED_SCHEMA_UNSUPPORTED = "embeddedSchemaUnsupported"
+    #: A warning, the one of :func:`validate_document`
+    #: (:attr:`SpecValidationError.is_warning`): the YAML holds comments,
+    #: which the canonical writing drops.
+    EMBEDDED_COMMENTS = "embeddedComments"
     #: A value's prose names a section that does not exist (phase 12): a
     #: same-document reference ``[ID]``, or a bare section id of a registry the
     #: document reaches (``INEN-INTE-UC-12``), that names no section of the
@@ -209,6 +255,16 @@ class SpecValidationError:
     path: str
     code: SpecValidationCode
     message: str
+    #: The line in the stored YAML text of an embedded member's finding
+    #: (phase 11); ``None`` otherwise.
+    line: Optional[int] = None
+
+    @property
+    def is_warning(self) -> bool:
+        """Whether the finding is a warning rather than an error: only
+        ``embeddedComments`` is. A warning does not make a document
+        invalid."""
+        return self.code == SpecValidationCode.EMBEDDED_COMMENTS
 
     def __str__(self) -> str:
         return f"[{self.code.value}] {self.path}: {self.message}"
@@ -222,13 +278,35 @@ def _dangling(path: str) -> SpecValidationError:
     )
 
 
-def validate_document(model: SpecModel, doc: SpecDocument) -> list[SpecValidationError]:
-    """Validates *doc* against *model*. Returns an empty list when the document
-    is valid; otherwise one :class:`SpecValidationError` per problem, in a stable
-    order: the ten phases of SOM §9 (content paths, forms, lists, ``@OneOf``
-    cases, references, stated counts, derived values, generation units, then
-    the link checks of :func:`validate_links` as phases 9 and 10), then the
-    review-annotation findings."""
+def validate_document(
+    model: SpecModel, stored: SpecDocument, *, schemas: Any = None
+) -> list[SpecValidationError]:
+    """Validates *stored* against *model*. Returns an empty list when the
+    document is valid; otherwise one :class:`SpecValidationError` per problem,
+    in a stable order: the ten phases of SOM §9 (content paths, forms, lists,
+    ``@OneOf`` cases, references, stated counts, derived values, generation
+    units, then the link checks of :func:`validate_links` as phases 9 and
+    10), the embedded members as phase 11, then the review-annotation findings
+    and the heading change ids. A document whose findings are all warnings
+    (:attr:`SpecValidationError.is_warning`) is valid.
+
+    *schemas* finds the JSON Schemas of embedded members (SOM §11.3 rule 7);
+    by default the copies bundled with the runtime.
+
+    A document of a release in work is checked as the release has it so far
+    (``SpecChangeWriter.release_view``): its release change marks (SOM
+    §11.9.3) are the release's own values — no review decides them, a round
+    end only removes them — so phases 1–10 read them accepted. Review marks
+    stay pending as before. The embedded members (phase 11: checked as
+    written, SOM §11.3), the review annotations and the heading change ids
+    are checked on the document as stored."""
+    from .release.spec_change_marks import SpecChangeWriter
+
+    doc = (
+        SpecChangeWriter.release_view(stored, model=model, schemas=schemas)
+        if _holds_release_change_marks(stored)
+        else stored
+    )
     refl = SpecReflection(model)
     errors: list[SpecValidationError] = []
 
@@ -448,6 +526,11 @@ def validate_document(model: SpecModel, doc: SpecDocument) -> list[SpecValidatio
 
     errors.extend(validate_links(model, doc))
 
+    # 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
+    # leaf, in path order, parsed and checked against its schema as DocSpecs
+    # checks it.
+    errors.extend(_validate_embedded(model, refl, stored, schemas))
+
     # 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
     # bare id of a registry the document reaches that names no section of it.
     errors.extend(_validate_prose_references(refl, doc))
@@ -463,9 +546,93 @@ def validate_document(model: SpecModel, doc: SpecDocument) -> list[SpecValidatio
     # Lazy import: spec_review_annotations imports this module.
     from .spec_review_annotations import SpecReviewAnnotations
 
-    errors.extend(SpecReviewAnnotations(doc).validate())
+    errors.extend(SpecReviewAnnotations(stored).validate())
+
+    # And the heading change ids (SOM §11.2 ``changes``, SOM §11.9.5
+    # ``changesMalformed``), in path order.
+    errors.extend(_validate_changes(stored))
 
     return errors
+
+
+def _validate_changes(doc: SpecDocument) -> list[SpecValidationError]:
+    """One ``changesMalformed`` per section whose heading change ids are not
+    a list of distinct change items (``K_CHANGE_ITEM_PATTERN``), naming the
+    first problem."""
+    from .release.spec_change_items import changes_problem
+
+    out: list[SpecValidationError] = []
+    for path in sorted(doc.changes_paths):
+        items = doc.changes(path) or []
+        problem = changes_problem(items)
+        if problem is None:
+            continue
+        out.append(
+            SpecValidationError(
+                path=path,
+                code=SpecValidationCode.CHANGES_MALFORMED,
+                message=f'heading change ids "{",".join(items)}": {problem}',
+            )
+        )
+    return out
+
+
+def _holds_release_change_marks(doc: SpecDocument) -> bool:
+    """Whether a value of *doc* (content, form field or headline) holds a
+    release change mark."""
+    from .spec_review_annotations import has_release_change_marks
+
+    for p in doc.content_paths:
+        if has_release_change_marks(doc.content(p) or ""):
+            return True
+    for p in doc.form_paths:
+        for f in doc.form_field_names(p):
+            if has_release_change_marks(doc.form_field(p, f) or ""):
+                return True
+    for p in doc.headline_paths:
+        if has_release_change_marks(doc.headline(p) or ""):
+            return True
+    return False
+
+
+def _validate_embedded(
+    model: SpecModel, refl: SpecReflection, doc: SpecDocument, schemas: Any
+) -> list[SpecValidationError]:
+    """Phase 11: the findings of every filled embedded content leaf of
+    *doc*."""
+    from .spec_embedded import (
+        SpecEmbeddedContent,
+        check_embedded_stored,
+        spec_embedded_section_id,
+    )
+    from .spec_json_schema import SpecSchemaResolver
+
+    out: list[SpecValidationError] = []
+    resolver = schemas
+    for path in sorted(doc.content_paths):
+        res = refl.resolve(path)
+        if res is None or res.kind != SpecNodeKind.CONTENT:
+            continue
+        definition = SpecEmbeddedContent.of_field(res.field)
+        if definition is None:
+            continue
+        if resolver is None:
+            resolver = SpecSchemaResolver()
+        for f in check_embedded_stored(
+            doc.content(path) or "",
+            definition,
+            resolver=resolver,
+            section_id=spec_embedded_section_id(model, doc, path),
+        ):
+            out.append(
+                SpecValidationError(
+                    path=path,
+                    code=SpecValidationCode(f.code),
+                    message=f.message,
+                    line=f.line,
+                )
+            )
+    return out
 
 
 def _case_constant(token: str) -> str:
