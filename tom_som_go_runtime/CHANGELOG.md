@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+- The document-level release tools, ported from the Dart reference
+  (tom_specs 14_rcy3), on document sets given to them:
+  - `CompareSpecVersions` and `SpecDiffOf` (Dart `specDiff`): the semantic
+    diff of two versions and of two document sets by document path.
+  - `MergeThreeWay` on the review merge engine (list items and sections
+    added, removed and moved, embedded YAML by key, conflicts as `X-<n>`
+    blocks) and `SplitIntoFragments`.
+  - `RoundEnd` with the `change-report/1.0` report and the release change
+    marks removed, `BaseToReleaseReport`, `SpecPlanningWrites`;
+    `ReadSpecChangeReport` and `SectionHistory`; `ReleaseReport`.
+  - `TakeIn` (qualified items `1.4.1:CHI-ITEM-2`, the overlap with an impact
+    set), `TakeInFlowsForward`; `Replay`, `OweReplay`, `OwedReplayStates`.
+  - `CreateReleaseFolder`, `ApplyChangeSetOps`, `Consolidate`,
+    `ReleaseMinorLine`, and the shared `CompareReleaseVersions` /
+    `ReleaseVersionBump`.
+  - `ImpactSet` with its size measure; `MajorBaseline` and the clarification
+    merge (`ClarificationWorklist`, `TestMappingsOfBacklinks`,
+    `CheckClarifications`); `SyncCheck` with `SharedSectionsOf`,
+    `ResolveSharedSection`, `SharedSectionValues`, `SectionExtract`.
+  - `ReleaseViewFeatures`, `ReleaseView` (`SpecReleaseViewResult`, Dart
+    `SpecReleaseView`), `ReleaseNotes`, `SpecTraceOf` (Dart `specTrace`),
+    `CodeSpecsIrDocument`; `SpecCriteria`.
+  - `(*SpecSyncReport).ToOrderedJSON()`: the report with its keys in the
+    Dart order; `SpecReleaseChangeMark.ToJSON()`.
+- The conformance suite replays the sixteen release-tool tables
+  (`diff_cases.json` to `defect_criteria_cases.json`), each writing
+  `golden/<table>/go.log`, equal byte for byte to `dart.log`.
+
 - A set rendition's pair note for an element the other document lacks reads
   `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The document set's `crossReferenceDangling`, as the Dart runtime has it: a

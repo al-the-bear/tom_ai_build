@@ -1380,7 +1380,12 @@ func (c *mergeCanonicalPaths) pathOf(canonical string) (string, bool) {
 		if !ok {
 			continue
 		}
-		if rest := strings.Join(segs[k:], "/"); rest != "" {
+		rest := strings.Join(segs[k:], "/")
+		// An item below it the document lacks: no path.
+		if strings.Contains(rest, "#") {
+			return "", false
+		}
+		if rest != "" {
 			return item + "/" + rest, true
 		}
 		return item, true
@@ -1615,7 +1620,9 @@ func mergeAsInsertion(value string, members []string) string {
 }
 
 // mergeCopyItem copies item from of src, with everything under it, to item to
-// of dst; its text values as insertions attributed to members.
+// of dst: its text values as insertions attributed to members, or as they
+// stand when members is nil (a three-way merge takes a side's item as
+// written).
 func mergeCopyItem(src *SpecDocument, from string, dst *SpecDocument, to string, members []string,
 	refl *SpecReflection) error {
 	moved := map[string]string{from: to}
@@ -1656,7 +1663,7 @@ func mergeCopyItem(src *SpecDocument, from string, dst *SpecDocument, to string,
 			continue
 		}
 		value := src.ContentOr(p)
-		if mergeIsText(refl, p, "") {
+		if members != nil && mergeIsText(refl, p, "") {
 			value = mergeAsInsertion(value, members)
 		}
 		// An embedded member's YAML is kept canonical when it still reads
@@ -1673,7 +1680,7 @@ func mergeCopyItem(src *SpecDocument, from string, dst *SpecDocument, to string,
 		}
 		for _, f := range src.FormFieldNames(p) {
 			value := src.FormFieldOr(p, f)
-			if mergeIsText(refl, p, f) {
+			if members != nil && mergeIsText(refl, p, f) {
 				value = mergeAsInsertion(value, members)
 			}
 			dst.SetFormField(remap(p), f, value)
