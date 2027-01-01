@@ -49,7 +49,11 @@ golden byte-for-byte and matches every behavioural case:
     and release change marks (``release_mark_cases.json``,
     ``change_write_cases.json``): the runners ``tests/embedded_case_runner.py``,
     ``tests/release_case_runner.py`` and ``tests/change_mark_case_runner.py``,
-    each writing ``golden/<area>/python.log`` byte-equal to ``dart.log``.
+    each writing ``golden/<area>/python.log`` byte-equal to ``dart.log``;
+  * the document-level release tools (``tom_specs_release_cycles.md``), one
+    runner each, ``tests/<table>_case_runner.py`` over
+    ``<table>_cases.json``: release_folder, round_end, section_history, diff, impact_set, release_report, change_set, three_way_merge, take_in, replay, sync_check, consolidate, major_baseline, clarification, release_views, defect_criteria —
+    each log ``golden/<table>/python.log`` byte-equal to ``dart.log``.
 
 Run with: ``python3 tests/conformance_runner.py``. Exit code 0 == all green.
 """
@@ -78,6 +82,22 @@ from change_mark_case_runner import (  # noqa: E402
 )
 from embedded_case_runner import run_embedded_tier  # noqa: E402
 from release_case_runner import run_release_tier  # noqa: E402
+from release_folder_case_runner import run_release_folder_tier  # noqa: E402
+from round_end_case_runner import run_round_end_tier  # noqa: E402
+from section_history_case_runner import run_section_history_tier  # noqa: E402
+from diff_case_runner import run_diff_tier  # noqa: E402
+from impact_set_case_runner import run_impact_set_tier  # noqa: E402
+from release_report_case_runner import run_release_report_tier  # noqa: E402
+from change_set_case_runner import run_change_set_tier  # noqa: E402
+from three_way_merge_case_runner import run_three_way_merge_tier  # noqa: E402
+from take_in_case_runner import run_take_in_tier  # noqa: E402
+from replay_case_runner import run_replay_tier  # noqa: E402
+from sync_check_case_runner import run_sync_check_tier  # noqa: E402
+from consolidate_case_runner import run_consolidate_tier  # noqa: E402
+from major_baseline_case_runner import run_major_baseline_tier  # noqa: E402
+from clarification_case_runner import run_clarification_tier  # noqa: E402
+from release_views_case_runner import run_release_views_tier  # noqa: E402
+from defect_criteria_case_runner import run_defect_criteria_tier  # noqa: E402
 
 from tom_som_runtime import (  # noqa: E402
     SpecDocumentStrip,
@@ -1238,6 +1258,102 @@ def test_release_change_marks() -> None:
     ``dart.log``."""
     run_change_marks_tier(_check)
 
+
+def test_release_folder() -> None:
+    """The release-tools tier of the release folder (release_folder_cases.json): every case against its
+    ``expect`` and ``golden/release_folder/python.log`` byte-equal to ``dart.log``
+    (``tests/release_folder_case_runner.py``)."""
+    run_release_folder_tier(_check)
+
+def test_round_end() -> None:
+    """The release-tools tier of the round end and its change report (round_end_cases.json): every case against its
+    ``expect`` and ``golden/round_end/python.log`` byte-equal to ``dart.log``
+    (``tests/round_end_case_runner.py``)."""
+    run_round_end_tier(_check)
+
+def test_section_history() -> None:
+    """The release-tools tier of a section's history over round reports (section_history_cases.json): every case against its
+    ``expect`` and ``golden/section_history/python.log`` byte-equal to ``dart.log``
+    (``tests/section_history_case_runner.py``)."""
+    run_section_history_tier(_check)
+
+def test_diff() -> None:
+    """The release-tools tier of the semantic diff (diff_cases.json): every case against its
+    ``expect`` and ``golden/diff/python.log`` byte-equal to ``dart.log``
+    (``tests/diff_case_runner.py``)."""
+    run_diff_tier(_check)
+
+def test_impact_set() -> None:
+    """The release-tools tier of the impact set and its size (impact_set_cases.json): every case against its
+    ``expect`` and ``golden/impact_set/python.log`` byte-equal to ``dart.log``
+    (``tests/impact_set_case_runner.py``)."""
+    run_impact_set_tier(_check)
+
+def test_release_report() -> None:
+    """The release-tools tier of the release's change report (release_report_cases.json): every case against its
+    ``expect`` and ``golden/release_report/python.log`` byte-equal to ``dart.log``
+    (``tests/release_report_case_runner.py``)."""
+    run_release_report_tier(_check)
+
+def test_change_set() -> None:
+    """The release-tools tier of the change set's operations (change_set_cases.json): every case against its
+    ``expect`` and ``golden/change_set/python.log`` byte-equal to ``dart.log``
+    (``tests/change_set_case_runner.py``)."""
+    run_change_set_tier(_check)
+
+def test_three_way_merge() -> None:
+    """The release-tools tier of the three-way merge and its split into fragments (three_way_merge_cases.json): every case against its
+    ``expect`` and ``golden/three_way_merge/python.log`` byte-equal to ``dart.log``
+    (``tests/three_way_merge_case_runner.py``)."""
+    run_three_way_merge_tier(_check)
+
+def test_take_in() -> None:
+    """The release-tools tier of a take-in of another line's release (take_in_cases.json): every case against its
+    ``expect`` and ``golden/take_in/python.log`` byte-equal to ``dart.log``
+    (``tests/take_in_case_runner.py``)."""
+    run_take_in_tier(_check)
+
+def test_replay() -> None:
+    """The release-tools tier of the replay and the owed replays (replay_cases.json): every case against its
+    ``expect`` and ``golden/replay/python.log`` byte-equal to ``dart.log``
+    (``tests/replay_case_runner.py``)."""
+    run_replay_tier(_check)
+
+def test_sync_check() -> None:
+    """The release-tools tier of the cross-product sync check (sync_check_cases.json): every case against its
+    ``expect`` and ``golden/sync_check/python.log`` byte-equal to ``dart.log``
+    (``tests/sync_check_case_runner.py``)."""
+    run_sync_check_tier(_check)
+
+def test_consolidate() -> None:
+    """The release-tools tier of the consolidation of a major (consolidate_cases.json): every case against its
+    ``expect`` and ``golden/consolidate/python.log`` byte-equal to ``dart.log``
+    (``tests/consolidate_case_runner.py``)."""
+    run_consolidate_tier(_check)
+
+def test_major_baseline() -> None:
+    """The release-tools tier of the major baseline (major_baseline_cases.json): every case against its
+    ``expect`` and ``golden/major_baseline/python.log`` byte-equal to ``dart.log``
+    (``tests/major_baseline_case_runner.py``)."""
+    run_major_baseline_tier(_check)
+
+def test_clarification() -> None:
+    """The release-tools tier of the clarification merge (clarification_cases.json): every case against its
+    ``expect`` and ``golden/clarification/python.log`` byte-equal to ``dart.log``
+    (``tests/clarification_case_runner.py``)."""
+    run_clarification_tier(_check)
+
+def test_release_views() -> None:
+    """The release-tools tier of the release views, notes and trace (release_views_cases.json): every case against its
+    ``expect`` and ``golden/release_views/python.log`` byte-equal to ``dart.log``
+    (``tests/release_views_case_runner.py``)."""
+    run_release_views_tier(_check)
+
+def test_defect_criteria() -> None:
+    """The release-tools tier of the defect tools' criteria (defect_criteria_cases.json): every case against its
+    ``expect`` and ``golden/defect_criteria/python.log`` byte-equal to ``dart.log``
+    (``tests/defect_criteria_case_runner.py``)."""
+    run_defect_criteria_tier(_check)
 
 def test_notation() -> None:
     """The reading notation (``notation_cases.json``): each text value scanned
@@ -4414,6 +4530,22 @@ def main() -> int:
     test_rendition_schema_tier()
     test_release()
     test_release_change_marks()
+    test_release_folder()
+    test_round_end()
+    test_section_history()
+    test_diff()
+    test_impact_set()
+    test_release_report()
+    test_change_set()
+    test_three_way_merge()
+    test_take_in()
+    test_replay()
+    test_sync_check()
+    test_consolidate()
+    test_major_baseline()
+    test_clarification()
+    test_release_views()
+    test_defect_criteria()
 
     total = _passed + len(_failed)
     if _failed:

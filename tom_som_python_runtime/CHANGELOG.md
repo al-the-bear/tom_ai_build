@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- The document-level release tools (`tom_specs_release_cycles.md`), as the
+  Dart and TypeScript runtimes have them, in `tom_som_runtime.release`:
+  `compare_spec_versions` and `spec_diff` (the semantic diff of two document
+  sets by document path, `spec_diff_markdown`); `merge_three_way` and
+  `split_into_fragments` on the review merge engine; `round_end` (the round
+  change report, `change-report/1.0` with its embedded YAML section, then the
+  release change marks removed), `base_to_release_report`, `section_history`
+  and `release_report`; `take_in` (marks naming qualified items, the overlap
+  with an impact set); `create_release_folder`, `impact_set` (with its size
+  measure), `apply_change_set_ops`; `replay`, `owe_replay`,
+  `owed_replay_states`; `sync_check` and the shared-section helpers;
+  `consolidate` and `release_minor_line`; `major_baseline` and the
+  clarification merge; `release_view_features`, `release_view`,
+  `release_notes`, `spec_trace`; `spec_criteria`. `release_registry_ids`
+  answers its groups in declared order. Runners for the sixteen corpus
+  tables (`diff`, `three_way_merge`, `round_end`, `section_history`,
+  `take_in`, `release_folder`, `impact_set`, `release_report`, `change_set`,
+  `replay`, `sync_check`, `consolidate`, `major_baseline`, `clarification`,
+  `release_views`, `defect_criteria`); each Python log equals the Dart
+  reference (tom_specs 14_rcy3).
 - The bundled schemas gain `todo` 1.4 and `dependency-change` 1.4 (the todo
   id pattern written without a regex lookahead), and the model names
   dependency-change 1.4 for a release's dependency changes (tom_specs

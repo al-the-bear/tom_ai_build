@@ -182,12 +182,14 @@ def _js(v: Any) -> str:
     return "null" if v is None else str(v)
 
 
-def release_registry_ids(model: Any, documents: Iterable[Any]) -> dict[str, set[str]]:
+def release_registry_ids(model: Any, documents: Iterable[Any]) -> dict[str, dict[str, None]]:
     """The ids the list entries of *documents* declare, by the section id of
     their element class (``FPE``, ``FRE``, ``STAGE``, …): each entry's stored
-    id, else its positional one, in list order (lists sorted by path)."""
+    id, else its positional one, in list order (lists sorted by path). Each
+    group is an insertion-ordered set (the keys of a ``dict``), as the
+    reference's ``Set`` iterates."""
     refl = SpecReflection(model)
-    ids: dict[str, set[str]] = {}
+    ids: dict[str, dict[str, None]] = {}
     for d in documents:
         for list_path in sorted(d.list_paths):
             list_res = refl.resolve(list_path)
@@ -204,10 +206,11 @@ def release_registry_ids(model: Any, documents: Iterable[Any]) -> dict[str, set[
                 )
                 if section_id is None or section_id == "":
                     continue
-                ids.setdefault(section_id, set()).add(
+                ids.setdefault(section_id, {}).setdefault(
                     effective_list_item_section_id(
                         d.item_section_id(item), pattern, i + 1, stem
-                    )
+                    ),
+                    None,
                 )
     return ids
 
@@ -384,7 +387,7 @@ class _Checks:
         self.r = r
         self.at_gate = at_gate
         self.out: list[SpecReleaseFinding] = []
-        self._declared: Optional[dict[str, set[str]]] = None
+        self._declared: Optional[dict[str, dict[str, None]]] = None
 
     @property
     def doc(self) -> str:
@@ -428,7 +431,7 @@ class _Checks:
         return [(n, self.r.set.get(n)) for n in self.r.set.names if n != self.r.prm_name]
 
     @property
-    def declared(self) -> dict[str, set[str]]:
+    def declared(self) -> dict[str, dict[str, None]]:
         if self._declared is None:
             self._declared = release_registry_ids(
                 self.r.set.model, [d for _, d in self.spec_documents]

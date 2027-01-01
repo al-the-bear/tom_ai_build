@@ -109,6 +109,22 @@ editable routes and how to pin.
 | `release.spec_release` | The release document `PRM` read with its Solution Blueprint (`tom_specs_model_rules.md` §2.7): `SpecRelease.read(doc_set)` answers typed views of the release (`SpecReleasePart`, with `taken_in`, `replays` and `owed_replays`), its change set (`SpecChangeItem`, `SpecDefectDetail`), providers, dependency changes (`SpecDependencyChange`, from the embedded `DEPCH` member), synchronization points, impact set and delivery record. |
 | `release.spec_release_checks` | The checks of a release: `release_checks(doc_set, at_gate=...)` (references resolve, categories fit the kind by `K_RELEASE_CATEGORY_TABLE`, a category C feature not blocked, every heading change id names an item of the change set or a qualified taken-in item, a category F item complete at a gate, delivered only when the delivery record's conditions hold) and `release_line_findings` (versions unique, bases released, one release in work per line); findings `SpecReleaseFinding`. |
 | `release.spec_change_marks` | The write path of a release in work (SOM §11.9.3 *Release change marks*, SOM §11.2 `changes`): `SpecChangeContext` (the change items, author and time a write is attributed to), `SpecChangeWriter` (values marked against their round original, structure recorded in the heading change ids, `release_view` / `adopt` for whole operations), `spec_change_mode` / `spec_release_of_prm` (whether a release marks its writes), `SpecChangeRefusal`. |
+| `release.spec_version_compare` | Two versions of one document compared value by value (`compare_spec_versions`): content, form fields, headlines, `codeSpec`, `units`, list items matched by section id (`item`, `itemId`, `order`), embedded values by entry (`diff_embedded_values`); `SpecCompareView` reads each text as the release has it or raw. |
+| `release.spec_diff` | The semantic diff of two document sets by document path (`spec_diff`, `spec_diff_markdown`): fragments assembled first, changes `added`, `removed`, `moved`, `changed` with a word-level text diff, embedded values by key, the marks modes `accept` / `reject` / `keep`, a subtree; refused `fromDocuments` / `toDocuments` (`SpecDiffRefusal`). |
+| `release.spec_three_way_merge` | The three-way merge of two versions against their common base on the review merge engine (`merge_three_way`): added, removed and moved list items and sections, embedded YAML merged by key, conflicts as `X-<n>` blocks, items both added under one id taken beside ours (`SpecThreeWayRename`); `split_into_fragments` writes the merge back into its fragments. |
+| `release.spec_round_end` | The end of a review round (`round_end`): the round change report's data and its `change-report/1.0` DocSpecs Markdown with the embedded YAML section (`1.2` with planning writes), then every release change mark removed while reviewers' proposals stay; `base_to_release_report` for a whole release; `SpecRoundEndRefusal`. |
+| `release.spec_section_history` | One section's history over a release's round reports (`section_history`; `SpecChangeReport.read` reads a report back). |
+| `release.spec_release_report` | A release's change report (`release_report`): the round reports in order, the base-to-release report, the completeness check (`escapedChange`) and the `change-report/1.1` index. |
+| `release.spec_take_in` | Another line's released release taken into a release in work (`take_in`): the three-way merge written as change marks naming qualified items (`1.4.1:CHI-ITEM-2`), the overlap with an impact set (`SpecTakeInOverlap`); `SpecTakeInRefusal`. |
+| `release.spec_release_folder` | A new release folder's documents (`create_release_folder`): the base's documents carried over, the `PRM` started; `compare_release_versions`, `release_version_bump`; `SpecReleaseFolderRefusal`. |
+| `release.spec_impact_set` | The impact set of a release (`impact_set`) from the impact walk and the verdicts, with its size measure, the tests map (`read_impact_tests_map`) and the evaluation (`impact_evaluation_markdown`); `code_specs_ir_document`. |
+| `release.spec_change_set` | The change set's operations on the `PRM` (`apply_change_set_ops`: add, remove, move, confirm items; `SpecChangeSetError`). |
+| `release.spec_replay` | A released release's change items replayed onto another line (`replay`), a replay owed (`owe_replay`) and the owed replays' states (`owed_replay_states`); `SpecReplayRefusalCode`. |
+| `release.spec_sync_check` | The cross-product check over shared sections (`sync_check`, one `SpecSyncVerdict` per section): `shared_sections_of`, `resolve_shared_section`, `shared_section_values`, `section_extract`, `align_extract`. |
+| `release.spec_consolidate` | A major's releases consolidated (`consolidate`: delivered and not delivered items, open dependency changes, `SpecConsolidationFindingCode` findings); `release_minor_line`. |
+| `release.spec_major_baseline` | The history reset of a new major (`major_baseline`: the baseline revision entry per document, `SpecBaselineStatus`, `SpecMajorBaselineRefusalCode`; `revision_list_path`, `spec_item_id_of`, `release_major_of`, `baseline_entry_id`) and the clarification merge (`clarification_worklist`, `test_mappings_of_backlinks`, `check_clarifications` with `SpecClarificationFindingCode`, `SpecClarificationOutcome`). |
+| `release.spec_release_views` | What the documents say for a release (`release_view_features`, `release_view` with `SpecReleaseViewLater`, `SpecReleaseViewState`), its notes (`release_notes`) and the trace of a change item or a section (`spec_trace`, `SpecTraceState`). |
+| `release.spec_defect_tools` | The criteria and examples of a release's documents the defect checks map to tests (`spec_criteria`, `SpecCriterion`, `K_CRITERION_LISTS`). |
 | `spec_schema_validation` | `validate_spec_document` — the DocSpecs schema tier over a document's Markdown rendition. |
 | `som_facade` | Editing-facade base types (`SomNode`, `SomScalar`, `SomList`) for the generated `tom_som_python_v0`. |
 
@@ -186,6 +202,16 @@ of `release_check_cases.json` (`tests/release_case_runner.py`) and of
 `UPDATE_CHANGE_MARKS=1` rewrite them) and checking it byte for byte against
 the committed file and against `dart.log`. Each runner also runs alone
 (`python3 tests/embedded_case_runner.py`).
+
+The document-level release tools have one runner each,
+`tests/<table>_case_runner.py` over `corpus/<table>_cases.json`, writing
+`golden/<table>/python.log` byte-equal to `dart.log`: `diff`,
+`three_way_merge`, `round_end`, `section_history`, `take_in`,
+`release_folder`, `impact_set`, `release_report`, `change_set`, `replay`,
+`sync_check`, `consolidate`, `major_baseline`, `clarification`,
+`release_views` and `defect_criteria` (`UPDATE_<TABLE>=1`, e.g.
+`UPDATE_DIFF=1`, rewrites one; `UPDATE_CORPUS=1` every one but
+`release_folder`).
 
 ### Writing in a release
 
