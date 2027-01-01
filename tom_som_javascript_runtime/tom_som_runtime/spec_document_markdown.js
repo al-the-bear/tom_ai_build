@@ -148,6 +148,11 @@ class SpecMarkdownResult {
      *  comment. Staged whenever present (absent means the default).
      *  @type {Object<string, string>} */
     this.units = {};
+    /** Stored heading change ids (SOM §11.2): path → the comma-joined list of
+     *  change items parsed from the `changes="…"` key in the heading comment,
+     *  as written. Staged whenever present.
+     *  @type {Object<string, string>} */
+    this.changes = {};
     /** Every rejected block, in source order.
      *  @type {SpecMarkdownRejection[]} */
     this.rejections = [];
@@ -743,6 +748,33 @@ class SpecDocumentMarkdown {
     return (v !== undefined ? v : '').trim();
   }
   /**
+   * Extracts the `changes="…"` value — the heading change ids of a release
+   * (SOM §11.2) — from a heading-comment key=value region, with the quoting
+   * rules of {@link unitsOf}. Returns the empty string when the region
+   * carries no `changes` key. The value is returned as written; whether it
+   * is a list of change items is the validator's (`changesMalformed`).
+   *
+   * @returns {string}
+   */
+  static changesOf(region) {
+    if (region === null || region === undefined) return '';
+    const m = SpecDocumentMarkdown._changesPattern.exec(region);
+    if (m === null) return '';
+    const v = m[1] !== undefined ? m[1] : m[2] !== undefined ? m[2] : m[3];
+    return (v !== undefined ? v : '').trim();
+  }
+
+  /** Whether the value at `path` is an embedded member (SOM §11.3 rule 7). */
+  _isEmbedded(path) {
+    if (this._embedded === undefined) this._embedded = new Map();
+    let known = this._embedded.get(path);
+    if (known === undefined) {
+      known = require('./spec_embedded').specEmbeddedContentAt(this.model, path) !== null;
+      this._embedded.set(path, known);
+    }
+    return known;
+  }
+  /**
    * Emit-side value normalisation (SOM §11.3): blank lines inside a value are
    * kept as written; trim leading/trailing blank lines, escape heading-like lines outside
    * fences. Throws an {@link Error} for an unterminated fence.
@@ -1142,7 +1174,8 @@ class SpecDocumentMarkdown {
     const units = this.document.units(path);
     return (
       (codeSpec !== null && codeSpec !== undefined && codeSpec !== '') ||
-      (units !== null && units !== undefined && units !== '')
+      (units !== null && units !== undefined && units !== '') ||
+      this.document.changes(path) !== null
     );
   }
 
@@ -1180,6 +1213,7 @@ class SpecDocumentMarkdown {
     if (_under(this._sorted('content', doc.contentPaths), itemPath).length > 0) return false;
     if (_under(this._sorted('lists', doc.listPaths), itemPath).length > 0) return false;
     if (_under(this._sorted('units', doc.unitsPaths), itemPath).length > 0) return false;
+    if (_under(this._sorted('changes', doc.changesPaths), itemPath).length > 0) return false;
     if (_under(this._sorted('forms', doc.formPaths), itemPath).some((k) => k !== formPath)) {
       return false;
     }
@@ -1250,6 +1284,7 @@ class SpecDocumentMarkdown {
         _under(this._sorted('content', doc.contentPaths), itemPath).length > 0 ||
         _under(this._sorted('lists', doc.listPaths), itemPath).length > 0 ||
         _under(this._sorted('units', doc.unitsPaths), itemPath).length > 0 ||
+        _under(this._sorted('changes', doc.changesPaths), itemPath).length > 0 ||
         _under(this._sorted('headlines', doc.headlinePaths), itemPath).length > 0 ||
         _under(this._sorted('forms', doc.formPaths), itemPath).some((k) => k !== refPath) ||
         this._hasKeys(itemPath) ||
@@ -1517,6 +1552,21 @@ class SpecDocumentMarkdown {
       targets.get(root.sectionId !== null ? root.sectionId : root.type) ??
       targets.get(root.type);
     return anchors !== undefined && anchors.has(anchor);
+  }
+
+  /**
+   * Whether the set holds `root` but its rendition lacks `anchor`: the
+   * element is not there. False without {@link linkTargets}.
+   *
+   * @internal
+   */
+  _lacksTarget(root, anchor) {
+    const targets = this.linkTargets;
+    if (targets === null) return false;
+    const anchors =
+      targets.get(root.sectionId !== null ? root.sectionId : root.type) ??
+      targets.get(root.type);
+    return anchors !== undefined && !anchors.has(anchor);
   }
 
   _classBySectionId(sectionId) {
@@ -1849,6 +1899,9 @@ class SpecDocumentMarkdown {
     if (units !== null && units !== undefined && units !== '') {
       code += ` units="${units}"`;
     }
+    // SOM §11.2: the heading change ids follow codeSpec and units.
+    const changeIds = this.document.changes(path);
+    if (changeIds !== null) code += ` changes="${changeIds.join(',')}"`;
     // A heading is one line: a stored headline's line breaks travel as `<br>`.
     // Reading view (DI-3): the section id as an HTML anchor after the id
     // comment and its keys, so `#<ID>` links jump in every viewer.
@@ -1902,6 +1955,11 @@ class SpecDocumentMarkdown {
    * {@link Error} for an unterminated fence.
    */
   _prepareValue(value, path) {
+    // An embedded member's YAML is the one fenced `yaml` block of its section
+    // (SOM §11.3 rule 7), passed through verbatim.
+    if (this._isEmbedded(path)) {
+      value = require('./spec_embedded').embeddedYamlFence(value);
+    }
     let collapsed = value.replace(/^\n+/, '');
     collapsed = collapsed.replace(/\n+$/, '');
     const fence = new MarkdownFenceTracker();
@@ -1968,11 +2026,16 @@ class SpecDocumentMarkdown {
   parse(text) {
     const p = new _Parser(this);
     p.run(text.split('\n'));
-    // Every Markdown value is staged in its canonical form, a resolved
-    // reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown inside
-    // a value*).
+    // An embedded member stores the inner text of its one fenced `yaml`
+    // block; text that is not one such block is kept as written (SOM §11.3
+    // rule 7), for the validators to report.
     for (const path of Object.keys(p.content)) {
-      if (specValueIsMarkdown(this._reflection, path)) {
+      if (this._isEmbedded(path)) {
+        p.content[path] = require('./spec_embedded').embeddedTextOfRendition(p.content[path]);
+      } else if (specValueIsMarkdown(this._reflection, path)) {
+        // Every Markdown value is staged in its canonical form, a resolved
+        // reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown
+        // inside a value*).
         p.content[path] = specNormalizeValueMarkdown(p.content[path]);
       }
     }
@@ -1990,6 +2053,7 @@ class SpecDocumentMarkdown {
     result.headlines = p.headlines;
     result.codeSpecs = p.codeSpecs;
     result.units = p.units;
+    result.changes = p.changes;
     result.rejections = p.rejections;
     result.rootPrefixes = p.rootPrefixes;
     result.keptContent = p.keptContent;
@@ -2010,6 +2074,9 @@ SpecDocumentMarkdown._codeSpecPattern = /codeSpec=(?:"([^"]*)"|'([^']*)'|([^,\s>
 // The `units=` value inside the meta region (SOM §11.2): the same quoting, the
 // key at the start of the region or after whitespace.
 SpecDocumentMarkdown._unitsPattern = /(?:^|\s)units=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))/;
+// The `changes=` value inside the meta region (SOM §11.2): the quoting of
+// `units=`.
+SpecDocumentMarkdown._changesPattern = /(?:^|\s)changes=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))/;
 SpecDocumentMarkdown.docspecComment = /^<!--\s*docspec:.*-->\s*$/;
 /** Matches the readable header line of a stripped rendition (SOM §11.1). */
 SpecDocumentMarkdown.readableComment = /^<!--\s*readable:.*-->$/;
@@ -2293,6 +2360,9 @@ class _Parser {
   // Stored generation units staged during the parse (SOM §11.2): staged
   // exactly like codeSpec.
   units = {};
+  // Stored heading change ids staged during the parse (SOM §11.2): staged
+  // exactly like units.
+  changes = {};
   rejections = [];
   rootPrefixes = new Set();
   keptContent = {};
@@ -2564,6 +2634,7 @@ class _Parser {
     const id = m[1];
     const codeSpec = SpecDocumentMarkdown.codeSpecOf(m[2]);
     const unitIds = SpecDocumentMarkdown.unitsOf(m[2]);
+    const changeIds = SpecDocumentMarkdown.changesOf(m[2]);
     // Reading view (DI-3): an anchor equal to the section id after the id
     // comment, or to its qualified form (SOM §11.2), is the renderer's, not
     // part of the title.
@@ -2584,7 +2655,7 @@ class _Parser {
     const title = titleWith(id);
 
     if (this._stack.length === 0) {
-      this._openRoot(level, id, title, codeSpec, unitIds, lineNo);
+      this._openRoot(level, id, title, codeSpec, unitIds, lineNo, changeIds);
       return;
     }
 
@@ -2626,6 +2697,7 @@ class _Parser {
       );
       this._openItemHeading(
         level, parent, pNode, id, titleWith(anchor), codeSpec, unitIds, lineNo,
+        changeIds,
       );
       const last = this._stack[this._stack.length - 1];
       last.anchorScope = scope;
@@ -2662,6 +2734,10 @@ class _Parser {
         // SOM §11.2: `units` is staged exactly like codeSpec.
         if (unitIds) {
           this.units[path] = unitIds;
+        }
+        // SOM §11.2: `changes` is staged exactly like units.
+        if (changeIds) {
+          this.changes[path] = changeIds;
         }
         const frame = new _Frame(level, c, path, lineNo);
         frame.anchorScope = scope;
@@ -2700,11 +2776,12 @@ class _Parser {
     codeSpec,
     unitIds,
     lineNo,
+    changeIds = '',
   ) {
     const [n, storedId] = this._itemIdentity(listNode, id);
     this._openItem(
       level, container.path, listNode, n, storedId, title, codeSpec, unitIds,
-      lineNo,
+      lineNo, true, changeIds,
     );
   }
 
@@ -2737,6 +2814,7 @@ class _Parser {
     codeSpec,
     unitIds,
     lineNo,
+    changeIds = '',
   ) {
     for (const root of this.codec.model.roots) {
       const seg = root.sectionId || root.type;
@@ -2755,6 +2833,10 @@ class _Parser {
         // SOM §11.2: `units` is staged exactly like codeSpec.
         if (unitIds) {
           this.units[seg] = unitIds;
+        }
+        // SOM §11.2: `changes` is staged exactly like units.
+        if (changeIds) {
+          this.changes[seg] = changeIds;
         }
         const frame = new _Frame(level, tree.root, seg, lineNo);
         frame.anchorSection = seg;
@@ -2794,6 +2876,7 @@ class _Parser {
     unitIds,
     lineNo,
     push = true,
+    changeIds = '',
   ) {
     let state = this.lists.get(listPath);
     if (!state) {
@@ -2819,6 +2902,10 @@ class _Parser {
     // SOM §11.2: `units` is staged exactly like codeSpec.
     if (unitIds) {
       this.units[itemPath] = unitIds;
+    }
+    // SOM §11.2: `changes` is staged exactly like units.
+    if (changeIds) {
+      this.changes[itemPath] = changeIds;
     }
     if (storedId !== null) {
       state.ids[itemPath] = storedId;

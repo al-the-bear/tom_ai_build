@@ -355,7 +355,7 @@ than as a red suite.
 | [tom_spec_engine_scripting](../tom_spec_engine_scripting) | The scripting plane this package re-exports: the scopes, the registry, search and the `doc_*` / `file_*` / `script_*` tools |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The generic SOM runtime — document memory model, reflection, validator |
 | [tom_som_dart_v0](../tom_som_dart_v0) | The generated typed Dart facade over it |
-| [tom_specs_clitool](../tom_specs_clitool) | The generator that produces both, plus the model validator and citation gates |
+| [tom_specs_clitool](../tom_specs_clitool) | The generator that produces both, plus the model validator |
 | [tom_d4rt](../../d4rt/tom_d4rt) | The sandboxed Dart interpreter every script runs on |
 | [tom_brain_memory](../../modules_brain/tom_brain_memory) | The store behind the memory plane — and the owner of the vector-runtime precondition |
 

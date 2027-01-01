@@ -2726,13 +2726,34 @@ def _all_items(doc: SpecDocument) -> list[str]:
     return out
 
 
-def rename_id(doc_set: SpecDocumentSet, from_: str, to: str) -> list[SpecRenameChange]:
+def rename_id(
+    doc_set: SpecDocumentSet, from_: str, to: str, *, changes: Any = None
+) -> list[SpecRenameChange]:
     """Renames the section id *from_* to *to* in every document of *doc_set*
     at once (DP-part-cleanup-2): the list element carrying it, and every value
     naming it as a whole token (references, comma-separated lists, the texts
     link rows are extracted from). Refused, nothing changed, when an element
     of any document already carries *to*. Returns the changes, in document and
-    path order."""
+    path order.
+
+    *changes* (a ``SpecChangeContext``, a release in work, SOM §11.9.3): the
+    rename runs on the release's view of each document and every value it
+    changes is written as release change marks of the context's items; the
+    renamed element keeps its heading change ids and gets the items."""
+    if changes is not None:
+        from .release.spec_change_marks import SpecChangeWriter, spec_release_views
+
+        befores, views = spec_release_views(doc_set)
+        result = rename_id(views, from_, to)
+        seen: list[str] = []
+        for x in result:
+            if x.document not in seen:
+                seen.append(x.document)
+        for name in seen:
+            SpecChangeWriter(doc_set.get(name), changes, model=doc_set.model).adopt(
+                views.get(name), view=befores[name]
+            )
+        return result
     c = SpecSetCheck(doc_set)
     holders = []
     for name in doc_set.names:
@@ -2764,7 +2785,12 @@ def rename_id(doc_set: SpecDocumentSet, from_: str, to: str) -> list[SpecRenameC
             v = doc.content(p) or ""
             if not token.search(v):
                 continue
-            n = replace(v)
+            replaced = replace(v)
+            # An embedded member's YAML is kept canonical (SOM §11.3 rule 7).
+            from .spec_embedded import embedded_canonical_text
+
+            canonical = embedded_canonical_text(doc_set.model, p, replaced)
+            n = canonical if canonical is not None else replaced
             doc.set_content(p, n)
             changes.append(
                 SpecRenameChange(document=name, path=p, kind="value", old_value=v, new_value=n)

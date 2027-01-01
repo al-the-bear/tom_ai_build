@@ -1,9 +1,9 @@
 """The JSON Schemas of embedded sections (SOM §11.3 rule 7): where a schema is
 found (:class:`SpecSchemaResolver`) and a checker of the keywords the bundled
 schemas use (:class:`SpecJsonSchemaChecker`) — a port of
-``tom_som_dart_runtime/lib/src/spec_json_schema.dart`` (the DocSpecs side; the
-canonical writing's schema view belongs to the SOM embedded API, which this
-plane does not carry yet), so the conformance cases decide both.
+``tom_som_dart_runtime/lib/src/spec_json_schema.dart``, with the view of a
+schema the canonical writing reads (:class:`SpecSchemaView`), so the
+conformance cases decide both.
 
 No dependency: the checker is hand-written. A schema is read with
 :func:`json.loads`, so every JSON object is a ``dict`` in the order written and
@@ -18,9 +18,9 @@ the order written.
 of a schema is simply another ``$id``: it is resolved like any other, and
 found when an override folder or the bundled copies hold it.
 
-**Bundled copies.** The Dart and TypeScript runtimes ship copies of the
-published schemas; this plane ships none, so :attr:`SpecSchemaResolver.bundled`
-is empty unless the caller passes a map.
+**Bundled copies.** The runtime ships copies of the published schemas
+(:data:`~tom_som_runtime.spec_bundled_schemas.SPEC_BUNDLED_JSON_SCHEMAS`), the
+default of :attr:`SpecSchemaResolver.bundled`; a caller may pass its own map.
 
 **Patterns.** ``pattern`` is an ECMAScript regular expression read in Unicode
 mode; this port reads it with :mod:`re` after translating the constructs whose
@@ -37,6 +37,8 @@ import re
 from typing import Any, Optional
 from urllib.parse import unquote, urljoin, urlsplit
 from urllib.request import pathname2url, url2pathname
+
+from .spec_bundled_schemas import SPEC_BUNDLED_JSON_SCHEMAS
 
 
 # ---------------------------------------------------------------------------
@@ -108,7 +110,8 @@ class SpecSchemaResolver:
           ``<dir>/<id>/<version>/<id>.schema.json`` — the ``$id``'s last three
           path segments name the file (:meth:`override_relative_path`), and the
           file matches only when its own ``$id`` is the one asked for;
-       2. in the bundled copies (:attr:`bundled`), by ``$id``.
+       2. in the bundled copies (:attr:`bundled`, by default
+          :data:`SPEC_BUNDLED_JSON_SCHEMAS`), by ``$id``.
 
        A ``file:`` URI is read from its file.
     2. **A path** is read relative to :attr:`base_dir` (the DocSpecs schema
@@ -129,9 +132,16 @@ class SpecSchemaResolver:
         #: The folder a relative schema path is read from; ``None`` reads it
         #: from the current folder.
         self.base_dir = base_dir
-        #: The bundled copies, ``$id`` → JSON text. This plane ships none.
-        self.bundled: dict[str, str] = dict(bundled or {})
+        #: The bundled copies, ``$id`` → JSON text.
+        self.bundled: dict[str, str] = (
+            SPEC_BUNDLED_JSON_SCHEMAS if bundled is None else dict(bundled)
+        )
         self._cache: dict[str, Optional[SpecResolvedSchema]] = {}
+
+    @staticmethod
+    def bundled_ids() -> list[str]:
+        """The ``$id``\ s of the bundled copies."""
+        return list(SPEC_BUNDLED_JSON_SCHEMAS)
 
     @staticmethod
     def is_schema_id(value: str) -> bool:
@@ -958,6 +968,128 @@ def _dart_string(v: Any) -> str:
     if isinstance(v, int):
         return str(v)
     return json_text(v)
+
+
+# ---------------------------------------------------------------------------
+# The schema view of the canonical writing
+# ---------------------------------------------------------------------------
+
+#: The ``contentMediaType`` of a prose string (TD-20): a string field whose
+#: schema declares it takes release change marks inside an embedded value
+#: (SOM §11.9.3).
+K_SPEC_PROSE_MEDIA_TYPE = "text/markdown"
+
+
+class SpecSchemaView:
+    """The view of a schema the canonical writing reads (SOM §11.3 rule 7):
+    the order a schema declares its ``properties`` in, and the schema of a key
+    or a list item. A view holds every schema that applies at a place — the
+    one there, the targets of its ``$ref``\ s and the members of its
+    ``allOf`` — so the properties a ``$ref``'d schema declares come first,
+    then those of the ``allOf`` members, then the schema's own."""
+
+    def __init__(self, checker: "SpecJsonSchemaChecker", locs: list) -> None:
+        self._checker = checker
+        self._locs = locs
+
+    @staticmethod
+    def of(
+        resolver: SpecSchemaResolver, root: SpecResolvedSchema, name: str
+    ) -> "SpecSchemaView":
+        """The view of the whole of *root* (found by the ``schema`` value
+        *name*)."""
+        checker = SpecJsonSchemaChecker(resolver)
+        res = checker._resource(root, name)
+        return SpecSchemaView(checker, [_Loc(res, res.root, "")])
+
+    def _expanded(self) -> list:
+        """Every schema applying at this view: each location, then its
+        ``$ref`` target (unfolded the same way), then its ``allOf``
+        members."""
+        out: list = []
+        seen: set = set()
+
+        def add(loc: "_Loc", depth: int) -> None:
+            if depth > 32:
+                return
+            node = loc.node
+            if not isinstance(node, dict):
+                return
+            key = f"{loc.res.uri}#{loc.pointer}"
+            if key in seen:
+                return
+            seen.add(key)
+            ref = node.get("$ref")
+            if isinstance(ref, str):
+                target = self._checker._resolve_ref(loc.res, ref)
+                if target is not None:
+                    add(target, depth + 1)
+                if loc.res.draft07:
+                    return
+            all_of = node.get("allOf")
+            if isinstance(all_of, list):
+                for i, member in enumerate(all_of):
+                    add(loc.at("allOf", all_of).at(str(i), member), depth + 1)
+            out.append(loc)
+
+        for loc in self._locs:
+            add(loc, 0)
+        return out
+
+    @property
+    def property_order(self) -> list[str]:
+        """The property names the schemas declare, in declaration order: a
+        ``$ref``'d schema's first, then the ``allOf`` members', then the
+        schema's own; each once."""
+        out: list[str] = []
+        seen: set = set()
+        for loc in self._expanded():
+            properties = loc.node.get("properties")
+            if not isinstance(properties, dict):
+                continue
+            for key in properties:
+                if key not in seen:
+                    seen.add(key)
+                    out.append(key)
+        return out
+
+    def child(self, key: str) -> Optional["SpecSchemaView"]:
+        """The view of the value under *key*; ``None`` when no schema declares
+        it."""
+        locs = []
+        for loc in self._expanded():
+            properties = loc.node.get("properties")
+            if isinstance(properties, dict) and key in properties:
+                locs.append(loc.at("properties", properties).at(key, properties[key]))
+        return None if not locs else SpecSchemaView(self._checker, locs)
+
+    @property
+    def content_media_type(self) -> Optional[str]:
+        """The ``contentMediaType`` the schemas declare here (the first one);
+        ``None`` when none does. A string whose schema declares
+        ``text/markdown`` is prose: it takes release change marks (SOM
+        §11.9.3, *Embedded values*; :data:`K_SPEC_PROSE_MEDIA_TYPE`)."""
+        for loc in self._expanded():
+            v = loc.node.get("contentMediaType")
+            if isinstance(v, str):
+                return v
+        return None
+
+    @property
+    def is_prose(self) -> bool:
+        """Whether the schemas declare this place prose."""
+        return self.content_media_type == K_SPEC_PROSE_MEDIA_TYPE
+
+    @property
+    def items(self) -> Optional["SpecSchemaView"]:
+        """The view of a list item; ``None`` when no schema declares
+        ``items``."""
+        locs = []
+        for loc in self._expanded():
+            items = loc.node.get("items")
+            if isinstance(items, dict):
+                locs.append(loc.at("items", items))
+        return None if not locs else SpecSchemaView(self._checker, locs)
 
 
 _PLAIN_SEGMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*\Z")

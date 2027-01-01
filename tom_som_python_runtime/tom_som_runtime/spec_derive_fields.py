@@ -98,6 +98,8 @@ def derive_fields(
     propose_unbacked_rows: bool = True,
     baseline: Optional[SpecDocument] = None,
     scope: Optional[Iterable[str]] = None,
+    read_proposed: Optional[bool] = None,
+    changes: Any = None,
 ) -> SpecDeriveResult:
     """Recomputes the derived places of *doc* (`tom_specs_model_rules.md`
     §9.7) in three steps, each reading the result of the one before:
@@ -129,17 +131,63 @@ def derive_fields(
     the document that holds them).
 
     *scope* (paths): only places at or below one of them are written, the
-    derived numbers included; a derivation outside stays as it is."""
+    derived numbers included; a derivation outside stays as it is.
+
+    *read_proposed* (default *marked*): values holding pending review marks
+    are read with the marks accepted, as proposed, else with them rejected.
+
+    *changes* (a ``SpecChangeContext``, a release in work, SOM §11.9.3
+    *Release change marks*): the derivation runs plain on the release's view
+    of the document (``SpecChangeWriter.release_view``), reading the review
+    marks still pending as proposed, and every change is written as release
+    change marks of the context's items (``SpecChangeWriter.adopt``);
+    *marked*, *author* and *at* then do not apply to the marks (*at* still
+    dates generated ids). A place that follows the revision history — derived
+    by a lookup with ``newest`` — is written plain instead."""
     target = doc
     if dry_run:
         target = SpecDocument()
         target.load_json(doc.to_json())
+    if changes is not None:
+        from .release.spec_change_marks import SpecChangeWriter
+
+        writer = SpecChangeWriter(target, changes, model=model)
+        before = SpecChangeWriter.release_view(target, model=model)
+        view = SpecDocument()
+        view.load_json(before.to_json())
+        r = derive_fields(
+            model,
+            view,
+            marked=False,
+            read_proposed=True,
+            at=at,
+            propose_unbacked_rows=propose_unbacked_rows,
+            baseline=baseline,
+            scope=scope,
+        )
+        # A place that follows the revision history is written plain: the
+        # revision entry it follows is the change of record.
+        history = SpecLinkValidator(model, view, read_proposed=True).run().history_places
+        for c in r.changes:
+            if c.field is None or f"{c.path}#{c.field}" not in history:
+                continue
+            value = view.form_field(c.path, c.field) or ""
+            target.set_form_field(c.path, c.field, value)
+            before.set_form_field(c.path, c.field, value)
+        if r.changes or r.renamed:
+            writer.adopt(view, view=before, renamed=r.renamed)
+        return SpecDeriveResult(
+            document=target, changes=r.changes, unresolved=r.unresolved, renamed=r.renamed
+        )
     d = _Deriver(model, target, marked, author, at)
+    d.read_proposed = marked if read_proposed is None else read_proposed
     d.propose_unbacked_rows = propose_unbacked_rows
     d.scope = None if scope is None else list(scope)
     if baseline is not None and not propose_unbacked_rows:
         d.baseline_values = (
-            SpecLinkValidator(model, baseline, read_proposed=marked).run().derived_values
+            SpecLinkValidator(model, baseline, read_proposed=d.read_proposed)
+            .run()
+            .derived_values
         )
     d.run()
     renamed = d.renumber()
@@ -170,6 +218,8 @@ class _Deriver:
         self.model = model
         self.doc = doc
         self.marked = marked
+        #: Whether values holding pending marks are read as proposed.
+        self.read_proposed = marked
         self.author = author
         self.at = at
         self.changes: list[SpecDeriveChange] = []
@@ -196,7 +246,7 @@ class _Deriver:
         return SpecLinkValidator(
             self.model,
             self.doc,
-            read_proposed=self.marked,
+            read_proposed=self.read_proposed,
             propose_unbacked_rows=self.propose_unbacked_rows,
             baseline_values=self.baseline_values,
         ).run()
@@ -249,7 +299,7 @@ class _Deriver:
                 self._add_unresolved(e)
 
         # Step 3: counts, products, ranks.
-        for n in spec_derived_numbers(self.model, self.doc, read_proposed=self.marked):
+        for n in spec_derived_numbers(self.model, self.doc, read_proposed=self.read_proposed):
             if not self._in_scope(n.path):
                 continue
             self._write(3, n.path, n.field, n.value)
@@ -342,7 +392,12 @@ class _Deriver:
         is not proposed again)."""
         current = self._get(path, field)
         if not self.marked:
-            if current.strip() == value.strip():
+            reading = (
+                apply_inline_marks_text(current, accept=True)
+                if self.read_proposed
+                else current
+            )
+            if reading.strip() == value.strip():
                 return
             self._set_plain(path, field, value)
         else:

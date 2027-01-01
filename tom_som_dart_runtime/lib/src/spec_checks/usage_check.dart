@@ -414,6 +414,25 @@ class _UsageCheck {
     ).hasMatch(text);
   }
 
+  /// Whether glossary [term] names [phrase]: both read alike — case folded,
+  /// hyphens and other punctuation taken as word breaks, runs of spaces
+  /// collapsed — so `Long-running task` names `long running task`; whole
+  /// words only, a plural (`s`, `es`) counts.
+  static bool _termNames(String term, String phrase) {
+    final p = _normalised(phrase);
+    if (p.isEmpty) return false;
+    return RegExp(
+      '(?:^| )${RegExp.escape(p)}(?:e?s)?(?: |\$)',
+    ).hasMatch(_normalised(term));
+  }
+
+  /// [text] case folded, every run of characters that are no letter or digit
+  /// read as one space, trimmed.
+  static String _normalised(String text) => text
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
+      .trim();
+
   // --- the kinds -------------------------------------------------------------
 
   void _externalSystems() {
@@ -631,9 +650,7 @@ class _UsageCheck {
       }
       final spoken = _words(name);
       if (glossary.isNotEmpty &&
-          !glossary.any(
-            (t) => _namesPhrase(t, spoken) || _namesPhrase(t, name),
-          )) {
+          !glossary.any((t) => _termNames(t, spoken) || _termNames(t, name))) {
         _warn(
           'entityWithoutGlossaryEntry',
           e,
@@ -659,7 +676,7 @@ class _UsageCheck {
           n.replaceAll(RegExp(r'\s*\([^)]*\)'), '').trim(),
         },
       }..remove('');
-      if (glossary.any((t) => names.any((n) => _namesPhrase(t, n)))) continue;
+      if (glossary.any((t) => names.any((n) => _termNames(t, n)))) continue;
       _warn(
         'actorWithoutGlossaryEntry',
         a,
@@ -670,14 +687,16 @@ class _UsageCheck {
 
   List<String>? _glossary;
 
-  /// The glossary's terms: each entry's term, acronym and headline.
+  /// The glossary's terms: each entry's headline, term and acronym, each
+  /// matched on its own (so no phrase spans two of them).
   List<String> _glossaryTerms() => _glossary ??= [
     for (final g in _of('GLENT'))
-      [
+      for (final t in [
         g.item.headline,
         _field(g, 'content', 'term'),
         _field(g, 'content', 'acronym'),
-      ].where((t) => t.isNotEmpty).join(' | '),
+      ])
+        if (t.isNotEmpty) t,
   ];
 
   /// A camel-case name as words: `UserAccount` → `user account`.

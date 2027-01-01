@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+- The usage check (`checkUsage`): a glossary term names an entity's name, its
+  name as words or an actor when both are read alike — case folded, hyphens
+  and other punctuation taken as word breaks, runs of spaces collapsed — so
+  `Long-running task` names `LongRunningTask`; an entry's headline, term and
+  acronym are each matched on their own (tom_specs checksplit13b).
+- The interface extract (`sectionExtract`) drops only the trailing items a
+  list does not keep: an item before the section stays, empty, so an item of
+  a scalar list keeps the position its path names. `alignExtract` places the
+  item of an extract taken before that back at its position by its section
+  id; the dependency check aligns a body with it before comparing, so such a
+  body no longer reports a `depBodyDrift` nobody made (tom_specs
+  checksplit14).
+
+## 1.42.0
+
+- A set rendition's pair note for an element the other document of the set
+  lacks (its rendition has no such anchor) reads `Held only here, not in
+  <ROOT>` instead of `Also in <ROOT> <id>, held there`: it names no copy
+  there, linked or plain (SOM §11.11; tom_specs specauthz3).
+
+## 1.41.0
+
+- The candidates sync (`planCandidatesSync`): a feature a release in work
+  has in its scope (its delivery record lists it with another status than
+  `Not in this release`) is no candidate; its candidate is cancelled with
+  the note *it is in the scope of `<release>`, in work*. A deferred item that
+  names the feature of the register it is (`DFSCP.feature`, tom_specs_model
+  1.31.0) gives no candidate of its own while the feature is one: the
+  feature's candidate carries its text and dependency changes; delivered or
+  in work, it follows the feature; a `feature` naming no feature of the
+  register is the finding `unknownFeature` (tom_specs specauthz2).
+
 ## 1.40.0
 
 - The authorization cross-check reads a document set

@@ -301,6 +301,17 @@ class SpecDocumentMarkdown {
     return anchors != null && anchors.contains(anchor);
   }
 
+  /// Whether [root] is a document of the set ([linkTargets]) whose rendition
+  /// lacks [anchor]: the element is not there, so a note saying it is would
+  /// be false. Without [linkTargets], or with [root] not in the set, nothing
+  /// is known and this is false.
+  bool _lacksTarget(SpecRoot root, String anchor) {
+    final targets = linkTargets;
+    if (targets == null) return false;
+    final anchors = targets[root.sectionId ?? root.type] ?? targets[root.type];
+    return anchors != null && !anchors.contains(anchor);
+  }
+
   /// Whether the generated parts (SOM §11.12) are written at their sections;
   /// a stripped rendition dropping `derived` turns it off. The parser removes
   /// them either way.

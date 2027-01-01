@@ -26,6 +26,7 @@ from .spec_document import SpecDocument
 from .spec_model import SpecModel
 from .spec_reflection import SpecReflection
 from .spec_validator import SpecValidationCode, SpecValidationError
+from .release.spec_change_items import K_CHANGE_ITEM_PATTERN
 
 
 class SpecReviewAnnotationKind(Enum):
@@ -234,6 +235,11 @@ class SpecReviewAnnotation:
     #: When a question's team answer was last changed (SOM §11.9.10): the
     #: time in ``**Answer (<time>):**``, or ``None``.
     answer_changed_at: Optional[str] = None
+    #: Whether a mark is a release change mark (SOM §11.9.3): an insert,
+    #: delete or substitute mark followed by a change-item token.
+    release_change: bool = False
+    #: A release change mark's change items, as its token names them.
+    change_items: tuple[str, ...] = ()
 
     @property
     def open(self) -> bool:
@@ -330,7 +336,7 @@ class SpecReviewAnnotation:
             }
         assert self.mark_kind is not None
         out = {
-            "kind": "mark",
+            "kind": "change" if self.release_change else "mark",
             "path": self.path,
             "field": self.field,
             "line": self.line,
@@ -339,6 +345,8 @@ class SpecReviewAnnotation:
             "newText": self.new_text,
             "comment": self.comment,
         }
+        if self.release_change:
+            out["changeItems"] = list(self.change_items)
         if self.changed_at is not None:
             out["changedAt"] = self.changed_at
         if team:
@@ -471,6 +479,11 @@ class SpecMarkEntry:
     change_id: Optional[str] = None
     #: When the mark was last changed (SOM §11.9.10), or ``None``.
     changed_at: Optional[str] = None
+    #: Whether the mark is a release change mark (SOM §11.9.3): never
+    #: decided in a review.
+    release_change: bool = False
+    #: A release change mark's change items, as its token names them.
+    change_items: tuple[str, ...] = ()
 
     def to_json(self, team: bool = False) -> dict[str, Any]:
         """The canonical JSON form the conformance corpus pins; *team* adds
@@ -489,6 +502,9 @@ class SpecMarkEntry:
             "markup": self.markup,
             "context": self.context,
         }
+        if self.release_change:
+            out["kind"] = "change"
+            out["changeItems"] = list(self.change_items)
         if self.quoted_change is not None:
             out["quotedChange"] = dict(self.quoted_change)
         if self.comment_id is not None:
@@ -602,17 +618,69 @@ class SpecMarkReport:
     #: The conflicts ``remove_all_annotations`` applied, in document order;
     #: ``None`` for the mark operations, which do not touch conflicts.
     conflicts: Optional[tuple[SpecConflictOutcome, ...]] = None
+    #: What was refused, in document order (a write a binding refused).
+    refused: tuple["SpecMarkRefusal", ...] = ()
+    #: The marks a decision left as they are (release change marks).
+    skipped: tuple["SpecMarkSkip", ...] = ()
 
     def to_json(self, team: bool = False) -> dict[str, Any]:
         """The canonical JSON form; *team* adds the applied ``conflicts`` of
-        a removal (SOM §11.9.8)."""
+        a removal (SOM §11.9.8); ``refused`` and ``skipped`` are written only
+        when not empty."""
         out: dict[str, Any] = {
             "applied": [a.to_json() for a in self.applied],
             "malformed": [m.to_json() for m in self.malformed],
         }
         if team and self.conflicts is not None:
             out["conflicts"] = [c.to_json() for c in self.conflicts]
+        if self.refused:
+            out["refused"] = [r.to_json() for r in self.refused]
+        if self.skipped:
+            out["skipped"] = [x.to_json() for x in self.skipped]
         return out
+
+
+@dataclass(frozen=True)
+class SpecMarkSkip:
+    """A mark a decision left as it is, and why: a release change mark
+    (``changeMark``, SOM §11.9.3), which a review never decides."""
+
+    id: str
+    path: str
+    field: Optional[str]
+    line: int
+    mark_kind: SpecMarkKind
+    change_items: tuple[str, ...]
+    markup: str
+    reason: str = "changeMark"
+
+    def to_json(self) -> dict[str, Any]:
+        """The canonical JSON form."""
+        return {
+            "id": self.id,
+            "path": self.path,
+            "field": self.field,
+            "line": self.line,
+            "markKind": self.mark_kind.value,
+            "changeItems": list(self.change_items),
+            "markup": self.markup,
+            "reason": self.reason,
+        }
+
+
+@dataclass(frozen=True)
+class SpecMarkRefusal:
+    """The decisions on one value refused: an embedded member whose decided
+    text does not read or does not pass its schema
+    (``SpecEmbeddedBinding``)."""
+
+    path: str
+    code: str
+    message: str
+
+    def to_json(self) -> dict[str, Any]:
+        """The canonical JSON form."""
+        return {"path": self.path, "code": self.code, "message": self.message}
 
 
 class SpecReviewAnnotationError(Exception):
@@ -929,10 +997,20 @@ class _Mark:
     text_trail: bool = False
     new_lead: bool = False
     new_trail: bool = False
+    #: The offset right after the attribution token (``body_end`` when the
+    #: mark has none); a change-item token follows it.
+    attr_end: int = -1
+    #: Whether the mark is a release change mark (SOM §11.9.3): a change
+    #: mark followed by a change-item token ``{#…}``.
+    release: bool = False
+    #: A release change mark's change items, as its token names them.
+    change_items: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.body_end < 0:
             self.body_end = self.end
+        if self.attr_end < 0:
+            self.attr_end = self.end
 
 
 @dataclass(frozen=True)
@@ -1062,6 +1140,9 @@ class _Parsed:
         #: Malformed inline marks as (value line, issue code): ``unclosed``,
         #: ``nested``, ``noArrow``.
         self.mark_issues: list[tuple[int, str]] = []
+        #: The change-item token findings (SOM §11.9.5) as (validation code,
+        #: message).
+        self.token_issues: list[tuple[SpecValidationCode, str]] = []
 
 
 def _lstrip(s: str) -> str:
@@ -1548,6 +1629,26 @@ def _scan_segment(p: _Parsed, seg: str, base: int, line_of: Callable[[int], int]
             close = seg.find("}", i + 2)
             i = i + 2 if close < 0 else close + 1
             continue
+        if c == "{" and seg.startswith("{#", i):
+            # A change-item token no change mark precedes directly (a mark's
+            # own token is read with the mark, below). `{#…}` is also the
+            # reading notation's id attribute (`::: {#n1}`): only a token
+            # naming a change item is read as one.
+            line_end = seg.find("\n", i)
+            close = seg.find("}", i + 2)
+            if close >= 0 and (line_end < 0 or close < line_end):
+                inside = seg[i + 2:close]
+                if "CHI-ITEM" in inside:
+                    p.token_issues.append((
+                        SpecValidationCode.CHANGE_TOKEN_WITHOUT_MARK,
+                        f"line {line_of(base + i)}: the change-item token "
+                        f'"{{#{inside}}}" does not follow an insert, delete or '
+                        "substitute mark directly (SOM §11.9.3)",
+                    ))
+                    i = close + 1
+                    continue
+            i += 2
+            continue
         if c != "{" or i + 3 > length:
             i += 1
             continue
@@ -1639,9 +1740,76 @@ def _scan_segment(p: _Parsed, seg: str, base: int, line_of: Callable[[int], int]
                     new_trail=_ws_edge(new_raw, False),
                 )
             )
-        if len(p.marks) > before and seg.startswith("{@", end):
-            end = _attach_token(p, seg, end, base, p.marks[-1])
+        if len(p.marks) > before:
+            mk = p.marks[-1]
+            if seg.startswith("{@", end):
+                end = _attach_token(p, seg, end, base, mk)
+            mk.attr_end = base + end
+            if _is_change_mark(mk.kind) and seg.startswith("{#", end):
+                end = _attach_change_token(p, seg, end, base, mk)
         i = end
+
+
+def _attach_change_token(p: _Parsed, seg: str, at: int, base: int, m: _Mark) -> int:
+    """Reads the change-item token ``{#…}`` at *at* (SOM §11.9.3) into *m*,
+    which it directly follows (after its attribution token), and returns the
+    segment offset after it. The token makes *m* a release change mark and is
+    part of it — its markup, its decision. A token that breaks the grammar
+    (SOM §11.9.5) still makes the mark one and is a finding."""
+    line_end = seg.find("\n", at)
+    close = seg.find("}", at + 2)
+    if close < 0 or (line_end >= 0 and close > line_end):
+        p.token_issues.append((
+            SpecValidationCode.CHANGE_TOKEN_MALFORMED,
+            f'line {m.line}: the change-item token "{{#" is not closed on its line '
+            "(SOM §11.9.3)",
+        ))
+        return at
+    inside = seg[at + 2:close]
+    m.release = True
+    problem = change_token_problem(inside)
+    if problem is not None:
+        p.token_issues.append((
+            SpecValidationCode.CHANGE_TOKEN_MALFORMED,
+            f'line {m.line}: the change-item token "{{#{inside}}}" is not a '
+            f"comma-separated list of items: {problem} (SOM §11.9.5)",
+        ))
+    else:
+        m.change_items = tuple(inside.split(","))
+        for item in m.change_items:
+            if K_CHANGE_ITEM_PATTERN.match(item) is None:
+                p.token_issues.append((
+                    SpecValidationCode.CHANGE_ITEM_INVALID,
+                    f'line {m.line}: item "{item}" of the change-item token is '
+                    "neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n> (SOM §11.9.5)",
+                ))
+    m.end = base + close + 1
+    return close + 1
+
+
+_ANY_SPACE = re.compile(r"\s")
+
+
+def change_token_problem(inside: str) -> Optional[str]:
+    """Why the inside of a change-item token (between ``{#`` and ``}``) does
+    not read as a comma-separated list of items (SOM §11.9.5,
+    ``changeTokenMalformed``), or ``None`` when it does: it is empty, holds a
+    space, or has an empty item. Whether each item is a change item is
+    ``changeItemInvalid``'s."""
+    if len(inside) == 0:
+        return "it is empty"
+    if _ANY_SPACE.search(inside) is not None:
+        return "it holds a space"
+    for i, item in enumerate(inside.split(",")):
+        if len(item) == 0:
+            return f"item {i + 1} is empty"
+    return None
+
+
+def format_change_token(items: Sequence[str]) -> str:
+    """The change-item token ``{#…}`` for *items* (SOM §11.9.3), written
+    after a mark's attribution token."""
+    return "{#" + ",".join(items) + "}"
 
 
 def _attach_token(p: _Parsed, seg: str, at: int, base: int, m: _Mark) -> int:
@@ -1820,6 +1988,8 @@ def _annotations_of(
                 authors=m.authors,
                 votes=m.votes,
                 changed_at=m.changed_at,
+                release_change=m.release,
+                change_items=m.change_items,
             ),
         ))
         seq += 1
@@ -2061,25 +2231,143 @@ def _mark_replacement(m: _Mark, accept: bool) -> str:
 K_SPEC_HEADLINE_FIELD = "@headline"
 
 
-def apply_inline_marks_text(value: str, accept: bool) -> str:
+def apply_inline_marks_text(
+    value: str, accept: bool, skip_release_changes: bool = False
+) -> str:
     """*value* with every inline mark accepted (*accept*) or rejected, and
     every highlight and comment mark removed, by the rules of SOM §11.9.3.
-    Marks in code and malformed marks stay as written."""
+    Marks in code and malformed marks stay as written.
+
+    It reads a value: a release change mark (SOM §11.9.3) is accepted or
+    rejected like any other, so the old and the new text of a value come out
+    whole. *skip_release_changes* makes it a decision instead, as a review
+    takes it: the release change marks stay as written (with their
+    tokens)."""
     v = value
     for m in reversed(_parse(v).marks):
+        if skip_release_changes and m.release:
+            continue
         v = _replace_mark(v, m, _mark_replacement(m, accept), accept)
     return v
 
 
+def _decide_where(value: str, decide: "Callable[[_Mark], Optional[bool]]") -> str:
+    """*value* with its marks decided by *decide* — ``True`` accepts,
+    ``False`` rejects, ``None`` leaves a mark — from the last up, by the
+    whitespace rules of SOM §11.9.3."""
+    if "{" not in value:
+        return value
+    v = value
+    for m in reversed(_parse(v).marks):
+        accept = decide(m)
+        if accept is None:
+            continue
+        v = _replace_mark(v, m, _mark_replacement(m, accept), accept)
+    return v
+
+
+def has_release_change_marks(value: str) -> bool:
+    """Whether *value* holds a release change mark (SOM §11.9.3): an insert,
+    delete or substitute mark followed by a change-item token."""
+    return "{#" in value and any(m.release for m in _parse(value).marks)
+
+
+def accept_release_changes_text(value: str) -> str:
+    """*value* as the release has it so far: every release change mark
+    accepted (its token removed with it), every review mark left as
+    written."""
+    return _decide_where(value, lambda m: True if m.release else None)
+
+
+def release_clean_text(value: str) -> str:
+    """*value* as the release has it so far, read clean: every release change
+    mark accepted, every review mark rejected (a proposal is not the
+    release's) — the text a writer of the release compares its own with."""
+    return _decide_where(value, lambda m: m.release)
+
+
+def reject_release_changes_text(value: str) -> str:
+    """*value* as the round began: every release change mark rejected, every
+    review mark left as written (SOM §11.9.3, the value's round original)."""
+    return _decide_where(value, lambda m: False if m.release else None)
+
+
+@dataclass(frozen=True)
+class SpecReleaseChangeMark:
+    """One release change mark of a text (SOM §11.9.3), as
+    :func:`release_change_marks_of` reads it."""
+
+    #: An insertion, a deletion or a substitution.
+    kind: SpecMarkKind
+    #: The text the mark removes: a deletion's text, a substitution's old
+    #: text; empty for an insertion.
+    removed: str
+    #: The text the mark adds: an insertion's text, a substitution's new
+    #: text; empty for a deletion.
+    added: str
+    #: The change items its token names, as written.
+    change_items: tuple[str, ...]
+
+    def to_json(self) -> dict[str, Any]:
+        """The canonical JSON form."""
+        return {
+            "kind": self.kind.value,
+            "removed": self.removed,
+            "added": self.added,
+            "changeItems": list(self.change_items),
+        }
+
+
+def release_change_marks_of(value: str) -> list[SpecReleaseChangeMark]:
+    """The release change marks of *value*, in order: every insert, delete or
+    substitute mark followed by a change-item token (SOM §11.9.3). Marks in
+    code and malformed marks are not read."""
+    if "{#" not in value:
+        return []
+    out: list[SpecReleaseChangeMark] = []
+    for m in _parse(value).marks:
+        if not m.release:
+            continue
+        if m.kind is SpecMarkKind.INSERTION:
+            added = m.text
+        elif m.kind is SpecMarkKind.SUBSTITUTION:
+            added = m.new_text or ""
+        else:
+            added = ""
+        out.append(
+            SpecReleaseChangeMark(
+                m.kind,
+                "" if m.kind is SpecMarkKind.INSERTION else m.text,
+                added,
+                tuple(m.change_items),
+            )
+        )
+    return out
+
+
+def conflict_blocks_of(value: str) -> list[str]:
+    """The conflict blocks of *value* (SOM §11.9.8), in order, each its lines
+    as written joined by line breaks."""
+    if "X-" not in value:
+        return []
+    p = _parse(value)
+    return [
+        "\n".join(p.lines[b.start:b.end + 1])
+        for b in p.blocks
+        if b.kind is SpecReviewAnnotationKind.CONFLICT
+    ]
+
+
 def decide_all_marks_text(value: str, accept: bool) -> str:
     """*value* with every inline mark accepted (*accept*) or rejected, as
-    accept all / reject all write it (SOM §11.9.3): change comments stay, an
-    attached one records the outcome; every other highlight and comment mark
-    is removed. Marks in code and malformed marks stay as written."""
+    accept all / reject all write it (SOM §11.9.3): change comments and
+    release change marks stay, an attached comment records the outcome; every
+    other highlight and comment mark is removed. Marks in code and malformed
+    marks stay as written."""
     marks = _parse(value).marks
     v = value
     for k in range(len(marks) - 1, -1, -1):
-        if marks[k].quote is not None:
+        if marks[k].quote is not None or marks[k].release:
             continue
         v = _decide_mark(v, marks, k, accept)
     return v
@@ -2147,7 +2435,7 @@ def _stamp_marks(before: str, after: str, author: Optional[str], time: str) -> s
         )
 
     old = [
-        (key(m), before[m.body_end:m.end])
+        (key(m), before[m.body_end:m.attr_end])
         for m in _parse(before).marks
         if _is_change_mark(m.kind)
     ]
@@ -2155,7 +2443,7 @@ def _stamp_marks(before: str, after: str, author: Optional[str], time: str) -> s
     fresh = format_attribution_token([author] if author is not None else [], [], time)
     inserts: list[tuple[int, str]] = []
     for m in _parse(after).marks:
-        if not _is_change_mark(m.kind) or m.end > m.body_end:
+        if not _is_change_mark(m.kind) or m.attr_end > m.body_end:
             continue
         k = key(m)
         token = fresh
@@ -2208,30 +2496,7 @@ def _mark_keeping_change_comments(current: str, text: str) -> "SpecMarkedChange"
     # 4. Written back where k non-whitespace characters have passed.
     r = result.text
     rm = _parse(r).marks
-
-    def place(k: int) -> int:
-        if k == 0:
-            return 0
-        n = 0
-        i = 0
-        mi = 0
-        while i < len(r):
-            if mi < len(rm) and rm[mi].start == i:
-                m = rm[mi]
-                mi += 1
-                n += 0 if m.kind is SpecMarkKind.INSERTION else _non_space_count(m.text)
-                i = m.end
-                if n >= k:
-                    return i
-                continue
-            if not _is_anchor_space(r[i]):
-                n += 1
-            i += 1
-            if n >= k:
-                return i
-        return len(r)
-
-    at = [place(a[1]) for a in anchors]
+    at = [_place_after(r, rm, a[1]) for a in anchors]
     out = r
     for j in range(len(anchors) - 1, -1, -1):
         markup, _, space = anchors[j]
@@ -2239,11 +2504,73 @@ def _mark_keeping_change_comments(current: str, text: str) -> "SpecMarkedChange"
     return SpecMarkedChange(out, exact=result.exact)
 
 
+def _place_after(r: str, rm: "list[_Mark]", k: int) -> int:
+    """The offset in *r* (whose marks are *rm*) where *k* non-whitespace
+    characters of its original have passed (SOM §11.9.3, the change-comment
+    anchors): text outside marks counts, and so does the old text of a
+    deletion or substitution; an insertion counts nothing. A position inside
+    a mark moves to the mark's end; the end of *r* when the count never
+    reaches *k*."""
+    if k == 0:
+        return 0
+    n = 0
+    i = 0
+    mi = 0
+    while i < len(r):
+        if mi < len(rm) and rm[mi].start == i:
+            m = rm[mi]
+            mi += 1
+            n += 0 if m.kind is SpecMarkKind.INSERTION else _non_space_count(m.text)
+            i = m.end
+            if n >= k:
+                return i
+            continue
+        if not _is_anchor_space(r[i]):
+            n += 1
+        i += 1
+        if n >= k:
+            return i
+    return len(r)
+
+
 def annotation_issues_text(value: str) -> list[str]:
     """The malformed review annotations of *value* (SOM §11.9.3), one message
     each; empty when every block and mark is well formed. What a merge back
     (SOM §11.10) checks a merged value against."""
-    return list(_parse(value).malformed)
+    p = _parse(value)
+    return [*p.malformed, *(t[1] for t in p.token_issues)]
+
+
+def remove_annotation_blocks_text(value: str) -> str:
+    """*value* without its comment, question and conflict blocks; its inline
+    marks stay as written. Two values that differ only in their blocks — an
+    answer written, a comment added — are equal here: what the release write
+    path takes for no change of the specification (an annotation is review
+    state, SOM §11.9.5)."""
+    v = value
+    while True:
+        p = _parse(v)
+        if not p.blocks:
+            return v
+        b = p.blocks[-1]
+        v = _remove_lines(v, b.start, b.end)
+
+
+def replace_annotation_blocks_text(value: str, blocks_from: str) -> Optional[str]:
+    """*value* with its comment, question and conflict blocks replaced, in
+    order, by those of *blocks_from*; ``None`` when the two hold a different
+    number of blocks. The text between the blocks stays *value*'s: an answer
+    written in *blocks_from* taken over plainly, its other edits left out."""
+    mine = _parse(value)
+    theirs = _parse(blocks_from)
+    if len(mine.blocks) != len(theirs.blocks):
+        return None
+    lines = list(mine.lines)
+    for k in range(len(mine.blocks) - 1, -1, -1):
+        b = mine.blocks[k]
+        o = theirs.blocks[k]
+        lines[b.start:b.end + 1] = theirs.lines[o.start:o.end + 1]
+    return "\n".join(lines)
 
 
 def count_annotations_text(value: str) -> int:
@@ -2457,6 +2784,37 @@ def _replace_text_run(value: str, b: _Block, text: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+def _release_refusal(what: str, items: Sequence[str]) -> str:
+    """Why a review does not decide the release change mark *what* names, as
+    the refusal says."""
+    return (
+        f"{what} is a release change mark of {','.join(items)}: a review does not "
+        "decide it; it is removed, its change kept, at the round's end "
+        "(SOM §11.9.3)"
+    )
+
+
+def _get_on(doc: SpecDocument, path: str, field: Optional[str]) -> str:
+    """A value of *doc*: content (*field* ``None``), the headline
+    (:data:`K_SPEC_HEADLINE_FIELD`) or a form field."""
+    if field is None:
+        v = doc.content(path)
+    elif field == K_SPEC_HEADLINE_FIELD:
+        v = doc.headline(path)
+    else:
+        v = doc.form_field(path, field)
+    return v or ""
+
+
+def _set_on(doc: SpecDocument, path: str, field: Optional[str], text: str) -> None:
+    if field is None:
+        doc.set_content(path, text)
+    elif field == K_SPEC_HEADLINE_FIELD:
+        doc.set_headline(path, text)
+    else:
+        doc.set_form_field(path, field, text)
+
+
 def _check_author(author: Optional[str]) -> None:
     if author is not None and not is_review_member_id(author):
         raise SpecReviewAnnotationError(
@@ -2483,6 +2841,7 @@ class SpecReviewAnnotations:
         qualifier: Optional[str] = None,
         clock: Optional[Callable[[], str]] = None,
         model: Optional[SpecModel] = None,
+        change_writer: Any = None,
     ) -> None:
         #: The document.
         self.doc = doc
@@ -2498,6 +2857,12 @@ class SpecReviewAnnotations:
         #: canonical form (SOM §11.3, *Markdown inside a value*), so a
         #: reformatting is no change mark. ``None``: every value as written.
         self.model = model
+        #: The write path of a release in work
+        #: (``release.spec_change_marks.SpecChangeWriter``), or ``None``:
+        #: :meth:`set_marked` and :meth:`mark_against` write release change
+        #: marks through it, and an accepted proposal becomes a release change
+        #: mark (SOM §11.9.3).
+        self.change_writer = change_writer
         self._reflection_cache: Optional[SpecReflection] = None
 
     def _is_markdown(self, path: str, field: Optional[str]) -> bool:
@@ -2553,6 +2918,28 @@ class SpecReviewAnnotations:
             self.doc.set_content(path, value)
         else:
             self.doc.set_form_field(path, field, value)
+
+    def _writable(
+        self,
+        path: str,
+        field: Optional[str],
+        value: str,
+        refused: "list[SpecMarkRefusal]",
+    ) -> Optional[str]:
+        """*value* as it is written at *path* / *field*: an embedded member of
+        a bound document canonically (``SpecEmbeddedBinding.canonical``);
+        ``None``, with the refusal added to *refused*, when it does not read
+        or pass."""
+        binding = self.doc.embedded_binding
+        if field is not None or value == "" or binding is None or binding.content_at(path) is None:
+            return value
+        from .spec_embedded import SpecEmbeddedException
+
+        try:
+            return binding.canonical(self.doc, path, value)
+        except SpecEmbeddedException as e:
+            refused.append(SpecMarkRefusal(path=path, code=e.code, message=e.message))
+            return None
 
     @staticmethod
     def _refuse_block_in(field: Optional[str]) -> None:
@@ -2790,6 +3177,11 @@ class SpecReviewAnnotations:
         if index < 0 or index >= len(marks):
             where = path if field is None else f"{path} / {field}"
             raise SpecReviewAnnotationError(f"no inline mark {index} at {where}")
+        if marks[index].release:
+            where = path if field is None else f"{path} / {field}"
+            raise SpecReviewAnnotationError(
+                _release_refusal(f"mark {index} at {where}", marks[index].change_items)
+            )
         self._set(path, field, _decide_mark(value, marks, index, accept))
 
     def revision(self) -> str:
@@ -2858,6 +3250,8 @@ class SpecReviewAnnotations:
                             else f"M-{first + m.change_index}"
                         ),
                         changed_at=m.changed_at,
+                        release_change=m.release,
+                        change_items=m.change_items,
                     )
                 )
         return out
@@ -2866,11 +3260,14 @@ class SpecReviewAnnotations:
         self,
         decide: "Callable[[str, _Mark], Optional[SpecMarkDecision]]",
         under: Optional[str] = None,
+        skip_release_changes: bool = False,
     ) -> SpecMarkReport:
         """Applies *decide* to every mark in the subtree *under* (``None``:
         the whole document), one write per value."""
         applied: list[SpecMarkOutcome] = []
         issues: list[SpecMarkIssue] = []
+        refused: list[SpecMarkRefusal] = []
+        skipped: list[SpecMarkSkip] = []
         n = 0
         for path, field, text in self._values():
             p = _parse(text)
@@ -2882,6 +3279,21 @@ class SpecReviewAnnotations:
                 continue
             for line, code in p.mark_issues:
                 issues.append(SpecMarkIssue(path=path, field=field, line=line, issue=code))
+            if skip_release_changes:
+                for k, m in enumerate(p.marks):
+                    if not m.release:
+                        continue
+                    skipped.append(
+                        SpecMarkSkip(
+                            id=ids[k],
+                            path=path,
+                            field=field,
+                            line=m.line,
+                            mark_kind=m.kind,
+                            change_items=m.change_items,
+                            markup=text[m.start:m.end],
+                        )
+                    )
             v = text
             outcomes: list[SpecMarkOutcome] = []
             decided = [decide(ids[k], p.marks[k]) for k in range(len(p.marks))]
@@ -2916,9 +3328,17 @@ class SpecReviewAnnotations:
                 )
                 v = _replace_mark(v, m, repl, d is SpecMarkDecision.ACCEPT)
             if v != text:
-                self._set(path, field, v)
+                written = self._writable(path, field, v, refused)
+                if written is None:
+                    continue
+                self._set(path, field, written)
             applied.extend(outcomes)
-        return SpecMarkReport(applied=tuple(applied), malformed=tuple(issues))
+        return SpecMarkReport(
+            applied=tuple(applied),
+            malformed=tuple(issues),
+            refused=tuple(refused),
+            skipped=tuple(skipped),
+        )
 
     def decide_marks(
         self, decisions: "dict[str, SpecMarkDecision]", revision: str
@@ -2933,26 +3353,136 @@ class SpecReviewAnnotations:
                 f"the document changed since revision {revision} (now {current}); "
                 "list the marks again"
             )
-        known = {m.id for m in self.list_marks()}
-        for id in decisions:
-            if id not in known:
+        known = {m.id: m for m in self.list_marks()}
+        for id, d in decisions.items():
+            m = known.get(id)
+            if m is None:
                 raise SpecReviewAnnotationError(f"no inline mark {id} in the document")
+            if m.release_change and d is not SpecMarkDecision.LEAVE:
+                raise SpecReviewAnnotationError(_release_refusal(id, m.change_items))
+            if not isinstance(d, SpecMarkDecision):
+                raise SpecReviewAnnotationError(f"unknown mark decision {d} for {id}")
+        writer = self.change_writer
+        if writer is not None:
+            return self._decide_with_writer(decisions, writer)
         return self._apply_marks(lambda id, _m: decisions.get(id))
+
+    def _decide_with_writer(
+        self,
+        decisions: "dict[str, SpecMarkDecision]",
+        writer: Any,
+        under: Optional[str] = None,
+        skip_release_changes: bool = False,
+    ) -> SpecMarkReport:
+        """*decisions* in a release in work (SOM §11.9.3, *Release change
+        marks*): an accepted change proposal becomes a release change mark
+        through *writer*. The proposal is rejected, then its value is written
+        through the writer as it reads with the proposal accepted — every
+        other proposal rejected, the release's own marks accepted — so the
+        writer marks it against the round original, keeps the other proposals
+        and records the section's heading change ids. Every other decision (a
+        rejection, a comment or highlight removed) is applied as without a
+        writer. With *skip_release_changes* the release change marks are
+        reported as skipped."""
+        marks = self.list_marks()
+        by_id = {m.id: m for m in marks}
+        plain: dict[str, SpecMarkDecision] = {}
+        accepted: dict[tuple[str, str], tuple[str, Optional[str], set[str]]] = {}
+        for id, d in decisions.items():
+            m = by_id[id]
+            if (
+                d is SpecMarkDecision.ACCEPT
+                and _is_change_mark(m.mark_kind)
+                and not m.release_change
+            ):
+                key = (m.path, m.field or "")
+                at = accepted.get(key)
+                if at is None:
+                    at = (m.path, m.field, set())
+                    accepted[key] = at
+                at[2].add(id)
+                plain[id] = SpecMarkDecision.REJECT
+            else:
+                plain[id] = d
+        # What each value reads with its accepted proposals taken, on a
+        # scratch copy of the value, before anything changes.
+        targets: list[tuple[str, Optional[str], str]] = []
+        for path, field, ids in accepted.values():
+            scratch = SpecDocument()
+            _set_on(scratch, path, field, _get_on(self.doc, path, field))
+            own = [m for m in marks if m.path == path and m.field == field]
+            local = SpecReviewAnnotations(scratch)
+            local_marks = local.list_marks()
+            take: dict[str, SpecMarkDecision] = {}
+            for k, o in enumerate(own):
+                take[local_marks[k].id] = (
+                    SpecMarkDecision.ACCEPT if o.id in ids else SpecMarkDecision.LEAVE
+                )
+            local.decide_marks(take, local.revision())
+            targets.append((path, field, release_clean_text(_get_on(scratch, path, field))))
+        report = self._apply_marks(
+            lambda id, _m: plain.get(id), under, skip_release_changes
+        )
+        for path, field, text in targets:
+            writer.set_value(path, field, text)
+        taken: set[str] = set()
+        for _, _, ids in accepted.values():
+            taken.update(ids)
+        return SpecMarkReport(
+            applied=tuple(
+                SpecMarkOutcome(
+                    id=o.id,
+                    path=o.path,
+                    field=o.field,
+                    line=o.line,
+                    mark_kind=o.mark_kind,
+                    decision=SpecMarkDecision.ACCEPT,
+                    markup=o.markup,
+                    result="" if o.mark_kind is SpecMarkKind.DELETION else by_id[o.id].new_text,
+                )
+                if o.id in taken
+                else o
+                for o in report.applied
+            ),
+            malformed=report.malformed,
+            conflicts=report.conflicts,
+            refused=report.refused,
+            skipped=report.skipped,
+        )
 
     def accept_all_marks(self, path: Optional[str] = None) -> SpecMarkReport:
         """Accepts every inline mark under *path* (``None``: the whole
-        document), except change comments, which stay (SOM §11.9.3)."""
-        return self._apply_marks(
-            lambda _id, m: SpecMarkDecision.ACCEPT if m.quote is None else None,
-            under=path,
-        )
+        document), except change comments and release change marks, which
+        stay (SOM §11.9.3); the release change marks are reported as skipped.
+        With a :attr:`change_writer` (a release in work) every accepted change
+        proposal becomes a release change mark, as :meth:`decide_marks`
+        writes it."""
+        writer = self.change_writer
+        if writer is None:
+            return self._apply_marks(
+                lambda _id, m: (
+                    SpecMarkDecision.ACCEPT if m.quote is None and not m.release else None
+                ),
+                path,
+                True,
+            )
+        decisions: dict[str, SpecMarkDecision] = {}
+        for m in self.list_marks(path):
+            if m.quoted_change is None and not m.release_change:
+                decisions[m.id] = SpecMarkDecision.ACCEPT
+        return self._decide_with_writer(decisions, writer, path, True)
 
     def reject_all_marks(self, path: Optional[str] = None) -> SpecMarkReport:
         """Rejects every inline mark under *path* (``None``: the whole
-        document), except change comments, which stay (SOM §11.9.3)."""
+        document), except change comments and release change marks, which
+        stay (SOM §11.9.3); the release change marks are reported as
+        skipped."""
         return self._apply_marks(
-            lambda _id, m: SpecMarkDecision.REJECT if m.quote is None else None,
-            under=path,
+            lambda _id, m: (
+                SpecMarkDecision.REJECT if m.quote is None and not m.release else None
+            ),
+            path,
+            True,
         )
 
     def _find_mark(
@@ -3065,10 +3595,17 @@ class SpecReviewAnnotations:
         are reported. Refused — nothing changes — while a conflict is open,
         unresolved (``open:``), malformed, or decided for a letter it has no
         alternative for."""
+        writer = self.change_writer
+        if writer is not None:
+            return self._remove_all_in_release(writer)
         decided = self._decided_conflicts()
         marks = self._apply_marks(lambda _id, _m: SpecMarkDecision.ACCEPT)
         outcomes: list[SpecConflictOutcome] = []
+        refused = list(marks.refused)
+        refused_paths = {r.path for r in refused}
         for path, field, text in self._values():
+            if field is None and path in refused_paths:
+                continue
             v = text
             here = [d for d in decided if d.path == path and d.field == field]
             if here:
@@ -3080,9 +3617,63 @@ class SpecReviewAnnotations:
                 b = p.blocks[-1]
                 v = _remove_lines(v, b.start, b.end)
             if v != text:
-                self._set(path, field, v)
+                written = self._writable(path, field, v, refused)
+                if written is not None:
+                    self._set(path, field, written)
+        kept = [
+            o
+            for o in outcomes
+            if not (o.field is None and any(r.path == o.path for r in refused))
+        ]
         return SpecMarkReport(
-            applied=marks.applied, malformed=marks.malformed, conflicts=tuple(outcomes)
+            applied=marks.applied,
+            malformed=marks.malformed,
+            conflicts=tuple(kept),
+            refused=tuple(refused),
+        )
+
+    def _remove_all_in_release(self, writer: Any) -> SpecMarkReport:
+        """:meth:`remove_all_annotations` in a release in work: the release
+        change marks stay (the round end removes them, after its report),
+        every other mark is accepted — a change proposal as a release change
+        mark through *writer*, as :meth:`decide_marks` writes it — and every
+        comment and question block is removed. A conflict block is refused,
+        nothing removed: applying its decision is a change of the release's
+        text, written with the change writer as a value of its own."""
+        conflicts = [
+            a.id if a.id is not None else a.path
+            for a in self.list()
+            if a.kind is SpecReviewAnnotationKind.CONFLICT
+        ]
+        if conflicts:
+            raise SpecReviewAnnotationError(
+                f"the document holds conflict blocks ({', '.join(conflicts)}): in a "
+                "release in work a decided conflict is not applied by removing the "
+                "annotations; write the decided text and remove the block"
+            )
+        decisions: dict[str, SpecMarkDecision] = {}
+        for m in self.list_marks():
+            if not m.release_change:
+                decisions[m.id] = SpecMarkDecision.ACCEPT
+        marks = self._decide_with_writer(decisions, writer)
+        refused = list(marks.refused)
+        for path, field, text in self._values():
+            v = text
+            while True:
+                p = _parse(v)
+                if not p.blocks:
+                    break
+                b = p.blocks[-1]
+                v = _remove_lines(v, b.start, b.end)
+            if v != text:
+                written = self._writable(path, field, v, refused)
+                if written is not None:
+                    self._set(path, field, written)
+        return SpecMarkReport(
+            applied=marks.applied,
+            malformed=marks.malformed,
+            conflicts=(),
+            refused=tuple(refused),
         )
 
     def _decided_conflicts(self) -> list[_DecidedConflict]:
@@ -3166,6 +3757,14 @@ class SpecReviewAnnotations:
         if c.topic in _STRUCTURAL_TOPICS:
             return value
         target = re.fullmatch(r"(\S+) (\S+)", c.text)
+        # A heading's markers (a three-way merge's `Value changed`): the
+        # chosen codeSpec or units goes to the heading.
+        if target is not None and target.group(2) == "codeSpec":
+            self.doc.set_code_spec(target.group(1), result)
+            return value
+        if target is not None and target.group(2) == "units":
+            self.doc.set_units(target.group(1), result)
+            return value
         if target is not None and self.doc.form_field(*target.groups()) is not None:
             self.doc.set_form_field(target.group(1), target.group(2), result)
             return value
@@ -3189,22 +3788,55 @@ class SpecReviewAnnotations:
         is compared from its original — every mark rejected — so a second edit
         of the same passage updates its mark instead of nesting one. Every
         change mark carries a token (SOM §11.9.10): an unchanged mark keeps
-        its own, a new one gets *author* and *at* (else the clock's time)."""
+        its own, a new one gets *author* and *at* (else the clock's time).
+
+        With a :attr:`change_writer` (a release in work) the text is written
+        through it as release change marks. Without one, the release change
+        marks a value holds stay as they are: the proposal is written against
+        the value with them accepted and carried onto it (refused when it
+        touches one)."""
+        writer = self.change_writer
+        if writer is not None:
+            r = writer.set_value(path, field, text)
+            return SpecMarkedChange(r.text, r.exact)
         _check_author(author)
         time = self._time(at)
         current = self._get(path, field)
+        base = accept_release_changes_text(current)
         # A Markdown value is marked in its canonical form: a reformatting is
         # no change mark (SOM §11.3, *Markdown inside a value*).
-        canonical = self._is_markdown(path, field)
-        base = _normalize_value_markdown(current) if canonical else current
+        canonical = base == current and self._is_markdown(path, field)
+        frm = _normalize_value_markdown(base) if canonical else base
         result = _mark_keeping_change_comments(
-            base, _normalize_value_markdown(text) if canonical else text
+            frm, _normalize_value_markdown(text) if canonical else text
         )
         stamped = SpecMarkedChange(
-            _stamp_marks(base, result.text, author, time), result.exact
+            self._keep_release_changes(
+                path, field, current, base, _stamp_marks(frm, result.text, author, time)
+            ),
+            result.exact,
         )
         self._set(path, field, stamped.text)
         return stamped
+
+    def _keep_release_changes(
+        self, path: str, field: Optional[str], current: str, base: str, proposed: str
+    ) -> str:
+        """*proposed*, marks written against *base* (*current* with its
+        release change marks accepted), carried onto *current* so that its
+        release change marks stay as they are (SOM §11.9.3: a reviewer's
+        proposal stays a separate mark). Refused when a proposal touches
+        one."""
+        if base == current:
+            return proposed
+        kept = transplant_edits(base, proposed, current)
+        if kept is None:
+            where = "" if field is None else f" / {field}"
+            raise SpecReviewAnnotationError(
+                f"the change at {path}{where} touches a release change mark; a "
+                "proposal stays a separate mark beside it (SOM §11.9.3)"
+            )
+        return kept
 
     def mark_against(
         self,
@@ -3216,17 +3848,26 @@ class SpecReviewAnnotations:
     ) -> "SpecMarkedChange":
         """Marks the value at *path* / *field* as a change against *earlier*,
         an earlier version of it; its change marks are stamped as
-        :meth:`set_marked` stamps them."""
+        :meth:`set_marked` stamps them. With a :attr:`change_writer` the
+        change is written through it as release change marks."""
+        writer = self.change_writer
+        if writer is not None:
+            r = writer.mark_against(path, field, earlier)
+            return SpecMarkedChange(r.text, r.exact)
         _check_author(author)
         time = self._time(at)
         current = self._get(path, field)
-        canonical = self._is_markdown(path, field)
-        base = _normalize_value_markdown(current) if canonical else current
+        base = accept_release_changes_text(current)
+        canonical = base == current and self._is_markdown(path, field)
+        frm = _normalize_value_markdown(base) if canonical else base
         result = mark_change_text(
-            _normalize_value_markdown(earlier) if canonical else earlier, base
+            _normalize_value_markdown(earlier) if canonical else earlier, frm
         )
         stamped = SpecMarkedChange(
-            _stamp_marks(base, result.text, author, time), result.exact
+            self._keep_release_changes(
+                path, field, current, base, _stamp_marks(frm, result.text, author, time)
+            ),
+            result.exact,
         )
         self._set(path, field, stamped.text)
         return stamped
@@ -3313,6 +3954,10 @@ class SpecReviewAnnotations:
                         code=SpecValidationCode.ANNOTATION_MALFORMED,
                         message=f"{where}, {m}",
                     )
+                )
+            for code, m in p.token_issues:
+                errors.append(
+                    SpecValidationError(path=path, code=code, message=f"{where}, {m}")
                 )
             if field is not None:
                 for b in p.blocks:
@@ -3986,11 +4631,18 @@ class ReviewMark:
     rejected: str
     #: Its token's change time (SOM §11.9.10), or ``None``.
     changed_at: Optional[str] = None
+    #: Where its attribution token ends (:attr:`body_end` without one); a
+    #: change-item token follows it.
+    attribution_end: int = -1
+    #: Whether it is a release change mark (SOM §11.9.3).
+    release_change: bool = False
+    #: A release change mark's change items.
+    change_items: tuple[str, ...] = ()
 
     @property
     def has_token(self) -> bool:
         """Whether the mark carries an attribution token."""
-        return self.end > self.body_end
+        return self.attribution_end > self.body_end
 
 
 def review_marks(value: str) -> list[ReviewMark]:
@@ -4007,6 +4659,9 @@ def review_marks(value: str) -> list[ReviewMark]:
             accepted=_mark_replacement(m, True),
             rejected=_mark_replacement(m, False),
             changed_at=m.changed_at,
+            attribution_end=m.attr_end,
+            release_change=m.release,
+            change_items=m.change_items,
         )
         for m in _parse(value).marks
     ]
@@ -4054,7 +4709,7 @@ def with_attribution(
     return (
         value[: m.body_end]
         + format_attribution_token(authors, votes, m.changed_at)
-        + value[m.end:]
+        + value[m.attribution_end:]
     )
 
 
@@ -4196,3 +4851,500 @@ def _landing(to_b: list[int], x0: int, x1: int, b_length: int) -> Optional[tuple
     if left + 1 != right:
         return None
     return (left + 1, left + 1)
+
+
+# ---------------------------------------------------------------------------
+# Release change marks written (SOM §11.9.3, *Release change marks*).
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SpecChangeMarkedText:
+    """A value written as release change marks (:func:`change_mark_text`)."""
+
+    #: The value with its release change marks.
+    text: str
+    #: Whether the marks read back exactly (as :attr:`SpecMarkedChange.exact`).
+    exact: bool
+    #: Whether the value changed.
+    changed: bool
+    #: The review mark (as written) the write would have touched; ``None``
+    #: when it was written.
+    refused_mark: Optional[str] = None
+
+    @property
+    def refused(self) -> bool:
+        """Whether the write was refused (:attr:`refused_mark`)."""
+        return self.refused_mark is not None
+
+    def to_json(self) -> dict[str, Any]:
+        """The canonical JSON form."""
+        return {
+            "text": self.text,
+            "exact": self.exact,
+            "changed": self.changed,
+            "refusedMark": self.refused_mark,
+        }
+
+
+def _release_clean(value: str) -> str:
+    return _decide_where(value, lambda m: m.release)
+
+
+def _rejected_ranges(value: str, marks: "list[_Mark]") -> list[tuple[int, int]]:
+    """The range a mark covers in the value with every mark rejected, counted
+    in non-whitespace characters: its start, and its end (equal for an
+    insertion or a comment, which reject to nothing)."""
+    out: list[tuple[int, int]] = []
+    n = 0
+    pos = 0
+    for m in marks:
+        n += _non_space_count(value[pos:m.start])
+        ext = _non_space_count(_mark_replacement(m, False))
+        out.append((n, n + ext))
+        n += ext
+        pos = m.end
+    return out
+
+
+def _ranges_overlap(a: tuple[int, int], b: tuple[int, int]) -> bool:
+    """Whether two ranges of :func:`_rejected_ranges` overlap: they share a
+    character, or one is empty (an insertion) and lies within or at an edge
+    of the other."""
+    if a[0] == a[1]:
+        return b[0] <= a[0] <= b[1]
+    if b[0] == b[1]:
+        return a[0] <= b[0] <= a[1]
+    return a[0] < b[1] and b[0] < a[1]
+
+
+def change_mark_text(
+    current: str,
+    text: str,
+    *,
+    change_items: Sequence[str],
+    author: Optional[str] = None,
+    changed_at: Optional[str] = None,
+    canonical: bool = False,
+) -> SpecChangeMarkedText:
+    """Writes *text* into the value *current* of a release in work as release
+    change marks (SOM §11.9.3, *Release change marks*), the write path every
+    writer of a release goes through (``SpecChangeWriter``):
+
+    1. **The writer's text.** *text* equal to *current* is no change. Any
+       other is read clean: its release change marks accepted, its review
+       marks rejected. Equal to the value as the release has it, it is no
+       change either.
+    2. **The round original** is *current* with every mark rejected; the
+       clean text is marked against it with :func:`mark_change_text`, so a
+       second edit in the same round updates its marks and never nests one.
+    3. **The tokens.** A mark equal to a release change mark of *current*
+       keeps that mark's attribution and change-item tokens. Every other mark
+       gets an attribution token for *author* and *changed_at* and a
+       change-item token naming the items of every release change mark of
+       *current* it overlaps, in their order, then *change_items*.
+    4. **Review marks** of *current* stay separate marks where they are
+       (:func:`transplant_edits`); an edit that touches or borders one is
+       refused, naming it (:attr:`SpecChangeMarkedText.refused_mark`).
+    5. **Lines it leaves alone** are kept as written, their marks with them;
+       only the runs of changed lines are marked again.
+    6. **Marks it leaves alone on a changed line** are held while their run
+       is marked again and put back as written.
+
+    With *canonical* (a Markdown value) the two are compared in their
+    canonical form first: a text that differs from the release's only by
+    what ``spec_normalize_value_markdown`` rewrites is no change."""
+    items = list(change_items)
+    if text == current:
+        return SpecChangeMarkedText(current, True, False)
+    if canonical:
+        clean = _normalize_value_markdown(_release_clean(text))
+        release = _release_clean(current)
+        if clean == _normalize_value_markdown(release):
+            return SpecChangeMarkedText(current, True, False)
+    clean = _release_clean(text)
+    if clean == _release_clean(current):
+        return SpecChangeMarkedText(current, True, False)
+    by_line = _change_mark_by_line(current, clean, items, author, changed_at)
+    if by_line is not None:
+        return by_line
+    return _change_mark_holding(current, clean, items, author, changed_at)
+
+
+def _line_units(value: str, marks: list[tuple[int, int]]) -> list[str]:
+    """The units :func:`change_mark_text` keeps or marks again: the lines of
+    *value*, a line break inside one of *marks* (from to end) or inside a
+    fenced code block joining two lines into one unit."""
+    lines = value.split("\n")
+    code = _code_lines(lines)
+    units: list[str] = []
+    pos = 0
+    for k, line in enumerate(lines):
+        joins = k > 0 and (
+            (code[k] and code[k - 1]) or any(a < pos - 1 < b for a, b in marks)
+        )
+        if joins:
+            units[-1] = f"{units[-1]}\n{line}"
+        else:
+            units.append(line)
+        pos += len(line) + 1
+    return units
+
+
+def _change_mark_by_line(
+    current: str,
+    clean: str,
+    change_items: list[str],
+    author: Optional[str],
+    changed_at: Optional[str],
+) -> Optional[SpecChangeMarkedText]:
+    """:func:`change_mark_text` line by line (its step 5): ``None`` when
+    *current* is one unit, or when its units marked one by one do not read
+    back as *clean* and the round original."""
+    units = _line_units(current, [(m.start, m.end) for m in _parse(current).marks])
+    if len(units) < 2:
+        return None
+    # A unit's text in the release; a whole line that only a mark held is
+    # gone from it (None).
+    cleans: list[Optional[str]] = []
+    for u in units:
+        c = _release_clean(u)
+        cleans.append(None if len(c) == 0 and len(_trim(u)) > 0 else c)
+    shown = [k for k in range(len(units)) if cleans[k] is not None]
+    if "\n".join(cleans[k] for k in shown) != _release_clean(current):  # type: ignore[misc]
+        return None
+    target = _line_units(clean, [])
+    ops = _diff(
+        [_Tok(cleans[k], False) for k in shown],  # type: ignore[arg-type]
+        [_Tok(t, False) for t in target],
+    )
+    # The units kept (a unit index) and the runs marked again (the units of
+    # current, the new lines), in order.
+    segments: list[list[Any]] = []
+
+    def put(raw: list[int], neu: list[str], keep: bool) -> None:
+        if segments and not segments[-1][2] and not keep:
+            segments[-1][0].extend(raw)
+            segments[-1][1].extend(neu)
+        else:
+            segments.append([list(raw), list(neu), keep])
+
+    def last_kept() -> bool:
+        return bool(segments) and segments[-1][2]
+
+    nxt = 0  # the next unit of current not yet placed
+    s = 0
+    t = 0
+    for kind, _tok in ops:
+        if kind == 2:
+            put([], [target[t]], False)
+            t += 1
+            continue
+        k = shown[s]
+        s += 1
+        # A gone line before it stays with a change beside it, else as
+        # written.
+        gone = list(range(nxt, k))
+        nxt = k + 1
+        if kind == 0:
+            if gone:
+                put(gone, [], last_kept())
+            put([k], [], True)
+            t += 1
+        else:
+            put([*gone, k], [], False)
+    if nxt < len(units):
+        put(list(range(nxt, len(units))), [], last_kept())
+    if not any(not g[2] for g in segments):
+        return None
+    out: list[str] = []
+    exact = True
+    for raw, neu, keep in segments:
+        run = "\n".join(units[k] for k in raw)
+        if keep:
+            out.append(run)
+            continue
+        r = _change_mark_holding(run, "\n".join(neu), change_items, author, changed_at)
+        if r.refused:
+            return SpecChangeMarkedText(current, r.exact, False, r.refused_mark)
+        exact = exact and r.exact
+        # A run whose lines are all gone, marked to nothing, leaves no line.
+        if len(r.text) == 0 and len(neu) == 0:
+            continue
+        out.append(r.text)
+    text = "\n".join(out)
+    if _release_clean(text) != clean or apply_inline_marks_text(
+        text, accept=False
+    ) != apply_inline_marks_text(current, accept=False):
+        return None
+    return SpecChangeMarkedText(text, exact, text != current)
+
+
+def _change_mark_holding(
+    current: str,
+    clean: str,
+    change_items: list[str],
+    author: Optional[str],
+    changed_at: Optional[str],
+) -> SpecChangeMarkedText:
+    """:func:`_change_mark_value` with the release change marks the edit
+    leaves alone held (SOM §11.9.3, *What a write leaves alone*). Falls back
+    to :func:`_change_mark_value` when nothing can be held, or when the marks
+    put back do not give the new text and the round original."""
+    held = _held_release_marks(current, clean)
+    if held is not None:
+        cur, cln, markups = held
+        r = _change_mark_value(cur, cln, change_items, author, changed_at)
+        if not r.refused:
+            text = r.text
+            whole = True
+            for i, u in enumerate(markups):
+                p = _hold_token(i)
+                if text.count(p) != 1:
+                    whole = False
+                    break
+                text = text.replace(p, u, 1)
+            marks = _parse(text).marks
+            if (
+                whole
+                and all(any(text[m.start:m.end] == u for m in marks) for u in markups)
+                and _release_clean(text) == clean
+                and apply_inline_marks_text(text, accept=False)
+                == apply_inline_marks_text(current, accept=False)
+            ):
+                return SpecChangeMarkedText(text, r.exact, text != current)
+    return _change_mark_value(current, clean, change_items, author, changed_at)
+
+
+def _hold_token(i: int) -> str:
+    """The placeholder a held release change mark *i* stands for: a word of
+    private-use characters no value holds, which the token diff keeps or
+    marks whole like any word."""
+    return f"{i}"
+
+
+def _held_release_marks(
+    current: str, clean: str
+) -> Optional[tuple[str, str, list[str]]]:
+    """*current* and *clean* with the release change marks the edit leaves
+    alone replaced by their placeholders, and those marks as written (their
+    tokens with them), in order; ``None`` when there is none. A mark carrying
+    a change comment is not held (the comment travels with its change)."""
+    c = _parse(current)
+    if "" in current or "" in clean:
+        return None
+
+    def commented(k: int) -> bool:
+        return any(m.quote is not None and m.change_index == k for m in c.marks)
+
+    candidates = [k for k, m in enumerate(c.marks) if m.release and not commented(k)]
+    if not candidates:
+        return None
+
+    def with_holds(ks: list[int]) -> str:
+        out = current
+        for i in range(len(ks) - 1, -1, -1):
+            m = c.marks[ks[i]]
+            out = f"{out[:m.start]}{_hold_token(i)}{out[m.end:]}"
+        return out
+
+    release = _release_clean(current)
+    spans: list[Optional[tuple[int, int]]] = []
+    for k in candidates:
+        one = _release_clean(with_holds([k]))
+        p = _hold_token(0)
+        at = one.find(p)
+        before = one[:at] if at >= 0 else one[: len(one) - 1]
+        after = one[at + len(p):] if at >= 0 else one
+        fits = (
+            at >= 0
+            and len(before) + len(after) <= len(release)
+            and release.startswith(before)
+            and release.endswith(after)
+        )
+        spans.append((len(before), len(release) - len(after)) if fits else None)
+    at_map = _kept_characters(release, clean)
+    kept: list[int] = []
+    clean_spans: list[tuple[int, int]] = []
+    for i, k in enumerate(candidates):
+        span = spans[i]
+        if span is None:
+            continue
+        frm, to = span
+        if frm == to:
+            continue
+        first = at_map[frm]
+        whole = first >= 0
+        q = frm
+        while whole and q < to:
+            whole = at_map[q] == first + (q - frm)
+            q += 1
+        if not whole:
+            continue
+        kept.append(k)
+        clean_spans.append((first, first + (to - frm)))
+    if not kept:
+        return None
+    cln = clean
+    for i in range(len(kept) - 1, -1, -1):
+        frm, to = clean_spans[i]
+        cln = f"{cln[:frm]}{_hold_token(i)}{cln[to:]}"
+    return (
+        with_holds(kept),
+        cln,
+        [current[c.marks[k].start:c.marks[k].end] for k in kept],
+    )
+
+
+def _kept_characters(a: str, b: str) -> list[int]:
+    """For each character of *a*, its index in *b* when the character diff
+    keeps it, else -1 (the shared start and end matched first)."""
+    out = [-1] * len(a)
+    head = 0
+    while head < len(a) and head < len(b) and a[head] == b[head]:
+        out[head] = head
+        head += 1
+    tail = 0
+    while (
+        tail < len(a) - head
+        and tail < len(b) - head
+        and a[len(a) - 1 - tail] == b[len(b) - 1 - tail]
+    ):
+        out[len(a) - 1 - tail] = len(b) - 1 - tail
+        tail += 1
+    am = a[head:len(a) - tail]
+    bm = b[head:len(b) - tail]
+    ops = _diff([_Tok(ch, False) for ch in am], [_Tok(ch, False) for ch in bm])
+    i = head
+    j = head
+    for kind, _tok in ops:
+        if kind == 0:
+            out[i] = j
+            i += 1
+            j += 1
+        elif kind == 1:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
+def _change_mark_value(
+    current: str,
+    clean: str,
+    change_items: list[str],
+    author: Optional[str],
+    changed_at: Optional[str],
+) -> SpecChangeMarkedText:
+    """:func:`change_mark_text` for the whole value (its steps 2–4), *clean*
+    the writer's text read clean."""
+    c = _parse(current)
+
+    # A change comment attached to a release change mark travels with it.
+    def travels(m: _Mark) -> bool:
+        return (
+            m.quote is not None
+            and m.change_index is not None
+            and c.marks[m.change_index].release
+        )
+
+    review = [m for m in c.marks if not m.release and not travels(m)]
+    # The round original, without the proposals and with them.
+    with_proposals = current
+    for k in range(len(c.marks) - 1, -1, -1):
+        m = c.marks[k]
+        if m.release:
+            with_proposals = _replace_mark(
+                with_proposals, m, _mark_replacement(m, False), False
+            )
+        elif travels(m):
+            with_proposals = _replace_mark(with_proposals, m, "")
+    original = apply_inline_marks_text(with_proposals, accept=False)
+    marked = mark_change_text(original, clean)
+    # Each mark's tokens.
+    released = [m for m in c.marks if m.release]
+    old_ranges = _rejected_ranges(current, c.marks)
+    released_ranges = [old_ranges[k] for k, m in enumerate(c.marks) if m.release]
+    new_marks = _parse(marked.text).marks
+    new_ranges = _rejected_ranges(marked.text, new_marks)
+    used = [False] * len(released)
+    # Which new mark each release change mark went to: the one keeping it,
+    # else the first overlapping it; -1 when its change is undone.
+    went_to = [-1] * len(released)
+    fresh = format_attribution_token([author] if author is not None else [], [], changed_at)
+    inserts: list[tuple[int, str]] = []
+    for j, m in enumerate(new_marks):
+        if not _is_change_mark(m.kind):
+            continue
+        token: Optional[str] = None
+        for i, r in enumerate(released):
+            if (
+                used[i]
+                or r.kind is not m.kind
+                or released_ranges[i][0] != new_ranges[j][0]
+                or _mark_replacement(r, False) != _mark_replacement(m, False)
+                or _mark_replacement(r, True) != _mark_replacement(m, True)
+            ):
+                continue
+            used[i] = True
+            went_to[i] = j
+            token = current[r.body_end:r.end]
+            break
+        if token is None:
+            items: list[str] = []
+            for i, r in enumerate(released):
+                if not _ranges_overlap(released_ranges[i], new_ranges[j]):
+                    continue
+                if went_to[i] < 0:
+                    went_to[i] = j
+                for item in r.change_items:
+                    if item not in items:
+                        items.append(item)
+            for item in change_items:
+                if item not in items:
+                    items.append(item)
+            token = f"{fresh}{format_change_token(items)}"
+        inserts.append((m.body_end, token))
+    # The change comments of the release change marks, after the mark their
+    # change went to, else where their change stood.
+    comments: list[tuple[int, str]] = []
+    for m in c.marks:
+        if not travels(m):
+            continue
+        assert m.change_index is not None
+        target = c.marks[m.change_index]
+        i = next(q for q, r in enumerate(released) if r is target)
+        markup = current[m.start:m.end]
+        j = went_to[i]
+        comments.append((
+            new_marks[j].body_end
+            if j >= 0
+            else _place_after(marked.text, new_marks, released_ranges[i][1]),
+            markup,
+        ))
+    everything = [(at, 0, token) for at, token in inserts] + [
+        (at, 1 + k, markup) for k, (at, markup) in enumerate(comments)
+    ]
+    everything.sort(key=lambda e: (e[0], e[1]))
+    out = marked.text
+    for at, _, token in reversed(everything):
+        out = f"{out[:at]}{token}{out[at:]}"
+    # The proposals put back where they stood.
+    if review:
+        kept = transplant_edits(original, out, with_proposals)
+        if kept is None:
+            # Name the first proposal the edits cannot keep.
+            for r in review:
+                alone = _decide_where(
+                    current,
+                    lambda m, r=r: False if m.release else (None if m.start == r.start else False),
+                )
+                if transplant_edits(original, out, alone) is None:
+                    return SpecChangeMarkedText(
+                        current, marked.exact, False, current[r.start:r.end]
+                    )
+            return SpecChangeMarkedText(
+                current, marked.exact, False, current[review[0].start:review[0].end]
+            )
+        out = kept
+    return SpecChangeMarkedText(out, marked.exact, out != current)

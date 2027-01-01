@@ -15,10 +15,12 @@
  * exported for `backfill` and `prefill`, which read them.
  */
 
+const { SpecChangeWriter, specReleaseViews } = require('./release/spec_change_marks');
 const { readFileSync } = require('fs');
 
 const { deriveFields } = require('./spec_derive_fields');
 const { SpecDocument } = require('./spec_document');
+const { embeddedCanonicalText } = require('./spec_embedded');
 const { buildSomMetaTree } = require('./spec_meta_bridge');
 const { SpecFieldKind } = require('./spec_model');
 const {
@@ -30,14 +32,8 @@ const {
   specSectionPositions,
 } = require('./spec_place');
 const { SpecNodeKind, SpecReflection } = require('./spec_reflection');
-const {
-  K_SPEC_HEADLINE_FIELD,
-  applyInlineMarksText,
-} = require('./spec_review_annotations');
-const {
-  K_SECTION_ID_SLOT,
-  effectiveListItemSectionId,
-} = require('./spec_section_id');
+const { K_SPEC_HEADLINE_FIELD, applyInlineMarksText } = require('./spec_review_annotations');
+const { K_SECTION_ID_SLOT, effectiveListItemSectionId } = require('./spec_section_id');
 const {
   SpecValidationCode,
   specItemSectionIds,
@@ -3016,8 +3012,25 @@ function _allItems(doc) {
  * rows are extracted from). Refused, nothing changed, when an element of
  * any document already carries `to`. Returns the changes, in document and
  * path order.
+ *
+ * `changes` (a release in work, SOM §11.9.3 *Release change marks*): the
+ * rename runs on the release's view of each document and every value it
+ * changes is written as release change marks of the context's items; the
+ * renamed element keeps its heading change ids and gets the items (the rename
+ * is a change of its item).
  */
-function renameId(set, from, to) {
+function renameId(set, from, to, options = {}) {
+  const context = options.changes ?? null;
+  if (context !== null) {
+    const [befores, views] = specReleaseViews(set);
+    const result = renameId(views, from, to);
+    for (const name of new Set(result.map((x) => x.document))) {
+      new SpecChangeWriter(set.get(name), context, { model: set.model }).adopt(views.get(name), {
+        view: befores.get(name),
+      });
+    }
+    return result;
+  }
   const c = new SpecSetCheck(set);
   const holders = set.names.filter((name) => {
     const doc = set.get(name);
@@ -3045,7 +3058,9 @@ function renameId(set, from, to) {
       if (!test.test(v)) {
         continue;
       }
-      const n = v.replace(token, () => to);
+      const replaced = v.replace(token, () => to);
+      // An embedded member's YAML is kept canonical (SOM §11.3 rule 7).
+      const n = embeddedCanonicalText(set.model, p, replaced) ?? replaced;
       doc.setContent(p, n);
       changes.push(new SpecRenameChange({ document: name, path: p, kind: 'value', oldValue: v, newValue: n }));
     }

@@ -55,86 +55,6 @@ export 'src/model_freshness.dart'
         writeModelSurfaceStamp,
         configuredPackageNames,
         somPackageCoverageMismatch;
-// The doc-folder gate over inline quest-todo citations: a cited id that has
-// been completed, archived, or never existed fails the check, so a document
-// cannot go on pointing a reader at closed work.
-export 'src/todo_citations.dart'
-    show
-        defaultCitedQuests,
-        todoIdShape,
-        TodoRecord,
-        TodoCorpus,
-        TodoCitation,
-        TodoCitationReport,
-        TodoCitationVocabulary,
-        CitationVerdict,
-        CitationExemption,
-        classifyMarkdown,
-        checkDocFolder;
-// The decision procedure behind index.md's citation convention: a bare `§N`
-// means *this* document, so a citation resolves against its own file's headings
-// unless a document name stands in front of it.
-export 'src/section_citations.dart'
-    show
-        sectionIdPattern,
-        somDocument,
-        defaultCitedReadmes,
-        defaultCitedSourceRoots,
-        defaultCitedDocFolders,
-        defaultCorpusDocuments,
-        hashComments,
-        isScannedSource,
-        liftComments,
-        listDartSources,
-        listMarkdownSources,
-        listScannedSources,
-        slashComments,
-        dartDocComments,
-        SectionHeading,
-        DocumentSections,
-        SectionCorpus,
-        SectionCitation,
-        SectionQualifierSource,
-        SectionCitationVerdict,
-        SectionCitationExemption,
-        StaleSectionExemption,
-        SectionCitationReport,
-        classifySectionCitations,
-        staleSectionExemptions,
-        checkSectionCitations;
-// The gate over `OE-` citations: the editor cites open-ends ids from shipped
-// source, so a citation that resolves to no register row fails here rather than
-// promising a referent that does not exist. One direction only — see the
-// library doc.
-// The gate over the gates: a file that cites the doc set but that no default
-// scan set reaches is ungated, and nothing else says so.
-export 'src/scan_set_coverage.dart'
-    show ScanSetGap, findScanSetGaps, tomSpecsPackageRoots;
-export 'src/oe_citations.dart'
-    show
-        oeIdPattern,
-        oeRegisterHeading,
-        oeRegisterDocument,
-        defaultCitingRoots,
-        OeRegister,
-        OeCitation,
-        OeCitationReport,
-        firstInlineCodeOf,
-        findOeCitations,
-        checkOeCitations;
-// The ratchet over the two spec-tree surfaces: the reviewer is
-// documentation-gated and the editor is not, so a doc line stated in both will
-// be maintained on one side only and drift on the other with nothing saying so.
-export 'src/spec_tree_duplication.dart'
-    show
-        sharedDocMinLength,
-        reviewerTreeRoot,
-        editorTreeRoot,
-        sharedDocBaselinePath,
-        docCommentLines,
-        sharedSpecTreeDocs,
-        readSharedDocBaseline,
-        writeSharedDocBaseline;
 export 'src/meta_tree.dart'
     show
         MetaTreeBuilder,
@@ -396,21 +316,8 @@ export 'src/codespecs/cs_check_table.dart'
         CsCheckTableCorrespondence,
         parseCsCheckRows,
         compareCsCheckTable;
-// The release-drift gate — which release-set packages have moved since the
-// commit that set their current version, and which of those say why.
-export 'src/extension_bundles.dart';
-export 'src/release_closure.dart';
-export 'src/release_drift.dart'
-    show
-        PackageDrift,
-        ReleaseDriftReport,
-        computeReleaseDrift,
-        isPubHidden,
-        isPubIgnored,
-        loadAcknowledgedDrift,
-        readPubIgnore,
-        releaseDriftIgnoredPaths,
-        renderReleaseDrift;
+// The extension-bundles gate — which of the VS Code extension's bundled copies
+// of ai_build are behind its HEAD.
 // The Phase-4 area catalogue — codespecs_mapping.md §4.1 + §4.4.3 + §4.4.6
 // transcribed into the input `spec_codespecs_extract` reads in all nine
 // runtimes.

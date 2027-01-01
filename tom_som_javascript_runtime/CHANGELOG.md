@@ -1,7 +1,58 @@
 # Changelog
 
-## Unreleased
+## 1.32.0
 
+- Embedded sections, the SOM side (SOM §11.3 rule 7, SOM §12.3 rule 8), as
+  the Dart and TypeScript runtimes have it: `SpecDocument.embedded` /
+  `setEmbedded` / `embeddedEntry` read, write canonically and address an
+  embedded member (the content node is the YAML list or mapping itself);
+  `writeEmbeddedYaml` / `embeddedYamlLines` write a value canonically (keys
+  in the schema's order, block style, quoting only where YAML needs it);
+  `SpecEmbeddedBinding` (`SpecDocument.embeddedBinding`, set by `fromYaml`
+  when the tree holds an embedded member) checks every write of an embedded
+  member or refuses it (`SpecEmbeddedException`); `embeddedCanonicalText`
+  keeps a carried-over value canonical (rename, strip, merges). The YAML
+  codec writes and reads the member as YAML structure (`encode` / `decode`
+  take `{ schemas }`), the Markdown codec as its section's one fenced `yaml`
+  block. `validateDocument(model, doc, { schemas })` checks the embedded
+  members as phase 11 against the schema found by `$id` and version
+  (`SpecValidationError.line`, `isWarning` for `embeddedComments`).
+- The published `change-report`, `dependency-change` and `todo` schemas are
+  bundled (`spec_bundled_schemas.js`, `specBundledJsonSchemas`), resolved
+  after the override folders.
+- The heading change ids of a release (SOM §11.2 `changes`):
+  `SpecDocument.changes` / `setChanges` / `changesPaths`, the Markdown heading
+  key `changes="…"`, the YAML list `changes:`, and `changesMalformed` in
+  `validateDocument`.
+- The release document `PRM` and its checks (`tom_specs_model_rules.md`
+  §2.7): `release/spec_change_items.js`, `release/spec_release.js`
+  (`SpecRelease.read`) and `release/spec_release_checks.js`
+  (`releaseChecks`, `releaseLineFindings`, `releaseRegistryIds`).
+- Release change marks (SOM §11.9.3, §11.9.5): the change-item token
+  `{#CHI-ITEM-3}` after an insert, delete or substitute mark and its
+  attribution token is read, listed (`releaseChange`, `changeItems`),
+  validated (`changeTokenWithoutMark`, `changeTokenMalformed`,
+  `changeItemInvalid`) and never decided in a review (`SpecMarkSkip`, an
+  explicit decision refused); `changeMarkText`, `acceptReleaseChangesText`,
+  `rejectReleaseChangesText`, `releaseCleanText`, `hasReleaseChangeMarks`,
+  `formatChangeToken`, `changeTokenProblem`. The write path
+  `release/spec_change_marks.js` (`SpecChangeWriter`, `SpecChangeContext`,
+  `specChangeMode`, `specReleaseOfPrm`, `SpecChangeRefusal`) is taken by
+  `SpecEditor` (`{ changes }`, now with `moveListItem`),
+  `SpecReviewAnnotations` (`{ changeWriter }`: `setMarked`, `markAgainst`,
+  and an accepted proposal in `decideMarks`, `acceptAllMarks` and
+  `removeAllAnnotations` written as a release change mark), `deriveFields`,
+  `backfill`, `prefill`, `renameId` and `SpecStripMerge.merge`
+  (`{ changes }`). A document holding release change marks validates in
+  phases 1–10 as the release has it.
+- The conformance runner replays every case of `embedded_cases.json`,
+  `release_check_cases.json`, `release_mark_cases.json` and
+  `change_write_cases.json`; their logs `golden/<area>/javascript.log`
+  (`embedded`, `release`, `release_marks`, `change_write`) are byte-equal to
+  `dart.log`.
+
+- A set rendition's pair note for an element the other document lacks reads
+  `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The document set's `crossReferenceDangling`, as the Dart runtime has it: a
   reference field whose registry the document's own roots do not reach (so its
   instance tier passes the value over) is resolved against the declarations
@@ -23,12 +74,11 @@
 - New `spec_embedded.js` (`SpecEmbeddedContent`, `findEmbeddedYamlBlock`,
   `parseEmbeddedYaml`, `checkEmbeddedYaml`, `checkEmbeddedValue`, …) and
   `spec_json_schema.js` (`SpecSchemaResolver`, `SpecJsonSchemaChecker`,
-  `SpecSchemaView`, `specJsonPath`); no schema copies are bundled.
+  `SpecSchemaView`, `specJsonPath`).
 - `yaml.js` gains the full YAML 1.2 reader of embedded values
   (`parseYamlNode`, `YamlSyntaxError`).
-- The conformance runner replays the DocSpecs-side cases of
-  `embedded_cases.json`; the golden log's `docspecs-invalid` section reaches
-  the seven embedded rules.
+- The golden log's `docspecs-invalid` section reaches the seven embedded
+  rules.
 
 ## 1.27.0
 

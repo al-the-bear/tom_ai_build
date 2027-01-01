@@ -26,13 +26,7 @@ const { fileURLToPath, pathToFileURL } = require('url');
 
 const { YamlFloat, formatYamlFloat } = require('./yaml');
 
-/**
- * The bundled copies of the JSON Schemas, `$id` → JSON text. The JavaScript
- * runtime ships none (the Dart and TypeScript runtimes do): a schema is
- * resolved from the override folders and paths alone, unless a caller passes
- * its own copies as `bundled`.
- */
-const specBundledJsonSchemas = Object.freeze({});
+const { specBundledJsonSchemas } = require('./spec_bundled_schemas');
 
 // ---------------------------------------------------------------------------
 // The data model: JSON with ordered objects

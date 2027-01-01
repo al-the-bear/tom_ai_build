@@ -4,7 +4,7 @@
 ///
 /// ```text
 /// dart run tom_specs_clitool:tomspecs --help
-/// dart run tom_specs_clitool:tomspecs :gate-todo-citations :gate-section-citations
+/// dart run tom_specs_clitool:tomspecs :spec-validate doc.tomspecs.yaml :spec-render doc.tomspecs.yaml
 /// dart run tom_specs_clitool:tomspecs :codespecs-validate --ir <dir> --json
 /// ```
 ///
@@ -30,7 +30,6 @@ import 'package:tom_specs_clitool/src/bundled_schemas.dart';
 import 'package:tom_specs_clitool/src/spec_check_runner.dart';
 import 'package:tom_specs_clitool/src/spec_load_cache.dart';
 import 'package:tom_specs_clitool/src/spec_checks_cli.dart';
-import 'package:tom_specs_clitool/src/md_links_cli.dart';
 import 'package:tom_specs_clitool/src/spec_release_cli.dart';
 import 'package:tom_specs_clitool/src/spec_sync_cli.dart';
 import 'package:tom_specs_clitool/src/spec_status_cli.dart';
@@ -50,21 +49,7 @@ import 'package:tom_specs_clitool/tom_specs_clitool.dart'
 
 import 'package:tom_specs_clitool/src/commands/editor_build.dart'
     as editor_build;
-import 'package:tom_specs_clitool/src/commands/gate_extension_bundles.dart'
-    as gate_extension_bundles;
-import 'package:tom_specs_clitool/src/commands/gate_oe_citations.dart'
-    as gate_oe_citations;
-import 'package:tom_specs_clitool/src/commands/gate_release_closure.dart'
-    as gate_release_closure;
-import 'package:tom_specs_clitool/src/commands/gate_release_drift.dart'
-    as gate_release_drift;
-import 'package:tom_specs_clitool/src/commands/gate_section_citations.dart'
-    as gate_section_citations;
 import 'package:tom_specs_clitool/src/commands/som_parity.dart' as som_parity;
-import 'package:tom_specs_clitool/src/commands/gate_spec_tree_duplication.dart'
-    as gate_spec_tree_duplication;
-import 'package:tom_specs_clitool/src/commands/gate_todo_citations.dart'
-    as gate_todo_citations;
 import 'package:tom_specs_clitool/src/commands/spec_impact_walk.dart'
     as spec_impact_walk;
 import 'package:tom_specs_clitool/src/commands/codespecs_areas.dart'
@@ -813,18 +798,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecSyncAgree,
   ),
   _tool(
-    'md-links',
-    'List the links of Markdown files, the ones that do not resolve marked',
-    mdLinksParser,
-    runMdLinks,
-  ),
-  _tool(
-    'md-relink',
-    'Rewrite links to a moved document by a mapping',
-    mdRelinkParser,
-    runMdRelink,
-  ),
-  _tool(
     'spec-answers',
     "Extract a review round's answers, comments and marks (answers.md)",
     extractAnswersParser,
@@ -939,48 +912,6 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Build and package the TomSpecs editor',
     editor_build.buildParser,
     editor_build.runBuild,
-  ),
-  _tool(
-    'gate-oe-citations',
-    'Check that every cited OE- id is defined',
-    gate_oe_citations.checkOeCitationsParser,
-    gate_oe_citations.runCheckOeCitations,
-  ),
-  _tool(
-    'gate-section-citations',
-    'Resolve every § citation of the TomSpecs documents',
-    gate_section_citations.checkSectionCitationsParser,
-    gate_section_citations.runCheckSectionCitations,
-  ),
-  _tool(
-    'gate-todo-citations',
-    'Check that every cited quest-todo id still resolves',
-    gate_todo_citations.checkTodoCitationsParser,
-    gate_todo_citations.runCheckTodoCitations,
-  ),
-  _tool(
-    'gate-release-closure',
-    'Check that the release set is dependency-closed',
-    gate_release_closure.checkReleaseClosureParser,
-    gate_release_closure.runCheckReleaseClosure,
-  ),
-  _tool(
-    'gate-release-drift',
-    'Report release packages changed since their version was set',
-    gate_release_drift.checkReleaseDriftParser,
-    gate_release_drift.runCheckReleaseDrift,
-  ),
-  _tool(
-    'gate-extension-bundles',
-    "Report the extension's bundled copies of ai_build behind its HEAD",
-    gate_extension_bundles.checkExtensionBundlesParser,
-    gate_extension_bundles.runCheckExtensionBundles,
-  ),
-  _tool(
-    'gate-spec-tree-duplication',
-    'Report doc lines newly stated in both spec-tree surfaces',
-    gate_spec_tree_duplication.checkSpecTreeDuplicationParser,
-    gate_spec_tree_duplication.runCheckSpecTreeDuplication,
   ),
 ];
 

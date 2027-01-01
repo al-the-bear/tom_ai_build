@@ -435,7 +435,7 @@ packages, as opposed to this package's own `example/`:
 | Package | What it is |
 | --- | --- |
 | [tom_specs_model](../tom_specs_model) | The SOM source model written in this vocabulary |
-| [tom_specs_clitool](../tom_specs_clitool) | The generator, validator, outliner and citation gates that read it |
+| [tom_specs_clitool](../tom_specs_clitool) | The generator, validator and outliner that read it |
 | [tom_code_specs](../tom_code_specs) | The `Cs*` annotation family for Phase 4, which reuses `@CodeSpecKind` |
 | [tom_som_dart_v0](../tom_som_dart_v0) | The generated Dart facade — what a consumer actually depends on to read a specification |
 

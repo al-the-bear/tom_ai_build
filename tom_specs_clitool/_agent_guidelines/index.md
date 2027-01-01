@@ -27,7 +27,7 @@ package is a command of it. A new tool is a new command, never a new file in
 `bin/`: its run function and `ArgParser` go in `lib/src/commands/` (or the CLI
 library of its subject), the command is declared in `bin/tomspecs.dart` with
 its options read from that parser, and it gets a row in the README's `tomspecs`
-command table, which `test/entrypoint_options_test.dart` holds against the
+command table, which buildkit's rule `docs.cli-options` holds against the
 declared options. A command runs other commands' functions in process, never as
 a process.
 

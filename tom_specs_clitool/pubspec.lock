@@ -613,10 +613,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_aibuild_base
-      sha256: "96810b5e16d21838a546e486123fda8aa2fa5b0597981498e18d5739a9907b7c"
+      sha256: "5a0290a9a2c61ef2d91209170505e5ec2103379f79892790e1ab2792a17fae12"
       url: "https://pub.dev"
     source: hosted
-    version: "0.53.1"
+    version: "0.63.0"
   tom_analyzer_shared:
     dependency: "direct main"
     description:
@@ -629,10 +629,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_build_base
-      sha256: fbeabb86d38688b1179eec658c531a5311935af1091114abe406b3c2be890cd1
+      sha256: cbeb77dfddb7244ea4c8a1a03c8803f50c79214a6f57455e04ca7e555b7d454a
       url: "https://pub.dev"
     source: hosted
-    version: "2.83.0"
+    version: "2.84.2"
   tom_d4rt:
     dependency: "direct main"
     description:
@@ -679,7 +679,7 @@ packages:
       path: "../tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.40.0"
+    version: "1.42.0"
   tom_som_dart_scripting:
     dependency: "direct main"
     description:

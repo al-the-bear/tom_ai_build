@@ -39,10 +39,7 @@ import '../bin/tomspecs.dart';
 /// and the dependency update `spec-dep-update` with the candidates sync
 /// `spec-candidates-sync`,
 /// the consolidation `spec-consolidate` and the agreed-version writer
-/// `spec-sync-agree`, then
-/// the link commands `md-links` and `md-relink` (a document set's renditions and
-/// their copies), and the gate `gate-extension-bundles` (the extension's
-/// bundled copies of ai_build) after `gate-release-drift`.
+/// `spec-sync-agree`, then `editor-build`.
 const _tsb7 = [
   'spec-validate',
   'spec-impact-walk',
@@ -101,8 +98,6 @@ const _tsb7 = [
   'spec-trace',
   'spec-major-baseline',
   'spec-sync-agree',
-  'md-links',
-  'md-relink',
   'spec-answers',
   'codespecs-validate',
   'codespecs-areas',
@@ -121,13 +116,6 @@ const _tsb7 = [
   'app-registry-tests',
   'editor-summaries',
   'editor-build',
-  'gate-oe-citations',
-  'gate-section-citations',
-  'gate-todo-citations',
-  'gate-release-closure',
-  'gate-release-drift',
-  'gate-extension-bundles',
-  'gate-spec-tree-duplication',
 ];
 
 Future<(int, String, String)> _run(
@@ -184,23 +172,18 @@ void main() {
         final ran = <String>[];
         final missing = p.join(
           Directory.current.path,
-          'no_such_release_set.yaml',
+          'no_such_document.tomspecs.yaml',
         );
         final (code, _, _) = await _run(
-          [
-            ':gate-release-drift',
-            '--manifest',
-            missing,
-            ':gate-section-citations',
-          ],
+          [':spec-validate', missing, ':spec-render'],
           overrides: {
-            'gate-section-citations': (a) async {
-              ran.add('gate-section-citations');
+            'spec-render': (a) async {
+              ran.add('spec-render');
               return 0;
             },
           },
         );
-        expect(code, 2); // gate-release-drift: manifest not found
+        expect(code, 2); // spec-validate: document not found
         expect(ran, isEmpty);
       },
     );
@@ -217,19 +200,19 @@ void main() {
               };
           final (code, _, _) = await _run(
             [
-              ':gate-todo-citations',
+              ':som-parity',
               ':spec-render',
               'doc.yaml',
-              ':gate-release-drift',
+              ':editor-build',
             ],
             overrides: {
-              'gate-todo-citations': record('gate-todo-citations', 0),
+              'som-parity': record('som-parity', 0),
               'spec-render': record('spec-render', failing),
-              'gate-release-drift': record('gate-release-drift', 0),
+              'editor-build': record('editor-build', 0),
             },
           );
           expect(code, failing);
-          expect(ran, ['gate-todo-citations', 'spec-render']);
+          expect(ran, ['som-parity', 'spec-render']);
         },
       );
     }
@@ -237,9 +220,9 @@ void main() {
     test('all clean: every command runs, exit 0', () async {
       final ran = <String>[];
       final (code, _, _) = await _run(
-        [':gate-todo-citations', ':gate-release-drift'],
+        [':som-parity', ':editor-build'],
         overrides: {
-          for (final n in ['gate-todo-citations', 'gate-release-drift'])
+          for (final n in ['som-parity', 'editor-build'])
             n: (a) async {
               ran.add(n);
               return 0;
@@ -247,7 +230,7 @@ void main() {
         },
       );
       expect(code, 0);
-      expect(ran, ['gate-todo-citations', 'gate-release-drift']);
+      expect(ran, ['som-parity', 'editor-build']);
     });
   });
 

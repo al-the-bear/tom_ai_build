@@ -46,7 +46,10 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
 import 'backfill_review.dart';
-import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
+
+import 'package:tom_aibuild_base/tom_aibuild_base.dart'
+    show MdRelinkMapping, relinkMarkdown;
+
 import 'rendition_guard.dart';
 import 'spec_checks_cli.dart' show specDocumentRevision, specRootOf;
 import 'spec_normalize.dart';

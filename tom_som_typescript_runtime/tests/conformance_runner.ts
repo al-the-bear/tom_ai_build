@@ -4760,6 +4760,12 @@ function _setRenditionIntentHolds(token: string, c: any): boolean | null {
       return (
         blu !== undefined && blu.includes('DET REQ-PURGE') && !blu.includes('[DET REQ-PURGE]')
       );
+    case 'heldOnlyHere':
+      return (
+        blu !== undefined &&
+        blu.includes('[Held only here, not in DET') &&
+        !blu.includes('DET REQ-PURGE')
+      );
     case 'noForeignLinks':
       return links.length === 0;
     default:

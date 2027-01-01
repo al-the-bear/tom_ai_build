@@ -26,6 +26,12 @@ checks:
     # `dart doc` builds silent and its prose links land where the package
     # chose (buildkit's dartdoc.build).
     dartdoc.build: {enabled: true}
+    # The README's command table names exactly the commands `tomspecs`
+    # declares and each row exactly its options (buildkit's docs.cli-options,
+    # against `tomspecs --dump-definitions` run from source).
+    docs.cli-options:
+      heading: The `tomspecs` binary
+      command: [dart, run, bin/tomspecs.dart]
     docs.no-ai-citations:
       # What the tools read and write in whichever workspace they run in, not
       # citations: `:spec-dep-check` reads the quests root (`_ai/quests` by

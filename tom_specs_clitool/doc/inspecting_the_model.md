@@ -45,9 +45,9 @@ cd tom_ai/ai_build/tom_specs_clitool
 dart run bin/tomspecs.dart :model-outline --package ../tom_specs_model --root-type D03InformationModel
 
 # All seventeen committed outlines (the outline-* steps of buildkit.yaml's
-# regenerate: section), then all three citation gates (from the container root).
+# regenerate: section), then the citation rules (from the container root).
 buildkit :regenerate --only docs
-buildkit :check --rule tomspecs
+buildkit :check --rule docs.section-refs,docs.todo-citations,docs.register-ids
 ```
 
 A single-root run prints three lines:
@@ -83,8 +83,9 @@ but a one-off. Its seventeen `outline-*` steps (`regenerate:` in this package's
 `buildkit.yaml`) render the committed outlines — the container root, D00–D14 and
 the compact Solution Blueprint — each when the model or the outliner changed
 since it last ran (`--force` renders all; `--check` writes nothing and says
-which are not current). The three citation gates are rules of `buildkit :check`
-(`--rule tomspecs`), the cheapest way to discover you broke a citation.
+which are not current). The citation rules of `buildkit :check`
+(`docs.section-refs`, `docs.todo-citations`, `docs.register-ids`) are the
+cheapest way to discover you broke a citation.
 
 ### The JSON exporter
 
@@ -178,7 +179,7 @@ signal that would have reported the problem.
 | `--root-type` naming no `@Document` root | Reported; nothing written |
 | `--target` combined with `--output` / `--model-version` / `--model-label` | Rejected — the target owns both |
 | A model that fails to resolve | The analyzer's diagnostics, before anything is written |
-| A broken citation | The rule `tomspecs.section-citations` (or its todo / OE sibling) fails in `buildkit :check`; the outlines are a separate step and unaffected |
+| A broken citation | The rule `docs.section-refs` (or `docs.todo-citations`, `docs.register-ids`) fails in `buildkit :check`; the outlines are a separate step and unaffected |
 | An outline edited by hand | `buildkit :regenerate --check --only docs` reports its step not current; `buildkit :regenerate --only docs` writes it back |
 
 A step whose outline was edited by hand runs again, because the step hashes its
@@ -188,8 +189,8 @@ run before assuming it did nothing.
 ## Best Practices
 
 - **Use `buildkit :regenerate --only docs`, not the outliner directly**, for
-  anything but a one-off look. It refreshes all seventeen; `buildkit :check
-  --rule tomspecs` runs the gates.
+  anything but a one-off look. It refreshes all seventeen; the citation rules of
+  `buildkit :check` hold the citations.
 - **Read the `Found N classes` line.** A number well below 1254 means the run
   saw a fragment of the model, and everything after it is wrong.
 - **Reach for `--stop-at-detailed-in` on the Solution Blueprint.** The full

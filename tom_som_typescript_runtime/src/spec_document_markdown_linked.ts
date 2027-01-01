@@ -523,13 +523,21 @@ export class _Navigation {
         : `${held} except ${s.sync.heldHere.join(', ')}`;
     };
 
+    // The other document of the set lacks the element: it is held only
+    // here, and a note naming the other document's copy would be false
+    // (tom_specs_model_rules.md §9.7; SOM §11.11).
+    const alsoIn = (s: _Side, anchor: string): string =>
+      this.codec._lacksTarget(s.other, anchor)
+        ? `Held only here, not in ${s.other.sectionId !== null ? s.other.sectionId : s.other.type}`
+        : `Also in ${this._link(w.headingId, anchor, s.other)}, ${note(s)}`;
+
     for (const s of this.sides) {
       if (s.mine !== pattern) continue;
       const there = this.walk(s.theirs, {
         inTree: this.codec._treeFor(s.other.type),
         ids: w.itemIds,
       });
-      out.push(`Also in ${this._link(w.headingId, there.anchor, s.other)}, ${note(s)}`);
+      out.push(alsoIn(s, there.anchor));
     }
     const item = this._itemParts(path);
     if (item !== null) {
@@ -541,7 +549,7 @@ export class _Navigation {
           inTree: this.codec._treeFor(s.other.type),
           ids: w.itemIds,
         });
-        out.push(`Also in ${this._link(w.headingId, there.anchor, s.other)}, ${note(s)}`);
+        out.push(alsoIn(s, there.anchor));
       }
 
       // Summary of (@SummaryOf on the list).

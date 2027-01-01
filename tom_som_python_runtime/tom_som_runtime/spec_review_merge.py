@@ -23,6 +23,7 @@ from dataclasses import dataclass, field as dc_field
 from typing import Any, Callable, Generic, Optional, TypeVar
 
 from .spec_document import SpecDocument
+from .spec_embedded import embedded_canonical_text
 from .spec_document_markdown import MarkdownFenceTracker
 from .spec_model import FormFieldSpec, SpecClass, SpecField, SpecFieldKind, SpecModel
 from .spec_paths import spec_parent_path
@@ -1225,6 +1226,9 @@ class _CanonicalPaths:
             if item is None:
                 continue
             rest = "/".join(segs[k:])
+            # An item below it the document lacks: no path.
+            if "#" in rest:
+                return None
             return f"{item}{'/' + rest if rest else ''}"
         return None if "#" in canonical else canonical
 
@@ -1246,6 +1250,7 @@ def _check_structure(doc: SpecDocument, what: str, refl: SpecReflection) -> None
         *doc.headline_paths,
         *doc.code_spec_paths,
         *doc.units_paths,
+        *doc.changes_paths,
         *(p for lst in doc.list_paths for p in [lst, *doc.list_items(lst)]),
     ]
     for p in paths:
@@ -1387,7 +1392,7 @@ def _copy_item(
     from_: str,
     dst: SpecDocument,
     to: str,
-    members: list[str],
+    members: Optional[list[str]],
     refl: SpecReflection,
 ) -> None:
     """Copies item *from_* of *src*, with everything under it, to item *to*
@@ -1411,14 +1416,25 @@ def _copy_item(
             moved[item] = dst.add_list_item(remap(lst), canonical.id_of(item))
     for p in [x for x in src.content_paths if _under(x, from_)]:
         value = src.content(p) or ""
-        dst.set_content(
-            remap(p), _as_insertion(value, members) if _is_text(refl, p, None) else value
+        written = (
+            _as_insertion(value, members)
+            if members is not None and _is_text(refl, p, None)
+            else value
         )
+        # An embedded member's YAML is kept canonical when it still reads
+        # (SOM §11.3 rule 7); merged review text that does not is kept as
+        # written.
+        canonical = embedded_canonical_text(refl.model, p, written)
+        dst.set_content(remap(p), canonical if canonical is not None else written)
     for p in [x for x in src.form_paths if _under(x, from_)]:
         for f in src.form_field_names(p):
             value = src.form_field(p, f) or ""
             dst.set_form_field(
-                remap(p), f, _as_insertion(value, members) if _is_text(refl, p, f) else value
+                remap(p),
+                f,
+                _as_insertion(value, members)
+                if members is not None and _is_text(refl, p, f)
+                else value,
             )
     for p in [x for x in src.headline_paths if _under(x, from_)]:
         dst.set_headline(remap(p), src.headline(p) or "")
@@ -1426,6 +1442,8 @@ def _copy_item(
         dst.set_code_spec(remap(p), src.code_spec(p) or "")
     for p in [x for x in src.units_paths if _under(x, from_)]:
         dst.set_units(remap(p), src.units(p) or "")
+    for p in [x for x in src.changes_paths if _under(x, from_)]:
+        dst.set_changes(remap(p), src.changes(p) or [])
 
 
 def _item_signature(doc: SpecDocument, item: str) -> str:
@@ -1596,10 +1614,13 @@ def _field_key(path: str, field: str) -> str:
 
 class _SomTexts(_Texts):
     """The SOM document's values as :class:`_Texts`, in document order
-    (content sorted, then forms and fields sorted)."""
+    (content sorted, then forms and fields sorted); with *model* (the merged
+    values are written), an embedded member's YAML is kept canonical while it
+    still reads (SOM §11.3 rule 7)."""
 
-    def __init__(self, doc: SpecDocument) -> None:
+    def __init__(self, doc: SpecDocument, model: Any = None) -> None:
         self.doc = doc
+        self.model = model
 
     def keys(self) -> list[str]:
         return [
@@ -1619,7 +1640,12 @@ class _SomTexts(_Texts):
     def set(self, key: str, value: str) -> None:
         k = key.split("\u0000")
         if k[0] == "c":
-            self.doc.set_content(k[1], value)
+            canonical = (
+                None
+                if self.model is None
+                else embedded_canonical_text(self.model, k[1], value)
+            )
+            self.doc.set_content(k[1], canonical if canonical is not None else value)
         else:
             self.doc.set_form_field(k[1], k[2], value)
 
@@ -1861,7 +1887,7 @@ def _merge_som(
     _merge_texts(
         values,
         lambda v: _content_key(v.path) if v.field is None else _field_key(v.path, v.field),
-        _SomTexts(merged),
+        _SomTexts(merged, model),
         base_values,
         copy_values,
         copies,

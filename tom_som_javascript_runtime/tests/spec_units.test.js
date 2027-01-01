@@ -251,7 +251,7 @@ describe('YAML', () => {
       (e) =>
         e instanceof SpecYamlFormatException &&
         e.message.includes(
-          '`headline`/`codeSpec`/`units`/`content` keys when written as a mapping',
+          '`headline`/`codeSpec`/`units`/`changes`/`content` keys when written as a mapping',
         ),
     );
   });

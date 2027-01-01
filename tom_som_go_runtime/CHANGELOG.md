@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A set rendition's pair note for an element the other document lacks reads
+  `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The document set's `crossReferenceDangling`, as the Dart runtime has it: a
   reference field whose registry the document's own roots do not reach (so its
   instance tier passes the value over) is resolved against the declarations

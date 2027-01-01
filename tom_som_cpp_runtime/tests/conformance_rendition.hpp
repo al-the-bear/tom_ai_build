@@ -507,6 +507,13 @@ static std::optional<bool> sr_intent_holds(const std::string& token,
            it->second.find("DET REQ-PURGE") != std::string::npos &&
            it->second.find("[DET REQ-PURGE]") == std::string::npos;
   }
+  if (token == "heldOnlyHere") {
+    auto it = renditions.find("acme.blu.tomspecs.md");
+    return it != renditions.end() &&
+           it->second.find("[Held only here, not in DET") !=
+               std::string::npos &&
+           it->second.find("DET REQ-PURGE") == std::string::npos;
+  }
   if (token == "noForeignLinks")
     return links.empty();
   return std::nullopt;

@@ -1704,6 +1704,21 @@ export class SpecDocumentMarkdown {
     return anchors !== undefined && anchors.has(anchor);
   }
 
+  /**
+   * Whether the set holds `root` but its rendition lacks `anchor`: the
+   * element is not there. False without {@link linkTargets}.
+   *
+   * @internal
+   */
+  _lacksTarget(root: import('./spec_model').SpecRoot, anchor: string): boolean {
+    const targets = this.linkTargets;
+    if (targets === null) return false;
+    const anchors =
+      targets.get(root.sectionId !== null ? root.sectionId : root.type) ??
+      targets.get(root.type);
+    return anchors !== undefined && !anchors.has(anchor);
+  }
+
   private _classBySectionId(sectionId: string): string | null {
     for (const c of this.model.classes.values()) {
       if (c.sectionId === sectionId) return c.name;

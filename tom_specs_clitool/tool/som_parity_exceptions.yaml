@@ -3341,6 +3341,16 @@ exceptions:
       `corpus/candidates_sync_cases.json`; the other planes port it in
       14_rcy4c_allu-candidates-sync-other-seven-runtimes.
 
+  - token: unknownFeature
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the candidates sync (`tom_specs_release_cycles.md`
+      §RCY-CAN-PRO; `tomspecs :spec-candidates-sync`): `planCandidatesSync`
+      (its finding `unknownFeature`, a deferred item's `feature` naming no
+      feature of the register, tom_specs specauthz2) exists in the Dart and
+      TypeScript runtimes, both replaying `corpus/candidates_sync_cases.json`;
+      the other planes port it in
+      14_rcy4c_allu-candidates-sync-other-seven-runtimes.
   - token: unfiledDependency
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-

@@ -997,6 +997,7 @@ export {
   sharedSectionValues,
   SpecSectionExtract,
   sectionExtract,
+  alignExtract,
 } from './release/spec_sync_check';
 export type { SpecSyncVerdictValue, SyncCheckOptions } from './release/spec_sync_check';
 // the impact set of a release's change set: the sections written and relied

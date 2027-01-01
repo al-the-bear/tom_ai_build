@@ -485,6 +485,17 @@ class _Navigation {
           : '$held except ${s.sync.heldHere.join(', ')}';
     }
 
+    // The other document of the set lacks the element: it is held only
+    // here, and a note naming the other document's copy would be false
+    // (tom_specs_model_rules.md §9.7; SOM §11.11).
+    String alsoIn(
+      ({String mine, SpecRoot other, String theirs, bool holder, SpecSync sync})
+      s,
+      String anchor,
+    ) => codec._lacksTarget(s.other, anchor)
+        ? 'Held only here, not in ${s.other.sectionId ?? s.other.type}'
+        : 'Also in ${_link(w.headingId, anchor, s.other)}, ${note(s)}';
+
     for (final s in sides) {
       if (s.mine != pattern) continue;
       final there = walk(
@@ -492,9 +503,7 @@ class _Navigation {
         inTree: codec._treeFor(s.other.type),
         ids: w.itemIds,
       );
-      out.add(
-        'Also in ${_link(w.headingId, there.anchor, s.other)}, ${note(s)}',
-      );
+      out.add(alsoIn(s, there.anchor));
     }
     final item = _itemParts(path);
     if (item != null) {
@@ -507,9 +516,7 @@ class _Navigation {
           inTree: codec._treeFor(s.other.type),
           ids: w.itemIds,
         );
-        out.add(
-          'Also in ${_link(w.headingId, there.anchor, s.other)}, ${note(s)}',
-        );
+        out.add(alsoIn(s, there.anchor));
       }
 
       // Summary of (@SummaryOf on the list).

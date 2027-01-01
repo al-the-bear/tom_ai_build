@@ -9,7 +9,7 @@ name = "tom_som_python_runtime"
 # Version tracks the TomSpecs model version; the typed `tom_som_python_v0`
 # facade pins the same version. Realigned by
 # `tomspecs :som-generate` (tom_specs_clitool).
-version = "1.30.0"
+version = "1.32.0"
 description = "Python port of the generic TomSpecs object-model runtime (paths, model, reflection, document, validator, YAML/Markdown codecs)."
 requires-python = ">=3.9"
 readme = "README.md"
@@ -25,4 +25,4 @@ Repository = "https://github.com/al-the-bear/tom_ai_build"
 # `tom_som_python_runtime` (parallel to tom_som_dart_runtime). Listed explicitly
 # so setuptools does not try flat-layout auto-discovery over the tests/ folder.
 [tool.setuptools]
-packages = ["tom_som_runtime"]
+packages = ["tom_som_runtime", "tom_som_runtime.release"]

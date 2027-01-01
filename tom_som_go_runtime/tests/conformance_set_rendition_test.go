@@ -103,6 +103,9 @@ func setRenditionIntentHolds(token string, cc setCase) (holds, known bool) {
 	case "plainWhereMissing":
 		blu := r["acme.blu.tomspecs.md"]
 		return strings.Contains(blu, "DET REQ-PURGE") && !strings.Contains(blu, "[DET REQ-PURGE]"), true
+	case "heldOnlyHere":
+		blu := r["acme.blu.tomspecs.md"]
+		return strings.Contains(blu, "[Held only here, not in DET") && !strings.Contains(blu, "DET REQ-PURGE"), true
 	case "noForeignLinks":
 		return len(links) == 0, true
 	}

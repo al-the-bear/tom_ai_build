@@ -9,6 +9,7 @@
  * {@link SpecSetCheck} and {@link SpecSetOrdered} the set exports.
  */
 
+const { SpecChangeWriter, specReleaseViews } = require('./release/spec_change_marks');
 const { deriveFields } = require('./spec_derive_fields');
 const { SpecDocument } = require('./spec_document');
 const {
@@ -22,10 +23,7 @@ const {
 } = require('./spec_document_set');
 const { SpecFieldKind } = require('./spec_model');
 const { specSectionPositions } = require('./spec_place');
-const {
-  K_SPEC_HEADLINE_FIELD,
-  SpecReviewAnnotations,
-} = require('./spec_review_annotations');
+const { K_SPEC_HEADLINE_FIELD, SpecReviewAnnotations } = require('./spec_review_annotations');
 const { specItemId, specRenamedPath, specRenumberLists } = require('./spec_list_order');
 
 /** Why {@link backfill} refuses a set. */
@@ -119,6 +117,7 @@ class SpecBackfillResult {
     this.changes = props.changes;
     /** Every finding in scope it did not resolve, with the reason. */
     this.left = props.left;
+    this.renamed = props.renamed ?? new Map();
   }
 
   /** The canonical JSON form (the Blueprint as its stores). */
@@ -175,6 +174,35 @@ function backfill(
   const bpName = bpRoot === null ? null : set.nameOf(bpRoot);
   if (bpName === null) {
     throw new SpecBackfillError('noBlueprint', [], 'the set holds no Blueprint');
+  }
+  const changes = options.changes ?? null;
+  if (changes !== null) {
+    const [befores, views] = specReleaseViews(set);
+    const r = backfill(views, {
+      pairs: options.pairs ?? null,
+      path,
+      author: options.author ?? null,
+      date: options.date ?? null,
+    });
+    let target;
+    if (options.dryRun === true) {
+      target = new SpecDocument();
+      target.loadJson(set.get(bpName).toJson());
+    } else {
+      target = set.get(bpName);
+    }
+    if (r.changes.length > 0) {
+      new SpecChangeWriter(target, changes, { model: set.model }).adopt(r.blueprint, {
+        view: befores.get(bpName),
+        renamed: r.renamed,
+      });
+    }
+    return new SpecBackfillResult({
+      blueprint: target,
+      changes: r.changes,
+      left: r.left,
+      renamed: r.renamed,
+    });
   }
   const refl = set.refl;
 
@@ -269,6 +297,7 @@ function backfill(
     }
   }
   w.apply(apply);
+  let renamed = new Map();
   if (w.changes.length > 0) {
     w.revisionEntry(options.author ?? null, day);
     // The rows were just levelled from the document that holds them: no row
@@ -284,6 +313,7 @@ function backfill(
     // deriveFields ends with the lists numbered positionally: the changes made
     // before it name the paths the document holds now.
     w.renameChanges(derived.renamed);
+    renamed = derived.renamed;
     for (const d of derived.changes) {
       w.changes.push(
         new SpecBackfillChange({
@@ -297,7 +327,7 @@ function backfill(
       );
     }
   }
-  return new SpecBackfillResult({ blueprint: target, changes: w.changes, left });
+  return new SpecBackfillResult({ blueprint: target, changes: w.changes, left, renamed });
 }
 
 /**

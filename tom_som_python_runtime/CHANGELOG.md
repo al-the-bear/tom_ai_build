@@ -1,7 +1,62 @@
 # Changelog
 
-## Unreleased
+## 1.32.0
 
+- Embedded sections, the SOM side (SOM §11.3 rule 7, SOM §12.3 rule 8), as
+  the Dart and TypeScript runtimes have it: `SpecDocument.embedded` /
+  `set_embedded` / `embedded_entry` read, write canonically and address an
+  embedded member (the content node is the YAML list or mapping itself);
+  `write_embedded_yaml` / `embedded_yaml_lines` write a value canonically
+  (keys in the schema's order, block style, quoting only where YAML needs
+  it); `SpecEmbeddedBinding` (`SpecDocument.embedded_binding`, set by
+  `from_yaml` when the tree holds an embedded member) checks every write of
+  an embedded member or refuses it (`SpecEmbeddedException`);
+  `embedded_canonical_text` keeps a carried-over value canonical (rename,
+  strip, merges). The YAML codec writes and reads the member as YAML
+  structure (`encode` / `decode` take `schemas=`), the Markdown codec as its
+  section's one fenced `yaml` block. `validate_document(model, doc,
+  schemas=...)` checks the embedded members as phase 11 against the schema
+  found by `$id` and version (`SpecValidationError.line`, `is_warning` for
+  `embeddedComments`).
+- The published `change-report`, `dependency-change` and `todo` schemas are
+  bundled (`spec_bundled_schemas.py`, `SPEC_BUNDLED_JSON_SCHEMAS`), resolved
+  after the override folders; `SpecSchemaView` is the schema view the
+  canonical writing orders keys by.
+- The heading change ids of a release (SOM §11.2 `changes`):
+  `SpecDocument.changes` / `set_changes` / `changes_paths`, the Markdown
+  heading key `changes="…"`, the YAML list `changes:`, and `changesMalformed`
+  in `validate_document`.
+- The release document `PRM` and its checks (`tom_specs_model_rules.md`
+  §2.7): the new package `tom_som_runtime.release` with
+  `spec_change_items.py`, `spec_release.py` (`SpecRelease.read`) and
+  `spec_release_checks.py` (`release_checks`, `release_line_findings`,
+  `release_registry_ids`).
+- Release change marks (SOM §11.9.3, §11.9.5): the change-item token
+  `{#CHI-ITEM-3}` after an insert, delete or substitute mark and its
+  attribution token is read, listed (`release_change`, `change_items`),
+  validated (`changeTokenWithoutMark`, `changeTokenMalformed`,
+  `changeItemInvalid`) and never decided in a review (`SpecMarkSkip`, an
+  explicit decision refused); `change_mark_text`,
+  `accept_release_changes_text`, `reject_release_changes_text`,
+  `release_clean_text`, `has_release_change_marks`, `format_change_token`,
+  `change_token_problem`. The write path `release/spec_change_marks.py`
+  (`SpecChangeWriter`, `SpecChangeContext`, `spec_change_mode`,
+  `spec_release_of_prm`, `SpecChangeRefusal`) is taken by `SpecEditor`
+  (`changes=`, now with `move_list_item`), `SpecReviewAnnotations`
+  (`change_writer=`: `set_marked`, `mark_against`, and an accepted proposal
+  in `decide_marks`, `accept_all_marks` and `remove_all_annotations` written
+  as a release change mark), `derive_fields`, `backfill`, `prefill`,
+  `rename_id` and `SpecStripMerge.merge` (`changes=`). A document holding
+  release change marks validates in phases 1–10 as the release has it.
+- The conformance runner replays every case of `embedded_cases.json`,
+  `release_check_cases.json`, `release_mark_cases.json` and
+  `change_write_cases.json` (`tests/embedded_case_runner.py`,
+  `tests/release_case_runner.py`, `tests/change_mark_case_runner.py`); their
+  logs `golden/<area>/python.log` (`embedded`, `release`, `release_marks`,
+  `change_write`) are byte-equal to `dart.log`.
+
+- A set rendition's pair note for an element the other document lacks reads
+  `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The document set's `crossReferenceDangling`, as the Dart runtime has it: a
   reference field whose registry the document's own roots do not reach (so its
   instance tier passes the value over) is resolved against the declarations
@@ -22,10 +77,8 @@
 - New `spec_embedded` (the block finder, the YAML 1.2 core-schema reading
   with node lines by JSON Pointer, the shape, item-key and schema checks)
   and `spec_json_schema` (`SpecSchemaResolver`: override folders, paths,
-  `file:` URIs, `$id` lookup, bundled copies passed by the caller — this
-  plane ships none; `SpecJsonSchemaChecker`: the keywords the bundled
-  schemas use, unsupported ones reported). The conformance runner replays
-  the DocSpecs-side cases of `embedded_cases.json`.
+  `file:` URIs, `$id` lookup, the bundled copies; `SpecJsonSchemaChecker`:
+  the keywords the bundled schemas use, unsupported ones reported).
 
 ## 1.27.0
 

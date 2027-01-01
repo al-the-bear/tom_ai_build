@@ -6,6 +6,7 @@
  * `tom_som_dart_runtime/lib/src/spec_derive_fields.dart`.
  */
 
+const { SpecChangeWriter } = require('./release/spec_change_marks');
 const { SpecDocument } = require('./spec_document');
 const { specItemId, specRenamedPath, specRenumberLists } = require('./spec_list_order');
 const { SpecLinkValidator } = require('./spec_links_validator');
@@ -17,11 +18,7 @@ const {
   applyInlineMarksText,
   markChangeText,
 } = require('./spec_review_annotations');
-const {
-  SpecValidationCode,
-  SpecValidationError,
-  specDerivedNumbers,
-} = require('./spec_validator');
+const { SpecValidationCode, SpecValidationError, specDerivedNumbers } = require('./spec_validator');
 
 /** One place {@link deriveFields} wrote. */
 class SpecDeriveChange {
@@ -127,6 +124,21 @@ class SpecDeriveResult {
  *
  * `scope` (paths): only places at or below one of them are written, the
  * derived numbers included; a derivation outside stays as it is.
+ *
+ * `readProposed` (default `marked`): values holding pending review marks
+ * are read with the marks accepted, as proposed, else with them rejected.
+ *
+ * `changes` (a release in work, SOM §11.9.3 *Release change marks*): the
+ * derivation runs plain on the release's view of the document
+ * ({@link SpecChangeWriter.releaseView}), reading the review marks still
+ * pending as proposed — what the document set's scan reports as
+ * `derivedChangePending` —, and every change is written as release change
+ * marks of the context's items, attributed to its author and time
+ * ({@link SpecChangeWriter.adopt}); `marked`, `author` and `at` then do not
+ * apply to the marks (`at` still dates generated ids). A place that follows
+ * the revision history — derived by a lookup with `newest`, the header's
+ * version, date and author — is written plain instead: the revision entry it
+ * follows is the change of record.
  */
 function deriveFields(
   model,
@@ -138,6 +150,44 @@ function deriveFields(
     target = new SpecDocument();
     target.loadJson(doc.toJson());
   }
+  const changes = options.changes ?? null;
+  if (changes !== null) {
+    const writer = new SpecChangeWriter(target, changes, { model });
+    const before = SpecChangeWriter.releaseView(target, { model });
+    const view = new SpecDocument();
+    view.loadJson(before.toJson());
+    const r = deriveFields(model, view, {
+      marked: false,
+      readProposed: true,
+      at: options.at ?? null,
+      proposeUnbackedRows: options.proposeUnbackedRows,
+      baseline: options.baseline ?? null,
+      scope: options.scope ?? null,
+    });
+    // A place that follows the revision history (a lookup with `newest`,
+    // the header's version, date and author) is written plain: the revision
+    // entry it follows is the change of record, and no change item made it.
+    const history = new SpecLinkValidator(model, view, {
+      readProposed: true,
+    }).run().historyPlaces;
+    for (const c of r.changes) {
+      if (c.field === null || !history.has(`${c.path}#${c.field}`)) {
+        continue;
+      }
+      const value = view.formField(c.path, c.field) ?? '';
+      target.setFormField(c.path, c.field, value);
+      before.setFormField(c.path, c.field, value);
+    }
+    if (r.changes.length > 0 || r.renamed.size > 0) {
+      writer.adopt(view, { view: before, renamed: r.renamed });
+    }
+    return new SpecDeriveResult({
+      document: target,
+      changes: r.changes,
+      unresolved: r.unresolved,
+      renamed: r.renamed,
+    });
+  }
   const d = new _Deriver(
     model,
     target,
@@ -145,11 +195,12 @@ function deriveFields(
     options.author ?? null,
     options.at ?? null,
   );
+  d.readProposed = options.readProposed ?? options.marked !== false;
   d.proposeUnbackedRows = options.proposeUnbackedRows !== false;
   d.scope = options.scope != null ? Array.from(options.scope) : null;
   if (options.baseline != null && !d.proposeUnbackedRows) {
     d.baselineValues = new SpecLinkValidator(model, options.baseline, {
-      readProposed: options.marked !== false,
+      readProposed: d.readProposed,
     }).run().derivedValues;
   }
   d.run();
@@ -219,7 +270,7 @@ class _Deriver {
 
   _check() {
     return new SpecLinkValidator(this.model, this.doc, {
-      readProposed: this.marked,
+      readProposed: this.readProposed,
       proposeUnbackedRows: this.proposeUnbackedRows,
       baselineValues: this.baselineValues,
     }).run();
@@ -282,7 +333,7 @@ class _Deriver {
     }
 
     // Step 3: counts, products, ranks.
-    for (const n of specDerivedNumbers(this.model, this.doc, { readProposed: this.marked })) {
+    for (const n of specDerivedNumbers(this.model, this.doc, { readProposed: this.readProposed })) {
       if (!this._inScope(n.path)) {
         continue;
       }
@@ -392,7 +443,8 @@ class _Deriver {
   _write(step, path, field, value) {
     const current = this._get(path, field);
     if (!this.marked) {
-      if (current.trim() === value.trim()) {
+      const reading = this.readProposed ? applyInlineMarksText(current, { accept: true }) : current;
+      if (reading.trim() === value.trim()) {
         return;
       }
       this._setPlain(path, field, value);

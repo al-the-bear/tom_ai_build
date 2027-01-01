@@ -63,7 +63,7 @@ read as the thing being taught.
 **Published dependencies only.** No `pubspec_overrides.yaml`, no `path:`
 dependencies. A sample that resolves against the workspace copy proves nothing
 about what a user gets from pub.dev — and proving exactly that is the point of
-being a sample. This is the same discipline the release-closure gate applies to
+being a sample. This is the same discipline buildkit's rule `release.closure` applies to
 the shipped set (`tom_specs_clitool/tool/release_set.yaml`), turned outward.
 
 **Samples are not members of the release set**, and deliberately. The release

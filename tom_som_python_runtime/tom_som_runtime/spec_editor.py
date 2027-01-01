@@ -61,16 +61,40 @@ def _scalar_base(type_name: Optional[str]) -> Optional[str]:
 class SpecEditor:
     """Generic, typed, meta-validated editing over a :class:`SpecDocument`."""
 
-    def __init__(self, document: SpecDocument, reflection: SpecReflection) -> None:
+    def __init__(
+        self,
+        document: SpecDocument,
+        reflection: SpecReflection,
+        *,
+        schemas: Any = None,
+        changes: Any = None,
+    ) -> None:
         #: The document being edited (the sparse value stores).
         self.document = document
         #: The value-free meta-model queries the editor validates against.
         self.reflection = reflection
+        #: Finds the JSON Schemas of embedded members; ``None``: the bundled
+        #: copies.
+        self.schemas = schemas
+        #: The write path of a release in work
+        #: (``release.spec_change_marks.SpecChangeWriter``), or ``None``
+        #: (values written plainly). Every write goes through it: every value
+        #: as release change marks naming its change items, every structural
+        #: change recorded in the heading change ids (SOM §11.9.3, SOM §11.2
+        #: ``changes``).
+        self.changes = changes
 
     @classmethod
-    def for_model(cls, document: SpecDocument, model: SpecModel) -> "SpecEditor":
+    def for_model(
+        cls,
+        document: SpecDocument,
+        model: SpecModel,
+        *,
+        schemas: Any = None,
+        changes: Any = None,
+    ) -> "SpecEditor":
         """Convenience: builds the editor for *document* over *model*."""
-        return cls(document, SpecReflection(model))
+        return cls(document, SpecReflection(model), schemas=schemas, changes=changes)
 
     # --- resolution ---------------------------------------------------------
 
@@ -110,14 +134,60 @@ class SpecEditor:
         string, taken verbatim); for enum leaves *v* must be one of the field's
         constant names. Raises :class:`ValueError` for a non-leaf path, a wrong
         value type, or an out-of-domain enum name.
+
+        An embedded member (SOM §11.3 rule 7) is written through
+        ``set_embedded``: *v* is its value (the embedded data model: lists,
+        dicts, scalars), or a ``str`` holding its YAML text, which is read
+        first (a text that does not parse raises a ``SpecEmbeddedException``
+        with ``embeddedParse``). Either way the value is checked against its
+        schema (:attr:`schemas`) and written canonically.
         """
         r = self._value_leaf(path)
+        from .spec_embedded import SpecEmbeddedContent
+
+        if (
+            r.kind == SpecNodeKind.CONTENT
+            and SpecEmbeddedContent.of_field(r.field) is not None
+            and v is not None
+            and v != ""
+        ):
+            from .spec_embedded import (
+                EMBEDDED_PARSE,
+                SpecEmbeddedException,
+                SpecEmbeddedFinding,
+                parse_embedded_yaml,
+                set_embedded,
+            )
+
+            value = v
+            if isinstance(v, str):
+                parsed = parse_embedded_yaml(v)
+                if not parsed.ok:
+                    raise SpecEmbeddedException(
+                        EMBEDDED_PARSE,
+                        path,
+                        parsed.errors[0][0],
+                        [SpecEmbeddedFinding(EMBEDDED_PARSE, m, l) for m, l in parsed.errors],
+                    )
+                value = parsed.value
+            if self.changes is not None:
+                self.changes.set_embedded(path, value)
+                return
+            set_embedded(
+                self.document, path, value, model=self.reflection.model, schemas=self.schemas
+            )
+            return
+        if isinstance(v, (dict, list)):
+            raise ValueError(f"path {path!r}: a {r.kind.value} leaf takes a scalar value")
         text = self._format(v, r.kind, r.field, path)
         # A Markdown value is stored in its canonical form (SOM §11.3,
         # *Markdown inside a value*).
         if isinstance(text, str) and spec_value_is_markdown(self.reflection, path):
             text = spec_normalize_value_markdown(text)
-        self.document.set_content(path, text)
+        if self.changes is not None:
+            self.changes.set_content(path, text)
+        else:
+            self.document.set_content(path, text)
 
     def _value_leaf(self, path: str) -> SpecResolution:
         r = self.resolve(path)
@@ -139,7 +209,10 @@ class SpecEditor:
         """Sets the stored headline at *path*; empty/``None`` returns the
         section to its default title."""
         self.resolve(path)
-        self.document.set_headline(path, value or "")
+        if self.changes is not None:
+            self.changes.set_headline(path, value if value is not None else "")
+        else:
+            self.document.set_headline(path, value if value is not None else "")
 
     # --- typed form fields --------------------------------------------------
 
@@ -185,7 +258,10 @@ class SpecEditor:
             )
         if isinstance(stored, str):
             stored = spec_canonical_value(self.reflection, path, field, stored)
-        self.document.set_form_field(path, field, stored)
+        if self.changes is not None:
+            self.changes.set_form_field(path, field, stored)
+        else:
+            self.document.set_form_field(path, field, stored)
 
     def form_fields(self, path: str) -> list[FormFieldSpec]:
         """The form-field specs of the ``@Form`` section at *path*, in
@@ -240,20 +316,42 @@ class SpecEditor:
                 today.day if day is None else day,
                 self.document.list_item_section_ids(list_path),
             )
+        if self.changes is not None:
+            return self.changes.add_list_item(list_path, section_id=id_)
         return self.document.add_list_item(list_path, id_)
 
     def remove_list_item(self, item_path: str) -> bool:
         """Removes the list item at *item_path* with every value beneath it.
         Returns ``True`` when an item was found and removed."""
+        if self.changes is not None:
+            return self.changes.remove_list_item(item_path)
         return self.document.remove_list_item(item_path)
+
+    def move_list_item(
+        self, item_path: str, to_index: int, to_list: Optional[str] = None
+    ) -> Any:
+        """Moves the list item at *item_path* to *to_index* of its list, or of
+        *to_list* (:meth:`SpecDocument.move_list_item`)."""
+        if self.changes is not None:
+            return self.changes.move_list_item(
+                self.reflection.model, item_path, to_index, to_list=to_list
+            )
+        return self.document.move_list_item(
+            self.reflection.model, item_path, to_index, to_list
+        )
 
     def clear_section(self, path: str) -> None:
         """Clears every value at *path* and beneath it — content, form entries,
         nested list items, stored headlines and ids — returning the subtree to
         the untouched "empty = no value" state (D4). The node itself remains
-        addressable (structure lives in the model, not the document)."""
+        addressable (structure lives in the model, not the document). In a
+        release (:attr:`changes`) its values are marked deleted and its heading
+        change ids stay (``SpecChangeWriter.clear_section``)."""
         self.resolve(path)
-        self.document.remove_values_under(path)
+        if self.changes is not None:
+            self.changes.clear_section(path)
+        else:
+            self.document.remove_values_under(path)
 
     # --- conversion ----------------------------------------------------------
 

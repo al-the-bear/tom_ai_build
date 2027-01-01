@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-31T07:45:12.519112 by tom_d4rt_generator 1.86.5
+// Generated: 2026-12-31T12:10:49.075056 by tom_d4rt_generator 1.86.5
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -183414,6 +183414,7 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
       'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').content,
       'itemDescription': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').itemDescription,
       'category': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').category,
+      'feature': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').feature,
       'targetPhase': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').targetPhase,
       'deferralReason': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').deferralReason,
       'dependencies': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').dependencies,
@@ -183434,6 +183435,8 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').itemDescription = D4.extractBridgedArg<String>(value, 'itemDescription'),
       'category': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').category = D4.extractBridgedArg<String>(value, 'category'),
+      'feature': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').feature = D4.extractBridgedArg<String>(value, 'feature'),
       'targetPhase': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').targetPhase = D4.extractBridgedArg<String>(value, 'targetPhase'),
       'deferralReason': (visitor, target, value) => 
@@ -183461,6 +183464,7 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
       'content': 'String get content',
       'itemDescription': 'String get itemDescription',
       'category': 'String get category',
+      'feature': 'String get feature',
       'targetPhase': 'String get targetPhase',
       'deferralReason': 'String get deferralReason',
       'dependencies': 'String get dependencies',
@@ -183478,6 +183482,7 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
       'content': 'set content(String value)',
       'itemDescription': 'set itemDescription(String value)',
       'category': 'set category(String value)',
+      'feature': 'set feature(String value)',
       'targetPhase': 'set targetPhase(String value)',
       'deferralReason': 'set deferralReason(String value)',
       'dependencies': 'set dependencies(String value)',

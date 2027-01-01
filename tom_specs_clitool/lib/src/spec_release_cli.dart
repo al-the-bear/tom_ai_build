@@ -39,8 +39,10 @@ import 'package:yaml/yaml.dart';
 
 import 'bundled_schemas.dart';
 import 'dep_check_todos.dart';
-import 'md_links_cli.dart'
+
+import 'package:tom_aibuild_base/tom_aibuild_base.dart'
     show MdRelinkMapping, MdRelinked, readMdLinks, relinkMarkdown;
+
 import 'rendition_guard.dart';
 import 'spec_checks_cli.dart' show specDocumentRevision;
 import 'spec_prm_migrate.dart' show kPrmReleaseForm, migrateReleaseFields;
@@ -12044,8 +12046,10 @@ const _candidatesSyncUsage =
 
 /// `:spec-candidates-sync`: the plan that keeps a product's candidates group
 /// level with the specification's open scope (`tom_specs_release_cycles.md`
-/// §RCY-CAN-PRO): a candidate per deferred feature and per feature of the
-/// stage plan no released `PRM` delivered, one group per stage and one for
+/// §RCY-CAN-PRO): a candidate per deferred feature (one per linked feature
+/// and deferred item) and per feature of the stage plan no released `PRM`
+/// delivered and no release in work (a `--prm` with status `inWork`) has in
+/// its scope, one group per stage and one for
 /// the deferred features, a changed feature's content carried over, a moved
 /// feature moved to its stage's group, a removed or delivered feature's
 /// candidate cancelled with a note, the blocked state from the dependency

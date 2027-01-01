@@ -185,7 +185,7 @@ A section is a class extending `DocSpecsSection`, annotated with the
 [`tom_specs_core`](../tom_specs_core) vocabulary. What each annotation means,
 and which ones a given section must carry, is decided by
 [`tom_specs_model_rules.md`](doc/tom_specs_model_rules.md) — in particular its
-field-type rules (`tom_specs_model_rules.md` §6.1) and the twenty-seven structural
+field-type rules (`tom_specs_model_rules.md` §6.1) and the structural
 invariants the validator enforces (`tom_specs_model_rules.md` §10.2).
 
 Two mechanical steps follow every model edit, in this order:
@@ -300,7 +300,7 @@ visibly apart in the one folder that hosts both:
 | Package | What it is |
 | --- | --- |
 | [tom_specs_core](../tom_specs_core) | The annotation vocabulary this model is written in |
-| [tom_specs_clitool](../tom_specs_clitool) | The generator, validator, outliner and citation gates that read this model |
+| [tom_specs_clitool](../tom_specs_clitool) | The generator, validator and outliner that read this model |
 | [tom_som_dart_v0](../tom_som_dart_v0) | The generated Dart facade — what a Dart consumer actually depends on |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The generic Dart runtime behind that facade |
 | [tom_som_conformance](../tom_som_conformance) | The harness proving the nine generated runtimes agree |

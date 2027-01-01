@@ -20,7 +20,8 @@ const {
   _stripInternals,
 } = require('./spec_document_strip');
 const { NotationFindingCode, scanNotation } = require('./spec_notation');
-const { annotationIssuesText } = require('./spec_review_annotations');
+const { annotationIssuesText, releaseCleanText } = require('./spec_review_annotations');
+const { SpecChangeRefusal, SpecChangeWriter } = require('./release/spec_change_marks');
 
 const { KEEP, DEL, INS } = _stripInternals;
 
@@ -604,6 +605,7 @@ class SpecStripMerge {
     const keyed = [
       ['codeSpec', (d, p) => d.codeSpec(p), (d) => d.codeSpecPaths],
       ['units', (d, p) => d.units(p), (d) => d.unitsPaths],
+      ['changes', (d, p) => d.changes(p)?.join(',') ?? null, (d) => d.changesPaths],
     ];
     for (const [code, read, paths] of keyed) {
       const all = Array.from(new Set([...paths(bDoc), ...paths(eDoc)]))
@@ -695,9 +697,28 @@ class SpecStripMerge {
     }
 
     // Write and verify.
-    const out = new SpecDocument();
+    let out = new SpecDocument();
     out.loadJson(original.toJson());
     for (const m of merged) m.ref.write(out, m.text);
+    const changes = extra.changes ?? null;
+    if (changes !== null) {
+      const marked = new SpecDocument();
+      marked.loadJson(original.toJson());
+      try {
+        new SpecChangeWriter(marked, changes, { model }).adopt(out, { view: original });
+      } catch (e) {
+        if (!(e instanceof SpecChangeRefusal)) throw e;
+        return new SpecStripMergeResult(
+          null,
+          opts,
+          stale,
+          merged,
+          [new SpecStripMergeConflict(e.code, e.message)],
+          [],
+        );
+      }
+      out = marked;
+    }
     const expected = new Set(
       merged.filter((m) => m.text !== m.ref.read(original)).map((m) => _refKey(m.ref)),
     );
@@ -720,8 +741,9 @@ class SpecStripMerge {
       fileStem,
       documentFiles,
     });
+    const back = (text) => (changes === null ? text : releaseCleanText(text));
     for (const m of merged) {
-      if (m.ref.read(again.document) !== m.ref.read(eDoc)) {
+      if (back(m.ref.read(again.document)) !== back(m.ref.read(eDoc))) {
         conflicts.push(
           new SpecStripMergeConflict(
             'notStrippedBack',
@@ -853,7 +875,7 @@ function _pieceRoles(o, pieces) {
   };
   walk(scanNotation(o, { tomSpecs: true }).elements);
   for (const m of _stripInternals.findMarks(o)) {
-    pair(m.start, m.sep >= 0 ? m.sep + 2 : m.bodyStart, m.bodyEnd, m.end);
+    pair(m.start, m.sep >= 0 ? m.sep + 2 : m.bodyStart, m.bodyEnd, m.tokenEnd);
   }
   return pieces.map((_, i) =>
     opener[i] && closer[i]

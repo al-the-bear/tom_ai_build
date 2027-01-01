@@ -31110,11 +31110,12 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("itemDescription", "String", "Item Description", true, "Describe the item being deferred to a future phase", 0),
             new SomFormFieldMeta("category", "String", "Category (Feature, Process, etc.)", false, "Feature, Process, etc.", 1),
-            new SomFormFieldMeta("targetPhase", "String", "Target Phase (when this will be addressed)", false, "Which future phase will address this item", 2),
-            new SomFormFieldMeta("deferralReason", "String", "Deferral Reason (why not in current scope)", false, "Why this item is not in the current scope", 3),
-            new SomFormFieldMeta("dependencies", "String", "Dependencies (what must be done before this can be addressed)", false, "What must be done before this can be addressed that is no dependency change of a release; those go in dependencyChanges", 4),
-            new SomFormFieldMeta("dependencyChanges", "String", "Dependency Changes", false, "The dependency changes of a release document this item waits for, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)", 5),
-            new SomFormFieldMeta("estimatedEffort", "String", "Estimated Effort (rough sizing for planning purposes)", false, "Rough sizing for planning purposes", 6)));
+            new SomFormFieldMeta("feature", "String", "Feature (when the item is a feature of the register)", false, "The feature of the feature register this deferred item is, when it is one (FPE-ITEM-…); the candidates sync then files one candidate for both", 2, java.util.List.of(), java.util.List.of("FPE.@sectionId")),
+            new SomFormFieldMeta("targetPhase", "String", "Target Phase (when this will be addressed)", false, "Which future phase will address this item", 3),
+            new SomFormFieldMeta("deferralReason", "String", "Deferral Reason (why not in current scope)", false, "Why this item is not in the current scope", 4),
+            new SomFormFieldMeta("dependencies", "String", "Dependencies (what must be done before this can be addressed)", false, "What must be done before this can be addressed that is no dependency change of a release; those go in dependencyChanges", 5),
+            new SomFormFieldMeta("dependencyChanges", "String", "Dependency Changes", false, "The dependency changes of a release document this item waits for, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)", 6),
+            new SomFormFieldMeta("estimatedEffort", "String", "Estimated Effort (rough sizing for planning purposes)", false, "Rough sizing for planning purposes", 7)));
         out.add(n);
       }
       return out;

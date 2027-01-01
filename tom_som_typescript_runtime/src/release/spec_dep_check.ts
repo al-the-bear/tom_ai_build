@@ -20,6 +20,7 @@ import { K_TAKEN_ITEM_STATUSES } from './spec_consolidate';
 import { SpecDependencyChange, SpecGeneratedTodo, SpecRelease } from './spec_release';
 import { K_LEFT_ITEM_STATUSES, dependencyChangeAvailable, releaseRegistryIds } from './spec_release_checks';
 import { SpecDiffRefusal, specDiff } from './spec_diff';
+import { alignExtract } from './spec_sync_check';
 
 /** The code of a double-check finding. */
 export const SpecDepCheckCode = {
@@ -439,6 +440,9 @@ class _DepCheck {
       return ['unknown', `the body is no interface extract that reads: ${e instanceof Error ? e.message : String(e)}`];
     }
     const path = header.get('path') ?? d.interface ?? '';
+    // A body taken before extracts kept the items ahead of a kept one holds
+    // the interface's item at an earlier position: placed back by its id.
+    alignExtract(this.model, body, this.iis, path);
     if (!this.differs(body, this.iis, path)) return null;
     const commit = header.get('commit') ?? null;
     const at = commit === null ? undefined : this.integrationAt.get(commit);

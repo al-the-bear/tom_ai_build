@@ -15,7 +15,18 @@ const { SpecFieldKind } = require('./spec_model');
 const { specPathJoin } = require('./spec_paths');
 const { SpecNodeKind, SpecReflection } = require('./spec_reflection');
 const { K_SECTION_ID_SLOT, effectiveListItemSectionId } = require('./spec_section_id');
-const { applyInlineMarksText, stripAnnotationsText } = require('./spec_review_annotations');
+const {
+  applyInlineMarksText,
+  hasReleaseChangeMarks,
+  stripAnnotationsText,
+} = require('./spec_review_annotations');
+const {
+  SpecEmbeddedContent,
+  checkEmbeddedStored,
+  specEmbeddedSectionId,
+} = require('./spec_embedded');
+const { SpecSchemaResolver } = require('./spec_json_schema');
+const { changesProblem } = require('./release/spec_change_items');
 const { specReferenceAliases } = require('./spec_reference_aliases');
 const { SpecPlaceFilter } = require('./spec_place');
 const {
@@ -135,6 +146,32 @@ const SpecValidationCode = Object.freeze({
    * (`K_SPEC_STANDARD_EMITTERS`: `openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown`).
    */
   UNIT_EMITTER_UNKNOWN: 'unitEmitterUnknown',
+  /**
+   * A section's heading change ids (SOM §11.2 `changes`, the YAML `changes:`
+   * key of SOM §12.3) are not a list of change items — an empty item, an item
+   * with a space, an item that is neither `CHI-ITEM-<n>` nor
+   * `<version>:CHI-ITEM-<n>` — or name one item twice (SOM §11.9.5). That each
+   * names an item of the release is the `PRM`'s check (`releaseChecks`,
+   * `prmUnnamedChange`).
+   */
+  CHANGES_MALFORMED: 'changesMalformed',
+  /**
+   * A change-item token `{#…}` (SOM §11.9.3, a release change mark) with no
+   * insert, delete or substitute mark — and its attribution token — directly
+   * before it (SOM §11.9.5). Only a token naming a change item is read as
+   * one: `{#n1}` is the reading notation's id attribute.
+   */
+  CHANGE_TOKEN_WITHOUT_MARK: 'changeTokenWithoutMark',
+  /**
+   * A change-item token that does not read as a comma-separated list of
+   * items: empty, an empty item, or a space (SOM §11.9.5).
+   */
+  CHANGE_TOKEN_MALFORMED: 'changeTokenMalformed',
+  /**
+   * An item of a change-item token that is neither `CHI-ITEM-<n>` nor
+   * `<version>:CHI-ITEM-<n>` (SOM §11.9.5).
+   */
+  CHANGE_ITEM_INVALID: 'changeItemInvalid',
 
   // The link checks of one document (`validateLinks`,
   // `tom_specs_model_rules.md` §9.7). A stored derived value its sources do
@@ -207,6 +244,45 @@ const SpecValidationCode = Object.freeze({
    * it is left as it was, for the agent.
    */
   UNMARKABLE: 'unmarkable',
+
+  // Embedded content (SOM §11.3 rule 7, phase 11): an embedded member's YAML
+  // parsed and checked against its schema as DocSpecs checks it
+  // (`checkEmbeddedStored`). The finding's `line` is the line in the stored
+  // YAML text.
+
+  /**
+   * The member holds no value, or (rendition text kept from a Markdown
+   * section) text that is not one fenced `yaml` block.
+   */
+  EMBEDDED_MISSING: 'embeddedMissing',
+  /** The YAML does not parse, or a map key is not a string. */
+  EMBEDDED_PARSE: 'embeddedParse',
+  /**
+   * One schema error, with its JSON path (`$[1].provider: …`); also a top
+   * level that does not fit the member's `shape`.
+   */
+  EMBEDDED_SCHEMA: 'embeddedSchema',
+  /**
+   * A `shape: list` value with an `itemKey`: an entry without the key, or a
+   * key value that repeats (reported at the repeat).
+   */
+  EMBEDDED_DUPLICATE_KEY: 'embeddedDuplicateKey',
+  /**
+   * The schema the member names is neither a readable path nor a known
+   * `$id`, or a schema it `$ref`s is not found. The rest still validates.
+   */
+  EMBEDDED_SCHEMA_NOT_FOUND: 'embeddedSchemaNotFound',
+  /**
+   * The schema uses a keyword the runtime's checker does not support; the
+   * rest of the schema is still checked.
+   */
+  EMBEDDED_SCHEMA_UNSUPPORTED: 'embeddedSchemaUnsupported',
+  /**
+   * A warning, the one of {@link validateDocument}
+   * ({@link SpecValidationError.isWarning}): the YAML holds comments, which
+   * the canonical writing drops.
+   */
+  EMBEDDED_COMMENTS: 'embeddedComments',
   /**
    * A value's prose names a section that does not exist (phase 12): a
    * same-document reference `[ID]`, or a bare section id of a registry the
@@ -254,10 +330,27 @@ function specValidationCodeIndex(code) {
 
 /** One problem found while validating a document. */
 class SpecValidationError {
-  constructor(path, code, message) {
+  /**
+   * @param {string} path
+   * @param {string} code
+   * @param {string} message
+   * @param {number|null} [line] the line in the stored YAML text of an
+   *   embedded member's finding (phase 11); `null` otherwise.
+   */
+  constructor(path, code, message, line = null) {
     this.path = path;
     this.code = code;
     this.message = message;
+    this.line = line;
+  }
+
+  /**
+   * Whether the finding is a warning rather than an error: only
+   * `embeddedComments` is (the precedent of the DocSpecs tier, whose one
+   * warning is `unknownKind`). A warning does not make a document invalid.
+   */
+  get isWarning() {
+    return this.code === SpecValidationCode.EMBEDDED_COMMENTS;
   }
 
   toString() {
@@ -278,16 +371,36 @@ function _sorted(iterable) {
 }
 
 /**
- * Validates `doc` against `model`. Returns an empty array when the document is
- * valid; otherwise one {@link SpecValidationError} per problem, in a stable
+ * Validates `stored` against `model`. Returns an empty array when the document
+ * is valid; otherwise one {@link SpecValidationError} per problem, in a stable
  * order: the ten phases of SOM §9 (content paths, forms, lists, `@OneOf`
  * cases, references, stated counts, derived values, generation units, then the
- * link checks of `validateLinks` as phases 9 and 10), then the
- * review-annotation findings.
+ * link checks of `validateLinks` as phases 9 and 10), the embedded members as
+ * phase 11, then the review-annotation findings and the heading change ids. A
+ * document whose findings are all warnings
+ * ({@link SpecValidationError.isWarning}) is valid.
  *
+ * `options.schemas` finds the JSON Schemas of embedded members (SOM §11.3
+ * rule 7); by default the copies bundled with the runtime.
+ *
+ * A document of a release in work is checked as the release has it so far
+ * (`SpecChangeWriter.releaseView`): its release change marks (SOM §11.9.3)
+ * are the release's own values — no review decides them, a round end only
+ * removes them — so phases 1–10 read them accepted. Review marks stay pending
+ * as before. The embedded members (phase 11: checked as written, SOM §11.3),
+ * the review annotations and the heading change ids are checked on the
+ * document as stored.
+ *
+ * @param {import('./spec_model').SpecModel} model
+ * @param {import('./spec_document').SpecDocument} stored
+ * @param {{schemas?: import('./spec_json_schema').SpecSchemaResolver|null}} [options]
  * @returns {SpecValidationError[]}
  */
-function validateDocument(model, doc) {
+function validateDocument(model, stored, options = {}) {
+  const { SpecChangeWriter } = require('./release/spec_change_marks');
+  const doc = _holdsReleaseChangeMarks(stored)
+    ? SpecChangeWriter.releaseView(stored, { model, schemas: options.schemas ?? null })
+    : stored;
   const refl = new SpecReflection(model);
   const errors = [];
 
@@ -501,6 +614,11 @@ function validateDocument(model, doc) {
   const { validateLinks } = require('./spec_links_validator');
   errors.push(...validateLinks(model, doc));
 
+  // 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
+  // leaf, in path order, parsed and checked against its schema as DocSpecs
+  // checks it.
+  errors.push(..._validateEmbedded(model, refl, stored, options.schemas ?? null));
+
   // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
   // bare id of a registry the document reaches that names no section of it.
   errors.push(..._validateProseReferences(refl, doc));
@@ -515,9 +633,72 @@ function validateDocument(model, doc) {
   // rejections — the rest of the document still validates. Required here, not
   // at the top: the annotations module reads this one's codes.
   const { SpecReviewAnnotations } = require('./spec_review_annotations');
-  errors.push(...new SpecReviewAnnotations(doc).validate());
+  errors.push(...new SpecReviewAnnotations(stored).validate());
+
+  // And the heading change ids (SOM §11.2 `changes`, SOM §11.9.5
+  // `changesMalformed`), in path order.
+  errors.push(..._validateChanges(stored));
 
   return errors;
+}
+
+/**
+ * One `changesMalformed` per section whose heading change ids are not a list
+ * of distinct change items (`K_CHANGE_ITEM_PATTERN`), naming the first
+ * problem.
+ */
+function _validateChanges(doc) {
+  const out = [];
+  const paths = Array.from(doc.changesPaths).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const path of paths) {
+    const items = doc.changes(path);
+    const problem = changesProblem(items);
+    if (problem === null) continue;
+    out.push(
+      new SpecValidationError(
+        path,
+        SpecValidationCode.CHANGES_MALFORMED,
+        `heading change ids "${items.join(',')}": ${problem}`,
+      ),
+    );
+  }
+  return out;
+}
+
+/** Phase 11: the findings of every filled embedded content leaf of `doc`. */
+/** Whether a value of `doc` (content, form field or headline) holds a release change mark. */
+function _holdsReleaseChangeMarks(doc) {
+  for (const p of doc.contentPaths) {
+    if (hasReleaseChangeMarks(doc.content(p))) return true;
+  }
+  for (const p of doc.formPaths) {
+    for (const f of doc.formFieldNames(p)) {
+      if (hasReleaseChangeMarks(doc.formField(p, f))) return true;
+    }
+  }
+  for (const p of doc.headlinePaths) {
+    if (hasReleaseChangeMarks(doc.headline(p))) return true;
+  }
+  return false;
+}
+
+function _validateEmbedded(model, refl, doc, schemas) {
+  const out = [];
+  let resolver = schemas;
+  for (const path of _sorted(doc.contentPaths)) {
+    const res = refl.resolve(path);
+    if (res === null || res.kind !== SpecNodeKind.CONTENT) continue;
+    const def = SpecEmbeddedContent.ofField(res.field);
+    if (def === null) continue;
+    resolver ??= new SpecSchemaResolver();
+    for (const f of checkEmbeddedStored(doc.content(path) ?? '', def, {
+      resolver,
+      sectionId: specEmbeddedSectionId(model, doc, path),
+    })) {
+      out.push(new SpecValidationError(path, f.code, f.message, f.line));
+    }
+  }
+  return out;
 }
 
 /**

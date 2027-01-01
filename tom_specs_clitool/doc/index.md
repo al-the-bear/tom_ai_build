@@ -17,7 +17,7 @@ here cite it rather than restating it
 | [validating_a_document.md](validating_a_document.md) | `tomspecs :spec-validate`: checking a project's `*.tomspecs.yaml` or rendered `*.tomspecs.md` on the three tiers (decode, DocSpecs schema, instance), reading its report, and the `--json` shape |
 | [process_checks.md](process_checks.md) | the `tomspecs :spec-*` commands: the process checks a project runs at a gate (the rendition, readable renditions and their merge back, secondary prose marked, answer import, mark acceptance, required fields, registers, coverage, authorization), the cross-product check over shared sections and the agreed-version writer (`:spec-sync-check`, `:spec-sync-agree`), the consolidation of a major (`:spec-consolidate`), the history reset at a major with the clarification merge (`:spec-major-baseline`), release views, notes and traces (`:spec-release-view`, `:spec-release-notes`, `:spec-trace`), the defect tools (`:spec-derivation-check`, `:spec-red-green`, `:spec-suite-check`), the regression against a release's frozen baseline (`:spec-regression`), the move of a spec root into the release layout (`:spec-root-migrate`), and the project data they read from `<spec-root>/checks/` |
 | [release_tools.md](release_tools.md) | The release commands on a product's release folders: creating a release folder from its base (`:spec-release-create`) and ending a review round with its change report and the release change marks removed (`:spec-round-end`), a section's history through the release from its round reports (`:spec-section-history`), the semantic diff of two specification versions (`:spec-diff`), the impact set of a release (`:spec-impact-set`, with the impact walk's `--documents`), the change report of a release (`:spec-release-report`), the change set of a release written (`:spec-change-set`), the three-way merge of two specification versions (`:spec-merge`), the take-in of another line's release (`:spec-take-in`), its replay as a new patch release and the replay a release in work owes (`:spec-replay`) — what each reads, writes and refuses |
-| [gates.md](gates.md) | The three citation gates, the release-closure walker and the CodeSpecs validator: running each, **reading a citation failure**, and why the scan sets are closed |
+| [gates.md](gates.md) | The checks over the package and its documentation — buildkit's citation and release-set rules, the CodeSpecs validator: running each, **reading a citation failure**, and why the citation corpus is closed |
 
 ## API reference
 
@@ -26,7 +26,6 @@ here cite it rather than restating it
 | [api/api_summary_index.md](api/api_summary_index.md) | The index of the per-module API summaries |
 | [api/api_summary_model_reading.md](api/api_summary_model_reading.md) | The reader, the outline writer, the exporter, the validator, the stamps |
 | [api/api_summary_generation.md](api/api_summary_generation.md) | The config, the metadata tree, the schema and ops generators, the packaging |
-| [api/api_summary_gates.md](api/api_summary_gates.md) | The citation gates and the release-closure walker |
 | [api/api_summary_codespecs.md](api/api_summary_codespecs.md) | The Phase-4 reader, model, checks and area catalogue |
 
 ## Where to start
@@ -37,12 +36,12 @@ here cite it rather than restating it
 - **A test says the model surface is stale?**
   [generating.md § The freshness stamp](generating.md#the-freshness-stamp). The
   fingerprint covers the model *source*, so the fix is to regenerate.
-- **A citation gate went red?**
+- **A citation rule went red?**
   [gates.md § Reading a citation failure](gates.md#reading-a-citation-failure).
   Nearly always a cross-document `§` that lost its document name.
-- **Documented a new package and want it gated?**
-  [gates.md § Scan sets are closed](gates.md#scan-sets-are-closed). Until it is
-  in the default set, run it through with `--extra` — and check the file count.
+- **Documented a new package and want it checked?**
+  [gates.md § The citation corpus is closed](gates.md#the-citation-corpus-is-closed).
+  `docs.section-refs` reports it `.uncovered` until it is in the corpus lists.
 
 ## Development documentation
 

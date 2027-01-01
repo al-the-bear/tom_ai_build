@@ -125,9 +125,9 @@ against its parent `N.M` and never against a child of it. A number that names a
 numbered *rule* inside a section rather than a heading is not a citation —
 write "rule 6 of §N.M".
 
-`tom_specs_clitool`'s `tomspecs :gate-section-citations` implements exactly this
-procedure, so any `§N` in the doc folder can be resolved without a human reading
-it. That is also why the illustrations above are written with metavariables
+buildkit's rule `docs.section-refs`, with its `index-md` convention configured
+for this documentation set, implements exactly this procedure, so any `§N` in
+the doc folder can be resolved without a human reading it. That is also why the illustrations above are written with metavariables
 wherever they show an *unqualified* citation: a real number there would be read
 by the checker as a citation of a section of `index.md`, which has none.
 
@@ -140,8 +140,8 @@ section says what the citation claims before writing it.
 cannot be looked up promises a referent that does not exist. The corpus carries
 one other cited id family — `OE-<n>`, the open-ends ids the editor cites from its
 own source — and it resolves the same way, against the register in
-`tom_specs_editor_specification.md` §22, under the same kind of gate
-(`tomspecs :gate-oe-citations`).
+`tom_specs_editor_specification.md` §22, under the same kind of check
+(buildkit's rule `docs.register-ids`).
 
 ---
 

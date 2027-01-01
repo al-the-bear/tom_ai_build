@@ -904,14 +904,55 @@ SpecSectionExtract sectionExtract(
   for (final p in out.changesPaths.toList()) {
     if (!keep(p, roots)) out.setChanges(p, const []);
   }
+  // Only the trailing items a list does not keep go: an item before a kept
+  // one stays, empty, so the kept item keeps the position its path names
+  // (an item of a scalar list holds no nested value to keep it otherwise).
   for (final l in out.listPaths.toList()) {
     for (final item in out.listItems(l).reversed.toList()) {
-      if (!keep(item, roots) && !out.hasValuesUnder(item)) {
-        out.removeListItem(item);
-      }
+      if (keep(item, roots) || out.hasValuesUnder(item)) break;
+      out.removeListItem(item);
     }
   }
   return SpecSectionExtract(out, path, referenced, external);
+}
+
+/// [fragment], an extract of the section at [path], with each list item along
+/// [path] at the position [path] names: an extract taken before
+/// [sectionExtract] kept the items before a kept one (an item of a scalar
+/// list, notably) holds it at an earlier position. Each such item is found by
+/// the stored section id [reference] holds at that position and moved there,
+/// empty items standing in for the ones left out. A list item the fragment
+/// already holds at its position, or one [reference] gives no stored id to,
+/// is left as it is. Changes [fragment] and returns it.
+SpecDocument alignExtract(
+  SpecModel model,
+  SpecDocument fragment,
+  SpecDocument reference,
+  String path,
+) {
+  var prefix = '';
+  for (final seg in specPathSegments(path)) {
+    final target = prefix.isEmpty ? seg : '$prefix/$seg';
+    final split = splitListItemSegment(seg);
+    if (split != null && prefix.isNotEmpty) {
+      final listPath = '$prefix/${split.base}';
+      final id = reference.itemSectionId(target);
+      final items = fragment.listItems(listPath);
+      if (id != null &&
+          !(items.contains(target) && fragment.itemSectionId(target) == id)) {
+        final at = items.where((i) => fragment.itemSectionId(i) == id);
+        if (at.length == 1 && items.indexOf(at.single) < split.seq - 1) {
+          final item = at.single;
+          while (fragment.listItems(listPath).length < split.seq) {
+            fragment.addListItem(listPath);
+          }
+          fragment.moveListItem(model, item, split.seq - 1);
+        }
+      }
+    }
+    prefix = target;
+  }
+  return fragment;
 }
 
 /// An extract: [document] holding the section at [path] and the

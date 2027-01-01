@@ -1,5 +1,90 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+
+- `test/scc45_resolution_guard_test.dart`, the repository's frozen-lock
+  guard: buildkit's `locks.current` (tom_aibuild_base 0.60.0) with the
+  settings `everyLock`, `undeclaredPaths` and `floors`, configured for the
+  scope `tom_ai/ai_build` in the workspace's `buildkit_master.yaml`, asks its
+  three questions against pub.dev (tom_specs checksplit10).
+- The gate `:gate-extension-bundles`, its library `extension_bundles.dart`
+  (no longer exported) and its test: buildkit's rule `release.bundled-copies`
+  (tom_aibuild_base 0.61.0), configured in the VS Code extension's
+  `buildkit.yaml`, reports which of the extension's copies of ai_build are
+  behind ai_build's HEAD, with the repack command of each (tom_specs
+  checksplit11).
+
+### Changed
+
+- On `tom_aibuild_base: ^0.61.0`.
+
+## 0.50.0
+
+### Removed
+
+- The gate `:gate-spec-tree-duplication`, its library and test: buildkit's
+  rule `code.duplicated-doc-lines` (tom_aibuild_base 0.56.0), configured in
+  `tom_specs_reviewer/buildkit.yaml`, holds the doc lines both spec trees
+  state to the baseline, which moved to
+  `tom_specs_reviewer/spec_tree_shared_docs.txt`. The barrel no longer
+  exports `spec_tree_duplication.dart` (tom_specs checksplit6).
+- `test/entrypoint_options_test.dart`: buildkit's rule `docs.cli-options`
+  (tom_aibuild_base 0.57.0), configured in this package's `buildkit.yaml`,
+  holds the README's command table against `tomspecs --dump-definitions`
+  (tom_specs checksplit7).
+- The citation gates `:gate-todo-citations`, `:gate-section-citations` and
+  `:gate-oe-citations`, their libraries (`todo_citations.dart`,
+  `section_citations.dart`, `oe_citations.dart`, `scan_set_coverage.dart`),
+  tests, the token vocabulary `tool/todo_citation_vocabulary.txt` and the API
+  summary `doc/api/api_summary_gates.md`: buildkit's general rules
+  `docs.todo-citations`, `docs.section-refs` (its `index-md` convention, with
+  the corpus closure) and `docs.register-ids` (tom_aibuild_base 0.58.0) hold
+  the TomSpecs documentation set's citations, configured in the workspace's
+  `buildkit_master.yaml` (tom_specs checksplit8).
+- The commands `:md-links` and `:md-relink` and their library
+  `md_links_cli.dart`: `buildkit :md-links` and `buildkit :md-relink`
+  (tom_build_kit 1.120.5) do what they did, on tom_aibuild_base 0.59.0's
+  `markdown_links.dart`, whose verdicts are now the link rules' own (an
+  anchor is matched without case, as `links.anchor` matches it). The
+  clitool's step-folder relinking and `:spec-root-migrate` use that library
+  (tom_specs checksplit9).
+
+## 0.49.0
+
+### Removed
+
+- The gates `:gate-release-closure` and `:gate-release-drift`, their
+  libraries and the archive-ignore test: buildkit's rules `release.closure`,
+  `release.drift` and `release.archive-ignores` (tom_aibuild_base 0.55.0)
+  hold the release set, reading `tool/release_set.yaml` through their setting
+  `manifest`. The barrel no longer exports `release_closure.dart` and
+  `release_drift.dart` (tom_specs checksplit5).
+
+### Added
+
+- `test/release_set_manifest_test.dart`: the manifest loads and names every
+  member once, and its crossings let D4rt in while the engine and the
+  generator stay out, on tom_aibuild_base's walker.
+
+## 0.48.0
+
+### Changed
+
+- On tom_som_dart_runtime ^1.42.0: a rendition written with its set says
+  `Held only here, not in <ROOT>` for a shared element the other document
+  lacks, instead of naming a copy there (tom_specs specauthz3).
+
+## 0.47.0
+
+### Changed
+
+- `:spec-candidates-sync` on tom_som_dart_runtime 1.41.0 and
+  tom_specs_model 1.31.0: `--prm` takes the release in work too, whose
+  delivery record's scope is no candidate; a deferred item linked to its
+  feature (`DFSCP.feature`) gives one candidate (tom_specs specauthz2).
+
 ## 0.46.0
 
 ### Changed

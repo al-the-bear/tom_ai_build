@@ -29,6 +29,7 @@ const _itemKeys = {
   'pass',
   'parameters',
   'notApplicable',
+  'advisory',
 };
 const _requiredItemKeys = {
   'id',
@@ -178,6 +179,24 @@ void main() {
             );
           }
           expect(_methods, contains(item['method']), reason: '$id method');
+          if (item.containsKey('advisory')) {
+            expect(
+              (item['advisory'] as String?)?.trim(),
+              isNotEmpty,
+              reason: '$id advisory says who decides on its result',
+            );
+            expect(
+              item['criterion'] as String,
+              endsWith('*(advisory)*'),
+              reason: 'an advisory item names an advisory criterion',
+            );
+          } else {
+            expect(
+              item['criterion'] as String,
+              isNot(endsWith('*(advisory)*')),
+              reason: '$id names an advisory criterion: it is advisory',
+            );
+          }
           if (item.containsKey('notApplicable')) {
             expect(
               (item['notApplicable'] as String?)?.trim(),

@@ -122,7 +122,7 @@ reading order for a newcomer:
 
 **Release members** (the record is
 [`tom_specs_clitool/tool/release_set.yaml`](tom_specs_clitool/tool/release_set.yaml),
-held closed by a shipped dependency-closure gate):
+held closed by buildkit's rule `release.closure`):
 
 - The **Dart chain**, published on pub.dev: `tom_specs_core`,
   `tom_specs_model`, `tom_specs_clitool`, `tom_som_dart_runtime`,

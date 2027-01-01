@@ -652,6 +652,19 @@ final class SpecDocumentMarkdownLinked {
   }
 
   /**
+   * The Also in entry of {@code s}: held only here when the set holds the
+   * other document but its rendition lacks {@code anchor} (the element is not
+   * there), else the link (or plain text) with the holder note.
+   */
+  private String alsoIn(String id, String anchor, Side s) {
+    if (codec.lacksTarget(s.other, anchor)) {
+      return "Held only here, not in "
+          + (s.other.sectionId != null ? s.other.sectionId : s.other.type);
+    }
+    return "Also in " + link(id, anchor, s.other) + ", " + note(s);
+  }
+
+  /**
    * The marker's entries at the heading {@code path}, in the order of SOM
    * §11.11; empty when {@code path} is not markable or carries no link this
    * time. {@code sectionTable}: the heading's children are written as a
@@ -673,7 +686,7 @@ final class SpecDocumentMarkdownLinked {
       }
       SomMetaTree otherTree = codec.treeFor(s.other.type);
       Walk there = walk(s.theirs, otherTree, null, w.itemIds);
-      out.add("Also in " + link(w.headingId, there.anchor, s.other) + ", " + note(s));
+      out.add(alsoIn(w.headingId, there.anchor, s));
     }
     ItemParts item = itemParts(path);
     if (item != null) {
@@ -683,7 +696,7 @@ final class SpecDocumentMarkdownLinked {
         SomMetaTree otherTree = codec.treeFor(side.other.type);
         String rel = listPattern.substring(side.mine.length());
         Walk there = walk(side.theirs + rel + "-*", otherTree, null, w.itemIds);
-        out.add("Also in " + link(w.headingId, there.anchor, side.other) + ", " + note(side));
+        out.add(alsoIn(w.headingId, there.anchor, side));
       }
 
       // Summary of (@SummaryOf on the list).
