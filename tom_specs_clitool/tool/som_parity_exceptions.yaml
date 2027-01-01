@@ -113,7 +113,7 @@ exceptions:
       identifier of the same name by shape, not by meaning.
 
   - token: embeddedBinding
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
       document API (`embedded`, `setEmbedded`, the binding, the canonical
@@ -143,7 +143,7 @@ exceptions:
       identifier of the same name by shape, not by meaning.
 
   - token: atGate
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -154,7 +154,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: changesMalformed
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -165,7 +165,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: dependencyChangesError
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -176,7 +176,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: fixSized
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -198,7 +198,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: notBlocked
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -209,7 +209,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmBase
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -220,7 +220,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmBlockedFeature
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -231,7 +231,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmCategory
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -242,7 +242,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmClarificationOrigin
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -253,7 +253,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmDefectDetail
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -264,7 +264,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmDelivery
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -275,7 +275,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmLineInWork
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -286,7 +286,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmReference
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -297,7 +297,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmUnchangedItem
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -308,7 +308,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmUnnamedChange
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -319,7 +319,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmVersion
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -330,7 +330,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: releaseChecks
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -341,7 +341,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: releaseLineFindings
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -352,7 +352,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: releasePath
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -363,7 +363,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: setChanges
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -374,7 +374,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: syncPoints
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the release document `PRM` read with its Blueprint and checked
       (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
@@ -865,7 +865,7 @@ exceptions:
       shape, not by meaning.
 
   - token: allowReleased
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
       the change-item token, its findings `changeTokenWithoutMark`,
@@ -877,7 +877,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: changeItemInvalid
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
       the change-item token, its findings `changeTokenWithoutMark`,
@@ -889,7 +889,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: changeMarkText
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
       the change-item token, its findings `changeTokenWithoutMark`,
@@ -901,7 +901,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: changeTokenMalformed
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
       the change-item token, its findings `changeTokenWithoutMark`,
@@ -913,7 +913,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: changeTokenWithoutMark
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
       the change-item token, its findings `changeTokenWithoutMark`,
@@ -925,7 +925,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: noActiveChangeItems
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
       the change-item token, its findings `changeTokenWithoutMark`,
@@ -937,7 +937,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: refusedMark
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
       the change-item token, its findings `changeTokenWithoutMark`,
@@ -949,7 +949,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: releasedFolder
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
       the change-item token, its findings `changeTokenWithoutMark`,
@@ -961,7 +961,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: reviewMarkInTheWay
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
       the change-item token, its findings `changeTokenWithoutMark`,
@@ -973,7 +973,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: specChangeMode
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
       the change-item token, its findings `changeTokenWithoutMark`,
@@ -1135,7 +1135,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: lineInWork
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: a release folder created from its base
       (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
@@ -1150,7 +1150,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: prmName
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: a release folder created from its base
       (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
@@ -1298,7 +1298,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: fromCommit
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
       §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
@@ -1326,7 +1326,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: fromPath
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
       §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
@@ -1424,7 +1424,7 @@ exceptions:
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
 
   - token: toCommit
-    planes: [go, rust, c]
+    planes: [rust, c]
     reason: >-
       KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
       §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two

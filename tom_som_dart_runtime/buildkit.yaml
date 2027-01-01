@@ -33,10 +33,10 @@ conformance:
     c: {dir: ../tom_som_c_runtime, command: 'make --no-print-directory test CORPUS={corpus}', needs: [make, cc]}
     cpp: {dir: ../tom_som_cpp_runtime, command: 'make --no-print-directory test CORPUS={corpus}', needs: [make, c++]}
   parity:
-    embedded_cases.json: [dart, typescript, javascript, python, java, cpp]
-    release_check_cases.json: [dart, typescript, javascript, python, java, cpp]
-    release_mark_cases.json: [dart, typescript, javascript, python, java, cpp]
-    change_write_cases.json: [dart, typescript, javascript, python, java, cpp]
+    embedded_cases.json: [dart, typescript, javascript, python, java, cpp, go]
+    release_check_cases.json: [dart, typescript, javascript, python, java, cpp, go]
+    release_mark_cases.json: [dart, typescript, javascript, python, java, cpp, go]
+    change_write_cases.json: [dart, typescript, javascript, python, java, cpp, go]
     release_folder_cases.json: [dart, typescript]
     round_end_cases.json: [dart, typescript]
     section_history_cases.json: [dart, typescript]
@@ -58,7 +58,7 @@ conformance:
     review_form_cases.json: [dart, typescript]
 
 # buildkit :regenerate: the embedded sections' JSON Schemas bundled into this
-# runtime and the TypeScript, JavaScript, Python, Java and C++ ones, from the
+# runtime and the TypeScript, JavaScript, Python, Java, C++ and Go ones, from the
 # published files of the tom_binaries clone (schemas/<id>/<version>/<id>.schema.json). tom_binaries is another
 # repository, so its files are no input of the step: after a schema is
 # published there, run `buildkit -p tom_som_dart_runtime :regenerate --only
@@ -68,7 +68,7 @@ regenerate:
   embedded-schemas:
     kind: schemas
     inputs: [../tom_som_conformance/tool/bundle_embedded_schemas.dart]
-    outputs: [lib/src/spec_bundled_schemas.g.dart, ../tom_som_typescript_runtime/src/spec_bundled_schemas.ts, ../tom_som_javascript_runtime/tom_som_runtime/spec_bundled_schemas.js, ../tom_som_python_runtime/tom_som_runtime/spec_bundled_schemas.py, ../tom_som_java_runtime/src/tom_som_runtime/SpecBundledSchemas.java, ../tom_som_cpp_runtime/src/spec_bundled_schemas.cpp]
+    outputs: [lib/src/spec_bundled_schemas.g.dart, ../tom_som_typescript_runtime/src/spec_bundled_schemas.ts, ../tom_som_javascript_runtime/tom_som_runtime/spec_bundled_schemas.js, ../tom_som_python_runtime/tom_som_runtime/spec_bundled_schemas.py, ../tom_som_java_runtime/src/tom_som_runtime/SpecBundledSchemas.java, ../tom_som_cpp_runtime/src/spec_bundled_schemas.cpp, ../tom_som_go_runtime/spec_bundled_schemas.go]
     command: [dart, ../tom_som_conformance/tool/bundle_embedded_schemas.dart]
 
 checks:

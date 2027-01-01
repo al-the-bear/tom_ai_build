@@ -156,6 +156,10 @@ type SpecMarkdownResult struct {
 	// list of generation-unit ids parsed from the `units="…"` key in the
 	// heading comment. Staged whenever present (absent means the default).
 	Units map[string]string
+	// Changes holds the heading change ids of a release (SOM §11.2): path →
+	// the change items parsed from the `changes="…"` key in the heading
+	// comment, as written. Staged whenever present.
+	Changes map[string][]string
 	// KeptContent holds the rejected blocks kept for review (SOM §11.7,
 	// DocSpecs RN-11): for every path whose text a rejected block stood in,
 	// the value with each such block written as a `rejected` div at its place.
@@ -275,6 +279,8 @@ var (
 	// the region or follow whitespace, so a `units=` inside a quoted codeSpec
 	// value is not read as the key.
 	mdUnitsRE = regexp.MustCompile(`(?:^|\s)units=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))`)
+	// Extracts the `changes="…"` value (SOM §11.2), with the quoting of units.
+	mdChangesRE = regexp.MustCompile(`(?:^|\s)changes=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))`)
 )
 
 var (
@@ -383,6 +389,8 @@ type SpecDocumentMarkdown struct {
 	headingPaths []string
 	// The model's reflection, for SpecValueIsMarkdown (built on first use).
 	reflection *SpecReflection
+	// embeddedPaths caches whether a path is an embedded member.
+	embeddedPaths map[string]bool
 
 	// FileStem and DocumentFiles name the files a reference to another
 	// document root links to: `<FileStem>.<root id in lower case>.tomspecs.md`
@@ -536,6 +544,24 @@ func SpecMarkdownItemTitleStem(elementClassName string) string {
 // the region carries no `codeSpec` key (first non-empty submatch, trimmed).
 func SpecDocumentMarkdownCodeSpecOf(region string) string {
 	m := mdCodeSpecRE.FindStringSubmatch(region)
+	if m == nil {
+		return ""
+	}
+	for _, g := range m[1:] {
+		if g != "" {
+			return strings.TrimSpace(g)
+		}
+	}
+	return ""
+}
+
+// SpecDocumentMarkdownChangesOf extracts the `changes="…"` value — the heading
+// change ids of a release (SOM §11.2) — from a heading-comment key=value
+// region, with the quoting of SpecDocumentMarkdownUnitsOf; "" when absent. The
+// value is returned as written; whether it is a list of change items is the
+// validator's (`changesMalformed`).
+func SpecDocumentMarkdownChangesOf(region string) string {
+	m := mdChangesRE.FindStringSubmatch(region)
 	if m == nil {
 		return ""
 	}
@@ -1238,6 +1264,8 @@ func (c *SpecDocumentMarkdown) sorted(kind string) []string {
 		keys = c.Document.ListPaths()
 	case "units":
 		keys = c.Document.UnitsPaths()
+	case "changes":
+		keys = c.Document.ChangesPaths()
 	case "forms":
 		keys = c.Document.FormPaths()
 	case "headlines":
@@ -1257,9 +1285,24 @@ func (c *SpecDocumentMarkdown) anchorOf(path, id string) string {
 	return c.nav.anchorOf(path)
 }
 
-// hasKeys reports whether path stores a codeSpec or units.
+// hasKeys reports whether path stores a codeSpec, units or change ids.
 func (c *SpecDocumentMarkdown) hasKeys(path string) bool {
-	return c.Document.CodeSpecOr(path) != "" || c.Document.UnitsOr(path) != ""
+	_, changes := c.Document.Changes(path)
+	return c.Document.CodeSpecOr(path) != "" || c.Document.UnitsOr(path) != "" || changes
+}
+
+// isEmbedded reports whether the value at path is an embedded member (SOM
+// §11.3 rule 7); cached per path.
+func (c *SpecDocumentMarkdown) isEmbedded(path string) bool {
+	if known, ok := c.embeddedPaths[path]; ok {
+		return known
+	}
+	if c.embeddedPaths == nil {
+		c.embeddedPaths = map[string]bool{}
+	}
+	known := c.Model != nil && SpecEmbeddedContentAt(c.Model, path) != nil
+	c.embeddedPaths[path] = known
+	return known
 }
 
 // itemID returns the id of item pos (1-based) of node at itemPath, as its
@@ -1280,7 +1323,8 @@ func (c *SpecDocumentMarkdown) itemID(node *SomMetaNode, itemPath string, pos in
 func (c *SpecDocumentMarkdown) isFormOnlyItem(form *SomMetaNode, itemPath, formPath string, allowHeadline bool) bool {
 	if len(mdUnder(c.sorted("content"), itemPath)) > 0 ||
 		len(mdUnder(c.sorted("lists"), itemPath)) > 0 ||
-		len(mdUnder(c.sorted("units"), itemPath)) > 0 {
+		len(mdUnder(c.sorted("units"), itemPath)) > 0 ||
+		len(mdUnder(c.sorted("changes"), itemPath)) > 0 {
 		return false
 	}
 	for _, k := range mdUnder(c.sorted("forms"), itemPath) {
@@ -1358,6 +1402,7 @@ func (c *SpecDocumentMarkdown) writeReferenceLine(b *mdBuffer, node *SomMetaNode
 		if len(mdUnder(c.sorted("content"), itemPath)) > 0 ||
 			len(mdUnder(c.sorted("lists"), itemPath)) > 0 ||
 			len(mdUnder(c.sorted("units"), itemPath)) > 0 ||
+			len(mdUnder(c.sorted("changes"), itemPath)) > 0 ||
 			len(mdUnder(c.sorted("headlines"), itemPath)) > 0 ||
 			c.hasKeys(itemPath) || c.hasKeys(refPath) {
 			return false
@@ -2026,6 +2071,12 @@ func (c *SpecDocumentMarkdown) writeHeading(b *mdBuffer, depth int, id, title, p
 	if units != "" {
 		code += ` units="` + units + `"`
 	}
+	// SOM §11.2: the heading change ids follow codeSpec and units.
+	if c.Document != nil {
+		if ids, ok := c.Document.Changes(path); ok {
+			code += ` changes="` + JoinChanges(ids) + `"`
+		}
+	}
 	if c.HeadingDivs && depth > 6 {
 		// A styled-div heading (SOM §11.2, DocSpecs *Styled-div headings*): one
 		// line, the title HTML-escaped, the indent growing with the depth.
@@ -2122,6 +2173,11 @@ func mdDecodeCodeSpan(value string) string {
 // Blank lines inside the value are kept. Returns an error for an unterminated
 // fence.
 func (c *SpecDocumentMarkdown) prepareValue(value, path string) (string, error) {
+	// An embedded member's YAML is the one fenced `yaml` block of its section
+	// (SOM §11.3 rule 7), passed through verbatim.
+	if c.isEmbedded(path) {
+		value = EmbeddedYamlFence(value)
+	}
 	collapsed := mdLeadingNLRE.ReplaceAllString(value, "")
 	collapsed = mdTrailingNLRE.ReplaceAllString(collapsed, "")
 	fence := &MarkdownFenceTracker{}
@@ -2219,7 +2275,12 @@ func (c *SpecDocumentMarkdown) Parse(text string) *SpecMarkdownResult {
 		c.reflection = NewSpecReflection(c.Model)
 	}
 	for path, value := range p.content {
-		if SpecValueIsMarkdown(c.reflection, path, "") {
+		// An embedded member stores the inner text of its one fenced `yaml`
+		// block; text that is not one such block is kept as written (SOM §11.3
+		// rule 7), for the validators to report.
+		if SpecEmbeddedContentAt(c.Model, path) != nil {
+			p.content[path] = EmbeddedTextOfRendition(value)
+		} else if SpecValueIsMarkdown(c.reflection, path, "") {
 			p.content[path] = SpecNormalizeValueMarkdown(value)
 		}
 	}
@@ -2239,6 +2300,7 @@ func (c *SpecDocumentMarkdown) Parse(text string) *SpecMarkdownResult {
 		Headlines:    p.headlines,
 		CodeSpecs:    p.codeSpecs,
 		Units:        p.units,
+		Changes:      p.changes,
 		KeptContent:  p.keptContent,
 
 		ReadableHeader: p.readableHeader,
@@ -2545,12 +2607,17 @@ type mdParser struct {
 	// default).
 	codeSpecs map[string]string
 	// units stages stored generation units (SOM §11.2), exactly like codeSpecs.
-	units        map[string]string
-	listOrder    []string
-	rejections   []*SpecMarkdownRejection
-	rootPrefixes map[string]bool
-	stack        []*mdFrame
-	fence        *MarkdownFenceTracker
+	units map[string]string
+	// changes stages the heading change ids (SOM §11.2), exactly like units.
+	changes map[string][]string
+	// headingChanges is the `changes="…"` value of the heading being opened,
+	// as written; "" outside openHeading.
+	headingChanges string
+	listOrder      []string
+	rejections     []*SpecMarkdownRejection
+	rootPrefixes   map[string]bool
+	stack          []*mdFrame
+	fence          *MarkdownFenceTracker
 	// given holds the fields given so far per form path, for the given-twice
 	// rule (SOM §11.4).
 	given map[string]map[string]bool
@@ -2584,6 +2651,7 @@ func newMdParser(codec *SpecDocumentMarkdown) *mdParser {
 		headlines:    map[string]string{},
 		codeSpecs:    map[string]string{},
 		units:        map[string]string{},
+		changes:      map[string][]string{},
 		rootPrefixes: map[string]bool{},
 		fence:        &MarkdownFenceTracker{},
 		given:        map[string]map[string]bool{},
@@ -2740,6 +2808,9 @@ func (p *mdParser) openHeading(level int, rest string, lineNo int) {
 	id := m[1]
 	codeSpec := SpecDocumentMarkdownCodeSpecOf(m[2])
 	unitIDs := SpecDocumentMarkdownUnitsOf(m[2])
+	// SOM §11.2: the heading change ids, staged with the path the heading opens.
+	p.headingChanges = SpecDocumentMarkdownChangesOf(m[2])
+	defer func() { p.headingChanges = "" }()
 	// Reading view: an anchor equal to the section id after the id comment, or
 	// to its qualified form (SOM §11.2), is the renderer's, not part of the
 	// title.
@@ -2815,6 +2886,10 @@ func (p *mdParser) openHeading(level int, rest string, lineNo int) {
 			// SOM §11.2: `units` is staged exactly like codeSpec.
 			if unitIDs != "" {
 				p.units[path] = unitIDs
+			}
+			// SOM §11.2: `changes` is staged exactly like units.
+			if p.headingChanges != "" {
+				p.changes[path] = SplitChanges(p.headingChanges)
 			}
 			section := id
 			if container {
@@ -2902,6 +2977,10 @@ func (p *mdParser) openRoot(level int, id, title, codeSpec, unitIDs string, line
 			if unitIDs != "" {
 				p.units[seg] = unitIDs
 			}
+			// SOM §11.2: `changes` is staged exactly like units.
+			if p.headingChanges != "" {
+				p.changes[seg] = SplitChanges(p.headingChanges)
+			}
 			p.rootPrefixes[seg] = true
 			frame := &mdFrame{
 				level:         level,
@@ -2977,6 +3056,10 @@ func (p *mdParser) openItem(
 	// SOM §11.2: `units` is staged exactly like codeSpec.
 	if unitIDs != "" {
 		p.units[itemPath] = unitIDs
+	}
+	// SOM §11.2: `changes` is staged exactly like units.
+	if p.headingChanges != "" {
+		p.changes[itemPath] = SplitChanges(p.headingChanges)
 	}
 	if push {
 		p.stack = append(p.stack, &mdFrame{

@@ -69,7 +69,7 @@ type SpecDocumentAssembly struct {
 func (a *SpecDocumentAssembly) Ok() bool { return len(a.Overlaps) == 0 }
 
 // assemblyStoreOrder is the fixed order overlaps are reported in.
-var assemblyStoreOrder = []string{"content", "forms", "lists", "headlines", "codeSpecs", "units"}
+var assemblyStoreOrder = []string{"content", "forms", "lists", "headlines", "codeSpecs", "units", "changes"}
 
 // SpecDocumentAssemble is the Go spelling of the reference's static
 // `SpecDocument.assemble`; it is AssembleSpecDocuments.
@@ -94,6 +94,7 @@ func AssembleSpecDocuments(fragments []SpecAssemblyFragment) *SpecDocumentAssemb
 		Headlines: map[string]string{},
 		CodeSpecs: map[string]string{},
 		Units:     map[string]string{},
+		Changes:   map[string][]string{},
 	}
 	putPath := func(store string, src, dst map[string]string, name string) {
 		for path, value := range src {
@@ -113,6 +114,12 @@ func AssembleSpecDocuments(fragments []SpecAssemblyFragment) *SpecDocumentAssemb
 		putPath("headlines", j.Headlines, merged.Headlines, f.Name)
 		putPath("codeSpecs", j.CodeSpecs, merged.CodeSpecs, f.Name)
 		putPath("units", j.Units, merged.Units, f.Name)
+		for path, items := range j.Changes {
+			writers["changes"][path] = append(writers["changes"][path], f.Name)
+			if _, has := merged.Changes[path]; !has {
+				merged.Changes[path] = items
+			}
+		}
 		for path, fields := range j.Forms {
 			target, has := merged.Forms[path]
 			if !has {

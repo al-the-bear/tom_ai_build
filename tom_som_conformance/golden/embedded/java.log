@@ -154,7 +154,7 @@ F	embeddedSchema	4	$[2]: Expected object; received string.
 CASE	42	check	check-depch-invalid
 F	embeddedSchema	4	$[0].status: Value must be one of ["not-started","in-progress","blocked","completed","cancelled","decision-needed","failed","waiting-for-repeat","group","none"].
 F	embeddedSchema	1	$[0]: Additional property "extra" is not allowed.
-F	embeddedSchema	1	$[0].id: Text must match the pattern "^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$".
+F	embeddedSchema	1	$[0].id: Text must match the pattern "^(?:[a-z][a-z0-9_äñößü-]*|[0-9][a-z0-9_äñößü-]*[a-zäñößü][a-z0-9_äñößü-]*)$".
 F	embeddedSchema	1	$[0]: Property "spec" is required.
 F	embeddedSchema	6	$[0].item_types: Array must contain at least 1 item matching the "contains" schema; 0 matched.
 CASE	43	check	check-not-found

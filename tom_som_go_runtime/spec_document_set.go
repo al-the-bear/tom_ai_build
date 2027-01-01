@@ -3396,6 +3396,10 @@ func RenameID(set *SpecDocumentSet, from, to string) ([]SpecRenameChange, error)
 			if !ok {
 				continue
 			}
+			// An embedded member's YAML is kept canonical (SOM §11.3 rule 7).
+			if canonical, ok := EmbeddedCanonicalText(set.Model, p, n, nil); ok {
+				n = canonical
+			}
 			doc.SetContent(p, n)
 			changes = append(changes, SpecRenameChange{Document: name, Path: p, Kind: "value", OldValue: v, NewValue: n})
 		}

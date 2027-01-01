@@ -499,9 +499,29 @@ func EncodeYamlWithReview(
 	modelVersion string,
 	review *YamlMap,
 ) (string, error) {
+	return EncodeYamlWithSchemas(document, tree, modelVersion, review, nil)
+}
+
+// EncodeYamlWithSchemas is EncodeYamlWithReview with the resolver that finds
+// the JSON Schemas of embedded members (nil: the bundled copies). An embedded
+// member (SOM §12.3 rule 8) is written as the YAML list or mapping itself,
+// canonically (EmbeddedYamlLines, keys in the order of the schema schemas
+// finds); stored text that does not parse as YAML cannot be written as
+// structure and fails. A section's heading change ids (SOM §11.2) are written
+// as the literal `changes` key, a block YAML list right after `units` (SOM
+// §12.3 rule 6).
+func EncodeYamlWithSchemas(
+	document *SpecDocument,
+	tree *SomMetaTree,
+	modelVersion string,
+	review *YamlMap,
+	schemas *SpecSchemaResolver,
+) (string, error) {
 	b := &yamlBuffer{}
 	writeHeader(b, modelVersion)
-	if err := newYamlEncoder(document).writeDocumentPass(b, tree); err != nil {
+	encoder := newYamlEncoder(document)
+	encoder.schemasGiven = schemas
+	if err := encoder.writeDocumentPass(b, tree); err != nil {
 		return "", err
 	}
 	if review != nil {
@@ -799,6 +819,16 @@ type yamlEncoder struct {
 	headlines map[string]string
 	codeSpecs map[string]string
 	units     map[string]string
+	changes   map[string][]string
+
+	schemasGiven *SpecSchemaResolver
+}
+
+func (e *yamlEncoder) schemas() *SpecSchemaResolver {
+	if e.schemasGiven == nil {
+		e.schemasGiven = NewSpecSchemaResolver(nil, "", nil)
+	}
+	return e.schemasGiven
 }
 
 func newYamlEncoder(doc *SpecDocument) *yamlEncoder {
@@ -810,6 +840,10 @@ func newYamlEncoder(doc *SpecDocument) *yamlEncoder {
 		headlines: map[string]string{},
 		codeSpecs: map[string]string{},
 		units:     map[string]string{},
+		changes:   map[string][]string{},
+	}
+	for _, p := range doc.ChangesPaths() {
+		e.changes[p], _ = doc.Changes(p)
 	}
 	for _, p := range doc.ContentPaths() {
 		e.content[p] = doc.ContentOr(p)
@@ -909,6 +943,20 @@ func (e *yamlEncoder) mappingBody(node *SomMetaNode, path string, indent int) (s
 		e.writeText(b, indent, "units", ownUnits)
 	}
 
+	// The node's own heading change ids — the literal `changes` key, a YAML
+	// list right after `units` (SOM §12.3 rule 6).
+	if ownChanges, ok := e.changes[path]; ok {
+		delete(e.changes, path)
+		for _, c := range node.Children {
+			if NodeKey(c) == "changes" {
+				return "", yamlFormatErr(
+					"cannot emit the stored changes at `" + path + "`: a child of " +
+						node.DebugName() + " also serializes as key `changes`")
+			}
+		}
+		e.writeChanges(b, indent, ownChanges)
+	}
+
 	// The node's own body text — the literal `content` key (SOM §12.2).
 	if own, ok := e.content[path]; ok {
 		delete(e.content, path)
@@ -935,8 +983,15 @@ func (e *yamlEncoder) mappingBody(node *SomMetaNode, path string, indent int) (s
 			delete(e.codeSpecs, childPath)
 			u, hasU := e.units[childPath]
 			delete(e.units, childPath)
-			if hasH || hasCs || hasU {
-				e.writeScalarWithMeta(b, indent, key, h, hasH, cs, hasCs, u, hasU, v, hasV, true)
+			ch, hasCh := e.changes[childPath]
+			delete(e.changes, childPath)
+			if embedded := SpecEmbeddedContentOfMeta(child.ContentType); embedded != nil {
+				if err := e.writeEmbeddedNode(b, indent, key, h, hasH, cs, hasCs, u, hasU, ch, hasCh,
+					v, hasV, embedded, childPath); err != nil {
+					return "", err
+				}
+			} else if hasH || hasCs || hasU || hasCh {
+				e.writeScalarWithMeta(b, indent, key, h, hasH, cs, hasCs, u, hasU, ch, hasCh, v, hasV, true)
 			} else if hasV {
 				e.writeText(b, indent, key, v)
 			}
@@ -949,8 +1004,10 @@ func (e *yamlEncoder) mappingBody(node *SomMetaNode, path string, indent int) (s
 			delete(e.codeSpecs, childPath)
 			u, hasU := e.units[childPath]
 			delete(e.units, childPath)
-			if hasH || hasCs || hasU {
-				e.writeScalarWithMeta(b, indent, key, h, hasH, cs, hasCs, u, hasU, v, hasV, false)
+			ch, hasCh := e.changes[childPath]
+			delete(e.changes, childPath)
+			if hasH || hasCs || hasU || hasCh {
+				e.writeScalarWithMeta(b, indent, key, h, hasH, cs, hasCs, u, hasU, ch, hasCh, v, hasV, false)
 			} else if hasV {
 				e.writeValue(b, indent, key, v)
 			}
@@ -985,7 +1042,7 @@ func (e *yamlEncoder) mappingBody(node *SomMetaNode, path string, indent int) (s
 func (e *yamlEncoder) writeScalarWithMeta(
 	b *yamlBuffer, indent int, key, headline string, hasHeadline bool,
 	codeSpec string, hasCodeSpec bool, units string, hasUnits bool,
-	value string, hasValue, text bool,
+	changes []string, hasChanges bool, value string, hasValue, text bool,
 ) {
 	b.writeln(strings.Repeat(" ", indent) + PlainKey(key) + ":")
 	if hasHeadline {
@@ -996,6 +1053,9 @@ func (e *yamlEncoder) writeScalarWithMeta(
 	}
 	if hasUnits {
 		e.writeText(b, indent+2, "units", units)
+	}
+	if hasChanges {
+		e.writeChanges(b, indent+2, changes)
 	}
 	if hasValue {
 		if text {
@@ -1017,12 +1077,15 @@ func (e *yamlEncoder) writeForm(
 	delete(e.codeSpecs, path)
 	units, hasUnits := e.units[path]
 	delete(e.units, path)
+	formChanges, hasChanges := e.changes[path]
+	delete(e.changes, path)
 	// The form's preamble — the free text before its first field (SOM §11.4
 	// rule 7, the DocSpecs `${text[]}` region) — rides in the same mapping under
 	// the literal `content` key, exactly as a section's body does.
 	content, hasContent := e.content[path]
 	delete(e.content, path)
-	if (!ok || len(fields) == 0) && !hasHeadline && !hasCodeSpec && !hasUnits && !hasContent {
+	if (!ok || len(fields) == 0) && !hasHeadline && !hasCodeSpec && !hasUnits && !hasChanges &&
+		!hasContent {
 		return nil
 	}
 	meta := node.Form
@@ -1051,6 +1114,11 @@ func (e *yamlEncoder) writeForm(
 			"cannot emit the stored units at `" + path + "`: the form declares a " +
 				"field literally named `units`")
 	}
+	if hasChanges && meta.FieldNamed("changes") != nil {
+		return yamlFormatErr(
+			"cannot emit the stored changes at `" + path + "`: the form declares a " +
+				"field literally named `changes`")
+	}
 	if hasContent && meta.FieldNamed("content") != nil {
 		return yamlFormatErr(
 			"cannot emit the preamble content at `" + path + "`: the form declares a " +
@@ -1065,6 +1133,9 @@ func (e *yamlEncoder) writeForm(
 	}
 	if hasUnits {
 		e.writeText(b, indent+2, "units", units)
+	}
+	if hasChanges {
+		e.writeChanges(b, indent+2, formChanges)
 	}
 	if hasContent {
 		e.writeText(b, indent+2, "content", content)
@@ -1093,8 +1164,10 @@ func (e *yamlEncoder) writeList(
 	delete(e.codeSpecs, path)
 	units, hasUnits := e.units[path]
 	delete(e.units, path)
+	listChanges, hasChanges := e.changes[path]
+	delete(e.changes, path)
 	items := e.doc.ListItems(path)
-	if len(items) == 0 && !hasHeadline && !hasCodeSpec && !hasUnits {
+	if len(items) == 0 && !hasHeadline && !hasCodeSpec && !hasUnits && !hasChanges {
 		return nil
 	}
 	b.writeln(strings.Repeat(" ", indent) + PlainKey(key) + ":")
@@ -1107,7 +1180,10 @@ func (e *yamlEncoder) writeList(
 	if hasUnits {
 		e.writeText(b, indent+2, "units", units)
 	}
-	used := map[string]bool{"headline": true, "codeSpec": true, "units": true}
+	if hasChanges {
+		e.writeChanges(b, indent+2, listChanges)
+	}
+	used := map[string]bool{"headline": true, "codeSpec": true, "units": true, "changes": true}
 	pos := 0
 	for _, itemPath := range items {
 		pos++
@@ -1144,8 +1220,11 @@ func (e *yamlEncoder) writeList(
 			delete(e.codeSpecs, itemPath)
 			iu, hasIu := e.units[itemPath]
 			delete(e.units, itemPath)
-			if hasIh || hasIcs || hasIu {
-				e.writeScalarWithMeta(b, indent+2, itemKey, ih, hasIh, ics, hasIcs, iu, hasIu, v, hasV, false)
+			ich, hasIch := e.changes[itemPath]
+			delete(e.changes, itemPath)
+			if hasIh || hasIcs || hasIu || hasIch {
+				e.writeScalarWithMeta(b, indent+2, itemKey, ih, hasIh, ics, hasIcs, iu, hasIu, ich, hasIch,
+					v, hasV, false)
 			} else {
 				e.writeValue(b, indent+2, itemKey, v)
 			}
@@ -1163,6 +1242,95 @@ func (e *yamlEncoder) writeList(
 		}
 	}
 	return nil
+}
+
+// writeChanges writes the heading change ids as the literal `changes` key: a
+// block YAML list, one item per line, each a plain scalar when it
+// self-verifies, else JSON-quoted (SOM §12.3 rule 6).
+func (e *yamlEncoder) writeChanges(b *yamlBuffer, indent int, items []string) {
+	b.writeln(strings.Repeat(" ", indent) + "changes:")
+	for _, item := range items {
+		rendered := item
+		if !IsPlainYamlScalar(item) {
+			rendered = jsJSONString(item)
+		}
+		b.writeln(strings.Repeat(" ", indent+2) + "- " + rendered)
+	}
+}
+
+// writeEmbedded writes the embedded value text under key as YAML structure
+// (SOM §12.3 rule 8); an error when it does not parse.
+func (e *yamlEncoder) writeEmbedded(b *yamlBuffer, indent int, key, text string,
+	content *SpecEmbeddedContent, path string) error {
+	rendition := IsEmbeddedRenditionText(text)
+	var parsed *SpecEmbeddedParse
+	if !rendition {
+		parsed = ParseEmbeddedYaml(text)
+	}
+	if rendition || !parsed.OK() {
+		why := " (it is a section body, not one fenced yaml block)"
+		if !rendition {
+			why = ": " + parsed.Errors[0].Message
+		}
+		return yamlFormatErr("the embedded value at `" + path + "` does not parse as YAML" + why +
+			"; it cannot be written as YAML structure")
+	}
+	value := parsed.Value
+	lines := EmbeddedYamlLines(value, EmbeddedSchemaView(content, e.schemas()))
+	padding := strings.Repeat(" ", indent)
+	line := func(l string) string {
+		if l == "" {
+			return ""
+		}
+		return padding + "  " + l
+	}
+	if embeddedNonEmptyCollection(value) {
+		b.writeln(padding + PlainKey(key) + ":")
+		for _, l := range lines {
+			b.writeln(line(l))
+		}
+		return nil
+	}
+	b.writeln(padding + PlainKey(key) + ": " + lines[0])
+	for _, l := range lines[1:] {
+		b.writeln(line(l))
+	}
+	return nil
+}
+
+// writeEmbeddedNode emits an embedded member (SOM §12.3 rule 8): its value as
+// YAML structure under key, or — with a stored headline, codeSpec, units
+// and/or change ids — under the literal `content` key of the extended
+// mapping.
+func (e *yamlEncoder) writeEmbeddedNode(
+	b *yamlBuffer, indent int, key, headline string, hasHeadline bool,
+	codeSpec string, hasCodeSpec bool, units string, hasUnits bool,
+	changes []string, hasChanges bool, value string, hasValue bool,
+	content *SpecEmbeddedContent, path string,
+) error {
+	if !hasHeadline && !hasCodeSpec && !hasUnits && !hasChanges {
+		if !hasValue {
+			return nil
+		}
+		return e.writeEmbedded(b, indent, key, value, content, path)
+	}
+	b.writeln(strings.Repeat(" ", indent) + PlainKey(key) + ":")
+	if hasHeadline {
+		e.writeText(b, indent+2, "headline", headline)
+	}
+	if hasCodeSpec {
+		e.writeText(b, indent+2, "codeSpec", codeSpec)
+	}
+	if hasUnits {
+		e.writeText(b, indent+2, "units", units)
+	}
+	if hasChanges {
+		e.writeChanges(b, indent+2, changes)
+	}
+	if !hasValue {
+		return nil
+	}
+	return e.writeEmbedded(b, indent+2, "content", value, content, path)
 }
 
 // writeText writes a text value as stored: a self-verified block scalar (or
@@ -1201,6 +1369,9 @@ func (e *yamlEncoder) assertNothingLeft() error {
 	for p := range e.units {
 		leftovers = append(leftovers, "units at `"+p+"`")
 	}
+	for p := range e.changes {
+		leftovers = append(leftovers, "changes at `"+p+"`")
+	}
 	if len(leftovers) == 0 {
 		return nil
 	}
@@ -1231,6 +1402,15 @@ func sortStrings(s []string) {
 // path), for any key the metadata tree cannot place, and for malformed value
 // shapes. A missing/empty `document:` pass decodes as an empty document.
 func DecodeYaml(yamlText string, tree *SomMetaTree) (*SpecYamlContents, error) {
+	return DecodeYamlWithSchemas(yamlText, tree, nil)
+}
+
+// DecodeYamlWithSchemas is DecodeYaml with the resolver that finds the JSON
+// Schemas of embedded members (nil: the bundled copies). An embedded member's
+// node (SOM §12.3 rule 8) is read as its value and stored as its canonical
+// YAML text, keys in the order of the schema schemas finds; a `changes` key
+// holds a section's heading change ids.
+func DecodeYamlWithSchemas(yamlText string, tree *SomMetaTree, schemas *SpecSchemaResolver) (*SpecYamlContents, error) {
 	var root interface{}
 	if strings.TrimSpace(yamlText) != "" {
 		root = YamlParse(yamlText)
@@ -1302,8 +1482,22 @@ func DecodeYaml(yamlText string, tree *SomMetaTree) (*SpecYamlContents, error) {
 				return nil, yamlFormatErr(
 					"root `" + rootKey + "` must hold a mapping, not a scalar")
 			}
-			d := &yamlDecoder{doc: document, tree: tree}
-			if err := d.loadMapping(tree.Root, tree.Root.Segment(), bodyMap); err != nil {
+			d := &yamlDecoder{doc: document, tree: tree, schemasGiven: schemas}
+			// An embedded member's node is any YAML (flow collections,
+			// anchors, quoted and folded scalars), which the codec's own
+			// reader does not cover: a document whose tree has one is also
+			// read by the full reader, walked beside the first.
+			var full *YamlNode
+			if SpecTreeHasEmbedded(tree) {
+				whole, err := ParseYamlNode(yamlText)
+				if err != nil {
+					d.fullFailed = true
+					d.fullError = err.Error()
+				} else {
+					full = yamlFullChild(yamlFullChild(whole, "document"), keys[0])
+				}
+			}
+			if err := d.loadMapping(tree.Root, tree.Root.Segment(), bodyMap, full); err != nil {
 				return nil, err
 			}
 		}
@@ -1330,13 +1524,168 @@ func versionRepr(v interface{}) string {
 type yamlDecoder struct {
 	doc  *SpecDocument
 	tree *SomMetaTree
+
+	schemasGiven *SpecSchemaResolver
+	// fullFailed is whether the full reader did not read the document, and
+	// fullError why.
+	fullFailed bool
+	fullError  string
 }
 
-func (d *yamlDecoder) loadMapping(node *SomMetaNode, path string, body *YamlMap) error {
+func (d *yamlDecoder) schemas() *SpecSchemaResolver {
+	if d.schemasGiven == nil {
+		d.schemasGiven = NewSpecSchemaResolver(nil, "", nil)
+	}
+	return d.schemasGiven
+}
+
+// yamlFullKeyText is the text of a full-reader key scalar.
+func yamlFullKeyText(k *YamlNode) string {
+	if s, ok := k.Value.(string); ok {
+		return s
+	}
+	if k.Value == nil {
+		return "null"
+	}
+	return ReviewScalar(k.Value)
+}
+
+// yamlFullChild is the full reader's node under key of the mapping node full.
+func yamlFullChild(full *YamlNode, key string) *YamlNode {
+	if full == nil || full.Kind != YamlNodeMap {
+		return nil
+	}
+	for _, e := range full.Entries {
+		if e.Key.Kind == YamlNodeScalar && yamlFullKeyText(e.Key) == key {
+			return e.Value
+		}
+	}
+	return nil
+}
+
+// changesOf is the heading change ids of a `changes:` key (SOM §12.3 rule 6):
+// a YAML list of scalars, each kept as written; a scalar is read as the text
+// of a heading's `changes` value. A mapping, or a list item that is not a
+// scalar, does not read.
+func (d *yamlDecoder) changesOf(value interface{}, path string) ([]string, error) {
+	if value == nil {
+		return nil, nil
+	}
+	if seq, ok := value.([]interface{}); ok {
+		out := make([]string, 0, len(seq))
+		for _, item := range seq {
+			s, err := decoderScalarOf(item, path+" (changes)")
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, s)
+		}
+		return out, nil
+	}
+	text, err := decoderScalarOf(value, path+" (changes)")
+	if err != nil {
+		return nil, err
+	}
+	if text == "" {
+		return nil, nil
+	}
+	return SplitChanges(text), nil
+}
+
+func (d *yamlDecoder) loadChanges(value interface{}, path string) error {
+	items, err := d.changesOf(value, path)
+	if err != nil {
+		return err
+	}
+	d.doc.SetChanges(path, items)
+	return nil
+}
+
+// loadEmbedded loads an embedded member (SOM §12.3 rule 8): the node is the
+// value. A mapping holding `content` and at least one of `headline`,
+// `codeSpec`, `units`, `changes`, and no other key, is the extended form of a
+// member that carries them; its `content` is the value. The value is stored
+// as its canonical YAML text (keys in its schema's order).
+func (d *yamlDecoder) loadEmbedded(content *SpecEmbeddedContent, path, key string, value interface{},
+	full *YamlNode) error {
+	if d.fullFailed {
+		return yamlFormatErr("embedded value `" + key + "` at `" + path +
+			"`: the document does not read as YAML: " + d.fullError)
+	}
+	if full == nil {
+		return yamlFormatErr("embedded value `" + key + "` at `" + path + "`: its node was not found")
+	}
+	reserved := map[string]bool{"headline": true, "codeSpec": true, "units": true, "changes": true, "content": true}
+	node := full
+	if full.Kind == YamlNodeMap {
+		allReserved, hasContent, hasOther := true, false, false
+		for _, e := range full.Entries {
+			scalar := e.Key.Kind == YamlNodeScalar
+			k := ""
+			if scalar {
+				k = yamlFullKeyText(e.Key)
+			}
+			if !scalar || !reserved[k] {
+				allReserved = false
+			}
+			if scalar && k == "content" {
+				hasContent = true
+			}
+			if scalar && k != "content" {
+				hasOther = true
+			}
+		}
+		if allReserved && hasContent && hasOther {
+			valueMap, _ := value.(*YamlMap)
+			for _, e := range full.Entries {
+				k := yamlFullKeyText(e.Key)
+				var v interface{}
+				if valueMap != nil {
+					v = valueMap.GetOr(k)
+				}
+				switch k {
+				case "headline":
+					text, err := decoderScalarOf(v, path+" (headline)")
+					if err != nil {
+						return err
+					}
+					d.doc.SetHeadline(path, text)
+				case "codeSpec":
+					text, err := decoderScalarOf(v, path+" (codeSpec)")
+					if err != nil {
+						return err
+					}
+					d.doc.SetCodeSpec(path, text)
+				case "units":
+					text, err := decoderScalarOf(v, path+" (units)")
+					if err != nil {
+						return err
+					}
+					d.doc.SetUnits(path, text)
+				case "changes":
+					if err := d.loadChanges(v, path); err != nil {
+						return err
+					}
+				default:
+					node = e.Value
+				}
+			}
+		}
+	}
+	json, err := embeddedValueOfYamlNode(node)
+	if err != nil {
+		return yamlFormatErr("embedded value `" + key + "` at `" + path + "`: " + err.Error())
+	}
+	d.doc.setContentRaw(path, WriteEmbeddedYaml(json, EmbeddedSchemaView(content, d.schemas())))
+	return nil
+}
+
+func (d *yamlDecoder) loadMapping(node *SomMetaNode, path string, body *YamlMap, full *YamlNode) error {
 	for _, key := range body.Keys() {
 		value := body.GetOr(key)
 		if child := decoderChildByKey(node, key); child != nil {
-			if err := d.loadChild(child, SpecPathJoin(path, child.Segment()), key, value); err != nil {
+			if err := d.loadChild(child, SpecPathJoin(path, child.Segment()), key, value,
+				yamlFullChild(full, key)); err != nil {
 				return err
 			}
 			continue
@@ -1373,6 +1722,12 @@ func (d *yamlDecoder) loadMapping(node *SomMetaNode, path string, body *YamlMap)
 			d.doc.SetUnits(path, v)
 			continue
 		}
+		if key == "changes" {
+			if err := d.loadChanges(value, path); err != nil {
+				return err
+			}
+			continue
+		}
 		return yamlFormatErr(
 			"key `" + key + "` under `" + path + "` matches no member of " +
 				node.DebugName() + " (expected one of: " +
@@ -1395,12 +1750,17 @@ func decoderExpectedKeys(node *SomMetaNode) []string {
 	for _, c := range node.Children {
 		out = append(out, "`"+NodeKey(c)+"`")
 	}
-	return append(out, "`content`", "`headline`", "`codeSpec`", "`units`")
+	return append(out, "`content`", "`headline`", "`codeSpec`", "`units`", "`changes`")
 }
 
 func (d *yamlDecoder) loadChild(
-	child *SomMetaNode, path, key string, value interface{},
+	child *SomMetaNode, path, key string, value interface{}, full *YamlNode,
 ) error {
+	if child.Kind == SomMetaKindContent {
+		if embedded := SpecEmbeddedContentOfMeta(child.ContentType); embedded != nil {
+			return d.loadEmbedded(embedded, path, key, value, full)
+		}
+	}
 	switch child.Kind {
 	case SomMetaKindContent, SomMetaKindScalar, SomMetaKindEnumValue:
 		// A populated mapping is a headline-/codeSpec-/units-extended scalar node
@@ -1454,6 +1814,15 @@ func (d *yamlDecoder) loadChild(
 					d.doc.SetUnits(path, v)
 					continue
 				}
+				if name == "changes" {
+					// The form's own heading change ids (SOM §11.2) — only
+					// reachable when the model declares no field literally
+					// named `changes`.
+					if err := d.loadChanges(fields.GetOr(name), path); err != nil {
+						return err
+					}
+					continue
+				}
 				if name == "content" {
 					// The form's preamble (SOM §11.4 rule 7 / §12.2).
 					v, err := decoderScalarOf(fields.GetOr(name), path+"/content")
@@ -1483,7 +1852,7 @@ func (d *yamlDecoder) loadChild(
 				"section `" + key + "` at `" + path + "` must hold a mapping, " +
 					"not a scalar")
 		}
-		return d.loadMapping(child, path, mapping)
+		return d.loadMapping(child, path, mapping, full)
 	case SomMetaKindList:
 		if value == nil {
 			return nil
@@ -1493,12 +1862,12 @@ func (d *yamlDecoder) loadChild(
 			return yamlFormatErr(
 				"list `" + key + "` at `" + path + "` must hold an item mapping")
 		}
-		return d.loadList(child, path, items)
+		return d.loadList(child, path, items, full)
 	}
 	return nil
 }
 
-func (d *yamlDecoder) loadList(node *SomMetaNode, path string, items *YamlMap) error {
+func (d *yamlDecoder) loadList(node *SomMetaNode, path string, items *YamlMap, full *YamlNode) error {
 	anonymous := regexp.MustCompile(
 		"^" + regexp.QuoteMeta(node.MemberName) + "-[0-9]+$")
 	for _, key := range items.Keys() {
@@ -1529,6 +1898,13 @@ func (d *yamlDecoder) loadList(node *SomMetaNode, path string, items *YamlMap) e
 				return err
 			}
 			d.doc.SetUnits(path, v)
+			continue
+		}
+		if key == "changes" {
+			// The list container's own heading change ids (SOM §11.2).
+			if err := d.loadChanges(value, path); err != nil {
+				return err
+			}
 			continue
 		}
 		var itemPath string
@@ -1575,7 +1951,7 @@ func (d *yamlDecoder) loadList(node *SomMetaNode, path string, items *YamlMap) e
 				"list item `" + key + "` at `" + path + "` must hold a mapping " +
 					"(use `{}` for an empty item)")
 		}
-		if err := d.loadMapping(element, itemPath, mapping); err != nil {
+		if err := d.loadMapping(element, itemPath, mapping, yamlFullChild(full, key)); err != nil {
 			return err
 		}
 	}
@@ -1607,6 +1983,10 @@ func (d *yamlDecoder) loadScalarWithMeta(path, key string, value *YamlMap) error
 				return err
 			}
 			d.doc.SetUnits(path, s)
+		case "changes":
+			if err := d.loadChanges(v, path); err != nil {
+				return err
+			}
 		case "content":
 			s, err := decoderScalarOf(v, path+"/content")
 			if err != nil {
@@ -1616,7 +1996,7 @@ func (d *yamlDecoder) loadScalarWithMeta(path, key string, value *YamlMap) error
 		default:
 			return yamlFormatErr(
 				"scalar node `" + key + "` at `" + path + "` may only hold " +
-					"`headline`/`codeSpec`/`units`/`content` keys when written as a mapping, " +
+					"`headline`/`codeSpec`/`units`/`changes`/`content` keys when written as a mapping, " +
 					"found `" + name + "`")
 		}
 	}

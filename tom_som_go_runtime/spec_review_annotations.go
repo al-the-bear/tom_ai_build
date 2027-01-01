@@ -149,6 +149,13 @@ type SpecReviewAnnotation struct {
 	// AnswerChangedAt is when a question's team answer was last changed (SOM
 	// §11.9.10): the time in `**Answer (<time>):**`, or nil.
 	AnswerChangedAt *string
+	// ReleaseChange reports whether a mark is a release change mark (SOM
+	// §11.9.3): an insert, delete or substitute mark followed by a
+	// change-item token. Its kind is then written `change` in the JSON form.
+	ReleaseChange bool
+	// ChangeItems are a release change mark's change items, as its token
+	// names them.
+	ChangeItems []string
 }
 
 // Open reports whether a question is still open (no team answer written), or
@@ -406,8 +413,12 @@ func (a SpecReviewAnnotation) ToJSONWith(opts SpecReviewJSONOptions) map[string]
 			"unresolved":     a.Unresolved(),
 		}
 	default:
+		kind := "mark"
+		if a.ReleaseChange {
+			kind = "change"
+		}
 		out := map[string]any{
-			"kind":     "mark",
+			"kind":     kind,
 			"path":     a.Path,
 			"field":    nullableString(a.Field),
 			"line":     a.Line,
@@ -415,6 +426,9 @@ func (a SpecReviewAnnotation) ToJSONWith(opts SpecReviewJSONOptions) map[string]
 			"text":     a.Text,
 			"newText":  nullableString(a.NewText),
 			"comment":  nullableString(a.Comment),
+		}
+		if a.ReleaseChange {
+			out["changeItems"] = annStringsJSON(a.ChangeItems)
 		}
 		if a.ChangedAt != nil {
 			out["changedAt"] = *a.ChangedAt
@@ -816,6 +830,15 @@ type annMark struct {
 	// written inside the delimiters at the leading / trailing edge of text
 	// and of newText (SOM §11.9.3, edge spaces).
 	textLead, textTrail, newLead, newTrail bool
+	// attrEnd is the offset right after the attribution token (or the mark,
+	// without one).
+	attrEnd int
+	// release is whether the mark is a release change mark (SOM §11.9.3): a
+	// change-item token follows it.
+	release bool
+	// changeItems are a release change mark's change items, as its token
+	// names them.
+	changeItems []string
 }
 
 // annQuote is the quote a change comment opens with (SOM §11.9.3); offsets
@@ -958,6 +981,14 @@ type annParsed struct {
 	// markIssues are the malformed inline marks as (value line, issue code):
 	// `unclosed`, `nested`, `noArrow`.
 	markIssues []annMarkIssue
+	// tokenIssues are the change-item token findings (SOM §11.9.5).
+	tokenIssues []annTokenIssue
+}
+
+// annTokenIssue is one change-item token finding: its validation code and
+// message.
+type annTokenIssue struct {
+	code, message string
 }
 
 // annMarkIssue is one malformed inline mark.
@@ -1554,6 +1585,26 @@ func annScanSegment(p *annParsed, seg string, base int, lineOf func(int) int) {
 			}
 			continue
 		}
+		if c == '{' && strings.HasPrefix(seg[i:], "{#") {
+			// A change-item token no change mark precedes directly (a mark's
+			// own token is read with the mark, below). `{#…}` is also the
+			// reading notation's id attribute: only a token naming a change
+			// item is read as one.
+			lineEnd := annIndexFrom(seg, "\n", i)
+			closeAt := annIndexFrom(seg, "}", i+2)
+			if closeAt >= 0 && (lineEnd < 0 || closeAt < lineEnd) {
+				inside := seg[i+2 : closeAt]
+				if strings.Contains(inside, "CHI-ITEM") {
+					p.tokenIssues = append(p.tokenIssues, annTokenIssue{SpecValidationCodeChangeTokenWithoutMark,
+						"line " + strconv.Itoa(lineOf(base+i)) + ": the change-item token \"{#" + inside +
+							"}\" does not follow an insert, delete or substitute mark directly (SOM §11.9.3)"})
+					i = closeAt + 1
+					continue
+				}
+			}
+			i += 2
+			continue
+		}
 		if c != '{' || i+3 > len(seg) {
 			i++
 			continue
@@ -1644,8 +1695,15 @@ func annScanSegment(p *annParsed, seg string, base int, lineOf func(int) int) {
 			m.newLead, m.newTrail = annWsEdge(newRaw, true), annWsEdge(newRaw, false)
 			p.marks = append(p.marks, m)
 		}
-		if len(p.marks) > before && strings.HasPrefix(seg[end:], "{@") {
-			end = annAttachToken(p, seg, end, base, p.marks[len(p.marks)-1])
+		if len(p.marks) > before {
+			m := p.marks[len(p.marks)-1]
+			if strings.HasPrefix(seg[end:], "{@") {
+				end = annAttachToken(p, seg, end, base, m)
+			}
+			m.attrEnd = base + end
+			if annIsChangeMark(m.kind) && strings.HasPrefix(seg[end:], "{#") {
+				end = annAttachChangeToken(p, seg, end, base, m)
+			}
 		}
 		i = end
 	}
@@ -1675,6 +1733,70 @@ func annAttachToken(p *annParsed, seg string, at, base int, m *annMark) int {
 	}
 	m.end = base + closeAt + 1
 	return closeAt + 1
+}
+
+// annAttachChangeToken reads the change-item token `{#…}` at at (SOM
+// §11.9.3) into m, which it directly follows (after its attribution token),
+// and returns the segment offset after it. The token makes m a release change
+// mark and is part of it; a token that breaks the grammar (SOM §11.9.5) still
+// makes the mark one and is a finding.
+func annAttachChangeToken(p *annParsed, seg string, at, base int, m *annMark) int {
+	lineEnd := annIndexFrom(seg, "\n", at)
+	closeAt := annIndexFrom(seg, "}", at+2)
+	if closeAt < 0 || (lineEnd >= 0 && closeAt > lineEnd) {
+		p.tokenIssues = append(p.tokenIssues, annTokenIssue{SpecValidationCodeChangeTokenMalformed,
+			"line " + strconv.Itoa(m.line) + ": the change-item token \"{#\" is not closed on its line (SOM §11.9.3)"})
+		return at
+	}
+	inside := seg[at+2 : closeAt]
+	m.release = true
+	if problem := ChangeTokenProblem(inside); problem != "" {
+		p.tokenIssues = append(p.tokenIssues, annTokenIssue{SpecValidationCodeChangeTokenMalformed,
+			"line " + strconv.Itoa(m.line) + ": the change-item token \"{#" + inside +
+				"}\" is not a comma-separated list of items: " + problem + " (SOM §11.9.5)"})
+	} else {
+		m.changeItems = SplitChanges(inside)
+		for _, item := range m.changeItems {
+			if !IsChangeItem(item) {
+				p.tokenIssues = append(p.tokenIssues, annTokenIssue{SpecValidationCodeChangeItemInvalid,
+					"line " + strconv.Itoa(m.line) + ": item \"" + item +
+						"\" of the change-item token is neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n> (SOM §11.9.5)"})
+			}
+		}
+	}
+	m.end = base + closeAt + 1
+	return closeAt + 1
+}
+
+// annIsJsSpace reports whether c is white space as JavaScript's `\s` reads it.
+func annIsJsSpace(c rune) bool {
+	return c != 0x85 && embeddedIsTrimSpace(c)
+}
+
+// ChangeTokenProblem is why the inside of a change-item token (between `{#`
+// and `}`) does not read as a comma-separated list of items
+// (`changeTokenMalformed`), or "": it is empty, holds a space, or has an
+// empty item.
+func ChangeTokenProblem(inside string) string {
+	if inside == "" {
+		return "it is empty"
+	}
+	for _, c := range embeddedRunes(inside) {
+		if annIsJsSpace(c) {
+			return "it holds a space"
+		}
+	}
+	for i, item := range SplitChanges(inside) {
+		if item == "" {
+			return "item " + strconv.Itoa(i+1) + " is empty"
+		}
+	}
+	return ""
+}
+
+// FormatChangeToken is the change-item token `{#…}` for items (SOM §11.9.3).
+func FormatChangeToken(items []string) string {
+	return "{#" + JoinChanges(items) + "}"
 }
 
 // annIsChangeMark reports whether a mark kind is a change, which alone takes
@@ -1859,6 +1981,9 @@ func annAnnotationsOf(p *annParsed, path, field, qualifier string) []SpecReviewA
 			Authors:   m.authors,
 			Votes:     m.votes,
 			ChangedAt: m.changedAt,
+
+			ReleaseChange: m.release,
+			ChangeItems:   m.changeItems,
 		}})
 		seq++
 	}
@@ -2158,12 +2283,190 @@ func annMarkReplacement(m *annMark, accept bool) string {
 // or rejected, and every highlight and comment mark removed, by the rules of
 // SOM §11.9.3. Marks in code and malformed marks stay as written.
 func ApplyInlineMarksText(value string, accept bool) string {
+	return ApplyInlineMarksTextSkipping(value, accept, false)
+}
+
+// ApplyInlineMarksTextSkipping is ApplyInlineMarksText; skipReleaseChanges
+// makes it a decision instead, as a review takes it: the release change
+// marks stay as written.
+func ApplyInlineMarksTextSkipping(value string, accept, skipReleaseChanges bool) string {
 	v := value
 	marks := annParse(v).marks
 	for k := len(marks) - 1; k >= 0; k-- {
+		if skipReleaseChanges && marks[k].release {
+			continue
+		}
 		v = annReplaceMark(v, marks[k], annMarkReplacement(marks[k], accept), &accept)
 	}
 	return v
+}
+
+// annDecideWhere is value with its marks decided by decide — 1 accepts, 0
+// rejects, -1 leaves a mark — from the last up, by the whitespace rules of
+// SOM §11.9.3.
+func annDecideWhere(value string, decide func(m *annMark) int) string {
+	if !strings.Contains(value, "{") {
+		return value
+	}
+	v := value
+	marks := annParse(v).marks
+	for k := len(marks) - 1; k >= 0; k-- {
+		d := decide(marks[k])
+		if d < 0 {
+			continue
+		}
+		accept := d == 1
+		v = annReplaceMark(v, marks[k], annMarkReplacement(marks[k], accept), &accept)
+	}
+	return v
+}
+
+// annCleanOf is the release clean text: release marks accepted, review
+// marks rejected.
+func annCleanOf(value string) string {
+	return annDecideWhere(value, func(m *annMark) int {
+		if m.release {
+			return 1
+		}
+		return 0
+	})
+}
+
+// annReleaseRefusal is why a review does not decide the release change mark
+// what names.
+func annReleaseRefusal(what string, items []string) string {
+	return what + " is a release change mark of " + JoinChanges(items) +
+		": a review does not decide it; it is removed, its change kept, at the round's end (SOM §11.9.3)"
+}
+
+// HasReleaseChangeMarks reports whether value holds a release change mark
+// (SOM §11.9.3): an insert, delete or substitute mark followed by a
+// change-item token `{#…}`.
+func HasReleaseChangeMarks(value string) bool {
+	if !strings.Contains(value, "{#") {
+		return false
+	}
+	for _, m := range annParse(value).marks {
+		if m.release {
+			return true
+		}
+	}
+	return false
+}
+
+// AcceptReleaseChangesText is value as the release has it so far: every
+// release change mark accepted (its token removed with it), every review
+// mark left as written.
+func AcceptReleaseChangesText(value string) string {
+	return annDecideWhere(value, func(m *annMark) int {
+		if m.release {
+			return 1
+		}
+		return -1
+	})
+}
+
+// ReleaseCleanText is value as the release has it so far, read clean: every
+// release change mark accepted, every review mark rejected.
+func ReleaseCleanText(value string) string { return annCleanOf(value) }
+
+// RejectReleaseChangesText is value as the round began: every release change
+// mark rejected, every review mark left as written.
+func RejectReleaseChangesText(value string) string {
+	return annDecideWhere(value, func(m *annMark) int {
+		if m.release {
+			return 0
+		}
+		return -1
+	})
+}
+
+// SpecReleaseChangeMark is a release change mark of a value (SOM §11.9.3).
+type SpecReleaseChangeMark struct {
+	Kind SpecMarkKind
+	// Removed is a deletion's text, a substitution's old text.
+	Removed string
+	// Added is an insertion's text, a substitution's new text.
+	Added string
+	// ChangeItems are its change items, as its token names them.
+	ChangeItems []string
+}
+
+// ReleaseChangeMarksOf is the release change marks of value, in order. Marks
+// in code and malformed marks are not read.
+func ReleaseChangeMarksOf(value string) []SpecReleaseChangeMark {
+	var out []SpecReleaseChangeMark
+	if !strings.Contains(value, "{#") {
+		return out
+	}
+	for _, m := range annParse(value).marks {
+		if !m.release {
+			continue
+		}
+		r := SpecReleaseChangeMark{Kind: m.kind, ChangeItems: m.changeItems}
+		switch m.kind {
+		case SpecMarkKindInsertion:
+			r.Added = m.text
+		case SpecMarkKindSubstitution:
+			r.Removed = m.text
+			if m.newText != nil {
+				r.Added = *m.newText
+			}
+		default:
+			r.Removed = m.text
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
+// ConflictBlocksOf is the conflict blocks of value (SOM §11.9.8), in order,
+// each its lines as written joined by line breaks.
+func ConflictBlocksOf(value string) []string {
+	var out []string
+	if !strings.Contains(value, "X-") {
+		return out
+	}
+	p := annParse(value)
+	for _, b := range p.blocks {
+		if b.kind == SpecReviewAnnotationKindConflict {
+			out = append(out, strings.Join(p.lines[b.start:b.end+1], "\n"))
+		}
+	}
+	return out
+}
+
+// SpecMarkRefusal is a value a mark operation did not write: the document's
+// embedded binding refused it (SpecDocument.EmbeddedBinding); its marks stay
+// undecided.
+type SpecMarkRefusal struct {
+	// Path is the value's document path.
+	Path string
+	// Code is the *SpecEmbeddedException code of the refused write.
+	Code string
+	// Message is the refused write's message.
+	Message string
+}
+
+// SpecMarkSkip is a mark a decision left as it is: a release change mark
+// (SOM §11.9.3).
+type SpecMarkSkip struct {
+	// ID is the mark's `M-<n>` id.
+	ID string
+	// Path is the value's document path.
+	Path string
+	// Field is the value's field; nil for content.
+	Field *string
+	// Line is the mark's 0-based line in the value.
+	Line int
+	// MarkKind is the mark's kind.
+	MarkKind SpecMarkKind
+	// ChangeItems are the change items its token names.
+	ChangeItems []string
+	// Markup is the mark as written, tokens included.
+	Markup string
+	// Reason is why it was left: `changeMark`.
+	Reason string
 }
 
 // DecideAllMarksText returns value with every inline mark accepted (accept)
@@ -2175,7 +2478,7 @@ func DecideAllMarksText(value string, accept bool) string {
 	marks := annParse(value).marks
 	v := value
 	for k := len(marks) - 1; k >= 0; k-- {
-		if marks[k].quote != nil {
+		if marks[k].quote != nil || marks[k].release {
 			continue
 		}
 		v = annDecideMark(v, marks, k, accept)
@@ -2337,7 +2640,45 @@ func CountAnnotationsText(value string) int {
 // §11.9.3), one message each; empty when every block and mark is well formed.
 // What a merge back (SOM §11.10) checks a merged value against.
 func AnnotationIssuesText(value string) []string {
-	return append([]string{}, annParse(value).malformed...)
+	p := annParse(value)
+	out := append([]string{}, p.malformed...)
+	for _, t := range p.tokenIssues {
+		out = append(out, t.message)
+	}
+	return out
+}
+
+// RemoveAnnotationBlocksText is value without its comment, question and
+// conflict blocks; its inline marks stay as written (SOM §11.9.5).
+func RemoveAnnotationBlocksText(value string) string {
+	v := value
+	for {
+		p := annParse(v)
+		if len(p.blocks) == 0 {
+			return v
+		}
+		b := p.blocks[len(p.blocks)-1]
+		v = annRemoveLines(v, b.start, b.end)
+	}
+}
+
+// ReplaceAnnotationBlocksText is value with its comment, question and
+// conflict blocks replaced, in order, by those of blocksFrom; ok false when
+// the two hold a different number of blocks.
+func ReplaceAnnotationBlocksText(value, blocksFrom string) (string, bool) {
+	mine := annParse(value)
+	theirs := annParse(blocksFrom)
+	if len(mine.blocks) != len(theirs.blocks) {
+		return "", false
+	}
+	lines := append([]string{}, mine.lines...)
+	for k := len(mine.blocks) - 1; k >= 0; k-- {
+		b, o := mine.blocks[k], theirs.blocks[k]
+		repl := append([]string{}, theirs.lines[o.start:o.end+1]...)
+		rest := append(repl, lines[b.end+1:]...)
+		lines = append(lines[:b.start], rest...)
+	}
+	return strings.Join(lines, "\n"), true
 }
 
 // StripAnnotationsText returns value without any comment block, question
@@ -2635,6 +2976,10 @@ type SpecReviewAnnotations struct {
 	// reflection is the Model's reflection, for SpecValueIsMarkdown (built on
 	// first use).
 	reflection *SpecReflection
+	// ChangeWriter is the write path of a release in work, or nil: SetMarked
+	// and MarkAgainst write release change marks through it, and an accepted
+	// proposal becomes a release change mark (SOM §11.9.3).
+	ChangeWriter *SpecChangeWriter
 }
 
 // isMarkdown reports whether the value at path / field ("" for content) is
@@ -3086,6 +3431,14 @@ func (r *SpecReviewAnnotations) ApplyMark(path, field string, index int, accept 
 		}
 		return &SpecReviewAnnotationError{Message: "no inline mark " + strconv.Itoa(index) + " at " + where}
 	}
+	if marks[index].release {
+		where := path
+		if field != "" {
+			where += " / " + field
+		}
+		return &SpecReviewAnnotationError{Message: annReleaseRefusal("mark "+strconv.Itoa(index)+" at "+where,
+			marks[index].changeItems)}
+	}
 	r.set(path, field, annDecideMark(value, marks, index, accept))
 	return nil
 }
@@ -3159,6 +3512,9 @@ func (r *SpecReviewAnnotations) Validate() []SpecValidationError {
 				Code:    SpecValidationCodeAnnotationMalformed,
 				Message: where + ", " + m,
 			})
+		}
+		for _, t := range p.tokenIssues {
+			errs = append(errs, SpecValidationError{Path: v.path, Code: t.code, Message: where + ", " + t.message})
 		}
 		if v.field != "" {
 			for _, b := range p.blocks {
@@ -3266,6 +3622,12 @@ type SpecMarkEntry struct {
 	// ChangedAt is when the mark was last changed (SOM §11.9.10); nil
 	// without a time.
 	ChangedAt *string
+	// ReleaseChange reports whether the mark is a release change mark (SOM
+	// §11.9.3): never decided in a review.
+	ReleaseChange bool
+	// ChangeItems are a release change mark's change items, as its token
+	// names them.
+	ChangeItems []string
 }
 
 // ToJSON is the canonical JSON form the conformance corpus pins.
@@ -3288,6 +3650,10 @@ func (e SpecMarkEntry) ToJSONWith(options SpecReviewJSONOptions) map[string]any 
 		"comment":  nullableString(e.Comment),
 		"markup":   e.Markup,
 		"context":  e.Context,
+	}
+	if e.ReleaseChange {
+		out["kind"] = "change"
+		out["changeItems"] = annStringsJSON(e.ChangeItems)
 	}
 	if e.QuotedChange != nil {
 		out["quotedChange"] = e.QuotedChange
@@ -3403,6 +3769,26 @@ type SpecMarkReport struct {
 	// order; nil for the mark operations, which do not touch conflicts (an
 	// empty, non-nil slice: a removal that found none).
 	Conflicts []SpecConflictOutcome
+	// Refused are the values a binding refused to write, in document order.
+	Refused []SpecMarkRefusal
+	// Skipped are the marks a decision left as they are (release change
+	// marks), in document order.
+	Skipped []SpecMarkSkip
+}
+
+// ToJSON is the canonical JSON form: `{path, code, message}`.
+func (r SpecMarkRefusal) ToJSON() map[string]any {
+	return map[string]any{"path": r.Path, "code": r.Code, "message": r.Message}
+}
+
+// ToJSON is the canonical JSON form: `{id, path, field, line, markKind,
+// changeItems, markup, reason}`.
+func (s SpecMarkSkip) ToJSON() map[string]any {
+	return map[string]any{
+		"id": s.ID, "path": s.Path, "field": nullableString(s.Field), "line": s.Line,
+		"markKind": string(s.MarkKind), "changeItems": annStringsJSON(s.ChangeItems),
+		"markup": s.Markup, "reason": s.Reason,
+	}
 }
 
 // ToJSON is the canonical JSON form.
@@ -3428,6 +3814,20 @@ func (r SpecMarkReport) ToJSONWith(options SpecReviewJSONOptions) map[string]any
 			conflicts = append(conflicts, c.ToJSON())
 		}
 		out["conflicts"] = conflicts
+	}
+	if len(r.Refused) > 0 {
+		refused := make([]any, 0, len(r.Refused))
+		for _, x := range r.Refused {
+			refused = append(refused, x.ToJSON())
+		}
+		out["refused"] = refused
+	}
+	if len(r.Skipped) > 0 {
+		skipped := make([]any, 0, len(r.Skipped))
+		for _, x := range r.Skipped {
+			skipped = append(skipped, x.ToJSON())
+		}
+		out["skipped"] = skipped
 	}
 	return out
 }
@@ -3503,6 +3903,9 @@ func (r *SpecReviewAnnotations) ListMarks(path string) []SpecMarkEntry {
 				CommentID: markID(m.commentIndex),
 				ChangeID:  markID(m.changeIndex),
 				ChangedAt: m.changedAt,
+
+				ReleaseChange: m.release,
+				ChangeItems:   m.changeItems,
 			}
 			if m.quote != nil {
 				c := m.quote.comment
@@ -3515,11 +3918,36 @@ func (r *SpecReviewAnnotations) ListMarks(path string) []SpecMarkEntry {
 	return out
 }
 
+// writable is value as it is written at path / field: an embedded member of
+// a bound document canonically; ok false, with the refusal added to refused,
+// when it does not read or pass.
+func (r *SpecReviewAnnotations) writable(path, field, value string, refused *[]SpecMarkRefusal) (string, bool) {
+	binding := r.Doc.EmbeddedBinding()
+	if field != "" || value == "" || binding == nil || binding.ContentAt(path) == nil {
+		return value, true
+	}
+	out, err := binding.Canonical(r.Doc, path, value)
+	if err != nil {
+		e, _ := err.(*SpecEmbeddedException)
+		code := ""
+		if e != nil {
+			code = e.Code
+		}
+		*refused = append(*refused, SpecMarkRefusal{Path: path, Code: code, Message: err.Error()})
+		return "", false
+	}
+	return out, true
+}
+
 // applyMarks applies decide to every mark in the subtree under ("" for the
 // whole document), one write per value. decide answers "" for no decision.
-func (r *SpecReviewAnnotations) applyMarks(decide func(id string, m *annMark) SpecMarkDecision, under string) SpecMarkReport {
+// skipReleaseChanges reports every release change mark in scope as skipped.
+func (r *SpecReviewAnnotations) applyMarks(decide func(id string, m *annMark) SpecMarkDecision, under string,
+	skipReleaseChanges bool) SpecMarkReport {
 	applied := []SpecMarkOutcome{}
 	issues := []SpecMarkIssue{}
+	var refused []SpecMarkRefusal
+	var skipped []SpecMarkSkip
 	n := 0
 	for _, v := range r.values() {
 		p := annParse(v.text)
@@ -3533,6 +3961,17 @@ func (r *SpecReviewAnnotations) applyMarks(decide func(id string, m *annMark) Sp
 		}
 		for _, is := range p.markIssues {
 			issues = append(issues, SpecMarkIssue{Path: v.path, Field: annFieldPtr(v.field), Line: is.line, Issue: is.issue})
+		}
+		if skipReleaseChanges {
+			for k, m := range p.marks {
+				if !m.release {
+					continue
+				}
+				skipped = append(skipped, SpecMarkSkip{
+					ID: ids[k], Path: v.path, Field: annFieldPtr(v.field), Line: m.line, MarkKind: m.kind,
+					ChangeItems: m.changeItems, Markup: v.text[m.start:m.end], Reason: "changeMark",
+				})
+			}
 		}
 		value := v.text
 		var outcomes []SpecMarkOutcome
@@ -3566,26 +4005,32 @@ func (r *SpecReviewAnnotations) applyMarks(decide func(id string, m *annMark) Sp
 			value = annReplaceMark(value, m, repl, annBoolPtr(d == SpecMarkDecisionAccept))
 		}
 		if value != v.text {
-			r.set(v.path, v.field, value)
+			written, ok := r.writable(v.path, v.field, value, &refused)
+			if !ok {
+				continue
+			}
+			r.set(v.path, v.field, written)
 		}
 		applied = append(applied, outcomes...)
 	}
-	return SpecMarkReport{Applied: applied, Malformed: issues}
+	return SpecMarkReport{Applied: applied, Malformed: issues, Refused: refused, Skipped: skipped}
 }
 
 // DecideMarks applies one decision per named mark in one write. Refused —
-// nothing changes — when the document is no longer at revision, or when a
-// decision names a mark that does not exist. Marks not named, and marks
-// decided leave, stay.
+// nothing changes — when the document is no longer at revision, when a
+// decision names a mark that does not exist, or when it decides a release
+// change mark (SOM §11.9.3). Marks not named, and marks decided leave, stay.
+// With a ChangeWriter every accepted change proposal becomes a release change
+// mark.
 func (r *SpecReviewAnnotations) DecideMarks(decisions map[string]SpecMarkDecision, revision string) (SpecMarkReport, error) {
 	current := r.Revision()
 	if revision != current {
 		return SpecMarkReport{}, &SpecReviewAnnotationError{Message: "the document changed since revision " +
 			revision + " (now " + current + "); list the marks again"}
 	}
-	known := map[string]bool{}
+	known := map[string]SpecMarkEntry{}
 	for _, m := range r.ListMarks("") {
-		known[m.ID] = true
+		known[m.ID] = m
 	}
 	ids := make([]string, 0, len(decisions))
 	for id := range decisions {
@@ -3593,33 +4038,175 @@ func (r *SpecReviewAnnotations) DecideMarks(decisions map[string]SpecMarkDecisio
 	}
 	sort.Strings(ids)
 	for _, id := range ids {
-		if !known[id] {
+		m, ok := known[id]
+		if !ok {
 			return SpecMarkReport{}, &SpecReviewAnnotationError{Message: "no inline mark " + id + " in the document"}
 		}
+		if m.ReleaseChange && decisions[id] != SpecMarkDecisionLeave {
+			return SpecMarkReport{}, &SpecReviewAnnotationError{Message: annReleaseRefusal(id, m.ChangeItems)}
+		}
 	}
-	return r.applyMarks(func(id string, _ *annMark) SpecMarkDecision { return decisions[id] }, ""), nil
+	if r.ChangeWriter != nil {
+		return r.decideWithWriter(decisions, r.ChangeWriter, "", false)
+	}
+	return r.applyMarks(func(id string, _ *annMark) SpecMarkDecision { return decisions[id] }, "", false), nil
 }
 
 // AcceptAllMarks accepts every inline mark under path ("" for the whole
-// document), except change comments, which stay (SOM §11.9.3).
+// document), except change comments and release change marks, which stay
+// (SOM §11.9.3); the release change marks are reported as skipped. With a
+// ChangeWriter every accepted change proposal becomes a release change mark,
+// as DecideMarks writes it; a write the writer refuses is answered by
+// AcceptAllMarksChecked (here it ends the operation).
 func (r *SpecReviewAnnotations) AcceptAllMarks(path string) SpecMarkReport {
-	return r.applyMarks(func(_ string, m *annMark) SpecMarkDecision {
-		if m.quote != nil {
-			return ""
+	report, _ := r.AcceptAllMarksChecked(path)
+	return report
+}
+
+// AcceptAllMarksChecked is AcceptAllMarks with the refusal of a ChangeWriter
+// (a *SpecChangeRefusal) as its error.
+func (r *SpecReviewAnnotations) AcceptAllMarksChecked(path string) (SpecMarkReport, error) {
+	if r.ChangeWriter == nil {
+		return r.applyMarks(func(_ string, m *annMark) SpecMarkDecision {
+			if m.quote != nil || m.release {
+				return ""
+			}
+			return SpecMarkDecisionAccept
+		}, path, true), nil
+	}
+	decisions := map[string]SpecMarkDecision{}
+	for _, m := range r.ListMarks(path) {
+		if m.QuotedChange == nil && !m.ReleaseChange {
+			decisions[m.ID] = SpecMarkDecisionAccept
 		}
-		return SpecMarkDecisionAccept
-	}, path)
+	}
+	return r.decideWithWriter(decisions, r.ChangeWriter, path, true)
 }
 
 // RejectAllMarks rejects every inline mark under path ("" for the whole
-// document), except change comments, which stay (SOM §11.9.3).
+// document), except change comments and release change marks, which stay
+// (SOM §11.9.3); the release change marks are reported as skipped.
 func (r *SpecReviewAnnotations) RejectAllMarks(path string) SpecMarkReport {
 	return r.applyMarks(func(_ string, m *annMark) SpecMarkDecision {
-		if m.quote != nil {
+		if m.quote != nil || m.release {
 			return ""
 		}
 		return SpecMarkDecisionReject
-	}, path)
+	}, path, true)
+}
+
+// annSameField reports whether two optional fields are the same.
+func annSameField(a, b *string) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return *a == *b
+}
+
+// annFieldOf is an optional field as the "" convention of get and set.
+func annFieldOf(field *string) string {
+	if field == nil {
+		return ""
+	}
+	return *field
+}
+
+// decideWithWriter decides decisions in a release in work: an accepted
+// change proposal becomes a release change mark through writer.
+func (r *SpecReviewAnnotations) decideWithWriter(decisions map[string]SpecMarkDecision, writer *SpecChangeWriter,
+	under string, skipReleaseChanges bool) (SpecMarkReport, error) {
+	marks := r.ListMarks("")
+	byID := map[string]SpecMarkEntry{}
+	for _, m := range marks {
+		byID[m.ID] = m
+	}
+	type acceptedAt struct {
+		path  string
+		field *string
+		ids   map[string]bool
+	}
+	plain := map[string]SpecMarkDecision{}
+	var accepted []*acceptedAt
+	for _, m := range marks {
+		d, ok := decisions[m.ID]
+		if !ok {
+			continue
+		}
+		if d == SpecMarkDecisionAccept && annIsChangeMark(m.MarkKind) && !m.ReleaseChange {
+			var at *acceptedAt
+			for _, a := range accepted {
+				if a.path == m.Path && annSameField(a.field, m.Field) {
+					at = a
+				}
+			}
+			if at == nil {
+				at = &acceptedAt{path: m.Path, field: m.Field, ids: map[string]bool{}}
+				accepted = append(accepted, at)
+			}
+			at.ids[m.ID] = true
+			plain[m.ID] = SpecMarkDecisionReject
+		} else {
+			plain[m.ID] = d
+		}
+	}
+	// What each value reads with its accepted proposals taken, on a scratch
+	// copy of the value, before anything changes.
+	type target struct {
+		path  string
+		field *string
+		text  string
+	}
+	var targets []target
+	for _, at := range accepted {
+		scratch := NewSpecDocument()
+		local := NewSpecReviewAnnotations(scratch, "")
+		field := annFieldOf(at.field)
+		local.set(at.path, field, r.get(at.path, field))
+		var own []SpecMarkEntry
+		for _, m := range marks {
+			if m.Path == at.path && annSameField(m.Field, at.field) {
+				own = append(own, m)
+			}
+		}
+		localMarks := local.ListMarks("")
+		take := map[string]SpecMarkDecision{}
+		for k := range own {
+			if at.ids[own[k].ID] {
+				take[localMarks[k].ID] = SpecMarkDecisionAccept
+			} else {
+				take[localMarks[k].ID] = SpecMarkDecisionLeave
+			}
+		}
+		if _, err := local.DecideMarks(take, local.Revision()); err != nil {
+			return SpecMarkReport{}, err
+		}
+		targets = append(targets, target{at.path, at.field, ReleaseCleanText(local.get(at.path, field))})
+	}
+	report := r.applyMarks(func(id string, _ *annMark) SpecMarkDecision { return plain[id] }, under, skipReleaseChanges)
+	for _, t := range targets {
+		if _, err := writer.SetValue(t.path, annFieldOf(t.field), t.text); err != nil {
+			return report, err
+		}
+	}
+	taken := map[string]bool{}
+	for _, at := range accepted {
+		for id := range at.ids {
+			taken[id] = true
+		}
+	}
+	for i := range report.Applied {
+		o := &report.Applied[i]
+		if !taken[o.ID] {
+			continue
+		}
+		o.Decision = SpecMarkDecisionAccept
+		if o.MarkKind == SpecMarkKindDeletion {
+			o.Result = ""
+		} else {
+			o.Result = byID[o.ID].NewText
+		}
+	}
+	return report, nil
 }
 
 // findMark finds the mark `M-<n>` markID with its value, refused when the
@@ -3747,13 +4334,23 @@ func (r *SpecReviewAnnotations) EditMarkComment(markID, text, revision, at strin
 // nothing changes — while a conflict is open, unresolved (`open:`),
 // malformed, or decided for a letter it has no alternative for.
 func (r *SpecReviewAnnotations) RemoveAllAnnotations() (SpecMarkReport, error) {
+	if r.ChangeWriter != nil {
+		return r.removeAllInRelease(r.ChangeWriter)
+	}
 	decided, err := r.decidedConflicts()
 	if err != nil {
 		return SpecMarkReport{}, err
 	}
-	report := r.applyMarks(func(string, *annMark) SpecMarkDecision { return SpecMarkDecisionAccept }, "")
-	report.Conflicts = []SpecConflictOutcome{}
+	report := r.applyMarks(func(string, *annMark) SpecMarkDecision { return SpecMarkDecisionAccept }, "", false)
+	outcomes := []SpecConflictOutcome{}
+	refusedPaths := map[string]bool{}
+	for _, x := range report.Refused {
+		refusedPaths[x.Path] = true
+	}
 	for _, v := range r.values() {
+		if v.field == "" && refusedPaths[v.path] {
+			continue
+		}
 		value := v.text
 		var here []annDecidedConflict
 		for _, d := range decided {
@@ -3762,7 +4359,7 @@ func (r *SpecReviewAnnotations) RemoveAllAnnotations() (SpecMarkReport, error) {
 			}
 		}
 		if len(here) > 0 {
-			value = r.applyConflicts(v.path, v.field, value, here, &report.Conflicts)
+			value = r.applyConflicts(v.path, v.field, value, here, &outcomes)
 		}
 		for {
 			p := annParse(value)
@@ -3773,10 +4370,65 @@ func (r *SpecReviewAnnotations) RemoveAllAnnotations() (SpecMarkReport, error) {
 			value = annRemoveLines(value, b.start, b.end)
 		}
 		if value != v.text {
-			r.set(v.path, v.field, value)
+			if written, ok := r.writable(v.path, v.field, value, &report.Refused); ok {
+				r.set(v.path, v.field, written)
+			}
+		}
+	}
+	report.Conflicts = []SpecConflictOutcome{}
+	for _, o := range outcomes {
+		dropped := false
+		if o.Field == nil {
+			for _, x := range report.Refused {
+				dropped = dropped || x.Path == o.Path
+			}
+		}
+		if !dropped {
+			report.Conflicts = append(report.Conflicts, o)
 		}
 	}
 	return report, nil
+}
+
+// removeAllInRelease is RemoveAllAnnotations in a release in work: every
+// proposal accepted through writer (a release change mark), every block
+// removed; a conflict block refuses it.
+func (r *SpecReviewAnnotations) removeAllInRelease(writer *SpecChangeWriter) (SpecMarkReport, error) {
+	var conflicts []string
+	for _, a := range r.List() {
+		if a.Kind == SpecReviewAnnotationKindConflict {
+			if a.ID != nil {
+				conflicts = append(conflicts, *a.ID)
+			} else {
+				conflicts = append(conflicts, a.Path)
+			}
+		}
+	}
+	if len(conflicts) > 0 {
+		return SpecMarkReport{}, &SpecReviewAnnotationError{Message: "the document holds conflict blocks (" +
+			strings.Join(conflicts, ", ") + "): in a release in work a decided conflict is not applied by " +
+			"removing the annotations; write the decided text and remove the block"}
+	}
+	decisions := map[string]SpecMarkDecision{}
+	for _, m := range r.ListMarks("") {
+		if !m.ReleaseChange {
+			decisions[m.ID] = SpecMarkDecisionAccept
+		}
+	}
+	marks, err := r.decideWithWriter(decisions, writer, "", false)
+	if err != nil {
+		return marks, err
+	}
+	for _, v := range r.values() {
+		text := RemoveAnnotationBlocksText(v.text)
+		if text != v.text {
+			if written, ok := r.writable(v.path, v.field, text, &marks.Refused); ok {
+				r.set(v.path, v.field, written)
+			}
+		}
+	}
+	marks.Conflicts = []SpecConflictOutcome{}
+	return marks, nil
 }
 
 // decidedConflicts lists every conflict block of the document with the line
@@ -3875,6 +4527,16 @@ func (r *SpecReviewAnnotations) applyConflict(path, field, value string, c *annC
 		return value
 	}
 	if t := annFieldTargetRE.FindStringSubmatch(c.text); t != nil {
+		// A heading's markers (a three-way merge's `Value changed`): the
+		// chosen codeSpec or units goes to the heading.
+		if t[2] == "codeSpec" {
+			r.Doc.SetCodeSpec(t[1], result)
+			return value
+		}
+		if t[2] == "units" {
+			r.Doc.SetUnits(t[1], result)
+			return value
+		}
 		if _, ok := r.Doc.FormField(t[1], t[2]); ok {
 			r.Doc.SetFormField(t[1], t[2], result)
 			return value
@@ -3904,6 +4566,13 @@ func (r *SpecReviewAnnotations) applyConflict(path, field, value string, c *annC
 // member id and an invalid at are refused with a SpecReviewAnnotationError;
 // nothing changes.
 func (r *SpecReviewAnnotations) SetMarked(path, field, text, author, at string) (SpecMarkedChange, error) {
+	if r.ChangeWriter != nil {
+		result, err := r.ChangeWriter.SetValue(path, field, text)
+		if err != nil {
+			return SpecMarkedChange{}, err
+		}
+		return SpecMarkedChange{Text: result.Text, Exact: result.Exact}, nil
+	}
 	if err := annCheckAuthor(author); err != nil {
 		return SpecMarkedChange{}, err
 	}
@@ -3912,22 +4581,54 @@ func (r *SpecReviewAnnotations) SetMarked(path, field, text, author, at string) 
 		return SpecMarkedChange{}, err
 	}
 	current := r.get(path, field)
+	base := AcceptReleaseChangesText(current)
 	// A Markdown value is marked in its canonical form: a reformatting is no
 	// change mark (SOM §11.3, *Markdown inside a value*).
-	from := current
-	if r.isMarkdown(path, field) {
-		from = SpecNormalizeValueMarkdown(current)
+	from := base
+	if base == current && r.isMarkdown(path, field) {
+		from = SpecNormalizeValueMarkdown(base)
 		text = SpecNormalizeValueMarkdown(text)
 	}
 	result := annMarkKeepingChangeComments(from, text)
-	stamped := SpecMarkedChange{Text: annStampMarks(from, result.Text, author, when), Exact: result.Exact}
+	kept, err := annKeepReleaseChanges(path, field, current, base, annStampMarks(from, result.Text, author, when))
+	if err != nil {
+		return SpecMarkedChange{}, err
+	}
+	stamped := SpecMarkedChange{Text: kept, Exact: result.Exact}
 	r.set(path, field, stamped.Text)
 	return stamped, nil
+}
+
+// annKeepReleaseChanges is proposed, marks written against base (current with
+// its release change marks accepted), carried onto current so that its
+// release change marks stay as they are (SOM §11.9.3). Refused when a
+// proposal touches one.
+func annKeepReleaseChanges(path, field, current, base, proposed string) (string, error) {
+	if base == current {
+		return proposed, nil
+	}
+	kept, ok := transplantEdits(base, proposed, current)
+	if !ok {
+		where := path
+		if field != "" {
+			where += " / " + field
+		}
+		return "", &SpecReviewAnnotationError{Message: "the change at " + where +
+			" touches a release change mark; a proposal stays a separate mark beside it (SOM §11.9.3)"}
+	}
+	return kept, nil
 }
 
 // MarkAgainst marks the value at path / field ("" for content) as a change
 // against earlier, an earlier version of it; author and at as for SetMarked.
 func (r *SpecReviewAnnotations) MarkAgainst(path, field, earlier, author, at string) (SpecMarkedChange, error) {
+	if r.ChangeWriter != nil {
+		result, err := r.ChangeWriter.MarkAgainst(path, field, earlier)
+		if err != nil {
+			return SpecMarkedChange{}, err
+		}
+		return SpecMarkedChange{Text: result.Text, Exact: result.Exact}, nil
+	}
 	if err := annCheckAuthor(author); err != nil {
 		return SpecMarkedChange{}, err
 	}
@@ -3936,13 +4637,18 @@ func (r *SpecReviewAnnotations) MarkAgainst(path, field, earlier, author, at str
 		return SpecMarkedChange{}, err
 	}
 	current := r.get(path, field)
-	from := current
-	if r.isMarkdown(path, field) {
-		from = SpecNormalizeValueMarkdown(current)
+	base := AcceptReleaseChangesText(current)
+	from := base
+	if base == current && r.isMarkdown(path, field) {
+		from = SpecNormalizeValueMarkdown(base)
 		earlier = SpecNormalizeValueMarkdown(earlier)
 	}
 	result := MarkChangeText(earlier, from)
-	stamped := SpecMarkedChange{Text: annStampMarks(from, result.Text, author, when), Exact: result.Exact}
+	kept, err := annKeepReleaseChanges(path, field, current, base, annStampMarks(from, result.Text, author, when))
+	if err != nil {
+		return SpecMarkedChange{}, err
+	}
+	stamped := SpecMarkedChange{Text: kept, Exact: result.Exact}
 	r.set(path, field, stamped.Text)
 	return stamped, nil
 }
@@ -3959,7 +4665,7 @@ func annStampMarks(before, after, author, when string) string {
 	var old []oldMark
 	for _, m := range annParse(before).marks {
 		if annIsChangeMark(m.kind) {
-			old = append(old, oldMark{key(m), before[m.bodyEnd:m.end]})
+			old = append(old, oldMark{key(m), before[m.bodyEnd:m.attrEnd]})
 		}
 	}
 	used := make([]bool, len(old))
@@ -3974,7 +4680,7 @@ func annStampMarks(before, after, author, when string) string {
 	}
 	var inserts []insert
 	for _, m := range annParse(after).marks {
-		if !annIsChangeMark(m.kind) || m.end > m.bodyEnd {
+		if !annIsChangeMark(m.kind) || m.attrEnd > m.bodyEnd {
 			continue
 		}
 		k := key(m)
@@ -4756,7 +5462,14 @@ func reviewPieces(value string) []reviewPiece {
 // reviewMark is one inline mark of a value, with what its decisions leave.
 type reviewMark struct {
 	start, end, bodyEnd int
-	kind                SpecMarkKind
+	// attributionEnd lies right after the attribution token (bodyEnd without
+	// one).
+	attributionEnd int
+	// releaseChange is whether it is a release change mark (SOM §11.9.3),
+	// changeItems its change items.
+	releaseChange bool
+	changeItems   []string
+	kind          SpecMarkKind
 	// markup is the mark as written, its attribution token included.
 	markup  string
 	authors []string
@@ -4775,6 +5488,7 @@ func reviewMarks(value string) []reviewMark {
 	for _, m := range marks {
 		rm := reviewMark{
 			start: m.start, end: m.end, bodyEnd: m.bodyEnd, kind: m.kind,
+			attributionEnd: m.attrEnd, releaseChange: m.release, changeItems: m.changeItems,
 			markup:   value[m.start:m.end],
 			authors:  m.authors,
 			votes:    m.votes,
@@ -4832,7 +5546,7 @@ func formatAttributionToken(authors []string, votes []SpecMarkVote, changedAt st
 // withAttribution is value with mark m's token replaced by one for authors
 // and votes; its change time stays.
 func withAttribution(value string, m reviewMark, authors []string, votes []SpecMarkVote) string {
-	return value[:m.bodyEnd] + formatAttributionToken(authors, votes, m.changedAt) + value[m.end:]
+	return value[:m.bodyEnd] + formatAttributionToken(authors, votes, m.changedAt) + value[m.attributionEnd:]
 }
 
 // reviewTeamAnswers are the team answer of every question of value, by id

@@ -183,6 +183,12 @@ func specRenumberLists(model *SpecModel, doc *SpecDocument, orders map[string][]
 			Units:     specRenameStore(current.Units, m),
 			Forms:     current.Forms,
 		}
+		if len(current.Changes) > 0 {
+			next.Changes = make(map[string][]string, len(current.Changes))
+			for k, v := range current.Changes {
+				next.Changes[specListRename(k, m)] = v
+			}
+		}
 		if current.Forms != nil && len(m) > 0 {
 			forms := make(map[string]map[string]string, len(current.Forms))
 			for k, v := range current.Forms {

@@ -17,6 +17,7 @@ this guide cites it and never restates it. The typed half is
 - [Core Components](#core-components)
 - [Driving a document by path](#driving-a-document-by-path)
 - [The model as data](#the-model-as-data)
+- [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -181,6 +182,43 @@ for _, c := range result.Changes {
 	fmt.Println(c.Step, c.Kind, c.Path, c.Field, c.NewValue)
 }
 ```
+
+## Embedded members and heading change ids
+
+Two stores of `SpecDocument` hold more than a string.
+
+An **embedded member** (SOM §11.3 rule 7) is a value whose model field is
+annotated `@ContentType('Embedded', …)` — the release document's dependency
+changes, `DEPCH`, are one. It is stored as its canonical YAML text and read as
+JSON data (`*som.YamlMap`, `[]interface{}`, strings, numbers, booleans, nil):
+
+| Call | Does |
+| --- | --- |
+| `som.SpecEmbedded(doc, path)` / `doc.Embedded(path)` | The member's value and whether it holds one; a `*SpecEmbeddedException` when the stored text does not read |
+| `som.SpecSetEmbedded(doc, path, value, model, schemas)` / `doc.SetEmbedded(...)` | Writes the value canonically: keys in the schema's order (`SpecSchemaView`), strings quoted as the writing rules say; refused with a `*SpecEmbeddedException` (`Code`, `Path`, `Findings`) when the value does not pass |
+| `som.SpecEmbeddedEntry(doc, path, "DEP-3", model)` / `doc.EmbeddedEntry(...)` | One list entry by its item key (`DEPCH#DEP-3`, `SpecEmbeddedSectionID`) |
+| `doc.EmbeddedBinding()` | The `SpecEmbeddedBinding` of a document read from YAML holding embedded members: every `SetContent` of such a member is made canonical, or refused with a `*SpecEmbeddedException` |
+
+`SpecEditor.SetEmbeddedValue(path, value)` writes one through the editor,
+checked against its schema (`Schemas`: the bundled copies by default).
+`ValidateDocumentWithSchemas(model, doc, schemas)` checks every embedded member
+as phase 11, each finding with its `Line` inside the YAML.
+
+The **heading change ids** of a release (SOM §11.2 `changes`) are the change
+items a section's heading collects, `CHI-ITEM-<n>` or
+`<version>:CHI-ITEM-<n>`:
+
+```go
+doc.SetChanges("SBP/SCOPE", []string{"CHI-ITEM-3"})
+ids, ok := doc.Changes("SBP/SCOPE")
+for _, p := range doc.ChangesPaths() { /* ... */ }
+```
+
+They are written as `changes="CHI-ITEM-3"` in the Markdown heading and as the
+list `changes:` after `units` in YAML; `som.ChangesProblem` says why a list is
+malformed (`changesMalformed`). A release in work writes them through
+`SpecChangeWriter` (the README, *Writing in a release*); `SpecEditor` takes one
+in `Changes`.
 
 ## When to prefer the generic path
 

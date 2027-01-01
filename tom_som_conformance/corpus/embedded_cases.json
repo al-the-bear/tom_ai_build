@@ -983,7 +983,7 @@
       "kind": "check",
       "content": {
         "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
-        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json",
         "shape": "list",
         "itemKey": "id"
       },
@@ -1004,7 +1004,7 @@
           {
             "code": "embeddedSchema",
             "line": 1,
-            "message": "$[0].id: Text must match the pattern \"^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$\"."
+            "message": "$[0].id: Text must match the pattern \"^(?:[a-z][a-z0-9_äñößü-]*|[0-9][a-z0-9_äñößü-]*[a-zäñößü][a-z0-9_äñößü-]*)$\"."
           },
           {
             "code": "embeddedSchema",

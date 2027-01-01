@@ -944,7 +944,7 @@ List<Map<String, Object?>> embeddedCaseInputs() {
       'text': '- key: P-1\n  kind: pair\n- kind: pair\n- plain',
     }),
     c('check-depch-invalid', 'check', {
-      'content': _contents['depch'],
+      'content': _contents['depch14'],
       'sectionId': 'DEPCH',
       'text': '''
 - id: DEP-3

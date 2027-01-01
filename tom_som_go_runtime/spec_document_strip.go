@@ -489,6 +489,17 @@ func (r SpecStripValueRef) Write(doc *SpecDocument, value string) {
 	}
 }
 
+// stripWrite writes text at ref of doc: an embedded member's YAML kept
+// canonical (SOM §11.3 rule 7) when it still reads.
+func stripWrite(model *SpecModel, ref SpecStripValueRef, doc *SpecDocument, text string) {
+	if model != nil && ref.Field == "" && !ref.Headline {
+		if canonical, ok := EmbeddedCanonicalText(model, ref.Path, text, nil); ok {
+			text = canonical
+		}
+	}
+	ref.Write(doc, text)
+}
+
 // Label is the reference as a report names it.
 func (r SpecStripValueRef) Label() string {
 	switch {
@@ -669,7 +680,7 @@ func (SpecDocumentStrip) Strip(document *SpecDocument, options SpecStripOptions,
 	apply := func(numbers map[stripEntryKey]int) {
 		for _, index := range planOrder() {
 			idx := index
-			refs[index].Write(cp, plans[index].finish(func(i int) int { return numbers[stripEntryKey{idx, i}] }).Text)
+			stripWrite(model, refs[index], cp, plans[index].finish(func(i int) int { return numbers[stripEntryKey{idx, i}] }).Text)
 		}
 	}
 	apply(provisional)
@@ -972,10 +983,10 @@ func stripEmptyingRule(model *SpecModel, schema *DocSpecsSchema, rootType string
 				text := keeping.finish(func(int) int { return 0 }).Text
 				if stripJSTrim(text) == "" {
 					delete(plans, index)
-					ref.Write(cp, ref.Read(document))
+					stripWrite(model, ref, cp, ref.Read(document))
 				} else {
 					plans[index] = keeping
-					ref.Write(cp, text)
+					stripWrite(model, ref, cp, text)
 				}
 				changed = true
 			}
@@ -1352,7 +1363,7 @@ func (p *stripPlan) unmark(e *NotationElement, label string) {
 
 func (p *stripPlan) marks() {
 	for _, m := range stripFindMarks(p.t) {
-		if p.allDeleted(m.start, m.end) {
+		if p.allDeleted(m.start, m.tokenEnd) {
 			p.marksDropped++
 			continue
 		}
@@ -1382,10 +1393,10 @@ func (p *stripPlan) removeMark(m stripMark) {
 	s := m.start
 	if s > 0 && stripSpace(t[s-1]) && p.del[s-1] == "" {
 		p.del[s-1] = "mark"
-	} else if (s == 0 || t[s-1] == '\n') && m.end < len(t) && stripSpace(t[m.end]) {
-		p.del[m.end] = "mark"
+	} else if (s == 0 || t[s-1] == '\n') && m.tokenEnd < len(t) && stripSpace(t[m.tokenEnd]) {
+		p.del[m.tokenEnd] = "mark"
 	}
-	p.mark(m.start, m.end, "mark", false)
+	p.mark(m.start, m.tokenEnd, "mark", false)
 }
 
 func (p *stripPlan) convert(m stripMark, delimiter string, s, e int) {
@@ -1890,6 +1901,35 @@ func stripMyers(a, b [][]uint16) []stripStep {
 // (UTF-16 offsets); sep is the `~>` of a substitution, -1 for none.
 type stripMark struct {
 	start, end, bodyStart, bodyEnd, sep int
+	// tokenEnd lies after a release change mark's tokens (SOM §11.9.3),
+	// which go with it; end for every other mark.
+	tokenEnd int
+}
+
+// stripTokenAt is after the token `{<sigil>…}` at at on its line; at when
+// none is there.
+func stripTokenAt(t []uint16, at int, sigil uint16) int {
+	if at+1 >= len(t) || t[at] != '{' || t[at+1] != sigil {
+		return at
+	}
+	closeAt := -1
+	for q := at + 2; q < len(t); q++ {
+		if t[q] == '}' {
+			closeAt = q
+			break
+		}
+	}
+	lineEnd := -1
+	for q := at; q < len(t); q++ {
+		if t[q] == '\n' {
+			lineEnd = q
+			break
+		}
+	}
+	if closeAt < 0 || (lineEnd >= 0 && closeAt > lineEnd) {
+		return at
+	}
+	return closeAt + 1
 }
 
 var stripMarkPairs = [][2]string{
@@ -1980,8 +2020,18 @@ func stripFindMarks(t []uint16) []stripMark {
 				continue
 			}
 		}
-		out = append(out, stripMark{start: i, end: close + 3, bodyStart: i + 3, bodyEnd: close, sep: sep})
-		i = close + 3
+		// A release change mark's tokens go with it (SOM §11.9.3); a review
+		// mark's attribution token alone is left as before.
+		tokenEnd := close + 3
+		if o := stripString(opener); o == "{++" || o == "{--" || o == "{~~" {
+			attributed := stripTokenAt(t, close+3, '@')
+			if changed := stripTokenAt(t, attributed, '#'); changed > attributed {
+				tokenEnd = changed
+			}
+		}
+		out = append(out, stripMark{start: i, end: close + 3, bodyStart: i + 3, bodyEnd: close, sep: sep,
+			tokenEnd: tokenEnd})
+		i = tokenEnd
 	}
 	return out
 }

@@ -69,6 +69,10 @@ type SpecDeriveResult struct {
 	// holding paths of its own carries them through this map. Not part of the
 	// JSON form.
 	Renamed map[string]string
+	// Refusal is why the release write path (SpecDeriveOptions.Changes)
+	// wrote nothing — a *SpecChangeRefusal, or the writer's error; nil
+	// otherwise. Not part of the JSON form.
+	Refusal error
 }
 
 // ToJSON is the canonical JSON form (the document as its stores).
@@ -115,6 +119,26 @@ type SpecDeriveOptions struct {
 	// the derived numbers included; a derivation outside stays as it is.
 	// nil: everywhere.
 	Scope []string
+	// ReadProposed is whether values holding pending review marks are read
+	// with the marks accepted (as proposed), else with them rejected; nil
+	// (the default): as Marked says.
+	ReadProposed *bool
+	// Changes is a release in work (SOM §11.9.3, *Release change marks*), or
+	// nil: the derivation runs plain on the release's view of the document
+	// (SpecReleaseView), reading the review marks still pending as proposed,
+	// and every change is written as release change marks of the context's
+	// items (SpecChangeWriter.Adopt); Marked and Author then do not apply (At
+	// still dates generated ids). A place that follows the revision history is
+	// written plain instead.
+	Changes *SpecChangeContext
+}
+
+// readProposed is whether options read pending marks as proposed.
+func (o SpecDeriveOptions) readProposed() bool {
+	if o.ReadProposed != nil {
+		return *o.ReadProposed
+	}
+	return o.Marked
 }
 
 // DeriveFields recomputes the derived places of doc (`tom_specs_model_rules.md`
@@ -144,10 +168,19 @@ func DeriveFields(model *SpecModel, doc *SpecDocument, options SpecDeriveOptions
 		target = NewSpecDocument()
 		target.LoadJSON(doc.ToJSON())
 	}
+	if options.Changes != nil {
+		r, err := deriveInRelease(model, target, options)
+		if err != nil {
+			return &SpecDeriveResult{Document: target, Changes: []SpecDeriveChange{},
+				Unresolved: []SpecValidationError{}, Refusal: err}
+		}
+		return r
+	}
 	d := &specDeriver{
 		model:           model,
 		doc:             target,
 		marked:          options.Marked,
+		readProposed:    options.readProposed(),
 		author:          options.Author,
 		at:              options.At,
 		changes:         []SpecDeriveChange{},
@@ -157,7 +190,7 @@ func DeriveFields(model *SpecModel, doc *SpecDocument, options SpecDeriveOptions
 		scope:           options.Scope,
 	}
 	if options.Baseline != nil && options.NoUnbackedRowProposals {
-		d.baselineValues = NewSpecLinkValidator(model, options.Baseline, options.Marked).Run().DerivedValues
+		d.baselineValues = NewSpecLinkValidator(model, options.Baseline, options.readProposed()).Run().DerivedValues
 	}
 	var clock func() string
 	if options.At != "" {
@@ -187,6 +220,7 @@ type specDeriver struct {
 	model          *SpecModel
 	doc            *SpecDocument
 	marked         bool
+	readProposed   bool
 	author         string
 	at             string
 	api            *SpecReviewAnnotations
@@ -215,7 +249,7 @@ func (d *specDeriver) inScope(path string) bool {
 }
 
 func (d *specDeriver) check() *SpecLinkValidator {
-	v := NewSpecLinkValidator(d.model, d.doc, d.marked)
+	v := NewSpecLinkValidator(d.model, d.doc, d.readProposed)
 	v.ProposeUnbackedRows = d.proposeUnbacked
 	v.BaselineValues = d.baselineValues
 	return v.Run()
@@ -286,7 +320,7 @@ func (d *specDeriver) run() {
 	}
 
 	// Step 3: counts, products, ranks.
-	for _, n := range SpecDerivedNumbers(d.model, d.doc, d.marked) {
+	for _, n := range SpecDerivedNumbers(d.model, d.doc, d.readProposed) {
 		if !d.inScope(n.Path) {
 			continue
 		}
@@ -407,7 +441,11 @@ func specSetValue(doc *SpecDocument, path, field, value string) {
 func (d *specDeriver) write(step int, path, field, value string) {
 	current := specGetValue(d.doc, path, field)
 	if !d.marked {
-		if strings.TrimSpace(current) == strings.TrimSpace(value) {
+		reading := current
+		if d.readProposed {
+			reading = ApplyInlineMarksText(current, true)
+		}
+		if strings.TrimSpace(reading) == strings.TrimSpace(value) {
 			return
 		}
 		specSetValue(d.doc, path, field, value)
@@ -724,4 +762,44 @@ func (d *specDeriver) applyCopy(copyPath, holder string, v *SpecLinkValidator) {
 		}
 		d.write(2, path, field, theirs[k].Value)
 	}
+}
+
+// deriveInRelease is DeriveFields with SpecDeriveOptions.Changes: the release
+// write path.
+func deriveInRelease(model *SpecModel, target *SpecDocument, options SpecDeriveOptions) (*SpecDeriveResult, error) {
+	writer, err := NewSpecChangeWriter(target, *options.Changes, model, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	before := SpecReleaseView(target, model, nil)
+	view := NewSpecDocument()
+	view.LoadJSON(before.ToJSON())
+	proposed := true
+	plain := SpecDeriveOptions{
+		Marked:                 false,
+		ReadProposed:           &proposed,
+		At:                     options.At,
+		NoUnbackedRowProposals: options.NoUnbackedRowProposals,
+		Baseline:               options.Baseline,
+		Scope:                  options.Scope,
+	}
+	r := DeriveFields(model, view, plain)
+	// A place that follows the revision history (a lookup with `newest`, the
+	// header's version, date and author) is written plain: the revision entry
+	// it follows is the change of record.
+	lv := NewSpecLinkValidator(model, view, true).Run()
+	for _, c := range r.Changes {
+		if c.Field == "" || !lv.HistoryPlaces[c.Path+"#"+c.Field] {
+			continue
+		}
+		v := view.FormFieldOr(c.Path, c.Field)
+		target.SetFormField(c.Path, c.Field, v)
+		before.SetFormField(c.Path, c.Field, v)
+	}
+	if len(r.Changes) > 0 || len(r.Renamed) > 0 {
+		if err := writer.Adopt(view, before, r.Renamed); err != nil {
+			return nil, err
+		}
+	}
+	return &SpecDeriveResult{Document: target, Changes: r.Changes, Unresolved: r.Unresolved, Renamed: r.Renamed}, nil
 }

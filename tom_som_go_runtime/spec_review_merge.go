@@ -587,7 +587,7 @@ func mergeApplyVotes(text string, baseMarks []reviewMark, readings []*mergeUnitR
 			continue
 		}
 		authors := []string{"agent"}
-		if m.end > m.bodyEnd {
+		if m.attributionEnd > m.bodyEnd {
 			authors = m.authors
 		}
 		var merged []SpecMarkVote
@@ -1431,6 +1431,9 @@ func mergeCheckStructure(doc *SpecDocument, what string, refl *SpecReflection) e
 	for p := range j.Units {
 		paths = append(paths, p)
 	}
+	for p := range j.Changes {
+		paths = append(paths, p)
+	}
 	for list, l := range j.Lists {
 		paths = append(paths, list)
 		paths = append(paths, l.Items...)
@@ -1656,6 +1659,12 @@ func mergeCopyItem(src *SpecDocument, from string, dst *SpecDocument, to string,
 		if mergeIsText(refl, p, "") {
 			value = mergeAsInsertion(value, members)
 		}
+		// An embedded member's YAML is kept canonical when it still reads
+		// (SOM §11.3 rule 7); merged review text that does not is kept as
+		// written.
+		if canonical, ok := EmbeddedCanonicalText(refl.Model, p, value, nil); ok {
+			value = canonical
+		}
 		dst.SetContent(remap(p), value)
 	}
 	for _, p := range src.FormPaths() {
@@ -1683,6 +1692,12 @@ func mergeCopyItem(src *SpecDocument, from string, dst *SpecDocument, to string,
 	for _, p := range src.UnitsPaths() {
 		if mergeUnder(p, from) {
 			dst.SetUnits(remap(p), src.UnitsOr(p))
+		}
+	}
+	for _, p := range src.ChangesPaths() {
+		if mergeUnder(p, from) {
+			ids, _ := src.Changes(p)
+			dst.SetChanges(remap(p), ids)
 		}
 	}
 	return nil

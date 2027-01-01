@@ -47,6 +47,15 @@ type SpecEditor struct {
 	// Reflection is the value-free meta-model queries the editor validates
 	// against.
 	Reflection *SpecReflection
+	// Schemas finds the JSON Schemas of embedded members (SOM §11.3 rule 7);
+	// nil: the bundled copies.
+	Schemas *SpecSchemaResolver
+	// Changes is the write path of a release in work, or nil (values written
+	// plainly, the default): every value is written as release change marks
+	// naming its change items, every structural change recorded in the
+	// heading change ids (SOM §11.9.3, *Release change marks*; SOM §11.2
+	// `changes`).
+	Changes *SpecChangeWriter
 }
 
 // NewSpecEditor binds an editor to a document and the reflection surface it
@@ -115,6 +124,17 @@ func (e *SpecEditor) SetValue(path string, v any) error {
 	if err != nil {
 		return err
 	}
+	// An embedded member (SOM §11.3 rule 7) given its YAML text: read first,
+	// then written as SetEmbeddedValue writes a value.
+	if text, ok := v.(string); ok && text != "" && r.Kind == SpecNodeKindContent &&
+		SpecEmbeddedContentOfField(r.Field) != nil {
+		parsed := ParseEmbeddedYaml(text)
+		if !parsed.OK() {
+			return &SpecEmbeddedException{Code: SpecEmbeddedCodeParse, Path: path,
+				Message: parsed.Errors[0].Message, Findings: embeddedParseFindings(parsed)}
+		}
+		return e.SetEmbeddedValue(path, parsed.Value)
+	}
 	stored, err := e.format(v, r.Kind, r.Field, path, "", "")
 	if err != nil {
 		return err
@@ -124,8 +144,39 @@ func (e *SpecEditor) SetValue(path string, v any) error {
 	if SpecValueIsMarkdown(e.Reflection, path, "") {
 		stored = SpecNormalizeValueMarkdown(stored)
 	}
-	e.Document.SetContent(path, stored)
-	return nil
+	if e.Changes != nil {
+		_, err := e.Changes.SetContent(path, stored)
+		return err
+	}
+	return e.Document.SetContent(path, stored)
+}
+
+// SetEmbeddedValue writes the embedded member path (SOM §11.3 rule 7): value
+// is its value (the embedded data model), checked against its schema and
+// written canonically (SpecSetEmbedded; through Changes in a release). An
+// error when path is no embedded member.
+func (e *SpecEditor) SetEmbeddedValue(path string, value interface{}) error {
+	r, err := e.valueLeaf(path)
+	if err != nil {
+		return err
+	}
+	if r.Kind != SpecNodeKindContent || SpecEmbeddedContentOfField(r.Field) == nil {
+		return errors.New(path + ": is no embedded member")
+	}
+	if e.Changes != nil {
+		return e.Changes.SetEmbedded(path, value)
+	}
+	return SpecSetEmbedded(e.Document, path, value, e.Reflection.Model, e.Schemas)
+}
+
+// MoveListItem moves the list item at itemPath to toIndex of its list, or of
+// toList ("" for its own) (SpecDocument.MoveListItem); in a release through
+// Changes.
+func (e *SpecEditor) MoveListItem(itemPath string, toIndex int, toList string) (*SpecListItemMove, error) {
+	if e.Changes != nil {
+		return e.Changes.MoveListItem(e.Reflection.Model, itemPath, toIndex, toList)
+	}
+	return e.Document.MoveListItem(e.Reflection.Model, itemPath, toIndex, toList)
 }
 
 func (e *SpecEditor) valueLeaf(path string) (*SpecResolution, error) {
@@ -155,6 +206,10 @@ func (e *SpecEditor) Headline(path string) (string, error) {
 // section to its default title.
 func (e *SpecEditor) SetHeadline(path, value string) error {
 	if _, err := e.Resolve(path); err != nil {
+		return err
+	}
+	if e.Changes != nil {
+		_, err := e.Changes.SetHeadline(path, value)
 		return err
 	}
 	e.Document.SetHeadline(path, value)
@@ -223,6 +278,10 @@ func (e *SpecEditor) SetFormValue(path, field string, v any) error {
 		return err
 	}
 	stored = SpecCanonicalValue(e.Reflection, path, field, stored)
+	if e.Changes != nil {
+		_, err := e.Changes.SetFormField(path, field, stored)
+		return err
+	}
 	e.Document.SetFormField(path, field, stored)
 	return nil
 }
@@ -290,6 +349,9 @@ func (e *SpecEditor) AddListItem(listPath, sectionID string, month, day int) (st
 		id = GenerateListItemSectionID(
 			pattern, month, day, e.Document.ListItemSectionIDs(listPath))
 	}
+	if e.Changes != nil {
+		return e.Changes.AddListItem(listPath, id)
+	}
 	if id == "" {
 		return e.Document.AddListItem(listPath), nil
 	}
@@ -299,6 +361,9 @@ func (e *SpecEditor) AddListItem(listPath, sectionID string, month, day int) (st
 // RemoveListItem removes the list item at itemPath with every value beneath it.
 // It reports whether an item was found and removed.
 func (e *SpecEditor) RemoveListItem(itemPath string) bool {
+	if e.Changes != nil {
+		return e.Changes.RemoveListItem(itemPath)
+	}
 	return e.Document.RemoveListItem(itemPath)
 }
 
@@ -309,6 +374,9 @@ func (e *SpecEditor) RemoveListItem(itemPath string) bool {
 func (e *SpecEditor) ClearSection(path string) error {
 	if _, err := e.Resolve(path); err != nil {
 		return err
+	}
+	if e.Changes != nil {
+		return e.Changes.ClearSection(path)
 	}
 	e.Document.RemoveValuesUnder(path)
 	return nil

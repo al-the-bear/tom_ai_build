@@ -93,6 +93,24 @@ const (
 	// A generation-unit emitter names no standard emitter
 	// (SpecStandardEmitters: `openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown`).
 	SpecValidationCodeUnitEmitterUnknown = "unitEmitterUnknown"
+	// A section's heading change ids (SOM §11.2 `changes`, the YAML `changes:`
+	// key of SOM §12.3) are not a list of change items — an empty item, an
+	// item with a space, an item that is neither `CHI-ITEM-<n>` nor
+	// `<version>:CHI-ITEM-<n>` — or name one item twice (SOM §11.9.5). That
+	// each names an item of the release is the `PRM`'s check (ReleaseChecks,
+	// `prmUnnamedChange`).
+	SpecValidationCodeChangesMalformed = "changesMalformed"
+	// A change-item token `{#…}` (SOM §11.9.3, a release change mark) with no
+	// insert, delete or substitute mark — and its attribution token — directly
+	// before it (SOM §11.9.5). Only a token naming a change item is read as
+	// one: `{#n1}` is the reading notation's id attribute.
+	SpecValidationCodeChangeTokenWithoutMark = "changeTokenWithoutMark"
+	// A change-item token that does not read as a comma-separated list of
+	// items: empty, an empty item, or a space (SOM §11.9.5).
+	SpecValidationCodeChangeTokenMalformed = "changeTokenMalformed"
+	// An item of a change-item token that is neither `CHI-ITEM-<n>` nor
+	// `<version>:CHI-ITEM-<n>` (SOM §11.9.5).
+	SpecValidationCodeChangeItemInvalid = "changeItemInvalid"
 
 	// The link checks of one document (ValidateLinks,
 	// `tom_specs_model_rules.md` §9.7). A stored derived value its sources do
@@ -145,6 +163,33 @@ const (
 	// cannot be marked exactly (a difference inside fenced code, SOM §11.9.3);
 	// it is left as it was, for the agent.
 	SpecValidationCodeUnmarkable = "unmarkable"
+
+	// Embedded content (SOM §11.3 rule 7, phase 11): an embedded member's
+	// YAML parsed and checked against its schema as DocSpecs checks it
+	// (CheckEmbeddedStored). The finding's Line is the line in the stored
+	// YAML text.
+
+	// The member holds no value, or (rendition text kept from a Markdown
+	// section) text that is not one fenced `yaml` block.
+	SpecValidationCodeEmbeddedMissing = "embeddedMissing"
+	// The YAML does not parse, or a map key is not a string.
+	SpecValidationCodeEmbeddedParse = "embeddedParse"
+	// One schema error, with its JSON path (`$[1].provider: …`); also a top
+	// level that does not fit the member's `shape`.
+	SpecValidationCodeEmbeddedSchema = "embeddedSchema"
+	// A `shape: list` value with an `itemKey`: an entry without the key, or a
+	// key value that repeats (reported at the repeat).
+	SpecValidationCodeEmbeddedDuplicateKey = "embeddedDuplicateKey"
+	// The schema the member names is neither a readable path nor a known
+	// `$id`, or a schema it `$ref`s is not found. The rest still validates.
+	SpecValidationCodeEmbeddedSchemaNotFound = "embeddedSchemaNotFound"
+	// The schema uses a keyword the runtime's checker does not support (this
+	// runtime's regular expressions have no lookaround: the `pattern` of the
+	// todo schemas 1.0 to 1.3); the rest of the schema is still checked.
+	SpecValidationCodeEmbeddedSchemaUnsupported = "embeddedSchemaUnsupported"
+	// A warning, the one of ValidateDocument (SpecValidationError.IsWarning):
+	// the YAML holds comments, which the canonical writing drops.
+	SpecValidationCodeEmbeddedComments = "embeddedComments"
 	// A value's prose names a section that does not exist (phase 12): a
 	// same-document reference `[ID]`, or a bare section id of a registry the
 	// document reaches (`INEN-INTE-UC-12`), that names no section of the
@@ -194,6 +239,10 @@ var SpecValidationAllCodes = []string{
 	SpecValidationCodeUnitBuildsNothing,
 	SpecValidationCodeUnitAreaMalformed,
 	SpecValidationCodeUnitEmitterUnknown,
+	SpecValidationCodeChangesMalformed,
+	SpecValidationCodeChangeTokenWithoutMark,
+	SpecValidationCodeChangeTokenMalformed,
+	SpecValidationCodeChangeItemInvalid,
 	SpecValidationCodeDerivedLookupMiss,
 	SpecValidationCodeDerivedValueUnbacked,
 	SpecValidationCodeDerivedItemMissing,
@@ -208,6 +257,13 @@ var SpecValidationAllCodes = []string{
 	SpecValidationCodeSameAsMismatch,
 	SpecValidationCodeLinkValuePending,
 	SpecValidationCodeUnmarkable,
+	SpecValidationCodeEmbeddedMissing,
+	SpecValidationCodeEmbeddedParse,
+	SpecValidationCodeEmbeddedSchema,
+	SpecValidationCodeEmbeddedDuplicateKey,
+	SpecValidationCodeEmbeddedSchemaNotFound,
+	SpecValidationCodeEmbeddedSchemaUnsupported,
+	SpecValidationCodeEmbeddedComments,
 	SpecValidationCodeDanglingProseReference,
 	SpecValidationCodeUseCaseStepNumbering,
 	SpecValidationCodeExtensionLabelMismatch,
@@ -232,6 +288,15 @@ type SpecValidationError struct {
 	Path    string
 	Code    string
 	Message string
+	// Line is the line in the stored YAML text of an embedded member's finding
+	// (phase 11); 0 otherwise.
+	Line int
+}
+
+// IsWarning reports whether the finding is a warning rather than an error:
+// only `embeddedComments` is. A warning does not make a document invalid.
+func (e SpecValidationError) IsWarning() bool {
+	return e.Code == SpecValidationCodeEmbeddedComments
 }
 
 // String renders the error as "[code] path: message".
@@ -261,6 +326,23 @@ func sortedCopy(in []string) []string {
 // checks of ValidateLinks as phases 9 and 10), then the review-annotation
 // findings.
 func ValidateDocument(model *SpecModel, doc *SpecDocument) []SpecValidationError {
+	return ValidateDocumentWithSchemas(model, doc, nil)
+}
+
+// ValidateDocumentWithSchemas is ValidateDocument with the JSON Schemas of
+// embedded members (SOM §11.3 rule 7) found by schemas (nil: the copies
+// bundled with the runtime). The embedded members are checked as phase 11,
+// and the heading change ids (`changesMalformed`) last. A document holding
+// release change marks (SOM §11.9.3) is checked as the release has it so far
+// (its release view, the marks read accepted); the embedded members, the
+// review annotations and the heading change ids stay on the document as
+// stored. A document whose findings are all warnings
+// (SpecValidationError.IsWarning) is valid.
+func ValidateDocumentWithSchemas(model *SpecModel, stored *SpecDocument, schemas *SpecSchemaResolver) []SpecValidationError {
+	doc := stored
+	if specHoldsReleaseChangeMarks(stored) {
+		doc = SpecReleaseView(stored, model, schemas)
+	}
 	refl := NewSpecReflection(model)
 	var errors []SpecValidationError
 
@@ -452,6 +534,11 @@ func ValidateDocument(model *SpecModel, doc *SpecDocument) []SpecValidationError
 	// as ValidateLinks returns them: sorted by path, then by code.
 	errors = append(errors, ValidateLinks(model, doc)...)
 
+	// 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
+	// leaf, in path order, parsed and checked against its schema as DocSpecs
+	// checks it.
+	errors = append(errors, validateEmbedded(model, refl, stored, schemas)...)
+
 	// 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
 	// bare id of a registry the document reaches that names no section of it.
 	errors = append(errors, validateProseReferences(refl, doc)...)
@@ -464,9 +551,77 @@ func ValidateDocument(model *SpecModel, doc *SpecDocument) []SpecValidationError
 	// Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
 	// comment blocks, question blocks and inline marks. Findings, never parse
 	// rejections — the rest of the document still validates.
-	errors = append(errors, NewSpecReviewAnnotations(doc, "").Validate()...)
+	errors = append(errors, NewSpecReviewAnnotations(stored, "").Validate()...)
+
+	// And the heading change ids (SOM §11.2 `changes`, SOM §11.9.5
+	// `changesMalformed`), in path order.
+	errors = append(errors, validateChanges(stored)...)
 
 	return errors
+}
+
+// specHoldsReleaseChangeMarks reports whether a value of doc (content, form
+// field or headline) holds a release change mark.
+func specHoldsReleaseChangeMarks(doc *SpecDocument) bool {
+	for _, p := range doc.ContentPaths() {
+		if HasReleaseChangeMarks(doc.ContentOr(p)) {
+			return true
+		}
+	}
+	for _, p := range doc.FormPaths() {
+		for _, f := range doc.FormFieldNames(p) {
+			if HasReleaseChangeMarks(doc.FormFieldOr(p, f)) {
+				return true
+			}
+		}
+	}
+	for _, p := range doc.HeadlinePaths() {
+		if HasReleaseChangeMarks(doc.HeadlineOr(p)) {
+			return true
+		}
+	}
+	return false
+}
+
+// validateChanges is one `changesMalformed` per section whose heading change
+// ids are not a list of distinct change items, naming the first problem.
+func validateChanges(doc *SpecDocument) []SpecValidationError {
+	var out []SpecValidationError
+	for _, path := range doc.ChangesPaths() {
+		items, _ := doc.Changes(path)
+		if problem := ChangesProblem(items); problem != "" {
+			out = append(out, SpecValidationError{
+				Path: path, Code: SpecValidationCodeChangesMalformed,
+				Message: "heading change ids \"" + JoinChanges(items) + "\": " + problem,
+			})
+		}
+	}
+	return out
+}
+
+// validateEmbedded is phase 11: the findings of every filled embedded content
+// leaf of doc.
+func validateEmbedded(model *SpecModel, refl *SpecReflection, doc *SpecDocument,
+	schemas *SpecSchemaResolver) []SpecValidationError {
+	var out []SpecValidationError
+	for _, path := range sortedCopy(doc.ContentPaths()) {
+		res := refl.Resolve(path)
+		if res == nil || res.Kind != SpecNodeKindContent {
+			continue
+		}
+		def := SpecEmbeddedContentOfField(res.Field)
+		if def == nil {
+			continue
+		}
+		if schemas == nil {
+			schemas = NewSpecSchemaResolver(nil, "", nil)
+		}
+		for _, f := range CheckEmbeddedStored(doc.ContentOr(path), def, schemas,
+			SpecEmbeddedSectionID(model, doc, path)) {
+			out = append(out, SpecValidationError{Path: path, Code: f.Code, Message: f.Message, Line: f.Line})
+		}
+	}
+	return out
 }
 
 // caseConstant returns the constant part of a qualified `EnumType.constant`
