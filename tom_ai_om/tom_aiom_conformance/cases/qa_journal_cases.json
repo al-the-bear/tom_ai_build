@@ -38,6 +38,31 @@
         "path": "/entries/0/kind"
       },
       "description": "a block kind that is none of question, answer, answerGiven, decision"
+    },
+    {
+      "id": "qa-journal-edit-appended",
+      "op": "edit",
+      "fixture": "pom/qa_journal/edge-basic.qa.md",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/entries",
+          "value": {
+            "id": "a-append1",
+            "kind": "answer",
+            "time": "2027-01-01T09:31:00.000Z",
+            "host": "host1",
+            "session": "default@default",
+            "tool": "tomAi_askUser",
+            "title": "Which way?",
+            "questionId": "q-append1",
+            "answer": "The second.\n\nBecause it is shorter.",
+            "source": "vscode"
+          }
+        }
+      ],
+      "expected": "pom/qa_journal/edge-basic.appended.qa.md",
+      "description": "an answer block appended at the end"
     }
   ]
 }

@@ -1,6 +1,8 @@
 /**
  * The POM journals written as Markdown entries, on the TypeScript side: the host trail, the Q&A journal, a curated
- * memory file, a memory candidates file and a review record. Each file is parsed by its entry grammar (the
+ * memory file, a memory candidates file and a review record. The host trail and the Q&A journal are read and appended
+ * through tom_aiom_ts_api's `journals` module (their `append` edit cases); the others are read here, their edits skipped
+ * until their module comes. Each file is parsed by its entry grammar (the
  * definition's doc comments, `tom_aiom_definition/lib/src/pom/journals.dart`) into the JSON form of its entries, and
  * each entry is read and checked with the generated class of `tom_aiom_ts`.
  *
@@ -9,16 +11,8 @@
  * written without an edit is its text (the round-trip cases).
  */
 
-import {
-    AiomFormatError,
-    AiomIssue,
-    HostTrailEntry,
-    MemoryCandidate,
-    MemoryCuratedSection,
-    MemoryFactEntry,
-    QaJournalEntry,
-    ReviewRecord,
-} from 'tom_aiom_ts';
+import { AiomFormatError, AiomIssue, MemoryCandidate, MemoryCuratedSection, MemoryFactEntry, ReviewRecord } from 'tom_aiom_ts';
+import { formatHostTrailEntry, JournalFormatError, parseHostTrailText, parseQaJournalText, qaJournalBlocksText } from 'tom_aiom_ts_api';
 
 import { CaseEdit } from '../caseTable';
 import { ConceptDocument, ConceptImplementation, ConformanceRejection } from '../runner';
@@ -73,142 +67,47 @@ export class JournalConcept implements ConceptImplementation {
 
 const str = (v: unknown): v is string => typeof v === 'string';
 
-// ── The host trail ──────────────────────────────────────────────────────────────────────────────────────────────
+// ── The host trail and the Q&A journal: tom_aiom_ts_api's `journals` ──────────────────────────────────────────────
 
-const trailHead = /^<!--tom-trail-turn (\{.*\})-->$/;
-const TRAIL_PROMPT = '<!--tom-trail-prompt-->';
-const TRAIL_ANSWER = '<!--tom-trail-answer-->';
-const TRAIL_END = '<!--tom-trail-end-->';
-const trailEscaped = /^(\\*)<!--tom-trail-/;
-const TRAIL_KEYS = ['id', 'time', 'host', 'session', 'profile', 'model'];
-const trailUnescape = (line: string): string => (trailEscaped.test(line) && line.startsWith('\\') ? line.slice(1) : line);
-const isTurn = (line: string): boolean => line.startsWith('<!--tom-trail-turn ');
-
-/** A host trail file (`trail.<host>.md`) as `{entries: [HostTrailEntry]}`. */
-export function parseHostTrail(text: string): Json {
-    const lines = journalLines(text);
-    const entries: unknown[] = [];
-    let i = 0;
-    while (i < lines.length) {
-        const m = trailHead.exec(lines[i]);
-        if (m === null) {
-            if (lines[i].trim() !== '') { refuse('', `line ${i + 1}: a line outside an entry block`); }
-            i++;
-            continue;
-        }
-        const at = `/entries/${entries.length}`;
-        let head: unknown;
-        try {
-            head = JSON.parse(m[1]);
-        } catch {
-            refuse(at, `line ${i + 1}: the header JSON does not parse`);
-        }
-        if (head === null || typeof head !== 'object' || Array.isArray(head)) { refuse(at, `line ${i + 1}: the header is no JSON object`); }
-        const h = head as Json;
-        let j = i + 1;
-        while (j < lines.length && lines[j] !== TRAIL_PROMPT && !isTurn(lines[j])) { j++; }
-        if (j >= lines.length || lines[j] !== TRAIL_PROMPT) { refuse(at, `line ${i + 1}: no prompt marker`); }
-        j++;
-        const prompt: string[] = [];
-        while (j < lines.length && lines[j] !== TRAIL_ANSWER && lines[j] !== TRAIL_END && !isTurn(lines[j])) { prompt.push(trailUnescape(lines[j++])); }
-        if (j >= lines.length || lines[j] !== TRAIL_ANSWER) { refuse(at, `line ${i + 1}: no answer marker`); }
-        j++;
-        const answer: string[] = [];
-        while (j < lines.length && lines[j] !== TRAIL_END && !isTurn(lines[j])) { answer.push(trailUnescape(lines[j++])); }
-        if (j >= lines.length || lines[j] !== TRAIL_END) { refuse(at, `line ${i + 1}: no end marker`); }
-        const json: Json = {};
-        for (const k of TRAIL_KEYS) { if (str(h[k])) { json[k] = h[k]; } }
-        json.prompt = prompt.join('\n');
-        json.answer = answer.join('\n');
-        entries.push(checked(HostTrailEntry, json, at));
-        i = j + 1;
+/** A journal read by the API's strict parser: its grammar errors and refused entries are the case's rejections. */
+function apiParse(parse: () => unknown[]): Json {
+    try {
+        return { entries: parse().map((e) => (e as { toJson(): unknown }).toJson()) };
+    } catch (e) {
+        if (e instanceof JournalFormatError) { throw new ConformanceRejection(e.code, e.pointer, e.message); }
+        throw e;
     }
-    return { entries };
 }
 
-// ── The Q&A journal ─────────────────────────────────────────────────────────────────────────────────────────────
-
-const qaMeta = /^<!-- qa (\{.*\}) -->$/;
-const qaSection = /^#### (.+)$/;
-const qaQuestion = /^Question (\d+)$/;
-const QA_STRINGS = ['id', 'kind', 'time', 'host', 'session', 'run', 'queueItemId', 'tool', 'title', 'questionId', 'source', 'answerId'];
-const QA_LISTS = ['choices', 'suggestedPrompts', 'suggestedTodos'];
-const qaUnquote = (line: string): string => (line === '>' ? '' : line.startsWith('> ') ? line.slice(2) : line.slice(1));
+/** A host trail file (`trail.<host>.md`) as `{entries: [HostTrailEntry]}`. */
+export const parseHostTrail = (text: string): Json => apiParse(() => parseHostTrailText(text));
 
 /** A Q&A journal (`qa.<host>.<quest>.md`) as `{entries: [QaJournalEntry]}`; [host] (the file name's) fills an entry without one. */
-export function parseQaJournal(text: string, host = ''): Json {
-    const blocks: Json[] = [];
-    let current: Json | null = null;
-    let label: string | null = null;
-    let content: string[] | null = null;
-    const close = () => {
-        if (current !== null && label !== null && content !== null) {
-            const value = content.join('\n');
-            const q = qaQuestion.exec(label);
-            if (q !== null) {
-                const questions = (current.questions as Array<string | null> | undefined) ?? [];
-                const n = Number(q[1]) - 1;
-                while (questions.length <= n) { questions.push(null); }
-                questions[n] = value;
-                current.questions = questions;
-            } else if (label === 'Answer') {
-                current.answer = value;
-            } else if (label === "User's question") {
-                current.userQuestion = value;
-            } else if (label === 'Details') {
-                current.details = value;
-            }
-        }
-        label = null;
-        content = null;
-    };
-    const lines = journalLines(text);
-    for (let n = 0; n < lines.length; n++) {
-        const line = lines[n];
-        const m = qaMeta.exec(line);
-        if (m !== null) {
-            close();
-            let meta: unknown;
-            try {
-                meta = JSON.parse(m[1]);
-            } catch {
-                refuse(`/entries/${blocks.length}`, `line ${n + 1}: the metadata JSON does not parse`);
-            }
-            if (meta === null || typeof meta !== 'object' || Array.isArray(meta)) {
-                refuse(`/entries/${blocks.length}`, `line ${n + 1}: the metadata is no JSON object`);
-            }
-            const mm = meta as Json;
-            const block: Json = {};
-            for (const k of QA_STRINGS) { if (str(mm[k])) { block[k] = mm[k]; } }
-            for (const k of QA_LISTS) { if (Array.isArray(mm[k])) { block[k] = (mm[k] as unknown[]).filter(str); } }
-            if (!str(block.host) || block.host === '') { block.host = host; }
-            blocks.push(block);
-            current = block;
-            continue;
-        }
-        if (current === null) { continue; }
-        const s = qaSection.exec(line);
-        if (s !== null) {
-            close();
-            label = s[1].trim();
-            content = [];
-            continue;
-        }
-        if (label === null || content === null) { continue; }
-        if (line.startsWith('>')) {
-            (content as string[]).push(qaUnquote(line));
-            continue;
-        }
-        if (line.trim() === '' && (content as string[]).length === 0) { continue; }
-        close();
+export const parseQaJournal = (text: string, host = ''): Json => apiParse(() => parseQaJournalText(text, host));
+
+/**
+ * An append-only journal through tom_aiom_ts_api: its one edit is `append` at `/entries`, the entry's text added at
+ * the end of the file as the API's writer appends it ([appendText]); the file is read again and must hold it.
+ */
+export class AppendJournalConcept implements ConceptImplementation {
+    constructor(private readonly parse: (text: string) => Json, private readonly appendText: (entry: Json) => string) {}
+
+    read(text: string): ConceptDocument {
+        let current = text;
+        let json = this.parse(text);
+        return {
+            toJson: () => json,
+            applyEdit: (edit: CaseEdit) => {
+                if (edit.op !== 'append' || edit.path !== '/entries') {
+                    throw new ConformanceRejection('editUnsupported', edit.path, `${edit.op} at ${edit.path}: a journal is only appended to`);
+                }
+                const next = current + this.appendText(edit.value as Json);
+                json = this.parse(next);
+                current = next;
+            },
+            write: () => current,
+        };
     }
-    close();
-    return {
-        entries: blocks.map((b, i) => {
-            if (Array.isArray(b.questions)) { b.questions = (b.questions as Array<string | null>).map((q) => q ?? ''); }
-            return checked(QaJournalEntry, b, `/entries/${i}`);
-        }),
-    };
 }
 
 // ── Memory ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -389,8 +288,8 @@ export function parseReviewRecord(text: string): unknown {
 /** The Markdown journal concepts, by concept name. */
 export function journalConcepts(): Array<[string, ConceptImplementation]> {
     return [
-        ['host_trail', new JournalConcept(parseHostTrail)],
-        ['qa_journal', new JournalConcept((text) => parseQaJournal(text))],
+        ['host_trail', new AppendJournalConcept(parseHostTrail, (entry) => formatHostTrailEntry(entry))],
+        ['qa_journal', new AppendJournalConcept((text) => parseQaJournal(text), (entry) => qaJournalBlocksText([entry]))],
         ['memory_curated', new JournalConcept(parseMemoryCurated)],
         ['memory_candidates', new JournalConcept(parseMemoryCandidates)],
         ['review_record', new JournalConcept(parseReviewRecord)],

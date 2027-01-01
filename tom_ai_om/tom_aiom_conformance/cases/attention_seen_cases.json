@@ -25,6 +25,20 @@
         "path": "/seen"
       },
       "description": "a seen time that is a number"
+    },
+    {
+      "id": "attention-seen-edit-moved-up",
+      "op": "edit",
+      "fixture": "pom/attention_seen/edge-seen.json",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/seen",
+          "value": "2027-01-01T08:00:00.000Z"
+        }
+      ],
+      "expected": "pom/attention_seen/edge-seen.moved-up.json",
+      "description": "the read marker moved up"
     }
   ]
 }

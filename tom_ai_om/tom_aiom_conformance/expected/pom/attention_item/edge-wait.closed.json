@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "att-261230-101500-k3f9",
+  "created": "2026-12-30T10:15:00.000Z",
+  "updated": "2027-01-01T09:00:00.000Z",
+  "source": {
+    "host": "host1",
+    "quest": "quest1",
+    "run": "ci",
+    "script": "tom_ci",
+    "cwd": "/work/project1",
+    "pid": 4711
+  },
+  "title": "The CI run waits on a stale lock",
+  "text": "The lock `bin/cache/lockfile` is held by no process.\n\nClear it, or let the run go on waiting.",
+  "mode": "wait",
+  "actions": [
+    {
+      "id": "clear",
+      "label": "Clear the lock",
+      "kind": "run",
+      "command": "rm -f bin/cache/lockfile",
+      "cwd": "/opt/sdk1"
+    },
+    {
+      "id": "queue",
+      "label": "Queue the fix",
+      "kind": "queueTodo",
+      "todo": "quest1/fix1_aaaa-lock",
+      "run": "default",
+      "position": "next"
+    },
+    {
+      "id": "keep",
+      "label": "Keep waiting",
+      "kind": "answer"
+    }
+  ],
+  "closed": true
+}

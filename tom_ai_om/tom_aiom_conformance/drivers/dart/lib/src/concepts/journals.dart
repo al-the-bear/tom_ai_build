@@ -55,9 +55,13 @@ class _JournalDocument implements ConceptDocument {
 }
 
 /// A Markdown journal concept: [parse] turns a file's text into its JSON form.
-class JournalConcept implements ConceptImplementation {
+class JournalConcept implements ConceptImplementation, PartialConcept {
   /// Creates the concept.
   const JournalConcept(this.parse);
+
+  /// Reads and round trips only: the journal writers come with tom_aibuild_base.
+  @override
+  bool supports(String op) => op != 'edit';
 
   /// The file's JSON form, or a [ConformanceRejection].
   final Object? Function(String text) parse;

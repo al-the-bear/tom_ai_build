@@ -25,6 +25,20 @@
         "path": "/id"
       },
       "description": "an answer without the item id"
+    },
+    {
+      "id": "attention-answer-edit-action-changed",
+      "op": "edit",
+      "fixture": "pom/attention_answer/edge-answer.json",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/action",
+          "value": "keep"
+        }
+      ],
+      "expected": "pom/attention_answer/edge-answer.action-changed.json",
+      "description": "an answer rewritten"
     }
   ]
 }

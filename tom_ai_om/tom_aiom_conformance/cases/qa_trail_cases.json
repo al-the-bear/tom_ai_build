@@ -38,6 +38,25 @@
         "path": "/kind"
       },
       "description": "a kind that is none of the trail kinds"
+    },
+    {
+      "id": "qa-trail-edit-completed",
+      "op": "edit",
+      "fixture": "pom/qa_trail/question.qa.yaml",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/answer/outcome",
+          "value": "queued the follow-up"
+        },
+        {
+          "op": "set",
+          "path": "/status",
+          "value": "closed"
+        }
+      ],
+      "expected": "pom/qa_trail/question.completed.qa.yaml",
+      "description": "a record completed in place: rewritten whole in key order, the schema line kept"
     }
   ]
 }

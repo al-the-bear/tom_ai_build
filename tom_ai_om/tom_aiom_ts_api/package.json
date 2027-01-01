@@ -36,6 +36,14 @@
       "types": "./dist/src/processes.d.ts",
       "default": "./dist/src/processes.js"
     },
+    "./journals": {
+      "types": "./dist/src/journals.d.ts",
+      "default": "./dist/src/journals.js"
+    },
+    "./attention": {
+      "types": "./dist/src/attention.d.ts",
+      "default": "./dist/src/attention.js"
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {

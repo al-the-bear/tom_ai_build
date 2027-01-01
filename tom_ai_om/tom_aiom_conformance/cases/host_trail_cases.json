@@ -38,6 +38,29 @@
         "path": "/entries/0/id"
       },
       "description": "a turn without its id (a turn is addressed by it)"
+    },
+    {
+      "id": "host-trail-edit-appended",
+      "op": "edit",
+      "fixture": "pom/host_trail/edge-basic.trail.md",
+      "edits": [
+        {
+          "op": "append",
+          "path": "/entries",
+          "value": {
+            "id": "0c1d2e3f_4a5b6c7d",
+            "time": "2027-01-01T09:30:00.000Z",
+            "host": "host1",
+            "session": "default@default",
+            "profile": "opus",
+            "model": "claude-opus-5-5",
+            "prompt": "Append one turn.\n<!--tom-trail-end--> stays text",
+            "answer": "Appended."
+          }
+        }
+      ],
+      "expected": "pom/host_trail/edge-basic.appended.trail.md",
+      "description": "a turn appended at the end, a marker-like text line escaped"
     }
   ]
 }

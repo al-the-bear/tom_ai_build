@@ -56,9 +56,13 @@ import {
 } from 'tom_aiom_ts';
 import {
     DOCUMENT_HEADER_RECORD,
+    editJsonValue,
+    JournalFormatError,
+    parseQaTrailText,
     pathOfPointer,
     readRecordText,
     RecordClass as ApiRecordClass,
+    renderQaTrail,
     RecordFormat,
     SHORT_DESCRIPTION_RECORD,
     YAML_RECORD,
@@ -188,6 +192,73 @@ class ApiRecordDocument<T> implements ConceptDocument {
     }
 }
 
+/** A record's JSON form after [edit] (set, remove, append at a JSON Pointer), checked with [cls]. */
+function editedRecord(cls: ApiRecordClass<unknown>, json: unknown, edit: CaseEdit): unknown {
+    if (edit.op !== 'set' && edit.op !== 'remove' && edit.op !== 'append') {
+        throw new ConformanceRejection('editUnsupported', edit.path, `${edit.op} at ${edit.path}`);
+    }
+    let next: unknown;
+    try {
+        next = editJsonValue(json, [{ op: edit.op, path: pathOfPointer(edit.path), value: edit.value }]);
+    } catch (e) {
+        if (e instanceof YamlEditError) throw new ConformanceRejection(e.code, e.pointer, e.message);
+        throw e;
+    }
+    return checked(() => readerOf(cls as unknown as RecordClass)(next));
+}
+
+/**
+ * A Q&A trail file through tom_aiom_ts_api's `journals`: read strictly; completed in place as the API rewrites it
+ * (`renderQaTrail`: the keys in their order, the schema line the file had kept, as its folder gives it again).
+ */
+export class QaTrailConcept implements ConceptImplementation {
+    read(text: string): ConceptDocument {
+        let json: unknown;
+        try {
+            json = parseQaTrailText(text).toJson();
+        } catch (e) {
+            if (e instanceof JournalFormatError) throw new ConformanceRejection(e.code, e.pointer, e.message);
+            throw e;
+        }
+        const first = text.split('\n')[0];
+        const head = first.startsWith('# yaml-language-server:') ? first.replace(/\r$/, '') : undefined;
+        let written = text;
+        return {
+            toJson: () => json,
+            applyEdit: (edit: CaseEdit) => {
+                json = editedRecord(QaTrail as unknown as ApiRecordClass<unknown>, json, edit);
+                written = renderQaTrail(json as Record<string, unknown>, head);
+            },
+            write: () => written,
+        };
+    }
+}
+
+/** A JSON file of the Needs-attention store: edited and written whole as the API writes it (two-space JSON, a newline). */
+export class AttentionFileConcept implements ConceptImplementation {
+    constructor(private readonly cls: ApiRecordClass<unknown>) {}
+
+    read(text: string): ConceptDocument {
+        let json: unknown;
+        try {
+            json = JSON.parse(text);
+        } catch (e) {
+            throw new ConformanceRejection('parse', '', (e as Error).message);
+        }
+        if (json === null || typeof json !== 'object' || Array.isArray(json)) throw new ConformanceRejection('typeMismatch', '', 'expected an object');
+        json = checked(() => readerOf(this.cls as unknown as RecordClass)(json));
+        let written = text;
+        return {
+            toJson: () => json,
+            applyEdit: (edit: CaseEdit) => {
+                json = editedRecord(this.cls, json, edit);
+                written = `${JSON.stringify(json, null, 2)}\n`;
+            },
+            write: () => written,
+        };
+    }
+}
+
 /**
  * The record concepts, by concept name: the POM records, runtime state, journals with a JSON form and the lease table,
  * the WSOM, the FOM's build artefacts, buildkit's configuration files and output documents (a JSON file is read as YAML).
@@ -217,10 +288,10 @@ export function recordConcepts(): Array<[string, ConceptImplementation]> {
         ['queue_entry', new YamlRecordConcept(readerOf(QueueEntry))],
         ['queue_settings', new YamlRecordConcept(readerOf(QueueSettings))],
         ['queue_inbox', new YamlRecordConcept(readerOf(QueueInboxItem))],
-        ['qa_trail', new YamlRecordConcept(readerOf(QaTrail))],
-        ['attention_item', new YamlRecordConcept(readerOf(AttentionItem))],
-        ['attention_answer', new YamlRecordConcept(readerOf(AttentionAnswer))],
-        ['attention_seen', new YamlRecordConcept(readerOf(AttentionSeen))],
+        ['qa_trail', new QaTrailConcept()],
+        ['attention_item', new AttentionFileConcept(AttentionItem as unknown as ApiRecordClass<unknown>)],
+        ['attention_answer', new AttentionFileConcept(AttentionAnswer as unknown as ApiRecordClass<unknown>)],
+        ['attention_seen', new AttentionFileConcept(AttentionSeen as unknown as ApiRecordClass<unknown>)],
         ['lease_table', new YamlRecordConcept(readerOf(LeaseTable))],
         ['tom_root', new YamlRecordConcept(readerOf(TomRootFile))],
         ['repos', new YamlRecordConcept(readerOf(ReposFile))],

@@ -38,6 +38,41 @@
         "path": "/mode"
       },
       "description": "a mode that is none of notify, wait"
+    },
+    {
+      "id": "attention-item-edit-closed",
+      "op": "edit",
+      "fixture": "pom/attention_item/edge-wait.json",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/closed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "/updated",
+          "value": "2027-01-01T09:00:00.000Z"
+        }
+      ],
+      "expected": "pom/attention_item/edge-wait.closed.json",
+      "description": "an item closed and stamped: rewritten whole"
+    },
+    {
+      "id": "attention-item-edit-todo-noted",
+      "op": "edit",
+      "fixture": "pom/attention_item/edge-wait.json",
+      "edits": [
+        {
+          "op": "set",
+          "path": "/todos",
+          "value": [
+            "quest1/fix1_aaaa-lock"
+          ]
+        }
+      ],
+      "expected": "pom/attention_item/edge-wait.todo-noted.json",
+      "description": "a todo created from the item noted"
     }
   ]
 }
