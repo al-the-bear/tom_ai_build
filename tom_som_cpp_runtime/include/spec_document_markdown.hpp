@@ -187,6 +187,12 @@ std::string markdownCodeSpecOf(const std::string& region);
  * the region or follow whitespace. "" when absent. */
 std::string markdownUnitsOf(const std::string& region);
 
+/* The `changes="…"` value — the heading change ids of a release (SOM §11.2) —
+ * of a heading-comment key=value region, with the quoting of markdownUnitsOf;
+ * "" when absent. The value is returned as written; whether it is a list of
+ * change items is the validator's (`changesMalformed`). */
+std::string markdownChangesOf(const std::string& region);
+
 /* ---- export / import ----------------------------------------------------- */
 
 /* Renders the populated subtree of `root` as a DocSpecs-conform Markdown

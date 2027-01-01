@@ -36,6 +36,9 @@
 
 namespace som {
 
+class SpecChangeWriter;   // fwd (spec_change_marks.hpp)
+class SpecSchemaResolver; // fwd (spec_json_schema.hpp)
+
 /* Generic, typed, meta-validated editing over a SpecDocument. */
 class SpecEditor {
 public:
@@ -51,6 +54,30 @@ public:
   SpecDocument& document() const { return document_; }
   /* The value-free meta-model queries the editor validates against. */
   const SpecReflection& reflection() const { return reflection_; }
+
+  /* Finds the JSON Schemas of embedded members (SOM §11.3 rule 7); null (the
+   * default): the bundled copies. Borrowed. */
+  const SpecSchemaResolver* schemas() const { return schemas_; }
+  void setSchemas(const SpecSchemaResolver* schemas) { schemas_ = schemas; }
+
+  /* The write path of a release in work, or null (values written plainly, the
+   * default): every value is written as release change marks naming its
+   * change items, every structural change recorded in the heading change ids
+   * (SOM §11.9.3, *Release change marks*; SOM §11.2 `changes`). Borrowed. */
+  SpecChangeWriter* changes() const { return changes_; }
+  void setChanges(SpecChangeWriter* changes) { changes_ = changes; }
+
+  /* Writes the embedded member `path` (SOM §11.3 rule 7): `value` is its value
+   * (the embedded data model), checked against its schema and written
+   * canonically (specSetEmbedded; through changes() in a release).
+   * std::invalid_argument when `path` is no embedded member. */
+  void setEmbeddedValue(const std::string& path, const JsonRef& value);
+
+  /* Moves the list item at `itemPath` to `toIndex` of its list, or of `toList`
+   * (SpecDocument::moveListItem); in a release through changes(). */
+  SpecListItemMove
+  moveListItem(const std::string& itemPath, long long toIndex,
+               const std::optional<std::string>& toList = std::nullopt);
 
   // --- resolution ----------------------------------------------------------
 
@@ -149,6 +176,8 @@ public:
 private:
   SpecDocument& document_;    // borrowed; the document this editor edits
   SpecReflection reflection_; // borrows the model; value-free
+  const SpecSchemaResolver* schemas_ = nullptr;
+  SpecChangeWriter* changes_ = nullptr;
 
   /* Resolves `path` and asserts it is a value leaf. */
   SpecResolution valueLeaf(const std::string& path) const;

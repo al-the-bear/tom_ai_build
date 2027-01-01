@@ -269,8 +269,14 @@ YamlPtr parseSequence(YamlReader& r, std::size_t indent) {
     // following lines indented to the same column. Rewrite the dash marker to
     // spaces so the line reads as a plain mapping entry, then parse a mapping
     // at indent+2 (which also consumes the continuation lines).
+    // Only a colon followed by a space (or ending the item) makes it one: a
+    // plain scalar such as `1.0.1:CHI-ITEM-4` holds a colon too.
+    const long colon = itemText.empty() ? -1 : findColon(itemText);
+    const bool isMapEntry =
+        colon >= 0 && (static_cast<std::size_t>(colon) == itemText.size() - 1 ||
+                       itemText[static_cast<std::size_t>(colon) + 1] == ' ');
     if (!itemText.empty() && itemText[0] != '|' && itemText[0] != '>' &&
-        findColon(itemText) >= 0) {
+        isMapEntry) {
       std::string& mutableLine = r.lines[static_cast<std::size_t>(i)];
       mutableLine[indent] = ' ';
       mutableLine[indent + 1] = ' ';

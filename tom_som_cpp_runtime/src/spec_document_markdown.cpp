@@ -9,6 +9,7 @@
  * deeper again. The container carries no body of its own; item identity is
  * purely positional. */
 #include "spec_document_markdown.hpp"
+#include "spec_embedded.hpp"
 #include "spec_document_markdown_internal.hpp"
 
 #include <algorithm>
@@ -706,6 +707,10 @@ std::string markdownUnitsOf(const std::string& region) {
   return keyValueOf(region, "units=", true);
 }
 
+std::string markdownChangesOf(const std::string& region) {
+  return keyValueOf(region, "changes=", true);
+}
+
 /* ======================================================================== */
 /* Fence tracker (public API)                                                */
 /* ======================================================================== */
@@ -1035,6 +1040,8 @@ const std::vector<std::string>& sortedKeys(MdCodec& c,
     keys = d.listPaths();
   else if (kind == "units")
     keys = d.unitsPaths();
+  else if (kind == "changes")
+    keys = d.changesPaths();
   else if (kind == "forms")
     keys = d.formPaths();
   else if (kind == "headlines")
@@ -1044,7 +1051,8 @@ const std::vector<std::string>& sortedKeys(MdCodec& c,
 }
 
 bool hasKeysAt(const SpecDocument& d, const std::string& path) {
-  return !d.codeSpec(path).empty() || !d.units(path).empty();
+  return !d.codeSpec(path).empty() || !d.units(path).empty() ||
+         d.changes(path).has_value();
 }
 
 /* `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$`: a section id as a reference holds it. */
@@ -1453,6 +1461,15 @@ void mdWriteHeading(MdCodec& c, std::string& b, int depth,
     b += units;
     b.push_back('"');
   }
+  // SOM §11.2: the heading change ids follow codeSpec and units.
+  if (c.document() != nullptr) {
+    if (std::optional<std::vector<std::string>> ids =
+            c.document()->changes(path)) {
+      b += " changes=\"";
+      b += joinChanges(*ids);
+      b.push_back('"');
+    }
+  }
   b += "--> ";
   // Reading view (DI-3): the section id as an HTML anchor after the id comment
   // and its keys, so `#<ID>` links jump in every viewer; below a list item or
@@ -1543,7 +1560,18 @@ std::string encodeCodeSpan(const std::string& value) {
 /* prepareValue: trim leading/trailing blank lines (inner blank lines are kept),
  * escape heading-like lines outside fences.
  * Throws std::invalid_argument on an unterminated fence. */
-std::string prepareValue(const std::string& value, const std::string& path) {
+/* Whether `path` is an embedded member of the model the export in progress
+ * renders. */
+bool isEmbeddedPath(const std::string& path) {
+  MdCodec* c = MdCodec::active();
+  return c != nullptr && c->isEmbedded(path);
+}
+
+std::string prepareValue(const std::string& given, const std::string& path) {
+  // An embedded member's YAML is the one fenced `yaml` block of its section
+  // (SOM §11.3 rule 7), passed through verbatim.
+  const std::string& value =
+      isEmbeddedPath(path) ? embeddedYamlFence(given) : given;
   std::string collapsed = trimNewlines(value);
   std::vector<std::string> lines = splitLines(collapsed);
   SpecMarkdownFenceTracker fence;
@@ -1861,6 +1889,8 @@ bool isFormOnlyItem(MdCodec& c, const SomMetaNode& form,
     return false;
   if (!keysUnder(sortedKeys(c, "units"), itemPath).empty())
     return false;
+  if (!keysUnder(sortedKeys(c, "changes"), itemPath).empty())
+    return false;
   for (const auto& k : keysUnder(sortedKeys(c, "forms"), itemPath)) {
     if (k != formPath)
       return false;
@@ -1932,6 +1962,7 @@ bool writeReferenceLine(MdCodec& c, std::string& b, const SomMetaNode& node,
     if (!keysUnder(sortedKeys(c, "content"), itemPath).empty() ||
         !keysUnder(sortedKeys(c, "lists"), itemPath).empty() ||
         !keysUnder(sortedKeys(c, "units"), itemPath).empty() ||
+        !keysUnder(sortedKeys(c, "changes"), itemPath).empty() ||
         !keysUnder(sortedKeys(c, "headlines"), itemPath).empty() ||
         hasKeysAt(doc, itemPath) || hasKeysAt(doc, refPath)) {
       return false;
@@ -2640,6 +2671,9 @@ public:
 private:
   MdCodec& codec_;
   DocumentJson staged_;
+  // The `changes="…"` value of the heading being opened (SOM §11.2), as
+  // written; "" outside openHeading.
+  std::string headingChanges_;
   std::vector<SpecMarkdownRejection> rejections_;
   std::set<std::string> rootPrefixes_;
   std::vector<MdListState> lists_; // first-seen order
@@ -4254,6 +4288,10 @@ std::string MdParser::openItem(int level, const std::string& listPath,
   if (!units.empty()) {
     staged_.units[itemPath] = units;
   }
+  // SOM §11.2: `changes` is staged exactly like units.
+  if (!headingChanges_.empty()) {
+    staged_.changes[itemPath] = splitChanges(headingChanges_);
+  }
   if (push) {
     MdFrame f;
     f.level = level;
@@ -4358,6 +4396,14 @@ void MdParser::openHeading(int level, const std::string& rest,
   std::string codeSpec = markdownCodeSpecOf(region);
   // SOM §11.2: the generation units, "" when the heading carries no `units`.
   std::string units = markdownUnitsOf(region);
+  // SOM §11.2: the heading change ids, staged with the path the heading opens.
+  struct ChangesScope {
+    std::string& held;
+    ChangesScope(std::string& h, std::string v) : held(h) {
+      held = std::move(v);
+    }
+    ~ChangesScope() { held.clear(); }
+  } changesScope(headingChanges_, markdownChangesOf(region));
 
   if (stack_.empty()) {
     openRoot(level, id, title, codeSpec, units, line);
@@ -4425,6 +4471,10 @@ void MdParser::openHeading(int level, const std::string& rest,
       if (!units.empty()) {
         staged_.units[path] = units;
       }
+      // SOM §11.2: `changes` is staged exactly like units.
+      if (!headingChanges_.empty()) {
+        staged_.changes[path] = splitChanges(headingChanges_);
+      }
       MdFrame f;
       f.level = level;
       f.node = en;
@@ -4481,6 +4531,10 @@ void MdParser::openRoot(int level, const std::string& id,
       // SOM §11.2: `units` is staged exactly like codeSpec.
       if (!units.empty()) {
         staged_.units[seg] = units;
+      }
+      // SOM §11.2: `changes` is staged exactly like units.
+      if (!headingChanges_.empty()) {
+        staged_.changes[seg] = splitChanges(headingChanges_);
       }
       rootPrefixes_.insert(seg);
       MdFrame f;
@@ -4602,7 +4656,12 @@ SpecMarkdownResult markdownParse(const SpecModel& model,
   // a value*).
   const SpecReflection reflection(model);
   for (auto& [path, value] : out.staged.content) {
-    if (specValueIsMarkdown(reflection, path))
+    // An embedded member stores the inner text of its one fenced `yaml`
+    // block; text that is not one such block is kept as written (SOM §11.3
+    // rule 7), for the validators to report.
+    if (specEmbeddedContentAt(model, path).has_value())
+      value = embeddedTextOfRendition(value);
+    else if (specValueIsMarkdown(reflection, path))
       value = specNormalizeValueMarkdown(value);
   }
   for (auto& [path, fields] : out.staged.forms) {
@@ -4758,10 +4817,27 @@ bool markdownDivCloseLine(const std::string& line) {
 
 namespace mdi {
 
-MdCodec::MdCodec(const SpecModel& model, const SpecDocument* document)
-    : model_(model), document_(document) {}
+namespace {
+thread_local MdCodec* gActiveCodec = nullptr;
+} // namespace
 
-MdCodec::~MdCodec() = default;
+MdCodec::MdCodec(const SpecModel& model, const SpecDocument* document)
+    : model_(model), document_(document), previousActive_(gActiveCodec) {
+  gActiveCodec = this;
+}
+
+MdCodec::~MdCodec() { gActiveCodec = previousActive_; }
+
+MdCodec* MdCodec::active() { return gActiveCodec; }
+
+bool MdCodec::isEmbedded(const std::string& path) {
+  auto it = embeddedPaths_.find(path);
+  if (it != embeddedPaths_.end())
+    return it->second;
+  bool known = specEmbeddedContentAt(model_, path).has_value();
+  embeddedPaths_[path] = known;
+  return known;
+}
 
 const SpecDocument& MdCodec::doc() {
   if (document_ != nullptr)

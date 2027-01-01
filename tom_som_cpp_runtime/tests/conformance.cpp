@@ -3848,7 +3848,10 @@ static som::SpecQuestionDraft draft_from_json(const som::JsonRef& j) {
 #include "conformance_links.hpp"
 #include "conformance_document_set.hpp"
 #include "conformance_rendition.hpp"
+#include "conformance_json.hpp"
 #include "conformance_embedded.hpp"
+#include "conformance_release.hpp"
+#include "conformance_change_marks.hpp"
 
 /* Runs one op and returns its result as canonical JSON text — `{"error":true}`
  * when it raised SpecReviewAnnotationError. A `strip` result is returned as
@@ -4869,6 +4872,8 @@ int main(int argc, char** argv) {
   test_set_rendition(c);
   test_rendition_schema_tier(c);
   test_embedded(c);
+  test_release(c);
+  test_release_change_marks(c);
 
   return c.finish();
 }

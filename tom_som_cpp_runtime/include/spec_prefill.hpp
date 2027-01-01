@@ -20,6 +20,8 @@
 
 namespace som {
 
+struct SpecChangeContext; // fwd (spec_change_marks.hpp)
+
 /* Why prefill refuses. */
 enum class SpecPrefillErrorCode {
   /* The set holds no Blueprint. */
@@ -80,6 +82,12 @@ struct SpecPrefillOptions {
   /* `YYYY-MM-DD`: the date the ids of rows the derivation adds carry; "" for
    * today. */
   std::string date;
+  /* A release in work (SOM §11.9.3, *Release change marks*), or null: the
+   * run works on the release's view of the set, and what it writes into an
+   * existing document is written as release change marks of the context's
+   * items (SpecChangeWriter::adopt); a document it creates is written plain,
+   * its root getting the items in its heading change ids. Borrowed. */
+  const SpecChangeContext* changes = nullptr;
 };
 
 /* Fills the pairs of `rootType` (a root's type name or section id) that hold

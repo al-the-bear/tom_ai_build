@@ -7,6 +7,10 @@
  * ASCII or matched as a whole UTF-8 sequence, so the two agree on every
  * decision. */
 #include "spec_review_annotations.hpp"
+
+#include "spec_change_items.hpp"
+#include "spec_change_marks.hpp"
+#include "spec_embedded.hpp"
 #include "spec_document_strip.hpp"
 #include "spec_value_markdown.hpp"
 
@@ -335,6 +339,14 @@ struct Mark {
   /* Whether whitespace was written inside the delimiters at the leading /
    * trailing edge of `text` and of `newText` (SOM §11.9.3, edge spaces). */
   bool textLead = false, textTrail = false, newLead = false, newTrail = false;
+  /* The offset right after the attribution token (or the mark, without
+   * one). */
+  std::size_t attrEnd = 0;
+  /* Whether the mark is a release change mark (SOM §11.9.3): a change-item
+   * token follows it. */
+  bool release = false;
+  /* A release change mark's change items, as its token names them. */
+  std::vector<std::string> changeItems;
 };
 
 /* Whether `raw`, a mark's text as written between its delimiters, begins
@@ -371,6 +383,8 @@ struct Parsed {
   /* Malformed inline marks as (value line, issue code): `unclosed`,
    * `nested`, `noArrow`. */
   std::vector<std::pair<std::size_t, std::string>> markIssues;
+  /* Change-item token findings as (validation code, message), SOM §11.9.5. */
+  std::vector<std::pair<std::string, std::string>> tokenIssues;
 };
 
 /* The fenced-code flag of every line. */
@@ -1216,6 +1230,52 @@ std::size_t attachToken(Parsed& p, const std::string& seg, std::size_t at,
   return close + 1;
 }
 
+/* Reads the change-item token `{#…}` at `at` (SOM §11.9.3) into `m`, which
+ * it directly follows (after its attribution token), and returns the segment
+ * offset after it. The token makes `m` a release change mark and is part of
+ * it; a token that breaks the grammar (SOM §11.9.5) still makes the mark one
+ * and is a finding. */
+std::size_t attachChangeToken(Parsed& p, const std::string& seg,
+                              std::size_t at, std::size_t base, Mark& m) {
+  const std::size_t lineEnd = seg.find('\n', at);
+  const std::size_t close = seg.find('}', at + 2);
+  if (close == std::string::npos ||
+      (lineEnd != std::string::npos && close > lineEnd)) {
+    p.tokenIssues.emplace_back(
+        kSpecValidationCodeChangeTokenMalformed,
+        "line " + std::to_string(m.line) +
+            ": the change-item token \"{#\" is not closed on its line (SOM "
+            "\xC2\xA7"
+            "11.9.3)");
+    return at;
+  }
+  const std::string inside = seg.substr(at + 2, close - at - 2);
+  m.release = true;
+  if (const auto problem = changeTokenProblem(inside)) {
+    p.tokenIssues.emplace_back(
+        kSpecValidationCodeChangeTokenMalformed,
+        "line " + std::to_string(m.line) + ": the change-item token \"{#" +
+            inside + "}\" is not a comma-separated list of items: " +
+            *problem +
+            " (SOM \xC2\xA7"
+            "11.9.5)");
+  } else {
+    m.changeItems = splitChanges(inside);
+    for (const std::string& item : m.changeItems) {
+      if (!isChangeItem(item)) {
+        p.tokenIssues.emplace_back(
+            kSpecValidationCodeChangeItemInvalid,
+            "line " + std::to_string(m.line) + ": item \"" + item +
+                "\" of the change-item token is neither CHI-ITEM-<n> nor "
+                "<version>:CHI-ITEM-<n> (SOM \xC2\xA7"
+                "11.9.5)");
+      }
+    }
+  }
+  m.end = base + close + 1;
+  return close + 1;
+}
+
 bool isBlankChar(char c) { return c == ' ' || c == '\t'; }
 
 /* How reading a change comment's quote ended. */
@@ -1369,6 +1429,31 @@ void scanSegment(Parsed& p, const std::string& seg, std::size_t base,
       i = close == std::string::npos ? i + 2 : close + 1;
       continue;
     }
+    if (c == '{' && startsWith(seg, "{#", i)) {
+      // A change-item token no change mark precedes directly (a mark's own
+      // token is read with the mark, below). `{#…}` is also the reading
+      // notation's id attribute: only a token naming a change item is read as
+      // one.
+      const std::size_t lineEnd = seg.find('\n', i);
+      const std::size_t close = seg.find('}', i + 2);
+      if (close != std::string::npos &&
+          (lineEnd == std::string::npos || close < lineEnd)) {
+        const std::string inside = seg.substr(i + 2, close - i - 2);
+        if (inside.find("CHI-ITEM") != std::string::npos) {
+          p.tokenIssues.emplace_back(
+              kSpecValidationCodeChangeTokenWithoutMark,
+              "line " + std::to_string(lineOf(base + i)) +
+                  ": the change-item token \"{#" + inside +
+                  "}\" does not follow an insert, delete or substitute mark "
+                  "directly (SOM \xC2\xA7"
+                  "11.9.3)");
+          i = close + 1;
+          continue;
+        }
+      }
+      i += 2;
+      continue;
+    }
     if (c != '{' || i + 3 > seg.size()) {
       i++;
       continue;
@@ -1490,6 +1575,9 @@ void scanSegment(Parsed& p, const std::string& seg, std::size_t base,
     m.bodyEnd = m.end;
     if (startsWith(seg, "{@", end))
       end = attachToken(p, seg, end, base, m);
+    m.attrEnd = base + end;
+    if (isChangeMark(m.kind) && startsWith(seg, "{#", end))
+      end = attachChangeToken(p, seg, end, base, m);
     p.marks.push_back(std::move(m));
     i = end;
   }
@@ -1646,6 +1734,8 @@ void annotationsOf(const Parsed& p, const std::string& path,
     a.authors = m.authors;
     a.votes = m.votes;
     a.changedAt = m.changedAt;
+    a.releaseChange = m.release;
+    a.changeItems = m.changeItems;
     o.push_back({m.line, 1, seq++, std::move(a)});
   }
   std::sort(o.begin(), o.end(), [](const Ordered& x, const Ordered& y) {
@@ -2431,7 +2521,10 @@ std::optional<std::string> SpecReviewAnnotation::decisionLetter() const {
 
 std::string SpecReviewAnnotation::toJson(bool team) const {
   std::string b =
-      "{\"kind\":" + jsonEncodeStr(specReviewAnnotationKindName(kind)) +
+      "{\"kind\":" +
+      jsonEncodeStr(kind == SpecReviewAnnotationKind::Mark && releaseChange
+                        ? "change"
+                        : specReviewAnnotationKindName(kind)) +
       ",\"path\":" + jsonEncodeStr(path) +
       ",\"field\":" + jsonStrOrNull(field) +
       ",\"line\":" + std::to_string(line);
@@ -2483,6 +2576,8 @@ std::string SpecReviewAnnotation::toJson(bool team) const {
          ",\"text\":" + jsonEncodeStr(text) +
          ",\"newText\":" + jsonStrOrNull(newText) +
          ",\"comment\":" + jsonStrOrNull(comment);
+    if (releaseChange)
+      b += ",\"changeItems\":" + jsonStrList(changeItems);
     if (changedAt)
       b += ",\"changedAt\":" + jsonEncodeStr(*changedAt);
     if (team) {
@@ -2578,7 +2673,60 @@ formatQuestionBlock(const SpecQuestionDraft& q,
 /* How many comment and question blocks and inline marks `value` holds: what
  * stripAnnotationsText removes, as a strip's report counts it. */
 std::vector<std::string> annotationIssuesText(const std::string& value) {
-  return parse(value).malformed;
+  const Parsed p = parse(value);
+  std::vector<std::string> out = p.malformed;
+  for (const auto& t : p.tokenIssues)
+    out.push_back(t.second);
+  return out;
+}
+
+std::string removeAnnotationBlocksText(const std::string& value) {
+  std::string v = value;
+  while (true) {
+    const Parsed p = parse(v);
+    if (p.blocks.empty())
+      return v;
+    const Block& b = p.blocks.back();
+    v = removeLines(v, b.start, b.end);
+  }
+}
+
+std::optional<std::string>
+replaceAnnotationBlocksText(const std::string& value,
+                            const std::string& blocksFrom) {
+  const Parsed mine = parse(value);
+  const Parsed theirs = parse(blocksFrom);
+  if (mine.blocks.size() != theirs.blocks.size())
+    return std::nullopt;
+  std::vector<std::string> lines = mine.lines;
+  for (std::size_t k = mine.blocks.size(); k-- > 0;) {
+    const Block& b = mine.blocks[k];
+    const Block& o = theirs.blocks[k];
+    std::vector<std::string> repl(theirs.lines.begin() + o.start,
+                                  theirs.lines.begin() + o.end + 1);
+    lines.erase(lines.begin() + b.start, lines.begin() + b.end + 1);
+    lines.insert(lines.begin() + b.start, repl.begin(), repl.end());
+  }
+  return joinLines(lines);
+}
+
+std::optional<std::string> changeTokenProblem(const std::string& inside) {
+  if (inside.empty())
+    return std::string("it is empty");
+  for (std::size_t i = 0; i < inside.size();) {
+    if (isJsSpace(nextCp(inside, i, inside.size())))
+      return std::string("it holds a space");
+  }
+  const std::vector<std::string> items = splitChanges(inside);
+  for (std::size_t i = 0; i < items.size(); i++) {
+    if (items[i].empty())
+      return "item " + std::to_string(i + 1) + " is empty";
+  }
+  return std::nullopt;
+}
+
+std::string formatChangeToken(const std::vector<std::string>& items) {
+  return "{#" + joinChanges(items) + "}";
 }
 
 std::size_t countAnnotationsText(const std::string& value) {
@@ -2607,12 +2755,150 @@ std::string stripAnnotationsText(const std::string& value) {
 }
 
 std::string applyInlineMarksText(const std::string& value, bool accept) {
+  return applyInlineMarksText(value, accept, false);
+}
+
+std::string applyInlineMarksText(const std::string& value, bool accept,
+                                 bool skipReleaseChanges) {
   std::string v = value;
   const Parsed p = parse(value);
   for (auto it = p.marks.rbegin(); it != p.marks.rend(); ++it) {
+    if (skipReleaseChanges && it->release)
+      continue;
     v = replaceMark(v, *it, markReplacement(*it, accept), accept);
   }
   return v;
+}
+
+namespace {
+
+/* `value` with its marks decided by `decide` — true accepts, false rejects,
+ * nullopt leaves a mark — from the last up, by the whitespace rules of SOM
+ * §11.9.3. */
+std::string
+decideWhere(const std::string& value,
+            const std::function<std::optional<bool>(const Mark&)>& decide) {
+  if (value.find('{') == std::string::npos)
+    return value;
+  std::string v = value;
+  const std::vector<Mark> marks = parse(v).marks;
+  for (std::size_t k = marks.size(); k-- > 0;) {
+    const std::optional<bool> accept = decide(marks[k]);
+    if (!accept)
+      continue;
+    v = replaceMark(v, marks[k], markReplacement(marks[k], *accept), *accept);
+  }
+  return v;
+}
+
+/* The release clean text: release marks accepted, review marks rejected. */
+std::string cleanOf(const std::string& value) {
+  return decideWhere(value,
+                     [](const Mark& m) -> std::optional<bool> { return m.release; });
+}
+
+/* Why a review does not decide the release change mark `what` names. */
+std::string releaseRefusal(const std::string& what,
+                           const std::vector<std::string>& items) {
+  return what + " is a release change mark of " + joinChanges(items) +
+         ": a review does not decide it; it is removed, its change kept, at "
+         "the round's end (SOM \xC2\xA7"
+         "11.9.3)";
+}
+
+} // namespace
+
+bool hasReleaseChangeMarks(const std::string& value) {
+  if (value.find("{#") == std::string::npos)
+    return false;
+  for (const Mark& m : parse(value).marks) {
+    if (m.release)
+      return true;
+  }
+  return false;
+}
+
+std::string acceptReleaseChangesText(const std::string& value) {
+  return decideWhere(value, [](const Mark& m) -> std::optional<bool> {
+    if (m.release)
+      return true;
+    return std::nullopt;
+  });
+}
+
+std::string releaseCleanText(const std::string& value) {
+  return cleanOf(value);
+}
+
+std::string rejectReleaseChangesText(const std::string& value) {
+  return decideWhere(value, [](const Mark& m) -> std::optional<bool> {
+    if (m.release)
+      return false;
+    return std::nullopt;
+  });
+}
+
+std::vector<SpecReleaseChangeMark>
+releaseChangeMarksOf(const std::string& value) {
+  std::vector<SpecReleaseChangeMark> out;
+  if (value.find("{#") == std::string::npos)
+    return out;
+  for (const Mark& m : parse(value).marks) {
+    if (!m.release)
+      continue;
+    SpecReleaseChangeMark r;
+    r.kind = m.kind;
+    r.removed = m.kind == SpecMarkKind::Insertion ? "" : m.text;
+    r.added = m.kind == SpecMarkKind::Insertion
+                  ? m.text
+                  : m.kind == SpecMarkKind::Substitution ? m.newText.value_or("")
+                                                         : "";
+    r.changeItems = m.changeItems;
+    out.push_back(std::move(r));
+  }
+  return out;
+}
+
+std::vector<std::string> conflictBlocksOf(const std::string& value) {
+  std::vector<std::string> out;
+  if (value.find("X-") == std::string::npos)
+    return out;
+  const Parsed p = parse(value);
+  for (const Block& b : p.blocks) {
+    if (b.kind == SpecReviewAnnotationKind::Conflict)
+      out.push_back(joinLines(std::vector<std::string>(
+          p.lines.begin() + b.start, p.lines.begin() + b.end + 1)));
+  }
+  return out;
+}
+
+std::string SpecMarkRefusal::toJson() const {
+  return "{\"path\":" + jsonEncodeStr(path) + ",\"code\":" +
+         jsonEncodeStr(code) + ",\"message\":" + jsonEncodeStr(message) + "}";
+}
+
+std::string SpecMarkSkip::toJson() const {
+  return "{\"id\":" + jsonEncodeStr(id) + ",\"path\":" + jsonEncodeStr(path) +
+         ",\"field\":" + jsonStrOrNull(field) +
+         ",\"line\":" + std::to_string(line) +
+         ",\"markKind\":" + jsonEncodeStr(specMarkKindName(markKind)) +
+         ",\"changeItems\":" + jsonStrList(changeItems) +
+         ",\"markup\":" + jsonEncodeStr(markup) +
+         ",\"reason\":" + jsonEncodeStr(reason) + "}";
+}
+
+std::string SpecReleaseChangeMark::toJson() const {
+  return "{\"kind\":" + jsonEncodeStr(specMarkKindName(kind)) +
+         ",\"removed\":" + jsonEncodeStr(removed) +
+         ",\"added\":" + jsonEncodeStr(added) +
+         ",\"changeItems\":" + jsonStrList(changeItems) + "}";
+}
+
+std::string SpecChangeMarkedText::toJson() const {
+  return "{\"text\":" + jsonEncodeStr(text) +
+         ",\"exact\":" + (exact ? "true" : "false") +
+         ",\"changed\":" + (changed ? "true" : "false") +
+         ",\"refusedMark\":" + jsonStrOrNull(refusedMark) + "}";
 }
 
 namespace {
@@ -2774,7 +3060,7 @@ std::string decideAllMarksText(const std::string& value, bool accept) {
   const Parsed p = parse(value);
   std::string v = value;
   for (std::size_t k = p.marks.size(); k-- > 0;) {
-    if (p.marks[k].quote)
+    if (p.marks[k].quote || p.marks[k].release)
       continue;
     v = decideMark(v, p, k, accept);
   }
@@ -2791,6 +3077,9 @@ validateReviewAnnotations(const SpecDocument& doc) {
     for (const std::string& m : p.malformed) {
       errors.push_back(
           {v.path, kSpecValidationCodeAnnotationMalformed, where + ", " + m});
+    }
+    for (const auto& t : p.tokenIssues) {
+      errors.push_back({v.path, t.first, where + ", " + t.second});
     }
     if (v.field) {
       for (const Block& b : p.blocks) {
@@ -3119,6 +3408,12 @@ void SpecReviewAnnotations::applyMark(const std::string& path,
                                     " at " + path +
                                     (field ? " / " + *field : ""));
   }
+  if (p.marks[static_cast<std::size_t>(index)].release) {
+    throw SpecReviewAnnotationError(
+        releaseRefusal("mark " + std::to_string(index) + " at " + path +
+                           (field ? " / " + *field : ""),
+                       p.marks[static_cast<std::size_t>(index)].changeItems));
+  }
   setValue(*doc_, path, field,
            decideMark(value, p, static_cast<std::size_t>(index), accept));
 }
@@ -3177,6 +3472,9 @@ std::string SpecMarkEntry::toJson(bool team) const {
          ",\"comment\":" + jsonStrOrNull(comment) +
          ",\"markup\":" + jsonEncodeStr(markup) +
          ",\"context\":" + jsonEncodeStr(context) +
+         (releaseChange ? ",\"kind\":\"change\",\"changeItems\":" +
+                              jsonStrList(changeItems)
+                        : std::string()) +
          (quotedChange ? ",\"quotedChange\":" + quotedChange->toJson()
                        : std::string()) +
          (commentId ? ",\"commentId\":" + jsonEncodeStr(*commentId)
@@ -3221,6 +3519,10 @@ std::string SpecMarkReport::toJson(bool team) const {
                     ",\"malformed\":" + jsonList(malformed);
   if (team && conflicts)
     out += ",\"conflicts\":" + jsonList(*conflicts);
+  if (!refused.empty())
+    out += ",\"refused\":" + jsonList(refused);
+  if (!skipped.empty())
+    out += ",\"skipped\":" + jsonList(skipped);
   return out + "}";
 }
 
@@ -3312,16 +3614,35 @@ SpecReviewAnnotations::listMarks(const std::optional<std::string>& path) const {
         e.changeId = "M-" + std::to_string(first + *m.changeIndex);
       }
       e.changedAt = m.changedAt;
+      e.releaseChange = m.release;
+      e.changeItems = m.changeItems;
       out.push_back(std::move(e));
     }
   }
   return out;
 }
 
+std::optional<std::string>
+SpecReviewAnnotations::writable(const std::string& path,
+                                const std::optional<std::string>& field,
+                                const std::string& value,
+                                std::vector<SpecMarkRefusal>& refused) {
+  const std::shared_ptr<SpecEmbeddedBinding>& binding =
+      doc_->embeddedBinding();
+  if (field || value.empty() || binding == nullptr || !binding->contentAt(path))
+    return value;
+  try {
+    return binding->canonical(*doc_, path, value);
+  } catch (const SpecEmbeddedException& e) {
+    refused.push_back({path, e.code, e.what()});
+    return std::nullopt;
+  }
+}
+
 SpecMarkReport SpecReviewAnnotations::applyMarks(
     const std::function<std::optional<SpecMarkDecision>(const std::string&,
-                                                        bool)>& decide,
-    const std::optional<std::string>& under) {
+                                                        bool, bool)>& decide,
+    const std::optional<std::string>& under, bool skipReleaseChanges) {
   SpecMarkReport report;
   std::size_t n = 0;
   for (const Value& v : valuesOf(*doc_)) {
@@ -3335,11 +3656,28 @@ SpecMarkReport SpecReviewAnnotations::applyMarks(
     for (const auto& [line, code] : p.markIssues) {
       report.malformed.push_back({v.path, v.field, line, code});
     }
+    if (skipReleaseChanges) {
+      for (std::size_t k = 0; k < p.marks.size(); k++) {
+        const Mark& m = p.marks[k];
+        if (!m.release)
+          continue;
+        SpecMarkSkip sk;
+        sk.id = ids[k];
+        sk.path = v.path;
+        sk.field = v.field;
+        sk.line = m.line;
+        sk.markKind = m.kind;
+        sk.changeItems = m.changeItems;
+        sk.markup = v.text.substr(m.start, m.end - m.start);
+        report.skipped.push_back(std::move(sk));
+      }
+    }
     std::string text = v.text;
     std::vector<SpecMarkOutcome> outcomes;
     std::vector<std::optional<SpecMarkDecision>> decided;
     for (std::size_t k = 0; k < p.marks.size(); k++) {
-      decided.push_back(decide(ids[k], p.marks[k].quote.has_value()));
+      decided.push_back(decide(ids[k], p.marks[k].quote.has_value(),
+                               p.marks[k].release));
     }
     auto isDecided = [&](std::size_t k) {
       return decided[k] && *decided[k] != SpecMarkDecision::Leave;
@@ -3367,8 +3705,13 @@ SpecMarkReport SpecReviewAnnotations::applyMarks(
       outcomes.insert(outcomes.begin(), std::move(o));
       text = replaceMark(text, m, repl, d == SpecMarkDecision::Accept);
     }
-    if (text != v.text)
-      setValue(*doc_, v.path, v.field, text);
+    if (text != v.text) {
+      std::optional<std::string> written =
+          writable(v.path, v.field, text, report.refused);
+      if (!written)
+        continue;
+      setValue(*doc_, v.path, v.field, *written);
+    }
     for (SpecMarkOutcome& o : outcomes)
       report.applied.push_back(std::move(o));
   }
@@ -3384,18 +3727,24 @@ SpecMarkReport SpecReviewAnnotations::decideMarks(
                                     revision + " (now " + current +
                                     "); list the marks again");
   }
-  std::set<std::string> known;
+  std::map<std::string, SpecMarkEntry> known;
   for (const SpecMarkEntry& m : listMarks())
-    known.insert(m.id);
+    known.emplace(m.id, m);
   for (const auto& [id, d] : decisions) {
-    (void)d;
-    if (known.count(id) == 0) {
+    const auto it = known.find(id);
+    if (it == known.end()) {
       throw SpecReviewAnnotationError("no inline mark " + id +
                                       " in the document");
     }
+    if (it->second.releaseChange && d != SpecMarkDecision::Leave)
+      throw SpecReviewAnnotationError(
+          releaseRefusal(id, it->second.changeItems));
   }
+  if (changeWriter_ != nullptr)
+    return decideWithWriter(decisions, *changeWriter_, std::nullopt, false);
   return applyMarks(
-      [&](const std::string& id, bool) -> std::optional<SpecMarkDecision> {
+      [&](const std::string& id, bool,
+          bool) -> std::optional<SpecMarkDecision> {
         const auto it = decisions.find(id);
         if (it == decisions.end())
           return std::nullopt;
@@ -3406,24 +3755,138 @@ SpecMarkReport SpecReviewAnnotations::decideMarks(
 
 SpecMarkReport
 SpecReviewAnnotations::acceptAllMarks(const std::optional<std::string>& path) {
-  return applyMarks(
-      [](const std::string&, bool quoted) -> std::optional<SpecMarkDecision> {
-        if (quoted)
-          return std::nullopt;
-        return SpecMarkDecision::Accept;
-      },
-      path);
+  if (changeWriter_ == nullptr) {
+    return applyMarks(
+        [](const std::string&, bool quoted,
+           bool release) -> std::optional<SpecMarkDecision> {
+          if (quoted || release)
+            return std::nullopt;
+          return SpecMarkDecision::Accept;
+        },
+        path, true);
+  }
+  std::map<std::string, SpecMarkDecision> decisions;
+  for (const SpecMarkEntry& m : listMarks(path)) {
+    if (!m.quotedChange && !m.releaseChange)
+      decisions[m.id] = SpecMarkDecision::Accept;
+  }
+  return decideWithWriter(decisions, *changeWriter_, path, true);
 }
 
 SpecMarkReport
 SpecReviewAnnotations::rejectAllMarks(const std::optional<std::string>& path) {
   return applyMarks(
-      [](const std::string&, bool quoted) -> std::optional<SpecMarkDecision> {
-        if (quoted)
+      [](const std::string&, bool quoted,
+         bool release) -> std::optional<SpecMarkDecision> {
+        if (quoted || release)
           return std::nullopt;
         return SpecMarkDecision::Reject;
       },
-      path);
+      path, true);
+}
+
+namespace {
+
+/* Whether `kind` is a change a reviewer proposes. */
+bool isChangeKind(SpecMarkKind kind) {
+  return kind == SpecMarkKind::Insertion || kind == SpecMarkKind::Deletion ||
+         kind == SpecMarkKind::Substitution;
+}
+
+} // namespace
+
+SpecMarkReport SpecReviewAnnotations::decideWithWriter(
+    const std::map<std::string, SpecMarkDecision>& decisions,
+    SpecChangeWriter& writer, const std::optional<std::string>& under,
+    bool skipReleaseChanges) {
+  const std::vector<SpecMarkEntry> marks = listMarks();
+  std::map<std::string, const SpecMarkEntry*> byId;
+  for (const SpecMarkEntry& m : marks)
+    byId[m.id] = &m;
+  struct AcceptedAt {
+    std::string path;
+    std::optional<std::string> field;
+    std::set<std::string> ids;
+  };
+  std::map<std::string, SpecMarkDecision> plain;
+  std::vector<AcceptedAt> accepted;
+  // Java iterates the decisions in their given order; the map here is ordered
+  // by id, which the runner's decisions also follow by document order below.
+  std::vector<std::pair<std::string, SpecMarkDecision>> ordered;
+  for (const SpecMarkEntry& m : marks) {
+    const auto it = decisions.find(m.id);
+    if (it != decisions.end())
+      ordered.emplace_back(m.id, it->second);
+  }
+  for (const auto& [id, d] : ordered) {
+    const SpecMarkEntry& m = *byId.at(id);
+    if (d == SpecMarkDecision::Accept && isChangeKind(m.markKind) &&
+        !m.releaseChange) {
+      AcceptedAt* at = nullptr;
+      for (AcceptedAt& a : accepted) {
+        if (a.path == m.path && a.field == m.field)
+          at = &a;
+      }
+      if (at == nullptr) {
+        accepted.push_back({m.path, m.field, {}});
+        at = &accepted.back();
+      }
+      at->ids.insert(id);
+      plain[id] = SpecMarkDecision::Reject;
+    } else {
+      plain[id] = d;
+    }
+  }
+  // What each value reads with its accepted proposals taken, on a scratch
+  // copy of the value, before anything changes.
+  struct Target {
+    std::string path;
+    std::optional<std::string> field;
+    std::string text;
+  };
+  std::vector<Target> targets;
+  for (const AcceptedAt& at : accepted) {
+    SpecDocument scratch;
+    setValue(scratch, at.path, at.field, getValue(*doc_, at.path, at.field));
+    std::vector<const SpecMarkEntry*> own;
+    for (const SpecMarkEntry& m : marks) {
+      if (m.path == at.path && m.field == at.field)
+        own.push_back(&m);
+    }
+    SpecReviewAnnotations local(scratch);
+    const std::vector<SpecMarkEntry> localMarks = local.listMarks();
+    std::map<std::string, SpecMarkDecision> take;
+    for (std::size_t k = 0; k < own.size(); k++) {
+      take[localMarks[k].id] = at.ids.count(own[k]->id) != 0
+                                   ? SpecMarkDecision::Accept
+                                   : SpecMarkDecision::Leave;
+    }
+    local.decideMarks(take, local.revision());
+    targets.push_back(
+        {at.path, at.field,
+         releaseCleanText(getValue(scratch, at.path, at.field))});
+  }
+  SpecMarkReport report = applyMarks(
+      [&](const std::string& id, bool, bool) -> std::optional<SpecMarkDecision> {
+        const auto it = plain.find(id);
+        if (it == plain.end())
+          return std::nullopt;
+        return it->second;
+      },
+      under, skipReleaseChanges);
+  for (const Target& t : targets)
+    writer.setValue(t.path, t.field, t.text);
+  std::set<std::string> taken;
+  for (const AcceptedAt& at : accepted)
+    taken.insert(at.ids.begin(), at.ids.end());
+  for (SpecMarkOutcome& o : report.applied) {
+    if (taken.count(o.id) == 0)
+      continue;
+    o.decision = SpecMarkDecision::Accept;
+    o.result =
+        o.markKind == SpecMarkKind::Deletion ? "" : byId.at(o.id)->newText;
+  }
+  return report;
 }
 
 namespace {
@@ -3619,8 +4082,15 @@ std::string SpecReviewAnnotations::applyConflicts(
     if (isStructuralTopic(c.topic))
       continue;
     std::string targetPath, targetField;
-    if (splitPathField(c.text, targetPath, targetField) &&
-        doc_->formFieldOpt(targetPath, targetField) != nullptr) {
+    const bool fieldTarget = splitPathField(c.text, targetPath, targetField);
+    // A heading's markers (a three-way merge's `Value changed`): the chosen
+    // codeSpec or units goes to the heading.
+    if (fieldTarget && targetField == "codeSpec") {
+      doc_->setCodeSpec(targetPath, result);
+    } else if (fieldTarget && targetField == "units") {
+      doc_->setUnits(targetPath, result);
+    } else if (fieldTarget &&
+               doc_->formFieldOpt(targetPath, targetField) != nullptr) {
       doc_->setFormField(targetPath, targetField, result);
     } else if (!field && c.text == path) {
       v = replaceTextRun(v, blockStart, result);
@@ -3636,14 +4106,21 @@ std::string SpecReviewAnnotations::applyConflicts(
 }
 
 SpecMarkReport SpecReviewAnnotations::removeAllAnnotations() {
+  if (changeWriter_ != nullptr)
+    return removeAllInRelease(*changeWriter_);
   const std::vector<DecidedConflict> decided = decidedConflicts();
   SpecMarkReport report = applyMarks(
-      [](const std::string&, bool) -> std::optional<SpecMarkDecision> {
+      [](const std::string&, bool, bool) -> std::optional<SpecMarkDecision> {
         return SpecMarkDecision::Accept;
       },
       std::nullopt);
   std::vector<SpecConflictOutcome> outcomes;
+  std::set<std::string> refusedPaths;
+  for (const SpecMarkRefusal& r : report.refused)
+    refusedPaths.insert(r.path);
   for (const Value& v : valuesOf(*doc_)) {
+    if (!v.field && refusedPaths.count(v.path) != 0)
+      continue;
     std::string text = v.text;
     std::vector<DecidedConflict> here;
     for (const DecidedConflict& d : decided) {
@@ -3659,11 +4136,59 @@ SpecMarkReport SpecReviewAnnotations::removeAllAnnotations() {
       const Block& b = p.blocks.back();
       text = removeLines(text, b.start, b.end);
     }
-    if (text != v.text)
-      setValue(*doc_, v.path, v.field, text);
+    if (text != v.text) {
+      if (std::optional<std::string> written =
+              writable(v.path, v.field, text, report.refused))
+        setValue(*doc_, v.path, v.field, *written);
+    }
   }
-  report.conflicts = std::move(outcomes);
+  std::vector<SpecConflictOutcome> kept;
+  for (SpecConflictOutcome& o : outcomes) {
+    bool dropped = false;
+    if (!o.field) {
+      for (const SpecMarkRefusal& r : report.refused)
+        dropped = dropped || r.path == o.path;
+    }
+    if (!dropped)
+      kept.push_back(std::move(o));
+  }
+  report.conflicts = std::move(kept);
   return report;
+}
+
+SpecMarkReport
+SpecReviewAnnotations::removeAllInRelease(SpecChangeWriter& writer) {
+  std::vector<std::string> conflicts;
+  for (const SpecReviewAnnotation& a : list()) {
+    if (a.kind == SpecReviewAnnotationKind::Conflict)
+      conflicts.push_back(a.id ? *a.id : a.path);
+  }
+  if (!conflicts.empty()) {
+    std::string joined;
+    for (std::size_t i = 0; i < conflicts.size(); i++)
+      joined += (i == 0 ? "" : ", ") + conflicts[i];
+    throw SpecReviewAnnotationError(
+        "the document holds conflict blocks (" + joined +
+        "): in a release in work a decided conflict is not applied by "
+        "removing the annotations; write the decided text and remove the "
+        "block");
+  }
+  std::map<std::string, SpecMarkDecision> decisions;
+  for (const SpecMarkEntry& m : listMarks()) {
+    if (!m.releaseChange)
+      decisions[m.id] = SpecMarkDecision::Accept;
+  }
+  SpecMarkReport marks = decideWithWriter(decisions, writer, std::nullopt, false);
+  for (const Value& v : valuesOf(*doc_)) {
+    const std::string text = removeAnnotationBlocksText(v.text);
+    if (text != v.text) {
+      if (std::optional<std::string> written =
+              writable(v.path, v.field, text, marks.refused))
+        setValue(*doc_, v.path, v.field, *written);
+    }
+  }
+  marks.conflicts = std::vector<SpecConflictOutcome>();
+  return marks;
 }
 
 // ---------------------------------------------------------------------------
@@ -4330,7 +4855,8 @@ std::string stampMarks(const std::string& before, const std::string& after,
   std::vector<std::pair<std::string, std::string>> old;
   for (const Mark& m : parse(before).marks) {
     if (isChangeMark(m.kind)) {
-      old.emplace_back(key(m), before.substr(m.bodyEnd, m.end - m.bodyEnd));
+      old.emplace_back(key(m),
+                       before.substr(m.bodyEnd, m.attrEnd - m.bodyEnd));
     }
   }
   std::vector<bool> used(old.size(), false);
@@ -4341,7 +4867,7 @@ std::string stampMarks(const std::string& before, const std::string& after,
       review_internal::formatAttributionToken(authors, {}, time);
   std::vector<std::pair<std::size_t, std::string>> inserts;
   for (const Mark& m : parse(after).marks) {
-    if (!isChangeMark(m.kind) || m.end > m.bodyEnd)
+    if (!isChangeMark(m.kind) || m.attrEnd > m.bodyEnd)
       continue;
     const std::string k = key(m);
     std::string token = fresh;
@@ -4379,22 +4905,54 @@ bool SpecReviewAnnotations::isMarkdown(
          specValueIsMarkdown(SpecReflection(*model_), path, field);
 }
 
+namespace {
+
+/* `proposed`, marks written against `base` (`current` with its release change
+ * marks accepted), carried onto `current` so that its release change marks
+ * stay as they are (SOM §11.9.3). Refused when a proposal touches one. */
+std::string keepReleaseChanges(const std::string& path,
+                               const std::optional<std::string>& field,
+                               const std::string& current,
+                               const std::string& base,
+                               const std::string& proposed) {
+  if (base == current)
+    return proposed;
+  std::optional<std::string> kept =
+      review_internal::transplantEdits(base, proposed, current);
+  if (!kept) {
+    throw SpecReviewAnnotationError(
+        "the change at " + path + (field ? " / " + *field : "") +
+        " touches a release change mark; a proposal stays a separate mark "
+        "beside it (SOM \xC2\xA7"
+        "11.9.3)");
+  }
+  return *kept;
+}
+
+} // namespace
+
 SpecMarkedChange SpecReviewAnnotations::setMarked(
     const std::string& path, const std::optional<std::string>& field,
     const std::string& text, const std::optional<std::string>& author,
     const std::optional<std::string>& at) {
+  if (changeWriter_ != nullptr) {
+    const SpecChangeMarkedText r = changeWriter_->setValue(path, field, text);
+    return {r.text, r.exact};
+  }
   checkAuthor(author);
   const std::string time = changeTime(at);
   const std::string current = getValue(*doc_, path, field);
+  const std::string base = acceptReleaseChangesText(current);
   // A Markdown value is marked in its canonical form: a reformatting is no
   // change mark (SOM §11.3, *Markdown inside a value*).
-  const bool canonical = isMarkdown(path, field);
-  const std::string from =
-      canonical ? specNormalizeValueMarkdown(current) : current;
+  const bool canonical = base == current && isMarkdown(path, field);
+  const std::string from = canonical ? specNormalizeValueMarkdown(base) : base;
   const SpecMarkedChange result = markKeepingChangeComments(
       from, canonical ? specNormalizeValueMarkdown(text) : text);
-  SpecMarkedChange stamped{stampMarks(from, result.text, author, time),
-                           result.exact};
+  SpecMarkedChange stamped{
+      keepReleaseChanges(path, field, current, base,
+                         stampMarks(from, result.text, author, time)),
+      result.exact};
   setValue(*doc_, path, field, stamped.text);
   return stamped;
 }
@@ -4403,16 +4961,23 @@ SpecMarkedChange SpecReviewAnnotations::markAgainst(
     const std::string& path, const std::optional<std::string>& field,
     const std::string& earlier, const std::optional<std::string>& author,
     const std::optional<std::string>& at) {
+  if (changeWriter_ != nullptr) {
+    const SpecChangeMarkedText r =
+        changeWriter_->markAgainst(path, field, earlier);
+    return {r.text, r.exact};
+  }
   checkAuthor(author);
   const std::string time = changeTime(at);
   const std::string current = getValue(*doc_, path, field);
-  const bool canonical = isMarkdown(path, field);
-  const std::string from =
-      canonical ? specNormalizeValueMarkdown(current) : current;
+  const std::string base = acceptReleaseChangesText(current);
+  const bool canonical = base == current && isMarkdown(path, field);
+  const std::string from = canonical ? specNormalizeValueMarkdown(base) : base;
   const SpecMarkedChange result = markChangeText(
       canonical ? specNormalizeValueMarkdown(earlier) : earlier, from);
-  SpecMarkedChange stamped{stampMarks(from, result.text, author, time),
-                           result.exact};
+  SpecMarkedChange stamped{
+      keepReleaseChanges(path, field, current, base,
+                         stampMarks(from, result.text, author, time)),
+      result.exact};
   setValue(*doc_, path, field, stamped.text);
   return stamped;
 }
@@ -4463,6 +5028,9 @@ std::vector<ReviewMark> reviewMarks(const std::string& value) {
     r.start = m.start;
     r.end = m.end;
     r.bodyEnd = m.bodyEnd;
+    r.attributionEnd = m.attrEnd;
+    r.releaseChange = m.release;
+    r.changeItems = m.changeItems;
     r.kind = m.kind;
     r.markup = value.substr(m.start, m.end - m.start);
     r.authors = m.authors;
@@ -4524,7 +5092,7 @@ std::string withAttribution(const std::string& value, const ReviewMark& m,
                             const std::vector<SpecMarkVote>& votes) {
   return value.substr(0, m.bodyEnd) +
          formatAttributionToken(authors, votes, m.changedAt) +
-         value.substr(m.end);
+         value.substr(m.attributionEnd);
 }
 
 std::vector<std::pair<std::string, std::string>>
@@ -4695,6 +5263,632 @@ formatConflictBlock(const std::string& id, const std::string& topic,
   out.push_back(">");
   out.push_back("> " + kDecisionLabel);
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// Release change marks written (SOM §11.9.3, *Release change marks*).
+// ---------------------------------------------------------------------------
+
+namespace {
+
+/* The range a mark covers in the value with every mark rejected, counted in
+ * non-whitespace characters: its start, and its end (equal for an insertion
+ * or a comment). */
+std::vector<std::pair<std::size_t, std::size_t>>
+rejectedRanges(const std::string& value, const std::vector<Mark>& marks) {
+  std::vector<std::pair<std::size_t, std::size_t>> out;
+  std::size_t n = 0;
+  std::size_t pos = 0;
+  for (const Mark& m : marks) {
+    n += nonSpaceCount(value.substr(pos, m.start - pos));
+    const std::size_t ext = nonSpaceCount(markReplacement(m, false));
+    out.emplace_back(n, n + ext);
+    n += ext;
+    pos = m.end;
+  }
+  return out;
+}
+
+/* Whether two ranges of rejectedRanges overlap: they share a character, or
+ * one is empty and lies within or at an edge of the other. */
+bool rangesOverlap(const std::pair<std::size_t, std::size_t>& a,
+                   const std::pair<std::size_t, std::size_t>& b) {
+  if (a.first == a.second)
+    return b.first <= a.first && a.first <= b.second;
+  if (b.first == b.second)
+    return a.first <= b.first && b.first <= a.second;
+  return a.first < b.second && b.first < a.second;
+}
+
+/* Where `k` non-whitespace characters of `r` (with its marks `rm`) pass. */
+std::size_t anchorPlace(const std::string& r, const std::vector<Mark>& rm,
+                        std::size_t k) {
+  if (k == 0)
+    return 0;
+  std::size_t n = 0;
+  std::size_t i = 0;
+  std::size_t mi = 0;
+  while (i < r.size()) {
+    if (mi < rm.size() && rm[mi].start == i) {
+      const Mark& m = rm[mi++];
+      n += m.kind == SpecMarkKind::Insertion ? 0 : nonSpaceCount(m.text);
+      i = m.end;
+      if (n >= k)
+        return i;
+      continue;
+    }
+    if (!isAnchorSpace(r[i]))
+      n++;
+    i++;
+    while (i < r.size() && isContinuation(r[i]))
+      i++;
+    if (n >= k)
+      return i;
+  }
+  return r.size();
+}
+
+/* The units changeMarkText keeps or marks again: the lines of `value`, a line
+ * break inside one of `marks` (from, end) or inside a fenced code block
+ * joining two lines into one unit. */
+std::vector<std::string>
+lineUnits(const std::string& value,
+          const std::vector<std::pair<std::size_t, std::size_t>>& marks) {
+  const std::vector<std::string> lines = splitLines(value);
+  const std::vector<bool> code = codeLines(lines);
+  std::vector<std::string> units;
+  std::size_t pos = 0;
+  for (std::size_t k = 0; k < lines.size(); k++) {
+    bool joins = false;
+    if (k > 0) {
+      if (code[k] && code[k - 1]) {
+        joins = true;
+      } else {
+        for (const auto& ab : marks) {
+          if (ab.first + 1 < pos && pos - 1 < ab.second) {
+            joins = true;
+            break;
+          }
+        }
+      }
+    }
+    if (joins) {
+      units.back() += "\n" + lines[k];
+    } else {
+      units.push_back(lines[k]);
+    }
+    pos += lines[k].size() + 1;
+  }
+  return units;
+}
+
+/* One segment of changeMarkByLine: units of current, new lines, kept. */
+struct LineSegment {
+  std::vector<std::size_t> raw;
+  std::vector<std::string> neu;
+  bool keep = false;
+};
+
+void putSegment(std::vector<LineSegment>& segments,
+                const std::vector<std::size_t>& raw,
+                const std::vector<std::string>& neu, bool keep) {
+  if (!segments.empty() && !segments.back().keep && !keep) {
+    LineSegment& last = segments.back();
+    last.raw.insert(last.raw.end(), raw.begin(), raw.end());
+    last.neu.insert(last.neu.end(), neu.begin(), neu.end());
+  } else {
+    segments.push_back({raw, neu, keep});
+  }
+}
+
+bool lastKept(const std::vector<LineSegment>& segments) {
+  return !segments.empty() && segments.back().keep;
+}
+
+std::vector<std::pair<std::size_t, std::size_t>>
+markRanges(const std::string& value) {
+  std::vector<std::pair<std::size_t, std::size_t>> out;
+  for (const Mark& m : parse(value).marks)
+    out.emplace_back(m.start, m.end);
+  return out;
+}
+
+SpecChangeMarkedText
+changeMarkHolding(const std::string& current, const std::string& clean,
+                  const std::vector<std::string>& changeItems,
+                  const std::optional<std::string>& author,
+                  const std::optional<std::string>& changedAt);
+
+/* changeMarkText line by line (its step 5): nullopt when `current` is one
+ * unit, or when its units marked one by one do not read back as `clean` and
+ * the round original. */
+std::optional<SpecChangeMarkedText>
+changeMarkByLine(const std::string& current, const std::string& clean,
+                 const std::vector<std::string>& changeItems,
+                 const std::optional<std::string>& author,
+                 const std::optional<std::string>& changedAt) {
+  const std::vector<std::string> units =
+      lineUnits(current, markRanges(current));
+  if (units.size() < 2)
+    return std::nullopt;
+  std::vector<std::optional<std::string>> cleans;
+  for (const std::string& u : units) {
+    const std::string c = cleanOf(u);
+    if (c.empty() && !trim(u).empty())
+      cleans.push_back(std::nullopt);
+    else
+      cleans.push_back(c);
+  }
+  std::vector<std::size_t> shown;
+  for (std::size_t k = 0; k < units.size(); k++) {
+    if (cleans[k])
+      shown.push_back(k);
+  }
+  std::vector<std::string> shownTexts;
+  for (std::size_t k : shown)
+    shownTexts.push_back(*cleans[k]);
+  if (joinLines(shownTexts) != cleanOf(current))
+    return std::nullopt;
+  const std::vector<std::string> target = lineUnits(clean, {});
+  std::vector<Tok> a, b;
+  for (const std::string& t : shownTexts)
+    a.push_back({t, false});
+  for (const std::string& t : target)
+    b.push_back({t, false});
+  const std::vector<DiffOp> ops = diffTokens(a, b);
+  std::vector<LineSegment> segments;
+  std::size_t next = 0, s = 0, t = 0;
+  for (const DiffOp& op : ops) {
+    if (op.kind == 2) {
+      putSegment(segments, {}, {target[t++]}, false);
+      continue;
+    }
+    const std::size_t k = shown[s++];
+    std::vector<std::size_t> gone;
+    for (std::size_t q = next; q < k; q++)
+      gone.push_back(q);
+    next = k + 1;
+    if (op.kind == 0) {
+      if (!gone.empty())
+        putSegment(segments, gone, {}, lastKept(segments));
+      putSegment(segments, {k}, {}, true);
+      t++;
+    } else {
+      std::vector<std::size_t> run = gone;
+      run.push_back(k);
+      putSegment(segments, run, {}, false);
+    }
+  }
+  if (next < units.size()) {
+    std::vector<std::size_t> rest;
+    for (std::size_t q = next; q < units.size(); q++)
+      rest.push_back(q);
+    putSegment(segments, rest, {}, lastKept(segments));
+  }
+  bool anyMarked = false;
+  for (const LineSegment& g : segments)
+    anyMarked = anyMarked || !g.keep;
+  if (!anyMarked)
+    return std::nullopt;
+  std::vector<std::string> out;
+  bool exact = true;
+  for (const LineSegment& g : segments) {
+    std::vector<std::string> rawLines;
+    for (std::size_t k : g.raw)
+      rawLines.push_back(units[k]);
+    const std::string run = joinLines(rawLines);
+    if (g.keep) {
+      out.push_back(run);
+      continue;
+    }
+    const SpecChangeMarkedText r = changeMarkHolding(
+        run, joinLines(g.neu), changeItems, author, changedAt);
+    if (r.refused())
+      return SpecChangeMarkedText{current, r.exact, false, r.refusedMark};
+    exact = exact && r.exact;
+    if (r.text.empty() && g.neu.empty())
+      continue;
+    out.push_back(r.text);
+  }
+  const std::string text = joinLines(out);
+  if (cleanOf(text) != clean ||
+      applyInlineMarksText(text, false) != applyInlineMarksText(current, false))
+    return std::nullopt;
+  return SpecChangeMarkedText{text, exact, text != current, std::nullopt};
+}
+
+/* How often `p` occurs in `text` (non-overlapping). */
+std::size_t occurrences(const std::string& text, const std::string& p) {
+  std::size_t n = 0;
+  for (std::size_t at = text.find(p); at != std::string::npos;
+       at = text.find(p, at + p.size()))
+    n++;
+  return n;
+}
+
+/* The placeholder a held release change mark `i` stands for: private-use
+ * characters (U+E000, the number, U+E001). */
+std::string holdToken(std::size_t i) {
+  return "\xEE\x80\x80" + std::to_string(i) + "\xEE\x80\x81";
+}
+
+struct HeldMarks {
+  std::string current;
+  std::string clean;
+  std::vector<std::string> markups;
+};
+
+/* `current` with the marks `ks` of `c` standing for their placeholders. */
+std::string withHolds(const std::string& current, const Parsed& c,
+                      const std::vector<std::size_t>& ks) {
+  std::string out = current;
+  for (std::size_t i = ks.size(); i-- > 0;) {
+    const Mark& m = c.marks[ks[i]];
+    out = out.substr(0, m.start) + holdToken(i) + out.substr(m.end);
+  }
+  return out;
+}
+
+/* The byte length of the UTF-8 character starting with `c`. */
+std::size_t charLength(char c) {
+  const unsigned char u = static_cast<unsigned char>(c);
+  return u < 0x80 ? 1 : (u >> 5) == 6 ? 2 : (u >> 4) == 14 ? 3 : (u >> 3) == 30 ? 4 : 1;
+}
+
+/* The characters of `s` (UTF-8), each as its bytes. */
+std::vector<std::string> charsOf(const std::string& s) {
+  std::vector<std::string> out;
+  for (std::size_t i = 0; i < s.size();) {
+    std::size_t n = std::min(charLength(s[i]), s.size() - i);
+    out.push_back(s.substr(i, n));
+    i += n;
+  }
+  return out;
+}
+
+/* For each byte of `a`, its index in `b` when the character diff keeps it,
+ * else -1 (the shared start and end matched first). */
+std::vector<long long> keptCharacters(const std::string& a,
+                                      const std::string& b) {
+  std::vector<long long> out(a.size(), -1);
+  const std::vector<std::string> ca = charsOf(a), cb = charsOf(b);
+  // Byte offsets of every character.
+  std::vector<std::size_t> oa, ob;
+  for (std::size_t i = 0, off = 0; i < ca.size(); off += ca[i].size(), i++)
+    oa.push_back(off);
+  for (std::size_t i = 0, off = 0; i < cb.size(); off += cb[i].size(), i++)
+    ob.push_back(off);
+  auto keep = [&](std::size_t i, std::size_t j) {
+    for (std::size_t q = 0; q < ca[i].size(); q++)
+      out[oa[i] + q] = static_cast<long long>(ob[j] + q);
+  };
+  std::size_t head = 0;
+  while (head < ca.size() && head < cb.size() && ca[head] == cb[head]) {
+    keep(head, head);
+    head++;
+  }
+  std::size_t tail = 0;
+  while (tail < ca.size() - head && tail < cb.size() - head &&
+         ca[ca.size() - 1 - tail] == cb[cb.size() - 1 - tail]) {
+    keep(ca.size() - 1 - tail, cb.size() - 1 - tail);
+    tail++;
+  }
+  std::vector<Tok> ta, tb;
+  for (std::size_t q = head; q < ca.size() - tail; q++)
+    ta.push_back({ca[q], false});
+  for (std::size_t q = head; q < cb.size() - tail; q++)
+    tb.push_back({cb[q], false});
+  std::size_t i = head, j = head;
+  for (const DiffOp& op : diffTokens(ta, tb)) {
+    if (op.kind == 0) {
+      keep(i++, j++);
+    } else if (op.kind == 1) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  return out;
+}
+
+/* `current` and `clean` with the release change marks the edit leaves alone
+ * replaced by their placeholders, and those marks as written, in order;
+ * nullopt when there is none. A mark carrying a change comment is not held. */
+std::optional<HeldMarks> heldReleaseMarks(const std::string& current,
+                                          const std::string& clean) {
+  const Parsed c = parse(current);
+  if (current.find("\xEE\x80\x80") != std::string::npos ||
+      clean.find("\xEE\x80\x80") != std::string::npos)
+    return std::nullopt;
+  std::vector<std::size_t> candidates;
+  for (std::size_t k = 0; k < c.marks.size(); k++) {
+    if (!c.marks[k].release)
+      continue;
+    bool commented = false;
+    for (const Mark& m : c.marks) {
+      if (m.quote && m.changeIndex && *m.changeIndex == k) {
+        commented = true;
+        break;
+      }
+    }
+    if (!commented)
+      candidates.push_back(k);
+  }
+  if (candidates.empty())
+    return std::nullopt;
+  const std::string release = cleanOf(current);
+  std::vector<std::optional<std::pair<std::size_t, std::size_t>>> spans;
+  for (std::size_t k : candidates) {
+    const std::string one = cleanOf(withHolds(current, c, {k}));
+    const std::string p = holdToken(0);
+    const std::size_t at = one.find(p);
+    bool fits = false;
+    std::string before, after;
+    if (at != std::string::npos) {
+      before = one.substr(0, at);
+      after = one.substr(at + p.size());
+      fits = before.size() + after.size() <= release.size() &&
+             release.compare(0, before.size(), before) == 0 &&
+             release.compare(release.size() - after.size(), after.size(),
+                             after) == 0;
+    }
+    if (fits)
+      spans.push_back(
+          std::make_pair(before.size(), release.size() - after.size()));
+    else
+      spans.push_back(std::nullopt);
+  }
+  const std::vector<long long> at = keptCharacters(release, clean);
+  std::vector<std::size_t> kept;
+  std::vector<std::pair<std::size_t, std::size_t>> cleanSpans;
+  for (std::size_t i = 0; i < candidates.size(); i++) {
+    if (!spans[i])
+      continue;
+    const std::size_t from = spans[i]->first, to = spans[i]->second;
+    if (from == to)
+      continue;
+    const long long first = at[from];
+    bool whole = first >= 0;
+    for (std::size_t q = from; whole && q < to; q++)
+      whole = at[q] == first + static_cast<long long>(q - from);
+    if (!whole)
+      continue;
+    kept.push_back(candidates[i]);
+    cleanSpans.emplace_back(static_cast<std::size_t>(first),
+                            static_cast<std::size_t>(first) + (to - from));
+  }
+  if (kept.empty())
+    return std::nullopt;
+  std::string cln = clean;
+  for (std::size_t i = kept.size(); i-- > 0;) {
+    const auto& sp = cleanSpans[i];
+    cln = cln.substr(0, sp.first) + holdToken(i) + cln.substr(sp.second);
+  }
+  std::vector<std::string> markups;
+  for (std::size_t k : kept)
+    markups.push_back(current.substr(c.marks[k].start,
+                                     c.marks[k].end - c.marks[k].start));
+  return HeldMarks{withHolds(current, c, kept), cln, markups};
+}
+
+/* Whether the comment mark `m` is a change comment attached to a release
+ * change mark. */
+bool travels(const Parsed& c, const Mark& m) {
+  return m.quote && m.changeIndex && c.marks[*m.changeIndex].release;
+}
+
+/* changeMarkText for the whole value (its steps 2–4), `clean` the writer's
+ * text read clean. */
+SpecChangeMarkedText
+changeMarkValue(const std::string& current, const std::string& clean,
+                const std::vector<std::string>& changeItems,
+                const std::optional<std::string>& author,
+                const std::optional<std::string>& changedAt) {
+  const Parsed c = parse(current);
+  std::vector<const Mark*> reviewMarks;
+  for (const Mark& m : c.marks) {
+    if (!m.release && !travels(c, m))
+      reviewMarks.push_back(&m);
+  }
+  std::string withProposals = current;
+  for (std::size_t k = c.marks.size(); k-- > 0;) {
+    const Mark& m = c.marks[k];
+    if (m.release) {
+      withProposals =
+          replaceMark(withProposals, m, markReplacement(m, false), false);
+    } else if (travels(c, m)) {
+      withProposals = replaceMark(withProposals, m, "");
+    }
+  }
+  const std::string original = applyInlineMarksText(withProposals, false);
+  const SpecMarkedChange marked = markChangeText(original, clean);
+  std::vector<const Mark*> released;
+  const auto oldRanges = rejectedRanges(current, c.marks);
+  std::vector<std::pair<std::size_t, std::size_t>> releasedRanges;
+  for (std::size_t k = 0; k < c.marks.size(); k++) {
+    if (c.marks[k].release) {
+      released.push_back(&c.marks[k]);
+      releasedRanges.push_back(oldRanges[k]);
+    }
+  }
+  const std::vector<Mark> newMarks = parse(marked.text).marks;
+  const auto newRanges = rejectedRanges(marked.text, newMarks);
+  std::vector<bool> used(released.size(), false);
+  std::vector<long long> wentTo(released.size(), -1);
+  std::vector<std::string> authors;
+  if (author)
+    authors.push_back(*author);
+  const std::string fresh =
+      review_internal::formatAttributionToken(authors, {}, changedAt);
+  struct Insert {
+    std::size_t at;
+    std::size_t order;
+    std::string text;
+  };
+  std::vector<Insert> all;
+  for (std::size_t j = 0; j < newMarks.size(); j++) {
+    const Mark& m = newMarks[j];
+    if (!isChangeMark(m.kind))
+      continue;
+    std::optional<std::string> token;
+    for (std::size_t i = 0; i < released.size(); i++) {
+      const Mark& r = *released[i];
+      if (used[i] || r.kind != m.kind ||
+          releasedRanges[i].first != newRanges[j].first ||
+          markReplacement(r, false) != markReplacement(m, false) ||
+          markReplacement(r, true) != markReplacement(m, true))
+        continue;
+      used[i] = true;
+      wentTo[i] = static_cast<long long>(j);
+      token = current.substr(r.bodyEnd, r.end - r.bodyEnd);
+      break;
+    }
+    if (!token) {
+      std::vector<std::string> items;
+      for (std::size_t i = 0; i < released.size(); i++) {
+        if (!rangesOverlap(releasedRanges[i], newRanges[j]))
+          continue;
+        if (wentTo[i] < 0)
+          wentTo[i] = static_cast<long long>(j);
+        for (const std::string& item : released[i]->changeItems) {
+          if (std::find(items.begin(), items.end(), item) == items.end())
+            items.push_back(item);
+        }
+      }
+      for (const std::string& item : changeItems) {
+        if (std::find(items.begin(), items.end(), item) == items.end())
+          items.push_back(item);
+      }
+      token = fresh + formatChangeToken(items);
+    }
+    all.push_back({m.bodyEnd, 0, *token});
+  }
+  std::size_t order = 1;
+  for (std::size_t k = 0; k < c.marks.size(); k++) {
+    const Mark& m = c.marks[k];
+    if (!travels(c, m))
+      continue;
+    const Mark* target = &c.marks[*m.changeIndex];
+    std::size_t i = 0;
+    while (i < released.size() && released[i] != target)
+      i++;
+    const std::string markup = current.substr(m.start, m.end - m.start);
+    const long long j = wentTo[i];
+    const std::size_t at =
+        j >= 0 ? newMarks[static_cast<std::size_t>(j)].bodyEnd
+               : anchorPlace(marked.text, newMarks, releasedRanges[i].second);
+    all.push_back({at, order++, markup});
+  }
+  std::stable_sort(all.begin(), all.end(), [](const Insert& x, const Insert& y) {
+    if (x.at != y.at)
+      return x.at < y.at;
+    return x.order < y.order;
+  });
+  std::string out = marked.text;
+  for (std::size_t k = all.size(); k-- > 0;) {
+    out = out.substr(0, all[k].at) + all[k].text + out.substr(all[k].at);
+  }
+  if (!reviewMarks.empty()) {
+    std::optional<std::string> kept =
+        review_internal::transplantEdits(original, out, withProposals);
+    if (!kept) {
+      for (const Mark* r : reviewMarks) {
+        const std::size_t rs = r->start;
+        const std::string alone =
+            decideWhere(current, [rs](const Mark& m) -> std::optional<bool> {
+              if (m.release)
+                return false;
+              if (m.start == rs)
+                return std::nullopt;
+              return false;
+            });
+        if (!review_internal::transplantEdits(original, out, alone)) {
+          return SpecChangeMarkedText{
+              current, marked.exact, false,
+              current.substr(r->start, r->end - r->start)};
+        }
+      }
+      const Mark* r0 = reviewMarks.front();
+      return SpecChangeMarkedText{
+          current, marked.exact, false,
+          current.substr(r0->start, r0->end - r0->start)};
+    }
+    out = *kept;
+  }
+  return SpecChangeMarkedText{out, marked.exact, out != current, std::nullopt};
+}
+
+SpecChangeMarkedText
+changeMarkHolding(const std::string& current, const std::string& clean,
+                  const std::vector<std::string>& changeItems,
+                  const std::optional<std::string>& author,
+                  const std::optional<std::string>& changedAt) {
+  std::optional<HeldMarks> held = heldReleaseMarks(current, clean);
+  if (held) {
+    const SpecChangeMarkedText r =
+        changeMarkValue(held->current, held->clean, changeItems, author,
+                        changedAt);
+    if (!r.refused()) {
+      std::string text = r.text;
+      bool whole = true;
+      for (std::size_t i = 0; i < held->markups.size(); i++) {
+        const std::string p = holdToken(i);
+        if (occurrences(text, p) != 1) {
+          whole = false;
+          break;
+        }
+        const std::size_t at = text.find(p);
+        text = text.substr(0, at) + held->markups[i] +
+               text.substr(at + p.size());
+      }
+      if (whole) {
+        const std::vector<Mark> marks = parse(text).marks;
+        bool all = true;
+        for (const std::string& u : held->markups) {
+          bool found = false;
+          for (const Mark& m : marks) {
+            if (text.compare(m.start, m.end - m.start, u) == 0 &&
+                m.end - m.start == u.size()) {
+              found = true;
+              break;
+            }
+          }
+          all = all && found;
+        }
+        if (all && cleanOf(text) == clean &&
+            applyInlineMarksText(text, false) ==
+                applyInlineMarksText(current, false))
+          return SpecChangeMarkedText{text, r.exact, text != current,
+                                      std::nullopt};
+      }
+    }
+  }
+  return changeMarkValue(current, clean, changeItems, author, changedAt);
+}
+
+} // namespace
+
+SpecChangeMarkedText changeMarkText(const std::string& current,
+                                    const std::string& text,
+                                    const std::vector<std::string>& changeItems,
+                                    const std::optional<std::string>& author,
+                                    const std::optional<std::string>& changedAt,
+                                    bool canonical) {
+  if (text == current)
+    return SpecChangeMarkedText{current, true, false, std::nullopt};
+  if (canonical) {
+    const std::string clean = specNormalizeValueMarkdown(cleanOf(text));
+    const std::string release = cleanOf(current);
+    if (clean == specNormalizeValueMarkdown(release))
+      return SpecChangeMarkedText{current, true, false, std::nullopt};
+  }
+  const std::string clean = cleanOf(text);
+  if (clean == cleanOf(current))
+    return SpecChangeMarkedText{current, true, false, std::nullopt};
+  if (std::optional<SpecChangeMarkedText> byLine =
+          changeMarkByLine(current, clean, changeItems, author, changedAt))
+    return *byLine;
+  return changeMarkHolding(current, clean, changeItems, author, changedAt);
 }
 
 } // namespace som

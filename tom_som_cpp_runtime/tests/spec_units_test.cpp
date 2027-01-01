@@ -424,7 +424,7 @@ void testYaml() {
     som::SpecYamlContents out;
     check("yaml.promotion.unknownKey",
           !som::decodeYaml(yaml, *g_tree, &out, &err) &&
-              contains(err, "`headline`/`codeSpec`/`units`/`content`"),
+              contains(err, "`headline`/`codeSpec`/`units`/`changes`/`content`"),
           err);
   }
 }

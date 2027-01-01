@@ -10,6 +10,7 @@
 #ifndef SPEC_VALIDATOR_HPP
 #define SPEC_VALIDATOR_HPP
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -17,6 +18,8 @@
 #include "spec_model.hpp"
 
 namespace som {
+
+class SpecSchemaResolver;
 
 inline constexpr const char* kSpecValidationCodeDanglingPath = "danglingPath";
 inline constexpr const char* kSpecValidationCodeKindMismatch = "kindMismatch";
@@ -112,6 +115,28 @@ inline constexpr const char* kSpecValidationCodeUnitAreaMalformed =
  * `markdown`). */
 inline constexpr const char* kSpecValidationCodeUnitEmitterUnknown =
     "unitEmitterUnknown";
+/* A section's heading change ids (SOM §11.2 `changes`, the YAML `changes:`
+ * key of SOM §12.3) are not a list of change items — an empty item, an item
+ * with a space, an item that is neither `CHI-ITEM-<n>` nor
+ * `<version>:CHI-ITEM-<n>` — or name one item twice (SOM §11.9.5). That each
+ * names an item of the release is the `PRM`'s check (releaseChecks,
+ * `prmUnnamedChange`). */
+inline constexpr const char* kSpecValidationCodeChangesMalformed =
+    "changesMalformed";
+/* A change-item token `{#…}` (SOM §11.9.3, a release change mark) with no
+ * insert, delete or substitute mark — and its attribution token — directly
+ * before it (SOM §11.9.5). Only a token naming a change item is read as one:
+ * `{#n1}` is the reading notation's id attribute. */
+inline constexpr const char* kSpecValidationCodeChangeTokenWithoutMark =
+    "changeTokenWithoutMark";
+/* A change-item token that does not read as a comma-separated list of items:
+ * empty, an empty item, or a space (SOM §11.9.5). */
+inline constexpr const char* kSpecValidationCodeChangeTokenMalformed =
+    "changeTokenMalformed";
+/* An item of a change-item token that is neither `CHI-ITEM-<n>` nor
+ * `<version>:CHI-ITEM-<n>` (SOM §11.9.5). */
+inline constexpr const char* kSpecValidationCodeChangeItemInvalid =
+    "changeItemInvalid";
 
 /* Every kSpecValidationCode* above, in declaration order — the enumerable
  * vocabulary Dart has from its enum, as kDocSpecsAllRules is for the §14
@@ -183,6 +208,38 @@ inline constexpr const char* kSpecValidationCodeLinkValuePending =
  * be marked exactly (a difference inside fenced code, SOM §11.9.3); it is left
  * as it was, for the agent. */
 inline constexpr const char* kSpecValidationCodeUnmarkable = "unmarkable";
+
+/* Embedded content (SOM §11.3 rule 7, phase 11): an embedded member's YAML
+ * parsed and checked against its schema as DocSpecs checks it
+ * (checkEmbeddedStored). The finding's `line` is the line in the stored YAML
+ * text. */
+
+/* The member holds no value, or (rendition text kept from a Markdown section)
+ * text that is not one fenced `yaml` block. */
+inline constexpr const char* kSpecValidationCodeEmbeddedMissing =
+    "embeddedMissing";
+/* The YAML does not parse, or a map key is not a string. */
+inline constexpr const char* kSpecValidationCodeEmbeddedParse = "embeddedParse";
+/* One schema error, with its JSON path (`$[1].provider: …`); also a top level
+ * that does not fit the member's `shape`. */
+inline constexpr const char* kSpecValidationCodeEmbeddedSchema =
+    "embeddedSchema";
+/* A `shape: list` value with an `itemKey`: an entry without the key, or a key
+ * value that repeats (reported at the repeat). */
+inline constexpr const char* kSpecValidationCodeEmbeddedDuplicateKey =
+    "embeddedDuplicateKey";
+/* The schema the member names is neither a readable path nor a known `$id`,
+ * or a schema it `$ref`s is not found. The rest still validates. */
+inline constexpr const char* kSpecValidationCodeEmbeddedSchemaNotFound =
+    "embeddedSchemaNotFound";
+/* The schema uses a keyword the runtime's checker does not support; the rest
+ * of the schema is still checked. */
+inline constexpr const char* kSpecValidationCodeEmbeddedSchemaUnsupported =
+    "embeddedSchemaUnsupported";
+/* A warning, the one of validateDocument (SpecValidationError::isWarning):
+ * the YAML holds comments, which the canonical writing drops. */
+inline constexpr const char* kSpecValidationCodeEmbeddedComments =
+    "embeddedComments";
 /* A value's prose names a section that does not exist (phase 12): a
  * same-document reference `[ID]`, or a bare section id of a registry the
  * document reaches (`INEN-INTE-UC-12`), that names no section of the
@@ -231,6 +288,10 @@ inline constexpr const char* kSpecValidationAllCodes[] = {
     kSpecValidationCodeUnitBuildsNothing,
     kSpecValidationCodeUnitAreaMalformed,
     kSpecValidationCodeUnitEmitterUnknown,
+    kSpecValidationCodeChangesMalformed,
+    kSpecValidationCodeChangeTokenWithoutMark,
+    kSpecValidationCodeChangeTokenMalformed,
+    kSpecValidationCodeChangeItemInvalid,
     kSpecValidationCodeDerivedLookupMiss,
     kSpecValidationCodeDerivedValueUnbacked,
     kSpecValidationCodeDerivedItemMissing,
@@ -245,6 +306,13 @@ inline constexpr const char* kSpecValidationAllCodes[] = {
     kSpecValidationCodeSameAsMismatch,
     kSpecValidationCodeLinkValuePending,
     kSpecValidationCodeUnmarkable,
+    kSpecValidationCodeEmbeddedMissing,
+    kSpecValidationCodeEmbeddedParse,
+    kSpecValidationCodeEmbeddedSchema,
+    kSpecValidationCodeEmbeddedDuplicateKey,
+    kSpecValidationCodeEmbeddedSchemaNotFound,
+    kSpecValidationCodeEmbeddedSchemaUnsupported,
+    kSpecValidationCodeEmbeddedComments,
     kSpecValidationCodeDanglingProseReference,
     kSpecValidationCodeUseCaseStepNumbering,
     kSpecValidationCodeExtensionLabelMismatch,
@@ -258,9 +326,22 @@ inline constexpr const char* kSpecValidationAllCodes[] = {
 int specValidationCodeIndex(const std::string& code);
 
 struct SpecValidationError {
+  SpecValidationError() = default;
+  SpecValidationError(std::string path, std::string code, std::string message,
+                      std::optional<int> line = std::nullopt)
+      : path(std::move(path)), code(std::move(code)),
+        message(std::move(message)), line(line) {}
+
   std::string path;
   std::string code; // one of kSpecValidationCode*
   std::string message;
+  /* The line in the stored YAML text of an embedded member's finding (phase
+   * 11); std::nullopt otherwise. */
+  std::optional<int> line;
+
+  /* Whether the finding is a warning rather than an error: only
+   * `embeddedComments` is. A warning does not make a document invalid. */
+  bool isWarning() const { return code == kSpecValidationCodeEmbeddedComments; }
 };
 
 /* Validates `doc` against `model`, returning problems in stable order: content
@@ -273,9 +354,22 @@ struct SpecValidationError {
  * (phase 13: `useCaseStepNumbering`, `extensionLabelMismatch`,
  * `extensionTargetForeign`, `resumeStepMissing`), then the review annotations
  * (SOM §11.9.5, `validateReviewAnnotations`); each group sorted by path. An
- * empty list means the document is valid. */
+ * empty list means the document is valid. The embedded members are checked as
+ * phase 11 (against the bundled schema copies), and the heading change ids
+ * (`changesMalformed`) last. */
 std::vector<SpecValidationError> validateDocument(const SpecModel& model,
                                                   const SpecDocument& doc);
+
+/* validateDocument with the JSON Schemas of embedded members (SOM §11.3 rule
+ * 7) found by `schemas` (null: the copies bundled with the runtime). A
+ * document holding release change marks (SOM §11.9.3) is checked as the
+ * release has it so far (its release view, the marks read accepted); the
+ * embedded members, the review annotations and the heading change ids stay on
+ * the document as stored. A document whose findings are all warnings
+ * (SpecValidationError::isWarning) is valid. */
+std::vector<SpecValidationError>
+validateDocument(const SpecModel& model, const SpecDocument& doc,
+                 const SpecSchemaResolver* schemas);
 
 /* One derived number specDerivedNumbers computes: the value the form field
  * `field` of the form at `path` should hold. */

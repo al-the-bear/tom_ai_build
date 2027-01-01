@@ -21,12 +21,13 @@ enum Store {
   kHeadlines,
   kCodeSpecs,
   kUnits,
+  kChanges,
   kStoreCount
 };
 
 /* The fixed order overlaps are reported in. */
 const std::array<const char*, kStoreCount> kStoreNames = {
-    "content", "forms", "lists", "headlines", "codeSpecs", "units"};
+    "content", "forms", "lists", "headlines", "codeSpecs", "units", "changes"};
 
 /* Records `name` as a writer of `place`; true when it is the first. */
 bool addWriter(Writers& writers, Place place, const std::string& name) {
@@ -74,6 +75,11 @@ assembleSpecDocuments(const SpecAssemblyFragments& fragments) {
     mergePathStore(writers[kHeadlines], merged.headlines, json.headlines, name);
     mergePathStore(writers[kCodeSpecs], merged.codeSpecs, json.codeSpecs, name);
     mergePathStore(writers[kUnits], merged.units, json.units, name);
+    for (const auto& kv : json.changes) {
+      if (addWriter(writers[kChanges], Place(kv.first, std::nullopt), name)) {
+        merged.changes[kv.first] = kv.second;
+      }
+    }
     for (const auto& [path, fields] : json.forms) {
       auto& target = merged.forms[path];
       for (const auto& [field, value] : fields) {

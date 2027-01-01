@@ -231,7 +231,9 @@ void testExpandAndIds() {
                    1;
   check("codeIndex.last",
         som::specValidationCodeIndex(som::kSpecValidationCodeUnmarkable) ==
-                last - 5 &&
+                last - 12 &&
+            som::specValidationCodeIndex(
+                som::kSpecValidationCodeEmbeddedComments) == last - 5 &&
             som::specValidationCodeIndex(
                 som::kSpecValidationCodeDanglingProseReference) == last - 4 &&
             som::specValidationCodeIndex(

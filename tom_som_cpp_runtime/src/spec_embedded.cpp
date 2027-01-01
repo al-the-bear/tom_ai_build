@@ -15,6 +15,9 @@
 
 #include "som_util.hpp"
 #include "spec_document_yaml.hpp"
+#include "spec_embedded_internal.hpp"
+#include "spec_meta.hpp"
+#include "spec_model.hpp"
 
 namespace som {
 
@@ -31,14 +34,8 @@ std::string trimWs(const std::string& s) {
 
 bool isWs(char c) { return c == ' ' || c == '\t'; }
 
-/* `'$v'` of a typed YAML value: a string as itself, else its canonical text. */
-std::string interpolate(const JsonRef& v) {
-  if (v == nullptr)
-    return "null";
-  if (v->type == JsonType::Str)
-    return v->str;
-  return specYamlReviewScalar(*v);
-}
+/* `'$v'` of a typed YAML value, as Dart's string interpolation prints it. */
+std::string interpolate(const JsonRef& v) { return embeddedKeyString(v); }
 
 /* ===========================================================================
  * The YAML reader
@@ -50,19 +47,8 @@ struct YamlReadError {
   int line;
 };
 
-struct YNode;
-using YNodeP = std::shared_ptr<YNode>;
-
-/* One node as read: a scalar (typed), a mapping or a sequence, with its line
- * and, for a scalar or a flow collection, its source text. */
-struct YNode {
-  enum class Kind { Scalar, Map, Seq } kind = Kind::Scalar;
-  int line = 1;
-  JsonPtr scalar;
-  std::string source;
-  std::vector<std::pair<YNodeP, YNodeP>> entries;
-  std::vector<YNodeP> items;
-};
+using detail::YNode;
+using detail::YNodeP;
 
 /* The context a block node stands in. */
 enum class Ctx { Top, MapValue, SeqItem };
@@ -1600,6 +1586,124 @@ std::vector<SpecEmbeddedFinding> checkEmbeddedValue(
     findings.push_back(SpecEmbeddedFinding{
         kSpecEmbeddedSchema, e.path + ": " + e.message, line(e.pointer)});
   return findings;
+}
+
+
+/* ===========================================================================
+ * The full reader, for the codec
+ * ========================================================================= */
+
+namespace detail {
+
+YNodeP readFullYaml(const std::string& text) {
+  try {
+    Reader reader(text);
+    return reader.document();
+  } catch (const YamlReadError& e) {
+    throw std::runtime_error(e.message + " (line " + std::to_string(e.line) +
+                             ")");
+  }
+}
+
+JsonPtr embeddedValueOfYamlNode(const YNodeP& node) {
+  if (node->kind == YNode::Kind::Map) {
+    auto obj = std::make_shared<Json>(JsonType::Object);
+    for (const auto& e : node->entries) {
+      if (e.first->kind != YNode::Kind::Scalar ||
+          e.first->scalar->type != JsonType::Str)
+        throw std::invalid_argument("a map key is not a string");
+      obj->object.emplace_back(e.first->scalar->str,
+                               embeddedValueOfYamlNode(e.second));
+    }
+    return obj;
+  }
+  if (node->kind == YNode::Kind::Seq) {
+    auto arr = std::make_shared<Json>(JsonType::Array);
+    for (const auto& item : node->items)
+      arr->array.push_back(embeddedValueOfYamlNode(item));
+    return arr;
+  }
+  return node->scalar;
+}
+
+} // namespace detail
+
+/* ===========================================================================
+ * The definition of a model member
+ * ========================================================================= */
+
+namespace {
+
+std::string nonEmptyArgument(const SpecAnnotation* annotation,
+                             const std::string& name) {
+  if (annotation == nullptr)
+    return "";
+  const std::string* v = jsonAsStr(annotation->argument(name));
+  return v == nullptr ? "" : *v;
+}
+
+} // namespace
+
+std::optional<SpecEmbeddedContent>
+SpecEmbeddedContent::ofField(const SpecField* field) {
+  if (field == nullptr)
+    return std::nullopt;
+  std::vector<const SpecAnnotation*> all = field->annotationsNamed("ContentType");
+  const SpecAnnotation* annotation = all.empty() ? nullptr : all.front();
+  std::string type = field->contentType;
+  if (type.empty())
+    type = nonEmptyArgument(annotation, "type");
+  if (type != "Embedded")
+    return std::nullopt;
+  SpecEmbeddedContent c;
+  c.mediaType = nonEmptyArgument(annotation, "mediaType");
+  c.schema = nonEmptyArgument(annotation, "schema");
+  std::string shape = nonEmptyArgument(annotation, "shape");
+  c.shape = shape.empty() ? "value" : shape;
+  c.itemKey = nonEmptyArgument(annotation, "itemKey");
+  return c;
+}
+
+std::optional<SpecEmbeddedContent>
+SpecEmbeddedContent::ofMeta(const std::optional<SomContentTypeMeta>& meta) {
+  if (!meta || !meta->isEmbedded())
+    return std::nullopt;
+  SpecEmbeddedContent c;
+  c.mediaType = meta->mediaType.value_or("");
+  c.schema = meta->schema.value_or("");
+  c.shape = meta->shape.value_or("value");
+  if (c.shape.empty())
+    c.shape = "value";
+  c.itemKey = meta->itemKey.value_or("");
+  return c;
+}
+
+std::vector<SpecEmbeddedFinding>
+checkEmbeddedStored(const std::string& text, const SpecEmbeddedContent& content,
+                    const SpecSchemaResolver& resolver,
+                    const std::string& sectionId) {
+  if (trimWs(text).empty())
+    return {SpecEmbeddedFinding{kSpecEmbeddedMissing,
+                                "the member holds no value", std::nullopt}};
+  if (isEmbeddedRenditionText(text)) {
+    std::vector<std::string> lines;
+    std::size_t from = 0;
+    for (;;) {
+      std::size_t nl = text.find('\n', from);
+      lines.push_back(text.substr(
+          from, nl == std::string::npos ? std::string::npos : nl - from));
+      if (nl == std::string::npos)
+        break;
+      from = nl + 1;
+    }
+    SpecEmbeddedBlock block = findEmbeddedYamlBlock(lines);
+    if (!block.ok())
+      return {SpecEmbeddedFinding{kSpecEmbeddedMissing, block.problem,
+                                  std::nullopt}};
+    return checkEmbeddedYaml(block.content, content, resolver, sectionId,
+                             block.contentLine);
+  }
+  return checkEmbeddedYaml(text, content, resolver, sectionId, 1);
 }
 
 } // namespace som

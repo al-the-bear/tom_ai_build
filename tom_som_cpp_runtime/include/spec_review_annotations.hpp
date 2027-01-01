@@ -38,6 +38,8 @@
 
 namespace som {
 
+class SpecChangeWriter; // fwd (spec_change_marks.hpp)
+
 /* The kinds of annotation (SOM §11.9): the three of §11.9.1–11.9.3 and the
  * conflict block a team review adds (§11.9.8). */
 enum class SpecReviewAnnotationKind {
@@ -221,6 +223,12 @@ struct SpecReviewAnnotation {
   /* When a question's team answer was last changed (SOM §11.9.10): the time
    * in `**Answer (<time>):**`, or nullopt. */
   std::optional<std::string> answerChangedAt;
+  /* Whether a mark is a release change mark (SOM §11.9.3): an insert, delete
+   * or substitute mark followed by a change-item token. Its `kind` is then
+   * written `change` in the JSON form. */
+  bool releaseChange = false;
+  /* A release change mark's change items, as its token names them. */
+  std::vector<std::string> changeItems;
 
   /* Whether a question is still open (no team answer written), or a conflict
    * (no decision written). */
@@ -351,6 +359,11 @@ struct SpecMarkEntry {
   std::optional<std::string> changeId;
   /* When the mark was last changed (SOM §11.9.10), or nullopt. */
   std::optional<std::string> changedAt;
+  /* Whether the mark is a release change mark (SOM §11.9.3): never decided in
+   * a review. */
+  bool releaseChange = false;
+  /* A release change mark's change items, as its token names them. */
+  std::vector<std::string> changeItems;
 
   /* The canonical JSON form the conformance corpus pins; `team` adds
    * `authors` and `votes`. `quotedChange`, `commentId`, `changeId` and
@@ -395,6 +408,32 @@ struct SpecConflictOutcome {
   std::string toJson() const;
 };
 
+/* A value a mark operation did not write: the document's embedded binding
+ * refused it (SpecDocument::embeddedBinding); its marks stay undecided. */
+struct SpecMarkRefusal {
+  std::string path;    // the value's document path
+  std::string code;    // the SpecEmbeddedException code of the refused write
+  std::string message; // the refused write's message
+
+  /* `{path, code, message}`. */
+  std::string toJson() const;
+};
+
+/* A mark a decision left as it is: a release change mark (SOM §11.9.3). */
+struct SpecMarkSkip {
+  std::string id; // the mark's `M-<n>` id
+  std::string path;
+  std::optional<std::string> field;
+  std::size_t line = 0;
+  SpecMarkKind markKind = SpecMarkKind::Insertion;
+  std::vector<std::string> changeItems; // the change items its token names
+  std::string markup;                   // the mark as written, tokens included
+  std::string reason = "changeMark";    // why it was left
+
+  /* `{id, path, field, line, markKind, changeItems, markup, reason}`. */
+  std::string toJson() const;
+};
+
 /* The report of a mark operation, for the decision log. */
 struct SpecMarkReport {
   std::vector<SpecMarkOutcome> applied; // what was done, in document order
@@ -402,9 +441,45 @@ struct SpecMarkReport {
   /* The conflicts `removeAllAnnotations` applied, in document order; nullopt
    * for the mark operations, which do not touch conflicts. */
   std::optional<std::vector<SpecConflictOutcome>> conflicts;
+  /* The values a binding refused to write, in document order. */
+  std::vector<SpecMarkRefusal> refused;
+  /* The marks a decision left as they are (release change marks), in
+   * document order. */
+  std::vector<SpecMarkSkip> skipped;
 
-  /* `{applied: [...], malformed: [...]}`; `team` adds `conflicts` when set. */
+  /* `{applied: [...], malformed: [...]}`; `team` adds `conflicts` when set;
+   * `refused` and `skipped` are written only when not empty. */
   std::string toJson(bool team = false) const;
+};
+
+/* A release change mark of a value (SOM §11.9.3). */
+struct SpecReleaseChangeMark {
+  SpecMarkKind kind = SpecMarkKind::Insertion;
+  std::string removed; // a deletion's text, a substitution's old text
+  std::string added;   // an insertion's text, a substitution's new text
+  std::vector<std::string> changeItems; // as its token names them
+
+  /* `{kind, removed, added, changeItems}`. */
+  std::string toJson() const;
+};
+
+/* A value written as release change marks (changeMarkText, SOM §11.9.3). */
+struct SpecChangeMarkedText {
+  /* The value as written (the current value when nothing changed or the
+   * write was refused). */
+  std::string text;
+  /* Whether accepting the marks gives exactly the new text and rejecting them
+   * the round original. */
+  bool exact = true;
+  /* Whether the value changed. */
+  bool changed = false;
+  /* The markup of the reviewer's proposal the write would have touched, when
+   * it was refused; nullopt otherwise. */
+  std::optional<std::string> refusedMark;
+
+  bool refused() const { return refusedMark.has_value(); }
+  /* `{text, exact, changed, refusedMark}`. */
+  std::string toJson() const;
 };
 
 /* ---- headlines under review (SOM §11.9.3) ------------------------------- */
@@ -424,6 +499,71 @@ inline constexpr const char* kSpecHeadlineField = "@headline";
  * highlight and comment mark removed. Marks in code and malformed marks stay
  * as written. */
 std::string applyInlineMarksText(const std::string& value, bool accept);
+
+/* applyInlineMarksText; `skipReleaseChanges` makes it a decision instead, as a
+ * review takes it: the release change marks stay as written. */
+std::string applyInlineMarksText(const std::string& value, bool accept,
+                                 bool skipReleaseChanges);
+
+/* Whether `value` holds a release change mark (SOM §11.9.3): an insert,
+ * delete or substitute mark followed by a change-item token `{#…}`. */
+bool hasReleaseChangeMarks(const std::string& value);
+
+/* `value` as the release has it so far: every release change mark accepted
+ * (its token removed with it), every review mark left as written. */
+std::string acceptReleaseChangesText(const std::string& value);
+
+/* `value` as the release has it so far, read clean: every release change mark
+ * accepted, every review mark rejected. */
+std::string releaseCleanText(const std::string& value);
+
+/* `value` as the round began: every release change mark rejected, every
+ * review mark left as written. */
+std::string rejectReleaseChangesText(const std::string& value);
+
+/* The release change marks of `value`, in order. Marks in code and malformed
+ * marks are not read. */
+std::vector<SpecReleaseChangeMark> releaseChangeMarksOf(const std::string& value);
+
+/* The conflict blocks of `value` (SOM §11.9.8), in order, each its lines as
+ * written joined by line breaks. */
+std::vector<std::string> conflictBlocksOf(const std::string& value);
+
+/* `value` without its comment, question and conflict blocks; its inline marks
+ * stay as written (SOM §11.9.5). */
+std::string removeAnnotationBlocksText(const std::string& value);
+
+/* `value` with its comment, question and conflict blocks replaced, in order,
+ * by those of `blocksFrom`; nullopt when the two hold a different number of
+ * blocks. */
+std::optional<std::string>
+replaceAnnotationBlocksText(const std::string& value,
+                            const std::string& blocksFrom);
+
+/* Why the inside of a change-item token (between `{#` and `}`) does not read
+ * as a comma-separated list of items (`changeTokenMalformed`), or nullopt:
+ * it is empty, holds a space, or has an empty item. */
+std::optional<std::string> changeTokenProblem(const std::string& inside);
+
+/* The change-item token `{#…}` for `items` (SOM §11.9.3). */
+std::string formatChangeToken(const std::vector<std::string>& items);
+
+/* Writes `text` into the value `current` of a release in work as release
+ * change marks (SOM §11.9.3, *Release change marks*), the write path every
+ * writer of a release goes through (SpecChangeWriter): marked against the
+ * round original, every new mark with an attribution token for `author` and
+ * `changedAt` and a change-item token naming the items of the release change
+ * marks it overlaps, then `changeItems`; review marks stay separate marks
+ * where they are (an edit touching one is refused, naming it); lines and
+ * release change marks the write leaves alone are kept as written. With
+ * `canonical` (a Markdown value) a text that differs from the release's only
+ * in canonical form is no change. */
+SpecChangeMarkedText
+changeMarkText(const std::string& current, const std::string& text,
+               const std::vector<std::string>& changeItems,
+               const std::optional<std::string>& author,
+               const std::optional<std::string>& changedAt,
+               bool canonical = false);
 
 /* `value` with every inline mark accepted (`accept`) or rejected, as accept
  * all / reject all write it (SOM §11.9.3): change comments stay, an attached
@@ -540,6 +680,13 @@ public:
       : doc_(&doc), qualifier_(std::move(qualifier)), clock_(std::move(clock)),
         model_(&model) {}
 
+  /* The write path of a release in work, or null: setMarked and markAgainst
+   * write release change marks through it, and an accepted proposal becomes a
+   * release change mark (SOM §11.9.3). Borrowed; it must outlive the wrapper.
+   */
+  SpecChangeWriter* changeWriter() const { return changeWriter_; }
+  void setChangeWriter(SpecChangeWriter* writer) { changeWriter_ = writer; }
+
   /* The document's model, when known; null: every value as written. */
   const SpecModel* model() const { return model_; }
 
@@ -643,7 +790,10 @@ public:
               const std::string& revision);
 
   /* Accepts every inline mark under `path` (nullopt: the whole document),
-   * except change comments, which stay (SOM §11.9.3). */
+   * except change comments and release change marks, which stay (SOM
+   * §11.9.3); the release change marks are reported as skipped. With a
+   * changeWriter every accepted change proposal becomes a release change mark,
+   * as decideMarks writes it. */
   SpecMarkReport
   acceptAllMarks(const std::optional<std::string>& path = std::nullopt);
 
@@ -724,11 +874,31 @@ public:
   std::vector<SpecValidationError> validate() const;
 
 private:
-  /* Applies `decide(id, quoted)` — `quoted`: the mark is a change comment —
-   * to every mark under `under`, one write per value. */
+  /* Applies `decide(id, quoted, release)` — `quoted`: the mark is a change
+   * comment, `release`: a release change mark — to every mark under `under`,
+   * one write per value; `skipReleaseChanges` reports every release change
+   * mark in scope as skipped. */
   SpecMarkReport applyMarks(const std::function<std::optional<SpecMarkDecision>(
-                                const std::string&, bool)>& decide,
-                            const std::optional<std::string>& under);
+                                const std::string&, bool, bool)>& decide,
+                            const std::optional<std::string>& under,
+                            bool skipReleaseChanges = false);
+
+  /* `decisions` in a release in work: an accepted change proposal becomes a
+   * release change mark through `writer`. */
+  SpecMarkReport
+  decideWithWriter(const std::map<std::string, SpecMarkDecision>& decisions,
+                   SpecChangeWriter& writer,
+                   const std::optional<std::string>& under,
+                   bool skipReleaseChanges);
+  /* removeAllAnnotations in a release in work. */
+  SpecMarkReport removeAllInRelease(SpecChangeWriter& writer);
+  /* `value` as it is written at `path` / `field`: an embedded member of a
+   * bound document canonically; nullopt, with the refusal added to
+   * `refused`, when it does not read or pass. */
+  std::optional<std::string> writable(const std::string& path,
+                                      const std::optional<std::string>& field,
+                                      const std::string& value,
+                                      std::vector<SpecMarkRefusal>& refused);
 
   /* The change time a write records: `at` normalized, else the clock's,
    * else the system time (SOM §11.9.10). */
@@ -746,6 +916,7 @@ private:
   std::optional<std::string> qualifier_;
   Clock clock_;
   const SpecModel* model_ = nullptr;
+  SpecChangeWriter* changeWriter_ = nullptr;
 
   /* Whether the value at `path` / `field` is Markdown in the model. */
   bool isMarkdown(const std::string& path,
@@ -781,8 +952,12 @@ std::vector<ReviewPiece> reviewPieces(const std::string& value);
  * byte offsets into the value. */
 struct ReviewMark {
   std::size_t start = 0;
-  std::size_t end = 0;     // after the attribution token when there is one
+  std::size_t end = 0;     // after its tokens when it has any
   std::size_t bodyEnd = 0; // right after the mark itself
+  /* Right after the attribution token (bodyEnd without one). */
+  std::size_t attributionEnd = 0;
+  bool releaseChange = false;           // a release change mark (§11.9.3)
+  std::vector<std::string> changeItems; // its change items
   SpecMarkKind kind = SpecMarkKind::Comment;
   std::string markup; // the mark as written, its token included
   std::vector<std::string> authors;

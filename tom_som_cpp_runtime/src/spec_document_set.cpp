@@ -1,6 +1,7 @@
 /* spec_document_set — the set, its pairs, the report and the global rename.
  * The comparison itself is in spec_document_set_check.cpp. */
 #include "spec_document_set.hpp"
+#include "spec_embedded.hpp"
 
 #include <algorithm>
 #include <fstream>
@@ -1057,11 +1058,11 @@ SpecRenameError::SpecRenameError(std::vector<std::string> documents_,
 
 std::string SpecRenameChange::toJson() const {
   std::string b = "{\"document\":" + jstr(document) +
-                  ",\"path\":" + jstr(path) + ",\"kind\":" + jstr(kind) +
-                  ",\"old\":" + jstr(oldValue) + ",\"new\":" + jstr(newValue);
+                  ",\"path\":" + jstr(path);
   if (!field.empty())
     b += ",\"field\":" + jstr(field);
-  return b + "}";
+  return b + ",\"kind\":" + jstr(kind) + ",\"old\":" + jstr(oldValue) +
+         ",\"new\":" + jstr(newValue) + "}";
 }
 
 namespace {
@@ -1150,9 +1151,14 @@ renameId(SpecDocumentSet& set, const std::string& from, const std::string& to) {
     }
     for (const std::string& p : doc->contentPaths()) {
       const std::string v = doc->content(p);
-      if (const std::optional<std::string> n = replaceToken(v, from, to)) {
-        doc->setContent(p, *n);
-        changes.push_back({name, p, "value", v, *n, ""});
+      if (const std::optional<std::string> replaced =
+              replaceToken(v, from, to)) {
+        // An embedded member's YAML is kept canonical (SOM §11.3 rule 7).
+        const std::optional<std::string> canonical =
+            embeddedCanonicalText(set.model(), p, *replaced);
+        const std::string n = canonical ? *canonical : *replaced;
+        doc->setContent(p, n);
+        changes.push_back({name, p, "value", v, n, ""});
       }
     }
     for (const std::string& p : doc->formPaths()) {

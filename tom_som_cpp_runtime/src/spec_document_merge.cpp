@@ -3,6 +3,8 @@
  * TypeScript works on them, so every offset agrees with the corpus. */
 #include "spec_document_merge.hpp"
 
+#include "spec_change_marks.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -383,7 +385,7 @@ std::vector<int> pieceRoles(const U16& o, const std::string& o8,
   walk(scanNotation(o8, true).elements);
   for (const auto& m : strip_internal::findMarks(o)) {
     pair(m.start, m.sep >= 0 ? (std::size_t)m.sep + 2 : m.bodyStart, m.bodyEnd,
-         m.end);
+         m.tokenEnd);
   }
   std::vector<int> roles;
   for (std::size_t i = 0; i < pieces.size(); i++) {
@@ -991,16 +993,28 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
           {"listItems", l, "list items added, removed, moved or renamed"});
     }
   }
-  for (const char* code : {"codeSpec", "units"}) {
-    const bool isCode = std::string(code) == "codeSpec";
-    auto read = [isCode](const SpecDocument& d, const std::string& p) {
-      return isCode ? d.codeSpec(p) : d.units(p);
+  for (const char* code : {"codeSpec", "units", "changes"}) {
+    const std::string name = code;
+    auto read = [&name](const SpecDocument& d,
+                        const std::string& p) -> std::optional<std::string> {
+      if (name == "codeSpec")
+        return d.codeSpecOpt(p) ? std::optional<std::string>(d.codeSpec(p))
+                                : std::nullopt;
+      if (name == "units")
+        return d.unitsOpt(p) ? std::optional<std::string>(d.units(p))
+                             : std::nullopt;
+      std::optional<std::vector<std::string>> c = d.changes(p);
+      return c ? std::optional<std::string>(joinChanges(*c)) : std::nullopt;
+    };
+    auto paths = [&name](const SpecDocument& d) {
+      return name == "codeSpec" ? d.codeSpecPaths()
+             : name == "units"  ? d.unitsPaths()
+                                : d.changesPaths();
     };
     std::set<std::string> all;
     for (const SpecDocument* d :
          std::array<const SpecDocument*, 2>{&bDoc, &eDoc}) {
-      for (const std::string& p :
-           isCode ? d->codeSpecPaths() : d->unitsPaths()) {
+      for (const std::string& p : paths(*d)) {
         if (inRoot(p))
           all.insert(p);
       }
@@ -1111,6 +1125,20 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
   SpecDocument out = docCopy(original);
   for (const auto& m : res.merged)
     m.ref.write(out, m.text);
+  const SpecChangeContext* changes = extra.changes;
+  if (changes != nullptr) {
+    SpecDocument marked = docCopy(original);
+    try {
+      SpecChangeWriter(marked, *changes, &model, nullptr).adopt(out, original);
+    } catch (const SpecChangeRefusal& e) {
+      SpecStripMergeConflict c;
+      c.code = specChangeRefusalCodeName(e.code);
+      c.message = e.what();
+      res.conflicts.push_back(std::move(c));
+      return res;
+    }
+    out = std::move(marked);
+  }
   std::set<std::string> expected;
   for (const auto& m : res.merged) {
     if (m.text != m.ref.read(original))
@@ -1134,7 +1162,10 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
   for (const auto& m : res.merged) {
     const std::string back = m.ref.read(again.document);
     const std::string want = m.ref.read(eDoc);
-    if (back != want) {
+    const bool same = changes == nullptr
+                          ? back == want
+                          : releaseCleanText(back) == releaseCleanText(want);
+    if (!same) {
       SpecStripMergeConflict c;
       c.code = "notStrippedBack";
       c.message = "the merged value does not strip back to the edited text";

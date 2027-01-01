@@ -568,6 +568,20 @@ std::string specJsonPath(const std::string& pointer, const JsonRef& value) {
 
 /* ---- resolver ------------------------------------------------------------ */
 
+const std::map<std::string, std::string>& specBundledJsonSchemas() {
+  static const std::map<std::string, std::string> map(
+      specBundledJsonSchemaList().begin(), specBundledJsonSchemaList().end());
+  return map;
+}
+
+SpecSchemaResolver::SpecSchemaResolver() : bundled(specBundledJsonSchemas()) {}
+
+SpecSchemaResolver::SpecSchemaResolver(
+    std::vector<std::string> overrideDirs, std::string baseDir,
+    std::optional<std::map<std::string, std::string>> bundled)
+    : overrideDirs(std::move(overrideDirs)), baseDir(std::move(baseDir)),
+      bundled(bundled ? std::move(*bundled) : specBundledJsonSchemas()) {}
+
 bool SpecSchemaResolver::isSchemaId(const std::string& value) {
   // ^[A-Za-z][A-Za-z0-9+.\-]+:
   if (value.empty() || std::isalpha(static_cast<unsigned char>(value[0])) == 0)
@@ -1183,6 +1197,121 @@ SpecJsonSchemaChecker::check(const JsonRef& instance,
                   result.errors);
   result.unsupported = impl_->unsupported;
   return result;
+}
+
+/* ---- the schema view ----------------------------------------------------- */
+
+struct SpecSchemaView::State {
+  SpecSchemaResolver resolver;
+  SpecJsonSchemaChecker::Impl impl;
+  explicit State(const SpecSchemaResolver& r) : resolver(r), impl(resolver) {}
+};
+
+struct SpecSchemaView::Place {
+  Loc loc;
+};
+
+SpecSchemaViewRef SpecSchemaView::of(const SpecSchemaResolver& resolver,
+                                     const SpecResolvedSchema& root,
+                                     const std::string& name) {
+  auto view = std::make_shared<SpecSchemaView>();
+  view->state_ = std::make_shared<State>(resolver);
+  ResourceRef res = view->state_->impl.resource(root, name);
+  view->places_.push_back(
+      std::make_shared<const Place>(Place{Loc{res, res->root, ""}}));
+  return view;
+}
+
+namespace {
+
+void viewAdd(SpecJsonSchemaChecker::Impl& impl, const Loc& loc, int depth,
+             std::vector<Loc>& out, std::set<std::string>& seen) {
+  if (depth > 32 || loc.node == nullptr || loc.node->type != JsonType::Object)
+    return;
+  if (!seen.insert(loc.res->uri + "#" + loc.pointer).second)
+    return;
+  JsonRef ref = objGet(loc.node, "$ref");
+  if (ref != nullptr && ref->type == JsonType::Str) {
+    std::optional<Loc> target = impl.resolveRef(loc.res, ref->str);
+    if (target)
+      viewAdd(impl, *target, depth + 1, out, seen);
+    if (loc.res->draft07)
+      return;
+  }
+  JsonRef allOf = objGet(loc.node, "allOf");
+  if (allOf != nullptr && allOf->type == JsonType::Array) {
+    for (std::size_t i = 0; i < allOf->array.size(); i++)
+      viewAdd(impl,
+              loc.at("allOf", allOf).at(std::to_string(i), allOf->array[i]),
+              depth + 1, out, seen);
+  }
+  out.push_back(loc);
+}
+
+} // namespace
+
+std::vector<std::shared_ptr<const SpecSchemaView::Place>>
+SpecSchemaView::expanded() const {
+  std::vector<Loc> locs;
+  std::set<std::string> seen;
+  for (const auto& p : places_)
+    viewAdd(state_->impl, p->loc, 0, locs, seen);
+  std::vector<std::shared_ptr<const Place>> out;
+  for (Loc& l : locs)
+    out.push_back(std::make_shared<const Place>(Place{std::move(l)}));
+  return out;
+}
+
+std::vector<std::string> SpecSchemaView::propertyOrder() const {
+  std::vector<std::string> out;
+  std::set<std::string> seen;
+  for (const auto& p : expanded()) {
+    JsonRef properties = objGet(p->loc.node, "properties");
+    if (properties == nullptr || properties->type != JsonType::Object)
+      continue;
+    for (const auto& kv : properties->object)
+      if (seen.insert(kv.first).second)
+        out.push_back(kv.first);
+  }
+  return out;
+}
+
+SpecSchemaViewRef SpecSchemaView::child(const std::string& key) const {
+  auto view = std::make_shared<SpecSchemaView>();
+  view->state_ = state_;
+  for (const auto& p : expanded()) {
+    JsonRef properties = objGet(p->loc.node, "properties");
+    if (properties == nullptr || properties->type != JsonType::Object)
+      continue;
+    JsonRef v = objGet(properties, key);
+    const JsonPtr* raw = objFind(*properties, key);
+    if (raw == nullptr)
+      continue;
+    view->places_.push_back(std::make_shared<const Place>(
+        Place{p->loc.at("properties", properties).at(key, v)}));
+  }
+  return view->places_.empty() ? nullptr : view;
+}
+
+SpecSchemaViewRef SpecSchemaView::items() const {
+  auto view = std::make_shared<SpecSchemaView>();
+  view->state_ = state_;
+  for (const auto& p : expanded()) {
+    JsonRef items = objGet(p->loc.node, "items");
+    if (items != nullptr && items->type == JsonType::Object)
+      view->places_.push_back(
+          std::make_shared<const Place>(Place{p->loc.at("items", items)}));
+  }
+  return view->places_.empty() ? nullptr : view;
+}
+
+std::string SpecSchemaView::contentMediaType() const {
+  for (const auto& p : expanded()) {
+    JsonRef v = objGet(p->loc.node, "contentMediaType");
+    if (v != nullptr && v->type == JsonType::Str)
+      return v->str;
+  }
+  return "";
 }
 
 } // namespace som

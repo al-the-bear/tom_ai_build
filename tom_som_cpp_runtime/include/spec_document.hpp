@@ -17,6 +17,7 @@
 
 #include <cstddef>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <unordered_set>
@@ -34,6 +35,7 @@ struct SpecMarkdownImport;    // fwd (spec_document_markdown.hpp)
 struct SpecMarkdownRendition; // fwd (spec_document_markdown.hpp)
 struct SpecDocumentAssembly;  // fwd (spec_document_assembly.hpp)
 class SpecDocument;
+class SpecSchemaResolver; // fwd (spec_json_schema.hpp)
 
 /* ---- DocumentJson — plain-data view for persistence --------------------- */
 
@@ -64,10 +66,15 @@ struct DocumentJson {
    * of generation-unit ids. Emitted in canonical JSON only when non-empty,
    * after `codeSpecs`. */
   std::map<std::string, std::string> units;
+  /* path -> heading change ids (SOM §11.2 `changes`), the change items in
+   * first-written order. Emitted in canonical JSON only when non-empty, after
+   * `units`, as a list per path. */
+  std::map<std::string, std::vector<std::string>> changes;
 
   bool empty() const {
     return content.empty() && forms.empty() && lists.empty() &&
-           headlines.empty() && codeSpecs.empty() && units.empty();
+           headlines.empty() && codeSpecs.empty() && units.empty() &&
+           changes.empty();
   }
 };
 
@@ -105,6 +112,14 @@ std::string specRekeyPath(const std::string& key, const SpecPathPairs& renamed);
  * pairs (spec_document_assembly.hpp). */
 using SpecAssemblyFragments = std::vector<std::pair<std::string, SpecDocument>>;
 
+class SpecEmbeddedBinding; // fwd (spec_embedded.hpp)
+
+/* A heading's change ids as stored (comma-joined) read back into its items:
+ * split on `,`, empty items kept (SOM §11.2 `changes`). */
+std::vector<std::string> splitChanges(const std::string& text);
+/* The change items joined by `,`, as a heading's `changes` stores them. */
+std::string joinChanges(const std::vector<std::string>& items);
+
 class SpecDocument {
 public:
   SpecDocument() = default;
@@ -120,7 +135,14 @@ public:
    * YAML against `tree` (the metadata tree of the document's root), populate
    * the sparse stores, and retain the parsed model version on the document (SOM
    * §21). Returns std::nullopt on a format error and, when `err` is
-   * non-null, writes a message — nothing is silently dropped. */
+   * non-null, writes a message — nothing is silently dropped.
+   *
+   * When `tree` holds an embedded member (SOM §11.3 rule 7), the document
+   * comes bound (embeddedBinding, SpecEmbeddedBinding::ofTree): every later
+   * write of an embedded member — a typed facade setter included — is written
+   * canonically or refused. The binding borrows `tree`, which must then
+   * outlive the document's writes (or unbind it, setEmbeddedBinding(nullptr)).
+   */
   static std::optional<SpecDocument>
   fromYaml(const std::string& yaml, const SomMetaTree& tree, std::string* err);
 
@@ -184,8 +206,42 @@ public:
 
   // content leaves
   std::string content(const std::string& path) const; // "" when unset
+  /* Sets the content string at `path`; an empty value clears it. An embedded
+   * member of a bound document (embeddedBinding) is written canonically, or
+   * refused with a SpecEmbeddedException and nothing written. */
   void setContent(const std::string& path,
                   const std::string& value); // empty clears
+
+  // embedded values (SOM §11.3 rule 7)
+  /* The embedded members bound to this document, or null (the default): with
+   * a binding, every write of a non-empty value at an embedded member through
+   * setContent — a typed facade setter, the review operations, any other
+   * writer — is read as YAML, checked against the member's schema and stored
+   * canonically (SpecEmbeddedBinding::canonical); a value that does not read or
+   * does not pass is refused with a SpecEmbeddedException and nothing is
+   * written. Without one, setContent stores text as given. The codecs' loads
+   * (loadJson, the YAML and Markdown readers into a fresh document) are not
+   * writes in this sense. A copy of the document shares the binding. */
+  const std::shared_ptr<SpecEmbeddedBinding>& embeddedBinding() const {
+    return embeddedBinding_;
+  }
+  /* Binds this document's embedded members (null unbinds them). */
+  void setEmbeddedBinding(std::shared_ptr<SpecEmbeddedBinding> binding) {
+    embeddedBinding_ = std::move(binding);
+  }
+  /* The parsed embedded value at `path`; null when the path holds nothing
+   * (specEmbedded). */
+  JsonRef embedded(const std::string& path) const;
+  /* Writes `value` at the embedded member `path` of a document of `model` as
+   * canonical YAML, checked against its schema (`schemas` null: the bundled
+   * copies) — specSetEmbedded. */
+  void setEmbedded(const std::string& path, const JsonRef& value,
+                   const SpecModel& model,
+                   const SpecSchemaResolver* schemas = nullptr);
+  /* The entry of the embedded list at `path` whose item key value is `key`;
+   * null when none has it (specEmbeddedEntry). */
+  JsonRef embeddedEntry(const std::string& path, const std::string& key,
+                        const SpecModel& model) const;
 
   /* Distinguish "unset" from "set to empty": the C API returned a NULL pointer
    * for unset. The conformance harness needs that distinction (op[].content
@@ -291,6 +347,19 @@ public:
   /* All paths carrying stored units, byte-sorted. */
   std::vector<std::string> unitsPaths() const;
 
+  // heading change ids (SOM §11.2 `changes`)
+  /* The heading change ids at `path`: the change items as written, in
+   * first-written order, or nullopt when the section carries none. A
+   * qualified item (`1.4.1:CHI-ITEM-2`) is kept as it is. */
+  std::optional<std::vector<std::string>>
+  changes(const std::string& path) const;
+  /* Sets the heading change ids at `path` to `value`, the change items in
+   * order (an item holds no comma). An empty list clears them. */
+  void setChanges(const std::string& path,
+                  const std::vector<std::string>& value);
+  /* Every section path carrying heading change ids, byte-sorted. */
+  std::vector<std::string> changesPaths() const;
+
   bool isEmpty() const;
   /* True iff a stored key of any store (content, forms, list containers,
    * headlines, codeSpecs, units) is `prefix` itself or continues it after a `/`
@@ -331,6 +400,9 @@ private:
   std::map<std::string, std::string> headline_;      // path -> stored headline
   std::map<std::string, std::string> codeSpec_;      // path -> stored codeSpec
   std::map<std::string, std::string> units_;         // path -> stored units
+  // path -> heading change ids, comma-joined as written
+  std::map<std::string, std::string> changes_;
+  std::shared_ptr<SpecEmbeddedBinding> embeddedBinding_;
 
   /* The hasValuesUnder index: every stored key of every store plus every
    * prefix of one that ends right before a `/` or a `-`. Built on the first
@@ -360,6 +432,8 @@ private:
   const std::unordered_set<std::string>& valueIndex() const;
 
   void purgeUnder(const std::string& prefix);
+  /* setContent without the embedded binding. */
+  void setContentRaw(const std::string& path, const std::string& value);
 
   /* Returns the listItems_ key that owns `itemPath`, or "" when none does. */
   std::string owningListOf(const std::string& itemPath) const;

@@ -10,6 +10,7 @@
 #include <unordered_set>
 
 #include "som_json.hpp"
+#include "spec_change_marks.hpp"
 #include "spec_derive_fields.hpp"
 #include "spec_document_set_internal.hpp"
 #include "spec_links_validator.hpp"
@@ -660,6 +661,40 @@ static SpecDocumentSet derivedPhase3(const SpecDocumentSet& set,
 
 SpecBackfillResult backfill(SpecDocumentSet& set,
                             const SpecBackfillOptions& options) {
+  if (options.changes != nullptr) {
+    const std::optional<std::string> bp = set.nameOf(set.blueprintRoot());
+    SpecReleaseViews views = specReleaseViews(set);
+    SpecBackfillOptions plain = options;
+    plain.changes = nullptr;
+    plain.dryRun = false;
+    SpecBackfillResult r = backfill(views.views, plain);
+    SpecDocument copy;
+    SpecDocument* target = nullptr;
+    if (options.dryRun || bp == std::nullopt) {
+      if (bp)
+        copy.loadJson(set.get(*bp)->toJson());
+      target = &copy;
+    } else {
+      target = set.getMut(*bp);
+    }
+    if (!r.changes.empty() && bp) {
+      const SpecDocument* before = nullptr;
+      for (const auto& b : views.befores) {
+        if (b.first == *bp)
+          before = &b.second;
+      }
+      std::vector<std::pair<std::string, std::string>> renamed(
+          r.renamed.begin(), r.renamed.end());
+      SpecChangeWriter(*target, *options.changes, &set.model(), nullptr)
+          .adopt(r.blueprint, *before, renamed);
+    }
+    SpecBackfillResult out;
+    out.blueprint.loadJson(target->toJson());
+    out.changes = std::move(r.changes);
+    out.left = std::move(r.left);
+    out.renamed = std::move(r.renamed);
+    return out;
+  }
   const std::optional<std::set<std::string>> scope =
       specSetPairScope(options.pairs);
   const std::optional<std::string> bpName = set.nameOf(set.blueprintRoot());
@@ -781,6 +816,7 @@ SpecBackfillResult backfill(SpecDocumentSet& set,
       // deriveFields ends with the lists numbered positionally: the changes
       // made before it name the paths the document holds now.
       w.renameChanges(derived.renamed);
+      result.renamed = derived.renamed;
       for (const SpecDeriveChange& d : derived.changes) {
         SpecBackfillChange ch;
         ch.kind = SpecBackfillChangeKind::Derived;

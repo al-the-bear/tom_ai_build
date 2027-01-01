@@ -22,6 +22,8 @@
 
 namespace som {
 
+struct SpecChangeContext; // fwd (spec_change_marks.hpp)
+
 /* A piece put back after an edited run rather than between unchanged
  * neighbours: an author confirms or moves it (`PLACED <value> — check`). */
 struct SpecStripMergePlaced {
@@ -137,6 +139,11 @@ struct SpecStripMergeOptions {
    * fileStem / documentFiles), passed to the strip the merge checks with. */
   std::string fileStem;
   std::map<std::string, std::string> documentFiles;
+  /* A release in work (SOM §11.9.3, *Release change marks*), or null: the
+   * merged values are written into the document as release change marks of
+   * the context's items (SpecChangeWriter::adopt), and a merged value is
+   * checked back as the release reads it. Borrowed. */
+  const SpecChangeContext* changes = nullptr;
 };
 
 /* Merging an edited readable rendition back onto its document (SOM §11.10). */

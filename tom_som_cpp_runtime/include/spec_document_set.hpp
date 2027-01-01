@@ -477,7 +477,7 @@ struct SpecRenameChange {
   /* The form field, "" for none. */
   std::string field;
 
-  /* `{document, path, kind, old, new[, field]}`. */
+  /* `{document, path[, field], kind, old, new}`. */
   std::string toJson() const;
 };
 

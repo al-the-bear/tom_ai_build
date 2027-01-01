@@ -50,6 +50,8 @@
 
 namespace som {
 
+class SpecSchemaResolver;
+
 /* The on-disk format version (independent of the model-version stamp). Version
  * 2 is the hierarchical tree format; version-1 flat files are rejected on
  * read. */
@@ -93,12 +95,19 @@ struct SpecYamlContents {
  * document pass — typically the raw map `decodeYaml` returned, so that a load
  * followed by a save keeps a reviewed document's review state. The runtime does
  * not interpret it (specYamlWriteReviewPass); with nullptr the file carries no
- * `review:` pass. */
-std::optional<std::string> encodeYaml(const SpecDocument& document,
-                                      const SomMetaTree& tree,
-                                      const std::string& modelVersion,
-                                      std::string* err,
-                                      const YamlValue* review = nullptr);
+ * `review:` pass.
+ *
+ * An embedded member (SOM §12.3 rule 8) is written as the YAML list or
+ * mapping itself, canonically (embeddedYamlLines, keys in the order of the
+ * schema `schemas` finds — null: the bundled copies); stored text that does
+ * not parse as YAML cannot be written as structure and fails. A section's
+ * heading change ids (SOM §11.2) are written as the literal `changes` key, a
+ * block YAML list right after `units` (SOM §12.3 rule 6). */
+std::optional<std::string>
+encodeYaml(const SpecDocument& document, const SomMetaTree& tree,
+           const std::string& modelVersion, std::string* err,
+           const YamlValue* review = nullptr,
+           const SpecSchemaResolver* schemas = nullptr);
 
 /* Appends `review` (a YAML_MAP) as the `review:` pass, passed through without
  * interpretation: entries sorted by path (byte order, JSON-quoted keys), each
@@ -182,9 +191,13 @@ YamlPtr specYamlRekeyReview(const YamlValue& review,
  * missing/unsupported `version:` (version 1 is rejected explicitly — the flat
  * format has no compatibility path), for any key the metadata tree cannot
  * place, and for malformed value shapes. A missing/empty `document:` pass
- * decodes as an empty document. */
+ * decodes as an empty document. An embedded member's node (SOM §12.3 rule 8)
+ * is read as its value and stored as its canonical YAML text, keys in the
+ * order of the schema `schemas` finds (null: the bundled copies); a `changes`
+ * key holds a section's heading change ids. */
 bool decodeYaml(const std::string& yamlText, const SomMetaTree& tree,
-                SpecYamlContents* out, std::string* err);
+                SpecYamlContents* out, std::string* err,
+                const SpecSchemaResolver* schemas = nullptr);
 
 /* ---- shared scalar machinery (public for the review-pass writer) ---- */
 

@@ -33,10 +33,10 @@ conformance:
     c: {dir: ../tom_som_c_runtime, command: 'make --no-print-directory test CORPUS={corpus}', needs: [make, cc]}
     cpp: {dir: ../tom_som_cpp_runtime, command: 'make --no-print-directory test CORPUS={corpus}', needs: [make, c++]}
   parity:
-    embedded_cases.json: [dart, typescript, javascript, python, java]
-    release_check_cases.json: [dart, typescript, javascript, python, java]
-    release_mark_cases.json: [dart, typescript, javascript, python, java]
-    change_write_cases.json: [dart, typescript, javascript, python, java]
+    embedded_cases.json: [dart, typescript, javascript, python, java, cpp]
+    release_check_cases.json: [dart, typescript, javascript, python, java, cpp]
+    release_mark_cases.json: [dart, typescript, javascript, python, java, cpp]
+    change_write_cases.json: [dart, typescript, javascript, python, java, cpp]
     release_folder_cases.json: [dart, typescript]
     round_end_cases.json: [dart, typescript]
     section_history_cases.json: [dart, typescript]
