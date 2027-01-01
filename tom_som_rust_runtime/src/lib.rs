@@ -18,6 +18,9 @@ pub mod json;
 pub mod som_facade;
 pub mod spec_answers;
 pub mod spec_backfill;
+pub mod spec_bundled_schemas;
+pub mod spec_change_items;
+pub mod spec_change_marks;
 pub mod spec_codespecs_extract;
 pub mod spec_codespecs_gate;
 pub mod spec_codespecs_records;
@@ -32,6 +35,7 @@ pub mod spec_document_strip;
 pub mod spec_document_yaml;
 pub mod spec_editor;
 pub mod spec_embedded;
+pub mod spec_embedded_api;
 pub(crate) mod spec_embedded_yaml;
 pub mod spec_generation_units;
 pub mod spec_impact_walk;
@@ -52,6 +56,8 @@ pub mod spec_prefill;
 pub mod spec_query;
 pub(crate) mod spec_reference_aliases;
 pub mod spec_reflection;
+pub mod spec_release;
+pub mod spec_release_checks;
 pub mod spec_review_annotations;
 pub mod spec_review_merge;
 pub mod spec_schema_validation;
@@ -100,6 +106,17 @@ pub use spec_backfill::{
     SpecBackfillErrorCode, SpecBackfillLeft, SpecBackfillLeftReason, SpecBackfillOptions,
     SpecBackfillResult,
 };
+pub use spec_bundled_schemas::{SPEC_BUNDLED_JSON_SCHEMAS, SPEC_BUNDLED_JSON_SCHEMA_IDS};
+pub use spec_change_items::{
+    changes_problem, is_change_item, is_change_item_id, is_release_version, parse_change_item,
+    SpecChangeItemName,
+};
+pub use spec_change_marks::{
+    rename_id_in_release, spec_change_mode_of, spec_change_section_of,
+    spec_change_section_of_field, spec_change_writer_for_release, spec_release_of_prm,
+    spec_release_view, spec_release_views_of, SpecChangeContext, SpecChangeError, SpecChangeMode,
+    SpecChangeRefusal, SpecChangeRefusalCode, SpecChangeWriter, SpecReleaseViews,
+};
 pub use spec_codespecs_extract::{
     code_specs_class_routing, code_specs_field_routing, code_specs_yaml_string, CodeSpecsArea,
     CodeSpecsAreaCatalog, CodeSpecsCarrier, CodeSpecsExtract, CodeSpecsExtractEntry,
@@ -123,7 +140,8 @@ pub use spec_derive_fields::{
     SpecDeriveOptions, SpecDeriveResult,
 };
 pub use spec_document::{
-    DocumentJson, ListJson, SpecDocument, SpecListItemMove, SpecListMoveError,
+    join_changes, split_changes, DocumentJson, ListJson, SpecDocument, SpecListItemMove,
+    SpecListMoveError,
 };
 pub use spec_document_assembly::{
     assemble_spec_documents, SpecAssemblyOverlap, SpecDocumentAssembly,
@@ -165,16 +183,26 @@ pub use spec_document_strip::{
     SPEC_STRIP_KIND_NAMES, SPEC_STRIP_NOTATION_KINDS,
 };
 pub use spec_document_yaml::{
-    decode_yaml, dedup_empty_lines, encode_yaml, encode_yaml_with_review, format_yaml_float,
-    is_plain_yaml_scalar, js_json_string, node_key, plain_key, rekey_review, review_scalar,
-    stale_review_paths, write_header, write_review_pass, write_scalar, yaml_key, SpecYamlContents,
-    SpecYamlError, SpecYamlFormatException, FORMAT_VERSION,
+    decode_yaml, decode_yaml_with_schemas, dedup_empty_lines, encode_yaml, encode_yaml_with_review,
+    encode_yaml_with_schemas, format_yaml_float, is_plain_yaml_scalar, js_json_string, node_key,
+    plain_key, rekey_review, review_scalar, stale_review_paths, write_header, write_review_pass,
+    write_scalar, yaml_key, SpecYamlContents, SpecYamlError, SpecYamlFormatException,
+    FORMAT_VERSION,
 };
 pub use spec_editor::{SomValue, SpecEditor};
 pub use spec_embedded::{
     check_embedded_section, check_embedded_value, check_embedded_yaml, find_embedded_yaml_block,
     parse_embedded_yaml, DocSpecsContentValue, SpecEmbeddedBlock, SpecEmbeddedContent,
     SpecEmbeddedFinding, SpecEmbeddedParse, SPEC_EMBEDDED_PARSER_PREFIX,
+};
+pub use spec_embedded_api::{
+    check_embedded_stored, embedded_canonical_text, embedded_double_quoted, embedded_key_string,
+    embedded_refusing, embedded_same_marks, embedded_schema_view, embedded_text_of_rendition,
+    embedded_yaml_fence, embedded_yaml_lines, is_embedded_block_string, is_embedded_rendition_text,
+    spec_embedded, spec_embedded_content_at, spec_embedded_content_of_field,
+    spec_embedded_content_of_meta, spec_embedded_entry, spec_embedded_section_id,
+    spec_set_embedded, spec_tree_has_embedded, write_embedded_yaml, SpecEmbeddedBinding,
+    SpecEmbeddedException,
 };
 pub use spec_generation_units::{
     spec_default_units, spec_generation_units, SpecGenerationUnit, SpecGenerationUnitMapping,
@@ -186,8 +214,9 @@ pub use spec_impact_walk::{
     SpecImpactRowKind,
 };
 pub use spec_json_schema::{
-    spec_json_path, SpecJsonSchemaChecker, SpecJsonSchemaError, SpecJsonSchemaResult,
-    SpecJsonSchemaUnsupported, SpecResolvedSchema, SpecSchemaResolver,
+    spec_bundled_json_schemas, spec_json_encode, spec_json_path, SpecJsonSchemaChecker,
+    SpecJsonSchemaError, SpecJsonSchemaResult, SpecJsonSchemaUnsupported, SpecResolvedSchema,
+    SpecSchemaResolver, SpecSchemaView, SPEC_PROSE_MEDIA_TYPE,
 };
 pub use spec_links_validator::{
     spec_expand_pattern, spec_link_field_of, spec_link_ids, spec_resolve_link_place,
@@ -251,16 +280,33 @@ pub use spec_reflection::{
     SPEC_NODE_KIND_LIST_ITEM_COMPLEX, SPEC_NODE_KIND_LIST_ITEM_SCALAR, SPEC_NODE_KIND_ROOT,
     SPEC_NODE_KIND_SCALAR, SPEC_NODE_KIND_SECTION,
 };
+pub use spec_release::{
+    read_spec_release, split_release_list, SpecChangeItem, SpecChangeItemRef, SpecDefectDetail,
+    SpecDeliveredItem, SpecDeliveryRecord, SpecDependencyChange, SpecEvidenceRun,
+    SpecFeatureStatus, SpecGapClosure, SpecGeneratedTodo, SpecOwedReplay, SpecProvider,
+    SpecRelease, SpecReleasePart, SpecReplayedRelease, SpecSwitchedOffFeature, SpecSyncPoint,
+    SpecTakenInRelease, SPEC_RELEASE_BLUEPRINT_ROOT_SECTION_ID, SPEC_RELEASE_PRM_ROOT_SECTION_ID,
+};
+pub use spec_release_checks::{
+    dependency_change_available, release_category_condition, release_category_table_json,
+    release_checks, release_findings, release_line_findings, release_line_of, release_registry_ids,
+    sort_release_findings, SpecReleaseFinding, SpecReleaseFindingCode, RELEASE_CATEGORY_TABLE,
+    SPEC_CHANGE_CATEGORIES, SPEC_RELEASE_KINDS,
+};
 pub use spec_review_annotations::{
-    annotation_issues_text, apply_inline_marks_text, count_annotations_text, decide_all_marks_text,
-    format_comment_block, format_conflict_block, format_question_block, is_review_member_id,
+    accept_release_changes_text, annotation_issues_text, apply_inline_marks_text,
+    apply_inline_marks_text_skipping, change_mark_text, change_token_problem, conflict_blocks_of,
+    count_annotations_text, decide_all_marks_text, format_change_token, format_comment_block,
+    format_conflict_block, format_question_block, has_release_change_marks, is_review_member_id,
     is_review_time, mark_change_text, mark_change_text_in_line, normalize_review_time,
-    strip_annotations_text, system_review_time, validate_review_annotations,
-    SpecConflictAlternative, SpecConflictOutcome, SpecIndividualAnswer, SpecMarkDecision,
-    SpecMarkEntry, SpecMarkIssue, SpecMarkKind, SpecMarkOutcome, SpecMarkReport, SpecMarkVote,
-    SpecMarkedChange, SpecParagraph, SpecQuestionDraft, SpecQuestionOption, SpecReviewAnnotation,
-    SpecReviewAnnotationCounts, SpecReviewAnnotationError, SpecReviewAnnotationKind,
-    SpecReviewAnnotations, SpecReviewJsonOptions, K_SPEC_HEADLINE_FIELD,
+    reject_release_changes_text, release_change_marks_of, release_clean_text,
+    remove_annotation_blocks_text, replace_annotation_blocks_text, strip_annotations_text,
+    system_review_time, validate_review_annotations, SpecChangeMarkedText, SpecConflictAlternative,
+    SpecConflictOutcome, SpecIndividualAnswer, SpecMarkDecision, SpecMarkEntry, SpecMarkIssue,
+    SpecMarkKind, SpecMarkOutcome, SpecMarkRefusal, SpecMarkReport, SpecMarkSkip, SpecMarkVote,
+    SpecMarkedChange, SpecParagraph, SpecQuestionDraft, SpecQuestionOption, SpecReleaseChangeMark,
+    SpecReviewAnnotation, SpecReviewAnnotationCounts, SpecReviewAnnotationError,
+    SpecReviewAnnotationKind, SpecReviewAnnotations, SpecReviewJsonOptions, K_SPEC_HEADLINE_FIELD,
 };
 pub use spec_review_merge::{
     merge_reviews, merge_reviews_markdown, SpecMergeAddition, SpecMergeAnswers, SpecMergeComment,
@@ -283,16 +329,22 @@ pub use spec_typed_values::{
 };
 pub use spec_validator::{
     deprecated_field_findings, preamble_prose_findings, spec_derived_numbers,
-    spec_validation_code_index, validate_document, SpecDeprecatedField, SpecDerivedNumber,
-    SpecPreambleProse, SpecValidationError, SPEC_VALIDATION_ALL_CODES,
-    SPEC_VALIDATION_CODE_ANNOTATION_MALFORMED, SPEC_VALIDATION_CODE_ANNOTATION_MISPLACED,
-    SPEC_VALIDATION_CODE_COUNT_MISMATCH, SPEC_VALIDATION_CODE_DANGLING_PATH,
-    SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE, SPEC_VALIDATION_CODE_DANGLING_REFERENCE,
-    SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING, SPEC_VALIDATION_CODE_DERIVED_ITEM_UNBACKED,
-    SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS, SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH,
-    SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED, SPEC_VALIDATION_CODE_DETAIL_NOT_IN_SUMMARY,
-    SPEC_VALIDATION_CODE_DUPLICATE_ANNOTATION_ID, SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW,
-    SPEC_VALIDATION_CODE_DUPLICATE_UNIT_ID, SPEC_VALIDATION_CODE_ENUM_VALUE_UNKNOWN,
+    spec_validation_code_index, validate_document, validate_document_with_schemas,
+    SpecDeprecatedField, SpecDerivedNumber, SpecPreambleProse, SpecValidationError,
+    SPEC_VALIDATION_ALL_CODES, SPEC_VALIDATION_CODE_ANNOTATION_MALFORMED,
+    SPEC_VALIDATION_CODE_ANNOTATION_MISPLACED, SPEC_VALIDATION_CODE_CHANGES_MALFORMED,
+    SPEC_VALIDATION_CODE_CHANGE_ITEM_INVALID, SPEC_VALIDATION_CODE_CHANGE_TOKEN_MALFORMED,
+    SPEC_VALIDATION_CODE_CHANGE_TOKEN_WITHOUT_MARK, SPEC_VALIDATION_CODE_COUNT_MISMATCH,
+    SPEC_VALIDATION_CODE_DANGLING_PATH, SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
+    SPEC_VALIDATION_CODE_DANGLING_REFERENCE, SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING,
+    SPEC_VALIDATION_CODE_DERIVED_ITEM_UNBACKED, SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS,
+    SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH, SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED,
+    SPEC_VALIDATION_CODE_DETAIL_NOT_IN_SUMMARY, SPEC_VALIDATION_CODE_DUPLICATE_ANNOTATION_ID,
+    SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW, SPEC_VALIDATION_CODE_DUPLICATE_UNIT_ID,
+    SPEC_VALIDATION_CODE_EMBEDDED_COMMENTS, SPEC_VALIDATION_CODE_EMBEDDED_DUPLICATE_KEY,
+    SPEC_VALIDATION_CODE_EMBEDDED_MISSING, SPEC_VALIDATION_CODE_EMBEDDED_PARSE,
+    SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA, SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_NOT_FOUND,
+    SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_UNSUPPORTED, SPEC_VALIDATION_CODE_ENUM_VALUE_UNKNOWN,
     SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH, SPEC_VALIDATION_CODE_EXTENSION_TARGET_FOREIGN,
     SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING, SPEC_VALIDATION_CODE_EXTRACTED_LINK_STALE,
     SPEC_VALIDATION_CODE_INVERSE_MISSING, SPEC_VALIDATION_CODE_KIND_MISMATCH,

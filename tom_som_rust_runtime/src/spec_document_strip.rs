@@ -714,6 +714,23 @@ pub(crate) struct MarkAt {
     pub(crate) body_end: usize,
     /// The `~>` of a substitution.
     pub(crate) sep: Option<usize>,
+    /// After a release change mark's tokens (SOM §11.9.3), which go with it;
+    /// `end` for every other mark.
+    pub(crate) token_end: usize,
+}
+
+/// After the token `{<sigil>…}` at `at` on its line; `at` when none is
+/// there.
+fn token_at(t: &[u16], at: usize, sigil: u16) -> usize {
+    if at + 1 >= t.len() || t[at] != b'{' as u16 || t[at + 1] != sigil {
+        return at;
+    }
+    let close = (at + 2..t.len()).find(|&q| t[q] == b'}' as u16);
+    let line_end = (at..t.len()).find(|&q| t[q] == NL);
+    match close {
+        Some(c) if line_end.is_none_or(|e| c <= e) => c + 1,
+        _ => at,
+    }
 }
 
 /// The inline review marks of `t`, outside code, each inside one paragraph.
@@ -800,14 +817,28 @@ pub(crate) fn find_marks(t: &[u16]) -> Vec<MarkAt> {
                 }
             }
         }
+        // A release change mark's tokens go with it (SOM §11.9.3); a review
+        // mark's attribution token alone is left as before.
+        let mut token_end = close + 3;
+        if opener == units("{++").as_slice()
+            || opener == units("{--").as_slice()
+            || opener == units("{~~").as_slice()
+        {
+            let attributed = token_at(t, close + 3, b'@' as u16);
+            let changed = token_at(t, attributed, b'#' as u16);
+            if changed > attributed {
+                token_end = changed;
+            }
+        }
         out.push(MarkAt {
             start: i,
             end: close + 3,
             body_start: i + 3,
             body_end: close,
             sep,
+            token_end,
         });
-        i = close + 3;
+        i = token_end;
     }
     out
 }
@@ -1039,7 +1070,7 @@ impl Plan {
 
     fn marks(&mut self) {
         for m in find_marks(&self.t) {
-            if self.all_deleted(m.start, m.end) {
+            if self.all_deleted(m.start, m.token_end) {
                 self.marks_dropped += 1;
                 continue;
             }
@@ -1069,10 +1100,13 @@ impl Plan {
         let s = m.start;
         if s > 0 && space(self.t[s - 1]) && self.del[s - 1].is_none() {
             self.del[s - 1] = Some("mark".to_string());
-        } else if (s == 0 || self.t[s - 1] == NL) && m.end < self.t.len() && space(self.t[m.end]) {
-            self.mark_one(m.end, "mark");
+        } else if (s == 0 || self.t[s - 1] == NL)
+            && m.token_end < self.t.len()
+            && space(self.t[m.token_end])
+        {
+            self.mark_one(m.token_end, "mark");
         }
-        self.mark(m.start, m.end, "mark", false);
+        self.mark(m.start, m.token_end, "mark", false);
     }
 
     fn convert(&mut self, m: &MarkAt, delimiter: &str, s: usize, e: usize) {
@@ -1752,9 +1786,12 @@ impl SpecDocumentStrip {
             findings: Vec::new(),
         };
         let refs = value_refs(document);
+        let mut copy = document.clone();
+        copy.set_embedded_binding(None);
         let mut s = Strip {
             document,
-            copy: document.clone(),
+            model: extra.model,
+            copy,
             options,
             originals: vec![String::new(); refs.len()],
             plans: (0..refs.len()).map(|_| None).collect(),
@@ -2033,6 +2070,9 @@ pub(crate) fn value_refs(doc: &SpecDocument) -> Vec<SpecStripValueRef> {
 /// The state of one strip of a document.
 struct Strip<'d> {
     document: &'d SpecDocument,
+    /// The model, when given: an embedded member's text is written back
+    /// canonically.
+    model: Option<&'d SpecModel>,
     copy: SpecDocument,
     options: &'d SpecStripOptions,
     refs: Vec<SpecStripValueRef>,
@@ -2042,6 +2082,27 @@ struct Strip<'d> {
     plans: Vec<Option<Plan>>,
     /// Per planned ref: the number of each appendix entry.
     numbers: Vec<Vec<i64>>,
+}
+
+/// Writes `text` at `r` of `doc`: an embedded member's YAML kept canonical
+/// (SOM §11.3 rule 7) when it still reads.
+fn strip_write(
+    model: Option<&SpecModel>,
+    r: &SpecStripValueRef,
+    doc: &mut SpecDocument,
+    text: &str,
+) {
+    if let Some(model) = model {
+        if r.field.is_none() && !r.headline {
+            if let Some(canonical) =
+                crate::spec_embedded_api::embedded_canonical_text(model, &r.path, text, None)
+            {
+                r.write(doc, &canonical);
+                return;
+            }
+        }
+    }
+    r.write(doc, text);
 }
 
 impl Strip<'_> {
@@ -2055,7 +2116,7 @@ impl Strip<'_> {
             if let Some(plan) = &self.plans[i] {
                 let numbers = &self.numbers[i];
                 let text = plan.finish(&|k| numbers[k]).text;
-                self.refs[i].write(&mut self.copy, &text);
+                strip_write(self.model, &self.refs[i], &mut self.copy, &text);
             }
         }
     }
@@ -2157,11 +2218,12 @@ impl Strip<'_> {
                     let text = k.finish(&|e| e as i64 + 1).text;
                     if blank(&text) {
                         self.plans[index] = None;
-                        self.refs[index].write(&mut self.copy, &self.originals[index]);
+                        let original = self.originals[index].clone();
+                        strip_write(self.model, &self.refs[index], &mut self.copy, &original);
                     } else {
                         self.plans[index] = Some(k);
                         self.set_numbers(index);
-                        self.refs[index].write(&mut self.copy, &text);
+                        strip_write(self.model, &self.refs[index], &mut self.copy, &text);
                     }
                     changed = true;
                 }

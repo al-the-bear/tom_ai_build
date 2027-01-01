@@ -153,6 +153,7 @@ fn md_reload(md: &str) -> (SpecDocument, SpecMarkdownResult) {
         headlines: report.headlines.clone(),
         code_specs: report.code_specs.clone(),
         units: report.units.clone(),
+        changes: report.changes.clone(),
     });
     (target, report)
 }

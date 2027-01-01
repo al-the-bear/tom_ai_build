@@ -44,9 +44,16 @@
 //!   - the merge back of an edited stripped rendition (SOM §11.10): one
 //!     value's merge and a whole document's (strip_merge_cases.json,
 //!     `valueCases` and `documentCases`);
-//!   - the embedded YAML sections' DocSpecs side (embedded_cases.json:
-//!     parse, check, resolve, docspecs, docspecsSchema;
-//!     `conformance_embedded/mod.rs`);
+//!   - the embedded YAML sections (embedded_cases.json, every case kind:
+//!     the DocSpecs side, the SOM embedded API, the canonical writing, the
+//!     binding and the bundled schema copies; `conformance_embedded/mod.rs`),
+//!     its log byte-equal to the Dart reference's;
+//!   - the release document `PRM` read with its Blueprint and its checks
+//!     (release_check_cases.json; `conformance_release/mod.rs`), and release
+//!     change marks with the write path of a release in work
+//!     (release_mark_cases.json, change_write_cases.json;
+//!     `conformance_change_marks/mod.rs`), their logs byte-equal to the Dart
+//!     reference's;
 //!   - the SOM §14 DocSpecs tier (one case per violation rule), and its
 //!     findings bound to document paths through the renderer's heading map
 //!     (docspecs_path_cases.json);
@@ -129,9 +136,12 @@ use tom_som_rust_runtime::{
     SpecStripUsageError, DOCSPECS_ALL_RULES, DOCSPECS_RULE_REJECTED_BLOCK, SPEC_STANDARD_EMITTERS,
 };
 
+mod conformance_change_marks;
 mod conformance_document_set;
 mod conformance_embedded;
 mod conformance_links;
+mod conformance_log;
+mod conformance_release;
 mod conformance_rendition;
 
 const MODEL_VERSION: &str = "1.0";
@@ -275,6 +285,8 @@ fn conformance() {
     test_node_creation_script(&mut c, &model);
     test_docspecs(&mut c);
     conformance_embedded::test_embedded(&mut c);
+    conformance_release::test_release(&mut c);
+    conformance_change_marks::test_change_marks(&mut c);
     test_notation(&mut c);
     test_strip(&mut c, &model);
     test_strip_merge(&mut c, &model);

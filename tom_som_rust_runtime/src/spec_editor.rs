@@ -28,8 +28,14 @@
 //! no optional parameters, so `add_list_item` splits into three methods exactly
 //! as [`SomList::add`](crate::som_facade::SomList::add) does (decision AG-D2).
 
-use crate::spec_document::SpecDocument;
+use crate::json::Json;
+use crate::spec_change_marks::SpecChangeWriter;
+use crate::spec_document::{SpecDocument, SpecListItemMove};
+use crate::spec_embedded::parse_embedded_yaml;
+use crate::spec_embedded_api::{spec_embedded_content_of_field, spec_set_embedded};
+use crate::spec_json_schema::SpecSchemaResolver;
 use crate::spec_model::{FormFieldSpec, SpecField, SpecModel};
+use crate::spec_reflection::SPEC_NODE_KIND_CONTENT;
 use crate::spec_reflection::{
     SpecReflection, SpecResolution, SPEC_NODE_KIND_ENUM_VALUE, SPEC_NODE_KIND_FORM,
     SPEC_NODE_KIND_LIST, SPEC_NODE_KIND_SCALAR,
@@ -90,6 +96,15 @@ pub struct SpecEditor<'d, 'm> {
     pub document: &'d mut SpecDocument,
     /// The value-free meta-model queries the editor validates against.
     pub reflection: SpecReflection<'m>,
+    /// Finds the JSON Schemas of embedded members (SOM §11.3 rule 7); `None`:
+    /// the bundled copies.
+    pub schemas: Option<&'m SpecSchemaResolver>,
+    /// The write path of a release in work, or `None` (values written
+    /// plainly, the default): every value is written as release change marks
+    /// naming its change items, every structural change recorded in the
+    /// heading change ids (SOM §11.9.3, *Release change marks*; SOM §11.2
+    /// `changes`).
+    pub changes: Option<SpecChangeWriter<'m>>,
 }
 
 impl<'d, 'm> SpecEditor<'d, 'm> {
@@ -101,6 +116,8 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
         SpecEditor {
             document,
             reflection,
+            schemas: None,
+            changes: None,
         }
     }
 
@@ -154,14 +171,82 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
     /// name.
     pub fn set_value(&mut self, path: &str, v: Option<SomValue>) -> Result<(), String> {
         let r = self.value_leaf(path)?;
+        // An embedded member (SOM §11.3 rule 7) given its YAML text: read
+        // first, then written as `set_embedded_value` writes a value.
+        if let Some(SomValue::Str(text)) = &v {
+            if !text.is_empty()
+                && r.kind == SPEC_NODE_KIND_CONTENT
+                && spec_embedded_content_of_field(r.field.as_ref()).is_some()
+            {
+                let parsed = parse_embedded_yaml(text);
+                if !parsed.ok() {
+                    return Err(parsed.errors[0].0.clone());
+                }
+                return self.set_embedded_value(path, &parsed.value);
+            }
+        }
         let mut stored = format_for_store(v.as_ref(), &r.kind, r.field.as_ref(), path, None, None)?;
         // A Markdown value is stored in its canonical form (SOM §11.3,
         // *Markdown inside a value*).
         if spec_value_is_markdown(&self.reflection, path, None) {
             stored = spec_normalize_value_markdown(&stored);
         }
-        self.document.set_content(path, &stored);
-        Ok(())
+        if let Some(w) = self.changes.as_mut() {
+            return w
+                .set_content(self.document, path, &stored)
+                .map(|_| ())
+                .map_err(|e| e.to_string());
+        }
+        self.document
+            .try_set_content(path, &stored)
+            .map_err(|e| e.message)
+    }
+
+    /// Writes the embedded member `path` (SOM §11.3 rule 7): `value` is its
+    /// value (the embedded data model), checked against its schema and
+    /// written canonically ([`spec_set_embedded`]; through
+    /// [`changes`](Self::changes) in a release). An error when `path` is no
+    /// embedded member.
+    pub fn set_embedded_value(&mut self, path: &str, value: &Json) -> Result<(), String> {
+        let r = self.value_leaf(path)?;
+        if r.kind != SPEC_NODE_KIND_CONTENT
+            || spec_embedded_content_of_field(r.field.as_ref()).is_none()
+        {
+            return Err(format!("{}: is no embedded member", path));
+        }
+        if let Some(w) = self.changes.as_mut() {
+            return w
+                .set_embedded(self.document, path, value)
+                .map_err(|e| e.to_string());
+        }
+        spec_set_embedded(
+            self.document,
+            path,
+            value,
+            self.reflection.model,
+            self.schemas,
+        )
+        .map_err(|e| e.message)
+    }
+
+    /// Moves the list item at `item_path` to `to_index` of its list, or of
+    /// `to_list` (`None` for its own) ([`SpecDocument::move_list_item`]); in a
+    /// release through [`changes`](Self::changes).
+    pub fn move_list_item(
+        &mut self,
+        item_path: &str,
+        to_index: i64,
+        to_list: Option<&str>,
+    ) -> Result<SpecListItemMove, String> {
+        let model = self.reflection.model;
+        if let Some(w) = self.changes.as_mut() {
+            return w
+                .move_list_item(self.document, model, item_path, to_index, to_list)
+                .map_err(|e| e.to_string());
+        }
+        self.document
+            .move_list_item(model, item_path, to_index, to_list)
+            .map_err(|e| e.to_string())
     }
 
     fn value_leaf(&self, path: &str) -> Result<SpecResolution, String> {
@@ -188,6 +273,12 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
     /// its default title.
     pub fn set_headline(&mut self, path: &str, value: Option<&str>) -> Result<(), String> {
         self.resolve(path)?;
+        if let Some(w) = self.changes.as_mut() {
+            return w
+                .set_headline(self.document, path, value.unwrap_or(""))
+                .map(|_| ())
+                .map_err(|e| e.to_string());
+        }
         self.document.set_headline(path, value.unwrap_or(""));
         Ok(())
     }
@@ -250,6 +341,12 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
             )?
         };
         stored = spec_canonical_value(&self.reflection, path, Some(field), &stored);
+        if let Some(w) = self.changes.as_mut() {
+            return w
+                .set_form_field(self.document, path, field, &stored)
+                .map(|_| ())
+                .map_err(|e| e.to_string());
+        }
         self.document.set_form_field(path, field, &stored);
         Ok(())
     }
@@ -307,13 +404,28 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
             .as_ref()
             .map(|f| f.section_id_pattern.clone())
             .unwrap_or_default();
-        if pattern.is_empty() {
+        let id = if pattern.is_empty() {
+            String::new()
+        } else {
+            let existing = self.document.list_item_section_ids(list_path);
+            generate_list_item_section_id(&pattern, month, day, &existing)
+        };
+        self.add_item(list_path, &id)
+    }
+
+    /// Adds the item, with `id` when not empty; in a release through
+    /// [`changes`](Self::changes).
+    fn add_item(&mut self, list_path: &str, id: &str) -> Result<String, String> {
+        if let Some(w) = self.changes.as_mut() {
+            return w
+                .add_list_item(self.document, list_path, Some(id))
+                .map_err(|e| e.to_string());
+        }
+        if id.is_empty() {
             return Ok(self.document.add_list_item(list_path));
         }
-        let existing = self.document.list_item_section_ids(list_path);
-        let id = generate_list_item_section_id(&pattern, month, day, &existing);
         self.document
-            .add_list_item_with_section_id(list_path, &id)
+            .add_list_item_with_section_id(list_path, id)
             .map_err(|e| e.to_string())
     }
 
@@ -326,6 +438,11 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
         section_id: &str,
     ) -> Result<String, String> {
         self.list_node(list_path)?;
+        if let Some(w) = self.changes.as_mut() {
+            return w
+                .add_list_item(self.document, list_path, Some(section_id))
+                .map_err(|e| e.to_string());
+        }
         self.document
             .add_list_item_with_section_id(list_path, section_id)
             .map_err(|e| e.to_string())
@@ -345,6 +462,9 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
     /// Removes the list item at `item_path` with every value beneath it. Returns
     /// `true` when an item was found and removed.
     pub fn remove_list_item(&mut self, item_path: &str) -> bool {
+        if let Some(w) = self.changes.as_mut() {
+            return w.remove_list_item(self.document, item_path);
+        }
         self.document.remove_list_item(item_path)
     }
 
@@ -354,6 +474,11 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
     /// addressable (structure lives in the model, not the document).
     pub fn clear_section(&mut self, path: &str) -> Result<(), String> {
         self.resolve(path)?;
+        if let Some(w) = self.changes.as_mut() {
+            return w
+                .clear_section(self.document, path)
+                .map_err(|e| e.to_string());
+        }
         self.document.remove_values_under(path);
         Ok(())
     }

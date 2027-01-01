@@ -583,6 +583,7 @@ impl<'a> SpecLinkValidator<'a> {
             path: path.to_string(),
             code: code.to_string(),
             message,
+            line: None,
         });
     }
 

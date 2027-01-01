@@ -13,7 +13,8 @@
 //! aliases expanded, a date kept as the string written, a map key that is not
 //! a string a parse finding. The data model is [`Json`] (mappings keep their
 //! key order). The SOM API of embedded members (writing them canonically,
-//! `setEmbedded`, the bound document) is not part of this port.
+//! `set_embedded`, the bound document) is
+//! [`spec_embedded_api`](crate::spec_embedded_api).
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -739,11 +740,7 @@ fn lines_text(first: Option<usize>, second: Option<usize>) -> String {
 /// An item key value as the address and the messages write it: a string as
 /// it is, any other value as Dart prints it.
 fn key_string(v: &Json) -> String {
-    match v {
-        Json::Float(f) if f.is_nan() => ".nan".to_string(),
-        Json::Float(f) if f.is_infinite() => if *f > 0.0 { ".inf" } else { "-.inf" }.to_string(),
-        other => dart_to_string(other),
-    }
+    crate::spec_embedded_api::embedded_key_string(v)
 }
 
 fn json_type_article(value: &Json) -> &'static str {

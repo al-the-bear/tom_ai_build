@@ -16,14 +16,22 @@
 //! offsets, which are never exported.
 
 use crate::json::Json;
-use crate::spec_document::SpecDocument;
+use crate::spec_change_items::is_change_item;
+use crate::spec_change_marks::{SpecChangeError, SpecChangeWriter};
+use crate::spec_document::{join_changes, split_changes, SpecDocument};
 use crate::spec_model::SpecModel;
 use crate::spec_reflection::SpecReflection;
 use crate::spec_validator::{
     SpecValidationError, SPEC_VALIDATION_CODE_ANNOTATION_MALFORMED,
-    SPEC_VALIDATION_CODE_ANNOTATION_MISPLACED, SPEC_VALIDATION_CODE_DUPLICATE_ANNOTATION_ID,
+    SPEC_VALIDATION_CODE_ANNOTATION_MISPLACED, SPEC_VALIDATION_CODE_CHANGE_ITEM_INVALID,
+    SPEC_VALIDATION_CODE_CHANGE_TOKEN_MALFORMED, SPEC_VALIDATION_CODE_CHANGE_TOKEN_WITHOUT_MARK,
+    SPEC_VALIDATION_CODE_DUPLICATE_ANNOTATION_ID,
 };
+
+#[path = "spec_change_text.rs"]
+mod change_text;
 use crate::spec_value_markdown::{spec_normalize_value_markdown, spec_value_is_markdown};
+pub use change_text::{change_mark_text, SpecChangeMarkedText};
 use std::collections::{HashMap, HashSet};
 
 /// The kinds of annotation (SOM §11.9): the three of §11.9.1–11.9.3 and the
@@ -163,6 +171,12 @@ pub struct SpecReviewAnnotation {
     /// When a question's team answer was last changed (SOM §11.9.10): the
     /// time in `**Answer (<time>):**`, or `None`.
     pub answer_changed_at: Option<String>,
+    /// Whether a mark is a release change mark (SOM §11.9.3): an insert,
+    /// delete or substitute mark followed by a change-item token. Its kind is
+    /// then written `change` in the JSON form.
+    pub release_change: bool,
+    /// A release change mark's change items, as its token names them.
+    pub change_items: Vec<String>,
 }
 
 impl SpecReviewAnnotation {
@@ -193,6 +207,8 @@ impl SpecReviewAnnotation {
             alternatives: Vec::new(),
             changed_at: None,
             answer_changed_at: None,
+            release_change: false,
+            change_items: Vec::new(),
         }
     }
 
@@ -321,7 +337,14 @@ impl SpecReviewAnnotation {
             ],
             SpecReviewAnnotationKind::Mark => {
                 let mut pairs = vec![
-                    ("kind", s("mark")),
+                    (
+                        "kind",
+                        s(if self.release_change {
+                            "change"
+                        } else {
+                            "mark"
+                        }),
+                    ),
                     ("path", s(&self.path)),
                     ("field", o(&self.field)),
                     ("line", line),
@@ -333,6 +356,9 @@ impl SpecReviewAnnotation {
                     ("newText", o(&self.new_text)),
                     ("comment", o(&self.comment)),
                 ];
+                if self.release_change {
+                    pairs.push(("changeItems", json_strs(&self.change_items)));
+                }
                 if let Some(t) = &self.changed_at {
                     pairs.push(("changedAt", s(t)));
                 }
@@ -634,16 +660,29 @@ impl SpecQuestionDraft {
 
 /// Returned when an operation names an annotation, value or paragraph that
 /// does not exist. Nothing has changed when it is returned.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct SpecReviewAnnotationError {
     /// What went wrong.
     pub message: String,
+    /// The refusal of the write path of a release in work behind it (a
+    /// [`SpecChangeError`] of the operation's change writer); `None` for an
+    /// error of the review operation itself.
+    pub cause: Option<Box<SpecChangeError>>,
 }
 
 impl SpecReviewAnnotationError {
     fn new(message: impl Into<String>) -> Self {
         SpecReviewAnnotationError {
             message: message.into(),
+            cause: None,
+        }
+    }
+
+    /// The error of a change writer's refusal `e`.
+    pub fn of_change(e: SpecChangeError) -> Self {
+        SpecReviewAnnotationError {
+            message: e.to_string(),
+            cause: Some(Box::new(e)),
         }
     }
 }
@@ -752,6 +791,11 @@ pub struct SpecMarkEntry {
     pub change_id: Option<String>,
     /// When the mark was last changed (SOM §11.9.10); `None` without a time.
     pub changed_at: Option<String>,
+    /// Whether the mark is a release change mark (SOM §11.9.3): never decided
+    /// in a review.
+    pub release_change: bool,
+    /// A release change mark's change items, as its token names them.
+    pub change_items: Vec<String>,
 }
 
 impl SpecMarkEntry {
@@ -777,6 +821,10 @@ impl SpecMarkEntry {
             ("markup", json_str(&self.markup)),
             ("context", json_str(&self.context)),
         ];
+        if self.release_change {
+            pairs.push(("kind", json_str("change")));
+            pairs.push(("changeItems", json_strs(&self.change_items)));
+        }
         if let Some(q) = &self.quoted_change {
             pairs.push(("quotedChange", q.clone()));
         }
@@ -903,6 +951,73 @@ pub struct SpecMarkReport {
     /// applied, in document order; `None` for the mark operations, which do
     /// not touch conflicts.
     pub conflicts: Option<Vec<SpecConflictOutcome>>,
+    /// The values a binding refused to write, in document order.
+    pub refused: Vec<SpecMarkRefusal>,
+    /// The marks a decision left as they are (release change marks), in
+    /// document order.
+    pub skipped: Vec<SpecMarkSkip>,
+}
+
+/// A value a mark operation did not write: the document's embedded binding
+/// refused it ([`SpecDocument::embedded_binding`]); its marks stay undecided.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpecMarkRefusal {
+    /// The value's document path.
+    pub path: String,
+    /// The code of the refused write (a
+    /// [`SpecEmbeddedException`](crate::SpecEmbeddedException) code).
+    pub code: String,
+    /// The refused write's message.
+    pub message: String,
+}
+
+impl SpecMarkRefusal {
+    /// The canonical JSON form: `{path, code, message}`.
+    pub fn to_json(&self) -> Json {
+        json_obj(vec![
+            ("path", json_str(&self.path)),
+            ("code", json_str(&self.code)),
+            ("message", json_str(&self.message)),
+        ])
+    }
+}
+
+/// A mark a decision left as it is: a release change mark (SOM §11.9.3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpecMarkSkip {
+    /// The mark's `M-<n>` id.
+    pub id: String,
+    /// The value's document path.
+    pub path: String,
+    /// The value's field; `None` for content.
+    pub field: Option<String>,
+    /// The mark's 0-based line in the value.
+    pub line: usize,
+    /// The mark's kind.
+    pub mark_kind: SpecMarkKind,
+    /// The change items its token names.
+    pub change_items: Vec<String>,
+    /// The mark as written, tokens included.
+    pub markup: String,
+    /// Why it was left: `changeMark`.
+    pub reason: String,
+}
+
+impl SpecMarkSkip {
+    /// The canonical JSON form: `{id, path, field, line, markKind,
+    /// changeItems, markup, reason}`.
+    pub fn to_json(&self) -> Json {
+        json_obj(vec![
+            ("id", json_str(&self.id)),
+            ("path", json_str(&self.path)),
+            ("field", json_opt(&self.field)),
+            ("line", Json::Int(self.line as i64)),
+            ("markKind", json_str(self.mark_kind.name())),
+            ("changeItems", json_strs(&self.change_items)),
+            ("markup", json_str(&self.markup)),
+            ("reason", json_str(&self.reason)),
+        ])
+    }
 }
 
 impl SpecMarkReport {
@@ -929,6 +1044,18 @@ impl SpecMarkReport {
             pairs.push((
                 "conflicts",
                 Json::Array(conflicts.iter().map(|c| c.to_json()).collect()),
+            ));
+        }
+        if !self.refused.is_empty() {
+            pairs.push((
+                "refused",
+                Json::Array(self.refused.iter().map(|r| r.to_json()).collect()),
+            ));
+        }
+        if !self.skipped.is_empty() {
+            pairs.push((
+                "skipped",
+                Json::Array(self.skipped.iter().map(|r| r.to_json()).collect()),
             ));
         }
         json_obj(pairs)
@@ -1272,6 +1399,13 @@ struct Mark {
     text_trail: bool,
     new_lead: bool,
     new_trail: bool,
+    /// Right after the attribution token (or the mark, without one).
+    attr_end: usize,
+    /// Whether the mark is a release change mark (SOM §11.9.3): a
+    /// change-item token follows it.
+    release: bool,
+    /// A release change mark's change items, as its token names them.
+    change_items: Vec<String>,
 }
 
 /// The quote a change comment opens with (SOM §11.9.3); offsets are byte
@@ -1421,6 +1555,9 @@ struct Parsed {
     /// Malformed inline marks as (value line, issue code): `unclosed`,
     /// `nested`, `noArrow`.
     mark_issues: Vec<(usize, &'static str)>,
+    /// The change-item token findings (SOM §11.9.5): (validation code,
+    /// message).
+    token_issues: Vec<(&'static str, String)>,
 }
 
 fn lstrip(s: &str) -> &str {
@@ -1489,6 +1626,7 @@ fn parse(value: &str) -> Parsed {
         marks: Vec::new(),
         malformed: Vec::new(),
         mark_issues: Vec::new(),
+        token_issues: Vec::new(),
     };
 
     // Blocks.
@@ -2122,6 +2260,33 @@ fn scan_segment(p: &mut Parsed, seg: &str, base: usize, line_start: &[usize]) {
             i = find_from(seg, "}", i + 2).map_or(i + 2, |close| close + 1);
             continue;
         }
+        if c == b'{' && seg[i..].starts_with("{#") {
+            // A change-item token no change mark precedes directly (a mark's
+            // own token is read with the mark, below). `{#…}` is also the
+            // reading notation's id attribute: only a token naming a change
+            // item is read as one.
+            let line_end = find_from(seg, "\n", i);
+            if let Some(close_at) = find_from(seg, "}", i + 2) {
+                if line_end.is_none_or(|e| close_at < e) {
+                    let inside = &seg[i + 2..close_at];
+                    if inside.contains("CHI-ITEM") {
+                        p.token_issues.push((
+                            SPEC_VALIDATION_CODE_CHANGE_TOKEN_WITHOUT_MARK,
+                            format!(
+                                "line {}: the change-item token \"{{#{}}}\" does not follow an \
+                                 insert, delete or substitute mark directly (SOM §11.9.3)",
+                                line_of(line_start, base + i),
+                                inside
+                            ),
+                        ));
+                        i = close_at + 1;
+                        continue;
+                    }
+                }
+            }
+            i += 2;
+            continue;
+        }
         if c != b'{' || i + 3 > b.len() {
             i += 1;
             continue;
@@ -2177,6 +2342,9 @@ fn scan_segment(p: &mut Parsed, seg: &str, base: usize, line_start: &[usize]) {
             text_trail: false,
             new_lead: false,
             new_trail: false,
+            attr_end: base + end,
+            release: false,
+            change_items: Vec::new(),
         };
         let before = p.marks.len();
         match opener {
@@ -2274,8 +2442,18 @@ fn scan_segment(p: &mut Parsed, seg: &str, base: usize, line_start: &[usize]) {
                 p.marks.push(m);
             }
         }
-        if p.marks.len() > before && seg[end..].starts_with("{@") {
-            end = attach_token(p, seg, end, base);
+        if p.marks.len() > before {
+            if seg[end..].starts_with("{@") {
+                end = attach_token(p, seg, end, base);
+            }
+            let kind = {
+                let m = p.marks.last_mut().expect("a mark was read");
+                m.attr_end = base + end;
+                m.kind
+            };
+            if is_change_mark(kind) && seg[end..].starts_with("{#") {
+                end = attach_change_token(p, seg, end, base);
+            }
         }
         i = end;
     }
@@ -2317,6 +2495,109 @@ fn attach_token(p: &mut Parsed, seg: &str, at: usize, base: usize) -> usize {
         )),
     }
     close + 1
+}
+
+/// Reads the change-item token `{#…}` at `at` (SOM §11.9.3) into the last
+/// mark, which it directly follows (after its attribution token), and
+/// returns the segment offset after it. The token makes the mark a release
+/// change mark and is part of it; a token that breaks the grammar (SOM
+/// §11.9.5) still makes the mark one and is a finding.
+fn attach_change_token(p: &mut Parsed, seg: &str, at: usize, base: usize) -> usize {
+    let line_end = find_from(seg, "\n", at);
+    let close = find_from(seg, "}", at + 2);
+    let m_line = p.marks.last().map_or(0, |m| m.line);
+    let close = match close {
+        Some(c) if line_end.is_none_or(|e| c <= e) => c,
+        _ => {
+            p.token_issues.push((
+                SPEC_VALIDATION_CODE_CHANGE_TOKEN_MALFORMED,
+                format!(
+                    "line {}: the change-item token \"{{#\" is not closed on its line (SOM §11.9.3)",
+                    m_line
+                ),
+            ));
+            return at;
+        }
+    };
+    let inside = seg[at + 2..close].to_string();
+    let problem = change_token_problem(&inside);
+    let mut issues: Vec<(&'static str, String)> = Vec::new();
+    let mut items = Vec::new();
+    if !problem.is_empty() {
+        issues.push((
+            SPEC_VALIDATION_CODE_CHANGE_TOKEN_MALFORMED,
+            format!(
+                "line {}: the change-item token \"{{#{}}}\" is not a comma-separated list of \
+                 items: {} (SOM §11.9.5)",
+                m_line, inside, problem
+            ),
+        ));
+    } else {
+        items = split_changes(&inside);
+        for item in &items {
+            if !is_change_item(item) {
+                issues.push((
+                    SPEC_VALIDATION_CODE_CHANGE_ITEM_INVALID,
+                    format!(
+                        "line {}: item \"{}\" of the change-item token is neither CHI-ITEM-<n> \
+                         nor <version>:CHI-ITEM-<n> (SOM §11.9.5)",
+                        m_line, item
+                    ),
+                ));
+            }
+        }
+    }
+    p.token_issues.extend(issues);
+    let m = p.marks.last_mut().expect("a token follows a mark");
+    m.release = true;
+    m.change_items = items;
+    m.end = base + close + 1;
+    close + 1
+}
+
+/// Whether `c` is white space as JavaScript's `\s` reads it.
+fn is_js_space(c: char) -> bool {
+    c != '\u{85}' && is_trim_space(c)
+}
+
+/// Whether `c` is white space as Dart's and JavaScript's `trim` read it.
+pub(crate) fn is_trim_space(c: char) -> bool {
+    let c = c as u32;
+    (0x09..=0x0d).contains(&c)
+        || c == 0x20
+        || c == 0x85
+        || c == 0xa0
+        || c == 0x1680
+        || (0x2000..=0x200a).contains(&c)
+        || c == 0x2028
+        || c == 0x2029
+        || c == 0x202f
+        || c == 0x205f
+        || c == 0x3000
+        || c == 0xfeff
+}
+
+/// Why the inside of a change-item token (between `{#` and `}`) does not
+/// read as a comma-separated list of items (`changeTokenMalformed`), or `""`:
+/// it is empty, holds a space, or has an empty item.
+pub fn change_token_problem(inside: &str) -> String {
+    if inside.is_empty() {
+        return "it is empty".to_string();
+    }
+    if inside.chars().any(is_js_space) {
+        return "it holds a space".to_string();
+    }
+    for (i, item) in split_changes(inside).iter().enumerate() {
+        if item.is_empty() {
+            return format!("item {} is empty", i + 1);
+        }
+    }
+    String::new()
+}
+
+/// The change-item token `{#…}` for `items` (SOM §11.9.3).
+pub fn format_change_token(items: &[String]) -> String {
+    format!("{{#{}}}", join_changes(items))
 }
 
 /// Whether a mark kind is a change, which alone takes votes (SOM §11.9.8).
@@ -2479,6 +2760,8 @@ fn annotations_of(
         a.authors = m.authors.clone();
         a.votes = m.votes.clone();
         a.changed_at = m.changed_at.clone();
+        a.release_change = m.release;
+        a.change_items = m.change_items.clone();
         out.push((m.line, 1, seq, a));
         seq += 1;
     }
@@ -2771,12 +3054,135 @@ fn mark_replacement(m: &Mark, accept: bool) -> String {
 /// highlight and comment mark removed, by the rules of SOM §11.9.3. Marks in
 /// code and malformed marks stay as written.
 pub fn apply_inline_marks_text(value: &str, accept: bool) -> String {
+    apply_inline_marks_text_skipping(value, accept, false)
+}
+
+/// [`apply_inline_marks_text`]; `skip_release_changes` makes it a decision
+/// instead, as a review takes it: the release change marks stay as written.
+pub fn apply_inline_marks_text_skipping(
+    value: &str,
+    accept: bool,
+    skip_release_changes: bool,
+) -> String {
     let mut v = value.to_string();
     let marks = parse(&v).marks;
     for m in marks.iter().rev() {
+        if skip_release_changes && m.release {
+            continue;
+        }
         v = replace_mark(&v, m, &mark_replacement(m, accept), Some(accept));
     }
     v
+}
+
+/// `value` with its marks decided by `decide` — `Some(true)` accepts,
+/// `Some(false)` rejects, `None` leaves a mark — from the last up, by the
+/// whitespace rules of SOM §11.9.3.
+fn decide_where(value: &str, decide: impl Fn(&Mark) -> Option<bool>) -> String {
+    if !value.contains('{') {
+        return value.to_string();
+    }
+    let mut v = value.to_string();
+    let marks = parse(&v).marks;
+    for m in marks.iter().rev() {
+        let Some(accept) = decide(m) else { continue };
+        v = replace_mark(&v, m, &mark_replacement(m, accept), Some(accept));
+    }
+    v
+}
+
+/// The release clean text: release marks accepted, review marks rejected.
+fn clean_of(value: &str) -> String {
+    decide_where(value, |m| Some(m.release))
+}
+
+/// Why a review does not decide the release change mark `what` names.
+fn release_refusal(what: &str, items: &[String]) -> String {
+    format!(
+        "{} is a release change mark of {}: a review does not decide it; it is removed, its \
+         change kept, at the round's end (SOM §11.9.3)",
+        what,
+        join_changes(items)
+    )
+}
+
+/// Whether `value` holds a release change mark (SOM §11.9.3): an insert,
+/// delete or substitute mark followed by a change-item token `{#…}`.
+pub fn has_release_change_marks(value: &str) -> bool {
+    value.contains("{#") && parse(value).marks.iter().any(|m| m.release)
+}
+
+/// `value` as the release has it so far: every release change mark accepted
+/// (its token removed with it), every review mark left as written.
+pub fn accept_release_changes_text(value: &str) -> String {
+    decide_where(value, |m| if m.release { Some(true) } else { None })
+}
+
+/// `value` as the release has it so far, read clean: every release change
+/// mark accepted, every review mark rejected.
+pub fn release_clean_text(value: &str) -> String {
+    clean_of(value)
+}
+
+/// `value` as the round began: every release change mark rejected, every
+/// review mark left as written.
+pub fn reject_release_changes_text(value: &str) -> String {
+    decide_where(value, |m| if m.release { Some(false) } else { None })
+}
+
+/// A release change mark of a value (SOM §11.9.3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpecReleaseChangeMark {
+    /// Its kind.
+    pub kind: SpecMarkKind,
+    /// A deletion's text, a substitution's old text.
+    pub removed: String,
+    /// An insertion's text, a substitution's new text.
+    pub added: String,
+    /// Its change items, as its token names them.
+    pub change_items: Vec<String>,
+}
+
+/// The release change marks of `value`, in order. Marks in code and
+/// malformed marks are not read.
+pub fn release_change_marks_of(value: &str) -> Vec<SpecReleaseChangeMark> {
+    if !value.contains("{#") {
+        return Vec::new();
+    }
+    parse(value)
+        .marks
+        .into_iter()
+        .filter(|m| m.release)
+        .map(|m| {
+            let (removed, added) = match m.kind {
+                SpecMarkKind::Insertion => (String::new(), m.text.clone()),
+                SpecMarkKind::Substitution => {
+                    (m.text.clone(), m.new_text.clone().unwrap_or_default())
+                }
+                _ => (m.text.clone(), String::new()),
+            };
+            SpecReleaseChangeMark {
+                kind: m.kind,
+                removed,
+                added,
+                change_items: m.change_items,
+            }
+        })
+        .collect()
+}
+
+/// The conflict blocks of `value` (SOM §11.9.8), in order, each its lines as
+/// written joined by line breaks.
+pub fn conflict_blocks_of(value: &str) -> Vec<String> {
+    if !value.contains("X-") {
+        return Vec::new();
+    }
+    let p = parse(value);
+    p.blocks
+        .iter()
+        .filter(|b| b.kind == SpecReviewAnnotationKind::Conflict)
+        .map(|b| p.lines[b.start..=b.end].join("\n"))
+        .collect()
 }
 
 /// `value` with every inline mark accepted (`accept`) or rejected, as accept
@@ -2787,7 +3193,7 @@ pub fn decide_all_marks_text(value: &str, accept: bool) -> String {
     let marks = parse(value).marks;
     let mut v = value.to_string();
     for k in (0..marks.len()).rev() {
-        if marks[k].quote.is_some() {
+        if marks[k].quote.is_some() || marks[k].release {
             continue;
         }
         v = decide_mark(&v, &marks, k, accept);
@@ -2952,7 +3358,41 @@ fn mark_keeping_change_comments(current: &str, text: &str) -> SpecMarkedChange {
 /// when every annotation reads): what the merge back (SOM §11.10) holds a
 /// merged value to.
 pub fn annotation_issues_text(value: &str) -> Vec<String> {
-    parse(value).malformed
+    let p = parse(value);
+    let mut out = p.malformed;
+    out.extend(p.token_issues.into_iter().map(|(_, m)| m));
+    out
+}
+
+/// `value` without its comment, question and conflict blocks; its inline
+/// marks stay as written (SOM §11.9.5).
+pub fn remove_annotation_blocks_text(value: &str) -> String {
+    let mut v = value.to_string();
+    loop {
+        let p = parse(&v);
+        let Some(b) = p.blocks.last() else {
+            return v;
+        };
+        v = remove_lines(&v, b.start, b.end);
+    }
+}
+
+/// `value` with its comment, question and conflict blocks replaced, in
+/// order, by those of `blocks_from`; `None` when the two hold a different
+/// number of blocks.
+pub fn replace_annotation_blocks_text(value: &str, blocks_from: &str) -> Option<String> {
+    let mine = parse(value);
+    let theirs = parse(blocks_from);
+    if mine.blocks.len() != theirs.blocks.len() {
+        return None;
+    }
+    let mut lines = mine.lines.clone();
+    for k in (0..mine.blocks.len()).rev() {
+        let (b, o) = (&mine.blocks[k], &theirs.blocks[k]);
+        let repl = theirs.lines[o.start..=o.end].to_vec();
+        lines.splice(b.start..=b.end, repl);
+    }
+    Some(lines.join("\n"))
 }
 
 /// How many comment and question blocks and inline marks `value` holds: what
@@ -3312,6 +3752,15 @@ pub fn validate_review_annotations(doc: &SpecDocument) -> Vec<SpecValidationErro
                 path: path.clone(),
                 code: SPEC_VALIDATION_CODE_ANNOTATION_MALFORMED.to_string(),
                 message: format!("{}, {}", at, m),
+                line: None,
+            });
+        }
+        for (code, m) in &p.token_issues {
+            errors.push(SpecValidationError {
+                path: path.clone(),
+                code: code.to_string(),
+                message: format!("{}, {}", at, m),
+                line: None,
             });
         }
         if field.is_some() {
@@ -3326,6 +3775,7 @@ pub fn validate_review_annotations(doc: &SpecDocument) -> Vec<SpecValidationErro
                         b.start,
                         b.kind.name()
                     ),
+                    line: None,
                 });
             }
         }
@@ -3346,6 +3796,7 @@ pub fn validate_review_annotations(doc: &SpecDocument) -> Vec<SpecValidationErro
                     path: path.clone(),
                     code: SPEC_VALIDATION_CODE_DUPLICATE_ANNOTATION_ID.to_string(),
                     message: format!("{}: {} is used more than once in the document", at, id),
+                    line: None,
                 });
             }
         }
@@ -3373,6 +3824,12 @@ pub struct SpecReviewAnnotations<'a> {
     /// value*), so a reformatting is no change mark. `None`: every value as
     /// written.
     model: Option<&'a SpecModel>,
+    /// The write path of a release in work, or `None`:
+    /// [`set_marked`](Self::set_marked) and
+    /// [`mark_against`](Self::mark_against) write release change marks
+    /// through it, and an accepted proposal becomes a release change mark
+    /// (SOM §11.9.3).
+    pub change_writer: Option<SpecChangeWriter<'a>>,
 }
 
 type FoundQuestion = (String, Option<String>, String, Block, Question);
@@ -3386,6 +3843,7 @@ impl<'a> SpecReviewAnnotations<'a> {
             qualifier: None,
             clock: None,
             model: None,
+            change_writer: None,
         }
     }
 
@@ -3399,6 +3857,7 @@ impl<'a> SpecReviewAnnotations<'a> {
             qualifier: qualifier.map(str::to_string),
             clock: None,
             model: None,
+            change_writer: None,
         }
     }
 
@@ -3415,6 +3874,7 @@ impl<'a> SpecReviewAnnotations<'a> {
             qualifier: qualifier.map(str::to_string),
             clock: Some(Box::new(clock)),
             model: None,
+            change_writer: None,
         }
     }
 
@@ -3422,6 +3882,13 @@ impl<'a> SpecReviewAnnotations<'a> {
     /// form under `model` (SOM §11.3, *Markdown inside a value*).
     pub fn with_model(mut self, model: &'a SpecModel) -> SpecReviewAnnotations<'a> {
         self.model = Some(model);
+        self
+    }
+
+    /// The same, writing through `writer`, the write path of a release in
+    /// work ([`change_writer`](Self::change_writer)).
+    pub fn with_change_writer(mut self, writer: SpecChangeWriter<'a>) -> SpecReviewAnnotations<'a> {
+        self.change_writer = Some(writer);
         self
     }
 
@@ -3798,6 +4265,17 @@ impl<'a> SpecReviewAnnotations<'a> {
                 field.map(|f| format!(" / {}", f)).unwrap_or_default()
             )));
         }
+        if marks[index].release {
+            return Err(SpecReviewAnnotationError::new(release_refusal(
+                &format!(
+                    "mark {} at {}{}",
+                    index,
+                    path,
+                    field.map(|f| format!(" / {}", f)).unwrap_or_default()
+                ),
+                &marks[index].change_items,
+            )));
+        }
         let out = decide_mark(&value, &marks, index, accept);
         self.set(path, field, &out);
         Ok(())
@@ -3961,6 +4439,8 @@ impl<'a> SpecReviewAnnotations<'a> {
                     comment_id: mark_id(m.comment_index),
                     change_id: mark_id(m.change_index),
                     changed_at: m.changed_at.clone(),
+                    release_change: m.release,
+                    change_items: m.change_items.clone(),
                 });
             }
         }
@@ -3969,10 +4449,40 @@ impl<'a> SpecReviewAnnotations<'a> {
 
     /// Applies `decide` to every mark in the subtree `under` (`None`: the
     /// whole document), one write per value.
+    /// `value` as it is written at `path` / `field`: an embedded member of a
+    /// bound document canonically; `None`, with the refusal added to
+    /// `refused`, when it does not read or pass.
+    fn writable(
+        &self,
+        path: &str,
+        field: Option<&str>,
+        value: &str,
+        refused: &mut Vec<SpecMarkRefusal>,
+    ) -> Option<String> {
+        let binding = match self.doc.embedded_binding() {
+            Some(b) if field.is_none() && !value.is_empty() && b.content_at(path).is_some() => b,
+            _ => return Some(value.to_string()),
+        };
+        match binding.canonical(self.doc, path, value) {
+            Ok(out) => Some(out),
+            Err(e) => {
+                refused.push(SpecMarkRefusal {
+                    path: path.to_string(),
+                    code: e.code.clone(),
+                    message: e.message.clone(),
+                });
+                None
+            }
+        }
+    }
+
+    /// `skip_release_changes` reports every release change mark in scope as
+    /// skipped.
     fn apply_marks(
         &mut self,
         decide: impl Fn(&str, &Mark) -> Option<SpecMarkDecision>,
         under: Option<&str>,
+        skip_release_changes: bool,
     ) -> SpecMarkReport {
         let mut report = SpecMarkReport::default();
         let mut n = 0;
@@ -3996,6 +4506,23 @@ impl<'a> SpecReviewAnnotations<'a> {
                     line,
                     issue: issue.to_string(),
                 });
+            }
+            if skip_release_changes {
+                for (k, m) in p.marks.iter().enumerate() {
+                    if !m.release {
+                        continue;
+                    }
+                    report.skipped.push(SpecMarkSkip {
+                        id: ids[k].clone(),
+                        path: path.clone(),
+                        field: field.clone(),
+                        line: m.line,
+                        mark_kind: m.kind,
+                        change_items: m.change_items.clone(),
+                        markup: text[m.start..m.end].to_string(),
+                        reason: "changeMark".to_string(),
+                    });
+                }
             }
             let mut v = text.clone();
             let mut outcomes = Vec::new();
@@ -4034,7 +4561,11 @@ impl<'a> SpecReviewAnnotations<'a> {
                 v = replace_mark(&v, m, &repl, Some(d == SpecMarkDecision::Accept));
             }
             if v != text {
-                self.set(&path, field.as_deref(), &v);
+                let mut refused = std::mem::take(&mut report.refused);
+                let written = self.writable(&path, field.as_deref(), &v, &mut refused);
+                report.refused = refused;
+                let Some(written) = written else { continue };
+                self.set(&path, field.as_deref(), &written);
             }
             report.applied.extend(outcomes);
         }
@@ -4057,34 +4588,166 @@ impl<'a> SpecReviewAnnotations<'a> {
                 revision, current
             )));
         }
-        let known: HashSet<String> = self.list_marks(None).into_iter().map(|m| m.id).collect();
-        for id in decisions.keys() {
-            if !known.contains(id) {
+        let known: HashMap<String, SpecMarkEntry> = self
+            .list_marks(None)
+            .into_iter()
+            .map(|m| (m.id.clone(), m))
+            .collect();
+        let mut ids: Vec<&String> = decisions.keys().collect();
+        ids.sort();
+        for id in ids {
+            let Some(m) = known.get(id) else {
                 return Err(SpecReviewAnnotationError::new(format!(
                     "no inline mark {} in the document",
                     id
                 )));
+            };
+            if m.release_change && decisions[id] != SpecMarkDecision::Leave {
+                return Err(SpecReviewAnnotationError::new(release_refusal(
+                    id,
+                    &m.change_items,
+                )));
             }
         }
-        Ok(self.apply_marks(|id, _| decisions.get(id).copied(), None))
+        if self.change_writer.is_some() {
+            return self.decide_with_writer(decisions, None, false);
+        }
+        Ok(self.apply_marks(|id, _| decisions.get(id).copied(), None, false))
     }
 
     /// Accepts every inline mark under `path` (`None`: the whole document),
-    /// except change comments, which stay (SOM §11.9.3).
+    /// except change comments and release change marks, which stay (SOM
+    /// §11.9.3); the release change marks are reported as skipped. With a
+    /// [`change_writer`](Self::change_writer) every accepted change proposal
+    /// becomes a release change mark, as
+    /// [`decide_marks`](Self::decide_marks) writes it; a write the writer
+    /// refuses is answered by
+    /// [`accept_all_marks_checked`](Self::accept_all_marks_checked) (here it
+    /// ends the operation).
     pub fn accept_all_marks(&mut self, path: Option<&str>) -> SpecMarkReport {
-        self.apply_marks(
-            |_, m| m.quote.is_none().then_some(SpecMarkDecision::Accept),
-            path,
-        )
+        self.accept_all_marks_checked(path).unwrap_or_default()
+    }
+
+    /// [`accept_all_marks`](Self::accept_all_marks) with the refusal of a
+    /// change writer as its error.
+    pub fn accept_all_marks_checked(
+        &mut self,
+        path: Option<&str>,
+    ) -> Result<SpecMarkReport, SpecReviewAnnotationError> {
+        if self.change_writer.is_none() {
+            return Ok(self.apply_marks(
+                |_, m| (m.quote.is_none() && !m.release).then_some(SpecMarkDecision::Accept),
+                path,
+                true,
+            ));
+        }
+        let decisions: HashMap<String, SpecMarkDecision> = self
+            .list_marks(path)
+            .into_iter()
+            .filter(|m| m.quoted_change.is_none() && !m.release_change)
+            .map(|m| (m.id, SpecMarkDecision::Accept))
+            .collect();
+        self.decide_with_writer(&decisions, path, true)
     }
 
     /// Rejects every inline mark under `path` (`None`: the whole document),
-    /// except change comments, which stay (SOM §11.9.3).
+    /// except change comments and release change marks, which stay (SOM
+    /// §11.9.3); the release change marks are reported as skipped.
     pub fn reject_all_marks(&mut self, path: Option<&str>) -> SpecMarkReport {
         self.apply_marks(
-            |_, m| m.quote.is_none().then_some(SpecMarkDecision::Reject),
+            |_, m| (m.quote.is_none() && !m.release).then_some(SpecMarkDecision::Reject),
             path,
+            true,
         )
+    }
+
+    /// Decides `decisions` in a release in work: an accepted change proposal
+    /// becomes a release change mark through the change writer.
+    fn decide_with_writer(
+        &mut self,
+        decisions: &HashMap<String, SpecMarkDecision>,
+        under: Option<&str>,
+        skip_release_changes: bool,
+    ) -> Result<SpecMarkReport, SpecReviewAnnotationError> {
+        let marks = self.list_marks(None);
+        // (path, field, accepted ids)
+        let mut accepted: Vec<(String, Option<String>, HashSet<String>)> = Vec::new();
+        let mut plain: HashMap<String, SpecMarkDecision> = HashMap::new();
+        for m in &marks {
+            let Some(&d) = decisions.get(&m.id) else {
+                continue;
+            };
+            if d == SpecMarkDecision::Accept && is_change_mark(m.mark_kind) && !m.release_change {
+                match accepted
+                    .iter_mut()
+                    .find(|(p, f, _)| *p == m.path && *f == m.field)
+                {
+                    Some(at) => {
+                        at.2.insert(m.id.clone());
+                    }
+                    None => accepted.push((
+                        m.path.clone(),
+                        m.field.clone(),
+                        HashSet::from([m.id.clone()]),
+                    )),
+                }
+                plain.insert(m.id.clone(), SpecMarkDecision::Reject);
+            } else {
+                plain.insert(m.id.clone(), d);
+            }
+        }
+        // What each value reads with its accepted proposals taken, on a
+        // scratch copy of the value, before anything changes.
+        let mut targets: Vec<(String, Option<String>, String)> = Vec::new();
+        for (path, field, ids) in &accepted {
+            let mut scratch = SpecDocument::new();
+            let value = self.get(path, field.as_deref());
+            let mut local = SpecReviewAnnotations::new(&mut scratch);
+            local.set(path, field.as_deref(), &value);
+            let own: Vec<&SpecMarkEntry> = marks
+                .iter()
+                .filter(|m| m.path == *path && m.field == *field)
+                .collect();
+            let local_marks = local.list_marks(None);
+            let mut take: HashMap<String, SpecMarkDecision> = HashMap::new();
+            for (k, m) in own.iter().enumerate() {
+                let decision = if ids.contains(&m.id) {
+                    SpecMarkDecision::Accept
+                } else {
+                    SpecMarkDecision::Leave
+                };
+                take.insert(local_marks[k].id.clone(), decision);
+            }
+            let revision = local.revision();
+            local.decide_marks(&take, &revision)?;
+            let text = release_clean_text(&local.get(path, field.as_deref()));
+            targets.push((path.clone(), field.clone(), text));
+        }
+        let mut report =
+            self.apply_marks(|id, _| plain.get(id).copied(), under, skip_release_changes);
+        for (path, field, text) in &targets {
+            let writer = self
+                .change_writer
+                .as_mut()
+                .expect("decide_with_writer runs with a writer");
+            writer
+                .set_value(self.doc, path, field.as_deref(), text)
+                .map_err(SpecReviewAnnotationError::of_change)?;
+        }
+        let taken: HashSet<&String> = accepted.iter().flat_map(|(_, _, ids)| ids).collect();
+        let by_id: HashMap<&String, &SpecMarkEntry> = marks.iter().map(|m| (&m.id, m)).collect();
+        for o in report.applied.iter_mut() {
+            if !taken.contains(&o.id) {
+                continue;
+            }
+            o.decision = SpecMarkDecision::Accept;
+            o.result = if o.mark_kind == SpecMarkKind::Deletion {
+                String::new()
+            } else {
+                by_id[&o.id].new_text.clone()
+            };
+        }
+        Ok(report)
     }
 
     /// The mark `M-<n>` `mark_id` with its value — path, field, text, its
@@ -4253,10 +4916,18 @@ impl<'a> SpecReviewAnnotations<'a> {
     /// unresolved (`open:`), malformed, or decided for a letter it has no
     /// alternative for.
     pub fn remove_all_annotations(&mut self) -> Result<SpecMarkReport, SpecReviewAnnotationError> {
+        if self.change_writer.is_some() {
+            return self.remove_all_in_release();
+        }
         let decided = self.decided_conflicts()?;
-        let mut report = self.apply_marks(|_, _| Some(SpecMarkDecision::Accept), None);
+        let mut report = self.apply_marks(|_, _| Some(SpecMarkDecision::Accept), None, false);
         let mut outcomes = Vec::new();
+        let refused_paths: HashSet<String> =
+            report.refused.iter().map(|x| x.path.clone()).collect();
         for (path, field, text) in values_of(self.doc) {
+            if field.is_none() && refused_paths.contains(&path) {
+                continue;
+            }
             let mut v = text.clone();
             let here: Vec<&DecidedConflict> = decided
                 .iter()
@@ -4271,11 +4942,62 @@ impl<'a> SpecReviewAnnotations<'a> {
                 v = remove_lines(&v, b.start, b.end);
             }
             if v != text {
-                self.set(&path, field.as_deref(), &v);
+                let mut refused = std::mem::take(&mut report.refused);
+                let written = self.writable(&path, field.as_deref(), &v, &mut refused);
+                report.refused = refused;
+                if let Some(written) = written {
+                    self.set(&path, field.as_deref(), &written);
+                }
             }
         }
-        report.conflicts = Some(outcomes);
+        let refused = report.refused.clone();
+        report.conflicts = Some(
+            outcomes
+                .into_iter()
+                .filter(|o| o.field.is_some() || !refused.iter().any(|x| x.path == o.path))
+                .collect(),
+        );
         Ok(report)
+    }
+
+    /// [`remove_all_annotations`](Self::remove_all_annotations) in a release
+    /// in work: every proposal accepted through the change writer (a release
+    /// change mark), every block removed; a conflict block refuses it.
+    fn remove_all_in_release(&mut self) -> Result<SpecMarkReport, SpecReviewAnnotationError> {
+        let conflicts: Vec<String> = self
+            .list()
+            .into_iter()
+            .filter(|a| a.kind == SpecReviewAnnotationKind::Conflict)
+            .map(|a| a.id.clone().unwrap_or_else(|| a.path.clone()))
+            .collect();
+        if !conflicts.is_empty() {
+            return Err(SpecReviewAnnotationError::new(format!(
+                "the document holds conflict blocks ({}): in a release in work a decided \
+                 conflict is not applied by removing the annotations; write the decided text \
+                 and remove the block",
+                conflicts.join(", ")
+            )));
+        }
+        let decisions: HashMap<String, SpecMarkDecision> = self
+            .list_marks(None)
+            .into_iter()
+            .filter(|m| !m.release_change)
+            .map(|m| (m.id, SpecMarkDecision::Accept))
+            .collect();
+        let mut marks = self.decide_with_writer(&decisions, None, false)?;
+        for (path, field, text) in values_of(self.doc) {
+            let v = remove_annotation_blocks_text(&text);
+            if v != text {
+                let mut refused = std::mem::take(&mut marks.refused);
+                let written = self.writable(&path, field.as_deref(), &v, &mut refused);
+                marks.refused = refused;
+                if let Some(written) = written {
+                    self.set(&path, field.as_deref(), &written);
+                }
+            }
+        }
+        marks.conflicts = Some(Vec::new());
+        Ok(marks)
     }
 
     /// Every conflict block of the document with the line it opens on, in
@@ -4399,6 +5121,18 @@ impl<'a> SpecReviewAnnotations<'a> {
         }
         let words: Vec<&str> = c.text.split(' ').collect();
         let no_space = |w: &str| !w.is_empty() && !w.chars().any(char::is_whitespace);
+        if words.len() == 2 && words.iter().all(|w| no_space(w)) {
+            // A heading's markers (a three-way merge's `Value changed`): the
+            // chosen codeSpec or units goes to the heading.
+            if words[1] == "codeSpec" {
+                self.doc.set_code_spec(words[0], result);
+                return value.to_string();
+            }
+            if words[1] == "units" {
+                self.doc.set_units(words[0], result);
+                return value.to_string();
+            }
+        }
         if words.len() == 2
             && words.iter().all(|w| no_space(w))
             && self.doc.form_field(words[0], words[1]).is_some()
@@ -4434,22 +5168,39 @@ impl<'a> SpecReviewAnnotations<'a> {
         author: Option<&str>,
         at: Option<&str>,
     ) -> Result<SpecMarkedChange, SpecReviewAnnotationError> {
+        if let Some(writer) = self.change_writer.as_mut() {
+            let result = writer
+                .set_value(self.doc, path, field, text)
+                .map_err(SpecReviewAnnotationError::of_change)?;
+            return Ok(SpecMarkedChange {
+                text: result.text,
+                exact: result.exact,
+            });
+        }
         check_author(author)?;
         let time = self.change_time(at)?;
         let current = self.get(path, field);
+        let base = accept_release_changes_text(&current);
         // A Markdown value is marked in its canonical form: a reformatting is
         // no change mark (SOM §11.3, *Markdown inside a value*).
-        let (from, text) = if self.is_markdown(path, field) {
+        let (from, text) = if base == current && self.is_markdown(path, field) {
             (
-                spec_normalize_value_markdown(&current),
+                spec_normalize_value_markdown(&base),
                 spec_normalize_value_markdown(text),
             )
         } else {
-            (current, text.to_string())
+            (base.clone(), text.to_string())
         };
         let result = mark_keeping_change_comments(&from, &text);
+        let kept = keep_release_changes(
+            path,
+            field,
+            &current,
+            &base,
+            &stamp_marks(&from, &result.text, author, &time),
+        )?;
         let stamped = SpecMarkedChange {
-            text: stamp_marks(&from, &result.text, author, &time),
+            text: kept,
             exact: result.exact,
         };
         self.set(path, field, &stamped.text);
@@ -4467,25 +5218,65 @@ impl<'a> SpecReviewAnnotations<'a> {
         author: Option<&str>,
         at: Option<&str>,
     ) -> Result<SpecMarkedChange, SpecReviewAnnotationError> {
+        if let Some(writer) = self.change_writer.as_mut() {
+            let result = writer
+                .mark_against(self.doc, path, field, earlier)
+                .map_err(SpecReviewAnnotationError::of_change)?;
+            return Ok(SpecMarkedChange {
+                text: result.text,
+                exact: result.exact,
+            });
+        }
         check_author(author)?;
         let time = self.change_time(at)?;
         let current = self.get(path, field);
-        let (from, earlier) = if self.is_markdown(path, field) {
+        let base = accept_release_changes_text(&current);
+        let (from, earlier) = if base == current && self.is_markdown(path, field) {
             (
-                spec_normalize_value_markdown(&current),
+                spec_normalize_value_markdown(&base),
                 spec_normalize_value_markdown(earlier),
             )
         } else {
-            (current, earlier.to_string())
+            (base.clone(), earlier.to_string())
         };
         let result = mark_change_text(&earlier, &from);
+        let kept = keep_release_changes(
+            path,
+            field,
+            &current,
+            &base,
+            &stamp_marks(&from, &result.text, author, &time),
+        )?;
         let stamped = SpecMarkedChange {
-            text: stamp_marks(&from, &result.text, author, &time),
+            text: kept,
             exact: result.exact,
         };
         self.set(path, field, &stamped.text);
         Ok(stamped)
     }
+}
+
+/// `proposed`, marks written against `base` (`current` with its release
+/// change marks accepted), carried onto `current` so that its release change
+/// marks stay as they are (SOM §11.9.3). Refused when a proposal touches one.
+fn keep_release_changes(
+    path: &str,
+    field: Option<&str>,
+    current: &str,
+    base: &str,
+    proposed: &str,
+) -> Result<String, SpecReviewAnnotationError> {
+    if base == current {
+        return Ok(proposed.to_string());
+    }
+    transplant_edits(base, proposed, current).ok_or_else(|| {
+        SpecReviewAnnotationError::new(format!(
+            "the change at {}{} touches a release change mark; a proposal stays a separate mark \
+             beside it (SOM §11.9.3)",
+            path,
+            field.map(|f| format!(" / {}", f)).unwrap_or_default()
+        ))
+    })
 }
 
 /// Refuses an author that is not a member id.
@@ -4516,14 +5307,14 @@ fn stamp_marks(before: &str, after: &str, author: Option<&str>, time: &str) -> S
         .marks
         .iter()
         .filter(|m| is_change_mark(m.kind))
-        .map(|m| (key(m), &before[m.body_end..m.end]))
+        .map(|m| (key(m), &before[m.body_end..m.attr_end]))
         .collect();
     let mut used = vec![false; old.len()];
     let authors: Vec<String> = author.map(str::to_string).into_iter().collect();
     let fresh = format_attribution_token(&authors, &[], Some(time));
     let mut inserts: Vec<(usize, String)> = Vec::new();
     for m in &parse(after).marks {
-        if !is_change_mark(m.kind) || m.end > m.body_end {
+        if !is_change_mark(m.kind) || m.attr_end > m.body_end {
             continue;
         }
         let k = key(m);
@@ -5313,10 +6104,16 @@ pub(crate) fn review_pieces(value: &str) -> Vec<ReviewPiece> {
 /// One inline mark of a value, with what its decisions leave.
 #[derive(Debug, Clone)]
 pub(crate) struct ReviewMark {
-    /// Where the mark (its token included) ends in the value.
-    pub(crate) end: usize,
     /// Where the mark itself ends, before its token.
     pub(crate) body_end: usize,
+    /// Right after the attribution token (`body_end` without one).
+    pub(crate) attribution_end: usize,
+    /// Whether it is a release change mark (SOM §11.9.3).
+    #[allow(dead_code)]
+    pub(crate) release_change: bool,
+    /// A release change mark's change items.
+    #[allow(dead_code)]
+    pub(crate) change_items: Vec<String>,
     pub(crate) kind: SpecMarkKind,
     /// The mark as written, its attribution token included.
     pub(crate) markup: String,
@@ -5336,8 +6133,10 @@ pub(crate) fn review_marks(value: &str) -> Vec<ReviewMark> {
         .marks
         .into_iter()
         .map(|m| ReviewMark {
-            end: m.end,
             body_end: m.body_end,
+            attribution_end: m.attr_end,
+            release_change: m.release,
+            change_items: m.change_items.clone(),
             kind: m.kind,
             markup: value[m.start..m.end].to_string(),
             accepted: mark_replacement(&m, true),
@@ -5400,7 +6199,7 @@ pub(crate) fn with_attribution(
         "{}{}{}",
         &value[..m.body_end],
         format_attribution_token(authors, votes, m.changed_at.as_deref()),
-        &value[m.end..]
+        &value[m.attribution_end..]
     )
 }
 

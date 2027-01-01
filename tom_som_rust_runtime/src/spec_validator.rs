@@ -100,6 +100,24 @@ pub const SPEC_VALIDATION_CODE_UNIT_AREA_MALFORMED: &str = "unitAreaMalformed";
 /// A generation-unit emitter names no standard emitter
 /// ([`SPEC_STANDARD_EMITTERS`]: `openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown`).
 pub const SPEC_VALIDATION_CODE_UNIT_EMITTER_UNKNOWN: &str = "unitEmitterUnknown";
+/// A section's heading change ids (SOM §11.2 `changes`, the YAML `changes:`
+/// key of SOM §12.3) are not a list of change items — an empty item, an item
+/// with a space, an item that is neither `CHI-ITEM-<n>` nor
+/// `<version>:CHI-ITEM-<n>` — or name one item twice (SOM §11.9.5). That each
+/// names an item of the release is the `PRM`'s check
+/// ([`release_checks`](crate::release_checks), `prmUnnamedChange`).
+pub const SPEC_VALIDATION_CODE_CHANGES_MALFORMED: &str = "changesMalformed";
+/// A change-item token `{#…}` (SOM §11.9.3, a release change mark) with no
+/// insert, delete or substitute mark — and its attribution token — directly
+/// before it (SOM §11.9.5). Only a token naming a change item is read as one:
+/// `{#n1}` is the reading notation's id attribute.
+pub const SPEC_VALIDATION_CODE_CHANGE_TOKEN_WITHOUT_MARK: &str = "changeTokenWithoutMark";
+/// A change-item token that does not read as a comma-separated list of items:
+/// empty, an empty item, or a space (SOM §11.9.5).
+pub const SPEC_VALIDATION_CODE_CHANGE_TOKEN_MALFORMED: &str = "changeTokenMalformed";
+/// An item of a change-item token that is neither `CHI-ITEM-<n>` nor
+/// `<version>:CHI-ITEM-<n>` (SOM §11.9.5).
+pub const SPEC_VALIDATION_CODE_CHANGE_ITEM_INVALID: &str = "changeItemInvalid";
 
 // The link checks of one document (`validate_links`,
 // `tom_specs_model_rules.md` §9.7). A stored derived value its sources do not
@@ -153,6 +171,34 @@ pub const SPEC_VALIDATION_CODE_LINK_VALUE_PENDING: &str = "linkValuePending";
 /// be marked exactly (a difference inside fenced code, SOM §11.9.3); it is
 /// left as it was, for the agent.
 pub const SPEC_VALIDATION_CODE_UNMARKABLE: &str = "unmarkable";
+
+// Embedded content (SOM §11.3 rule 7, phase 11): an embedded member's YAML
+// parsed and checked against its schema as DocSpecs checks it
+// (`check_embedded_stored`). The finding's `line` is the line in the stored
+// YAML text.
+
+/// The member holds no value, or (rendition text kept from a Markdown
+/// section) text that is not one fenced `yaml` block.
+pub const SPEC_VALIDATION_CODE_EMBEDDED_MISSING: &str = "embeddedMissing";
+/// The YAML does not parse, or a map key is not a string.
+pub const SPEC_VALIDATION_CODE_EMBEDDED_PARSE: &str = "embeddedParse";
+/// One schema error, with its JSON path (`$[1].provider: …`); also a top
+/// level that does not fit the member's `shape`.
+pub const SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA: &str = "embeddedSchema";
+/// A `shape: list` value with an `itemKey`: an entry without the key, or a
+/// key value that repeats (reported at the repeat).
+pub const SPEC_VALIDATION_CODE_EMBEDDED_DUPLICATE_KEY: &str = "embeddedDuplicateKey";
+/// The schema the member names is neither a readable path nor a known `$id`,
+/// or a schema it `$ref`s is not found. The rest still validates.
+pub const SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_NOT_FOUND: &str = "embeddedSchemaNotFound";
+/// The schema uses a keyword the runtime's checker does not support (this
+/// runtime's regular expressions have no lookaround: the `pattern` of the
+/// todo schemas 1.0 to 1.3); the rest of the schema is still checked.
+pub const SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_UNSUPPORTED: &str = "embeddedSchemaUnsupported";
+/// A warning, the one of `validate_document`
+/// ([`SpecValidationError::is_warning`]): the YAML holds comments, which the
+/// canonical writing drops.
+pub const SPEC_VALIDATION_CODE_EMBEDDED_COMMENTS: &str = "embeddedComments";
 /// A value's prose names a section that does not exist (phase 12): a
 /// same-document reference `[ID]`, or a bare section id of a registry the
 /// document reaches (`INEN-INTE-UC-12`), that names no section of the
@@ -178,7 +224,7 @@ pub const SPEC_VALIDATION_CODE_RESUME_STEP_MISSING: &str = "resumeStepMissing";
 /// is for the §14 rules. A tool switches over it exhaustively instead of
 /// matching on message text; a runtime test reads the constants above and
 /// fails when one is missing here.
-pub const SPEC_VALIDATION_ALL_CODES: [&str; 40] = [
+pub const SPEC_VALIDATION_ALL_CODES: [&str; 51] = [
     SPEC_VALIDATION_CODE_DANGLING_PATH,
     SPEC_VALIDATION_CODE_KIND_MISMATCH,
     SPEC_VALIDATION_CODE_UNKNOWN_FORM_FIELD,
@@ -200,6 +246,10 @@ pub const SPEC_VALIDATION_ALL_CODES: [&str; 40] = [
     SPEC_VALIDATION_CODE_UNIT_BUILDS_NOTHING,
     SPEC_VALIDATION_CODE_UNIT_AREA_MALFORMED,
     SPEC_VALIDATION_CODE_UNIT_EMITTER_UNKNOWN,
+    SPEC_VALIDATION_CODE_CHANGES_MALFORMED,
+    SPEC_VALIDATION_CODE_CHANGE_TOKEN_WITHOUT_MARK,
+    SPEC_VALIDATION_CODE_CHANGE_TOKEN_MALFORMED,
+    SPEC_VALIDATION_CODE_CHANGE_ITEM_INVALID,
     SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS,
     SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED,
     SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING,
@@ -214,6 +264,13 @@ pub const SPEC_VALIDATION_ALL_CODES: [&str; 40] = [
     SPEC_VALIDATION_CODE_SAME_AS_MISMATCH,
     SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
     SPEC_VALIDATION_CODE_UNMARKABLE,
+    SPEC_VALIDATION_CODE_EMBEDDED_MISSING,
+    SPEC_VALIDATION_CODE_EMBEDDED_PARSE,
+    SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA,
+    SPEC_VALIDATION_CODE_EMBEDDED_DUPLICATE_KEY,
+    SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_NOT_FOUND,
+    SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_UNSUPPORTED,
+    SPEC_VALIDATION_CODE_EMBEDDED_COMMENTS,
     SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
     SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING,
     SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH,
@@ -231,14 +288,23 @@ pub fn spec_validation_code_index(code: &str) -> i64 {
 }
 
 /// One problem found while validating a document.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct SpecValidationError {
     pub path: String,
     pub code: String,
     pub message: String,
+    /// The line in the stored YAML text of an embedded member's finding
+    /// (phase 11); `None` otherwise.
+    pub line: Option<usize>,
 }
 
 impl SpecValidationError {
+    /// Whether the finding is a warning rather than an error: only
+    /// `embeddedComments` is. A warning does not make a document invalid.
+    pub fn is_warning(&self) -> bool {
+        self.code == SPEC_VALIDATION_CODE_EMBEDDED_COMMENTS
+    }
+
     /// Renders the error as `[code] path: message`.
     pub fn to_display(&self) -> String {
         format!("[{}] {}: {}", self.code, self.path, self.message)
@@ -256,6 +322,7 @@ fn dangling(path: &str) -> SpecValidationError {
         path: path.to_string(),
         code: SPEC_VALIDATION_CODE_DANGLING_PATH.to_string(),
         message: "path does not resolve to any model node".to_string(),
+        line: None,
     }
 }
 
@@ -267,6 +334,29 @@ fn dangling(path: &str) -> SpecValidationError {
 /// section ids named in prose (phase 12), the shape of a use case (phase 13),
 /// then the review-annotation findings.
 pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValidationError> {
+    validate_document_with_schemas(model, doc, None)
+}
+
+/// [`validate_document`] with the JSON Schemas of embedded members (SOM §11.3
+/// rule 7) found by `schemas` (`None`: the copies bundled with the runtime).
+/// The embedded members are checked as phase 11, and the heading change ids
+/// (`changesMalformed`) last. A document holding release change marks (SOM
+/// §11.9.3) is checked as the release has it so far (its release view, the
+/// marks read accepted); the embedded members, the review annotations and the
+/// heading change ids stay on the document as stored. A document whose
+/// findings are all warnings ([`SpecValidationError::is_warning`]) is valid.
+pub fn validate_document_with_schemas(
+    model: &SpecModel,
+    stored: &SpecDocument,
+    schemas: Option<&crate::spec_json_schema::SpecSchemaResolver>,
+) -> Vec<SpecValidationError> {
+    let view;
+    let doc = if holds_release_change_marks(stored) {
+        view = crate::spec_change_marks::spec_release_view(stored, Some(model), schemas);
+        &view
+    } else {
+        stored
+    };
     let refl = SpecReflection::new(model);
     let mut errors = Vec::new();
 
@@ -289,6 +379,7 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
                         path: path.clone(),
                         code: SPEC_VALIDATION_CODE_KIND_MISMATCH.to_string(),
                         message: format!("expected a value leaf but path resolves to {}", res.kind),
+                        line: None,
                     });
                 } else if res.kind == SPEC_NODE_KIND_SCALAR {
                     let ty = res.field.as_ref().map(|f| f.type_.as_str());
@@ -302,6 +393,7 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
                                 value.as_deref().unwrap_or(""),
                                 som_scalar_base(ty).unwrap_or("")
                             ),
+                            line: None,
                         });
                     }
                 }
@@ -325,6 +417,7 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
                     path: path.clone(),
                     code: SPEC_VALIDATION_CODE_KIND_MISMATCH.to_string(),
                     message: format!("expected a form section but path resolves to {}", res.kind),
+                    line: None,
                 });
                 continue;
             }
@@ -345,6 +438,7 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
                             "form field \"{}\" is not declared on {}",
                             name, field.name
                         ),
+                        line: None,
                     });
                     continue;
                 }
@@ -369,6 +463,7 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
                             text,
                             som_scalar_base(Some(&spec.type_)).unwrap_or("")
                         ),
+                        line: None,
                     });
                 }
                 continue;
@@ -389,6 +484,7 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
                         spec.type_,
                         spec.enum_values.join(", ")
                     ),
+                    line: None,
                 });
             }
         }
@@ -419,6 +515,7 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
                         "form field \"{}\" is required on {} but empty",
                         ff.name, form_name
                     ),
+                    line: None,
                 });
             }
         }
@@ -440,6 +537,7 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
                     path: path.clone(),
                     code: SPEC_VALIDATION_CODE_KIND_MISMATCH.to_string(),
                     message: format!("expected a list but path resolves to {}", res.kind),
+                    line: None,
                 });
                 continue;
             }
@@ -451,6 +549,7 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
                     path: path.clone(),
                     code: SPEC_VALIDATION_CODE_MIN_ITEMS.to_string(),
                     message: format!("list holds {} item(s) but requires at least {}", count, min),
+                    line: None,
                 });
             }
         }
@@ -492,6 +591,11 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
     // together, as `validate_links` returns them: sorted by path, then by code.
     errors.extend(crate::spec_links_validator::validate_links(model, doc));
 
+    // 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
+    // leaf, in path order, parsed and checked against its schema as DocSpecs
+    // checks it.
+    errors.extend(validate_embedded(model, &refl, stored, schemas));
+
     // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
     // bare id of a registry the document reaches that names no section of it.
     errors.extend(validate_prose_references(&refl, doc));
@@ -505,10 +609,101 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
     // comment blocks, question blocks and inline marks. Findings, never parse
     // rejections — the rest of the document still validates.
     errors.extend(crate::spec_review_annotations::validate_review_annotations(
-        doc,
+        stored,
     ));
 
+    // And the heading change ids (SOM §11.2 `changes`, SOM §11.9.5
+    // `changesMalformed`), in path order.
+    errors.extend(validate_changes(stored));
+
     errors
+}
+
+/// Whether a value of `doc` (content, form field or headline) holds a release
+/// change mark.
+fn holds_release_change_marks(doc: &SpecDocument) -> bool {
+    use crate::spec_review_annotations::has_release_change_marks;
+    doc.content_paths()
+        .iter()
+        .any(|p| has_release_change_marks(&doc.content_or(p)))
+        || doc.form_paths().iter().any(|p| {
+            doc.form_field_names(p)
+                .iter()
+                .any(|f| has_release_change_marks(&doc.form_field_or(p, f)))
+        })
+        || doc
+            .headline_paths()
+            .iter()
+            .any(|p| has_release_change_marks(&doc.headline_or(p)))
+}
+
+/// One `changesMalformed` per section whose heading change ids are not a list
+/// of distinct change items, naming the first problem.
+fn validate_changes(doc: &SpecDocument) -> Vec<SpecValidationError> {
+    let mut out = Vec::new();
+    for path in doc.changes_paths() {
+        let items = doc.changes(&path).unwrap_or_default();
+        let problem = crate::spec_change_items::changes_problem(&items);
+        if !problem.is_empty() {
+            out.push(SpecValidationError {
+                message: format!(
+                    "heading change ids \"{}\": {}",
+                    crate::spec_document::join_changes(&items),
+                    problem
+                ),
+                path,
+                code: SPEC_VALIDATION_CODE_CHANGES_MALFORMED.to_string(),
+                line: None,
+            });
+        }
+    }
+    out
+}
+
+/// Phase 11: the findings of every filled embedded content leaf of `doc`.
+fn validate_embedded(
+    model: &SpecModel,
+    refl: &SpecReflection,
+    doc: &SpecDocument,
+    schemas: Option<&crate::spec_json_schema::SpecSchemaResolver>,
+) -> Vec<SpecValidationError> {
+    use crate::spec_embedded_api::{
+        check_embedded_stored, spec_embedded_content_of_field, spec_embedded_section_id,
+    };
+    let mut out = Vec::new();
+    let default_resolver;
+    let schemas = match schemas {
+        Some(s) => s,
+        None => {
+            default_resolver = crate::spec_json_schema::SpecSchemaResolver::default();
+            &default_resolver
+        }
+    };
+    for path in doc.content_paths() {
+        let Some(res) = refl.resolve(&path) else {
+            continue;
+        };
+        if res.kind != SPEC_NODE_KIND_CONTENT {
+            continue;
+        }
+        let Some(def) = spec_embedded_content_of_field(res.field.as_ref()) else {
+            continue;
+        };
+        for f in check_embedded_stored(
+            &doc.content_or(&path),
+            &def,
+            schemas,
+            &spec_embedded_section_id(model, doc, &path),
+        ) {
+            out.push(SpecValidationError {
+                path: path.clone(),
+                code: f.code.to_string(),
+                message: f.message,
+                line: f.line,
+            });
+        }
+    }
+    out
 }
 
 /// The constant part of a qualified `EnumType.constant` `@Case` token (or the
@@ -621,6 +816,7 @@ fn validate_one_of_instances(
                     chosen,
                     cases.iter().cloned().collect::<Vec<_>>().join(", ")
                 ),
+                line: None,
             });
         }
         if present_for_chosen.len() > 1 {
@@ -635,6 +831,7 @@ fn validate_one_of_instances(
                     chosen,
                     present_for_chosen.join(", ")
                 ),
+                line: None,
             });
         }
     }
@@ -731,6 +928,7 @@ fn validate_reference_instances(
                             ids.len(),
                             ids.join(", ")
                         ),
+                        line: None,
                     });
                 }
             }
@@ -785,6 +983,7 @@ fn validate_reference_instances(
                         },
                         ff.refers_to.join(", ")
                     ),
+                    line: None,
                 });
             }
         }
@@ -892,6 +1091,7 @@ fn validate_count_instances(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Sp
                         "form field \"{}\" states \"{}\", which is not a whole number — it counts {}, of which the document holds {}",
                         ff.name, stated, targets, counted
                     ),
+                    line: None,
                 });
             } else if stated.trim_start_matches('0') != counted.to_string().trim_start_matches('0')
             {
@@ -902,6 +1102,7 @@ fn validate_count_instances(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Sp
                         "form field \"{}\" states {}, but the document holds {} (counting {})",
                         ff.name, stated, counted, targets
                     ),
+                    line: None,
                 });
             }
         }
@@ -1074,6 +1275,7 @@ fn validate_derived_values(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Spe
                                 "form field \"{}\" states \"{}\", which is not a number — it is the product {}",
                                 ff.name, stated, operands
                             ),
+                            line: None,
                         });
                     } else if let Some(product) = product {
                         let decimals = stated.find('.').map_or(0, |dot| stated.len() - dot - 1);
@@ -1090,6 +1292,7 @@ fn validate_derived_values(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Spe
                                     operands,
                                     format_number(product)
                                 ),
+                                line: None,
                             });
                         }
                     }
@@ -1158,6 +1361,7 @@ fn validate_derived_values(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Spe
                     path: e.path.clone(),
                     code: SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH.to_string(),
                     message: format!("form field \"{}\" {}", e.name, problem),
+                    line: None,
                 });
             }
         }
@@ -1215,6 +1419,7 @@ fn validate_generation_units(
                             path: item.clone(),
                             code: SPEC_VALIDATION_CODE_DUPLICATE_UNIT_ID.to_string(),
                             message: format!("generation unit \"{}\" is declared twice", id),
+                            line: None,
                         });
                     }
                     if value("deploymentTarget").is_empty() && value("component").is_empty() {
@@ -1225,6 +1430,7 @@ fn validate_generation_units(
                                 "generation unit \"{}\" builds neither a deploymentTarget nor a component",
                                 id
                             ),
+                            line: None,
                         });
                     }
                 }
@@ -1241,6 +1447,7 @@ fn validate_generation_units(
                         path: item.clone(),
                         code: SPEC_VALIDATION_CODE_UNIT_AREA_MALFORMED.to_string(),
                         message: format!("mapping area \"{}\" is not an area code (CE-…)", area),
+                        line: None,
                     });
                 }
             }
@@ -1260,6 +1467,7 @@ fn validate_generation_units(
                             emitter,
                             SPEC_STANDARD_EMITTERS.join(", ")
                         ),
+                        line: None,
                     });
                 }
             }
@@ -1273,6 +1481,7 @@ fn validate_generation_units(
                     path: path.clone(),
                     code: SPEC_VALIDATION_CODE_UNKNOWN_UNIT.to_string(),
                     message: format!("units names \"{}\", which no generation unit declares", id),
+                    line: None,
                 });
             }
         }
@@ -1283,6 +1492,7 @@ fn validate_generation_units(
                     code: SPEC_VALIDATION_CODE_UNITS_UNROUTED.to_string(),
                     message: "units is set on a section that routes nothing to CodeSpecs"
                         .to_string(),
+                    line: None,
                 });
             }
         }
@@ -2092,6 +2302,7 @@ fn validate_prose_references(
                     "{} names [{}], which names no section of the document",
                     where_, id
                 ),
+                line: None,
             });
         }
         for id in &refs.bare {
@@ -2105,6 +2316,7 @@ fn validate_prose_references(
                     "{} names {}, which names no section of the document",
                     where_, id
                 ),
+                line: None,
             });
         }
     }
@@ -2473,6 +2685,7 @@ fn validate_use_cases(refl: &SpecReflection, doc: &SpecDocument) -> Vec<SpecVali
                     shown.join(", "),
                     list.len()
                 ),
+                line: None,
             });
             break;
         }
@@ -2523,6 +2736,7 @@ fn validate_use_cases(refl: &SpecReflection, doc: &SpecDocument) -> Vec<SpecVali
                         "the {} step {} is a step of another use case, not of this one",
                         kind, id
                     ),
+                    line: None,
                 });
             }
         }
@@ -2538,6 +2752,7 @@ fn validate_use_cases(refl: &SpecReflection, doc: &SpecDocument) -> Vec<SpecVali
                     path: ext.clone(),
                     code: SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH.to_string(),
                     message: format!("the label {} is used by {} too", word, first),
+                    line: None,
                 });
             } else {
                 seen.insert(word.to_string(), ext.clone());
@@ -2552,6 +2767,7 @@ fn validate_use_cases(refl: &SpecReflection, doc: &SpecDocument) -> Vec<SpecVali
                             "the label {} names step {}, but the branch step {} is step {}",
                             word, label_number, branch, number
                         ),
+                        line: None,
                     });
                 }
             }
@@ -2568,6 +2784,7 @@ fn validate_use_cases(refl: &SpecReflection, doc: &SpecDocument) -> Vec<SpecVali
                 path: form_path(ext, "resumeStep"),
                 code: SPEC_VALIDATION_CODE_RESUME_STEP_MISSING.to_string(),
                 message: "the extension resumes at a step but names no resume step".to_string(),
+                line: None,
             });
         } else if !resumes && !resume.is_empty() {
             errors.push(SpecValidationError {
@@ -2577,6 +2794,7 @@ fn validate_use_cases(refl: &SpecReflection, doc: &SpecDocument) -> Vec<SpecVali
                     "the extension does not resume ({}) but names the resume step {}",
                     return_kind, resume
                 ),
+                line: None,
             });
         }
     }

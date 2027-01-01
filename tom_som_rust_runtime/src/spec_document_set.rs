@@ -4131,6 +4131,7 @@ pub fn rename_id(
     to: &str,
 ) -> Result<Vec<SpecRenameChange>, SpecRenameError> {
     let refl = set.refl();
+    let model = set.model;
     let names = set.names();
     // The effective ids, read before anything changes.
     let mut ids: HashMap<(String, String), String> = HashMap::new();
@@ -4177,7 +4178,13 @@ pub fn rename_id(
         }
         for p in doc.content_paths() {
             let v = doc.content_or(&p);
-            if let Some(n) = set_replace_token(&v, from, to) {
+            if let Some(mut n) = set_replace_token(&v, from, to) {
+                // An embedded member's YAML is kept canonical (SOM §11.3 rule 7).
+                if let Some(canonical) =
+                    crate::spec_embedded_api::embedded_canonical_text(model, &p, &n, None)
+                {
+                    n = canonical;
+                }
                 doc.set_content(&p, &n);
                 changes.push(SpecRenameChange {
                     document: name.clone(),

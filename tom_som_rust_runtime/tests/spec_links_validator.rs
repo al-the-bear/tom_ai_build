@@ -212,7 +212,7 @@ fn spec_link_expand_and_ids() {
     assert_eq!(spec_link_ids(" A, ,B ,"), ["A", "B"]);
     assert_eq!(
         spec_validation_code_index(SPEC_VALIDATION_CODE_UNMARKABLE),
-        SPEC_VALIDATION_ALL_CODES.len() as i64 - 6
+        SPEC_VALIDATION_ALL_CODES.len() as i64 - 13
     );
     assert_eq!(
         spec_validation_code_index(SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE),

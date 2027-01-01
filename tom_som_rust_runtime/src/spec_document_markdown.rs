@@ -197,6 +197,10 @@ pub struct SpecMarkdownResult {
     /// generation-unit ids parsed from the `units="…"` key in the heading
     /// comment. Staged whenever present (absent means the default).
     pub units: BTreeMap<String, String>,
+    /// The heading change ids of a release (SOM §11.2): path → the change
+    /// items parsed from the `changes="…"` key in the heading comment, as
+    /// written. Staged whenever present.
+    pub changes: BTreeMap<String, Vec<String>>,
     /// The rejected blocks kept for review (SOM §11.7, DocSpecs RN-11): for
     /// every path whose text a rejected block stood in, the value with each
     /// such block written as a `rejected` div at its place. An apply that
@@ -231,6 +235,7 @@ impl SpecMarkdownResult {
             headlines: self.headlines.clone(),
             code_specs: self.code_specs.clone(),
             units: self.units.clone(),
+            changes: self.changes.clone(),
         }
     }
 }
@@ -473,6 +478,39 @@ pub(crate) fn md_units_of(region: &str) -> String {
         }
         // Bare: `[^,\s>]+` — one or more chars that are not comma,
         // whitespace, or `>` (an unclosed quote is read as a bare value too).
+        let end = after
+            .find(|c: char| c == ',' || c == '>' || is_go_space(c))
+            .unwrap_or(after.len());
+        if end > 0 {
+            return after[..end].trim().to_string();
+        }
+    }
+    String::new()
+}
+
+/// Extracts the `changes="…"` value — the heading change ids of a release
+/// (SOM §11.2) — from a heading-comment key=value region, with the quoting of
+/// [`md_units_of`]; the empty string when absent. The value is returned as
+/// written; whether it is a list of change items is the validator's
+/// (`changesMalformed`).
+pub(crate) fn md_changes_of(region: &str) -> String {
+    const KEY: &str = "changes=";
+    let mut from = 0;
+    while let Some(rel) = region[from..].find(KEY) {
+        let pos = from + rel;
+        from = pos + 1;
+        let at_boundary = pos == 0 || region[..pos].chars().next_back().is_some_and(is_go_space);
+        if !at_boundary {
+            continue;
+        }
+        let after = &region[pos + KEY.len()..];
+        for quote in ['"', '\''] {
+            if let Some(body) = after.strip_prefix(quote) {
+                if let Some(end) = body.find(quote) {
+                    return body[..end].trim().to_string();
+                }
+            }
+        }
         let end = after
             .find(|c: char| c == ',' || c == '>' || is_go_space(c))
             .unwrap_or(after.len());
@@ -1119,6 +1157,8 @@ pub struct SpecDocumentMarkdown<'a> {
     // The paths of the headings written by the current export, in emission
     // order (`export_root_with_map`).
     heading_paths: RefCell<Vec<String>>,
+    // Whether a path is an embedded member, cached per path.
+    embedded_paths: RefCell<HashMap<String, bool>>,
     // The type of the root the current export renders (the target of
     // same-document links) and its metadata tree; `None` outside an export.
     current_root_type: RefCell<Option<String>>,
@@ -1165,6 +1205,7 @@ impl<'a> SpecDocumentMarkdown<'a> {
             link_targets: None,
             trees: RefCell::new(HashMap::new()),
             heading_paths: RefCell::new(Vec::new()),
+            embedded_paths: RefCell::new(HashMap::new()),
             current_root_type: RefCell::new(None),
             nav: RefCell::new(None),
             gen: RefCell::new(None),
@@ -1784,7 +1825,22 @@ impl<'a> SpecDocumentMarkdown<'a> {
         self.heading_paths.borrow_mut().push(path.to_string());
         let anchor = self.anchor_for(path, id);
         let div = self.export_options.borrow().heading_divs && depth > 6;
-        md_write_heading(b, depth, id, &anchor, title, code_spec, units, div);
+        // SOM §11.2: the heading change ids follow codeSpec and units.
+        let changes = self
+            .document
+            .changes(path)
+            .map(|ids| crate::spec_document::join_changes(&ids));
+        md_write_heading(
+            b,
+            depth,
+            id,
+            &anchor,
+            title,
+            code_spec,
+            units,
+            changes.as_deref(),
+            div,
+        );
         let nav = self.nav.borrow().clone();
         if let (Some(nav), true) = (&nav, self.linked_markers) {
             let entries = nav.entries(self, path, section_table);
@@ -1966,6 +2022,7 @@ impl<'a> SpecDocumentMarkdown<'a> {
             "content" => d.content_paths(),
             "lists" => d.list_paths(),
             "units" => d.units_paths(),
+            "changes" => d.changes_paths(),
             "forms" => d.form_paths(),
             _ => d.headline_paths(),
         };
@@ -1980,10 +2037,24 @@ impl<'a> SpecDocumentMarkdown<'a> {
         !md_keys_under(&self.sorted(kind), prefix).is_empty()
     }
 
-    /// Whether `path` carries a `codeSpec` or `units` key.
+    /// Whether `path` carries a `codeSpec`, `units` or `changes` key.
     fn has_keys(&self, path: &str) -> bool {
         self.document.code_spec(path).is_some_and(|v| !v.is_empty())
             || self.document.units(path).is_some_and(|v| !v.is_empty())
+            || self.document.changes(path).is_some()
+    }
+
+    /// Whether the value at `path` is an embedded member (SOM §11.3 rule 7);
+    /// cached per path.
+    fn is_embedded(&self, path: &str) -> bool {
+        if let Some(known) = self.embedded_paths.borrow().get(path) {
+            return *known;
+        }
+        let known = crate::spec_embedded_api::spec_embedded_content_at(self.model, path).is_some();
+        self.embedded_paths
+            .borrow_mut()
+            .insert(path.to_string(), known);
+        known
     }
 
     /// Whether the item at `item_path` holds values only in its form at
@@ -2000,6 +2071,7 @@ impl<'a> SpecDocumentMarkdown<'a> {
         if self.any_under("content", item_path)
             || self.any_under("lists", item_path)
             || self.any_under("units", item_path)
+            || self.any_under("changes", item_path)
         {
             return false;
         }
@@ -2076,6 +2148,7 @@ impl<'a> SpecDocumentMarkdown<'a> {
             if self.any_under("content", item_path)
                 || self.any_under("lists", item_path)
                 || self.any_under("units", item_path)
+                || self.any_under("changes", item_path)
                 || self.any_under("headlines", item_path)
                 || self.has_keys(item_path)
                 || self.has_keys(&ref_path)
@@ -2643,6 +2716,15 @@ impl<'a> SpecDocumentMarkdown<'a> {
     /// blank lines, escape heading-like lines outside fences. Blank lines
     /// inside the value are kept. Returns an error for an unterminated fence.
     fn prepare_value(&self, value: &str, path: &str) -> Result<String, String> {
+        // An embedded member's YAML is the one fenced `yaml` block of its
+        // section (SOM §11.3 rule 7), passed through verbatim.
+        let fenced;
+        let value = if self.is_embedded(path) {
+            fenced = crate::spec_embedded_api::embedded_yaml_fence(value);
+            fenced.as_str()
+        } else {
+            value
+        };
         let collapsed = md_trim_blank_ends(value);
         let mut fence = MarkdownFenceTracker::new();
         let mut out: Vec<String> = Vec::new();
@@ -2681,7 +2763,12 @@ it cannot be represented in the DocSpecs markdown format",
         // inside a value*).
         let reflection = SpecReflection::new(self.model);
         for (path, value) in p.content.iter_mut() {
-            if spec_value_is_markdown(&reflection, path, None) {
+            // An embedded member stores the inner text of its one fenced
+            // `yaml` block; text that is not one such block is kept as written
+            // (SOM §11.3 rule 7), for the validators to report.
+            if crate::spec_embedded_api::spec_embedded_content_at(self.model, path).is_some() {
+                *value = crate::spec_embedded_api::embedded_text_of_rendition(value);
+            } else if spec_value_is_markdown(&reflection, path, None) {
                 *value = spec_normalize_value_markdown(value);
             }
         }
@@ -2699,6 +2786,7 @@ it cannot be represented in the DocSpecs markdown format",
             headlines: p.headlines,
             code_specs: p.code_specs,
             units: p.units,
+            changes: p.changes,
             rejections: p.rejections,
             root_prefixes: p.root_prefixes,
             kept_content: p.kept_content,
@@ -2722,6 +2810,7 @@ fn md_write_heading(
     title: &str,
     code_spec: &str,
     units: &str,
+    changes: Option<&str>,
     div: bool,
 ) {
     // codespecs_mapping.md §9.2: when a codeSpec mapping is present it rides
@@ -2735,6 +2824,9 @@ fn md_write_heading(
     }
     if !units.is_empty() {
         code.push_str(&format!(" units=\"{}\"", units));
+    }
+    if let Some(changes) = changes {
+        code.push_str(&format!(" changes=\"{}\"", changes));
     }
     // Reading view (DI-3): the section id as an HTML anchor after the id
     // comment and its keys, so `#<ID>` links jump in every viewer; below a
@@ -2776,6 +2868,8 @@ fn md_write_heading(
 struct MdHeadingKeys {
     code_spec: String,
     units: String,
+    /// The heading change ids (SOM §11.2), as written; `""` when absent.
+    changes: String,
 }
 
 /// Whether `line` is a heading as [`md_write_heading`] writes it — `^#+ <!--\[`,
@@ -3353,6 +3447,8 @@ struct MdParser<'c, 'a> {
     /// Stored generation units staged from the `units="…"` heading-comment key
     /// (SOM §11.2) — staged exactly like `code_specs`.
     units: BTreeMap<String, String>,
+    /// The heading change ids (SOM §11.2), staged exactly like `units`.
+    changes: BTreeMap<String, Vec<String>>,
     rejections: Vec<SpecMarkdownRejection>,
     root_prefixes: BTreeSet<String>,
     stack: Vec<MdFrame>,
@@ -3385,6 +3481,7 @@ impl<'c, 'a> MdParser<'c, 'a> {
             headlines: BTreeMap::new(),
             code_specs: BTreeMap::new(),
             units: BTreeMap::new(),
+            changes: BTreeMap::new(),
             rejections: Vec::new(),
             root_prefixes: BTreeSet::new(),
             stack: Vec::new(),
@@ -3471,6 +3568,7 @@ impl<'c, 'a> MdParser<'c, 'a> {
                 MdHeadingKeys {
                     code_spec: md_code_spec_of(region),
                     units: md_units_of(region),
+                    changes: md_changes_of(region),
                 },
                 title.to_string(),
             ),
@@ -3605,6 +3703,13 @@ position (under \"{}\")",
         }
         if !keys.units.is_empty() {
             self.units.insert(path.to_string(), keys.units.clone());
+        }
+        // SOM §11.2: `changes` is staged exactly like units.
+        if !keys.changes.is_empty() {
+            self.changes.insert(
+                path.to_string(),
+                crate::spec_document::split_changes(&keys.changes),
+            );
         }
     }
 
@@ -5089,6 +5194,7 @@ position (under \"{}\")",
 const MD_NO_KEYS: MdHeadingKeys = MdHeadingKeys {
     code_spec: String::new(),
     units: String::new(),
+    changes: String::new(),
 };
 
 fn stage_form_value(

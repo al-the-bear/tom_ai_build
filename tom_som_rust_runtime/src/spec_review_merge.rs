@@ -715,7 +715,7 @@ fn apply_votes(
         if !is_change(m) {
             continue;
         }
-        let authors = if m.end > m.body_end {
+        let authors = if m.attribution_end > m.body_end {
             m.authors.clone()
         } else {
             vec!["agent".to_string()]
@@ -1633,6 +1633,7 @@ fn document_paths(doc: &SpecDocument) -> Vec<String> {
     paths.extend(json.headlines.keys().cloned());
     paths.extend(json.code_specs.keys().cloned());
     paths.extend(json.units.keys().cloned());
+    paths.extend(json.changes.keys().cloned());
     for (list, l) in &json.lists {
         paths.push(list.clone());
         paths.extend(l.items.iter().cloned());
@@ -1879,11 +1880,19 @@ fn copy_item(
         .filter(|x| is_under(x, from))
     {
         let value = src.content_or(&p);
-        let written = if is_text(refl, &p, None) {
+        let mut written = if is_text(refl, &p, None) {
             as_insertion(&value, members)
         } else {
             value
         };
+        // An embedded member's YAML is kept canonical when it still reads
+        // (SOM §11.3 rule 7); merged review text that does not is kept as
+        // written.
+        if let Some(canonical) =
+            crate::spec_embedded_api::embedded_canonical_text(refl.model, &p, &written, None)
+        {
+            written = canonical;
+        }
         dst.set_content(&remap(&moved, &p), &written);
     }
     for p in src.form_paths().into_iter().filter(|x| is_under(x, from)) {
@@ -1913,6 +1922,13 @@ fn copy_item(
     }
     for p in src.units_paths().into_iter().filter(|x| is_under(x, from)) {
         dst.set_units(&remap(&moved, &p), &src.units_or(&p));
+    }
+    for p in src
+        .changes_paths()
+        .into_iter()
+        .filter(|x| is_under(x, from))
+    {
+        dst.set_changes(&remap(&moved, &p), &src.changes(&p).unwrap_or_default());
     }
     Ok(())
 }

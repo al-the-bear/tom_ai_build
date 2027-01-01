@@ -17,6 +17,7 @@ this guide cites it and never restates it. The typed half is
 - [Core Components](#core-components)
 - [Driving a document by path](#driving-a-document-by-path)
 - [The model as data](#the-model-as-data)
+- [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -178,6 +179,43 @@ if report.clean() {
 let derived = som::derive_fields(&model, &mut doc, &som::SpecDeriveOptions::default());
 println!("{} places written", derived.changes.len());
 ```
+
+## Embedded members and heading change ids
+
+Two stores of `SpecDocument` hold more than a string.
+
+An **embedded member** (SOM §11.3 rule 7) is a value whose model field is
+annotated `@ContentType('Embedded', …)` — the release document's dependency
+changes, `DEPCH`, are one. It is stored as its canonical YAML text and read as
+the JSON data model (`Json`: objects keep their key order):
+
+| Call | Does |
+| --- | --- |
+| `spec_embedded(&doc, path)` / `doc.embedded(path)` | The member's value, `None` when it holds none; a `SpecEmbeddedException` when the stored text does not read |
+| `spec_set_embedded(&mut doc, path, &value, &model, schemas)` / `doc.set_embedded(...)` | Writes the value canonically: keys in the schema's order (`SpecSchemaView`), strings quoted as the writing rules say; refused with a `SpecEmbeddedException` (`code`, `path`, `findings`) when the value does not pass |
+| `spec_embedded_entry(&doc, path, "DEP-3", &model)` / `doc.embedded_entry(...)` | One list entry by its item key (`DEPCH#DEP-3`, `spec_embedded_section_id`) |
+| `doc.embedded_binding()` | The `SpecEmbeddedBinding` of a document read from YAML holding embedded members: every `set_content` of such a member is made canonical or not written; `try_set_content` answers the `SpecEmbeddedException` |
+
+`SpecEditor::set_embedded_value(path, &value)` writes one through the editor,
+checked against its schema (`schemas`: the bundled copies by default).
+`validate_document_with_schemas(&model, &doc, schemas)` checks every embedded
+member as phase 11, each finding with its `line` inside the YAML.
+
+The **heading change ids** of a release (SOM §11.2 `changes`) are the change
+items a section's heading collects, `CHI-ITEM-<n>` or
+`<version>:CHI-ITEM-<n>`:
+
+```rust
+doc.set_changes("SBP/SCOPE", &["CHI-ITEM-3".to_string()]);
+let ids: Option<Vec<String>> = doc.changes("SBP/SCOPE");
+for p in doc.changes_paths() { /* ... */ }
+```
+
+They are written as `changes="CHI-ITEM-3"` in the Markdown heading and as the
+list `changes:` after `units` in YAML; `changes_problem` says why a list is
+malformed (`changesMalformed`). A release in work writes them through
+`SpecChangeWriter` (the README, *Writing in a release*); `SpecEditor` takes one
+in `changes`.
 
 ## When to prefer the generic path
 

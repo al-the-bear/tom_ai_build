@@ -51,6 +51,7 @@ fn prefill_creates_fills_and_refuses() {
             name: "detail.tomspecs.yaml".to_string(),
             pairs: None,
             date: String::new(),
+            changes: None,
         },
     )
     .expect("named");

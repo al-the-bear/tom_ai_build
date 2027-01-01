@@ -17,12 +17,14 @@
 //! already sorted by path (the byte-stable codecs rely on this).
 
 use std::collections::{BTreeMap, HashSet};
+use std::rc::Rc;
 use std::sync::OnceLock;
 
 use crate::json::{encode_str, Json};
 use crate::spec_document_markdown::{
     SpecDocumentMarkdown, SpecMarkdownImport, SpecMarkdownRendition, SpecMarkdownResult,
 };
+use crate::spec_embedded_api::{SpecEmbeddedBinding, SpecEmbeddedException};
 use crate::spec_model::{SpecField, SpecModel, SpecRoot, SPEC_FIELD_KIND_LIST};
 use crate::spec_reflection::SpecReflection;
 use crate::spec_section_id::{
@@ -60,6 +62,10 @@ pub struct DocumentJson {
     /// generation-unit ids. Present only for sections that carry units;
     /// omitted (empty) otherwise, exactly like `code_specs`.
     pub units: BTreeMap<String, String>,
+    /// The heading change ids (SOM §11.2 `changes`) by path, the change
+    /// items in first-written order. Present only for sections that carry
+    /// them.
+    pub changes: BTreeMap<String, Vec<String>>,
 }
 
 impl DocumentJson {
@@ -129,6 +135,19 @@ impl DocumentJson {
                 }
             }
         }
+        if let Some(changes) = v.get("changes").and_then(|j| j.as_object()) {
+            for (k, val) in changes {
+                if let Some(items) = val.as_array() {
+                    out.changes.insert(
+                        k.clone(),
+                        items
+                            .iter()
+                            .filter_map(|i| i.as_str().map(str::to_string))
+                            .collect(),
+                    );
+                }
+            }
+        }
         out
     }
 
@@ -182,6 +201,19 @@ impl DocumentJson {
             if !store.is_empty() {
                 out.push((key.to_string(), text(store)));
             }
+        }
+        if !self.changes.is_empty() {
+            let changes = self
+                .changes
+                .iter()
+                .map(|(k, items)| {
+                    (
+                        k.clone(),
+                        Json::Array(items.iter().map(|i| Json::Str(i.clone())).collect()),
+                    )
+                })
+                .collect();
+            out.push(("changes".to_string(), Json::Object(changes)));
         }
         Json::Object(out)
     }
@@ -358,6 +390,12 @@ pub struct SpecDocument {
     /// section and its subtree. Sparse like `code_spec`: unset means the
     /// default (every unit with a mapping for the section's area).
     units: BTreeMap<String, String>,
+    /// The heading change ids of a release (SOM §11.2 `changes`): any section
+    /// path → the comma-joined change items, as written.
+    changes: BTreeMap<String, String>,
+    /// The embedded members bound to this document (SOM §11.3 rule 7);
+    /// `None`: [`set_content`](Self::set_content) stores text as given.
+    embedded_binding: Option<Rc<SpecEmbeddedBinding>>,
     /// The authoring object-model version (`major.minor`) this document was
     /// loaded from, or `""` for a brand-new / unstamped document. Retained here
     /// by [`SpecDocument::from_yaml`] so a consumer need not thread
@@ -376,9 +414,10 @@ pub struct SpecDocument {
     /// `has_values_under` once per model node, and a scan of every stored key
     /// per question made rendering a large specification quadratic. Built on
     /// the first question and dropped by every mutator
-    /// ([`drop_value_index`](SpecDocument::drop_value_index)). A `OnceLock`
-    /// keeps the document `Send + Sync`; a clone carries an index consistent
-    /// with its cloned stores, and the first mutation of either copy drops it.
+    /// ([`drop_value_index`](SpecDocument::drop_value_index)). A clone
+    /// carries an index consistent with its cloned stores, and the first
+    /// mutation of either copy drops it. The heading change ids count as
+    /// values too.
     value_index: OnceLock<HashSet<String>>,
 }
 
@@ -398,7 +437,11 @@ impl SpecDocument {
         tree: &crate::spec_meta::SomMetaTree,
     ) -> Result<SpecDocument, crate::spec_document_yaml::SpecYamlError> {
         let decoded = crate::spec_document_yaml::decode_yaml(yaml, tree)?;
-        Ok(decoded.document)
+        let mut document = decoded.document;
+        if crate::spec_embedded_api::spec_tree_has_embedded(tree) {
+            document.set_embedded_binding(Some(Rc::new(SpecEmbeddedBinding::of_tree(tree, None))));
+        }
+        Ok(document)
     }
 
     /// Loads a `*.tomspecs.yaml` document from the file at `path` — the file
@@ -543,6 +586,7 @@ impl SpecDocument {
         merged.headlines.extend(result.headlines.clone());
         merged.code_specs.extend(result.code_specs.clone());
         merged.units.extend(result.units.clone());
+        merged.changes.extend(result.changes.clone());
         self.load_json(&merged);
         Ok(())
     }
@@ -599,8 +643,58 @@ impl SpecDocument {
         self.content(path).is_some_and(|v| !v.is_empty())
     }
 
-    /// Sets the content string at `path`. An empty value clears it.
+    /// Sets the content string at `path`. An empty value clears it. An
+    /// embedded member of a bound document
+    /// ([`embedded_binding`](Self::embedded_binding)) is written canonically;
+    /// a value the binding refuses is not written
+    /// ([`try_set_content`](Self::try_set_content) answers the refusal).
     pub fn set_content(&mut self, path: &str, value: &str) {
+        let _ = self.try_set_content(path, value);
+    }
+
+    /// [`set_content`](Self::set_content), answering the refusal of the
+    /// embedded binding: an embedded member of a bound document is read as
+    /// YAML, checked against its schema and stored canonically
+    /// ([`SpecEmbeddedBinding::canonical`]), or refused with a
+    /// [`SpecEmbeddedException`] and nothing written.
+    pub fn try_set_content(
+        &mut self,
+        path: &str,
+        value: &str,
+    ) -> Result<(), SpecEmbeddedException> {
+        if !value.is_empty() {
+            if let Some(binding) = self.embedded_binding.clone() {
+                if binding.content_at(path).is_some() {
+                    let canonical = binding.canonical(self, path, value)?;
+                    self.set_content_raw(path, &canonical);
+                    return Ok(());
+                }
+            }
+        }
+        self.set_content_raw(path, value);
+        Ok(())
+    }
+
+    /// The embedded members bound to this document, or `None` (the default):
+    /// with a binding, every write of a non-empty value at an embedded member
+    /// through [`set_content`](Self::set_content) — a typed facade setter, the
+    /// review operations, any other writer — is read as YAML, checked against
+    /// the member's schema and stored canonically; a value that does not read
+    /// or does not pass is refused and nothing is written. Without one,
+    /// `set_content` stores text as given. The codecs' loads
+    /// ([`load_json`](Self::load_json), the YAML and Markdown readers into a
+    /// fresh document) are not writes in this sense.
+    pub fn embedded_binding(&self) -> Option<Rc<SpecEmbeddedBinding>> {
+        self.embedded_binding.clone()
+    }
+
+    /// Binds this document's embedded members (`None` unbinds them).
+    pub fn set_embedded_binding(&mut self, binding: Option<Rc<SpecEmbeddedBinding>>) {
+        self.embedded_binding = binding;
+    }
+
+    /// [`set_content`](Self::set_content) without the embedded binding.
+    pub(crate) fn set_content_raw(&mut self, path: &str, value: &str) {
         self.drop_value_index();
         if value.is_empty() {
             self.content.remove(path);
@@ -957,6 +1051,7 @@ impl SpecDocument {
         let headline = rekey(&self.headline, &remap);
         let code_spec = rekey(&self.code_spec, &remap);
         let units = rekey(&self.units, &remap);
+        let changes = rekey(&self.changes, &remap);
         let mut ids = rekey(&self.item_section_id, &remap);
         for (old, id) in &pinned {
             ids.insert(remap(old), id.clone());
@@ -986,6 +1081,7 @@ impl SpecDocument {
         self.headline = headline;
         self.code_spec = code_spec;
         self.units = units;
+        self.changes = changes;
         self.item_section_id = ids;
         self.list_seq = seq;
         self.list_items = lists;
@@ -1021,6 +1117,7 @@ impl SpecDocument {
         self.headline.retain(|k, _| !is_under(k, prefix));
         self.code_spec.retain(|k, _| !is_under(k, prefix));
         self.units.retain(|k, _| !is_under(k, prefix));
+        self.changes.retain(|k, _| !is_under(k, prefix));
     }
 
     // --- headlines (YRD3) ---------------------------------------------------
@@ -1117,6 +1214,31 @@ impl SpecDocument {
         self.units.keys().cloned().collect()
     }
 
+    // --- heading change ids (SOM §11.2 `changes`) ------------------------------
+
+    /// The heading change ids at `path`: the change items as written, in
+    /// first-written order; `None` when the section carries none. A qualified
+    /// item (`1.4.1:CHI-ITEM-2`) is kept as it is.
+    pub fn changes(&self, path: &str) -> Option<Vec<String>> {
+        self.changes.get(path).map(|v| split_changes(v))
+    }
+
+    /// Sets the heading change ids at `path` to `value`, the change items in
+    /// order (an item holds no comma). An empty list clears them.
+    pub fn set_changes(&mut self, path: &str, value: &[String]) {
+        self.drop_value_index();
+        if value.is_empty() {
+            self.changes.remove(path);
+        } else {
+            self.changes.insert(path.to_string(), join_changes(value));
+        }
+    }
+
+    /// Every section path carrying heading change ids, byte-sorted.
+    pub fn changes_paths(&self) -> Vec<String> {
+        self.changes.keys().cloned().collect()
+    }
+
     // --- queries -----------------------------------------------------------
 
     /// Reports whether the document holds no values at all.
@@ -1127,6 +1249,7 @@ impl SpecDocument {
             && self.headline.is_empty()
             && self.code_spec.is_empty()
             && self.units.is_empty()
+            && self.changes.is_empty()
     }
 
     /// Reports whether any value exists at `prefix` or nested beneath it — the
@@ -1147,7 +1270,8 @@ impl SpecDocument {
             .chain(self.list_items.keys())
             .chain(self.headline.keys())
             .chain(self.code_spec.keys())
-            .chain(self.units.keys());
+            .chain(self.units.keys())
+            .chain(self.changes.keys());
         for key in keys {
             for (i, b) in key.bytes().enumerate() {
                 if b == b'/' || b == b'-' {
@@ -1235,6 +1359,9 @@ impl SpecDocument {
         for (k, v) in &self.units {
             out.units.insert(k.clone(), v.clone());
         }
+        for (k, v) in &self.changes {
+            out.changes.insert(k.clone(), split_changes(v));
+        }
         out
     }
 
@@ -1250,6 +1377,7 @@ impl SpecDocument {
         self.headline.clear();
         self.code_spec.clear();
         self.units.clear();
+        self.changes.clear();
         for (k, v) in &j.content {
             self.content.insert(k.clone(), v.clone());
         }
@@ -1291,7 +1419,24 @@ impl SpecDocument {
             }
             self.units.insert(k.clone(), v.clone());
         }
+        for (k, v) in &j.changes {
+            let text = join_changes(v);
+            if !text.is_empty() {
+                self.changes.insert(k.clone(), text);
+            }
+        }
     }
+}
+
+/// Reads a heading's change ids as stored (comma-joined) back into its items:
+/// split on `,`, empty items kept.
+pub fn split_changes(text: &str) -> Vec<String> {
+    text.split(',').map(str::to_string).collect()
+}
+
+/// Joins the change items by `,`, as a heading's `changes` stores them.
+pub fn join_changes(items: &[String]) -> String {
+    items.join(",")
 }
 
 /// The result of [`SpecDocument::move_list_item`].

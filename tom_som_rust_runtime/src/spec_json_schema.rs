@@ -11,15 +11,19 @@
 //! version of a schema is simply another `$id`: it is resolved like any
 //! other, and found when an override folder or the bundled copies hold it.
 //!
-//! **Bundled copies.** This runtime ships none: [`SpecSchemaResolver::bundled`]
-//! is empty unless the caller passes copies (`$id` → JSON text).
+//! **Bundled copies.** The runtime bundles copies of the published schemas
+//! the model names ([`SPEC_BUNDLED_JSON_SCHEMAS`]: the dependency changes, the
+//! todo record and the change report); an override folder holding a copy of a
+//! `$id` wins over the bundled one.
 //!
 //! **Patterns.** `pattern` is matched by the crate's own backtracking matcher
 //! (the one behind the DocSpecs pattern checks): literals, `.`, classes with
 //! `\d\w\s`, anchors, greedy quantifiers, groups and alternation. A pattern
 //! outside that subset (a lookahead, a back-reference, a lazy quantifier) is
 //! reported as the unsupported keyword `pattern`, as Dart reports a pattern
-//! its engine cannot read.
+//! its engine cannot read: the `todo` and `dependency-change` schemas 1.0 to
+//! 1.3 carry the todo id pattern with a lookahead and are reported so; 1.4
+//! writes it without one and is checked.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -27,6 +31,7 @@ use std::rc::Rc;
 
 use crate::docspecs_validator::dv_regex_search;
 use crate::json::{encode_str, Json};
+use crate::spec_bundled_schemas::SPEC_BUNDLED_JSON_SCHEMAS;
 use crate::spec_document_yaml::format_yaml_float;
 
 /// A JSON Schema [`SpecSchemaResolver`] found.
@@ -61,32 +66,62 @@ pub struct SpecResolvedSchema {
 ///    DocSpecs schema file's folder; the current folder when none is given).
 ///
 /// A `$ref` to another schema resolves through the same lookup.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct SpecSchemaResolver {
     /// The folders searched for a `$id` before the bundled copies, in order.
     pub override_dirs: Vec<String>,
     /// The folder a relative schema path is read from; `None` reads it from
     /// the current folder.
     pub base_dir: Option<String>,
-    /// The bundled copies, `$id` → JSON text. Empty by default: this runtime
-    /// ships none.
+    /// The bundled copies, `$id` → JSON text. By default the copies bundled
+    /// with the runtime ([`SPEC_BUNDLED_JSON_SCHEMAS`]).
     pub bundled: HashMap<String, String>,
     cache: RefCell<HashMap<String, Option<SpecResolvedSchema>>>,
 }
 
+impl Default for SpecSchemaResolver {
+    /// A resolver without override folders, reading relative paths from the
+    /// current folder, over the bundled copies.
+    fn default() -> SpecSchemaResolver {
+        SpecSchemaResolver::new(Vec::new(), None)
+    }
+}
+
+impl Clone for SpecSchemaResolver {
+    fn clone(&self) -> SpecSchemaResolver {
+        SpecSchemaResolver {
+            override_dirs: self.override_dirs.clone(),
+            base_dir: self.base_dir.clone(),
+            bundled: self.bundled.clone(),
+            cache: RefCell::new(self.cache.borrow().clone()),
+        }
+    }
+}
+
+/// The copies bundled with the runtime, `$id` → JSON text.
+pub fn spec_bundled_json_schemas() -> HashMap<String, String> {
+    SPEC_BUNDLED_JSON_SCHEMAS
+        .iter()
+        .map(|(id, text)| (id.to_string(), text.to_string()))
+        .collect()
+}
+
 impl SpecSchemaResolver {
     /// Creates a resolver searching `override_dirs` and reading relative
-    /// paths from `base_dir`, without bundled copies.
+    /// paths from `base_dir`, over the copies bundled with the runtime
+    /// ([`spec_bundled_json_schemas`]; [`Self::with_bundled`] with an empty
+    /// map for none).
     pub fn new(override_dirs: Vec<String>, base_dir: Option<String>) -> SpecSchemaResolver {
         SpecSchemaResolver {
             override_dirs,
             base_dir,
-            ..SpecSchemaResolver::default()
+            bundled: spec_bundled_json_schemas(),
+            cache: RefCell::new(HashMap::new()),
         }
     }
 
     /// The same resolver with the bundled copies `bundled` (`$id` → JSON
-    /// text).
+    /// text; empty: none).
     pub fn with_bundled(mut self, bundled: HashMap<String, String>) -> SpecSchemaResolver {
         self.bundled = bundled;
         self.cache.borrow_mut().clear();
@@ -1453,6 +1488,165 @@ fn file_uri(path: &str) -> String {
         }
     }
     out
+}
+
+// ---------------------------------------------------------------------------
+// The view the canonical writing reads
+// ---------------------------------------------------------------------------
+
+/// The `contentMediaType` of a prose string: a string field whose schema
+/// declares it takes release change marks inside an embedded value (SOM
+/// §11.9.3).
+pub const SPEC_PROSE_MEDIA_TYPE: &str = "text/markdown";
+
+/// The view of a JSON Schema the canonical writing of an embedded value reads
+/// (SOM §11.3 rule 7): the order a schema declares its `properties` in, and
+/// the schema of a key or a list item.
+///
+/// A view holds every schema that applies at a place — the one there, the
+/// targets of its `$ref`s and the members of its `allOf` — so the properties a
+/// `$ref`'d schema declares come first, then those of the `allOf` members,
+/// then the schema's own. Under draft-07 a `$ref` replaces its siblings, as
+/// the checker reads it. A view that is not there (`None`) declares nothing.
+pub struct SpecSchemaView<'r> {
+    checker: Rc<RefCell<SpecJsonSchemaChecker<'r>>>,
+    places: Vec<Loc>,
+}
+
+impl<'r> SpecSchemaView<'r> {
+    /// The view of the whole of `root` (found by the `schema` value `name`).
+    pub fn new(
+        resolver: &'r SpecSchemaResolver,
+        root: &SpecResolvedSchema,
+        name: &str,
+    ) -> SpecSchemaView<'r> {
+        let mut checker = SpecJsonSchemaChecker::new(resolver);
+        let res = checker.resource(root, name);
+        let loc = Loc {
+            node: res.root.clone(),
+            res,
+            pointer: String::new(),
+        };
+        SpecSchemaView {
+            checker: Rc::new(RefCell::new(checker)),
+            places: vec![loc],
+        }
+    }
+
+    fn add(&self, loc: &Loc, depth: usize, out: &mut Vec<Loc>, seen: &mut HashSet<String>) {
+        if depth > 32 || !matches!(loc.node, Json::Object(_)) {
+            return;
+        }
+        let key = format!("{}#{}", loc.res.uri, loc.pointer);
+        if !seen.insert(key) {
+            return;
+        }
+        if let Some(Json::Str(r)) = loc.node.get("$ref") {
+            let target = self.checker.borrow_mut().resolve_ref(&loc.res, r);
+            if let Some(target) = target {
+                self.add(&target, depth + 1, out, seen);
+            }
+            if loc.res.draft07 {
+                return;
+            }
+        }
+        if let Some(Json::Array(all_of)) = loc.node.get("allOf") {
+            let base = loc.at("allOf", &Json::Array(all_of.clone()));
+            for (i, member) in all_of.iter().enumerate() {
+                self.add(&base.at(&i.to_string(), member), depth + 1, out, seen);
+            }
+        }
+        out.push(loc.clone());
+    }
+
+    fn expanded(&self) -> Vec<Loc> {
+        let mut out = Vec::new();
+        let mut seen = HashSet::new();
+        for p in &self.places {
+            self.add(p, 0, &mut out, &mut seen);
+        }
+        out
+    }
+
+    /// The property names the schemas declare, in declaration order: a
+    /// `$ref`'d schema's first, then the `allOf` members', then the schema's
+    /// own; each once.
+    pub fn property_order(&self) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for p in self.expanded() {
+            if let Some(Json::Object(properties)) = p.node.get("properties") {
+                for (k, _) in properties {
+                    if !out.contains(k) {
+                        out.push(k.clone());
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// The view of the value under `key`; `None` when no schema declares it.
+    pub fn child(&self, key: &str) -> Option<SpecSchemaView<'r>> {
+        let mut places = Vec::new();
+        for p in self.expanded() {
+            let properties = match p.node.get("properties") {
+                Some(pr @ Json::Object(_)) => pr.clone(),
+                _ => continue,
+            };
+            let child = match properties.get(key) {
+                Some(c) => c.clone(),
+                None => continue,
+            };
+            places.push(p.at("properties", &properties).at(key, &child));
+        }
+        if places.is_empty() {
+            return None;
+        }
+        Some(SpecSchemaView {
+            checker: self.checker.clone(),
+            places,
+        })
+    }
+
+    /// The view of a list item; `None` when no schema declares `items`.
+    pub fn items(&self) -> Option<SpecSchemaView<'r>> {
+        let mut places = Vec::new();
+        for p in self.expanded() {
+            if let Some(items @ Json::Object(_)) = p.node.get("items") {
+                places.push(p.at("items", &items.clone()));
+            }
+        }
+        if places.is_empty() {
+            return None;
+        }
+        Some(SpecSchemaView {
+            checker: self.checker.clone(),
+            places,
+        })
+    }
+
+    /// The `contentMediaType` the schemas declare here (the first one); `None`
+    /// when none does.
+    pub fn content_media_type(&self) -> Option<String> {
+        for p in self.expanded() {
+            if let Some(Json::Str(s)) = p.node.get("contentMediaType") {
+                return Some(s.clone());
+            }
+        }
+        None
+    }
+
+    /// Whether the schemas declare this place prose (`contentMediaType`
+    /// `text/markdown`).
+    pub fn is_prose(&self) -> bool {
+        self.content_media_type().as_deref() == Some(SPEC_PROSE_MEDIA_TYPE)
+    }
+}
+
+/// `value` as Dart's `jsonEncode` writes it — the JSON data model in its own
+/// key order: compact, keys in insertion order.
+pub fn spec_json_encode(value: &Json) -> String {
+    dart_json_encode(value)
 }
 
 #[cfg(test)]

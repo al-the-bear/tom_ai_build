@@ -330,6 +330,12 @@ pub struct SpecStripMergeOptions<'a> {
     pub file_stem: Option<&'a str>,
     /// The codec's document files ([`SpecDocumentMarkdown::document_files`]).
     pub document_files: Option<&'a HashMap<String, String>>,
+    /// A release in work (SOM §11.9.3, *Release change marks*), or `None`:
+    /// the merged values are written into the document as release change
+    /// marks of the context's items
+    /// ([`SpecChangeWriter::adopt`](crate::SpecChangeWriter::adopt)), and a
+    /// merged value is checked back as the release reads it.
+    pub changes: Option<&'a crate::spec_change_marks::SpecChangeContext>,
 }
 
 // ---------------------------------------------------------------------------
@@ -747,7 +753,7 @@ fn piece_roles(o: &[u16], o8: &str, pieces: &[SpecStripPiece], removed: &[U16]) 
             m.start,
             open_end,
             m.body_end,
-            m.end,
+            m.token_end,
         );
     }
     (0..pieces.len())
@@ -1345,21 +1351,22 @@ impl SpecStripMerge {
                 ));
             }
         }
-        for code in ["codeSpec", "units"] {
-            let is_code = code == "codeSpec";
+        for code in ["codeSpec", "units", "changes"] {
             let read = |d: &SpecDocument, p: &str| -> Option<String> {
-                if is_code {
-                    d.code_spec(p).cloned()
-                } else {
-                    d.units(p).cloned()
+                match code {
+                    "codeSpec" => d.code_spec(p).cloned(),
+                    "units" => d.units(p).cloned(),
+                    _ => d
+                        .changes(p)
+                        .map(|ids| crate::spec_document::join_changes(&ids)),
                 }
             };
             let mut all: BTreeSet<String> = BTreeSet::new();
             for d in [b_doc, &e_doc] {
-                let paths = if is_code {
-                    d.code_spec_paths()
-                } else {
-                    d.units_paths()
+                let paths = match code {
+                    "codeSpec" => d.code_spec_paths(),
+                    "units" => d.units_paths(),
+                    _ => d.changes_paths(),
                 };
                 all.extend(paths.into_iter().filter(|p| in_root(p)));
             }
@@ -1489,6 +1496,27 @@ impl SpecStripMerge {
             }
             m.value.write(&mut out, &m.text);
         }
+        if let Some(context) = extra.changes {
+            let mut marked = original.clone();
+            marked.set_embedded_binding(None);
+            let adopted = crate::spec_change_marks::SpecChangeWriter::new(
+                context.clone(),
+                Some(model),
+                None,
+                None,
+            )
+            .and_then(|mut w| w.adopt(&mut marked, &out, original, &HashMap::new()));
+            if let Err(e) = adopted {
+                let code = match &e {
+                    crate::spec_change_marks::SpecChangeError::Refusal(r) => r.code.name(),
+                    _ => "changeRefused",
+                };
+                res.conflicts
+                    .push(SpecStripMergeConflict::new(code, &e.to_string()));
+                return Ok(res);
+            }
+            out = marked;
+        }
         let mut changed: BTreeSet<String> = BTreeSet::new();
         for d in [original, &out] {
             for r in value_refs(d) {
@@ -1507,7 +1535,13 @@ impl SpecStripMerge {
         for m in &res.merged {
             let back = m.value.read(&again.document);
             let want = m.value.read(&e_doc);
-            if back != want {
+            let same = if extra.changes.is_some() {
+                crate::spec_review_annotations::release_clean_text(&back)
+                    == crate::spec_review_annotations::release_clean_text(&want)
+            } else {
+                back == want
+            };
+            if !same {
                 res.conflicts.push(SpecStripMergeConflict {
                     code: "notStrippedBack".to_string(),
                     message: "the merged value does not strip back to the edited text".to_string(),
