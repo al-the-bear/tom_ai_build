@@ -18,7 +18,7 @@ import 'spec_consolidate.dart' show kTakenItemStatuses;
 import 'spec_release.dart';
 import 'spec_release_checks.dart';
 import 'spec_diff.dart';
-import 'spec_sync_check.dart' show alignExtract;
+import 'spec_sync_check.dart' show alignExtract, extractBodyDocuments;
 
 /// The code of a double-check finding.
 enum SpecDepCheckCode {
@@ -556,9 +556,12 @@ class _DepCheck {
     }
     final SpecDocument body;
     final Map<String, Object?> header;
+    // The interface's own fragment: the first document of the body; the
+    // fragments of other documents after it hold referenced entries only.
+    final own = extractBodyDocuments(t.body!).first;
     try {
-      body = SpecDocumentYaml.decode(t.body!, tree!).document;
-      header = _header(t.body!);
+      body = SpecDocumentYaml.decode(own, tree!).document;
+      header = _header(own);
     } on Object catch (e) {
       return ('unknown', 'the body is no interface extract that reads: $e');
     }

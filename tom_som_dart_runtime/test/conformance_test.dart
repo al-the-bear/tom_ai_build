@@ -46,6 +46,7 @@ import 'release_report_case_runner.dart';
 import 'round_end_case_runner.dart';
 import 'section_history_case_runner.dart';
 import 'section_history_scenario.dart';
+import 'section_extract_case_runner.dart';
 import 'strip_case_runner.dart';
 
 void main() {
@@ -2510,6 +2511,69 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_DEFECT_CRITERIA'] == '1',
   );
+  _sectionExtractGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_SECTION_EXTRACT'] == '1',
+  );
+}
+
+/// `section_extract_cases.json` (the interface extract across the documents
+/// of a set, tom_specs rcyfin2): the model, the document and the case file
+/// the builder writes (`UPDATE_CORPUS=1`, or `UPDATE_SECTION_EXTRACT=1` for
+/// this tier alone), every case replayed to its `expect`.
+void _sectionExtractGroup(Directory corpusDir, bool update) {
+  group('section_extract_cases.json (the extract across documents)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/section_extract_cases.json');
+
+    setUpAll(() {
+      if (!update) return;
+      for (final MapEntry(:key, :value)
+          in sectionExtractCorpusFiles().entries) {
+        File('$corpus/$key')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(value);
+      }
+      file.writeAsStringSync(releaseJsonFile(buildSectionExtractCases(corpus)));
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the model and the document are the builder\'s', () {
+      for (final MapEntry(:key, :value)
+          in sectionExtractCorpusFiles().entries) {
+        expect(File('$corpus/$key').readAsStringSync(), value, reason: key);
+      }
+    });
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(sectionExtractCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = sectionExtractContext(corpus);
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runSectionExtractCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('a case takes an entry from another document', () {
+      expect(
+        onDisk().any(
+          (c) => ((c['expect'] as Map)['fragments'] as List).isNotEmpty,
+        ),
+        isTrue,
+      );
+    });
+  });
 }
 
 /// `defect_criteria_cases.json` (the document side of the defect tools):

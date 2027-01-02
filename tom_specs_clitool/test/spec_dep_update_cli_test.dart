@@ -133,18 +133,34 @@ String _providerPrm(String status) {
   return SpecDocumentYaml.encode(document: d, tree: tree);
 }
 
-/// The integration specification: the interface every entry names.
-String _iis() {
+/// The integration specification: the interface every entry names; with
+/// [externalSystem] it names that system of the Blueprint's external system
+/// context.
+String _iis({String? externalSystem}) {
   final d = SpecDocument();
   const list = 'IIS/externalInterfaces/EIE-INTE-LST';
   final item = d.addListItem(list, sectionId: 'EIE-INTE-1');
   d
     ..setContent('$item/content', 'The tenant export endpoint.')
     ..setFormField('$item/EIE-IDEN', 'provider', 'PRV-PROV-1');
+  if (externalSystem != null) {
+    d.setFormField('$item/EIE-IDEN', 'externalSystem', externalSystem);
+  }
   return SpecDocumentYaml.encode(
     document: d,
     tree: _tree('D07IntegrationInterfaceSpecification'),
   );
+}
+
+/// A Blueprint holding one system of its external system context,
+/// `EXSYCO-SYST-1`.
+String _blueprint() {
+  final tree = _tree('D00SolutionBlueprint');
+  final list = tree.byId('EXSYCO-SYST-LST')!.path!;
+  final d = SpecDocument()..setContent('SBP/content', 'Tom UAM.');
+  final item = d.addListItem(list, sectionId: 'EXSYCO-SYST-1');
+  d.setHeadline(item, 'Tom Core platform');
+  return SpecDocumentYaml.encode(document: d, tree: tree);
 }
 
 String _todoFile(List<Map<String, Object?>> todos) {
@@ -340,6 +356,73 @@ void main() {
       kDepUpdatePlanSchemaId,
     );
     expect(result.errors, isEmpty);
+  });
+
+  group('the interface extract takes referenced entries from the other '
+      'documents (SOM §12.9)', () {
+    Future<String> body(List<String> extra) async {
+      write(
+        _prmRel,
+        _prm([
+          _dep1(),
+          _dep('DEP-2', 'candidate', 'PRV-PROV-1', byContract: 'phase4'),
+        ]),
+      );
+      write(
+        'tom_uam/releases/1.1.0/tom_uam.iis.tomspecs.yaml',
+        _iis(externalSystem: 'EXSYCO-SYST-1'),
+      );
+      final (code, out, err) = await run([
+        ...base(),
+        ...extra,
+        '--plan-out',
+        planOut,
+      ]);
+      expect(err, isEmpty, reason: out);
+      expect(code, 1, reason: out);
+      final creates = (plan()['create'] as List).cast<Map>();
+      return creates.firstWhere((c) => c['key'] == 'DEP-2/candidate')['body']
+          as String;
+    }
+
+    test('a document beside the integration specification gives its entry '
+        'in a fragment of its own', () async {
+      write('tom_uam/releases/1.1.0/tom_uam.sbp.tomspecs.yaml', _blueprint());
+      final text = await body(const []);
+      final parts = extractBodyDocuments(text);
+      expect(parts, hasLength(2));
+      expect(parts.first, contains('path: "$_iisItem"'));
+      expect(parts.first, contains('external: []'));
+      expect(parts.first, contains('documents: ["tom_uam.sbp.tomspecs.yaml"]'));
+      expect(parts[1], contains('referencedBy: "$_iisItem"'));
+      expect(parts[1], contains('SBP D00SolutionBlueprint:'));
+      expect(parts[1], contains('Tom Core platform'));
+      // Each part reads as the document of its own root.
+      expect(
+        SpecDocumentYaml.decode(
+          parts[1],
+          _tree('D00SolutionBlueprint'),
+        ).document.headlinePaths,
+        isNotEmpty,
+      );
+    });
+
+    test('--document names a document kept elsewhere', () async {
+      final elsewhere = p.join(
+        root.path,
+        'elsewhere/tom_uam.sbp.tomspecs.yaml',
+      );
+      write('elsewhere/tom_uam.sbp.tomspecs.yaml', _blueprint());
+      final parts = extractBodyDocuments(await body(['--document', elsewhere]));
+      expect(parts, hasLength(2));
+      expect(parts[1], contains('source: ${jsonEncode(elsewhere)}'));
+    });
+
+    test('an id no document holds stays external, no fragment', () async {
+      final parts = extractBodyDocuments(await body(const []));
+      expect(parts, hasLength(1));
+      expect(parts.first, contains('external: ["EXSYCO-SYST-1"]'));
+    });
   });
 
   test('--provider-prm gives the provider release its status', () async {

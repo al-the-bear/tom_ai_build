@@ -5141,34 +5141,131 @@ Map<String, String> _fragmentHeader(String label, String text) {
 /// (SOM §12.9): the `fragment:` header — the media type, the source file,
 /// the section's path, the model stamp, the commit it was taken at, the
 /// entries referenced and the ids named outside — then the document pass.
+///
+/// With [set] (the release's documents, [_ExtractSet]) an entry the
+/// document does not hold is taken from another document of the set: after
+/// the section's own fragment, one YAML document per other document holding
+/// referenced entries (separated by `---`), each with its own header — its
+/// source file and commit, the section it serves (`referencedBy`), its
+/// entries — and its own root (SOM §12.9; tom_specs rcyfin2).
 String _fragmentText(
   SpecDocument document,
   String path, {
   required String? source,
   required String? stamp,
   required String? commit,
+  _ExtractSet? set,
 }) {
-  final x = sectionExtract(somSpecModel, document, path);
+  final x = sectionExtract(somSpecModel, document, path, set: set?.set);
   final root = _populatedRoot(SpecReflection(somSpecModel), x.document);
-  final yaml = SpecDocumentYaml.encode(
-    document: x.document,
-    tree: _tree(root),
-    modelVersion: stamp ?? somSpecModel.modelVersionString,
-  );
   String q(String? s) => s == null ? 'null' : jsonEncode(s);
-  final header = StringBuffer()
-    ..writeln('fragment:')
-    ..writeln('  mediaType: $kFragmentMediaType')
-    ..writeln('  source: ${q(source)}')
-    ..writeln('  path: ${q(path)}')
-    ..writeln('  modelVersion: ${q(stamp ?? somSpecModel.modelVersionString)}')
-    ..writeln('  commit: ${q(commit)}')
-    ..writeln('  referenced: ${jsonEncode(x.referenced)}')
-    ..writeln('  external: ${jsonEncode(x.external)}');
-  final at = yaml.indexOf('\ndocument:');
-  return at < 0
-      ? '$yaml$header'
-      : '${yaml.substring(0, at + 1)}$header${yaml.substring(at + 1)}';
+  String part(
+    SpecDocument doc,
+    String rootType,
+    List<String> header,
+    String? modelVersion,
+  ) {
+    final yaml = SpecDocumentYaml.encode(
+      document: doc,
+      tree: _tree(rootType),
+      modelVersion: modelVersion ?? somSpecModel.modelVersionString,
+    );
+    final h = StringBuffer()..writeln('fragment:');
+    for (final line in header) {
+      h.writeln('  $line');
+    }
+    final at = yaml.indexOf('\ndocument:');
+    return at < 0
+        ? '$yaml$h'
+        : '${yaml.substring(0, at + 1)}$h${yaml.substring(at + 1)}';
+  }
+
+  final out = StringBuffer(
+    part(x.document, root, [
+      'mediaType: $kFragmentMediaType',
+      'source: ${q(source)}',
+      'path: ${q(path)}',
+      'modelVersion: ${q(stamp ?? somSpecModel.modelVersionString)}',
+      'commit: ${q(commit)}',
+      'referenced: ${jsonEncode(x.referenced)}',
+      'external: ${jsonEncode(x.external)}',
+      if (x.fragments.isNotEmpty)
+        'documents: ${jsonEncode([for (final f in x.fragments) f.name])}',
+    ], stamp),
+  );
+  for (final f in x.fragments) {
+    final file = set!.files[f.name];
+    out
+      ..writeln('---')
+      ..write(
+        part(f.document, f.rootType!, [
+          'mediaType: $kFragmentMediaType',
+          'source: ${q(file)}',
+          'referencedBy: ${q(path)}',
+          'modelVersion: ${q(f.document.modelVersion ?? stamp ?? somSpecModel.modelVersionString)}',
+          'commit: ${q(_commitOf(file))}',
+          'referenced: ${jsonEncode(f.referenced)}',
+        ], f.document.modelVersion ?? stamp),
+      );
+  }
+  return out.toString();
+}
+
+/// The documents an interface extract takes referenced entries from: the
+/// [set] of the release's documents and the file of each by its name.
+typedef _ExtractSet = ({SpecDocumentSet set, Map<String, String> files});
+
+/// The release's documents for the interface extracts: [integration]
+/// ([iis], read already), [extra] (the Blueprint, `--document`) and every
+/// other `*.tomspecs.yaml` in the integration specification's folder.
+/// Files of one root are fragments and are assembled. When the folder's
+/// files form no set (a CodeSpecs projection, two documents of one root
+/// that overlap, a file that does not read), the named files alone are
+/// read; a set they do not form is refused (`setRefused`).
+_ExtractSet _extractSet(
+  String integration,
+  SpecDocument iis,
+  List<String> extra,
+) {
+  final own = p.basename(integration);
+  _ExtractSet? read(Iterable<String> paths) {
+    final files = <String, String>{own: integration};
+    for (final f in paths) {
+      files.putIfAbsent(p.basename(f), () => f);
+    }
+    try {
+      final docs = <String, SpecDocument>{
+        for (final MapEntry(:key, :value) in files.entries)
+          key: key == own ? iis : _depCheckDocument(value),
+      };
+      return (
+        set: SpecDocumentSet.fromFragments(somSpecModel, docs),
+        files: files,
+      );
+    } on SpecDocumentSetError {
+      return null;
+    } on _Refused {
+      return null;
+    }
+  }
+
+  final named = read(extra);
+  if (named == null) {
+    throw _Refused(
+      {
+        'refused': {'code': 'setRefused', 'file': integration},
+      },
+      '$integration and the documents named (${extra.join(', ')}) do not '
+      'form a document set',
+    );
+  }
+  final folder = Directory(p.dirname(integration));
+  final beside = [
+    if (folder.existsSync())
+      for (final f in folder.listSync().whereType<File>().map((f) => f.path))
+        if (f.endsWith('.tomspecs.yaml')) f,
+  ]..sort();
+  return read([...extra, ...beside]) ?? named;
 }
 
 /// The commit [file] is read at: `git rev-parse HEAD` in its folder, with
@@ -11576,6 +11673,16 @@ ArgParser specDepUpdateParser() => ArgParser()
     valueHelp: 'file',
   )
   ..addMultiOption(
+    'document',
+    help:
+        "Another document of the release's set, for the interface extracts: "
+        'an entry an interface references that the integration specification '
+        'does not hold is taken from it, in a fragment of its own. '
+        'Repeatable; every *.tomspecs.yaml beside --integration and '
+        '--blueprint are read without it.',
+    valueHelp: 'file',
+  )
+  ..addMultiOption(
     'provider-prm',
     help:
         "A TomSpecs provider's release document, read for the status of the "
@@ -11766,11 +11873,17 @@ int _depUpdate(ArgResults r, StringSink o) {
   ];
   final todos = readDepCheckTodos(DepCheckTodoSource(questsRoot));
 
-  // The interface extract of every entry, as a filed todo carries it.
+  // The interface extract of every entry, as a filed todo carries it: the
+  // interface's section and the entries it references, from any document of
+  // the release's set (SOM §12.9).
   final bodies = <String, String>{};
   final iis = integration == null ? null : docs[p.basename(integration)];
   if (iis != null && integration != null) {
     final commit = _commitOf(integration);
+    final extractSet = _extractSet(integration, iis, [
+      ?blueprint,
+      ...r.multiOption('document'),
+    ]);
     for (final d in release.dependencyChanges) {
       final path = d.interface;
       if (path == null || !iis.hasValuesUnder(path)) continue;
@@ -11780,6 +11893,7 @@ int _depUpdate(ArgResults r, StringSink o) {
         source: integration,
         stamp: iis.modelVersion,
         commit: commit,
+        set: extractSet,
       );
     }
   }

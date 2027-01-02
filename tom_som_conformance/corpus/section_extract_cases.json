@@ -1,0 +1,82 @@
+{
+  "description": "SOM section extracts (SOM §12.9; tom_specs_model_rules.md §9.7.1; tom_specs rcyfin2): sectionExtract of the section at `path` of `document` keeps the section and, one level deep, the entries its reference fields name. An id the document holds no entry of is looked up in the other documents of the set when `set` is true (the Blueprint last): each document that holds one becomes a fragment of its own, only those entries kept in their model places; `external` lists the ids no document holds. `markdown` is the extract rendered with the SOM renderer: the section's own document of its root, and each fragment of its root.",
+  "model": "section_extract.meta.json",
+  "cases": [
+    {
+      "name": "across-documents",
+      "documents": [
+        "release/release.sbp.tomspecs.yaml",
+        "section_extract/section_extract.iis.tomspecs.yaml"
+      ],
+      "document": "section_extract/section_extract.iis.tomspecs.yaml",
+      "path": "IIS/externalInterfaces/EIE-INTE-LST-1",
+      "set": true,
+      "expect": {
+        "referenced": [
+          "IIS/externalInterfaces/EIE-INTE-LST-2"
+        ],
+        "external": [
+          "ERR-EXPORT-LIMIT"
+        ],
+        "fragments": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "rootType": "D00SolutionBlueprint",
+            "referenced": [
+              "SBP/FPE-ITEM-LST-1"
+            ]
+          }
+        ],
+        "markdown": {
+          "document": "<!-- docspec: integration-interface-specification/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[IIS]--> <a id=\"IIS\"></a> Integration & Interface Specification\n\n## <!--[EXIN]--> <a id=\"EXIN\"></a> External Interfaces\n\n### <!--[EIE-INTE-LST]--> <a id=\"EIE-INTE-LST\"></a> Interfaces\n\n#### <!--[EIE-INTE-1]--> <a id=\"EIE-INTE-1\"></a> Iis External Interface 1\n\nThe tenant export endpoint the export calls.\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"EIE-INTE-1/EIE-IDEN\"></a>EIE-IDEN | ExternalSystem | Tom Core export API |\n| | Provider | PRV-PROV-1 |\n| <a id=\"EIE-INTE-1/EIE-USES\"></a>EIE-USES | Features | [FPE-ITEM-1](sbp.tomspecs.md#FPE-ITEM-1) |\n| | Interfaces | [EIE-INTE-2](#EIE-INTE-2) |\n| | Errors | ERR-EXPORT-LIMIT |\n\n#### <!--[EIE-INTE-2]--> <a id=\"EIE-INTE-2\"></a> Iis External Interface 2\n\nThe tenant directory read at sign-in.\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"EIE-INTE-2/EIE-IDEN\"></a>EIE-IDEN | ExternalSystem | Tom Core directory |\n| | Provider | PRV-PROV-1 |\n| | ProviderOffersAsIs | true |\n",
+          "fragments": {
+            "release.sbp.tomspecs.yaml": "<!-- docspec: solution-blueprint/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[SBP]--> <a id=\"SBP\"></a> Solution Blueprint\n\n## <!--[REQS]--> <a id=\"REQS\"></a> Requirements\n\n### <!--[FRE-REQU-LST]--> <a id=\"FRE-REQU-LST\"></a> Functional Requirements\n\n#### <!--[FRE-REQU-1]--> <a id=\"FRE-REQU-1\"></a> Functional Requirement 1\n\n#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n## <!--[FPE-ITEM-LST]--> <a id=\"FPE-ITEM-LST\"></a> Features\n\n::: {.records}\n\n| Id | Name |\n| --- | --- |\n| <a id=\"FPE-ITEM-1\"></a>FPE-ITEM-1 | Tenant export |\n\n:::\n"
+          }
+        }
+      }
+    },
+    {
+      "name": "without-the-set",
+      "documents": [
+        "release/release.sbp.tomspecs.yaml",
+        "section_extract/section_extract.iis.tomspecs.yaml"
+      ],
+      "document": "section_extract/section_extract.iis.tomspecs.yaml",
+      "path": "IIS/externalInterfaces/EIE-INTE-LST-1",
+      "set": false,
+      "expect": {
+        "referenced": [
+          "IIS/externalInterfaces/EIE-INTE-LST-2"
+        ],
+        "external": [
+          "FPE-ITEM-1",
+          "ERR-EXPORT-LIMIT"
+        ],
+        "fragments": [],
+        "markdown": {
+          "document": "<!-- docspec: integration-interface-specification/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[IIS]--> <a id=\"IIS\"></a> Integration & Interface Specification\n\n## <!--[EXIN]--> <a id=\"EXIN\"></a> External Interfaces\n\n### <!--[EIE-INTE-LST]--> <a id=\"EIE-INTE-LST\"></a> Interfaces\n\n#### <!--[EIE-INTE-1]--> <a id=\"EIE-INTE-1\"></a> Iis External Interface 1\n\nThe tenant export endpoint the export calls.\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"EIE-INTE-1/EIE-IDEN\"></a>EIE-IDEN | ExternalSystem | Tom Core export API |\n| | Provider | PRV-PROV-1 |\n| <a id=\"EIE-INTE-1/EIE-USES\"></a>EIE-USES | Features | [FPE-ITEM-1](sbp.tomspecs.md#FPE-ITEM-1) |\n| | Interfaces | [EIE-INTE-2](#EIE-INTE-2) |\n| | Errors | ERR-EXPORT-LIMIT |\n\n#### <!--[EIE-INTE-2]--> <a id=\"EIE-INTE-2\"></a> Iis External Interface 2\n\nThe tenant directory read at sign-in.\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"EIE-INTE-2/EIE-IDEN\"></a>EIE-IDEN | ExternalSystem | Tom Core directory |\n| | Provider | PRV-PROV-1 |\n| | ProviderOffersAsIs | true |\n",
+          "fragments": {}
+        }
+      }
+    },
+    {
+      "name": "nothing-referenced",
+      "documents": [
+        "release/release.sbp.tomspecs.yaml",
+        "section_extract/section_extract.iis.tomspecs.yaml"
+      ],
+      "document": "section_extract/section_extract.iis.tomspecs.yaml",
+      "path": "IIS/externalInterfaces/EIE-INTE-LST-3",
+      "set": true,
+      "expect": {
+        "referenced": [],
+        "external": [],
+        "fragments": [],
+        "markdown": {
+          "document": "<!-- docspec: integration-interface-specification/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[IIS]--> <a id=\"IIS\"></a> Integration & Interface Specification\n\n## <!--[EXIN]--> <a id=\"EXIN\"></a> External Interfaces\n\n### <!--[EIE-INTE-LST]--> <a id=\"EIE-INTE-LST\"></a> Interfaces\n\n#### <!--[EIE-INTE-1]--> <a id=\"EIE-INTE-1\"></a> Iis External Interface 1\n\n#### <!--[EIE-INTE-2]--> <a id=\"EIE-INTE-2\"></a> Iis External Interface 2\n\n#### <!--[EIE-INTE-3]--> <a id=\"EIE-INTE-3\"></a> Iis External Interface 3\n\nThe audit feed, served by our own platform.\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"EIE-INTE-3/EIE-IDEN\"></a>EIE-IDEN | ExternalSystem | Audit feed |\n",
+          "fragments": {}
+        }
+      }
+    }
+  ]
+}

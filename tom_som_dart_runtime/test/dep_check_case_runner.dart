@@ -37,6 +37,26 @@ const depCheckIisFile = 'dep_check/dep_check.iis.tomspecs.yaml';
 const _prm = 'release.prm.tomspecs.yaml';
 const _iis = 'dep_check.iis.tomspecs.yaml';
 const _iisItem = 'IIS/externalInterfaces/EIE-INTE-LST-1';
+
+/// A fragment of another document of the set, as the interface extract
+/// carries it after the interface's own (SOM §12.9): the Blueprint's feature
+/// the interface uses.
+const _otherFragment =
+    '# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\n'
+    'version: 2\n'
+    'fragment:\n'
+    '  mediaType: application/vnd.tom.tomspecs.fragment+yaml\n'
+    '  source: "release/release.sbp.tomspecs.yaml"\n'
+    '  referencedBy: "IIS/externalInterfaces/EIE-INTE-LST-1"\n'
+    '  commit: "c0ffee1"\n'
+    '  referenced: ["SBP/FPE-ITEM-LST-1"]\n'
+    'document:\n'
+    '  SBP D00SolutionBlueprint:\n'
+    '    FPE-ITEM-LST features:\n'
+    '      FPE-ITEM-1:\n'
+    '        content:\n'
+    '          name: |2-\n'
+    '            Tenant export\n';
 const _source = 'tomspecs:tom_uam/releases/1.1.0/release.prm.tomspecs.yaml#';
 
 /// The description of `dep_check_cases.json`.
@@ -489,6 +509,19 @@ List<Map<String, Object?>> depCheckCaseInputs() {
     _case(
       'depBodyDrift-none',
       todos: _baseTodos(candidate: _candidate(body: asFiled)),
+      options: {
+        'integrationAt': {
+          'c0ffee1': {'documents': _docs, 'edits': const []},
+        },
+      },
+    ),
+    // A body with a fragment of another document after the interface's own
+    // (SOM §12.9, tom_specs rcyfin2): only the first document is compared.
+    _case(
+      'depBodyDrift-none-with-a-fragment-of-another-document',
+      todos: _baseTodos(
+        candidate: _candidate(body: '$asFiled---\n$_otherFragment'),
+      ),
       options: {
         'integrationAt': {
           'c0ffee1': {'documents': _docs, 'edits': const []},

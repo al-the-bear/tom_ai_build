@@ -58,6 +58,7 @@ conformance:
     candidates_sync_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
     review_form_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
     yaml_reader_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
+    section_extract_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
 
 # buildkit :regenerate: the embedded sections' JSON Schemas bundled into this
 # runtime and the TypeScript, JavaScript, Python, Java, C++, C, Go and Rust ones, from the

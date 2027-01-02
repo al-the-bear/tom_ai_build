@@ -835,25 +835,24 @@ String _relativeKey(
 
 /// The extract of the section at [path] of [doc] (`tom_specs_model_rules.md`
 /// §9.7.1; SOM §12.9): a document holding the section's subtree and, one
-/// level deep, the list entries of [doc] its reference fields name. The ids
-/// referenced but not found in [doc] are answered in
+/// level deep, the list entries its reference fields name.
+///
+/// An id [doc] holds no entry of is looked up in the other documents of
+/// [set] (the release's documents; [doc] itself, when the set holds it, is
+/// passed over): the first document that holds it gives the entry, the
+/// Blueprint looked in last, since a Phase 3 document holds the full entry
+/// of an id the Blueprint summarises. Each document that gives an entry
+/// becomes a fragment of its own ([SpecSectionExtract.fragments], in the
+/// set's order): the document with only those entries kept, in their own
+/// model places. The ids no document holds are answered in
 /// [SpecSectionExtract.external].
 SpecSectionExtract sectionExtract(
   SpecModel model,
   SpecDocument doc,
-  String path,
-) {
+  String path, {
+  SpecDocumentSet? set,
+}) {
   final refl = SpecReflection(model);
-  final out = SpecDocument()..modelVersion = doc.modelVersion;
-  out.loadJson(doc.toJson());
-  bool keep(String p, Set<String> roots) => roots.any(
-    (r) =>
-        p == r ||
-        p.startsWith('$r/') ||
-        _itemOf(p, r) ||
-        r.startsWith('$p/') ||
-        RegExp('^${RegExp.escape(p)}-[0-9]+(/|\$)').hasMatch(r),
-  );
 
   // The ids the section's reference fields name.
   final ids = <String>[];
@@ -870,19 +869,77 @@ SpecSectionExtract sectionExtract(
     }
   }
   final referenced = <String>[];
-  final external = <String>[];
+  final missing = <String>[];
   for (final id in ids) {
     final at = _itemWithId(doc, model, id);
     if (at == null) {
-      external.add(id);
+      missing.add(id);
     } else if (!(at == path || at.startsWith('$path/') || _itemOf(at, path))) {
       referenced.add(at);
     }
   }
-  final roots = {path, ...referenced};
 
-  // Keep the section, the referenced entries and the list structure that
-  // holds them; drop everything else.
+  // The ids the section's own document does not hold, from the other
+  // documents of the set.
+  final blueprint = set?.blueprintRoot == null
+      ? null
+      : set!.nameOf(set.blueprintRoot!);
+  final others = <String>[
+    if (set != null) ...[
+      for (final n in set.names)
+        if (n != blueprint && !identical(set[n], doc)) n,
+      if (blueprint != null && !identical(set[blueprint], doc)) blueprint,
+    ],
+  ];
+  final found = <String, List<String>>{};
+  final external = <String>[];
+  for (final id in missing) {
+    String? holder;
+    for (final n in others) {
+      final at = _itemWithId(set![n]!, model, id);
+      if (at == null) continue;
+      found.putIfAbsent(n, () => []).add(at);
+      holder = n;
+      break;
+    }
+    if (holder == null) external.add(id);
+  }
+  final fragments = <SpecExtractFragment>[
+    if (set != null)
+      for (final n in set.names)
+        if (found[n] case final paths?)
+          SpecExtractFragment(
+            n,
+            set.rootOf(n),
+            _keepOnly(set[n]!, {...paths}),
+            paths,
+          ),
+  ];
+  return SpecSectionExtract(
+    _keepOnly(doc, {path, ...referenced}),
+    path,
+    referenced,
+    external,
+    fragments: fragments,
+  );
+}
+
+/// A copy of [doc] holding only the subtrees at [roots] and the list
+/// structure that holds them.
+SpecDocument _keepOnly(SpecDocument doc, Set<String> roots) {
+  final out = SpecDocument()..modelVersion = doc.modelVersion;
+  out.loadJson(doc.toJson());
+  bool keep(String p, Set<String> roots) => roots.any(
+    (r) =>
+        p == r ||
+        p.startsWith('$r/') ||
+        _itemOf(p, r) ||
+        r.startsWith('$p/') ||
+        RegExp('^${RegExp.escape(p)}-[0-9]+(/|\$)').hasMatch(r),
+  );
+
+  // Keep the subtrees and the list structure that holds them; drop
+  // everything else.
   for (final p in out.contentPaths.toList()) {
     if (!keep(p, roots)) out.setContent(p, '');
   }
@@ -913,7 +970,7 @@ SpecSectionExtract sectionExtract(
       out.removeListItem(item);
     }
   }
-  return SpecSectionExtract(out, path, referenced, external);
+  return out;
 }
 
 /// [fragment], an extract of the section at [path], with each list item along
@@ -956,7 +1013,9 @@ SpecDocument alignExtract(
 }
 
 /// An extract: [document] holding the section at [path] and the
-/// [referenced] entries; [external] the ids named but not found.
+/// [referenced] entries of its own document, [fragments] the entries of the
+/// other documents of the set, [external] the ids named but found in no
+/// document.
 class SpecSectionExtract {
   /// The extract's document.
   final SpecDocument document;
@@ -964,18 +1023,62 @@ class SpecSectionExtract {
   /// The section's path.
   final String path;
 
-  /// The paths of the referenced entries included.
+  /// The paths of the referenced entries of the section's own document.
   final List<String> referenced;
 
-  /// The ids referenced that the document holds no entry of.
+  /// The ids referenced that no document holds an entry of.
   final List<String> external;
+
+  /// A fragment per other document of the set holding referenced entries,
+  /// in the set's order.
+  final List<SpecExtractFragment> fragments;
 
   /// Every part.
   const SpecSectionExtract(
     this.document,
     this.path,
     this.referenced,
-    this.external,
+    this.external, {
+    this.fragments = const [],
+  });
+}
+
+/// The documents of an extract's text (SOM §12.9), in order: the text split
+/// at each line that is `---` alone (a YAML document separator), each part
+/// as written; a text without one is one document. The first is the
+/// fragment of the section's own document, each later one a fragment of
+/// another document of the set holding its referenced entries.
+List<String> extractBodyDocuments(String text) {
+  final parts = text.split(RegExp(r'^---$\n?', multiLine: true));
+  return [
+    parts.first,
+    for (final p in parts.skip(1))
+      if (p.trim().isNotEmpty) p,
+  ];
+}
+
+/// A fragment of an extract (SOM §12.9): the document [name] of the set (its
+/// root [rootType]) with only the [referenced] entries kept, in their own
+/// model places.
+class SpecExtractFragment {
+  /// The document's name in the set, and its root type.
+  final String name;
+
+  /// The root type the document populates.
+  final String? rootType;
+
+  /// The document with only the referenced entries kept.
+  final SpecDocument document;
+
+  /// The paths of the referenced entries.
+  final List<String> referenced;
+
+  /// Every part.
+  const SpecExtractFragment(
+    this.name,
+    this.rootType,
+    this.document,
+    this.referenced,
   );
 }
 
