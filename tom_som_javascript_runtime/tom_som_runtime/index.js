@@ -706,6 +706,18 @@ const {
   alignExtract,
 } = require('./release/spec_sync_check');
 const {
+  SpecDepCheckCode,
+  SpecDepTodoProcess,
+  SpecDepTodo,
+  SpecDepCheckFinding,
+  SpecDepCheckResult,
+  K_DEP_FRAGMENT_MEDIA_TYPE,
+  K_DEP_AGREED_FLOW_STATUSES,
+  K_OPEN_TODO_STATUSES,
+  phaseAfterGate,
+  checkDependencies,
+} = require('./release/spec_dep_check');
+const {
   codeSpecsIrDocument,
   K_IMPACT_SET_FORMAT,
   K_IMPACT_SET_FORMAT_VERSION,
@@ -1370,6 +1382,17 @@ module.exports = {
   SpecSectionExtract,
   sectionExtract,
   alignExtract,
+  // the dependency double check
+  SpecDepCheckCode,
+  SpecDepTodoProcess,
+  SpecDepTodo,
+  SpecDepCheckFinding,
+  SpecDepCheckResult,
+  K_DEP_FRAGMENT_MEDIA_TYPE,
+  K_DEP_AGREED_FLOW_STATUSES,
+  K_OPEN_TODO_STATUSES,
+  phaseAfterGate,
+  checkDependencies,
   codeSpecsIrDocument,
   K_IMPACT_SET_FORMAT,
   K_IMPACT_SET_FORMAT_VERSION,

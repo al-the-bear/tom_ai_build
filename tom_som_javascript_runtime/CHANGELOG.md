@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The dependency double check (`release/spec_dep_check.js`), as the Dart
+  and TypeScript runtimes have it (tom_specs 14_rcy4): `checkDependencies`
+  over a `SpecRelease` and a todo snapshot (`SpecDepTodo`,
+  `SpecDepTodoProcess`) with the options `otherReleases`, `excusedEntries`,
+  `gate`, `prmFile` and `integrationAt`, answering a `SpecDepCheckResult` of
+  `SpecDepCheckFinding`s (`SpecDepCheckCode`); `phaseAfterGate`. Exported at
+  the package root. The conformance runner replays every case of
+  `dep_check_cases.json` (`tests/dep_check_case_runner.js`); its log
+  `golden/dep_check/javascript.log` is byte-equal to `dart.log`.
 - The release tools on document sets (`tom_specs_release_cycles.md`), as the
   Dart and TypeScript runtimes have them (tom_specs 14_rcy3): the semantic
   diff (`release/spec_diff.js`, `specDiff`, `specDiffMarkdown`) and the

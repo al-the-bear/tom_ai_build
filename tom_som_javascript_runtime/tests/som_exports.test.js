@@ -72,18 +72,6 @@ test('every name TS index.ts exports exists here (workspace checkout only)', (t)
  * TS names this runtime does not have yet, each with the todo that ports it.
  */
 const PENDING_PARITY = new Set([
-  // The dependency double check (release/spec_dep_check.ts) — ported by
-  // 14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
-  'K_DEP_FRAGMENT_MEDIA_TYPE',
-  'K_DEP_AGREED_FLOW_STATUSES',
-  'K_OPEN_TODO_STATUSES',
-  'SpecDepCheckCode',
-  'SpecDepTodoProcess',
-  'SpecDepTodo',
-  'SpecDepCheckFinding',
-  'SpecDepCheckResult',
-  'phaseAfterGate',
-  'checkDependencies',
   // The dependency update (release/spec_dep_update.ts; this runtime's
   // release/spec_dep_update.js holds only the planning-write reader the round
   // end uses, not exported at the package root) — ported by
