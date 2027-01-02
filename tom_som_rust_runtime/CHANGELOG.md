@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- New `spec_dep_update` (tom_specs 14_rcy4b): the dependency update of the
+  Dart reference — `plan_dependency_update` and `apply_dependency_update`
+  over a release and its document set (`SpecDepUpdateOptions`: `todos`,
+  `owner_quest`, `prm_source`, `interface_bodies`, `provider_releases`,
+  `phase_dates` and the double check's options), answering
+  `SpecDepUpdateResult` (`write_to` with `set_embedded`, no change marks)
+  with the plan `SpecDepUpdatePlan` (`dependency-update-plan/1.0`) and its
+  proposals (`SpecDepProposalKind`); refused with `SpecDepUpdateRefusal`
+  (`embeddedParse`, `embeddedSchema`, `appliedInvalid`);
+  `dep_update_id_stem`, `dep_group_tracking_status`,
+  `dep_tracking_status_of_state`, `dep_update_on_event` and the constants
+  (`K_DEP_UPDATE_PLAN_FORMAT`, `K_DEP_UPDATE_PLAN_VERSION`,
+  `K_DEP_UPDATE_PLAN_SCHEMA_ID`, `K_DEP_UPDATE_APPLIED_FORMAT`,
+  `K_DEP_TRACKING_FLOW`, `K_DEP_UPDATE_ON_EVENT`, `K_DEP_CHANGES_MEDIA_TYPE`,
+  `K_DEP_PLANNING_PLACES`, `K_DEP_ENTRY_STATES`, `K_DEP_AGREED_STATES`,
+  `K_DEP_TRACKING_STATUS_OF_STATE`, `K_DEP_REFUSED_FLOW_STATUSES`,
+  `K_DEP_NEGOTIATION_OUTCOMES`).
+- `spec_planning_writes` lives in `spec_dep_update` with the planning places;
+  the round end uses it from there (still exported from the crate root).
+- The conformance runner replays `dep_update_cases.json`
+  (`cargo test --test conformance conformance_dep_update`); its log
+  `golden/dep_update/rust.log` is byte-equal to `dart.log`
+  (`UPDATE_DEP_UPDATE=1` or `UPDATE_CORPUS=1` rewrites it).
 - New `spec_dep_check` (tom_specs 14_rcy4): the dependency double check of
   the Dart reference — `check_dependencies` over a release and its document
   set against a todo snapshot (`SpecDepTodo`, `SpecDepTodoProcess`), with

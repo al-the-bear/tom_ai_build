@@ -28,6 +28,7 @@ pub mod spec_codespecs_records;
 pub mod spec_consolidate;
 pub mod spec_defect_tools;
 pub mod spec_dep_check;
+pub mod spec_dep_update;
 pub mod spec_derive_fields;
 pub mod spec_diff;
 pub mod spec_document;
@@ -167,6 +168,16 @@ pub use spec_dep_check::{
     check_dependencies, phase_after_gate, SpecDepCheckCode, SpecDepCheckFinding,
     SpecDepCheckOptions, SpecDepCheckResult, SpecDepTodo, SpecDepTodoProcess,
     SPEC_DEP_AGREED_FLOW_STATUSES, SPEC_DEP_FRAGMENT_MEDIA_TYPE, SPEC_OPEN_TODO_STATUSES,
+};
+pub use spec_dep_update::{
+    apply_dependency_update, dep_group_tracking_status, dep_tracking_status_of_state,
+    dep_update_id_stem, dep_update_on_event, plan_dependency_update, spec_planning_writes,
+    SpecDepProposalKind, SpecDepUpdateOptions, SpecDepUpdatePlan, SpecDepUpdateRefusal,
+    SpecDepUpdateResult, K_DEP_AGREED_STATES, K_DEP_CHANGES_MEDIA_TYPE, K_DEP_ENTRY_STATES,
+    K_DEP_NEGOTIATION_OUTCOMES, K_DEP_PLANNING_PLACES, K_DEP_REFUSED_FLOW_STATUSES,
+    K_DEP_TRACKING_FLOW, K_DEP_TRACKING_STATUS_OF_STATE, K_DEP_UPDATE_APPLIED_FORMAT,
+    K_DEP_UPDATE_ON_EVENT, K_DEP_UPDATE_PLAN_FORMAT, K_DEP_UPDATE_PLAN_SCHEMA_ID,
+    K_DEP_UPDATE_PLAN_VERSION,
 };
 pub use spec_derive_fields::{
     derive_fields, derive_fields_dry_run, SpecDeriveChange, SpecDeriveChangeKind,
@@ -390,11 +401,10 @@ pub use spec_review_merge::{
     SpecReviewMergeOptions, SpecReviewMergeReport, SpecReviewMergeResult, SpecReviewedCopy,
 };
 pub use spec_round_end::{
-    base_to_release_report, round_end, spec_planning_writes, spec_round_end_release,
-    spec_section_chain, SpecPlanningWrite, SpecRemovedMarks, SpecRoundChange, SpecRoundEnd,
-    SpecRoundEndOptions, SpecRoundEndRefusal, SpecRoundEndRefusalCode, SpecRoundSection,
-    K_CHANGE_REPORT_DOC_SPEC, K_CHANGE_REPORT_MEDIA_TYPE, K_CHANGE_REPORT_PLANNING_DOC_SPEC,
-    K_CHANGE_REPORT_SCHEMA_ID,
+    base_to_release_report, round_end, spec_round_end_release, spec_section_chain,
+    SpecPlanningWrite, SpecRemovedMarks, SpecRoundChange, SpecRoundEnd, SpecRoundEndOptions,
+    SpecRoundEndRefusal, SpecRoundEndRefusalCode, SpecRoundSection, K_CHANGE_REPORT_DOC_SPEC,
+    K_CHANGE_REPORT_MEDIA_TYPE, K_CHANGE_REPORT_PLANNING_DOC_SPEC, K_CHANGE_REPORT_SCHEMA_ID,
 };
 pub use spec_schema_validation::validate_spec_document;
 pub use spec_section_history::{

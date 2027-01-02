@@ -73,7 +73,11 @@
 //!     (`conformance_document_set/mod.rs`);
 //!   - the dependency double check of a release against its todos
 //!     (dep_check_cases.json; `conformance_dep_check/mod.rs`), its log
-//!     byte-equal to the Dart reference's.
+//!     byte-equal to the Dart reference's;
+//!   - the dependency update of a release — the plan, the back-sync, the
+//!     applied record and the refusals (dep_update_cases.json;
+//!     `conformance_dep_update/mod.rs`), its log byte-equal to the Dart
+//!     reference's.
 //!
 //! `cargo test` is the native runner; exit 0 == all green.
 
@@ -149,6 +153,7 @@ mod conformance_clarification;
 mod conformance_consolidate;
 mod conformance_defect_criteria;
 mod conformance_dep_check;
+mod conformance_dep_update;
 mod conformance_diff;
 mod conformance_document_set;
 mod conformance_embedded;
@@ -334,6 +339,14 @@ fn conformance_defect_criteria() {
 fn conformance_dep_check() {
     let mut c = Checker::new();
     conformance_dep_check::test_dep_check(&mut c);
+    c.finish();
+}
+
+/// The dependency update (`dep_update_cases.json`).
+#[test]
+fn conformance_dep_update() {
+    let mut c = Checker::new();
+    conformance_dep_update::test_dep_update(&mut c);
     c.finish();
 }
 

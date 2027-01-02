@@ -16,6 +16,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use crate::json::Json;
 use crate::spec_change_marks::{spec_change_section_of, spec_release_of_prm, spec_release_view};
+use crate::spec_dep_update::spec_planning_writes;
 use crate::spec_document::SpecDocument;
 use crate::spec_document_markdown::{SpecDocumentMarkdown, SpecMarkdownRendition};
 use crate::spec_document_set::SpecDocumentSet;
@@ -50,58 +51,6 @@ tom_binaries/main/schemas/change-report/1.1/change-report.schema.json";
 
 /// The media type of a change report's embedded section.
 pub const K_CHANGE_REPORT_MEDIA_TYPE: &str = "application/vnd.tom.tomspecs.change-report+yaml";
-
-/// The media type of the dependency changes (`DEPCH`).
-const DEP_CHANGES_MEDIA_TYPE: &str = "application/vnd.tom.tomspecs.dependency-changes+yaml";
-
-/// The places of a dependency change entry the dependency update writes on
-/// its own (planning state), as JSON Pointers into the entry.
-const DEP_PLANNING_PLACES: [&str; 5] = [
-    "/spec/generated",
-    "/spec/state",
-    "/spec/plannedAvailability",
-    "/spec/providerRelease",
-    "/spec/providerReleaseStatus",
-];
-
-/// The planning writes among `changes`, the changes of an embedded value of
-/// the content `def` ([`diff_embedded_values`]): by index, the changes of
-/// every entry of the dependency changes whose changes are all at or below a
-/// planning place. Empty for any other value (the Dart reference's
-/// `specPlanningWrites` of `spec_dep_update.dart`).
-pub fn spec_planning_writes(
-    def: Option<&SpecEmbeddedContent>,
-    changes: &[SpecEmbeddedChange],
-) -> BTreeSet<usize> {
-    let Some(def) = def else {
-        return BTreeSet::new();
-    };
-    if def.media_type.as_deref() != Some(DEP_CHANGES_MEDIA_TYPE) {
-        return BTreeSet::new();
-    }
-    let at_place = |pointer: &str| {
-        DEP_PLANNING_PLACES.iter().any(|p| {
-            pointer == *p || (pointer.starts_with(p) && pointer[p.len()..].starts_with('/'))
-        })
-    };
-    let mut by_entry: Vec<(String, Vec<usize>)> = Vec::new();
-    let mut mixed: BTreeSet<String> = BTreeSet::new();
-    for (i, c) in changes.iter().enumerate() {
-        let Some(key) = &c.key else { continue };
-        match by_entry.iter_mut().find(|(k, _)| k == key) {
-            Some(slot) => slot.1.push(i),
-            None => by_entry.push((key.clone(), vec![i])),
-        }
-        if !at_place(&c.pointer) {
-            mixed.insert(key.clone());
-        }
-    }
-    by_entry
-        .into_iter()
-        .filter(|(k, _)| !mixed.contains(k))
-        .flat_map(|(_, v)| v)
-        .collect()
-}
 
 /// Why a round is not ended.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

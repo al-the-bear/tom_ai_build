@@ -253,7 +253,7 @@ println!("{}", spec_diff_markdown(&diff));
 | `spec_round_end_release(model, &prm)` | The release a round ends in: read and in work |
 | `base_to_release_report(...)` | The base-to-release report, changes attributed by heading change ids |
 | `spec_section_chain(model, &doc, section)` | A section's section-id chain as a round report names it |
-| `spec_planning_writes(def, &changes)` | The dependency update's planning writes among an embedded value's changes, by index |
+| `spec_planning_writes(def, &changes)` | The dependency update's planning writes among an embedded value's changes, by index (in `spec_dep_update.rs`, the dependency update's places) |
 | `SpecChangeReport::read(markdown, name, schemas)` | A change report read back: `data`, `sections` (`SpecChangeReportSection`) |
 | `section_history(reports, section, chain, document)` | `SpecSectionHistory`: the rounds (`SpecSectionRound`) and the history document; refused with `SpecSectionHistoryRefusal` |
 | `release_report(model, &rounds, base, release, &SpecReleaseReportOptions)` | `SpecReleaseReport`: round files, the base-to-release report, the diff, `escaped` (`SpecEscapedChange`), the artefact parts (`SpecReleaseArtefactPart`), the index; `SpecReleaseReportError` |
@@ -362,6 +362,19 @@ let md = impact_evaluation_markdown(&verdicts, &set, Some("tom_uam"), Some("1.2.
 | `SpecDepCheckOptions` | `unreadable` (todo files that did not parse), `other_releases` (the product's other open `PRM`s, whose entries a shared todo may name), `excused_entries` (absent at `--since`), `gate` (`G3.2`, `GR`, ...), `prm_file` (the `PRM`'s file name a `source` names), `integration_at` (the integration specification by commit, for the side of a drift) |
 | `phase_after_gate(gate)` | The phase a gate leads to: `G<n>.1` stays in `n`, `G<n>` and `G<n>.2` lead to `n + 1`, `GS` / `GE` / `GR` to 9 |
 | `SPEC_DEP_FRAGMENT_MEDIA_TYPE`, `SPEC_DEP_AGREED_FLOW_STATUSES`, `SPEC_OPEN_TODO_STATUSES`, `SPEC_LEFT_ITEM_STATUSES` | The extract's media type, the flow statuses at which an interface is agreed, the open todo statuses, the statuses of an item left out of the change set |
+
+### The dependency update
+
+| Call | Does |
+| --- | --- |
+| `plan_dependency_update(&release, &set, &SpecDepUpdateOptions)` | The dependency update of a release: the filed todos back-synced into the `PRM`'s dependency changes (`generated`, `state` — one of `K_DEP_ENTRY_STATES` —, `plannedAvailability` from the todos' `due`, `providerRelease`, `providerReleaseStatus`), what is unfiled filed per provider kind, the double check run again, proposals for a person; `SpecDepUpdateResult` (`plan`, `entries`, `path`, `changes_prm`, `write_to(&mut prm, model, schemas)` with `set_embedded`, no change marks); refused with `SpecDepUpdateRefusal` (`embeddedParse`, `embeddedMissing`, `embeddedSchema`) |
+| `apply_dependency_update(&release, &set, &applied, &options)` | The extension's record of what it created (`K_DEP_UPDATE_APPLIED_FORMAT`, `created`) written into the entries' `generated`, then as `plan_dependency_update`; `appliedInvalid` for a record of another format or naming an entry the `PRM` lacks |
+| `SpecDepUpdateOptions` | `todos` (the `SpecDepTodo` snapshot, with its `due`), `owner_quest`, `prm_source` (the `PRM` as a `source` names it), `interface_bodies` (the interface extract per entry), `provider_releases` (a provider release's status by `<product>@<version>`), `phase_dates` (`phase4` → date, a filed todo's `due`), and the check's `unreadable`, `other_releases`, `excused_entries`, `gate`, `integration_at` |
+| `SpecDepUpdatePlan` | `to_json`: `format` `dependency-update-plan/1.0` (`K_DEP_UPDATE_PLAN_FORMAT`, `K_DEP_UPDATE_PLAN_VERSION`, `K_DEP_UPDATE_PLAN_SCHEMA_ID`), `release`, `prm`, `ownerQuest`, `idStem`, `create`, `update`, `place`, `proposals`, `messages`, `derived` (takeable features, ready stages), `prmWrites`, `check` |
+| `SpecDepProposalKind` | `interfaceChanged`, `negotiationOutcome`, `bodyRefresh`, `memberAdded`, `todoDeleted` (`name`, `from_name`, `ALL`) |
+| `dep_update_id_stem(&release)` | The id stem of the filed todos (`tom_uam@1.1.0` → `uamdep110`) |
+| `dep_group_tracking_status(&statuses)`, `dep_tracking_status_of_state(state)` | A shared group's tracking status; the tracking status of an entry state (`K_DEP_TRACKING_STATUS_OF_STATE`) |
+| `K_DEP_TRACKING_FLOW`, `K_DEP_UPDATE_ON_EVENT` (`dep_update_on_event`), `K_DEP_CHANGES_MEDIA_TYPE`, `K_DEP_PLANNING_PLACES`, `K_DEP_AGREED_STATES`, `K_DEP_REFUSED_FLOW_STATUSES`, `K_DEP_NEGOTIATION_OUTCOMES` | The owner's tracking flow, the events a filed todo raises the update on, the dependency changes' media type and planning places, the agreed entry states, the flow statuses that refuse a todo, a negotiation's outcomes |
 
 ## When to prefer the generic path
 
