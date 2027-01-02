@@ -1842,7 +1842,7 @@ Fields are separated by a tab, text escaped (`\\`, `\n`, `\r`, `\t`).
 `UPDATE_CONSOLIDATE=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and the dependency double check — Dart and TypeScript
+##### …and the dependency double check
 
 [`corpus/dep_check_cases.json`](corpus/dep_check_cases.json) pins the
 dependency double check (`tom_specs_release_cycles.md`, the dependency
@@ -1863,10 +1863,9 @@ another interface), the body drift on each side (ours, theirs, unknown without
 the section at the extract's commit), a member no entry lists, readiness
 without a gate and at gates `G3.1`, `G3.2` and `G6.2`, an unneeded entry, a
 missing dependency change, a deleted record, and the change items' codes.
-It is replayed by the Dart and TypeScript runtimes only, until
-`14_rcy4_alkt-dependency-double-check-other-seven-runtimes` ports it to the
-other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1877,9 +1876,9 @@ section lists it.
 
 <!-- markdownlint-restore -->
 
-Both runners write one log —
+Every runner writes one log —
 [`golden/dep_check/dart.log`](golden/dep_check/dart.log) and
-`golden/dep_check/typescript.log`, committed — which must be byte-identical:
+`golden/dep_check/<language>.log` beside it, committed — all byte-identical:
 a header, `FORMAT 1`, then per case a `CASE` line, an `F` line per finding
 (code, entry, item, todo, side, detail; `-` for an absent part) and the
 `COUNT`. Fields are separated by a tab, text escaped (`\\`, `\n`, `\t`).
@@ -1916,7 +1915,7 @@ negotiation, a withdrawn entry with its message, an entry moved from another
 applied record and its refusal; and the refusals of a block that is no list
 and one that does not read (stored as written through `rawDepch`, as the
 Markdown reader keeps it). It is replayed by the Dart and TypeScript runtimes
-only, until `14_rcy4_alkt-dependency-double-check-other-seven-runtimes` ports
+only, until `14_rcy4b_alll-dependency-update-other-seven-runtimes` ports
 it to the other seven; the parity table of `tom_som_dart_runtime`'s
 `conformance:` section lists it.
 

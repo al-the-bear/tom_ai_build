@@ -53,7 +53,7 @@ conformance:
     clarification_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
     release_views_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
     defect_criteria_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
-    dep_check_cases.json: [dart, typescript]
+    dep_check_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
     dep_update_cases.json: [dart, typescript]
     candidates_sync_cases.json: [dart, typescript]
     review_form_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
