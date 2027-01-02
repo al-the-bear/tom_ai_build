@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- The candidates sync (`tom_specs_release_cycles.md` §RCY-CAN-PRO;
+  `tomspecs :spec-candidates-sync`): new `spec_candidates_sync` —
+  `planCandidatesSync` over the Solution Blueprint, the product's releases
+  (`SpecRelease`) and a todo snapshot (`SpecDepTodo`) with
+  `SpecCandidatesSyncOptions` (`quest`, `product`, `blueprintSource`),
+  answering `SpecCandidatesSyncPlan` (`candidates-sync-plan/1.0`: groups,
+  candidates to create, update, move and cancel, findings; `isEmpty`);
+  `candidatesSyncIdStem`, `candidatesFileOf` and the format, flow, category
+  and closed-status constants. The conformance runner replays
+  `candidates_sync_cases.json`; `golden/candidates_sync/cpp.log` is
+  byte-identical to `dart.log` (`UPDATE_CANDIDATES_SYNC=1`; tom_specs
+  14_rcy4c).
 - The dependency update (`tom_specs_release_cycles.md` §RCY-DEP-UPD;
   `tomspecs :spec-dep-update`): new `spec_dep_update` —
   `planDependencyUpdate` and `applyDependencyUpdate` over a `SpecRelease` and

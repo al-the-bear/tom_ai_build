@@ -23,6 +23,7 @@ this guide cites it and never restates it. The typed half is
 - [Shared sections and release views](#shared-sections-and-release-views)
 - [The dependency double check](#the-dependency-double-check)
 - [The dependency update](#the-dependency-update)
+- [The candidates sync](#the-candidates-sync)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -355,6 +356,40 @@ r.writeTo(prm, model);                // setEmbedded, no change marks
 
 `dependencyChangeAvailable` (spec_release) reads an entry's
 `spec.plannedAvailability` before its `due`.
+
+## The candidates sync
+
+`spec_candidates_sync.hpp` ports the Dart reference's
+`release/spec_candidates_sync.dart` (`tomspecs :spec-candidates-sync`). Over
+the Solution Blueprint (with its model), the product's releases and the same
+todo snapshot it plans what keeps the product's candidates group level with
+the Blueprint's deferred features and the features of its stage plan that no
+released `PRM` delivered and no release in work has in its scope: one group
+per stage, one for the deferred features, the candidates to create, update,
+move and cancel. It writes nothing; the extension applies the plan.
+
+```cpp
+som::SpecCandidatesSyncOptions options;
+options.quest = "tom_uam";
+options.product = "tom_uam";
+options.blueprintSource = "tom_uam/releases/1.1.0/tom_uam.sbp.tomspecs.yaml";
+options.releases = releases; // SpecRelease::read per PRM
+options.todos = todos;       // SpecDepTodo::fromJson per record
+som::SpecCandidatesSyncPlan plan =
+    som::planCandidatesSync(blueprint, model, options);
+std::cout << plan.toJson() << "\n"; // candidates-sync-plan/1.0
+```
+
+| Call | Does |
+| --- | --- |
+| `som::planCandidatesSync(blueprint, model, options)` | The plan (`SpecCandidatesSyncPlan`: `ensureGroups`, `create`, `update`, `move`, `cancel`, `findings`, `releases`, `candidatesGroup`, `idStem`; `isEmpty`, `toJson`) |
+| `som::SpecCandidatesSyncOptions` | `quest`, `product`, `blueprintSource`, `releases` (only `released` ones deliver; `inWork` ones hold their scope), `todos` |
+| `som::candidatesSyncIdStem(product)` | The id stem of synced candidates (`tom_uam` → `uamcand`) |
+| `som::candidatesFileOf(quest)` | `candidates.<quest>.todo.yaml` |
+| `som::kCandidatesSyncPlanFormat`, `som::kCandidatesSyncPlanVersion`, `som::kCandidatesSyncPlanSchemaId`, `som::kCandidateFlow`, `som::kCandidateFlowAccepted`, `som::kCandidateCategoryFeature`, `som::kCandidateClosedStatuses()` | The plan's format, the candidate flow and its `accepted` status, category C, the closed statuses |
+
+The findings name what the sync could not resolve: `unknownStage`,
+`unknownFeature`, `unfiledDependency`, `duplicateCandidate`.
 
 ## When to prefer the generic path
 

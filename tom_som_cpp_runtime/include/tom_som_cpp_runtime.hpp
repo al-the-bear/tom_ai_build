@@ -71,6 +71,7 @@
 #include "spec_release_views.hpp"
 #include "spec_dep_check.hpp"
 #include "spec_dep_update.hpp"
+#include "spec_candidates_sync.hpp"
 #include "spec_document_yaml.hpp"
 #include "spec_document_markdown.hpp"
 #include "spec_document_set_rendition.hpp"

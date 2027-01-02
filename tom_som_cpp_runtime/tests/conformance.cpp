@@ -3868,6 +3868,7 @@ static som::SpecQuestionDraft draft_from_json(const som::JsonRef& j) {
 #include "conformance_release_views.hpp"
 #include "conformance_dep_check.hpp"
 #include "conformance_dep_update.hpp"
+#include "conformance_candidates_sync.hpp"
 
 /* Runs one op and returns its result as canonical JSON text — `{"error":true}`
  * when it raised SpecReviewAnnotationError. A `strip` result is returned as
@@ -4910,6 +4911,7 @@ int main(int argc, char** argv) {
   test_release_views(c);
   test_dep_check(c);
   test_dep_update(c);
+  test_candidates_sync(c);
 
   return c.finish();
 }
