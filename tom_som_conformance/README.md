@@ -1887,7 +1887,7 @@ a header, `FORMAT 1`, then per case a `CASE` line, an `F` line per finding
 `tom_som_dart_runtime`) rewrites the model, the integration specification, the
 table and the Dart log.
 
-##### …and the dependency update — Dart and TypeScript
+##### …and the dependency update
 
 [`corpus/dep_update_cases.json`](corpus/dep_update_cases.json) pins the
 dependency update (`tom_specs_release_cycles.md` §RCY-DEP-BAC, §RCY-DEP-UPD;
@@ -1914,10 +1914,9 @@ negotiation, a withdrawn entry with its message, an entry moved from another
 `PRM`); the takeable features and ready stages; every proposal kind; the
 applied record and its refusal; and the refusals of a block that is no list
 and one that does not read (stored as written through `rawDepch`, as the
-Markdown reader keeps it). It is replayed by the Dart and TypeScript runtimes
-only, until `14_rcy4b_alll-dependency-update-other-seven-runtimes` ports
-it to the other seven; the parity table of `tom_som_dart_runtime`'s
-`conformance:` section lists it.
+Markdown reader keeps it). All nine runtimes replay it, each writing its
+golden log byte-identical to `dart.log`; the parity table of
+`tom_som_dart_runtime`'s `conformance:` section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1928,9 +1927,9 @@ it to the other seven; the parity table of `tom_som_dart_runtime`'s
 
 <!-- markdownlint-restore -->
 
-Both runners write one log —
+Every runner writes one log —
 [`golden/dep_update/dart.log`](golden/dep_update/dart.log) and
-`golden/dep_update/typescript.log`, committed — which must be byte-identical:
+`golden/dep_update/<language>.log` beside it, committed — all byte-identical:
 a header, `FORMAT 1`, then per case a `CASE` line and either `REFUSED` with
 the code or one line per plan entry (`C` create, `U` update, `P` place, `PR`
 proposal, `M` message, `W` write; JSON, a body by its length), an `F` line per
