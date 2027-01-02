@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `CheckDependencies`, the dependency double check ported from the Dart
+  reference (tom_specs 14_rcy4): a release's dependency changes and change
+  items against a todo snapshot (`SpecDepTodo`, `SpecDepTodoProcess`), with
+  the options `OtherReleases`, `ExcusedEntries`, `Gate`, `PrmFile` and
+  `IntegrationAt`; `SpecDepCheckFinding`, `SpecDepCheckResult`,
+  `SpecDepCheckCode` and `PhaseAfterGate`. The conformance suite replays
+  `dep_check_cases.json`, writing `golden/dep_check/go.log`, equal byte for
+  byte to `dart.log`.
+
 - The document-level release tools, ported from the Dart reference
   (tom_specs 14_rcy3), on document sets given to them:
   - `CompareSpecVersions` and `SpecDiffOf` (Dart `specDiff`): the semantic

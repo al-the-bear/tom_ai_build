@@ -242,6 +242,7 @@ Dart reference's key order, or a refusal error carrying its code.
 | `som.ApplyChangeSetOps(model, prm, ops, blueprint)` | Add, take, remove, drop and move on a change set, all or nothing |
 | `som.Consolidate(releases)` | What a major's released releases delivered and what not |
 | `som.SyncCheck(ours, partner, product, agreed, only)` | The shared sections against a partner's, one `SpecSyncVerdict` each |
+| `som.CheckDependencies(release, opts)` | The dependency double check: the `PRM`'s dependency changes and change items against a todo snapshot (`SpecDepTodo`), one `SpecDepCheckFinding` each; `PhaseAfterGate` |
 | `som.ImpactSet(in)` | A release's impact set and its size measure |
 | `som.MajorBaseline(model, in)` | The history reset of a new major; `ClarificationWorklist` / `CheckClarifications` the clarification merge |
 | `som.ReleaseView(...)`, `som.ReleaseNotes(...)`, `som.SpecTraceOf(...)` | The documents as a release delivers them, its notes, a change item's trace |
