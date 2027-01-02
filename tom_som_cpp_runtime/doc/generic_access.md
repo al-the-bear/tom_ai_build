@@ -21,6 +21,7 @@ this guide cites it and never restates it. The typed half is
 - [Release folders, change sets, consolidation](#release-folders-change-sets-consolidation)
 - [Impact set, major baseline and defect criteria](#impact-set-major-baseline-and-defect-criteria)
 - [Shared sections and release views](#shared-sections-and-release-views)
+- [The dependency double check](#the-dependency-double-check)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -289,6 +290,36 @@ for (const som::SpecSyncSectionResult& s : r.sections)
 | `som::releaseView(documents, features, later, path)` | The documents filtered by the features: other items marked `(later)` / `(deferred)` or omitted |
 | `som::releaseNotes(release, &diff)` | The change set, the delivered items, the diff summary |
 | `som::specTrace(documents, item, section, inputs)` | The trace from a change item or a section, with the trace strip |
+
+## The dependency double check
+
+`spec_dep_check.hpp` ports the Dart reference's `release/spec_dep_check.dart`.
+It compares the two records of every dependency change and change item — the
+release's `PRM` and the todo files — and reads no file: the caller passes the
+todos as a snapshot.
+
+```cpp
+std::vector<som::SpecDepTodo> todos; // SpecDepTodo::fromJson per record
+som::SpecDepCheckOptions options;
+options.gate = "G3.2";
+options.prmFile = "tom_uam.prm.tomspecs.yaml";
+som::SpecDepCheckResult r = som::checkDependencies(release, todos, options);
+for (const som::SpecDepCheckFinding& f : r.findings)
+  std::cout << f.toString() << "\n";
+```
+
+| Call | Does |
+| --- | --- |
+| `som::checkDependencies(release, todos, options)` | The findings in check order (`SpecDepCheckResult`: `outcome`, `findings`, `toJson`) |
+| `som::SpecDepTodo::fromJson(json)` / `som::SpecDepTodoProcess::fromJson(json)` | A todo record of the snapshot, its `processes` entries |
+| `som::SpecDepCheckOptions` | `unreadable`, `otherReleases`, `excusedEntries`, `gate`, `prmFile`, `integrationAt` |
+| `som::specDepCheckCodeName(code)`, `som::specDepCheckCodes()` | `depNotFiled` … `todoFileUnreadable` (`SpecDepCheckCode`) |
+| `som::phaseAfterGate(gate)` | The phase a gate leads to (`G3.1` → 3, `G3.2` → 4, `GR` → 9) |
+| `som::kDepFragmentMediaType`, `som::kDepAgreedFlowStatuses()`, `som::kOpenTodoStatuses()` | The interface extract's media type, the agreed flow statuses, the open todo statuses |
+
+The integration specification (`IIS`) and the Blueprint are read from the
+release's set; without the `IIS` the body drift and the missing-dependency
+checks do not run.
 
 ## When to prefer the generic path
 

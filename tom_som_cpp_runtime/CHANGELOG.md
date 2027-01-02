@@ -82,6 +82,17 @@
   conformance runner replays `release_views_cases.json`;
   `golden/release_views/cpp.log` is byte-identical to `dart.log` (tom_specs
   14_rcy3).
+- The dependency double check (`tom_specs_release_cycles.md`, the dependency
+  changes; `tomspecs :spec-dep-check`): new `spec_dep_check` —
+  `checkDependencies` over a `SpecRelease` and a todo snapshot
+  (`SpecDepTodo`, `SpecDepTodoProcess`) with `SpecDepCheckOptions`
+  (`otherReleases`, `excusedEntries`, `gate`, `prmFile`, `integrationAt`),
+  answering `SpecDepCheckResult` of `SpecDepCheckFinding` (`SpecDepCheckCode`
+  `depNotFiled` … `todoFileUnreadable`); `phaseAfterGate`,
+  `kDepFragmentMediaType`, `kDepAgreedFlowStatuses`, `kOpenTodoStatuses`. The
+  conformance runner replays `dep_check_cases.json`;
+  `golden/dep_check/cpp.log` is byte-identical to `dart.log`
+  (`UPDATE_DEP_CHECK=1`; tom_specs 14_rcy4).
 - A set rendition's pair note for an element the other document lacks reads
   `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The document set's `crossReferenceDangling`, as the Dart runtime has it: a

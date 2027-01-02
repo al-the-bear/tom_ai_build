@@ -69,6 +69,7 @@
 #include "spec_defect_tools.hpp"
 #include "spec_sync_check.hpp"
 #include "spec_release_views.hpp"
+#include "spec_dep_check.hpp"
 #include "spec_document_yaml.hpp"
 #include "spec_document_markdown.hpp"
 #include "spec_document_set_rendition.hpp"

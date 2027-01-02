@@ -144,6 +144,7 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_defect_tools.cpp` | The document side of the defect tools: `specCriteria` lists every criterion and example of a document set (`specCriterionLists`: `FACRIT`, `FAEXM`, `ACE`, `RQTSC`, `RULEXM`, `INTESC`) with its kind, the item it belongs to and its origin (`SpecCriterion`, `isClarification`). |
 | `spec_sync_check.cpp` | The cross-product check over shared sections (`tom_specs_model_rules.md` §9.7.1, `tom_specs_release_cycles.md` §RCY-SYN-CHK): `sharedSectionsOf` (the `SHSEC` register, `SpecSharedSection`), `syncCheck` (each of our entries paired with the partner's — paths crossed, one provider and one consumer — the two copies compared value by value, list items by stored section id, derived places left out, texts as the release has them, with the agreed version: `SpecSyncVerdict` `equal`, `changedHere`, `changedThere`, `conflict`, `oneSided`, `notComparable`, `partnerUnavailable`; `SpecSyncSide`, `SpecSyncAgreed`, `SpecSyncResult`), `resolveSharedSection` (a section named by position or section id), `sharedSectionValues`, `sectionExtract` (a section with the entries its reference fields name, `SpecSectionExtract`) and `alignExtract`. |
 | `spec_release_views.cpp` | Release views and traces: `releaseViewFeatures` (the features a release delivers), `releaseView` (the documents filtered by feature membership — `SpecReleaseViewState` `release` / `later` / `deferred`, later items marked in their headline or omitted, `SpecReleaseViewLater` — optionally restricted to a path), `releaseNotes` (the change set, what the delivery record says was delivered, the base-to-release `SpecDiff` summarised per document) and `specTrace` (from a change item, own or qualified, or a section to its sections, the routed areas and IR documents, the extract entries, the back-link declarations and the mapped tests, with the trace strip `specified` / `codeSpecs` / `test` / `implemented` / `verified`, `SpecTraceState`; inputs in `SpecTraceInputs`). |
+| `spec_dep_check.cpp` | The dependency double check (`tomspecs :spec-dep-check`): `checkDependencies(release, todos, options)` compares every dependency change and change item of the `PRM` with a todo snapshot (`SpecDepTodo`, `SpecDepTodoProcess`) — entries not filed, orphan todos, status and flow mismatches, body drift against the integration specification with its side (`ours`, `theirs`, `both`, `unknown`), added group members, availability by the gate (`phaseAfterGate`) or the planned release, unneeded and missing entries, deleted records, change items without a todo, outside the set, in the wrong state or named twice, unreadable todo files (`SpecDepCheckCode`, `SpecDepCheckFinding`, `SpecDepCheckResult`); `SpecDepCheckOptions` carries `otherReleases`, `excusedEntries`, `gate`, `prmFile` and `integrationAt`. |
 
 ## Quick start
 
@@ -262,8 +263,8 @@ The release tools replay their tables the same way, each against
 `replay_cases.json`, `round_end_cases.json`, `section_history_cases.json`,
 `release_report_cases.json`, `release_folder_cases.json`, `change_set_cases.json`,
 `consolidate_cases.json`, `impact_set_cases.json`, `major_baseline_cases.json`,
-`clarification_cases.json`, `defect_criteria_cases.json`, `sync_check_cases.json`
-and `release_views_cases.json` (`tests/conformance_<area>.hpp`; `UPDATE_<AREA>=1`
+`clarification_cases.json`, `defect_criteria_cases.json`, `sync_check_cases.json`,
+`release_views_cases.json` and `dep_check_cases.json` (`tests/conformance_<area>.hpp`; `UPDATE_<AREA>=1`
 rewrites a log, e.g. `UPDATE_THREE_WAY_MERGE=1`).
 
 ### Writing in a release
