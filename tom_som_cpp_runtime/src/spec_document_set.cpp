@@ -724,8 +724,8 @@ std::string SpecDocumentSet::rootOf(const std::string& name) const {
 /* ---- findings and the report --------------------------------------------- */
 
 std::string SpecSyncPlace::toJson() const {
-  std::string b = "{\"root\":" + jstr(root) + ",\"path\":" + jstr(path) +
-                  ",\"document\":" + (document ? jstr(*document) : "null");
+  std::string b = "{\"document\":" + (document ? jstr(*document) : "null") +
+                  ",\"root\":" + jstr(root) + ",\"path\":" + jstr(path);
   if (!field.empty())
     b += ",\"field\":" + jstr(field);
   if (value)

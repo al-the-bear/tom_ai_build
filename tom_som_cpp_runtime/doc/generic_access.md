@@ -18,6 +18,9 @@ this guide cites it and never restates it. The typed half is
 - [Driving a document by path](#driving-a-document-by-path)
 - [The model as data](#the-model-as-data)
 - [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
+- [Release folders, change sets, consolidation](#release-folders-change-sets-consolidation)
+- [Impact set, major baseline and defect criteria](#impact-set-major-baseline-and-defect-criteria)
+- [Shared sections and release views](#shared-sections-and-release-views)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -211,6 +214,81 @@ list `changes:` after `units` in YAML; `som::changesProblem` says why a list is
 malformed (`changesMalformed`). A release in work writes them through
 `SpecChangeWriter` (the README, *Writing in a release*); `SpecEditor` takes one
 with `setChanges`.
+
+## Release folders, change sets, consolidation
+
+`spec_release_folder.hpp`, `spec_change_set.hpp` and `spec_consolidate.hpp` port the Dart reference's
+`release/spec_release_folder.dart`, `release/spec_change_set.dart` and `release/spec_consolidate.dart`.
+All three are pure: they take documents and releases as data and answer what to write; reading and
+writing files is the `tomspecs` commands'.
+
+| Function | Answers | Refusals |
+| --- | --- | --- |
+| `createReleaseFolder(model, product, version, kind, line?, base?, releases, prmName?, schemas?, date?, author?)` | `SpecReleaseFolder`: `prmName`, `prm`, `documents` (stripped of heading change ids), `stripped`, `release`, carried / left dependency changes and synchronization points, carried providers; `toJson()` | throws `SpecReleaseFolderRefusal` (`code`, `concerns`, `set`, `message`), the first check of `SpecReleaseFolderRefusalCode` that fails |
+| `compareReleaseVersions(a, b)` | negative / 0 / positive by Semantic Versioning precedence (build ignored, numbers by digits) | — |
+| `releaseVersionBump(base, version)` | `major`, `minor`, `patch` or `nullopt` | — |
+| `applyChangeSetOps(model, prm, ops, blueprint?)` | `SpecChangeSetResult`: `ops` (`SpecChangeSetOpResult` each), `prm` (set only when every operation applied), `featureCheck` (`run` / `notRun`) | per operation `SpecChangeSetRefusalCode`; throws `SpecChangeSetError` (`prmInvalid`) |
+| `SpecChangeSetOp::fromJson(json)` | an operation read as written (`links` a list or a comma-separated text) | refused when applied (`invalidOp`) |
+| `consolidate(releases)` | `SpecConsolidation`: product, major, releases, leftOut, features / requirements / stages (`SpecConsolidatedEntry`), items (`SpecConsolidatedItem`), `notDelivered`, `openDependencyChanges`, findings (`SpecConsolidationFindingCode`) | — |
+| `releaseMinorLine(version)` | `<major>.<minor>` or `nullopt` | — |
+
+Constants: `kFinishedDependencyChangeStatuses()`, `kOpenSyncPointStates()`, `kReleaseFolderAuthor`,
+`kNewReleaseStatus`, `kChangeCategoryLetters()`, `kChangeSources()`, `kChangeLinkFields()`,
+`kRemovableItemStatuses()`, `kTakenItemStatuses()`. Every JSON form keeps the Dart reference's key order.
+
+## Impact set, major baseline and defect criteria
+
+The release tools that work on a document set given to them; reading and
+writing the files is the `tomspecs` command's.
+
+| Function | Answers |
+| --- | --- |
+| `som::SpecImpactVerdicts::read(text)` | The change analyst's verdicts of `impact/verdicts.yaml` (`SpecImpactSetRefusal`, `verdictsInvalid`) |
+| `som::readImpactTestsMap(text)` | The Phase 5 test mapping (`testsMapInvalid`) |
+| `som::impactSet(walk, verdicts, catalog, inputs)` | `SpecImpactSet`: the findings, else the set (`data`, a JSON object: written, reliedOn, areas, tests, code, byChangeItem, measure, notes); `SpecImpactSetInputs` carries the extracts, the back-link index, the test mapping, product and version |
+| `som::impactEvaluationMarkdown(verdicts, set, product, version)` | `impact/evaluation.md` |
+| `som::codeSpecsIrDocument(area)` | `<CE-CODE>_<canonical id in snake case>.ir.yaml` |
+| `som::majorBaseline(model, documents, release, previous, reachable, deliveryRecord, date, author)` | `SpecMajorBaseline` — per document `written`, `unchanged` or `noRevisionHistory`, the written copies in `written`; refused with `SpecMajorBaselineRefusal` (`releaseReleased`, `notMajor`, `previousNotReleased`, `previousNoTag`, `unreachableRevision`) |
+| `som::revisionListPath(model, doc)`, `som::baselineEntryId(major)`, `som::releaseMajorOf(version)`, `som::specItemIdOf(doc, item)` | The revision list, the baseline entry's id, a version's major, a list item's id (stored, else positional) |
+| `som::clarificationWorklist(documents, tests, changeItem)` | The clarification worklist (`SpecClarificationWorklist::toJson`, format `clarification-worklist`) |
+| `som::testMappingsOfBacklinks(backlinks)` | A back-link index read as the test mapping |
+| `som::checkClarifications(documents, worklist, tests)` | Each clarification `folded`, `combined`, `kept` or `notFolded`, the findings `clarificationNotFolded` and `clarificationTestUnmapped` |
+| `som::specCriteria(documents)` | Every criterion and example (`SpecCriterion`) with its item and origin; one with an origin is a clarification |
+
+```cpp
+som::SpecImpactVerdicts verdicts = som::SpecImpactVerdicts::read(yaml);
+som::SpecImpactSetInputs inputs;
+inputs.tests = som::readImpactTestsMap(testsYaml);
+som::SpecImpactSet set = som::impactSet(walk, verdicts, catalog, inputs);
+std::string file; // impact/impact_set.yaml
+if (set.findings.empty())
+  file = som::writeEmbeddedYaml(set.data);
+```
+
+## Shared sections and release views
+
+Two products that share an interface each hold it in their own specification;
+their shared sections registers (`SHSEC`) declare the pair. `syncCheck`
+compares the two copies and, when there is one, the agreed version:
+
+```cpp
+som::SpecSyncSide ours("tom_uam", ourSet), partner("tom_core", partnerSet);
+som::SpecSyncResult r = som::syncCheck(ours, &partner, "tom_core");
+for (const som::SpecSyncSectionResult& s : r.sections)
+  std::cout << s.section << " " << som::specSyncVerdictName(s.verdict) << "\n";
+```
+
+| Call | Does |
+| --- | --- |
+| `som::sharedSectionsOf(set)` | The register entries, the Blueprint's first, each id once |
+| `som::syncCheck(ours, partner, partnerProduct, agreed, only)` | One verdict per shared section (`partner` null: `partnerUnavailable`) |
+| `som::resolveSharedSection(set, path)` | The document and storage path a register path names (list items by position or section id) |
+| `som::sharedSectionValues(model, doc, path)` | A section's values keyed relative to it, as the release has them |
+| `som::sectionExtract(model, doc, path)` / `som::alignExtract(...)` | The agreed extract of a section with the entries its references name |
+| `som::releaseViewFeatures(release)` | The features a release delivers |
+| `som::releaseView(documents, features, later, path)` | The documents filtered by the features: other items marked `(later)` / `(deferred)` or omitted |
+| `som::releaseNotes(release, &diff)` | The change set, the delivered items, the diff summary |
+| `som::specTrace(documents, item, section, inputs)` | The trace from a change item or a section, with the trace strip |
 
 ## When to prefer the generic path
 

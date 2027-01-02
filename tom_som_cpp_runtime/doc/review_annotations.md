@@ -14,10 +14,13 @@ rest of the value byte for byte as it was.
 - [Operations](#operations)
 - [Reviewing inline marks](#reviewing-inline-marks)
 - [Release change marks](#release-change-marks)
+- [Comparing versions and the semantic diff](#comparing-versions-and-the-semantic-diff)
 - [Comments on changes](#comments-on-changes)
 - [Extracting answers for a step folder](#extracting-answers-for-a-step-folder)
 - [Team reviews](#team-reviews)
+- [Three-way merges, take-ins and replays](#three-way-merges-take-ins-and-replays)
 - [Change times](#change-times)
+- [Ending a review round](#ending-a-review-round)
 - [Validation](#validation)
 - [Error Handling](#error-handling)
 - [Best Practices](#best-practices)
@@ -216,6 +219,52 @@ validation reports a change-item token without a mark
 (`changeTokenWithoutMark`), a malformed one (`changeTokenMalformed`) and an
 item of neither form (`changeItemInvalid`).
 
+## Comparing versions and the semantic diff
+
+`compareSpecVersions` (spec_version_compare.hpp) compares two versions of one
+document per document and per section, never on the whole text:
+
+| Change (`SpecVersionValueKind`) | What it is about |
+| --- | --- |
+| `content`, `formField`, `headline`, `codeSpec`, `units` | one value; an empty value is no value, a Markdown value differing only in form is no change |
+| `item` | a list item of one version only (its values are not listed again) |
+| `itemId` | a matched item whose section id changed |
+| `order` | a list whose matched items stand in another order |
+
+Items match by section id (stored, else the one the list's pattern gives
+their position), then by path; `renamed` maps the earlier item paths to the
+later ones. An embedded value's change carries `embedded`: its changes by entry
+(`diffEmbeddedValues`, entries matched by the member's item key,
+`embeddedValuesEqual` comparing data). `specCompareViewText` and
+`specRoundOriginalText` read a value as a view and as the round began;
+`specListItemSectionId` and `specListOfItem` name an item's id and its list.
+
+```cpp
+som::SpecVersionComparison cmp =
+    som::compareSpecVersions(before, after, &model, som::SpecCompareView::Raw);
+for (const som::SpecVersionChange& c : cmp.changes)
+  std::cout << c.toJson() << "\n";
+```
+
+`specDiff` builds the semantic diff of two document sets on it (the files of
+one root are fragments, assembled first; a side that is no set is refused,
+`SpecDiffRefusal` `fromDocuments` / `toDocuments`):
+
+- each side's marks are read first (`SpecDiffMarks`: `Accept`, `Reject`,
+  `Keep`);
+- each change is `added`, `removed`, `moved` or `changed` at its path
+  (`SpecDiffChange`): a moved item gives `from` / `to` — also an item of one
+  side only whose stored section id the other side holds in another list, its
+  values then compared by their place inside it; a renamed item `@sectionId`;
+  an embedded value one change per entry (`#<key><pointer>`);
+- a changed text carries `textDiff` (`markChangeText`), every change the
+  heading change ids of its section (`changeIds`);
+- `path` keeps the changes at or below a document path.
+
+`specDiffMarkdown` writes the report: the two sides and the counts, then per
+document and per section its changes with old, new and diff (a value of several
+lines fenced).
+
 ## Comments on changes
 
 A change comment is a comment mark that starts with a quote of the change it
@@ -384,6 +433,26 @@ A unit whose copy no longer holds more than 16 of the base's marks as written
 is read as an edit (step 4 of SOM §11.9.9): the decision combinations would
 grow past 65536.
 
+## Three-way merges, take-ins and replays
+
+The team review merge's engine also merges two versions of a specification
+against their common base (`tom_specs_release_cycles.md` §RCY-PAR-TAK). Where
+the review merge writes each copy's change as an attributed mark, the
+three-way merge takes a change as written.
+
+| Function | What it does |
+| --- | --- |
+| `mergeThreeWay(base, ours, theirs, options)` (`spec_three_way_merge.hpp`) | Ours with their changes taken: list items matched by section id (added, removed, moved within a list or to another one), values merged per paragraph, form field (by name), typed value and headline, embedded YAML as data by the section type's item key, heading change ids as sets; a value both sides changed differently keeps the base's (or ours, `conflictKeepsOurs`) beside an `X-<n>` conflict block. `SpecThreeWayOptions`: `model`, `oursLabel`, `theirsLabel`, `path` (only their changes at or below it), `view` (how texts are compared), `mergeChangeIds`. Answers `SpecThreeWayResult` (`merged`, `report`: `merged`, `conflicts`, `added`, `removed`, `moved`, `renamed`; `clean()`). |
+| `splitIntoFragments(model, merged, fragments)` | A merged assembly cut back into its fragments, every value to the fragment holding it or its nearest ancestor, by section id. |
+| `takeIn(model, release, from, base, options)` (`spec_take_in.hpp`) | Another line's released release taken into a release in work: merged per root with the release's change marks accepted for comparison and kept, every taken change written as release change marks naming the qualified items of its section in `from` (`1.0.2:CHI-ITEM-1`), the `PRM`'s `takenIn` entry, the set checks (`syncReport`) and the overlap with the impact set (`options.impact`). Throws `SpecTakeInRefusal` (`noBase`, `pastPhase3`, `notReleased`, `wrongDirection`, `baseMismatch`, `prmInvalid`); a version taken in already answers `alreadyTakenIn`. |
+| `takeInFlowsForward(from, into)` | Whether results may flow from one release into another (§RCY-PAR-FWD). |
+| `replay(model, items, onto, options)` (`spec_replay.hpp`) | A new patch release on the released release `onto` (`createReleaseFolder`) whose change set replays the items of the released release `items` (`replaces: <version>:<item>`, status `proposed`) and whose `replays` names the version. Throws `SpecReplayRefusal` (`SpecReplayRefusalCode`) or `SpecReleaseFolderRefusal`. |
+| `oweReplay(model, release, items, date)` | Records in a release in work that it owes a replay (`owedReplays`); `alreadyOwed` when it does. |
+| `owedReplayStates(release, product)` | Each owed replay of the release, settled once a release of the product names the version in its `replays`. |
+
+The conformance corpus pins them in `three_way_merge_cases.json`,
+`take_in_cases.json` and `replay_cases.json`.
+
 ## Change times
 
 Every annotation records when it was last changed, next to its author, so a
@@ -430,6 +499,45 @@ review.insertComment("SBP/INSC", std::nullopt, 0, "Why 15?", "alexis");
 review.editComment("C-1", "Why 15 and not 20?", "2026-11-08T09:00Z");
 // > ⬆️ **C-1** (alexis, 2026-11-08T09:00Z): Why 15 and not 20?
 ```
+
+## Ending a review round
+
+When a review round of a release in work ends, `roundEnd` writes the round
+change report and clears the release change marks. It takes the release
+document and the documents as they were at the round start and as they are
+now (file name and document; the files of one root are fragments):
+
+```cpp
+som::SpecRoundEnd r = som::roundEnd(model, prm, atStart, now, "round-2",
+                                    "03_review", fromCommit, toCommit);
+r.report;   // change-report/1.0 Markdown, its CHANGES YAML section
+r.changes;  // SpecRoundChange: the change, chain, changeItems, unattributed
+r.cleaned;  // the documents with every release change mark accepted
+```
+
+- A change's change items are the tokens of the release change marks in its
+  value, else (an item, an order, `codeSpec`, `units`, a key of an embedded
+  value that is no prose) the heading change ids of its section. A value
+  whose text with every mark rejected differs from the round start's, or a
+  recorded change whose heading names no id, is `unattributed` — never in the
+  initial development.
+- The dependency update's planning writes (`specPlanningWrites`) are listed
+  apart (`planningWrites`, the report's `PLANNING` section, `change-report/1.2`)
+  and never unattributed.
+- Reviewers' proposals and heading change ids stay in `cleaned`; only the
+  release change marks are accepted. `reportOnly` writes the report alone.
+- Refusals: `SpecRoundEndRefusal` — `prmInvalid`, `notInWork`,
+  `fromDocuments`, `toDocuments` (the set's refusal in `setJson`).
+
+`baseToReleaseReport` compares a release with its base the same way
+(`kind: base-to-release`), each change attributed by its section's heading
+change ids. `SpecChangeReport::read` reads a report back (its embedded section
+checked against `change-report/1.1`); `sectionHistory` follows one section
+through a release's round reports — by path, then by its section-id chain,
+whose renames the reports record — and writes its history: the section at the
+release's base with every change of the release marked, then round by round.
+`releaseReport` puts the round reports, the base-to-release report, the
+completeness check (`escapedChange`) and the index together.
 
 ## Validation
 

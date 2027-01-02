@@ -2,6 +2,7 @@
  * port of the TypeScript `spec_review_merge.ts`. See the header for the
  * contract. */
 #include "spec_review_merge.hpp"
+#include "spec_review_merge_internal.hpp"
 
 #include "spec_embedded.hpp"
 
@@ -122,7 +123,7 @@ std::string SpecReviewMergeReport::toJson() const {
   return b + "}";
 }
 
-namespace {
+namespace review_merge_detail {
 
 /* ---- small text helpers ---------------------------------------------------
  */
@@ -146,7 +147,7 @@ std::vector<std::string> splitOn(const std::string& s, const std::string& sep) {
 }
 
 std::string joinOn(const std::vector<std::string>& v, const std::string& sep,
-                   std::size_t from = 0, std::size_t to = std::string::npos) {
+                   std::size_t from, std::size_t to) {
   std::string out;
   if (to > v.size())
     to = v.size();
@@ -1084,83 +1085,6 @@ private:
 
 /* ---- SOM documents: values by model path, list items by section id ------- */
 
-/* A document's paths with every list item named by its section id instead of
- * its position (`DEMO/CARD-LST#CARD-BETA/content`), so the same item has the
- * same name in the base, in every copy and in the merged document. */
-class CanonicalPaths {
-public:
-  CanonicalPaths(const SpecDocument& doc, const SpecReflection& refl)
-      : doc_(&doc) {
-    for (const std::string& list : doc.listPaths()) {
-      const auto res = refl.resolve(list);
-      const SpecField* field = res ? res->field : nullptr;
-      const std::vector<std::string> items = doc.listItems(list);
-      for (std::size_t k = 0; k < items.size(); k++) {
-        listOf_[items[k]] = list;
-        ids_[items[k]] = effectiveListItemSectionId(
-            doc.itemSectionIdOpt(items[k]),
-            field ? field->sectionIdPattern : "", static_cast<long long>(k + 1),
-            field ? field->name : list);
-      }
-    }
-    for (const auto& [item, list] : listOf_)
-      byCanonical_[of(item)] = item;
-  }
-
-  /* The item paths of the list at `list`, in order. */
-  std::vector<std::string> items(const std::string& list) const {
-    return doc_->listItems(list);
-  }
-
-  /* The section id an item is matched by. */
-  const std::string& idOf(const std::string& item) const {
-    return ids_.at(item);
-  }
-
-  /* The canonical form of `path`. */
-  std::string of(const std::string& path) const {
-    const auto memo = memo_.find(path);
-    if (memo != memo_.end())
-      return memo->second;
-    const std::vector<std::string> segs = splitOn(path, "/");
-    std::string out = path;
-    for (std::size_t k = segs.size(); k > 0; k--) {
-      const auto list = listOf_.find(joinOn(segs, "/", 0, k));
-      if (list == listOf_.end())
-        continue;
-      const std::string rest = joinOn(segs, "/", k);
-      out = of(list->second) + "#" + idOf(list->first) +
-            (rest.empty() ? "" : "/" + rest);
-      break;
-    }
-    memo_[path] = out;
-    return out;
-  }
-
-  /* The document's path for a canonical path, or nullopt when the document
-   * lacks one of its items. */
-  std::optional<std::string> pathOf(const std::string& canonical) const {
-    const std::vector<std::string> segs = splitOn(canonical, "/");
-    for (std::size_t k = segs.size(); k > 0; k--) {
-      const auto item = byCanonical_.find(joinOn(segs, "/", 0, k));
-      if (item == byCanonical_.end())
-        continue;
-      const std::string rest = joinOn(segs, "/", k);
-      return item->second + (rest.empty() ? "" : "/" + rest);
-    }
-    if (canonical.find('#') != std::string::npos)
-      return std::nullopt;
-    return canonical;
-  }
-
-private:
-  const SpecDocument* doc_;
-  std::map<std::string, std::string> listOf_;
-  std::map<std::string, std::string> ids_;
-  std::map<std::string, std::string> byCanonical_;
-  mutable std::map<std::string, std::string> memo_;
-};
-
 /* Every stored path of a document: values, headlines, codeSpecs, units, lists
  * and their items. */
 std::vector<std::string> storedPaths(const DocumentJson& json) {
@@ -1374,10 +1298,12 @@ std::vector<std::string> pathsUnder(const std::vector<std::string>& paths,
 }
 
 /* Copies item `from` of `src`, with everything under it, to item `to` of
- * `dst`. */
+ * `dst`: its text written as insertions attributed to `members`, or as it
+ * stands when `members` is null (a three-way merge takes a side's item as
+ * written). */
 void copyItem(const SpecDocument& src, const std::string& from,
               SpecDocument& dst, const std::string& to,
-              const std::vector<std::string>& members,
+              const std::vector<std::string>* members,
               const SpecReflection& refl) {
   std::map<std::string, std::string> movedTo{{from, to}};
   auto remap = [&](const std::string& p) {
@@ -1407,7 +1333,9 @@ void copyItem(const SpecDocument& src, const std::string& from,
   for (const std::string& p : pathsUnder(src.contentPaths(), from)) {
     const std::string value = src.content(p);
     const std::string written =
-        isText(refl, p, std::nullopt) ? asInsertion(value, members) : value;
+        members != nullptr && isText(refl, p, std::nullopt)
+            ? asInsertion(value, *members)
+            : value;
     // An embedded member's YAML is kept canonical when it still reads (SOM
     // §11.3 rule 7); merged review text that does not is kept as written.
     const std::optional<std::string> embedded =
@@ -1418,8 +1346,9 @@ void copyItem(const SpecDocument& src, const std::string& from,
     for (const std::string& f : src.formFieldNames(p)) {
       const std::string value = src.formField(p, f);
       dst.setFormField(remap(p), f,
-                       isText(refl, p, f) ? asInsertion(value, members)
-                                          : value);
+                       members != nullptr && isText(refl, p, f)
+                           ? asInsertion(value, *members)
+                           : value);
     }
   }
   for (const std::string& p : pathsUnder(src.headlinePaths(), from)) {
@@ -1695,7 +1624,7 @@ mergeStructure(SpecDocument& merged, const SpecDocument& base,
       }
       copyItem(copies[g.copy].document,
                *copyCanon[g.copy].pathOf(list + "#" + g.id), merged, item,
-               g.members, refl);
+               &g.members, refl);
       added.insert(list + "#" + g.id);
       additions.emplace_back(list + "#" + g.id, g.members);
     }
@@ -1960,7 +1889,9 @@ membersOf(const std::vector<SpecReviewedDocument>& copies) {
   return out;
 }
 
-} // namespace
+} // namespace review_merge_detail
+
+using namespace review_merge_detail;
 
 SpecReviewMergeResult<std::string>
 mergeReviews(const std::string& base,

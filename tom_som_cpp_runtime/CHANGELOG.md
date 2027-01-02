@@ -2,6 +2,86 @@
 
 ## Unreleased
 
+- New `spec_version_compare` (`compareSpecVersions`, `SpecVersionComparison`,
+  `SpecVersionChange`, `SpecVersionChangeKind`, `SpecVersionValueKind`,
+  `SpecCompareView`, `SpecEmbeddedChange`, `diffEmbeddedValues`,
+  `embeddedValuesEqual`, `specCompareViewText`, `specRoundOriginalText`,
+  `specListItemSectionId`, `specListOfItem`): two versions of one document
+  compared value by value, list items by section id, embedded values by entry
+  (tom_specs 14_rcy3).
+- New `spec_diff` (`specDiff`, `SpecDiff`, `SpecDiffDocument`,
+  `SpecDiffChange`, `SpecDiffChangeKind`, `SpecDiffMarks`, `SpecDiffRefusal`,
+  `specDiffMarkdown`): the semantic diff of two document sets — added,
+  removed, moved, changed by document path, the word diff of text, embedded
+  values by key, the heading change ids beside each change; the conformance
+  harness replays `diff_cases.json` (`golden/diff/cpp.log`, `UPDATE_DIFF=1`)
+  (tom_specs 14_rcy3).
+- New `spec_three_way_merge` (`mergeThreeWay`, `SpecThreeWayOptions`,
+  `SpecThreeWayResult`, `SpecThreeWayReport`, `splitIntoFragments`): the
+  three-way merge of two versions of a document against their common base on
+  the review merge's engine — items added, removed and moved by section id,
+  embedded YAML merged by key, conflicts as `X-<n>` blocks
+  (`tom_specs_release_cycles.md` §RCY-PAR-TAK; tom_specs 14_rcy3).
+- New `spec_take_in` (`takeIn`, `takeInFlowsForward`, `SpecTakeInRefusal`)
+  and `spec_replay` (`replay`, `oweReplay`, `owedReplayStates`,
+  `SpecReplayRefusalCode`): another line's released release taken into a
+  release in work as marks naming qualified items, or replayed as a new patch
+  release (§RCY-PAR-TAK, §RCY-PAR-REP).
+- The review merge's engine is shared with them (`spec_review_merge_internal.hpp`,
+  not installed); `copyItem` copies an item as written for the three-way
+  merge.
+- `SpecSyncPlace::toJson` writes `document` first, as the Dart reference.
+- The conformance harness replays `three_way_merge_cases.json`,
+  `take_in_cases.json` and `replay_cases.json`; `cpp.log` is byte-identical
+  to `dart.log` (`UPDATE_THREE_WAY_MERGE`, `UPDATE_TAKE_IN`, `UPDATE_REPLAY`).
+- The end of a review round (tom_specs 14_rcy3): new `spec_round_end`
+  (`roundEnd`, `baseToReleaseReport`, `SpecRoundEnd`, `SpecRoundChange`,
+  `SpecRoundSection`, `SpecRemovedMarks`, `SpecPlanningWrite`,
+  `specPlanningWrites`, `specSectionChain`, `SpecRoundEndRefusal`) — the
+  round change report `change-report/1.0` (`1.2` with planning writes) with
+  its embedded YAML section, then every release change mark removed while
+  reviewers' proposals stay; `spec_section_history` (`SpecChangeReport::read`,
+  `sectionHistory`, `SpecSectionHistoryRefusal`); `spec_release_report`
+  (`releaseReport`, `SpecReleaseReport`, `SpecEscapedChange`,
+  `SpecReleaseArtefactPart`). The conformance runner replays
+  `round_end_cases.json`, `section_history_cases.json` and
+  `release_report_cases.json`; their `cpp.log` files are byte-identical to
+  `dart.log` (`UPDATE_ROUND_END`, `UPDATE_SECTION_HISTORY`,
+  `UPDATE_RELEASE_REPORT`).
+- Release folders: `createReleaseFolder` (the base documents stripped of heading change ids, the new `PRM`
+  with the base's open state, the refusals `SpecReleaseFolderRefusalCode`), `compareReleaseVersions`,
+  `releaseVersionBump`; the harness replays `release_folder_cases.json` (`golden/release_folder/cpp.log`).
+- Change sets: `applyChangeSetOps` (`add`, `take`, `remove`, `drop`, `move`, all or nothing,
+  `SpecChangeSetRefusalCode`, `SpecChangeSetError`); the harness replays `change_set_cases.json`.
+- The consolidation of a major: `consolidate`, `SpecConsolidationFindingCode`, `releaseMinorLine`; the
+  harness replays `consolidate_cases.json`.
+- The impact set of a release (`spec_impact_set`, RC-T4):
+  `SpecImpactVerdicts::read`, `readImpactTestsMap`, `impactSet` with its
+  size measure, `impactEvaluationMarkdown`, `codeSpecsIrDocument`; the
+  conformance runner replays `impact_set_cases.json` (tom_specs 14_rcy3).
+- The history reset at a major and the clarification merge
+  (`spec_major_baseline`): `majorBaseline` (`SpecMajorBaselineRefusalCode`,
+  `SpecBaselineStatus`), `revisionListPath`, `specItemIdOf`,
+  `releaseMajorOf`, `baselineEntryId`, `clarificationWorklist`,
+  `testMappingsOfBacklinks`, `checkClarifications`
+  (`SpecClarificationFindingCode`, `SpecClarificationOutcome`); the runner
+  replays `major_baseline_cases.json` and `clarification_cases.json`.
+- The document side of the defect tools (`spec_defect_tools`):
+  `specCriteria`, `SpecCriterion`, `specCriterionLists`; the runner replays
+  `defect_criteria_cases.json`.
+- The cross-product check over shared sections (`tom_specs_release_cycles.md`
+  §RCY-SYN-CHK): new `spec_sync_check` — `sharedSectionsOf`, `syncCheck`
+  (`SpecSyncVerdict`, `SpecSyncSide`, `SpecSyncAgreed`, `SpecSyncResult`),
+  `resolveSharedSection`, `sharedSectionValues`, `sectionExtract`,
+  `alignExtract`. The conformance runner replays `sync_check_cases.json`;
+  `golden/sync_check/cpp.log` is byte-identical to `dart.log` (tom_specs
+  14_rcy3).
+- Release views and traces: new `spec_release_views` — `releaseViewFeatures`,
+  `releaseView` (`SpecReleaseViewLater`, `SpecReleaseViewState`),
+  `releaseNotes`, `specTrace` (`SpecTraceState`, `SpecTraceInputs`). The
+  conformance runner replays `release_views_cases.json`;
+  `golden/release_views/cpp.log` is byte-identical to `dart.log` (tom_specs
+  14_rcy3).
 - A set rendition's pair note for an element the other document lacks reads
   `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The document set's `crossReferenceDangling`, as the Dart runtime has it: a

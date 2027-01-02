@@ -3852,6 +3852,20 @@ static som::SpecQuestionDraft draft_from_json(const som::JsonRef& j) {
 #include "conformance_embedded.hpp"
 #include "conformance_release.hpp"
 #include "conformance_change_marks.hpp"
+#include "conformance_diff.hpp"
+#include "conformance_release_folder.hpp"
+#include "conformance_change_set.hpp"
+#include "conformance_consolidate.hpp"
+#include "conformance_three_way_merge.hpp"
+#include "conformance_take_in.hpp"
+#include "conformance_replay.hpp"
+#include "conformance_round_end.hpp"
+#include "conformance_section_history.hpp"
+#include "conformance_release_report.hpp"
+#include "conformance_impact_set.hpp"
+#include "conformance_major_baseline.hpp"
+#include "conformance_sync_check.hpp"
+#include "conformance_release_views.hpp"
 
 /* Runs one op and returns its result as canonical JSON text — `{"error":true}`
  * when it raised SpecReviewAnnotationError. A `strip` result is returned as
@@ -4877,6 +4891,21 @@ int main(int argc, char** argv) {
   test_embedded(c);
   test_release(c);
   test_release_change_marks(c);
+  test_diff(c);
+  test_release_folder(c);
+  test_change_set(c);
+  test_consolidate(c);
+  test_three_way_merge(c);
+  test_take_in(c);
+  test_replay(c);
+  test_round_end(c);
+  test_section_history(c);
+  test_release_report(c);
+  test_impact_set(c);
+  test_major_baseline(c);
+  test_defect_criteria(c);
+  test_sync_check(c);
+  test_release_views(c);
 
   return c.finish();
 }
