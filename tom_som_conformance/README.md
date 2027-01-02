@@ -1940,7 +1940,7 @@ separated by a tab, text escaped (`\\`, `\n`, `\t`).
 `tom_som_dart_runtime`) rewrites the model, the `PRM`, the table and the Dart
 log.
 
-##### …and the candidates sync — Dart and TypeScript
+##### …and the candidates sync
 
 [`corpus/candidates_sync_cases.json`](corpus/candidates_sync_cases.json) pins
 the specification's open scope in the candidates group
@@ -1968,10 +1968,9 @@ delivered feature; a taken candidate and a taken stage group, left alone; a
 candidate unblocked and blocked again; and the Blueprint of the next release
 folder. The snapshot of every case after the first is the first plan applied,
 and the Dart runner checks that every plan, applied, leaves nothing to plan.
-It is replayed by the Dart and TypeScript runtimes only, until
-`14_rcy4c_allu-candidates-sync-other-seven-runtimes` ports it to the other
-seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1982,9 +1981,9 @@ section lists it.
 
 <!-- markdownlint-restore -->
 
-Both runners write one log —
+Every runner writes one log —
 [`golden/candidates_sync/dart.log`](golden/candidates_sync/dart.log) and
-`golden/candidates_sync/typescript.log`, committed — which must be
+`golden/candidates_sync/<language>.log` beside it, committed — all
 byte-identical: a header, `FORMAT 1`, then per case a `CASE` line, an `R` line
 (the released releases read and the candidates group) and one JSON line per
 plan entry (`G` group to make sure of, `C` create, `U` update, `MV` move, `X`
