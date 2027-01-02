@@ -8,6 +8,10 @@ bkom/buildkit_model.schema.json
 bkom/buildkit_projects.schema.json
 fom/build_artefacts_file.schema.json
 fom/fleet_file.schema.json
+format/bkom.shape.json
+format/fom.shape.json
+format/pom.shape.json
+format/wsom.shape.json
 pom/aspect_guideline.schema.json
 pom/aspect_guideline_section.schema.json
 pom/attention_answer.schema.json

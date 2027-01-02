@@ -1,0 +1,4 @@
+# The format version of the _ai files, written by npm run migrate:ai-formats
+# (tom_vscode_extension/src/utils/aiFormatVersion.ts). Do not edit by hand.
+version: sixteen
+date: 2026-12-22

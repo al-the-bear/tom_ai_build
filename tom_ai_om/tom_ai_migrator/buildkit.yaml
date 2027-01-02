@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# The migrator of the _ai and workspace files to the latest format major (tommigrator).
+project_id: AIMIGR
+natures: [tom-framework]

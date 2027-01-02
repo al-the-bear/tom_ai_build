@@ -11,11 +11,12 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 | `tom_aiom_ts/tests/generated/<model>.test.ts` | per class the JSON round trip of a full and a minimal sample, unknown fields (kept or refused), each required field, a type mismatch, the value domains and patterns; run by `npm test` |
 | `schemas/<model>/<concept>.schema.json` | the JSON schema of every concept that targets `schema` and has a YAML or JSON file, or is an output document (a concept with `@SchemaIdentity` and no `@StoredIn`: the JSON a command prints, such as `buildkit :model --json`), written with the base's `JsonSchemaWriter` |
 | `schemas/aiom_generated.json` | the manifest: the definition hash and the schema files |
+| `schemas/format/<model>.shape.json` | the model's shape under its format major: per class whether it is open, its rules and its fields by JSON key (type, required, nullable, values, bounds, rules), and its enums' values; what the check below compares |
 
 | Command (in this folder) | Does |
 | --- | --- |
 | `dart run bin/aiomgen.dart generate` | writes every output; a file already holding its content is not touched, a file the last run wrote and this one does not is removed, every other file is left alone |
-| `dart run bin/aiomgen.dart generate --check` | writes nothing; fails when a committed output differs from a fresh run (stale, edited by hand, missing, or no longer written) |
+| `dart run bin/aiomgen.dart generate --check` | writes nothing; fails when a committed output differs from a fresh run (stale, edited by hand, missing, or no longer written) or when the definition breaks its format major |
 
 `--root` names the `tom_ai_om` folder (default: the folder above the generator). The definition is read with the analyzer: run `dart pub get` in `tom_aiom_definition` first; the TypeScript output is formatted with `tom_aiom_ts`'s prettier: run `npm install` there first (without it the run writes nothing and says so).
 
@@ -44,6 +45,18 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 The fixture definition's `Item` and `ItemList` carry the first constructs, the `FleetVocab` / `FleetSettings` of AIOMGEN-NEW-2 and the `FleetSets` of AIOMGEN-NEW-3 (key sets, list keywords, type tests, lists of lists) the last ones; the generated code is compiled and run in both languages, and the two probes print the same lines.
 
 **Names the generator refuses or works around:** a field named like a member the generated class declares (`storage`, `locations`, ...) is a problem; a family type `<Owner><Field>` named like a class of the definition is a problem; a field named `path` (the name of `validate`'s parameter) is reached through `this` in the Dart class.
+
+**Compatible within a format major.** Each model's root names its format major (`@ObjectModel('pom', formatMajor: 16)`; one major for every model, the definition's rule `formatMajorTwice`). Within a major a file written under an older definition must still read: only additions are allowed — a new class, a new optional field, a new enum value, a loosened bound, a dropped rule — and a field no longer used stays declared. Before it writes, the generator compares each model's shape with the committed `schemas/format/<model>.shape.json`; a breaking change under the same major is a problem and nothing is written (`--check` fails alike):
+
+| Breaking within a major | |
+| --- | --- |
+| a class, a field or an enum value removed | a type changed |
+| a field required now, or a new required field | null refused now, items unique now |
+| an open class closed, `mapRoot` changed | values imposed or removed |
+| a lower bound added or raised, an upper bound added or lowered | a pattern or constant added or changed |
+| a rule annotation added or changed (`@When`, `@OneOf`, `@OnePresent`, ...; a changed rule counts as a new one) | a lowered major |
+
+A raised major starts a new shape; the run says which frozen package the released major needs (`note` lines). The procedure for a new major is in [`tom_ai_migrator/README.md`](../tom_ai_migrator/README.md).
 
 **Generated outputs are never edited by hand:** a change goes into the definition or this generator, and `aiomgen generate` writes the outputs again.
 

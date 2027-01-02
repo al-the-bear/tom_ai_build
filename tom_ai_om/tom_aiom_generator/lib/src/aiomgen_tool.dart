@@ -98,6 +98,9 @@ Map<String, CommandExecutor> createAiomgenExecutors({required String generatorDi
       for (final f in report.stale) {
         print('stale    $f');
       }
+      for (final n in report.notes) {
+        print('note     $n');
+      }
       if (!report.ok) {
         return _fail(
           report.problems.isNotEmpty

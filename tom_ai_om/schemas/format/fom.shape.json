@@ -1,0 +1,188 @@
+{
+  "classes": {
+    "BuildArtefactKind": {
+      "fields": {
+        "id": {
+          "minLength": 1,
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "patterns": {
+          "itemMinLength": 1,
+          "minItems": 1,
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "List<String>",
+          "unique": false
+        },
+        "title": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "where": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false,
+          "values": [
+            "always",
+            "library",
+            "peer",
+            "fork"
+          ]
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": []
+    },
+    "BuildArtefactsFile": {
+      "fields": {
+        "kinds": {
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "List<BuildArtefactKind>",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": []
+    },
+    "FleetFile": {
+      "fields": {
+        "driver": {
+          "nullable": false,
+          "pattern": "^[a-z0-9][a-z0-9_-]*$",
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "hosts": {
+          "minItems": 1,
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "List<FleetHost>",
+          "unique": false
+        },
+        "private_names": {
+          "itemMinLength": 1,
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "List<String>",
+          "unique": false
+        },
+        "version": {
+          "minimum": 1,
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "int",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": []
+    },
+    "FleetHost": {
+      "fields": {
+        "ai": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "bool",
+          "unique": false
+        },
+        "build": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "bool",
+          "unique": false
+        },
+        "hostnames": {
+          "itemMinLength": 1,
+          "minItems": 1,
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "List<String>",
+          "unique": false
+        },
+        "id": {
+          "nullable": false,
+          "pattern": "^[a-z0-9][a-z0-9_-]*$",
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "platform": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false,
+          "values": [
+            "darwin-arm64",
+            "darwin-x64",
+            "linux-x64",
+            "linux-arm64",
+            "win32-x64"
+          ]
+        },
+        "root": {
+          "minLength": 1,
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "shell": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "FleetShell",
+          "unique": false,
+          "values": [
+            "bash",
+            "gitbash"
+          ]
+        },
+        "ssh": {
+          "nullable": false,
+          "pattern": "^[^@\\s]+@[^@\\s]+$",
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": []
+    }
+  },
+  "enums": {
+    "FleetShell": [
+      "bash",
+      "gitbash"
+    ]
+  },
+  "formatMajor": 16,
+  "model": "fom"
+}

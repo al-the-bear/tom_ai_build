@@ -11,6 +11,7 @@ import 'package:tom_om_generator_base/tom_om_generator_base.dart';
 
 import 'dart_emitter.dart';
 import 'definition.dart';
+import 'format_major.dart';
 import 'ts_emitter.dart';
 
 /// The manifest of the generated schemas (in `schemas/`): the definition
@@ -57,6 +58,9 @@ class GenerationReport {
 
   /// Files written (created, changed or deleted), `<root>/<path>`.
   final List<String> written = [];
+
+  /// Models whose format major was raised, each with what the new major asks for (not a problem).
+  final List<String> notes = [];
 
   /// With `check`: outputs that differ from a fresh run, `<root>/<path>`.
   final List<String> stale = [];
@@ -135,12 +139,17 @@ Future<GeneratorOutputs> buildOutputs(
       problems.add('typescript: ${x.message}');
     }
   }
-  return {'tom_aiom_dart': dartFiles, 'tom_aiom_ts': tsFiles, 'schemas': emitSchemas(definition)};
+  return {
+    'tom_aiom_dart': dartFiles,
+    'tom_aiom_ts': tsFiles,
+    'schemas': {...emitSchemas(definition), ...emitFormatShapes(definition)},
+  };
 }
 
 /// Generates every output of the definition at [definitionPath] into
 /// [omRoot] (the `tom_ai_om` folder); with [check], writes nothing and
-/// reports the outputs that differ from a fresh run. [prettierScript]
+/// reports the outputs that differ from a fresh run. A breaking change within a model's format major (against the
+/// committed shapes, `format_major.dart`) is a problem: nothing is written. [prettierScript]
 /// defaults to `tom_aiom_ts`'s pinned prettier ([defaultPrettierScript]).
 Future<GenerationReport> generate({
   required String omRoot,
@@ -150,6 +159,12 @@ Future<GenerationReport> generate({
 }) async {
   final report = GenerationReport();
   final definition = await AiomDefinition.read(definitionPath);
+  final schemasDir = p.join(omRoot, 'schemas');
+  if (definition.findings.isEmpty) {
+    report.problems.addAll(formatMajorProblems(definition, schemasDir));
+    if (report.problems.isNotEmpty) return report;
+    report.notes.addAll(raisedMajors(definition, schemasDir));
+  }
   final outputs = await buildOutputs(
     definition,
     p.join(omRoot, 'tom_aiom_dart'),

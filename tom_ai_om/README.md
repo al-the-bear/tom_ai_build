@@ -19,12 +19,14 @@ The models are described as annotated Dart classes and written out by a generato
 | [`tom_aiom_ts/`](tom_aiom_ts/README.md) | The generated TypeScript model, the todo record included. No file I/O. | generator |
 | [`tom_aiom_ts_api/`](tom_aiom_ts_api/README.md) | The TypeScript API on `tom_aiom_ts`: the hand-written readers and writers the extension and the Tom AI Runtime use. | hand |
 | [`schemas/`](schemas/README.md) | The generated JSON schemas of the files, each with the `$id` and version of the hand-kept schema it replaces at the merge. | generator |
+| [`tom_ai_migrator/`](tom_ai_migrator/README.md) | The migrator (`tommigrator`): finds the format major of a workspace's `_ai` and workspace files and rewrites them in the latest; the only package that depends on a released major's frozen model. Released to `tom_binaries`. | hand |
 | [`tom_aiom_conformance/`](tom_aiom_conformance/README.md) | The conformance suite: fixtures, expected results, case tables, one driver per language, and the schema comparison test (generated against hand-kept schemas). | hand (fixtures by a scrub script) |
 
 ## Rules
 
 - **Generated outputs are never edited by hand.** `tom_aiom_dart/`, `tom_aiom_ts/` and `schemas/` are rewritten as a whole on every generator run; a change goes into `tom_aiom_definition/` (or the generator) and the outputs are generated again. They are committed, so path dependencies and vendoring work without running the generator first.
 - **Versions:** the packages start at `0.1.0` and are not published while the branch `ai_build_api_migration` runs; the TypeScript packages are private and reach the extension by vendoring, never through an npm registry.
+- **Format majors:** every model carries the format major of the files it describes (16 is the first generated major). Within a major only additions are allowed, and `aiomgen` refuses a breaking change without the next major. A released major's generated packages are frozen as `<package>_v<major>` (the Dart model of major 16 as `tom_aiom_dart_v16`) and only `tom_ai_migrator` depends on them; every other consumer uses the latest model and only asks whether it can work with the workspace. The procedure for a new major: [`tom_ai_migrator/README.md`](tom_ai_migrator/README.md).
 - **Path dependencies** into another `@api_migration` worktree are recorded in the worktree's [`MIGRATION_PATH_DEPS.md`](../MIGRATION_PATH_DEPS.md).
 
 ## Checks

@@ -1,0 +1,354 @@
+{
+  "classes": {
+    "AiWorkspace": {
+      "fields": {
+        "quests": {
+          "itemMinLength": 1,
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "List<String>",
+          "unique": true
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": []
+    },
+    "ReposEntry": {
+      "fields": {
+        "branch": {
+          "minLength": 1,
+          "nullable": false,
+          "pattern": "^[^\\s~^:?*\\[\\\\]+$",
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "consumers": {
+          "nullable": false,
+          "pattern": "^[^@\\s]*pubspec\\.yaml(@[^\\s]+)?$",
+          "required": false,
+          "rules": [],
+          "type": "List<String>",
+          "unique": true
+        },
+        "describe": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "description": {
+          "minLength": 1,
+          "nullable": false,
+          "pattern": "^[^\\n]+$",
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "hosts": {
+          "nullable": false,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "required": false,
+          "rules": [],
+          "type": "List<String>",
+          "unique": true
+        },
+        "kind": {
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false,
+          "values": [
+            "code",
+            "fork",
+            "ai",
+            "binaries",
+            "upstream",
+            "workspace"
+          ]
+        },
+        "license": {
+          "minLength": 1,
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "notes": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "package": {
+          "nullable": false,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "path": {
+          "minLength": 1,
+          "nullable": false,
+          "pattern": "^(?!/)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$))(?!.*/$).+$",
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "pin": {
+          "nullable": false,
+          "pattern": "^[0-9a-f]{40}$",
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "upstream": {
+          "nullable": false,
+          "pattern": "^(git@[^:]+:.+|https?://.+)$",
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "url": {
+          "nullable": false,
+          "pattern": "^(git@[^:]+:.+|https://.+)$",
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": [
+        "@When({\"field\":\"kind\",\"otherwise\":[],\"refuse\":false,\"test\":\"ConditionTest.equals\",\"then\":[{\"field\":\"hosts\",\"kind\":\"RequireKind.absent\"}],\"value\":\"workspace\"})",
+        "@When({\"field\":\"kind\",\"otherwise\":[{\"field\":\"branch\",\"kind\":\"RequireKind.present\"},{\"field\":\"pin\",\"kind\":\"RequireKind.absent\"},{\"field\":\"describe\",\"kind\":\"RequireKind.absent\"}],\"refuse\":false,\"test\":\"ConditionTest.equals\",\"then\":[{\"field\":\"pin\",\"kind\":\"RequireKind.present\"},{\"field\":\"branch\",\"kind\":\"RequireKind.absent\"}],\"value\":\"upstream\"})"
+      ]
+    },
+    "ReposFile": {
+      "fields": {
+        "links": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "List<ReposLink>",
+          "unique": false
+        },
+        "repos": {
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "List<ReposEntry>",
+          "unique": false
+        },
+        "root": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "ReposRoot",
+          "unique": false
+        },
+        "unmanaged": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "List<ReposUnmanaged>",
+          "unique": false
+        },
+        "version": {
+          "minimum": 1,
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "int",
+          "unique": false
+        },
+        "workspace": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "ReposWorkspace",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": [
+        "@When({\"field\":\"root\",\"otherwise\":[{\"field\":\"workspace\",\"kind\":\"RequireKind.present\"},{\"alternatives\":[{\"kind\":\"ShapeKind.integer\",\"minimum\":2,\"unique\":false}],\"field\":\"version\",\"kind\":\"RequireKind.oneOf\"}],\"refuse\":false,\"test\":\"ConditionTest.present\",\"then\":[{\"field\":\"workspace\",\"kind\":\"RequireKind.absent\"}]})"
+      ]
+    },
+    "ReposLink": {
+      "fields": {
+        "notes": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "path": {
+          "minLength": 1,
+          "nullable": false,
+          "pattern": "^(?!/)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$))(?!.*/$).+$",
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "target": {
+          "minLength": 1,
+          "nullable": false,
+          "pattern": "^[^/\\\\][^\\\\]*$",
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": []
+    },
+    "ReposRoot": {
+      "fields": {
+        "branch": {
+          "minLength": 1,
+          "nullable": false,
+          "pattern": "^[^\\s~^:?*\\[\\\\]+$",
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "description": {
+          "minLength": 1,
+          "nullable": false,
+          "pattern": "^[^\\n]+$",
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "url": {
+          "nullable": false,
+          "pattern": "^(git@[^:]+:.+|https://.+)$",
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": []
+    },
+    "ReposUnmanaged": {
+      "fields": {
+        "notes": {
+          "minLength": 1,
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "path": {
+          "minLength": 1,
+          "nullable": false,
+          "pattern": "^(?!/)(?!.*\\\\)(?!(.*/)?\\.\\.(/|$))(?!.*/$).+$",
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": []
+    },
+    "ReposWorkspace": {
+      "fields": {
+        "description": {
+          "minLength": 1,
+          "nullable": false,
+          "pattern": "^[^\\n]+$",
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": []
+    },
+    "TomRootDefaults": {
+      "fields": {
+        "ai": {
+          "nullable": false,
+          "pattern": "\\S",
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "config": {
+          "nullable": false,
+          "pattern": "\\S",
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "guidelines": {
+          "nullable": false,
+          "pattern": "\\S",
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": false,
+      "rules": []
+    },
+    "TomRootFile": {
+      "fields": {
+        "defaults": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "TomRootDefaults",
+          "unique": false
+        },
+        "version": {
+          "minimum": 1,
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "int",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": false,
+      "rules": []
+    }
+  },
+  "enums": {},
+  "formatMajor": 16,
+  "model": "wsom"
+}

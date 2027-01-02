@@ -5,5 +5,6 @@ library;
 export 'src/aiomgen_tool.dart';
 export 'src/dart_emitter.dart';
 export 'src/definition.dart';
+export 'src/format_major.dart';
 export 'src/generation.dart';
 export 'src/ts_emitter.dart';
