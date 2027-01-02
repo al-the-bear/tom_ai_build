@@ -1102,64 +1102,6 @@ func (c *rendChunks) chunk(path string) *string {
 }
 
 // ---------------------------------------------------------------------------
-// The planning writes (the dependency update)
-// ---------------------------------------------------------------------------
-
-// rendDepChangesMediaType is the media type of a release's dependency
-// changes.
-const rendDepChangesMediaType = "application/vnd.tom.tomspecs.dependency-changes+yaml"
-
-// rendDepPlanningPlaces are the places of a dependency change entry the
-// dependency update writes on its own, as JSON Pointers into the entry.
-var rendDepPlanningPlaces = []string{
-	"/spec/generated",
-	"/spec/state",
-	"/spec/plannedAvailability",
-	"/spec/providerRelease",
-	"/spec/providerReleaseStatus",
-}
-
-// SpecPlanningWrites is the planning writes among changes, the changes of an
-// embedded value of the content def (DiffEmbeddedValues): by index, the
-// changes of every entry of the dependency changes whose changes are all at
-// or below a planning place. An entry added or removed whole, or one with any
-// other change, contributes none. Empty for any other value.
-func SpecPlanningWrites(def *SpecEmbeddedContent, changes []SpecEmbeddedChange) map[int]bool {
-	out := map[int]bool{}
-	if def == nil || def.MediaType != rendDepChangesMediaType {
-		return out
-	}
-	atPlace := func(pointer string) bool {
-		for _, p := range rendDepPlanningPlaces {
-			if pointer == p || strings.HasPrefix(pointer, p+"/") {
-				return true
-			}
-		}
-		return false
-	}
-	byEntry := map[string][]int{}
-	mixed := map[string]bool{}
-	for i, c := range changes {
-		if c.Key == nil {
-			continue
-		}
-		byEntry[*c.Key] = append(byEntry[*c.Key], i)
-		if !atPlace(c.Pointer) {
-			mixed[*c.Key] = true
-		}
-	}
-	for k, idx := range byEntry {
-		if mixed[k] {
-			continue
-		}
-		for _, i := range idx {
-			out[i] = true
-		}
-	}
-	return out
-}
-
-// ---------------------------------------------------------------------------
 // The report
 // ---------------------------------------------------------------------------
 

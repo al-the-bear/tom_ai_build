@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `PlanDependencyUpdate` and `ApplyDependencyUpdate`, the dependency update
+  ported from the Dart reference (tom_specs 14_rcy4b): the plan
+  `SpecDepUpdatePlan` (`dependency-update-plan/1.0`), the result
+  `SpecDepUpdateResult` with `WriteTo`, `SpecDepUpdateRefusal`,
+  `SpecDepProposalKind`, `DepUpdateIDStem`, `DepGroupTrackingStatus` and the
+  constants, with the options `OwnerQuest`, `PrmSource`, `InterfaceBodies`,
+  `ProviderReleases` and `PhaseDates`. `SpecPlanningWrites` moves from
+  `spec_round_end.go` into `spec_dep_update.go` with the media type
+  `SpecDepChangesMediaType` and the places `SpecDepPlanningPlaces`; the round
+  end uses it from there. The conformance suite replays
+  `dep_update_cases.json`, writing `golden/dep_update/go.log`, equal byte for
+  byte to `dart.log`.
+
 - `CheckDependencies`, the dependency double check ported from the Dart
   reference (tom_specs 14_rcy4): a release's dependency changes and change
   items against a todo snapshot (`SpecDepTodo`, `SpecDepTodoProcess`), with
