@@ -1,7 +1,6 @@
 /* spec_round_end — the end of a review round of a release and the
  * base-to-release report. A port of the Dart reference
- * `release/spec_round_end.dart` (and `specPlanningWrites` of
- * `release/spec_dep_update.dart`). */
+ * `release/spec_round_end.dart`. */
 #include "spec_round_end.hpp"
 
 #include <algorithm>
@@ -15,46 +14,6 @@
 #include "spec_round_end_internal.hpp"
 
 namespace som {
-
-/* ---- planning writes ----------------------------------------------------- */
-
-const std::vector<std::string>& depPlanningPlaces() {
-  static const std::vector<std::string> places = {
-      "/spec/generated", "/spec/state", "/spec/plannedAvailability",
-      "/spec/providerRelease", "/spec/providerReleaseStatus"};
-  return places;
-}
-
-std::set<int>
-specPlanningWrites(const std::optional<SpecEmbeddedContent>& def,
-                   const std::vector<SpecEmbeddedChange>& changes) {
-  if (!def || def->mediaType != kDepChangesMediaType)
-    return {};
-  auto atPlace = [](const std::string& pointer) {
-    for (const std::string& p : depPlanningPlaces()) {
-      if (pointer == p || rj::startsWith(pointer, p + "/"))
-        return true;
-    }
-    return false;
-  };
-  std::map<std::string, std::vector<int>> byEntry;
-  std::set<std::string> mixed;
-  for (std::size_t i = 0; i < changes.size(); i++) {
-    if (!changes[i].key)
-      continue;
-    const std::string& key = *changes[i].key;
-    byEntry[key].push_back(static_cast<int>(i));
-    if (!atPlace(changes[i].pointer))
-      mixed.insert(key);
-  }
-  std::set<int> out;
-  for (const auto& kv : byEntry) {
-    if (mixed.count(kv.first) != 0)
-      continue;
-    out.insert(kv.second.begin(), kv.second.end());
-  }
-  return out;
-}
 
 /* ---- refusals ----------------------------------------------------------- */
 

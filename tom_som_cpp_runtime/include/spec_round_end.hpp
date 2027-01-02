@@ -14,9 +14,8 @@
  * are the caller's (`tomspecs :spec-round-end`). baseToReleaseReport compares
  * a release with its base release the same way.
  *
- * Also here: specPlanningWrites, the dependency update's planning writes
- * among the changes of an embedded value (the Dart
- * `release/spec_dep_update.dart` keeps it).
+ * The planning writes among the round's changes are those of
+ * specPlanningWrites (spec_dep_update).
  *
  * A port of the Dart reference `release/spec_round_end.dart`. */
 #ifndef SPEC_ROUND_END_HPP
@@ -31,6 +30,7 @@
 #include <vector>
 
 #include "som_json.hpp"
+#include "spec_dep_update.hpp"
 #include "spec_document.hpp"
 #include "spec_embedded.hpp"
 #include "spec_json_schema.hpp"
@@ -60,27 +60,6 @@ inline constexpr const char* kChangeReportSchemaId =
 /* The media type of a change report's embedded section. */
 inline constexpr const char* kChangeReportMediaType =
     "application/vnd.tom.tomspecs.change-report+yaml";
-
-/* ---- the dependency update's planning writes ---------------------------- */
-
-/* The media type of the release document's dependency changes (`DEPCH`). */
-inline constexpr const char* kDepChangesMediaType =
-    "application/vnd.tom.tomspecs.dependency-changes+yaml";
-
-/* The places of a dependency change entry the dependency update writes on its
- * own (planning state, dependency change 1.2), as JSON Pointers into the
- * entry. */
-const std::vector<std::string>& depPlanningPlaces();
-
-/* The planning writes among `changes`, the changes of an embedded value of
- * the content `def` (diffEmbeddedValues): by index, the changes of every
- * entry of the dependency changes (media type kDepChangesMediaType) whose
- * changes are all at or below a depPlanningPlaces place. An entry added or
- * removed whole, or one with any other change, contributes none. Empty for
- * any other value. */
-std::set<int>
-specPlanningWrites(const std::optional<SpecEmbeddedContent>& def,
-                   const std::vector<SpecEmbeddedChange>& changes);
 
 /* ---- refusals ----------------------------------------------------------- */
 

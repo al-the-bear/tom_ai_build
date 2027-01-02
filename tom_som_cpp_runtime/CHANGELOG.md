@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- The dependency update (`tom_specs_release_cycles.md` §RCY-DEP-UPD;
+  `tomspecs :spec-dep-update`): new `spec_dep_update` —
+  `planDependencyUpdate` and `applyDependencyUpdate` over a `SpecRelease` and
+  a todo snapshot (`SpecDepTodo`) with `SpecDepUpdateOptions` (`ownerQuest`,
+  `prmSource`, `interfaceBodies`, `providerReleases`, `phaseDates`),
+  answering `SpecDepUpdateResult` (`writeTo`) with its `SpecDepUpdatePlan`
+  (`dependency-update-plan/1.0`); `SpecDepUpdateRefusal`,
+  `SpecDepProposalKind`, `depUpdateIdStem`, `depGroupTrackingStatus` and the
+  format, flow, event and state constants. `specPlanningWrites`,
+  `kDepChangesMediaType` and `depPlanningPlaces` moved here from
+  `spec_round_end`, which includes the header and uses them. The conformance
+  runner replays `dep_update_cases.json`; `golden/dep_update/cpp.log` is
+  byte-identical to `dart.log` (`UPDATE_DEP_UPDATE=1`; tom_specs 14_rcy4b).
 - New `spec_version_compare` (`compareSpecVersions`, `SpecVersionComparison`,
   `SpecVersionChange`, `SpecVersionChangeKind`, `SpecVersionValueKind`,
   `SpecCompareView`, `SpecEmbeddedChange`, `diffEmbeddedValues`,

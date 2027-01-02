@@ -521,7 +521,7 @@ r.cleaned;  // the documents with every release change mark accepted
   whose text with every mark rejected differs from the round start's, or a
   recorded change whose heading names no id, is `unattributed` — never in the
   initial development.
-- The dependency update's planning writes (`specPlanningWrites`) are listed
+- The dependency update's planning writes (`specPlanningWrites`, spec_dep_update) are listed
   apart (`planningWrites`, the report's `PLANNING` section, `change-report/1.2`)
   and never unattributed.
 - Reviewers' proposals and heading change ids stay in `cleaned`; only the

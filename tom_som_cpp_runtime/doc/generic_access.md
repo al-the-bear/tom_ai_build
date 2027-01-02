@@ -22,6 +22,7 @@ this guide cites it and never restates it. The typed half is
 - [Impact set, major baseline and defect criteria](#impact-set-major-baseline-and-defect-criteria)
 - [Shared sections and release views](#shared-sections-and-release-views)
 - [The dependency double check](#the-dependency-double-check)
+- [The dependency update](#the-dependency-update)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -320,6 +321,40 @@ for (const som::SpecDepCheckFinding& f : r.findings)
 The integration specification (`IIS`) and the Blueprint are read from the
 release's set; without the `IIS` the body drift and the missing-dependency
 checks do not run.
+
+## The dependency update
+
+`spec_dep_update.hpp` ports the Dart reference's `release/spec_dep_update.dart`
+(`tomspecs :spec-dep-update`). Over a release and the same todo snapshot it
+back-syncs every entry's filed todos into its planning state, plans the todos
+to file for the entries with none, runs the double check on the result and
+answers the proposals for a person and the derived readiness. It writes
+nothing but the `PRM`'s dependency changes, and those only through `writeTo`.
+
+```cpp
+som::SpecDepUpdateOptions options;
+options.todos = todos; // SpecDepTodo::fromJson per record
+options.ownerQuest = "tom_uam";
+options.prmSource = "tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml";
+som::SpecDepUpdateResult r = som::planDependencyUpdate(release, options);
+std::cout << r.plan.toJson() << "\n"; // dependency-update-plan/1.0
+r.writeTo(prm, model);                // setEmbedded, no change marks
+```
+
+| Call | Does |
+| --- | --- |
+| `som::planDependencyUpdate(release, options)` | The plan (`SpecDepUpdatePlan`: `create`, `update`, `place`, `proposals`, `messages`, `derived`, `prmWrites`, `check`; `toJson`) and the entries to write (`SpecDepUpdateResult`: `entries`, `path`, `changesPrm`, `writeTo`) |
+| `som::applyDependencyUpdate(release, applied, options)` | The extension's record of what it created (`dependency-update-applied`) written into the entries' `generated`, then the plan |
+| `som::SpecDepUpdateOptions` | `todos`, `ownerQuest`, `prmSource`, `interfaceBodies`, `providerReleases`, `phaseDates`, and the double check's `unreadable`, `otherReleases`, `excusedEntries`, `gate`, `integrationAt` |
+| `som::SpecDepUpdateRefusal` | `code`: `embeddedParse`, `embeddedSchema`, `appliedInvalid` |
+| `som::specDepProposalKindName(kind)`, `som::specDepProposalKinds()` | `interfaceChanged`, `negotiationOutcome`, `bodyRefresh`, `memberAdded`, `todoDeleted` (`SpecDepProposalKind`) |
+| `som::depUpdateIdStem(release)` | The id stem of the filed todos (`tom_uam@1.1.0` → `uamdep110`) |
+| `som::depGroupTrackingStatus(statuses)` | The tracking flow of a group shared by several entries |
+| `som::kDepUpdatePlanFormat`, `som::kDepUpdatePlanVersion`, `som::kDepUpdatePlanSchemaId`, `som::kDepUpdateAppliedFormat`, `som::kDepTrackingFlow`, `som::kDepUpdateOnEvent()`, `som::kDepEntryStates()`, `som::kDepAgreedStates()`, `som::kDepTrackingStatusOfState()`, `som::kDepRefusedFlowStatuses()`, `som::kDepNegotiationOutcomes()` | The plan's format, the applied format, the tracking flow, the `on_event` list, the entry states and their tracking statuses |
+| `som::specPlanningWrites(def, changes)`, `som::kDepChangesMediaType`, `som::depPlanningPlaces()` | The planning writes among an embedded value's changes, which the round end lists apart |
+
+`dependencyChangeAvailable` (spec_release) reads an entry's
+`spec.plannedAvailability` before its `due`.
 
 ## When to prefer the generic path
 
