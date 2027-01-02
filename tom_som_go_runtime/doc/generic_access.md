@@ -244,6 +244,7 @@ Dart reference's key order, or a refusal error carrying its code.
 | `som.SyncCheck(ours, partner, product, agreed, only)` | The shared sections against a partner's, one `SpecSyncVerdict` each |
 | `som.CheckDependencies(release, opts)` | The dependency double check: the `PRM`'s dependency changes and change items against a todo snapshot (`SpecDepTodo`), one `SpecDepCheckFinding` each; `PhaseAfterGate` |
 | `som.PlanDependencyUpdate(release, opts)`, `som.ApplyDependencyUpdate(release, applied, opts)` | The dependency update: the plan (`SpecDepUpdatePlan`, `dependency-update-plan/1.0`) of what to file, the back-sync of the filed todos into the entries, the derived features and stages, the proposals; `SpecDepUpdateResult.WriteTo` writes the planning state; `SpecPlanningWrites` |
+| `som.PlanCandidatesSync(blueprint, model, opts)` | The candidates sync: the plan (`SpecCandidatesSyncPlan`, `candidates-sync-plan/1.0`) that keeps a product's candidates group level with the Blueprint's open scope — the groups to ensure, the candidates to create, update, move and cancel, the findings; `IsEmpty`, `CandidatesSyncIDStem`, `CandidatesFileOf` |
 | `som.ImpactSet(in)` | A release's impact set and its size measure |
 | `som.MajorBaseline(model, in)` | The history reset of a new major; `ClarificationWorklist` / `CheckClarifications` the clarification merge |
 | `som.ReleaseView(...)`, `som.ReleaseNotes(...)`, `som.SpecTraceOf(...)` | The documents as a release delivers them, its notes, a change item's trace |

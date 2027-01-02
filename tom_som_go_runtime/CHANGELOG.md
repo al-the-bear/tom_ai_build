@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `PlanCandidatesSync`, the candidates sync ported from the Dart reference
+  (tom_specs 14_rcy4c): the plan `SpecCandidatesSyncPlan`
+  (`candidates-sync-plan/1.0`) with `IsEmpty`, the options
+  `CandidatesSyncOptions` (`Quest`, `Product`, `BlueprintSource`, the
+  releases and the todo snapshot `SpecDepTodo`), `CandidatesSyncIDStem`,
+  `CandidatesFileOf` and the constants. The conformance suite replays
+  `candidates_sync_cases.json`, writing `golden/candidates_sync/go.log`, equal
+  byte for byte to `dart.log`.
+
 - `PlanDependencyUpdate` and `ApplyDependencyUpdate`, the dependency update
   ported from the Dart reference (tom_specs 14_rcy4b): the plan
   `SpecDepUpdatePlan` (`dependency-update-plan/1.0`), the result
