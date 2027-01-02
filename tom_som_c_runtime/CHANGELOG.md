@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- The candidates sync (tom_specs 14_rcy4c, `tomspecs
+  :spec-candidates-sync`): new `spec_candidates_sync` —
+  `spec_plan_candidates_sync` (the Dart `planCandidatesSync`) over the
+  Solution Blueprint, the product's releases and a `SpecDepTodo` snapshot
+  with `SpecCandidatesSyncOptions` (`quest`, `product`, `blueprint_source`),
+  answering the plan `SpecCandidatesSyncPlan` (`candidates-sync-plan/1.0`:
+  `ensureGroups`, `create`, `update`, `move`, `cancel`, `findings`;
+  `spec_candidates_sync_plan_to_json`, `spec_candidates_sync_plan_is_empty`);
+  `spec_candidates_sync_id_stem`, `spec_candidates_file_of` and the plan and
+  candidate-flow constants; the header is in the umbrella header. The harness
+  replays `candidates_sync_cases.json` (`UPDATE_CANDIDATES_SYNC`);
+  `golden/candidates_sync/c.log` is byte-identical to `dart.log`.
 - The dependency update (tom_specs 14_rcy4b, `tomspecs :spec-dep-update`):
   new `spec_dep_update` — `spec_plan_dependency_update` and
   `spec_apply_dependency_update` (the Dart `planDependencyUpdate` and

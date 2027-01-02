@@ -413,6 +413,44 @@ spec_dep_update_refusal_free(&refusal);
 | `spec_dep_tracking_status_of_state(state)` / `spec_dep_group_tracking_status(statuses, len)` | The owner's tracking flow status of an entry and of a shared group |
 | `spec_planning_writes(def, changes, &out, &len)` | The planning writes among an embedded value's changes (`SPEC_DEP_CHANGES_MEDIA_TYPE`, `SPEC_DEP_PLANNING_PLACES`); the round end reports them |
 
+## The candidates sync
+
+`spec_plan_candidates_sync` (`spec_candidates_sync.h`, Dart's
+`planCandidatesSync`) plans how a product's candidates group is kept level
+with the Solution Blueprint's open scope: every deferred feature and every
+feature of the stage plan that no released release delivered and no release
+in work has in its scope becomes a candidate, one group per stage and one for
+the deferred features, inside the candidates group. It reads no file and
+writes nothing: the caller applies the plan.
+
+```c
+SpecCandidatesSyncOptions opts = {0};
+opts.quest = "tom_uam";
+opts.product = "tom_uam";
+opts.blueprint_source =
+    "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml";
+opts.releases = releases; /* const SpecRelease *const * */
+opts.releases_len = releases_len;
+opts.todos = todos; /* SpecDepTodo, spec_dep_todo_from_json */
+opts.todos_len = todos_len;
+SpecCandidatesSyncPlan plan;
+spec_plan_candidates_sync(blueprint, model, &opts, &plan);
+if (!spec_candidates_sync_plan_is_empty(&plan)) {
+  char *json = spec_candidates_sync_plan_to_json(&plan);
+  /* ... apply ensureGroups, create, update, move and cancel ... */
+  free(json);
+}
+spec_candidates_sync_plan_free(&plan);
+```
+
+| Call | Does |
+| --- | --- |
+| `spec_plan_candidates_sync(blueprint, model, options, &out)` | The plan (`SpecCandidatesSyncPlan`: `ensure_groups`, `create`, `update`, `move`, `cancel`, `findings` — `unknownStage`, `unknownFeature`, `duplicateCandidate`, `unfiledDependency` —, `releases`, `candidates_group`, `id_stem`) |
+| `SpecCandidatesSyncOptions` | `quest`, `product`, `blueprint_source` (`blueprintSource`), `releases`, `todos` |
+| `spec_candidates_sync_plan_to_json(plan)` / `spec_candidates_sync_plan_to_json_value(plan)` | The plan file (`candidates-sync-plan/1.0`) as text or as a `SomJson` value |
+| `spec_candidates_sync_plan_is_empty(plan)` | Whether the plan changes nothing (Dart's `isEmpty`) |
+| `spec_candidates_sync_id_stem(product)` / `spec_candidates_file_of(quest)` | The id stem of new candidates (`tom_uam` → `uamcand`) and their file (`candidates.<quest>.todo.yaml`) |
+
 ## When to prefer the generic path
 
 | Prefer the **typed facade** when | Prefer the **generic store** when |
