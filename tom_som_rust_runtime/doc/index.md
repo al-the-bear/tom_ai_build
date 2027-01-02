@@ -13,7 +13,7 @@ here cite it rather than restating it
 
 | Document | Covers |
 | --- | --- |
-| [generic_access.md](generic_access.md) | Driving a document by path, the model as data (the links between places, their checks and the document set included), the release tools (the semantic diff, the round end, the release folder, the impact set, replays, the check across products, release views and traces), and when to prefer this over the typed facade |
+| [generic_access.md](generic_access.md) | Driving a document by path, the model as data (the links between places, their checks and the document set included), the release tools (the semantic diff, the round end, the release folder, the impact set, replays, the check across products, release views and traces, the dependency double check), and when to prefer this over the typed facade |
 | [review_annotations.md](review_annotations.md) | Listing and editing review annotations — comment blocks, question blocks and inline marks (SOM §11.9), the team-review notation and merging reviewed copies (§11.9.8, §11.9.9), three-way merges and take-ins |
 
 ## API reference

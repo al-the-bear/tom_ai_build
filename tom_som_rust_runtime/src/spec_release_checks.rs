@@ -447,6 +447,10 @@ const STAGE_REGISTRY: [&str; 1] = ["STAGE"];
 /// `kChangedItemStatuses`).
 pub const SPEC_CHANGED_ITEM_STATUSES: [&str; 3] = CHANGED_ITEM_STATUSES;
 
+/// The change item statuses of an item left out of the change set (Dart's
+/// `kLeftItemStatuses`).
+pub const SPEC_LEFT_ITEM_STATUSES: [&str; 2] = LEFT_ITEM_STATUSES;
+
 /// The registry of the features, by the section id of its class (Dart's
 /// `kFeatureRegistry`).
 pub const SPEC_FEATURE_REGISTRY: [&str; 1] = FEATURE_REGISTRY;

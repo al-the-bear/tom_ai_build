@@ -354,6 +354,15 @@ let md = impact_evaluation_markdown(&verdicts, &set, Some("tom_uam"), Some("1.2.
 | `release_notes(&release, diff)` | The change set, what was delivered, and the diff summary per document (`SpecReleaseNotes`) |
 | `spec_trace(&documents, item, section, &SpecTraceInputs)` | From a change item (own or qualified) or a section to its sections, the routed areas, extract areas, code and mapped tests, with the trace strip (`TRACE_STRIP_COLUMNS`, `SpecTraceState`) |
 
+### The dependency double check
+
+| Call | Does |
+| --- | --- |
+| `check_dependencies(&release, &set, &todos, &SpecDepCheckOptions)` | The `PRM`'s dependency changes and change items against a todo snapshot (`SpecDepTodo` with its `SpecDepTodoProcess` entries, `SpecDepTodo::from_json` the snapshot form), read-only: `SpecDepCheckResult` (`outcome`, `to_json`) with its `SpecDepCheckFinding`s in check order, each a `SpecDepCheckCode` (`depNotFiled`, `depOrphanTodo`, `depStateMismatch`, `depBodyDrift`, `depAddedTodo`, `depNotAvailable`, `depUnneeded`, `depMissing`, `depRefDeleted`, `ciNoTodo`, `ciTodoNotInSet`, `ciStateMismatch`, `ciTwoTodos`, `todoFileUnreadable`) with its entry, item, todo, side and detail |
+| `SpecDepCheckOptions` | `unreadable` (todo files that did not parse), `other_releases` (the product's other open `PRM`s, whose entries a shared todo may name), `excused_entries` (absent at `--since`), `gate` (`G3.2`, `GR`, ...), `prm_file` (the `PRM`'s file name a `source` names), `integration_at` (the integration specification by commit, for the side of a drift) |
+| `phase_after_gate(gate)` | The phase a gate leads to: `G<n>.1` stays in `n`, `G<n>` and `G<n>.2` lead to `n + 1`, `GS` / `GE` / `GR` to 9 |
+| `SPEC_DEP_FRAGMENT_MEDIA_TYPE`, `SPEC_DEP_AGREED_FLOW_STATUSES`, `SPEC_OPEN_TODO_STATUSES`, `SPEC_LEFT_ITEM_STATUSES` | The extract's media type, the flow statuses at which an interface is agreed, the open todo statuses, the statuses of an item left out of the change set |
+
 ## When to prefer the generic path
 
 | Prefer the **typed facade** when | Prefer the **generic store** when |

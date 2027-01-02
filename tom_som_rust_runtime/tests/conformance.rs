@@ -70,7 +70,10 @@
 //!     the sync report and the global rename (document_set_cases.json), the
 //!     derived places of one document (derive_cases.json), and prefill and
 //!     backfill (prefill_cases.json, backfill_cases.json)
-//!     (`conformance_document_set/mod.rs`).
+//!     (`conformance_document_set/mod.rs`);
+//!   - the dependency double check of a release against its todos
+//!     (dep_check_cases.json; `conformance_dep_check/mod.rs`), its log
+//!     byte-equal to the Dart reference's.
 //!
 //! `cargo test` is the native runner; exit 0 == all green.
 
@@ -145,6 +148,7 @@ mod conformance_change_set;
 mod conformance_clarification;
 mod conformance_consolidate;
 mod conformance_defect_criteria;
+mod conformance_dep_check;
 mod conformance_diff;
 mod conformance_document_set;
 mod conformance_embedded;
@@ -322,6 +326,14 @@ fn conformance_clarification() {
 fn conformance_defect_criteria() {
     let mut c = Checker::new();
     conformance_defect_criteria::test_defect_criteria(&mut c);
+    c.finish();
+}
+
+/// The dependency double check (`dep_check_cases.json`).
+#[test]
+fn conformance_dep_check() {
+    let mut c = Checker::new();
+    conformance_dep_check::test_dep_check(&mut c);
     c.finish();
 }
 

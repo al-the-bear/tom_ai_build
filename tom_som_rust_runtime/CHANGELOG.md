@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- New `spec_dep_check` (tom_specs 14_rcy4): the dependency double check of
+  the Dart reference — `check_dependencies` over a release and its document
+  set against a todo snapshot (`SpecDepTodo`, `SpecDepTodoProcess`), with
+  `SpecDepCheckOptions` (`other_releases`, `excused_entries`, `gate`,
+  `prm_file`, `integration_at`, `unreadable`), answering
+  `SpecDepCheckResult` / `SpecDepCheckFinding` (`SpecDepCheckCode`, the
+  fourteen codes); `phase_after_gate`, `SPEC_DEP_FRAGMENT_MEDIA_TYPE`,
+  `SPEC_DEP_AGREED_FLOW_STATUSES`, `SPEC_OPEN_TODO_STATUSES`.
+- `spec_release_checks`: `SPEC_LEFT_ITEM_STATUSES` (the statuses of an item
+  left out of the change set) is public.
+- The conformance runner replays `dep_check_cases.json`
+  (`cargo test --test conformance conformance_dep_check`); its log
+  `golden/dep_check/rust.log` is byte-equal to `dart.log`
+  (`UPDATE_DEP_CHECK=1` or `UPDATE_CORPUS=1` rewrites it).
 - The document-level release tools of the Dart reference (tom_specs
   14_rcy3), with the same names in Rust's case, result shapes and refusal
   codes; the tools work on document sets given to them (git access and file

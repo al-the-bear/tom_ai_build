@@ -125,6 +125,7 @@ path routes, version pinning, and `cargo package` from source.
 | `spec_replay.rs` | A replay (§RCY-PAR-REP): `replay` sets up another line's released release as a new patch release on a released release (`SpecReplayResult`; refusals `SpecReplayRefusalCode` or the release folder's, `SpecReplayError`), `owe_replay` records the debt in a release in work's `owedReplays`, `owed_replay_states` settles it. |
 | `spec_sync_check.rs` | The check across products over shared sections (§RCY-SYN-CHK): `sync_check` — one verdict per shared section (`SpecSyncVerdict`: `equal`, `changedHere`, `changedThere`, `conflict`, `oneSided`, `notComparable`, `partnerUnavailable`) against the partner's copy and the agreed version; `shared_sections_of`, `resolve_shared_section`, `shared_section_values`, `section_extract`, `align_extract`. |
 | `spec_release_views.rs` | What a release's documents say for it: `release_view_features` and `release_view` (items of features the release does not deliver marked `(later)` / `(deferred)` or left out), `release_notes` (the change set, what was delivered, the diff summary), `spec_trace` (from a change item or a section to its sections, areas, code and tests, with the trace strip `specified`, `codeSpecs`, `test`, `implemented`, `verified`). |
+| `spec_dep_check.rs` | The dependency double check (`tom_specs_release_cycles.md`, the dependency changes; `tomspecs :spec-dep-check`): `check_dependencies(&release, &set, &todos, &SpecDepCheckOptions)` compares the `PRM`'s dependency changes and change items with a todo snapshot (`SpecDepTodo`, `SpecDepTodoProcess`) — unfiled entries, orphan and added todos, state and flow mismatches, body drift against the integration specification (`side` ours / theirs / both / unknown), entries not available by the gate (`phase_after_gate`) or no longer needed, interfaces without an entry, change items without a live todo or named twice — as `SpecDepCheckResult` with its `SpecDepCheckFinding`s (`SpecDepCheckCode`); options `other_releases`, `excused_entries`, `gate`, `prm_file`, `integration_at`, `unreadable`. Read-only. |
 | `spec_schema_validation.rs` | `validate_spec_document` — the DocSpecs schema tier over a document's Markdown rendition. |
 
 ## Quick start
@@ -247,7 +248,7 @@ The release tools' tables each run as a test of their own in
 `diff`, `three_way_merge`, `round_end`, `section_history`, `take_in`,
 `release_folder`, `impact_set`, `release_report`, `change_set`, `replay`,
 `sync_check`, `consolidate`, `major_baseline`, `clarification`,
-`release_views` and `defect_criteria` replay `<table>_cases.json`
+`release_views`, `defect_criteria` and `dep_check` replay `<table>_cases.json`
 (`tests/conformance_<table>/mod.rs`; the case documents of the
 change-marks tier are read by `tests/conformance_case_docs/mod.rs`) and
 write `golden/<table>/rust.log`, byte-equal to `dart.log`;
@@ -319,8 +320,8 @@ The document-level release tools of `tom_specs_release_cycles.md` — the
 semantic diff and the three-way merge, the round end with its change report,
 a section's history, the take-in and the replay, the release folder, the
 change set, the impact set, the release report, the check across products,
-the consolidation and the baseline of a major, the release views and the
-criteria of the defect tools — are pure functions over the documents given
+the consolidation and the baseline of a major, the release views, the
+criteria of the defect tools and the dependency double check — are pure functions over the documents given
 to them; reading folders, files and git versions and writing the results
 stays in the `tomspecs` commands. [`doc/generic_access.md`](doc/generic_access.md),
 *Release tools*, lists them; the three-way merge and the take-in are in

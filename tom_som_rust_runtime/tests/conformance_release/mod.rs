@@ -28,13 +28,22 @@ use tom_som_rust_runtime::{
     SPEC_VALIDATION_CODE_CHANGES_MALFORMED,
 };
 
-/// The model of the case file and its meta trees.
-struct RelCtx {
-    model: SpecModel,
+/// The model of the case file and its meta trees (the dependency double
+/// check's runner reads its releases with it too).
+pub(super) struct RelCtx {
+    pub(super) model: SpecModel,
     trees: RefCell<HashMap<String, Rc<SomMetaTree>>>,
 }
 
 impl RelCtx {
+    /// The context of `model`.
+    pub(super) fn new(model: SpecModel) -> RelCtx {
+        RelCtx {
+            model,
+            trees: RefCell::new(HashMap::new()),
+        }
+    }
+
     fn tree(&self, root_type: &str) -> Rc<SomMetaTree> {
         if let Some(t) = self.trees.borrow().get(root_type) {
             return t.clone();
@@ -73,7 +82,7 @@ impl RelCtx {
 
     /// The documents of `files`, each named by its file name, with `edits`
     /// applied; `name`, given for one file, renames its document.
-    fn documents(
+    pub(super) fn documents(
         &self,
         files: &[String],
         edits: Option<&Json>,
@@ -123,7 +132,7 @@ impl RelCtx {
         docs
     }
 
-    fn set(
+    pub(super) fn set(
         &self,
         files: &[String],
         edits: Option<&Json>,
@@ -133,7 +142,7 @@ impl RelCtx {
             .unwrap_or_else(|e| panic!("{}", e.message))
     }
 
-    fn release(&self, set: &SpecDocumentSet<'_>) -> Option<SpecRelease> {
+    pub(super) fn release(&self, set: &SpecDocumentSet<'_>) -> Option<SpecRelease> {
         read_spec_release(set).unwrap_or_else(|e| panic!("{}", e))
     }
 
@@ -411,10 +420,7 @@ fn release_log(cases: &[Json], outcomes: &[Json]) -> String {
 pub(super) fn test_release(c: &mut Checker) {
     let file = read_json("release_check_cases.json");
     let model = SpecModel::from_json(&read_json(&file.str_or("model")));
-    let x = RelCtx {
-        model,
-        trees: RefCell::new(HashMap::new()),
-    };
+    let x = RelCtx::new(model);
     let table = release_category_table_json();
     let file_table = text(file.get("categoryTable").unwrap_or(&Json::Null));
     c.check(

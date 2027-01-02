@@ -27,6 +27,7 @@ pub mod spec_codespecs_gate;
 pub mod spec_codespecs_records;
 pub mod spec_consolidate;
 pub mod spec_defect_tools;
+pub mod spec_dep_check;
 pub mod spec_derive_fields;
 pub mod spec_diff;
 pub mod spec_document;
@@ -162,6 +163,11 @@ pub use spec_consolidate::{
     SPEC_TAKEN_ITEM_STATUSES,
 };
 pub use spec_defect_tools::{spec_criteria, SpecCriterion, CRITERION_LISTS};
+pub use spec_dep_check::{
+    check_dependencies, phase_after_gate, SpecDepCheckCode, SpecDepCheckFinding,
+    SpecDepCheckOptions, SpecDepCheckResult, SpecDepTodo, SpecDepTodoProcess,
+    SPEC_DEP_AGREED_FLOW_STATUSES, SPEC_DEP_FRAGMENT_MEDIA_TYPE, SPEC_OPEN_TODO_STATUSES,
+};
 pub use spec_derive_fields::{
     derive_fields, derive_fields_dry_run, SpecDeriveChange, SpecDeriveChangeKind,
     SpecDeriveOptions, SpecDeriveResult,
@@ -337,8 +343,8 @@ pub use spec_release_checks::{
     dependency_change_available, release_category_condition, release_category_table_json,
     release_checks, release_findings, release_line_findings, release_line_of, release_registry_ids,
     sort_release_findings, SpecReleaseFinding, SpecReleaseFindingCode, RELEASE_CATEGORY_TABLE,
-    SPEC_CHANGED_ITEM_STATUSES, SPEC_CHANGE_CATEGORIES, SPEC_FEATURE_REGISTRY, SPEC_RELEASE_KINDS,
-    SPEC_REQUIREMENT_REGISTRIES, SPEC_STAGE_REGISTRY,
+    SPEC_CHANGED_ITEM_STATUSES, SPEC_CHANGE_CATEGORIES, SPEC_FEATURE_REGISTRY,
+    SPEC_LEFT_ITEM_STATUSES, SPEC_RELEASE_KINDS, SPEC_REQUIREMENT_REGISTRIES, SPEC_STAGE_REGISTRY,
 };
 pub use spec_release_folder::{
     compare_release_versions, create_release_folder, release_version_bump, SpecReleaseFolder,
