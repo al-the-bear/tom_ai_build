@@ -10,6 +10,10 @@
  * - `notified/<id>` — the marker of the one window that told the user about the item, created exclusively;
  * - `seen.json` — the windows' read marker `{seen: <ISO time>}`.
  *
+ * **The NA Archive** (the Q&A editor's): an open `notify` item with `archived: {at, remindAt?}` is off the Needs
+ * attention tab; at `remindAt` ({@link releaseDueAttentionReminders}) the mark goes, the item gets `reminded: <time>`
+ * and is new again. An item in the archive is never pruned, and a returned one's age counts from `reminded`.
+ *
  * Every JSON file is written atomically (a temporary dot file renamed over it); readers skip dot names and files that
  * do not read. Items, answers and markers older than 30 days are deleted by whichever reader lists next.
  */
@@ -112,8 +116,12 @@ export interface AttentionPost {
     readonly id?: string;
 }
 
-/** Writes a new open item; refused (nothing written) when it is invalid or its id is taken, open or closed. */
+/**
+ * Writes a new open item; refused (nothing written) when it is invalid, its title is only blanks (it names nothing), or
+ * its id is taken, open or closed.
+ */
 export function postAttentionItem(context: PomContext, post: AttentionPost, now = new Date()): AttentionWriteResult<AttentionItem> {
+    if (typeof post.title !== 'string' || post.title.trim() === '') return { ok: false, code: 'invalid', error: '/title: `title` is required (not only blanks)' };
     const p = attentionPaths(context);
     const id = post.id ?? newAttentionId(now);
     const json: Json = {
@@ -186,6 +194,73 @@ export function noteAttentionTodo(context: PomContext, id: string, todoId: strin
     return { ok: true, value: next };
 }
 
+// ── The NA Archive ──────────────────────────────────────────────────────────────────────────────────────────────
+
+/** An archive mark: when the item was archived and, with a reminder, when it comes back (ISO times). */
+export interface AttentionArchiveMarkJson {
+    readonly at: string;
+    readonly remindAt?: string;
+}
+
+/** The open item [id] and its file; null when it is not open. */
+function openItem(context: PomContext, id: string): { file: string; item: AttentionItem } | null {
+    if (!ID.test(id)) return null;
+    const file = path.join(attentionPaths(context).items, `${id}.json`);
+    const item = readItemFile(file);
+    return item === null || item.closed === true ? null : { file, item };
+}
+
+/** [json] checked as an item and written to [file]; refused (nothing written) when it is no valid item. */
+function rewriteItem(file: string, json: Json): AttentionWriteResult<AttentionItem> {
+    const checked = checkWith(AttentionItem, json);
+    if ('problem' in checked) return invalid(checked.problem);
+    writeJson(file, checked.value.toJson());
+    return { ok: true, value: checked.value };
+}
+
+/**
+ * Moves the open `notify` item [id] to the NA Archive with [mark] (a mark it has is replaced: a new reminder; a
+ * `reminded` time goes). `missing` when it is not open; `refused` for a `wait` item (someone waits on it).
+ */
+export function archiveAttentionItem(
+    context: PomContext,
+    id: string,
+    mark: AttentionArchiveMarkJson,
+    now = new Date(),
+): AttentionWriteResult<AttentionItem> {
+    const open = openItem(context, id);
+    if (open === null) return { ok: false, code: 'missing', error: `no open item ${id}` };
+    if (open.item.mode === 'wait') return { ok: false, code: 'refused', error: `item ${id} is waited on; it is not archived` };
+    const { reminded: _reminded, ...json } = open.item.toJson() as Json;
+    return rewriteItem(open.file, { ...json, archived: { at: mark.at, ...(mark.remindAt ? { remindAt: mark.remindAt } : {}) }, updated: now.toISOString() });
+}
+
+/** Takes the open item [id] out of the NA Archive (Restore): back on the Needs attention tab. `missing` when not archived. */
+export function restoreAttentionItem(context: PomContext, id: string, now = new Date()): AttentionWriteResult<AttentionItem> {
+    const open = openItem(context, id);
+    if (open === null || open.item.archived === undefined) return { ok: false, code: 'missing', error: `no archived open item ${id}` };
+    const { archived: _archived, ...json } = open.item.toJson() as Json;
+    return rewriteItem(open.file, { ...json, updated: now.toISOString() });
+}
+
+/**
+ * The archived items whose reminder is due at [now]: each back on the Needs attention tab with `reminded: now`, new
+ * again. Answers their ids. Several windows may call it: an item already back is left as it is.
+ */
+export function releaseDueAttentionReminders(context: PomContext, now = new Date()): string[] {
+    const out: string[] = [];
+    for (const name of filesOf(attentionPaths(context).items)) {
+        if (!name.endsWith('.json')) continue;
+        const id = name.slice(0, -'.json'.length);
+        const open = openItem(context, id);
+        const remindAt = open?.item.archived?.remindAt;
+        if (!open || !remindAt || !(Date.parse(remindAt) <= now.getTime())) continue;
+        const { archived: _archived, ...json } = open.item.toJson() as Json;
+        if (rewriteItem(open.file, { ...json, reminded: now.toISOString(), updated: now.toISOString() }).ok) out.push(id);
+    }
+    return out;
+}
+
 const filesOf = (dir: string): string[] => {
     try {
         return fs.readdirSync(dir).filter((n) => !n.startsWith('.'));
@@ -194,7 +269,10 @@ const filesOf = (dir: string): string[] => {
     }
 };
 
-/** Deletes what is older than 30 days in every folder of the store (by its `created` / `at`, else the file time). */
+/**
+ * Deletes what is older than 30 days in every folder of the store (by its `reminded` / `created` / `at`, else the file
+ * time); an open item in the NA Archive stays.
+ */
 export function pruneAttentionStore(context: PomContext, now = Date.now()): number {
     const p = attentionPaths(context);
     const limit = now - ATTENTION_MAX_AGE_DAYS * 86_400_000;
@@ -203,8 +281,9 @@ export function pruneAttentionStore(context: PomContext, now = Date.now()): numb
         for (const name of filesOf(dir)) {
             const file = path.join(dir, name);
             try {
-                const json = name.endsWith('.json') ? (readJson(file) as { created?: string; at?: string } | undefined) : undefined;
-                const t = Date.parse(json?.created ?? json?.at ?? '') || fs.statSync(file).mtimeMs;
+                const json = name.endsWith('.json') ? (readJson(file) as { created?: string; at?: string; reminded?: string; archived?: unknown } | undefined) : undefined;
+                if (dir === p.items && json?.archived) continue;
+                const t = Date.parse(json?.reminded ?? json?.created ?? json?.at ?? '') || fs.statSync(file).mtimeMs;
                 if (t < limit) {
                     fs.unlinkSync(file);
                     removed++;
@@ -290,9 +369,14 @@ export function markAttentionSeen(context: PomContext, created: string): boolean
     return true;
 }
 
-/** Whether an open item is new: created after the read marker. */
+/** When an item came to the tab: the time it came back from the NA Archive, when later than its creation. */
+export function attentionShownSince(item: AttentionItem): string {
+    return item.reminded && item.reminded > item.created ? item.reminded : item.created;
+}
+
+/** Whether an open item is new: on the tab since after the read marker (created, or back from the NA Archive). */
 export function isNewAttention(item: AttentionItem, seen: string | undefined): boolean {
-    return !seen || item.created > seen;
+    return !seen || attentionShownSince(item) > seen;
 }
 
 /** Claims telling the user about item [id]: true for exactly one caller on the machine (the marker created exclusively). */

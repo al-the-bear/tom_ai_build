@@ -1,6 +1,8 @@
 /**
  * The `journals` module (AIOMTSAPI-JNL-*): the host trail and the Q&A journal appended by their own host only, the
  * Q&A trail created exclusively and completed atomically by the host that wrote it, with the Tom root's schema line.
+ * A journal file is read block by block (a damaged block a problem, the others read); the trail's records of one
+ * second in the order written.
  */
 
 import test from 'node:test';
@@ -17,6 +19,8 @@ import {
     hostTrailFile,
     JournalWriteResult,
     parseHostTrailText,
+    parseQaJournalText,
+    compareQaTrailFileNames,
     pruneQaTrail,
     qaJournalFile,
     qaJournalHeader,
@@ -29,8 +33,11 @@ import {
     readQaTrail,
     trimHostTrail,
     updateQaTrailRecord,
+    qaTrailTimestamp,
     writeQaTrailRecord,
 } from '../src/journals';
+
+const readQaJournalTextStrict = (text: string): unknown => parseQaJournalText(text, 'mbp');
 
 function workspace(host = 'mbp'): { context: PomContext; root: string } {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aiom-journals-'));
@@ -74,14 +81,23 @@ test('AIOMTSAPI-JNL-3: the trail is trimmed to maxEntries, only turns the histor
     assert.deepEqual(readHostTrail(context, 'demo').entries.map((e) => e.id), ['t2', 't3', 't4']);
 });
 
-test('AIOMTSAPI-JNL-4: a trail that breaks its grammar is read as a problem, never thrown', () => {
+test('AIOMTSAPI-JNL-4: a damaged block and a run of stray lines are read as problems, the blocks around them are read; the strict parse refuses them', () => {
     const { context } = workspace();
+    const badHead = formatHostTrailEntry(turn('t2', '2027-01-01T11:00:00.000Z')).replace(/^<!--tom-trail-turn \{/, '<!--tom-trail-turn {broken');
+    const noEnd = formatHostTrailEntry(turn('t3', '2027-01-01T12:00:00.000Z')).replace('Done.\n<!--tom-trail-end-->', 'Done.');
+    const text = formatHostTrailEntry(turn('t1', '2027-01-01T10:00:00.000Z')) + 'stray line\n' + badHead + noEnd + formatHostTrailEntry(turn('t4', '2027-01-01T13:00:00.000Z'));
     fs.mkdirSync(path.dirname(hostTrailFile(context, 'demo')), { recursive: true });
-    fs.writeFileSync(hostTrailFile(context, 'demo'), 'stray line\n');
+    fs.writeFileSync(hostTrailFile(context, 'demo'), text);
     const read = readHostTrail(context, 'demo');
-    assert.deepEqual(read.entries, []);
-    assert.equal(read.problems[0].code, 'parse');
-    assert.equal(read.problems[0].line, 1);
+    assert.deepEqual(read.entries.map((e) => e.id), ['t1', 't4']);
+    const lineOf = (needle: string): number => text.split('\n').findIndex((l) => l.includes(needle)) + 1;
+    assert.deepEqual(read.problems.map((p) => [p.code, p.line, p.path]), [
+        ['parse', lineOf('stray line'), hostTrailFile(context, 'demo')],
+        ['parse', lineOf('{broken'), hostTrailFile(context, 'demo')],
+        ['parse', lineOf('"id":"t3"'), hostTrailFile(context, 'demo')],
+    ]);
+    assert.throws(() => parseHostTrailText(text), new RegExp(`line ${lineOf('stray line')}: a line outside an entry block`));
+    assert.equal(trimHostTrail(context, 'demo', 1), 0, 'a trail with a damaged block is never rewritten');
 });
 
 const question = {
@@ -89,6 +105,19 @@ const question = {
     questions: ['Pick a or b.'], choices: ['a', 'b'],
 };
 const answer = { id: 'a1', kind: 'answer', time: '2027-01-01T10:05:00.000Z', host: 'mbp', questionId: 'q1', answer: 'b\nbecause', source: 'vscode' };
+
+test('AIOMTSAPI-JNL-9: a Q&A journal block whose metadata does not read, or that its class refuses, is a problem; the others are read', () => {
+    const { context } = workspace();
+    const file = qaJournalFile(context, 'demo');
+    const good = (id: string, time: string): Record<string, unknown> => ({ ...question, id, time });
+    appendQaJournalEntries(context, 'demo', [good('q1', '2027-01-01T10:00:00.000Z')]);
+    fs.appendFileSync(file, '<!-- qa {broken json} -->\n### x\n\n#### Question 1\n\n> lost\n\n<!-- qa {"id":"q2","kind":"shout","time":"2027-01-01T11:00:00.000Z","host":"mbp"} -->\n\n');
+    appendQaJournalEntries(context, 'demo', [good('q3', '2027-01-01T12:00:00.000Z')]);
+    const read = readQaJournal(context, 'demo');
+    assert.deepEqual(read.entries.map((e) => e.id), ['q1', 'q3']);
+    assert.deepEqual(read.problems.map((p) => p.code), ['parse', 'enumValue']);
+    assert.throws(() => readQaJournalTextStrict(fs.readFileSync(file, 'utf8')), /metadata JSON does not parse/);
+});
 
 test('AIOMTSAPI-JNL-5: the Q&A journal: the preamble once when created, blocks appended, read back by every host', () => {
     const { context } = workspace();
@@ -153,4 +182,25 @@ test('AIOMTSAPI-JNL-8: a record is completed in place by its host only; an inval
     assert.equal(pruneQaTrail(context, 'demo', 1), 1, 'this host\'s oldest goes, another host\'s file stays');
     assert.deepEqual(fs.readdirSync(qaTrailFolder(context, 'demo')).length, 2);
     assert.deepEqual(readQaTrail(context, 'demo').map((r) => r.record?.id).sort(), ['q-ask_3', 'q-b1']);
+});
+
+test('AIOMTSAPI-JNL-10: trail records of the same second are read and pruned in the order they were written', () => {
+    const { context } = workspace();
+    const time = '2027-01-01T10:00:00.000Z';
+    for (let i = 1; i <= 11; i++) {
+        assert.equal(writeQaTrailRecord(context, 'demo', { ...ask, id: `r${i}`, title: 'Same second', time }).ok, true);
+    }
+    assert.deepEqual(readQaTrail(context, 'demo').map((r) => r.record?.id), ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10', 'r11']);
+    assert.equal(pruneQaTrail(context, 'demo', 9), 2);
+    assert.deepEqual(readQaTrail(context, 'demo').map((r) => r.record?.id), ['r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10', 'r11']);
+    const names = ['x-10.qa.yaml', 'x.qa.yaml', 'x-2.qa.yaml', 'x-9.qa.yaml', 'w.qa.yaml'];
+    assert.deepEqual([...names].sort(compareQaTrailFileNames), ['w.qa.yaml', 'x.qa.yaml', 'x-2.qa.yaml', 'x-9.qa.yaml', 'x-10.qa.yaml']);
+});
+
+test('AIOMTSAPI-JNL-12: a record whose time does not parse is named by the caller\'s now', () => {
+    const { context } = workspace();
+    const now = new Date('2026-01-02T03:04:05.000Z');
+    const written = writeQaTrailRecord(context, 'demo', { ...ask, id: 'q-undated', time: 'not a time', title: 'Undated' }, { now });
+    assert.equal(written.ok, true, written.error);
+    assert.equal(path.basename(written.path), `${qaTrailTimestamp(now)}_Undated.qa.yaml`);
 });

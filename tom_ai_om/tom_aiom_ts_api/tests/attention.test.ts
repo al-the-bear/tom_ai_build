@@ -1,6 +1,7 @@
 /**
  * The `attention` module (AIOMTSAPI-ATT-*): the Needs-attention store in the folder the context names — never one the
- * environment names — items, answers, closing, the read marker, the notice claim and the 30-day pruning.
+ * environment names — items, answers, closing, the read marker, the notice claim and the 30-day pruning; the NA Archive
+ * (archive, restore, reminders due, the age and newness of an item back from it).
  */
 
 import test from 'node:test';
@@ -10,7 +11,9 @@ import * as os from 'os';
 import * as path from 'path';
 
 import {
+    archiveAttentionItem,
     attentionPaths,
+    attentionShownSince,
     claimAttentionNotice,
     closeAttentionItem,
     isNewAttention,
@@ -21,6 +24,8 @@ import {
     postAttentionItem,
     readAttentionEntry,
     readAttentionSeen,
+    releaseDueAttentionReminders,
+    restoreAttentionItem,
     writeAttentionAnswer,
 } from '../src/attention';
 import { createPomContext, PomContext } from '../src/context';
@@ -99,4 +104,46 @@ test('AIOMTSAPI-ATT-5: what is older than 30 days is deleted by the next listing
     postAttentionItem(context, { id: 'att-new', title: 'New' }, new Date('2026-12-20T10:00:00.000Z'));
     assert.deepEqual(listAttentionItems(context, { now: Date.parse('2027-01-01T00:00:00.000Z') }).map((e) => e.item.id), ['att-new']);
     assert.deepEqual(fs.readdirSync(attentionPaths(context).items), ['att-new.json']);
+});
+
+test('AIOMTSAPI-ATT-6: the NA Archive: archived and restored, a wait item never; a due reminder brings it back new', () => {
+    const context = store();
+    postAttentionItem(context, { id: 'att-n', title: 'Notify' }, AT);
+    postAttentionItem(context, { id: 'att-w', title: 'Wait', mode: 'wait' }, AT);
+    assert.equal(archiveAttentionItem(context, 'att-w', { at: '2027-01-01T10:10:00.000Z' }).code, 'refused');
+    assert.equal(archiveAttentionItem(context, 'att-gone', { at: '2027-01-01T10:10:00.000Z' }).code, 'missing');
+    const archived = archiveAttentionItem(context, 'att-n', { at: '2027-01-01T10:10:00.000Z' }, new Date('2027-01-01T10:10:00.000Z'));
+    assert.equal(archived.ok, true, archived.error);
+    assert.deepEqual(readAttentionEntry(context, 'att-n')?.item.archived?.toJson(), { at: '2027-01-01T10:10:00.000Z' });
+    assert.equal(restoreAttentionItem(context, 'att-n').ok, true);
+    assert.equal(readAttentionEntry(context, 'att-n')?.item.archived, undefined);
+    assert.equal(restoreAttentionItem(context, 'att-n').code, 'missing');
+
+    archiveAttentionItem(context, 'att-n', { at: '2027-01-01T10:20:00.000Z', remindAt: '2027-01-01T12:00:00.000Z' });
+    assert.deepEqual(releaseDueAttentionReminders(context, new Date('2027-01-01T11:59:00.000Z')), [], 'not yet due');
+    assert.deepEqual(releaseDueAttentionReminders(context, new Date('2027-01-01T12:00:00.000Z')), ['att-n']);
+    const back = readAttentionEntry(context, 'att-n')!.item;
+    assert.equal(back.archived, undefined);
+    assert.equal(back.reminded, '2027-01-01T12:00:00.000Z');
+    assert.equal(attentionShownSince(back), '2027-01-01T12:00:00.000Z');
+    assert.equal(isNewAttention(back, '2027-01-01T11:00:00.000Z'), true, 'new again after its reminder');
+    assert.deepEqual(releaseDueAttentionReminders(context, new Date('2027-01-01T13:00:00.000Z')), [], 'an item already back is left as it is');
+});
+
+test('AIOMTSAPI-ATT-7: pruning keeps an archived item, and counts a returned item\'s age from its reminder', () => {
+    const context = store();
+    postAttentionItem(context, { id: 'att-arch', title: 'Archived' }, new Date('2026-10-01T10:00:00.000Z'));
+    archiveAttentionItem(context, 'att-arch', { at: '2026-10-01T11:00:00.000Z' });
+    postAttentionItem(context, { id: 'att-back', title: 'Back' }, new Date('2026-10-01T10:00:00.000Z'));
+    archiveAttentionItem(context, 'att-back', { at: '2026-10-01T11:00:00.000Z', remindAt: '2026-12-20T10:00:00.000Z' });
+    releaseDueAttentionReminders(context, new Date('2026-12-20T10:00:00.000Z'));
+    postAttentionItem(context, { id: 'att-old', title: 'Old' }, new Date('2026-10-01T10:00:00.000Z'));
+    assert.deepEqual(listAttentionItems(context, { now: Date.parse('2027-01-01T00:00:00.000Z') }).map((e) => e.item.id).sort(), ['att-arch', 'att-back']);
+});
+
+test('AIOMTSAPI-ATT-8: a title of blanks is refused, nothing written', () => {
+    const context = store();
+    const blank = postAttentionItem(context, { id: 'att-blank', title: '  \t ' }, AT);
+    assert.deepEqual([blank.ok, blank.code], [false, 'invalid']);
+    assert.equal(fs.existsSync(path.join(attentionPaths(context).items, 'att-blank.json')), false);
 });

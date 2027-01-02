@@ -113,8 +113,11 @@ export const historyWatermarkFile = (context: PomContext, quest: string): string
 /**
  * A host trail text as its entries, strictly by the grammar: a line outside an entry block, a header that does not
  * read, a block without its markers refuse the file (`parse`); an entry the class refuses, its code.
+ *
+ * With [problems] (a reader's), a damaged block or a run of lines outside the blocks is not fatal: it goes into the list
+ * (its code, pointer, line) and reading goes on at the next entry's header.
  */
-export function parseHostTrailText(text: string): HostTrailEntry[] {
+export function parseHostTrailText(text: string, problems?: JournalProblem[]): HostTrailEntry[] {
     const lines = journalLines(text);
     const entries: HostTrailEntry[] = [];
     let i = 0;
@@ -122,38 +125,62 @@ export function parseHostTrailText(text: string): HostTrailEntry[] {
     while (i < lines.length) {
         const m = trailHead.exec(lines[i]);
         if (m === null) {
-            if (lines[i].trim() !== '') throw new JournalFormatError('parse', '', `line ${i + 1}: a line outside an entry block`, i + 1);
+            if (lines[i].trim() !== '') {
+                const error = new JournalFormatError('parse', '', `line ${i + 1}: a line outside an entry block`, i + 1);
+                if (problems === undefined) throw error;
+                // A run of stray lines is one problem (its first line); reading goes on at the next entry's header.
+                problems.push({ path: '', line: i + 1, code: error.code, pointer: error.pointer, message: error.message });
+                while (i < lines.length && trailHead.exec(lines[i]) === null) i++;
+                continue;
+            }
             i++;
             continue;
         }
-        const at = `/entries/${entries.length}`;
-        let head: unknown;
-        try {
-            head = JSON.parse(m[1]);
-        } catch {
-            throw new JournalFormatError('parse', at, `line ${i + 1}: the header JSON does not parse`, i + 1);
+        if (problems === undefined) {
+            i = hostTrailBlock(lines, i, m[1], entries);
+            continue;
         }
-        if (head === null || typeof head !== 'object' || Array.isArray(head)) throw new JournalFormatError('parse', at, `line ${i + 1}: the header is no JSON object`, i + 1);
-        const h = head as Json;
-        let j = i + 1;
-        while (j < lines.length && lines[j] !== TRAIL_PROMPT && !isTurn(lines[j])) j++;
-        if (j >= lines.length || lines[j] !== TRAIL_PROMPT) throw new JournalFormatError('parse', at, `line ${i + 1}: no prompt marker`, i + 1);
-        j++;
-        const prompt: string[] = [];
-        while (j < lines.length && lines[j] !== TRAIL_ANSWER && lines[j] !== TRAIL_END && !isTurn(lines[j])) prompt.push(trailUnescape(lines[j++]));
-        if (j >= lines.length || lines[j] !== TRAIL_ANSWER) throw new JournalFormatError('parse', at, `line ${i + 1}: no answer marker`, i + 1);
-        j++;
-        const answer: string[] = [];
-        while (j < lines.length && lines[j] !== TRAIL_END && !isTurn(lines[j])) answer.push(trailUnescape(lines[j++]));
-        if (j >= lines.length || lines[j] !== TRAIL_END) throw new JournalFormatError('parse', at, `line ${i + 1}: no end marker`, i + 1);
-        const json: Json = {};
-        for (const k of TRAIL_KEYS) if (str(h[k])) json[k] = h[k];
-        json.prompt = prompt.join('\n');
-        json.answer = answer.join('\n');
-        entries.push(checkedEntry(HostTrailEntry, json, at));
-        i = j + 1;
+        try {
+            i = hostTrailBlock(lines, i, m[1], entries);
+        } catch (e) {
+            if (!(e instanceof JournalFormatError)) throw e;
+            problems.push({ path: '', line: e.line ?? i + 1, code: e.code, pointer: e.pointer, message: e.message });
+            i++;
+            while (i < lines.length && !isTurn(lines[i])) i++;
+        }
     }
     return entries;
+}
+
+/** The entry whose header (JSON [headJson]) is line [i] of [lines], added to [entries]; answers the next line. */
+function hostTrailBlock(lines: string[], i: number, headJson: string, entries: HostTrailEntry[]): number {
+    const isTurn = (line: string): boolean => line.startsWith(TRAIL_TURN);
+    const at = `/entries/${entries.length}`;
+    let head: unknown;
+    try {
+        head = JSON.parse(headJson);
+    } catch {
+        throw new JournalFormatError('parse', at, `line ${i + 1}: the header JSON does not parse`, i + 1);
+    }
+    if (head === null || typeof head !== 'object' || Array.isArray(head)) throw new JournalFormatError('parse', at, `line ${i + 1}: the header is no JSON object`, i + 1);
+    const h = head as Json;
+    let j = i + 1;
+    while (j < lines.length && lines[j] !== TRAIL_PROMPT && !isTurn(lines[j])) j++;
+    if (j >= lines.length || lines[j] !== TRAIL_PROMPT) throw new JournalFormatError('parse', at, `line ${i + 1}: no prompt marker`, i + 1);
+    j++;
+    const prompt: string[] = [];
+    while (j < lines.length && lines[j] !== TRAIL_ANSWER && lines[j] !== TRAIL_END && !isTurn(lines[j])) prompt.push(trailUnescape(lines[j++]));
+    if (j >= lines.length || lines[j] !== TRAIL_ANSWER) throw new JournalFormatError('parse', at, `line ${i + 1}: no answer marker`, i + 1);
+    j++;
+    const answer: string[] = [];
+    while (j < lines.length && lines[j] !== TRAIL_END && !isTurn(lines[j])) answer.push(trailUnescape(lines[j++]));
+    if (j >= lines.length || lines[j] !== TRAIL_END) throw new JournalFormatError('parse', at, `line ${i + 1}: no end marker`, i + 1);
+    const json: Json = {};
+    for (const k of TRAIL_KEYS) if (str(h[k])) json[k] = h[k];
+    json.prompt = prompt.join('\n');
+    json.answer = answer.join('\n');
+    entries.push(checkedEntry(HostTrailEntry, json, at));
+    return j + 1;
 }
 
 /** One entry as its block: the header, the reader's title line, the markers, then a blank line. */
@@ -173,11 +200,17 @@ export interface JournalRead<T> {
     readonly problems: readonly JournalProblem[];
 }
 
-function readJournal<T>(file: string, parse: (text: string) => T[]): JournalRead<T> {
+/**
+ * A journal file read block by block: the entries that read, and a problem for each damaged block (the reader goes on
+ * at the next block, as the extension's readers always did), or for the file when it does not read at all.
+ */
+function readJournal<T>(file: string, parse: (text: string, problems: JournalProblem[]) => T[]): JournalRead<T> {
     const text = readText(file);
     if (text === null) return { path: file, entries: [], problems: [] };
     try {
-        return { path: file, entries: parse(text), problems: [] };
+        const problems: JournalProblem[] = [];
+        const entries = parse(text, problems);
+        return { path: file, entries, problems: problems.map((p) => ({ ...p, path: file })) };
     } catch (e) {
         if (!(e instanceof JournalFormatError)) throw e;
         return { path: file, entries: [], problems: [{ path: file, line: e.line, code: e.code, pointer: e.pointer, message: e.message }] };
@@ -186,7 +219,7 @@ function readJournal<T>(file: string, parse: (text: string) => T[]): JournalRead
 
 /** [host]'s trail of [quest] (default this machine's); a missing file has no entries. */
 export const readHostTrail = (context: PomContext, quest: string, host: string = context.host): JournalRead<HostTrailEntry> =>
-    readJournal(hostTrailFile(context, quest, host), parseHostTrailText);
+    readJournal(hostTrailFile(context, quest, host), (text, problems) => parseHostTrailText(text, problems));
 
 /** Every host's trail of [quest], by host. */
 export function readHostTrails(context: PomContext, quest: string): Map<string, JournalRead<HostTrailEntry>> {
@@ -302,8 +335,12 @@ export function qaJournalHeader(quest: string, host: string): string {
     ].join('\n');
 }
 
-/** A Q&A journal text as its entries; [host] (the file name's) fills an entry without one. */
-export function parseQaJournalText(text: string, host = ''): QaJournalEntry[] {
+/**
+ * A Q&A journal text as its entries; [host] (the file name's) fills an entry without one. Strict: a metadata line that
+ * does not read, or an entry the class refuses, refuses the text. With [problems] (a reader's), such a block goes into
+ * the list instead and the others are read.
+ */
+export function parseQaJournalText(text: string, host = '', problems?: JournalProblem[]): QaJournalEntry[] {
     const blocks: Json[] = [];
     let current: Json | null = null;
     let label: string | null = null;
@@ -335,10 +372,15 @@ export function parseQaJournalText(text: string, host = ''): QaJournalEntry[] {
             try {
                 meta = JSON.parse(m[1]);
             } catch {
-                throw new JournalFormatError('parse', `/entries/${blocks.length}`, `line ${n + 1}: the metadata JSON does not parse`, n + 1);
+                meta = undefined;
             }
-            if (meta === null || typeof meta !== 'object' || Array.isArray(meta)) {
-                throw new JournalFormatError('parse', `/entries/${blocks.length}`, `line ${n + 1}: the metadata is no JSON object`, n + 1);
+            if (meta === null || meta === undefined || typeof meta !== 'object' || Array.isArray(meta)) {
+                const message = `line ${n + 1}: ${meta === undefined ? 'the metadata JSON does not parse' : 'the metadata is no JSON object'}`;
+                if (problems === undefined) throw new JournalFormatError('parse', `/entries/${blocks.length}`, message, n + 1);
+                // The damaged block is left out: its lines up to the next metadata line are not read.
+                problems.push({ path: '', line: n + 1, code: 'parse', pointer: `/entries/${blocks.length}`, message });
+                current = null;
+                continue;
             }
             const mm = meta as Json;
             const block: Json = {};
@@ -366,10 +408,17 @@ export function parseQaJournalText(text: string, host = ''): QaJournalEntry[] {
         close();
     }
     close();
-    return blocks.map((b, i) => {
+    const entries: QaJournalEntry[] = [];
+    blocks.forEach((b, i) => {
         if (Array.isArray(b.questions)) b.questions = (b.questions as Array<string | null>).map((q) => q ?? '');
-        return checkedEntry(QaJournalEntry, b, `/entries/${i}`);
+        try {
+            entries.push(checkedEntry(QaJournalEntry, b, `/entries/${i}`));
+        } catch (e) {
+            if (!(e instanceof JournalFormatError) || problems === undefined) throw e;
+            problems.push({ path: '', line: e.line, code: e.code, pointer: e.pointer, message: e.message });
+        }
     });
+    return entries;
 }
 
 const quoteText = (text: string): string[] => text.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n').map((l) => (l.length ? `> ${l}` : '>'));
@@ -423,7 +472,7 @@ export function qaJournalBlocksText(entries: ReadonlyArray<QaJournalEntry | Json
 
 /** [host]'s Q&A journal of [quest] (default this machine's). */
 export function readQaJournal(context: PomContext, quest: string, host: string = context.host): JournalRead<QaJournalEntry> {
-    return readJournal(qaJournalFile(context, quest, host), (text) => parseQaJournalText(text, host));
+    return readJournal(qaJournalFile(context, quest, host), (text, problems) => parseQaJournalText(text, host, problems));
 }
 
 /** Every host's Q&A journal of [quest], by host. */
@@ -583,20 +632,43 @@ function readTrailFile(file: string): QaTrailRead {
     }
 }
 
+/**
+ * The order of two trail file names: the order the records were written. A name taken in the same second gets `-2`,
+ * `-3`, ... ({@link writeQaTrailRecord}), so `<desc>` comes before `<desc>-2` and `<desc>-9` before `<desc>-10`; other
+ * names compare by code points (a name starts with its time stamp).
+ */
+export function compareQaTrailFileNames(a: string, b: string): number {
+    const stem = (n: string): string => (n.endsWith(QA_TRAIL_EXTENSION) ? n.slice(0, -QA_TRAIL_EXTENSION.length) : n);
+    const sa = stem(a);
+    const sb = stem(b);
+    if (sa === sb) return 0;
+    // Why the stems, not the names: `-` sorts before the extension's `.`, which put `<desc>-2` first.
+    const counter = (s: string): { base: string; n: number } | undefined => {
+        const m = /^(.*)-(\d+)$/.exec(s);
+        return m ? { base: m[1], n: Number(m[2]) } : undefined;
+    };
+    const ca = counter(sa);
+    const cb = counter(sb);
+    if (cb && cb.base === sa && cb.n >= 2) return -1;
+    if (ca && ca.base === sb && ca.n >= 2) return 1;
+    if (ca && cb && ca.base === cb.base && ca.n !== cb.n) return ca.n - cb.n;
+    return sa < sb ? -1 : 1;
+}
+
 const trailFiles = (dir: string): string[] => {
     try {
-        return fs.readdirSync(dir).filter((n) => n.endsWith(QA_TRAIL_EXTENSION) && !n.startsWith('.')).sort();
+        return fs.readdirSync(dir).filter((n) => n.endsWith(QA_TRAIL_EXTENSION) && !n.startsWith('.')).sort(compareQaTrailFileNames);
     } catch {
         return [];
     }
 };
 
-/** Every file of [quest]'s trail (every host's), oldest first: by the record's time, then by name. */
+/** Every file of [quest]'s trail (every host's), oldest first: by the record's time, then in the order written. */
 export function readQaTrail(context: PomContext, quest: string): QaTrailRead[] {
     const dir = qaTrailFolder(context, quest);
     const reads = trailFiles(dir).map((n) => readTrailFile(path.join(dir, n)));
     const time = (r: QaTrailRead): string => r.record?.time ?? '';
-    return reads.sort((a, b) => time(a).localeCompare(time(b)) || a.path.localeCompare(b.path));
+    return reads.sort((a, b) => (time(a) < time(b) ? -1 : time(a) > time(b) ? 1 : compareQaTrailFileNames(path.basename(a.path), path.basename(b.path))));
 }
 
 /** The fields a new trail record is written from (format, version and status filled in). */
@@ -604,14 +676,15 @@ export type QaTrailDraft = Omit<Json, 'format' | 'formatVersion'> & { readonly i
 
 /**
  * Writes a new trail record of this host as a file of its own, never over an existing one: created exclusively, a name
- * taken gets `-2`, `-3`, ... With `maxFiles`, this host's oldest files past it are deleted. A draft naming another host
- * is refused; an invalid record writes nothing.
+ * taken gets `-2`, `-3`, ... The name's time stamp is the record's time; a time that does not parse is `now` (default
+ * the clock). With `maxFiles`, this host's oldest files past it are deleted. A draft naming another host is refused; an
+ * invalid record writes nothing.
  */
 export function writeQaTrailRecord(
     context: PomContext,
     quest: string,
     draft: QaTrailDraft,
-    options: { readonly maxFiles?: number; readonly listener?: JournalWriteListener } = {},
+    options: { readonly maxFiles?: number; readonly listener?: JournalWriteListener; readonly now?: Date } = {},
 ): JournalWriteResult {
     const dir = qaTrailFolder(context, quest);
     const record: Json = { format: 'tom-qa-trail', formatVersion: 1, quest, host: context.host, ...draft, status: draft.status ?? (draft.kind === 'answer' ? 'given' : 'open') };
@@ -625,7 +698,7 @@ export function writeQaTrailRecord(
     fs.mkdirSync(dir, { recursive: true });
     const text = renderQaTrail(record, qaTrailSchemaLine(dir));
     const parsed = Date.parse(draft.time);
-    const time = Number.isFinite(parsed) ? new Date(parsed) : new Date();
+    const time = Number.isFinite(parsed) ? new Date(parsed) : (options.now ?? new Date());
     for (let n = 1; ; n++) {
         const file = path.join(dir, `${qaTrailTimestamp(time)}_${qaTrailDescription(draft.title, draft.kind)}${n > 1 ? `-${n}` : ''}${QA_TRAIL_EXTENSION}`);
         try {

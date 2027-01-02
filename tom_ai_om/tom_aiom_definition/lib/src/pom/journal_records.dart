@@ -147,8 +147,9 @@ class QaTrail {
 // (`.<id>.json.<pid>.tmp`), renamed over the target (src/utils/atomicWrite.ts `writeFileAtomic`; Dart `_writeAtomic`);
 // readers skip dot names. Not modelled (no fields): `notified/<id>`, an empty marker the first window that tells USER
 // NOTIFICATIONS about the item creates exclusively (`wx`, `claimAttentionNotice`). Items, closed items, answers and
-// markers older than 30 days are deleted by whichever reader comes next (`pruneAttentionStore`). The folder belongs to
-// one machine: nothing is relayed between hosts, nothing is under version control.
+// markers older than 30 days are deleted by whichever reader comes next (`pruneAttentionStore`); an open item in the
+// NA Archive is kept. The folder belongs to one machine: nothing is relayed between hosts, nothing is under version
+// control.
 
 /// Where an item comes from: the host it was posted on and, as known, the quest, run, program, folder and process.
 @Open()
@@ -298,6 +299,27 @@ class AttentionItem {
   /// The ids of the todos the user created from the item with the Q&A editor's Create todo…, written by the window:
   /// the item was taken up. A program does not write it.
   List<String>? todos;
+
+  /// The Q&A editor's NA Archive: the user moved this open `notify` item off the Needs attention tab, with a reminder
+  /// or none. Written by the window; an item in the archive is never pruned. A `wait` item is never archived.
+  AttentionArchiveMark? archived;
+
+  /// When the item came back from the NA Archive (its reminder was due), an ISO time: it is new again from then, and
+  /// its age counts from then.
+  @Field(type: 'date-time')
+  String? reminded;
+}
+
+/// An open item's place in the Q&A editor's NA Archive: since when, and when it comes back.
+@Open()
+class AttentionArchiveMark {
+  /// When it was archived, an ISO time.
+  @Field(required: true, type: 'date-time')
+  String at = '';
+
+  /// When it comes back to the Needs attention tab, an ISO time; absent: no reminder, it stays until restored.
+  @Field(type: 'date-time')
+  String? remindAt;
 }
 
 /// Who answered: the window clicked, its host, and the remote device when the click came through the remote view.

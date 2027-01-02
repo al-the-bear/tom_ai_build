@@ -18,6 +18,20 @@
       "description": "an open item waiting for the user, with actions of several kinds"
     },
     {
+      "id": "attention-item-read-edge-archived",
+      "op": "read",
+      "fixture": "pom/attention_item/edge-archived.json",
+      "expected": "pom/attention_item/edge-archived.json.json",
+      "description": "an open notify item in the NA Archive, with its reminder"
+    },
+    {
+      "id": "attention-item-read-edge-reminded",
+      "op": "read",
+      "fixture": "pom/attention_item/edge-reminded.json",
+      "expected": "pom/attention_item/edge-reminded.json.json",
+      "description": "an item back from the NA Archive, the time of its reminder"
+    },
+    {
       "id": "attention-item-round-trip-edge-closed-notify",
       "op": "roundTrip",
       "fixture": "pom/attention_item/edge-closed-notify.json",
@@ -28,6 +42,18 @@
       "op": "roundTrip",
       "fixture": "pom/attention_item/edge-wait.json",
       "description": "written back byte for byte (an unchanged file is not rewritten): an open item waiting for the user, with actions of several kinds"
+    },
+    {
+      "id": "attention-item-round-trip-edge-archived",
+      "op": "roundTrip",
+      "fixture": "pom/attention_item/edge-archived.json",
+      "description": "written back byte for byte (an unchanged file is not rewritten): an open notify item in the NA Archive, with its reminder"
+    },
+    {
+      "id": "attention-item-round-trip-edge-reminded",
+      "op": "roundTrip",
+      "fixture": "pom/attention_item/edge-reminded.json",
+      "description": "written back byte for byte (an unchanged file is not rewritten): an item back from the NA Archive, the time of its reminder"
     },
     {
       "id": "attention-item-reject-mode",

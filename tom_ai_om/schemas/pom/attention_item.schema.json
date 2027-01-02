@@ -83,6 +83,25 @@
       "items": {
         "type": "string"
       }
+    },
+    "archived": {
+      "description": "The Q&A editor's NA Archive: the user moved this open `notify` item off the Needs attention tab, with a reminder\nor none. Written by the window; an item in the archive is never pruned. A `wait` item is never archived.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AttentionArchiveMark"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reminded": {
+      "description": "When the item came back from the NA Archive (its reminder was due), an ISO time: it is new again from then, and\nits age counts from then.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
     }
   },
   "required": [
@@ -335,6 +354,29 @@
           }
         }
       ]
+    },
+    "AttentionArchiveMark": {
+      "description": "An open item's place in the Q&A editor's NA Archive: since when, and when it comes back.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When it was archived, an ISO time.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "remindAt": {
+          "description": "When it comes back to the Needs attention tab, an ISO time; absent: no reminder, it stays until restored.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "additionalProperties": true
     },
     "AttentionSource": {
       "description": "Where an item comes from: the host it was posted on and, as known, the quest, run, program, folder and process.",

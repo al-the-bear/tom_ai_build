@@ -362,6 +362,29 @@
       "open": true,
       "rules": []
     },
+    "AttentionArchiveMark": {
+      "fields": {
+        "at": {
+          "jsonType": "date-time",
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        },
+        "remindAt": {
+          "jsonType": "date-time",
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": true,
+      "rules": []
+    },
     "AttentionItem": {
       "fields": {
         "actions": {
@@ -369,6 +392,13 @@
           "required": false,
           "rules": [],
           "type": "List<AttentionAction>",
+          "unique": false
+        },
+        "archived": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "AttentionArchiveMark",
           "unique": false
         },
         "closed": {
@@ -404,6 +434,14 @@
             "notify",
             "wait"
           ]
+        },
+        "reminded": {
+          "jsonType": "date-time",
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "String",
+          "unique": false
         },
         "source": {
           "nullable": false,

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "att-261229-100000-cd34",
+  "created": "2026-12-29T10:00:00.000Z",
+  "source": {
+    "host": "host1",
+    "quest": "quest1",
+    "run": "default",
+    "script": "tomAi_needsAttention"
+  },
+  "title": "Check the release notes",
+  "text": "Read them once the build is done.",
+  "mode": "notify",
+  "actions": [],
+  "updated": "2026-12-29T10:05:00.000Z",
+  "archived": {
+    "at": "2026-12-29T10:05:00.000Z",
+    "remindAt": "2026-12-30T06:00:00.000Z"
+  }
+}
