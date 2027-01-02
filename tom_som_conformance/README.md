@@ -1286,7 +1286,7 @@ float. `UPDATE_CHANGE_MARKS=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites both tables, the model, the document, the
 schema and the Dart logs.
 
-##### …and the release folders — Dart and TypeScript
+##### …and the release folders
 
 [`corpus/release_folder_cases.json`](corpus/release_folder_cases.json) pins
 `createReleaseFolder`: a release folder created from its base release's
@@ -1295,10 +1295,9 @@ id stripped, a new `PRM` with its release part (status `planned`, the base's
 version as base), an empty change set and the open state of the base PRM
 (its providers, its dependency changes not `completed` nor `cancelled`, its
 synchronization points `open` or `differences`, copied with their ids), and
-the refusals. It is replayed by the Dart and TypeScript runtimes only, until
-`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the
-other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+the refusals. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 It uses the release checks' model and documents (`corpus/release.meta.json`,
 `corpus/release/`). A document of a case is `{name, file, edits}`: the corpus
@@ -1342,7 +1341,7 @@ list joined with `,`. No value is a number but a case index or a count.
 `UPDATE_RELEASE_FOLDER=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and the round end — Dart and TypeScript
+##### …and the round end
 
 [`corpus/round_end_cases.json`](corpus/round_end_cases.json) pins the end of
 a review round of a release (`tom_specs_release_cycles.md` §RCY-MRK-RND; the
@@ -1357,10 +1356,9 @@ whether it was made without a mark, the changed sections as they stood at
 the round start and stand now (their part of the rendition), the change
 report (`change-report/1.0`, or `1.2` when it lists the dependency update's
 planning writes), the documents with every release change mark removed, and
-the refusals. It is replayed by the Dart and TypeScript
-runtimes only, until `14_rcy3_alfj-round-end-section-history-diff-merge`
-ports it to the other seven; the parity table
-of `tom_som_dart_runtime`'s `conformance:` section lists it.
+the refusals. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 It uses the release change marks' model, document and schemas
 (`corpus/change_marks.meta.json`, `corpus/change_marks/`,
@@ -1423,7 +1421,7 @@ an empty list `-`, a list joined with `,`. No value is a float.
 `UPDATE_ROUND_END=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and the section history — Dart and TypeScript
+##### …and the section history
 
 [`corpus/section_history_cases.json`](corpus/section_history_cases.json)
 pins a section's history from a release's round change reports
@@ -1437,10 +1435,9 @@ followed), the history document (the section at the release's base with every
 change of the release marked, each mark naming the change items of the round
 marks it overlaps, the conflict blocks and a removal, then round by round),
 and the refusals `reportInvalid`, `notRound` and `mixedReleases`, each with a
-case. It is replayed by the Dart and TypeScript runtimes only, until
-`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+case. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 The file holds the round reports once, as `reports` (`{name, text}`): three
 rounds of the change-marks document, each ended with `roundEnd` with the
@@ -1475,7 +1472,7 @@ escaped (`\\`, `\n`, `\r`, `\t`).
 `UPDATE_SECTION_HISTORY=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and the semantic diff — Dart and TypeScript
+##### …and the semantic diff
 
 [`corpus/diff_cases.json`](corpus/diff_cases.json) pins the semantic diff of
 two specification versions (RC-T1, `tom_specs_release_cycles.md`
@@ -1487,10 +1484,9 @@ a list, moved and changed, moved into another list by a stored id); embedded
 values by entry; the marks modes `accept`, `reject` and `keep`; `--path`; an
 empty side; fragments — and `specDiffMarkdown`, the report. Every change
 kind, marks mode and refusal code (`fromDocuments`, `toDocuments`) has a
-case. It is replayed by the Dart and TypeScript runtimes only, until
-`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+case. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 Its documents are the release change marks' (`corpus/change_marks.meta.json`,
 `corpus/change_marks/`, `corpus/change_schemas/`), built as the round end's
@@ -1515,7 +1511,7 @@ followed by its `CHANGE <json>` lines, then `COUNTS <json>` and
 `\r`, `\t`). `UPDATE_DIFF=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and the impact set — Dart and TypeScript
+##### …and the impact set
 
 [`corpus/impact_set_cases.json`](corpus/impact_set_cases.json) pins the
 impact set of a release (RC-T4, `tom_specs_release_cycles.md` §RCY-PTH-P0):
@@ -1528,10 +1524,9 @@ back-link index), per change item and in total, the notes for an input not
 given — and `impactEvaluationMarkdown`. Every finding (`missingVerdict`,
 `unknownPath`, `invalidVerdict`, `unknownChangeItem`, `duplicateVerdict`,
 `noChangeItems`) and refusal (`verdictsInvalid`, `testsMapInvalid`) has a
-case. It is replayed by the Dart and TypeScript runtimes only, until
-`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+case. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 Every case runs over the walk of the shared Demo document (`model.meta.json`,
 `state.json` as `Demo`, the absent `Sidecar` walked too), the area catalogue
@@ -1559,7 +1554,7 @@ separated by a tab, text escaped (`\\`, `\n`, `\r`, `\t`).
 `UPDATE_IMPACT_SET=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and the release report — Dart and TypeScript
+##### …and the release report
 
 [`corpus/release_report_cases.json`](corpus/release_report_cases.json) pins
 the change report of a release (BP-9, `tom_specs_release_cycles.md`
@@ -1573,11 +1568,9 @@ initial development not checked) and the index (`change-report/1.1`,
 `fromDocuments`, `toDocuments`) has a case, and so has a release whose
 release document differs from its base's only by the dependency update's
 planning writes: listed apart in the base-to-release report
-(`change-report/1.2`), counted in the index, never escaped. It is replayed
-by the Dart and TypeScript runtimes only, until
-`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+(`change-report/1.2`), counted in the index, never escaped. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 The round reports are those of
 [`corpus/section_history_cases.json`](corpus/section_history_cases.json)
@@ -1609,7 +1602,7 @@ separated by a tab, text escaped (`\\`, `\n`, `\r`, `\t`).
 `tom_som_dart_runtime`) rewrites the table, the release document and the
 Dart log.
 
-##### …and the change set — Dart and TypeScript
+##### …and the change set
 
 [`corpus/change_set_cases.json`](corpus/change_set_cases.json) pins the
 change set of a release written (`tom_specs_release_cycles.md` §RCY-MOD):
@@ -1620,11 +1613,9 @@ or taken item; its id may be given again), `drop` and `move` (from
 with its item, status and `confirm` flags (`fixSized`, `urgent`) or its
 refusal. Every refusal code (`invalidOp`, `releaseClosed`,
 `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`, `todoInSet`,
-`wrongStatus`, `unknownItem`, `unknownLink`) has a case. It is replayed by
-the Dart and TypeScript runtimes only, until
-`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+`wrongStatus`, `unknownItem`, `unknownLink`) has a case. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 Every case runs over the release tier's documents
 ([`corpus/release/`](corpus/release/), the model `release.meta.json`): a
@@ -1651,7 +1642,7 @@ applied). Fields are separated by a tab, text escaped (`\\`, `\n`, `\r`,
 `UPDATE_CHANGE_SET=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and the three-way merge — Dart and TypeScript
+##### …and the three-way merge
 
 [`corpus/three_way_merge_cases.json`](corpus/three_way_merge_cases.json)
 pins the three-way merge of two versions of a specification against their
@@ -1665,10 +1656,9 @@ tier's model and document (`change_marks.meta.json`,
 `change_marks/change_marks.sbp.tomspecs.yaml`), the documents built as the
 round-end tier builds them (`{file, edits}`). The team review merge's table,
 `review_merge_cases.json`, is untouched: the three-way merge works on its
-engine beside it. It is replayed by the Dart and TypeScript runtimes only,
-until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the
-other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+engine beside it. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1690,7 +1680,7 @@ line per fragment. Fields are separated by a tab, text escaped (`\\`, `\n`,
 `UPDATE_THREE_WAY_MERGE=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and the take-in — Dart and TypeScript
+##### …and the take-in
 
 [`corpus/take_in_cases.json`](corpus/take_in_cases.json) pins the take-in
 (`tom_specs_release_cycles.md` §RCY-PAR-TAK): `takeIn` merges a released
@@ -1704,10 +1694,9 @@ set. Every refusal (`noBase`, `pastPhase3`, `notReleased`, `wrongDirection`,
 `baseMismatch`, `prmInvalid`) has a case, and so does `alreadyTakenIn`. It
 runs over the change-marks tier's model and document and the release tier's
 release document, built as the round-end tier builds them (mark edits
-included). It is replayed by the Dart and TypeScript runtimes only, until
-`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+included). All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1729,7 +1718,7 @@ text escaped (`\\`, `\n`, `\r`, `\t`).
 `UPDATE_TAKE_IN=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and the replay — Dart and TypeScript
+##### …and the replay
 
 [`corpus/replay_cases.json`](corpus/replay_cases.json) pins the replay
 (`tom_specs_release_cycles.md` §RCY-PAR-REP): `replay` sets up a released
@@ -1744,10 +1733,9 @@ release documents, another product's ignored. Every refusal of `replay` and
 `alreadyTakenIn`, `wrongDirection`, `unknownItem`, `nothingToReplay`,
 `kindRefusesCategory`, `notInWork`) has a case, and so do two of the release
 folder's (`versionUsed`, `versionBump`). It runs over the release tier's model
-and documents. It is replayed by the Dart and TypeScript runtimes only, until
-`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+and documents. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1771,7 +1759,7 @@ Fields are separated by a tab, text escaped (`\\`, `\n`, `\r`, `\t`).
 `UPDATE_REPLAY=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and the cross-product check — Dart and TypeScript
+##### …and the cross-product check
 
 [`corpus/sync_check_cases.json`](corpus/sync_check_cases.json) pins the
 cross-product check over shared sections (`tom_specs_release_cycles.md`
@@ -1789,11 +1777,9 @@ version has, alone and beside a real difference), `partnerUnavailable`; and
 three products checked pairwise, a share of a whole list, and the sections
 of one synchronization point. The second model version is
 [`corpus/sync_partner.meta.json`](corpus/sync_partner.meta.json), the release
-tier's model with a field `protocol` on the external interface's form. It is
-replayed by the Dart and TypeScript runtimes only, until
-`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+tier's model with a field `protocol` on the external interface's form. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -1817,7 +1803,7 @@ text escaped (`\\`, `\n`, `\r`, `\t`).
 `tom_som_dart_runtime`) rewrites the table, the second model and the Dart
 log.
 
-##### …and the consolidation of a major — Dart and TypeScript
+##### …and the consolidation of a major
 
 [`corpus/consolidate_cases.json`](corpus/consolidate_cases.json) pins the
 consolidation (`tom_specs_release_cycles.md` §RCY-PRM-DLV, §RCY-MAJ):
@@ -1831,10 +1817,9 @@ original release, a feature switched off and delivered later, nothing
 released, and every finding (`deliveredWithoutRelease`, `deliveredTwice` for
 an item and for a feature, `notReleased`, `baseMissing`). Each release is the
 release tier's release document rewritten by its edits, read with the tier's
-Blueprint as its copy. It is replayed by the Dart and TypeScript runtimes
-only, until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to
-the other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+Blueprint as its copy. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -2074,7 +2059,7 @@ The Dart reference writes the file (`UPDATE_CORPUS=1 dart test
 test/conformance_test.dart` in `tom_som_dart_runtime`); all nine runtimes
 replay it, both its `cases` and its `renditionCases`.
 
-##### …and the history reset at a major — Dart and TypeScript
+##### …and the history reset at a major
 
 [`corpus/major_baseline_cases.json`](corpus/major_baseline_cases.json) pins
 the history reset (`tom_specs_release_cycles.md` §RCY-MAJ): `majorBaseline`
@@ -2091,10 +2076,9 @@ an entry not reachable and one naming no revision (`unreachableRevision`), a
 document with the baseline entry already (`unchanged`), a document without
 revision entries, one holding no root (`noRevisionHistory`), and every other
 refusal (`releaseReleased`, `notMajor`, `previousNotReleased`,
-`previousNoTag`). It is replayed by the Dart and TypeScript runtimes only,
-until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the
-other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+`previousNoTag`). All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -2118,7 +2102,7 @@ Fields are separated by a tab, text escaped (`\\`, `\n`, `\r`, `\t`).
 `tom_som_dart_runtime`) rewrites the model, the documents, the table and the
 Dart log.
 
-##### …and the clarification merge at a major — Dart and TypeScript
+##### …and the clarification merge at a major
 
 [`corpus/clarification_cases.json`](corpus/clarification_cases.json) pins the
 clarification merge that follows the history reset
@@ -2138,11 +2122,9 @@ mapped by a path below the clarification, and of a document without
 clarifications; the check with nothing merged, with the merge done (folded,
 combined, kept), with a test left unmapped, an origin lost and a clarification
 kept without a reason, with both overlapping clarifications gone, and with
-back-link indexes before and after the merge. It is replayed by the Dart and
-TypeScript runtimes only, until
-`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
-seven; the parity table of `tom_som_dart_runtime`'s `conformance:` section
-lists it.
+back-link indexes before and after the merge. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -2166,7 +2148,7 @@ a `FINDING` line per finding. Fields are separated by a tab, text escaped
 `UPDATE_CLARIFICATION=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
-##### …and release views and traces — Dart and TypeScript
+##### …and release views and traces
 
 [`corpus/release_views_cases.json`](corpus/release_views_cases.json) pins the
 view filter and the trace: `releaseView` judges every item that belongs to
@@ -2180,10 +2162,9 @@ with the trace strip. The inputs are data (routes, extract entries, a
 back-link index, a test map, the last run, the phase, change items with
 their evidence). The tier has its own small model and document, built by the
 Dart reference: [`corpus/release_views.meta.json`](corpus/release_views.meta.json)
-and `corpus/release_views/`. It is replayed by the Dart and TypeScript
-runtimes only, until `14_rcy3_alfj-round-end-section-history-diff-merge`
-ports it to the other seven; the parity table
-of `tom_som_dart_runtime`'s `conformance:` section lists it.
+and `corpus/release_views/`. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -2208,7 +2189,7 @@ tab, text escaped (`\\`, `\n`, `\r`, `\t`).
 `tom_som_dart_runtime`) rewrites the model, the document, the table and the
 Dart log.
 
-##### …and the defect tools' document side — Dart and TypeScript
+##### …and the defect tools' document side
 
 [`corpus/defect_criteria_cases.json`](corpus/defect_criteria_cases.json) pins
 `specCriteria`, the document side of the defect tools
@@ -2221,10 +2202,9 @@ is a clarification. Its cases: every place with two clarifications, an origin
 removed and another added, a list emptied. The tier has its own small model
 and document, built by the Dart reference:
 [`corpus/defect_criteria.meta.json`](corpus/defect_criteria.meta.json) and
-`corpus/defect_criteria/`. It is replayed by the Dart and TypeScript runtimes
-only, until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to
-the other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it.
+`corpus/defect_criteria/`. All nine runtimes replay it, each writing its golden log byte-identical
+to `dart.log`; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
@@ -2560,7 +2540,7 @@ tom_som_conformance/
 | [`samples/`](samples/) | The shared specification samples: the Meridian pair (`meridian_order_management.tomspecs.yaml` + `.md`, authored through the Dart typed facade and loaded by every language's golden generator), the hand-authored UAM access-hub sample, the generated full-model exercise sample, and the deliberately invalid companion fixture. Together the `*.tomspecs.yaml` samples instantiate the **full** SBP-reachable model (the coverage manifest is empty); only the Meridian pair feeds the golden harness. See [`samples/README.md`](samples/README.md). |
 | [`samples/meridian_codespecs/`](samples/meridian_codespecs/) | The Phase-4 CodeSpecs trio authored from the Meridian sample's extracts — `meridian_codespec_shared` / `_client` / `_server`, the three-project split. Skeletal `Cs*`-annotated Dart depending only on [`tom_code_specs`](../tom_code_specs/), kept as a worked reference for what Phase 4 produces; outside the golden harness and outside the coverage gate, which read `*.tomspecs.yaml` only. |
 | [`corpus/`](corpus/) | Language-agnostic case tables plus their expected outputs, consumed by each runtime's conformance runner. **Every tier has a `##### …and so does the <tier>` subsection above, and each one names its own tables** — the tiers are not listed here, because a list in two places is a list that goes stale in one of them (it did: the scripting tier and the version check were both added without this row noticing). What keeps the tables *complete* is the enum-coverage guard — see "Corpus completeness" above before adding a check to any runtime. |
-| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by the golden family (`testkit :test --family golden` in `tom_som_dart_v0`). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/`, `golden/change_write/`, `golden/release_folder/`, `golden/round_end/`, `golden/section_history/`, `golden/diff/`, `golden/impact_set/`, `golden/release_report/`, `golden/change_set/`, `golden/three_way_merge/`, `golden/take_in/`, `golden/replay/`, `golden/sync_check/`, `golden/consolidate/`, `golden/major_baseline/`, `golden/clarification/`, `golden/release_views/` and `golden/defect_criteria/`: the embedded-sections, release-checks, release-change-marks, release write-path, release-folder, round-end, section-history, semantic-diff, impact-set, release-report, change-set, three-way-merge, take-in, replay, cross-product-check, consolidation, history-reset, clarification-merge, release-views and defect-criteria logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
+| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by the golden family (`testkit :test --family golden` in `tom_som_dart_v0`). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/`, `golden/change_write/`, `golden/release_folder/`, `golden/round_end/`, `golden/section_history/`, `golden/diff/`, `golden/impact_set/`, `golden/release_report/`, `golden/change_set/`, `golden/three_way_merge/`, `golden/take_in/`, `golden/replay/`, `golden/sync_check/`, `golden/consolidate/`, `golden/major_baseline/`, `golden/clarification/`, `golden/release_views/` and `golden/defect_criteria/`: the embedded-sections, release-checks, release-change-marks, release write-path, release-folder, round-end, section-history, semantic-diff, impact-set, release-report, change-set, three-way-merge, take-in, replay, cross-product-check, consolidation, history-reset, clarification-merge, release-views and defect-criteria logs of the conformance runners, committed (each with its own `.gitignore`). |
 | [`generated-doc/`](generated-doc/) | Generator output, kept out of the hand-written tree so a stray ad-hoc run cannot leave a stale copy among authored files. One type so far: `codespecs_extracts/`, the 27 per-area Phase-4 extracts emitted by `spec_codespecs_extract` over the Meridian sample, as `.extract.yaml` (the artifact of record) / `.extract.md` (the rendered view) pairs plus `gate.verdicts.yaml`. |
 | [`tool/`](tool/) | The programs the sections and rules of the SOM packages run (none of them is run by hand): the `sample_coverage` gate — [`check_sample_coverage.dart`](tool/check_sample_coverage.dart) with its committed remaining set [`sample_coverage_manifest.yaml`](tool/sample_coverage_manifest.yaml) (now empty — see "The parity claim's bound"), the rule `som.sample-coverage`; the exercise-sample generator [`build_exercise_sample.dart`](tool/build_exercise_sample.dart), the `exercise-sample` step of `tom_som_dart_v0`'s `regenerate:`; the corpus-copies gate [`check_corpus_copies.dart`](tool/check_corpus_copies.dart), the rule `som.corpus-copies`; the bundled schemas of the embedded sections — [`bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart), the `embedded-schemas` step of `tom_som_dart_runtime`'s `regenerate:`. The golden harness is the `golden:` section of `tom_som_dart_v0`, the parity gate `testkit :parity` in `tom_som_dart_runtime`, the `sample_decode` and `sample_validate` gates programs of `tom_som_dart_v0`. |
 
