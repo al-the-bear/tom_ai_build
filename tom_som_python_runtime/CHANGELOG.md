@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- The dependency update, as the Dart and TypeScript runtimes have it, in
+  `tom_som_runtime.release.spec_dep_update`: `plan_dependency_update` and
+  `apply_dependency_update` over a `SpecRelease` and a todo snapshot
+  (`SpecDepTodo`; options `owner_quest`, `prm_source`, `interface_bodies`,
+  `provider_releases`, `phase_dates`), answering a `SpecDepUpdateResult`
+  with its `SpecDepUpdatePlan` (`dependency-update-plan/1.0`) and `write_to`;
+  `SpecDepUpdateRefusal`, `SpecDepProposalKind`, `dep_update_id_stem` and the
+  constants. `spec_planning_writes` with the dependency changes' media type
+  and the planning places moved there from the round end, which uses it. The
+  runner `tests/dep_update_case_runner.py` replays `dep_update_cases.json`;
+  its log equals the Dart reference (tom_specs 14_rcy4b).
 - The dependency double check, as the Dart and TypeScript runtimes have it,
   in `tom_som_runtime.release.spec_dep_check`: `check_dependencies` over a
   `SpecRelease` and a todo snapshot (`SpecDepTodo`, `SpecDepTodoProcess`;

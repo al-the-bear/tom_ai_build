@@ -40,6 +40,7 @@ from ..spec_review_annotations import (
     review_marks,
 )
 from .spec_change_marks import SpecChangeWriter, spec_change_section_of, spec_release_of_prm
+from .spec_dep_update import spec_planning_writes
 from .spec_version_compare import (
     SpecEmbeddedChange,
     SpecVersionChange,
@@ -68,52 +69,6 @@ K_CHANGE_REPORT_SCHEMA_ID = (
 
 #: The media type of a change report's embedded section.
 K_CHANGE_REPORT_MEDIA_TYPE = "application/vnd.tom.tomspecs.change-report+yaml"
-
-# ---------------------------------------------------------------------------
-# The dependency update's planning writes (a port of the two definitions of
-# ``spec_dep_update.ts`` the round end needs).
-# ---------------------------------------------------------------------------
-
-#: The media type of the dependency changes (``DEPCH``).
-_K_DEP_CHANGES_MEDIA_TYPE = "application/vnd.tom.tomspecs.dependency-changes+yaml"
-
-#: The places of a dependency change entry the dependency update writes on
-#: its own (planning state), as JSON Pointers into the entry.
-_K_DEP_PLANNING_PLACES = (
-    "/spec/generated",
-    "/spec/state",
-    "/spec/plannedAvailability",
-    "/spec/providerRelease",
-    "/spec/providerReleaseStatus",
-)
-
-
-def _spec_planning_writes(
-    defn: Optional[SpecEmbeddedContent], changes: list[SpecEmbeddedChange]
-) -> set[int]:
-    """The planning writes among *changes*, the changes of an embedded value
-    of the content *defn*: by index, the changes of every entry of the
-    dependency changes whose changes are all at or below a planning place."""
-    out: set[int] = set()
-    if defn is None or defn.media_type != _K_DEP_CHANGES_MEDIA_TYPE:
-        return out
-
-    def at_place(pointer: str) -> bool:
-        return any(pointer == p or pointer.startswith(f"{p}/") for p in _K_DEP_PLANNING_PLACES)
-
-    by_entry: dict[str, list[int]] = {}
-    mixed: set[str] = set()
-    for i, c in enumerate(changes):
-        if c.key is None:
-            continue
-        by_entry.setdefault(c.key, []).append(i)
-        if not at_place(c.pointer):
-            mixed.add(c.key)
-    for key, idx in by_entry.items():
-        if key not in mixed:
-            out.update(idx)
-    return out
-
 
 class SpecRoundEndRefusalCode:
     """Why a round is not ended."""
@@ -666,7 +621,7 @@ def _compare_sets(
             planning = (
                 set()
                 if embedded is None
-                else _spec_planning_writes(spec_embedded_content_at(model, c.path), embedded)
+                else spec_planning_writes(spec_embedded_content_at(model, c.path), embedded)
             )
             if embedded is not None and planning:
                 section = spec_embedded_section_id(model, before if removed else after, c.path)
@@ -834,7 +789,7 @@ def _attribute(
             po = parse_embedded_yaml(orig_old)
             if pn.ok and po.ok:
                 all_ = diff_embedded_values(po.value, pn.value, item_key=defn.item_key)
-                planning = _spec_planning_writes(defn, all_)
+                planning = spec_planning_writes(defn, all_)
                 rest = [x for i, x in enumerate(all_) if i not in planning]
                 heading = ids(c.section)
                 items = merged(tokens, heading)

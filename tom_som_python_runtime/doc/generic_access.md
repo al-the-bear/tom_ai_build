@@ -155,10 +155,13 @@ two versions value by value), `merge_three_way` and `split_into_fragments`,
 `apply_change_set_ops`, `replay` and `owe_replay`, `sync_check`,
 `consolidate`, `major_baseline` and the clarification merge
 (`clarification_worklist`, `check_clarifications`), `release_view`,
-`release_notes`, `spec_trace`, `spec_criteria` and `check_dependencies` (the
+`release_notes`, `spec_trace`, `spec_criteria`, `check_dependencies` (the
 dependency double check of a release against a todo snapshot,
-`SpecDepTodo`; its findings carry a `SpecDepCheckCode`). A refusal is an exception
-carrying a `code` (`SpecDiffRefusal`, `SpecRoundEndRefusal`,
+`SpecDepTodo`; its findings carry a `SpecDepCheckCode`) and
+`plan_dependency_update` / `apply_dependency_update` (the dependency update:
+a `SpecDepUpdatePlan` for the todo side and the dependency changes written
+with `SpecDepUpdateResult.write_to`). A refusal is an exception
+carrying a `code` (`SpecDiffRefusal`, `SpecRoundEndRefusal`, `SpecDepUpdateRefusal`,
 `SpecTakeInRefusal`, ...); every result has a `to_json` form.
 
 ## The model as data
