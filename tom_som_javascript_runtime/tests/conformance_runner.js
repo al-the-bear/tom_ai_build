@@ -24,6 +24,8 @@
  *     accepting / rejecting inline marks (`inline_mark_cases.json`), and
  *     writing changes as marks (`change_mark_cases.json`), and extracting
  *     the answers for a step folder (`answer_cases.json`, SOM §11.9.7);
+ *   * review annotations in the YAML form and in the Markdown rendition
+ *     (`review_form_cases.json`, SOM §11.9, §12);
  *   * moving a list item and re-keying the review pass (`list_move_cases.json`);
  *   * the generation-unit register, its mappings, emitters and section unit
  *     overrides (`generation_unit_cases.json`);
@@ -52,6 +54,23 @@
  *     the writers on it (`change_write_cases.json`;
  *     `tests/change_mark_case_runner.js`; their logs byte-equal to
  *     `golden/release_marks/dart.log` and `golden/change_write/dart.log`);
+ *   * the release tools on document sets (`tom_specs_release_cycles.md`): the
+ *     release folder (`release_folder_cases.json`), the round end and its
+ *     change report (`round_end_cases.json`), a section's history
+ *     (`section_history_cases.json`), the semantic diff (`diff_cases.json`),
+ *     the impact set (`impact_set_cases.json`), the release report
+ *     (`release_report_cases.json`), the change set (`change_set_cases.json`),
+ *     the three-way merge (`three_way_merge_cases.json`), the take-in
+ *     (`take_in_cases.json`), the replay (`replay_cases.json`), the
+ *     cross-product check (`sync_check_cases.json`), the consolidation
+ *     (`consolidate_cases.json`), the history reset at a major
+ *     (`major_baseline_cases.json`), the clarification merge
+ *     (`clarification_cases.json`), release views and traces
+ *     (`release_views_cases.json`) and the defect tools' document side
+ *     (`defect_criteria_cases.json`); each tier's runner is
+ *     `tests/<table>_case_runner.js` and its log
+ *     `golden/<table>/javascript.log` is byte-equal to `golden/<table>/dart.log`
+ *     (the runner's `UPDATE_<TABLE>=1` rewrites it);
  *   * section automation over `links.meta.json` and the real model: the link
  *     readers, `validateLinks`, the document set, deriveFields, prefill,
  *     backfill, and the rendition's qualified anchors, `linked` marker and
@@ -68,6 +87,22 @@ const path = require('path');
 const { runEmbeddedTier } = require('./embedded_case_runner');
 const { runReleaseTier } = require('./release_case_runner');
 const { runChangeMarksTier } = require('./change_mark_case_runner');
+const { runReleaseFolderTier } = require('./release_folder_case_runner');
+const { runRoundEndTier } = require('./round_end_case_runner');
+const { runSectionHistoryTier } = require('./section_history_case_runner');
+const { runDiffTier } = require('./diff_case_runner');
+const { runImpactSetTier } = require('./impact_set_case_runner');
+const { runReleaseReportTier } = require('./release_report_case_runner');
+const { runChangeSetTier } = require('./change_set_case_runner');
+const { runThreeWayMergeTier } = require('./three_way_merge_case_runner');
+const { runTakeInTier } = require('./take_in_case_runner');
+const { runReplayTier } = require('./replay_case_runner');
+const { runSyncCheckTier } = require('./sync_check_case_runner');
+const { runConsolidateTier } = require('./consolidate_case_runner');
+const { runMajorBaselineTier } = require('./major_baseline_case_runner');
+const { runClarificationTier } = require('./clarification_case_runner');
+const { runReleaseViewsTier } = require('./release_views_case_runner');
+const { runDefectCriteriaTier } = require('./defect_criteria_case_runner');
 
 const _HERE = __dirname;
 const _PKG_ROOT = path.dirname(_HERE); // tom_som_javascript_runtime
@@ -1244,6 +1279,97 @@ function testGenerationUnits(model) {
       sectionUnits,
     };
     _check(`generationUnits[${c.name}]`, _deepEqual(got, c.expect), _jsonMismatch(got, c.expect));
+  }
+}
+
+// One `review_form_cases.json` case, run like Dart's `_runReviewFormCase`:
+// the ops run once on the document read from the YAML form of `state` and
+// once on the document read from its Markdown rendition; `sameAsMarkdown`
+// says the two gave the same results and renditions equal byte for byte. A
+// team-round case merges copies built in either form.
+function _runReviewFormCase(model, tree, c) {
+  const root = model.roots[0];
+  const stateDoc = () => _documentFromState(JSON.parse(JSON.stringify(c.state)));
+  const yamlOf = (d) => yamlEncode(d, tree, _MODEL_VERSION);
+  const renditionOf = (d) => new SpecDocumentMarkdown(model, d).exportRoot(root);
+  const fromYaml = (d) => yamlDecode(yamlOf(d), tree).document;
+  const fromRendition = (d) => {
+    const r = SpecDocument.fromMarkdown(renditionOf(d), model);
+    if (r.rejections.length > 0) throw new Error('the fixture does not read back from its rendition');
+    return r.document;
+  };
+  const apply = (d, ops) => {
+    const api = new SpecReviewAnnotations(d, { qualifier: null, clock: () => _CORPUS_NOW });
+    const out = [];
+    for (const op of ops) {
+      if (op.op === 'setContent') {
+        d.setContent(op.path, op.text);
+        out.push(null);
+        continue;
+      }
+      if (op.op === 'setFormField') {
+        d.setFormField(op.path, op.field, op.text);
+        out.push(null);
+        continue;
+      }
+      try {
+        const r = _runAnnotationOp(model, tree, d, api, op, { team: false });
+        out.push(r === undefined ? null : JSON.parse(JSON.stringify(r)));
+      } catch (e) {
+        if (!(e instanceof SpecReviewAnnotationError)) throw e;
+        out.push({ error: true });
+      }
+    }
+    return out;
+  };
+  if (c.copies === undefined) {
+    const y = fromYaml(stateDoc());
+    const m = fromRendition(stateDoc());
+    const ry = apply(y, c.ops);
+    const rm = apply(m, c.ops);
+    const rendition = renditionOf(fromYaml(y));
+    return {
+      results: ry,
+      yaml: yamlOf(y),
+      rendition,
+      sameAsMarkdown: JSON.stringify(ry) === JSON.stringify(rm) && rendition === renditionOf(m),
+    };
+  }
+  const options = { team: c.team, date: '2026-11-07', author: 'alice', model };
+  const merge = (read) => {
+    const base = read(stateDoc());
+    const copies = c.copies.map((x) => {
+      const d = read(stateDoc());
+      apply(d, x.ops);
+      // A returned copy arrives as a file in its own form.
+      return { memberId: x.memberId, displayName: x.displayName, role: x.role, document: read(d) };
+    });
+    const r = mergeReviews(base, copies, options);
+    return { rendition: renditionOf(r.merged), yaml: yamlOf(r.merged), report: r.report.toJson() };
+  };
+  const y = merge(fromYaml);
+  const m = merge(fromRendition);
+  return {
+    yaml: y.yaml,
+    rendition: y.rendition,
+    report: y.report,
+    sameAsMarkdown:
+      y.rendition === m.rendition && JSON.stringify(y.report) === JSON.stringify(m.report),
+  };
+}
+
+// Review annotations in the YAML form behave as in the Markdown rendition
+// (SOM §11.9, §12): `review_form_cases.json`.
+function testReviewForm(model, tree) {
+  for (const c of _readJson('review_form_cases.json').cases) {
+    const name = `reviewForm[${c.name}]`;
+    try {
+      const got = JSON.parse(JSON.stringify(_runReviewFormCase(model, tree, c)));
+      _check(`${name} sameAsMarkdown`, got.sameAsMarkdown === true, 'the YAML and Markdown forms differ');
+      _check(name, _deepEqual(got, c.expect), _jsonMismatch(got, c.expect));
+    } catch (e) {
+      _check(name, false, `threw ${String(e)}`);
+    }
   }
 }
 
@@ -4472,6 +4598,7 @@ function main() {
   testAnnotations(model, tree);
   testTeamAnnotations(model, tree);
   testReviewMerge(model);
+  testReviewForm(model, tree);
   testInlineMarks(model, tree);
   testChangeMarks(model, tree);
   testValueMarkdown(model);
@@ -4527,6 +4654,25 @@ function main() {
   // golden/release_marks/javascript.log and golden/change_write/javascript.log,
   // each byte-equal to its dart.log.
   runChangeMarksTier(_check);
+  // The release tools on document sets (tom_specs_release_cycles.md): each
+  // table of the corpus, and its log golden/<table>/javascript.log, byte-equal
+  // to golden/<table>/dart.log.
+  runReleaseFolderTier(_check);
+  runRoundEndTier(_check);
+  runSectionHistoryTier(_check);
+  runDiffTier(_check);
+  runImpactSetTier(_check);
+  runReleaseReportTier(_check);
+  runChangeSetTier(_check);
+  runThreeWayMergeTier(_check);
+  runTakeInTier(_check);
+  runReplayTier(_check);
+  runSyncCheckTier(_check);
+  runConsolidateTier(_check);
+  runMajorBaselineTier(_check);
+  runClarificationTier(_check);
+  runReleaseViewsTier(_check);
+  runDefectCriteriaTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {
@@ -4540,8 +4686,10 @@ function main() {
   return 0;
 }
 
+// Exported before main runs: the change-write runner reads the strip-merge
+// helpers while main replays its cases.
+module.exports = { main, _stripOptions, _applyCaseEdits };
+
 if (require.main === module) {
   process.exit(main());
 }
-
-module.exports = { main };

@@ -191,6 +191,12 @@ typedef struct {
   /* When a question's team answer was last changed (SOM §11.9.10): the time
    * in `**Answer (<time>):**`; NULL without one and for the other kinds. */
   char *answer_changed_at;
+  /* Whether a mark is a release change mark (SOM §11.9.3): an insert, delete
+   * or substitute mark followed by a change-item token. Its `kind` is then
+   * written `change` in the JSON form. */
+  int release_change;
+  /* A release change mark's change items, as its token names them. */
+  SomStrList change_items;
 } SpecReviewAnnotation;
 
 void spec_review_annotation_free(SpecReviewAnnotation *a);
@@ -270,6 +276,12 @@ typedef struct {
  * with `spec_review_annotation_error_free`. */
 typedef struct {
   char *message; /* owned; NULL while no error was raised */
+  /* When a change writer refused the write (spec_change_marks.h): its
+   * refusal code (static), path and field (owned, may be NULL); `message` is
+   * the refusal's. NULL for every other error. */
+  const char *refusal_code;
+  char *refusal_path;
+  char *refusal_field;
 } SpecReviewAnnotationError;
 
 void spec_review_annotation_error_init(SpecReviewAnnotationError *err);
@@ -360,6 +372,12 @@ typedef struct {
   /* When the mark was last changed (SOM §11.9.10), from its attribution
    * token; NULL without one. */
   char *changed_at;
+  /* Whether the mark is a release change mark (SOM §11.9.3): never decided in
+   * a review. Its JSON form then carries `"kind":"change"` and its
+   * `changeItems`. */
+  int release_change;
+  /* A release change mark's change items, as its token names them. */
+  SomStrList change_items;
 } SpecMarkEntry;
 
 void spec_mark_entry_free(SpecMarkEntry *e);
@@ -410,6 +428,34 @@ typedef struct {
   char *result;   /* the text the decision chose */
 } SpecConflictOutcome;
 
+/* A value a mark operation did not write: the document's embedded binding
+ * refused it (spec_document_embedded_binding); its marks stay undecided.
+ * Strings owned; `code` the SpecEmbeddedError code of the refused write. */
+typedef struct {
+  char *path;
+  char *code;
+  char *message;
+} SpecMarkRefusal;
+
+/* `{path, code, message}`. Owned. */
+char *spec_mark_refusal_to_json(const SpecMarkRefusal *r);
+
+/* A mark a decision left as it is: a release change mark (SOM §11.9.3).
+ * Strings owned; `field` may be NULL. */
+typedef struct {
+  char *id; /* the mark's `M-<n>` id */
+  char *path;
+  char *field;
+  size_t line;
+  SpecMarkKind mark_kind;
+  SomStrList change_items; /* the change items its token names */
+  char *markup;            /* the mark as written, tokens included */
+  char *reason;            /* why it was left: `changeMark` */
+} SpecMarkSkip;
+
+/* `{id, path, field, line, markKind, changeItems, markup, reason}`. Owned. */
+char *spec_mark_skip_to_json(const SpecMarkSkip *s);
+
 /* The report of a mark operation, for the decision log. Initialise with
  * `spec_mark_report_init`, release with `spec_mark_report_free`. */
 typedef struct {
@@ -423,6 +469,13 @@ typedef struct {
   int has_conflicts;
   SpecConflictOutcome *conflicts;
   size_t conflicts_len, conflicts_cap;
+  /* The values a binding refused to write, in document order. */
+  SpecMarkRefusal *refused;
+  size_t refused_len, refused_cap;
+  /* The marks a decision left as they are (release change marks), in
+   * document order. */
+  SpecMarkSkip *skipped;
+  size_t skipped_len, skipped_cap;
 } SpecMarkReport;
 
 void spec_mark_report_init(SpecMarkReport *r);
@@ -529,6 +582,110 @@ void spec_review_format_conflict_block(
     const SpecConflictAlternative *alternatives, size_t alternatives_len,
     SomStrList *out);
 
+/* ---- release change marks (SOM §11.9.3) ------------------------------------
+ */
+
+/* A release change mark of a value. Strings owned. */
+typedef struct {
+  SpecMarkKind kind;
+  char *removed;           /* a deletion's text, a substitution's old text */
+  char *added;             /* an insertion's text, a substitution's new text */
+  SomStrList change_items; /* as its token names them */
+} SpecReleaseChangeMark;
+
+/* `{kind, removed, added, changeItems}`. Owned. */
+char *spec_release_change_mark_to_json(const SpecReleaseChangeMark *m);
+
+typedef struct {
+  SpecReleaseChangeMark *items;
+  size_t len, cap;
+} SpecReleaseChangeMarks;
+
+void spec_release_change_marks_free(SpecReleaseChangeMarks *l);
+
+/* A value written as release change marks (spec_change_mark_text). */
+typedef struct {
+  /* The value as written (the current value when nothing changed or the
+   * write was refused). Owned. */
+  char *text;
+  /* Whether accepting the marks gives exactly the new text and rejecting them
+   * the round original. */
+  int exact;
+  /* Whether the value changed. */
+  int changed;
+  /* The markup of the reviewer's proposal the write would have touched, when
+   * it was refused; NULL otherwise. Owned. */
+  char *refused_mark;
+} SpecChangeMarkedText;
+
+void spec_change_marked_text_free(SpecChangeMarkedText *t);
+/* `{text, exact, changed, refusedMark}`. Owned. */
+char *spec_change_marked_text_to_json(const SpecChangeMarkedText *t);
+
+/* spec_apply_inline_marks_text; `skip_release_changes` makes it a decision
+ * instead, as a review takes it: the release change marks stay as written. */
+char *spec_apply_inline_marks_text_skip(const char *value, int accept,
+                                        int skip_release_changes);
+
+/* Whether `value` holds a release change mark (SOM §11.9.3): an insert,
+ * delete or substitute mark followed by a change-item token `{#…}`. */
+int spec_has_release_change_marks(const char *value);
+
+/* `value` as the release has it so far: every release change mark accepted
+ * (its token removed with it), every review mark left as written. Owned. */
+char *spec_accept_release_changes_text(const char *value);
+
+/* `value` as the release has it so far, read clean: every release change
+ * mark accepted, every review mark rejected. Owned. */
+char *spec_release_clean_text(const char *value);
+
+/* `value` as the round began: every release change mark rejected, every
+ * review mark left as written. Owned. */
+char *spec_reject_release_changes_text(const char *value);
+
+/* The release change marks of `value`, in order (`*out` initialised by the
+ * callee). Marks in code and malformed marks are not read. */
+void spec_release_change_marks_of(const char *value,
+                                  SpecReleaseChangeMarks *out);
+
+/* The conflict blocks of `value` (SOM §11.9.8), in order, each its lines as
+ * written joined by line breaks (`*out` initialised by the callee). */
+void spec_conflict_blocks_of(const char *value, SomStrList *out);
+
+/* `value` without its comment, question and conflict blocks; its inline marks
+ * stay as written (SOM §11.9.5). Owned. */
+char *spec_remove_annotation_blocks_text(const char *value);
+
+/* `value` with its comment, question and conflict blocks replaced, in order,
+ * by those of `blocks_from`; NULL when the two hold a different number of
+ * blocks. Owned. */
+char *spec_replace_annotation_blocks_text(const char *value,
+                                          const char *blocks_from);
+
+/* Why the inside of a change-item token (between `{#` and `}`) does not read
+ * as a comma-separated list of items (`changeTokenMalformed`), owned, or
+ * NULL: it is empty, holds a space, or has an empty item. */
+char *spec_change_token_problem(const char *inside);
+
+/* The change-item token `{#…}` for `items` (SOM §11.9.3). Owned. */
+char *spec_format_change_token(const SomStrList *items);
+
+/* Writes `text` into the value `current` of a release in work as release
+ * change marks (SOM §11.9.3, *Release change marks*), the write path every
+ * writer of a release goes through (SpecChangeWriter): marked against the
+ * round original, every new mark with an attribution token for `author` and
+ * `changed_at` (both may be NULL) and a change-item token naming the items
+ * of the release change marks it overlaps, then `change_items`; review marks
+ * stay separate marks where they are (an edit touching one is refused,
+ * naming it); lines and release change marks the write leaves alone are kept
+ * as written. With `canonical` (a Markdown value) a text that differs from
+ * the release's only in canonical form is no change. Free the result with
+ * spec_change_marked_text_free. */
+SpecChangeMarkedText
+spec_change_mark_text(const char *current, const char *text,
+                      const SomStrList *change_items, const char *author,
+                      const char *changed_at, int canonical);
+
 /* `value` without any comment block, question block or inline mark (every
  * mark accepted). Plain quotes and code stay. Owned result. */
 char *spec_strip_annotations_text(const char *value);
@@ -585,6 +742,9 @@ void spec_paragraph_list_free(SpecParagraphList *l);
  * frees. NULL from the clock falls back to the system clock. */
 typedef char *(*SpecReviewClock)(void *context);
 
+/* The write path of a release in work (spec_change_marks.h). */
+typedef struct SpecChangeWriter SpecChangeWriter;
+
 /* The annotations of a document, and the operations that edit them. */
 typedef struct {
   SpecDocument *doc; /* borrowed */
@@ -603,6 +763,12 @@ typedef struct {
    * value in its canonical form (SOM §11.3, *Markdown inside a value*), so a
    * reformatting is no change mark. */
   const SpecModel *model;
+  /* The write path of a release in work, or NULL (borrowed; it must outlive
+   * the wrapper): set_marked and mark_against write release change marks
+   * through it, and an accepted proposal becomes a release change mark (SOM
+   * §11.9.3) — decide_marks, accept_all_marks and remove_all_annotations
+   * take it. */
+  SpecChangeWriter *change_writer;
 } SpecReviewAnnotations;
 
 /* Wraps `doc`, with the system clock. */
@@ -753,6 +919,14 @@ void spec_review_annotations_accept_all_marks(const SpecReviewAnnotations *r,
                                               const char *path,
                                               SpecMarkReport *out);
 
+/* spec_review_annotations_accept_all_marks, answering a refusal of the
+ * change writer (`change_writer` set: every accepted change proposal becomes
+ * a release change mark, as decide_marks writes it). 0 with `*err` when it
+ * refused; the marks decided before the refusal stay decided. */
+int spec_review_annotations_accept_all_marks_checked(
+    const SpecReviewAnnotations *r, const char *path, SpecMarkReport *out,
+    SpecReviewAnnotationError *err);
+
 /* Rejects every inline mark under `path` (NULL: the whole document), except
  * change comments, which stay (SOM §11.9.3). */
 void spec_review_annotations_reject_all_marks(const SpecReviewAnnotations *r,
@@ -874,8 +1048,12 @@ void spec_review_pieces_free(SpecReviewPieces *p);
  * offsets into the value. */
 typedef struct {
   size_t start;
-  size_t end;      /* after the attribution token when there is one */
+  size_t end;      /* after its tokens when it has any */
   size_t body_end; /* right after the mark itself */
+  /* Right after the attribution token (body_end without one). */
+  size_t attribution_end;
+  int release_change;      /* a release change mark (§11.9.3) */
+  SomStrList change_items; /* its change items */
   SpecMarkKind kind;
   char *markup; /* the mark as written, its token included */
   SomStrList authors;

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- `:som-generate`: the packaging hook also rewrites a runtime README's
+  `Version **X.Y.Z**` statement to the version its manifest declares
+  (`alignReadmeVersionContent`), so the README cannot name an older version.
+- `:spec-dep-update`: the tracking flow's statuses only (an entry state
+  mapped: `agreed` is `accepted`, `available` is `delivered`); a shared
+  dependency group's flow derived from every entry its members serve; a
+  member the provider added placed under its own entry by its `source`,
+  `filed_by.todo` or links, and given that entry's `source`; only an
+  unattributable member is a `memberAdded` proposal (with its `group`). The
+  todo snapshot reads `filed_by` and `dependencies`. The plan schema
+  `dependency-update-plan` 1.0 names the tracking statuses of `update` and a
+  proposal's `group` (both within 1.0: an older reader ignores `group`).
+
+## 0.51.0
+
 ### Removed
 
 - `test/scc45_resolution_guard_test.dart`, the repository's frozen-lock
@@ -19,6 +34,11 @@
 ### Changed
 
 - On `tom_aibuild_base: ^0.61.0`.
+- On the model 1.31.1: a release's dependency changes name the
+  dependency-change schema 1.4 (the todo id pattern without a regex lookahead);
+  the bundled schemas carry `todo` and `dependency-change` 1.4, and the parity
+  register narrows the embedded, PRM and change-mark gaps to the runtimes that
+  still lack them (tom_specs 14_rcy2a, 14_rcy2).
 
 ## 0.50.0
 

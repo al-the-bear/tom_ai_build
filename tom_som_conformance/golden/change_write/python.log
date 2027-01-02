@@ -290,7 +290,30 @@ CASE	44	adopt	adopt: an embedded value changed by an operation
 DIFF	changes|SBP/tasks	-	CHI-ITEM-7
 DIFF	content|SBP/tasks/content	- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15	- id: T-1\n  title: Export audit\n  description: Write the {~~ export to the audit log. ~> export. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15
 DIFFS	2
-CASE	45	renameId	renameId: the renamed item keeps its ids and gets the items; the values naming it are marked
+CASE	45	stripMerge	stripMerge: in a release in work the merged values are release change marks; the section gets the items
+exitCode	0
+report	["MERGED SBP/SCOPE — 0 pieces put back","MERGED SBP/requirements/FRE-REQU-LST-1/content / description — 0 pieces put back"]
+DIFF	changes|SBP/SCOPE	-	CHI-ITEM-3
+DIFF	changes|SBP/requirements/FRE-REQU-LST-1	CHI-ITEM-1	CHI-ITEM-1,CHI-ITEM-3
+DIFF	content|SBP/SCOPE	The release covers the export.\n\nSessions expire after 30 minutes of inactivity.	The release covers the export.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/content|description	A tenant administrator exports the tenant.	A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} tenant.
+DIFFS	4
+CASE	46	stripMerge	stripMerge: a second item on a value changed before; the items of its marks are kept
+exitCode	0
+report	["MERGED SBP/SCOPE — 6 pieces put back"]
+DIFF	changes|SBP/SCOPE	-	CHI-ITEM-7
+DIFF	content|SBP/SCOPE	The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.	The release covers the {~~ export. ~> export, the import and the purge. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-1,CHI-ITEM-7}\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.
+DIFFS	2
+CASE	47	stripMerge	stripMerge: the initial development merges plainly
+exitCode	0
+report	["MERGED SBP/SCOPE — 0 pieces put back"]
+DIFF	content|SBP/SCOPE	The release covers the export.\n\nSessions expire after 30 minutes of inactivity.	The release covers the export.\n\nSessions expire after 15 minutes of inactivity.
+DIFFS	1
+CASE	48	stripMerge	stripMerge: a write with an invalid change item is refused, nothing written
+exitCode	1
+report	["MERGED SBP/SCOPE — 0 pieces put back","CONFLICT (document) — the change items of the write are not a list of change items: item 1 (\"CI-3\") is neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n>"]
+DIFFS	0
+CASE	49	renameId	renameId: the renamed item keeps its ids and gets the items; the values naming it are marked
 changes	[{"document":"change_marks.sbp.tomspecs.yaml","path":"SBP/requirements/FRE-REQU-LST-2","kind":"sectionId","old":"FRE-REQU-2","new":"FRE-REQU-EXPIRY"},{"document":"release.prm.tomspecs.yaml","path":"PRM/CHI-ITEM-LST-2/content","field":"requirements","kind":"value","old":"FRE-REQU-2","new":"FRE-REQU-EXPIRY"}]
 DIFF	change_marks.sbp.tomspecs.yaml	changes|SBP/requirements/FRE-REQU-LST-2	CHI-ITEM-2	CHI-ITEM-2,CHI-ITEM-7
 DIFF	change_marks.sbp.tomspecs.yaml	lists|SBP/requirements/FRE-REQU-LST	SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-2	SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-EXPIRY

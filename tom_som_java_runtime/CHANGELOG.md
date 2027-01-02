@@ -2,6 +2,68 @@
 
 ## Unreleased
 
+- The bundled schemas gain `todo` 1.4 and `dependency-change` 1.4 (the todo
+  id pattern written without a regex lookahead), and the model names
+  dependency-change 1.4 for a release's dependency changes (tom_specs
+  14_rcy2a). The bundle is written by
+  `tom_som_conformance/tool/bundle_embedded_schemas.dart`.
+
+## 1.31.1
+
+- Embedded sections, the SOM side (SOM §11.3 rule 7, SOM §12.3 rule 8), as
+  the Dart and TypeScript runtimes have it: `SpecEmbedded.embedded` /
+  `setEmbedded` / `embeddedEntry` (also `SpecDocument` methods) read, write
+  canonically and address an embedded member (the content node is the YAML
+  list or mapping itself); `writeEmbeddedYaml` / `embeddedYamlLines` write a
+  value canonically (keys in the schema's order, block style, quoting only
+  where YAML needs it); `SpecEmbeddedBinding` (`SpecDocument.embeddedBinding()`,
+  set by `fromYaml` when the tree holds an embedded member) checks every
+  write of an embedded member or refuses it (`SpecEmbeddedException`);
+  `embeddedCanonicalText` keeps a carried-over value canonical (rename,
+  strip, merges). The YAML codec writes and reads the member as YAML
+  structure (`SpecDocumentYaml.encode` / `decode` take a
+  `SpecSchemaResolver`), the Markdown codec as its section's one fenced
+  `yaml` block. `SpecValidator.validateDocument(model, doc, schemas)` checks
+  the embedded members as phase 11 against the schema found by `$id` and
+  version (`SpecValidationError.line`, `isWarning()` for `embeddedComments`;
+  the seven `EMBEDDED_*` codes).
+- The published `change-report`, `dependency-change` and `todo` schemas are
+  bundled (`SpecBundledSchemas.SCHEMAS`), resolved after the override
+  folders: `SpecSchemaResolver` uses them by default (an empty map passes
+  none).
+- The heading change ids of a release (SOM §11.2 `changes`):
+  `SpecDocument.changes` / `setChanges` / `changesPaths`, the Markdown
+  heading key `changes="…"`, the YAML list `changes:`, and `changesMalformed`
+  in `validateDocument`.
+- The release document `PRM` and its checks (`tom_specs_model_rules.md`
+  §2.7): `SpecChangeItems` and `SpecChangeItemRef`, `SpecRelease.read` with
+  its views, and `SpecReleaseChecks` (`releaseChecks`, `releaseLineFindings`,
+  `releaseRegistryIds`; `SpecReleaseFinding`).
+- Release change marks (SOM §11.9.3, §11.9.5): the change-item token
+  `{#CHI-ITEM-3}` after an insert, delete or substitute mark and its
+  attribution token is read, listed (`releaseChange`, `changeItems`),
+  validated (`changeTokenWithoutMark`, `changeTokenMalformed`,
+  `changeItemInvalid`) and never decided in a review (`SpecMarkSkip` in
+  `SpecMarkReport.skipped`, an explicit decision refused); `changeMarkText`,
+  `acceptReleaseChangesText`, `rejectReleaseChangesText`, `releaseCleanText`,
+  `hasReleaseChangeMarks`, `formatChangeToken`, `changeTokenProblem`. The
+  write path `SpecChangeWriter` (`SpecChangeContext`,
+  `SpecChangeMarks.specChangeMode` / `specReleaseOfPrm`, `SpecChangeRefusal`)
+  is taken by `SpecEditor` (`forModel(doc, model, schemas, changes)`, now
+  with `moveListItem`), `SpecReviewAnnotations` (the `changeWriter`
+  constructor: `setMarked`, `markAgainst`, and an accepted proposal in
+  `decideMarks`, `acceptAllMarks` and `removeAllAnnotations` written as a
+  release change mark), `deriveFields`, `backfill`, `prefill`, `renameId` and
+  `SpecStripMerge.merge` (their options' `changes`). A document holding
+  release change marks validates in phases 1–10 as the release has it.
+- `SpecRenameChange.toJson` writes `field` right after `path`, as the Dart
+  reference does.
+- The conformance runner replays every case of `embedded_cases.json`,
+  `release_check_cases.json`, `release_mark_cases.json` and
+  `change_write_cases.json` (`EmbeddedCaseRunner`, `ReleaseCaseRunner`,
+  `ChangeMarkCaseRunner`); their logs `golden/<area>/java.log` (`embedded`,
+  `release`, `release_marks`, `change_write`) are byte-equal to `dart.log`.
+
 - A set rendition's pair note for an element the other document lacks reads
   `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The document set's `crossReferenceDangling`, as the Dart runtime has it: a
@@ -23,12 +85,9 @@
   node lines by JSON Pointer and the first comment line, read by a
   dependency-free YAML 1.2 reader), `SpecEmbeddedBlock`, `SpecEmbeddedCheck`,
   `SpecSchemaResolver` (override folders, a base folder, `file:` URIs, `$id`
-  lookup; no bundled copies by default) and `SpecJsonSchemaChecker` (the
+  lookup) and `SpecJsonSchemaChecker` (the
   reference's keyword set, error order and messages). The validator takes a
-  resolver: `new DocSpecsValidator(schema, schemas)`. The conformance runner
-  replays the DocSpecs side of `embedded_cases.json`; the cases needing the
-  reference's bundled schema copies and those of the SOM embedded API are
-  skipped with their reason.
+  resolver: `new DocSpecsValidator(schema, schemas)`.
 
 ## 1.27.0
 

@@ -17,6 +17,7 @@ this guide cites it and never restates it. The typed half is
 - [Core Components](#core-components)
 - [Driving a document by path](#driving-a-document-by-path)
   - [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
+  - [Release tools over document sets](#release-tools-over-document-sets)
 - [The model as data](#the-model-as-data)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
@@ -124,6 +125,39 @@ member is bound (`embedded_binding`): every later `set_content` of such a
 member is written canonically or refused with a `SpecEmbeddedException`. The
 heading change ids of a release (SOM §11.2 `changes`) are a store of their
 own: `changes(path)`, `set_changes(path, items)` and `changes_paths`.
+
+### Release tools over document sets
+
+The release tools of `tom_specs_release_cycles.md` work on document sets the
+caller gives them — a mapping of file name to `SpecDocument`, the files of
+one root fragments of one document. Git and the file layout stay with the
+`tomspecs` commands. The semantic diff compares two sets by document path:
+
+```python
+from tom_som_runtime import spec_diff, spec_diff_markdown
+
+diff = spec_diff(
+    model,
+    from_={"sbp.tomspecs.yaml": base},
+    to={"sbp.tomspecs.yaml": release},
+    from_label="1.0.0",
+    to_label="1.1.0",
+)
+print(diff.counts)
+# {'added': 0, 'removed': 0, 'moved': 0, 'changed': 1, 'total': 1}
+print(spec_diff_markdown(diff))
+```
+
+The others follow the same pattern: `compare_spec_versions` (one document's
+two versions value by value), `merge_three_way` and `split_into_fragments`,
+`round_end` and `base_to_release_report`, `section_history`,
+`release_report`, `take_in`, `create_release_folder`, `impact_set`,
+`apply_change_set_ops`, `replay` and `owe_replay`, `sync_check`,
+`consolidate`, `major_baseline` and the clarification merge
+(`clarification_worklist`, `check_clarifications`), `release_view`,
+`release_notes`, `spec_trace` and `spec_criteria`. A refusal is an exception
+carrying a `code` (`SpecDiffRefusal`, `SpecRoundEndRefusal`,
+`SpecTakeInRefusal`, ...); every result has a `to_json` form.
 
 ## The model as data
 

@@ -149,7 +149,7 @@ public final class SpecDocumentStrip {
         provisional.put(entryKey(e.getKey(), i), next++);
       }
     }
-    apply(copy, refs, plans, provisional);
+    apply(model, copy, refs, plans, provisional);
     List<SpecStripKept> kept = new ArrayList<>();
     Map<String, String> base =
         model == null ? new LinkedHashMap<>() : tierFindings(model, schema, rootType, document);
@@ -216,7 +216,7 @@ public final class SpecDocumentStrip {
     for (int k = 0; k < entries.size(); k++) {
       numbers.put(entryKey(entries.get(k)[0], entries.get(k)[1]), k + 1);
     }
-    apply(copy, refs, plans, numbers);
+    apply(model, copy, refs, plans, numbers);
 
     List<SpecStrippedValue> values = new ArrayList<>();
     List<SpecAppendixEntry> appendix = new ArrayList<>();
@@ -296,17 +296,32 @@ public final class SpecDocumentStrip {
   }
 
   private static void apply(
+      SpecModel model,
       SpecDocument copy,
       List<SpecStripValueRef> refs,
       Map<Integer, Plan> plans,
       Map<Long, Integer> numbers) {
     for (Map.Entry<Integer, Plan> e : plans.entrySet()) {
       int index = e.getKey();
-      refs.get(index)
-          .write(
-              copy,
-              e.getValue().finish(i -> numbers.getOrDefault(entryKey(index, i), 0)).text);
+      write(
+          model,
+          refs.get(index),
+          copy,
+          e.getValue().finish(i -> numbers.getOrDefault(entryKey(index, i), 0)).text);
     }
+  }
+
+  /**
+   * Writes a stripped {@code text} at {@code ref} of {@code copy}; an embedded
+   * member's YAML is kept canonical while it reads (SOM §11.3 rule 7, given
+   * {@code model}).
+   */
+  private static void write(SpecModel model, SpecStripValueRef ref, SpecDocument copy, String text) {
+    String canonical =
+        model == null || ref.field != null || ref.headline
+            ? null
+            : SpecEmbedded.embeddedCanonicalText(model, ref.path, text);
+    ref.write(copy, canonical != null ? canonical : text);
   }
 
   /** Every value place of {@code doc}: headlines, content, then form fields, each sorted. */
@@ -414,7 +429,7 @@ public final class SpecDocumentStrip {
             ref.write(copy, ref.read(document));
           } else {
             plans.put(index, keeping);
-            ref.write(copy, text);
+            write(model, ref, copy, text);
           }
           changed = true;
         }
@@ -882,7 +897,7 @@ public final class SpecDocumentStrip {
 
     private void marks() {
       for (MarkAt m : findMarks(t)) {
-        if (allDeleted(m.start, m.end)) {
+        if (allDeleted(m.start, m.tokenEnd)) {
           marksDropped++;
           continue;
         }
@@ -911,11 +926,11 @@ public final class SpecDocumentStrip {
       if (s > 0 && space(t.charAt(s - 1)) && del[s - 1] == null) {
         del[s - 1] = "mark";
       } else if ((s == 0 || t.charAt(s - 1) == '\n')
-          && m.end < t.length()
-          && space(t.charAt(m.end))) {
-        del[m.end] = "mark";
+          && m.tokenEnd < t.length()
+          && space(t.charAt(m.tokenEnd))) {
+        del[m.tokenEnd] = "mark";
       }
-      mark(m.start, m.end, "mark");
+      mark(m.start, m.tokenEnd, "mark");
     }
 
     private void convert(MarkAt m, String delimiter, int s, int e) {
@@ -1366,7 +1381,14 @@ public final class SpecDocumentStrip {
     final int bodyEnd;
     final int sep;
 
-    MarkAt(int start, int end, int bodyStart, int bodyEnd, int sep) {
+    /**
+     * The end of the mark with a release change mark's tokens (SOM §11.9.3); {@link #end} for
+     * every other mark.
+     */
+    final int tokenEnd;
+
+    MarkAt(int start, int end, int bodyStart, int bodyEnd, int sep, int tokenEnd) {
+      this.tokenEnd = tokenEnd;
       this.start = start;
       this.end = end;
       this.bodyStart = bodyStart;
@@ -1453,9 +1475,35 @@ public final class SpecDocumentStrip {
           continue;
         }
       }
-      out.add(new MarkAt(i, close + 3, i + 3, close, sep));
-      i = close + 3;
+      // A release change mark's tokens go with it (SOM §11.9.3); a review mark's attribution token
+      // alone is left as before.
+      int tokenEnd = close + 3;
+      if (opener.equals("{++") || opener.equals("{--") || opener.equals("{~~")) {
+        int attributed = tokenAt(t, close + 3, '@');
+        int changed = tokenAt(t, attributed, '#');
+        if (changed > attributed) {
+          tokenEnd = changed;
+        }
+      }
+      out.add(new MarkAt(i, close + 3, i + 3, close, sep, tokenEnd));
+      i = tokenEnd;
     }
     return out;
+  }
+
+  /**
+   * The end of the token <code>{&lt;sigil&gt;…}</code> at {@code at} in {@code t}, closed on its
+   * line, or {@code at} when none stands there.
+   */
+  private static int tokenAt(String t, int at, char sigil) {
+    if (!t.startsWith("{" + sigil, at)) {
+      return at;
+    }
+    int close = t.indexOf('}', at + 2);
+    int lineEnd = t.indexOf('\n', at);
+    if (close < 0 || (lineEnd >= 0 && close > lineEnd)) {
+      return at;
+    }
+    return close + 1;
   }
 }

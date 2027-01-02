@@ -24,6 +24,9 @@ pub enum SpecPrefillErrorCode {
     NoBlueprint,
     /// The root names no root of the model, or the Blueprint's own.
     UnknownRoot,
+    /// The write path of a release in work refused the write
+    /// ([`SpecPrefillOptions::changes`]).
+    ChangeRefused,
 }
 
 impl SpecPrefillErrorCode {
@@ -33,6 +36,7 @@ impl SpecPrefillErrorCode {
         match self {
             SpecPrefillErrorCode::NoBlueprint => "noBlueprint",
             SpecPrefillErrorCode::UnknownRoot => "unknownRoot",
+            SpecPrefillErrorCode::ChangeRefused => "changeRefused",
         }
     }
 }
@@ -117,6 +121,14 @@ pub struct SpecPrefillOptions {
     /// The date (`YYYY-MM-DD`) the ids of rows the derivation adds carry; `""`
     /// for today.
     pub date: String,
+    /// A release in work (SOM §11.9.3, *Release change marks*), or `None`:
+    /// the run works on the release's view of the set, and what it writes
+    /// into an existing document is written as release change marks of the
+    /// context's items
+    /// ([`SpecChangeWriter::adopt`](crate::SpecChangeWriter::adopt)); a
+    /// document it creates is written plain, its root getting the items in
+    /// its heading change ids.
+    pub changes: Option<crate::spec_change_marks::SpecChangeContext>,
 }
 
 /// Fills the pairs of `root_type` (a root's type name or section id) that
@@ -137,6 +149,9 @@ pub fn prefill(
     root_type: &str,
     options: &SpecPrefillOptions,
 ) -> Result<SpecPrefillResult, SpecPrefillError> {
+    if let Some(context) = &options.changes {
+        return prefill_in_release(set, root_type, options, context);
+    }
     let scope = pair_scope(options.pairs.as_deref());
     let bp_root = set.blueprint_root.clone();
     let bp_name = match set.name_of(&bp_root) {
@@ -266,6 +281,59 @@ pub fn prefill(
         derived,
         findings,
     })
+}
+
+/// [`prefill`] with [`SpecPrefillOptions::changes`]: the run works on the
+/// release's view of the set, and what it writes is adopted through the
+/// release write path.
+fn prefill_in_release(
+    set: &mut SpecDocumentSet<'_>,
+    root_type: &str,
+    options: &SpecPrefillOptions,
+    context: &crate::spec_change_marks::SpecChangeContext,
+) -> Result<SpecPrefillResult, SpecPrefillError> {
+    let refused = |message: String| SpecPrefillError {
+        code: SpecPrefillErrorCode::ChangeRefused,
+        message,
+    };
+    let model = set.model;
+    let mut views =
+        crate::spec_change_marks::spec_release_views_of(set).map_err(|e| refused(e.message))?;
+    let plain = SpecPrefillOptions {
+        changes: None,
+        ..options.clone()
+    };
+    let mut r = prefill(&mut views.views, root_type, &plain)?;
+    let mut writer =
+        crate::spec_change_marks::SpecChangeWriter::new(context.clone(), Some(model), None, None)
+            .map_err(|e| refused(e.to_string()))?;
+    if r.created {
+        let mut created = SpecDocument::new();
+        writer
+            .adopt(
+                &mut created,
+                &r.document,
+                &SpecDocument::new(),
+                &std::collections::HashMap::new(),
+            )
+            .map_err(|e| refused(e.to_string()))?;
+        set.put(&r.name, created).map_err(|e| refused(e.message))?;
+    } else {
+        let before = views.before(&r.name).cloned().unwrap_or_default();
+        let renamed = r.derived.renamed.clone();
+        let Some(target) = set.get_mut(&r.name) else {
+            return Ok(r);
+        };
+        writer
+            .adopt(target, &r.document, &before, &renamed)
+            .map_err(|e| refused(e.to_string()))?;
+    }
+    let target = set.get(&r.name).cloned().unwrap_or_default();
+    r.findings = validate_document(model, &target);
+    let mut out = SpecDocument::new();
+    out.load_json(&target.to_json());
+    r.document = out;
+    Ok(r)
 }
 
 /// The concrete detail anchor of `pattern` in `doc` for a Blueprint anchor

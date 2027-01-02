@@ -1,6 +1,45 @@
 # Changelog
 
-## 1.32.0
+## Unreleased
+
+- The release tools on document sets (`tom_specs_release_cycles.md`), as the
+  Dart and TypeScript runtimes have them (tom_specs 14_rcy3): the semantic
+  diff (`release/spec_diff.js`, `specDiff`, `specDiffMarkdown`) and the
+  version comparison (`release/spec_version_compare.js`,
+  `compareSpecVersions`); the three-way merge on the review merge's engine
+  (`release/spec_three_way_merge.js`, `mergeThreeWay`,
+  `splitIntoFragments`); the round end and its change report
+  (`release/spec_round_end.js`, `roundEnd`, `baseToReleaseReport`, the
+  planning writes `SpecPlanningWrite` read by `release/spec_dep_update.js`'s
+  `specPlanningWrites`); a section's history
+  (`release/spec_section_history.js`); the take-in
+  (`release/spec_take_in.js`); the release folder, the impact set, the
+  release report and the change set (`release/spec_release_folder.js`,
+  `spec_impact_set.js`, `spec_release_report.js`, `spec_change_set.js`); the
+  replay (`release/spec_replay.js`); the cross-product check
+  (`release/spec_sync_check.js`); the consolidation
+  (`release/spec_consolidate.js`); the history reset at a major and the
+  clarification merge (`release/spec_major_baseline.js`); release views,
+  notes and traces (`release/spec_release_views.js`); the defect tools'
+  document side (`release/spec_defect_tools.js`). The package root also
+  exports `SpecReleaseChangeMark`, `releaseChangeMarksOf` and
+  `conflictBlocksOf`.
+- The conformance runner replays every case of `diff_cases.json`,
+  `three_way_merge_cases.json`, `round_end_cases.json`,
+  `section_history_cases.json`, `take_in_cases.json`,
+  `release_folder_cases.json`, `impact_set_cases.json`,
+  `release_report_cases.json`, `change_set_cases.json`, `replay_cases.json`,
+  `sync_check_cases.json`, `consolidate_cases.json`,
+  `major_baseline_cases.json`, `clarification_cases.json`,
+  `release_views_cases.json` and `defect_criteria_cases.json`; their logs
+  `golden/<table>/javascript.log` are byte-equal to `dart.log`.
+- The bundled schemas gain `todo` 1.4 and `dependency-change` 1.4 (the todo
+  id pattern written without a regex lookahead), and the model names
+  dependency-change 1.4 for a release's dependency changes (tom_specs
+  14_rcy2a). The bundle is written by
+  `tom_som_conformance/tool/bundle_embedded_schemas.dart`.
+
+## 1.31.1
 
 - Embedded sections, the SOM side (SOM §11.3 rule 7, SOM §12.3 rule 8), as
   the Dart and TypeScript runtimes have it: `SpecDocument.embedded` /

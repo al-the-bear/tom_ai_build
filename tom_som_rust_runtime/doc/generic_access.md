@@ -17,6 +17,8 @@ this guide cites it and never restates it. The typed half is
 - [Core Components](#core-components)
 - [Driving a document by path](#driving-a-document-by-path)
 - [The model as data](#the-model-as-data)
+- [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
+- [Release tools](#release-tools)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -178,6 +180,179 @@ if report.clean() {
 let derived = som::derive_fields(&model, &mut doc, &som::SpecDeriveOptions::default());
 println!("{} places written", derived.changes.len());
 ```
+
+## Embedded members and heading change ids
+
+Two stores of `SpecDocument` hold more than a string.
+
+An **embedded member** (SOM §11.3 rule 7) is a value whose model field is
+annotated `@ContentType('Embedded', …)` — the release document's dependency
+changes, `DEPCH`, are one. It is stored as its canonical YAML text and read as
+the JSON data model (`Json`: objects keep their key order):
+
+| Call | Does |
+| --- | --- |
+| `spec_embedded(&doc, path)` / `doc.embedded(path)` | The member's value, `None` when it holds none; a `SpecEmbeddedException` when the stored text does not read |
+| `spec_set_embedded(&mut doc, path, &value, &model, schemas)` / `doc.set_embedded(...)` | Writes the value canonically: keys in the schema's order (`SpecSchemaView`), strings quoted as the writing rules say; refused with a `SpecEmbeddedException` (`code`, `path`, `findings`) when the value does not pass |
+| `spec_embedded_entry(&doc, path, "DEP-3", &model)` / `doc.embedded_entry(...)` | One list entry by its item key (`DEPCH#DEP-3`, `spec_embedded_section_id`) |
+| `doc.embedded_binding()` | The `SpecEmbeddedBinding` of a document read from YAML holding embedded members: every `set_content` of such a member is made canonical or not written; `try_set_content` answers the `SpecEmbeddedException` |
+
+`SpecEditor::set_embedded_value(path, &value)` writes one through the editor,
+checked against its schema (`schemas`: the bundled copies by default).
+`validate_document_with_schemas(&model, &doc, schemas)` checks every embedded
+member as phase 11, each finding with its `line` inside the YAML.
+
+The **heading change ids** of a release (SOM §11.2 `changes`) are the change
+items a section's heading collects, `CHI-ITEM-<n>` or
+`<version>:CHI-ITEM-<n>`:
+
+```rust
+doc.set_changes("SBP/SCOPE", &["CHI-ITEM-3".to_string()]);
+let ids: Option<Vec<String>> = doc.changes("SBP/SCOPE");
+for p in doc.changes_paths() { /* ... */ }
+```
+
+They are written as `changes="CHI-ITEM-3"` in the Markdown heading and as the
+list `changes:` after `units` in YAML; `changes_problem` says why a list is
+malformed (`changesMalformed`). A release in work writes them through
+`SpecChangeWriter` (the README, *Writing in a release*); `SpecEditor` takes one
+in `changes`.
+
+## Release tools
+
+The document-level release tools (`tom_specs_release_cycles.md`) work on the
+documents and data given to them: reading release folders, files and git
+versions, and writing the results, stays in the `tomspecs` commands. Large
+documents are processed per document and per section.
+
+### Comparing versions and the semantic diff
+
+| Call | Does |
+| --- | --- |
+| `compare_spec_versions(&from, &to, Some(&model), view, schemas)` | Two versions of one document compared value by value (`SpecVersionComparison`: `changes`, `renamed`): content values, form fields by name, headlines, `codeSpec`, `units`, list items matched by section id (`item`, `itemId`, `order`), embedded values as data by item key (`SpecEmbeddedChange`). `SpecCompareView::Release` reads each text with the release change marks accepted and the review state removed; `Raw` as written |
+| `spec_compare_view_text`, `spec_round_original_text` | A value as a view reads it; a value as the round began (every mark rejected) |
+| `diff_embedded_values`, `embedded_values_equal` | Two embedded values compared as data |
+| `spec_list_item_section_id`, `spec_list_of_item` | A list item's stored or positional id; the list of an item path |
+| `spec_diff(&model, from, to, &SpecDiffOptions)` | The semantic diff of two document sets (each a list of file name and document, fragments assembled first): per document `added`, `removed`, `moved` (also to another list by the stored section id), `changed`, with old and new value, the word diff of a text and the section's heading change ids (`SpecDiff`, `SpecDiffDocument`, `SpecDiffChange`); `marks` `accept` / `reject` / `keep`, `path` a subtree; refused with `SpecDiffRefusal` (`fromDocuments`, `toDocuments`) |
+| `spec_diff_markdown(&diff)` | The diff as a Markdown report |
+
+```rust
+let diff = spec_diff(&model, before, after, &SpecDiffOptions {
+    marks: SpecDiffMarks::Accept,
+    schemas: Some(&schemas),
+    ..SpecDiffOptions::default()
+})?;
+println!("{}", spec_diff_markdown(&diff));
+```
+
+### Round end, section history and the release report
+
+| Function / type | What it does |
+| --- | --- |
+| `round_end(model, &prm, from, to, &SpecRoundEndOptions)` | Ends a review round: `SpecRoundEnd` — `changes` (`SpecRoundChange`: document, `SpecVersionChange`, `chain`, `change_items`, `unattributed`, `embedded_section`, `planning`), `sections` (`SpecRoundSection`: number, path, chain, `start` / `now` parts), `planning_writes` (`SpecPlanningWrite`), `data` (the embedded value), `report` (the `change-report/1.0` Markdown), `cleaned` / `removed` (`SpecRemovedMarks`: every release change mark removed, reviewers' proposals kept); refused with `SpecRoundEndRefusal` / `SpecRoundEndRefusalCode` |
+| `spec_round_end_release(model, &prm)` | The release a round ends in: read and in work |
+| `base_to_release_report(...)` | The base-to-release report, changes attributed by heading change ids |
+| `spec_section_chain(model, &doc, section)` | A section's section-id chain as a round report names it |
+| `spec_planning_writes(def, &changes)` | The dependency update's planning writes among an embedded value's changes, by index |
+| `SpecChangeReport::read(markdown, name, schemas)` | A change report read back: `data`, `sections` (`SpecChangeReportSection`) |
+| `section_history(reports, section, chain, document)` | `SpecSectionHistory`: the rounds (`SpecSectionRound`) and the history document; refused with `SpecSectionHistoryRefusal` |
+| `release_report(model, &rounds, base, release, &SpecReleaseReportOptions)` | `SpecReleaseReport`: round files, the base-to-release report, the diff, `escaped` (`SpecEscapedChange`), the artefact parts (`SpecReleaseArtefactPart`), the index; `SpecReleaseReportError` |
+
+### A release folder, its change set and a major's consolidation
+
+```rust
+let request = SpecReleaseFolderRequest {
+    product: "tom_uam",
+    version: "1.2.0",
+    kind: "minor",
+    date: Some("2027-03-01"),
+    ..Default::default()
+};
+let base = SpecReleaseFolderBase { documents, prm_name, prm };
+match create_release_folder(&model, &request, Some(&base), &releases, None) {
+    Ok(folder) => { /* folder.prm, folder.documents, folder.to_json() */ }
+    Err(refusal) => { /* refusal.code, refusal.to_json() */ }
+}
+```
+
+- **`create_release_folder`**: the checks run in the order of
+  `SpecReleaseFolderRefusalCode`; the first that fails refuses. The new `PRM`
+  is `planned`, its line `<major>.x` unless given; the base's documents lose
+  their heading change ids; its dependency changes not finished
+  (`SPEC_FINISHED_DEPENDENCY_CHANGE_STATUSES`) and synchronization points not
+  reached (`SPEC_OPEN_SYNC_POINT_STATES`) are carried with their ids. With a
+  date, the first revision entry (author `SPEC_RELEASE_FOLDER_AUTHOR` unless
+  named).
+- **`compare_release_versions(a, b)`** and **`release_version_bump(base,
+  version)`** (`major`, `minor`, `patch` or `None`).
+- **`apply_change_set_ops(&model, &prm, &ops, blueprint)`**: every operation
+  (`SpecChangeSetOp`) checked against the change set as the ones before it
+  left it; one refused, none written, every refusal answered
+  (`SpecChangeSetOpResult`, `SpecChangeSetRefusalCode`).
+- **`consolidate(&[(&release, &set)])`**: per feature, requirement, stage and
+  change item, what a major's releases delivered and what not, the newest
+  release's open dependency changes, and the findings
+  (`SpecConsolidationFindingCode`); `release_minor_line`, and the registries
+  `release_registry_ids` reads by.
+
+### The impact set, the major baseline and the criteria
+
+```rust
+let verdicts = SpecImpactVerdicts::read(&verdicts_yaml)?;
+let tests = read_impact_tests_map(&tests_yaml)?;
+let set = impact_set(&walk, &verdicts, &catalog, &SpecImpactSetInputs {
+    extracts: Some(&extracts),
+    backlinks: Some(&backlinks_json),
+    tests: Some(&tests),
+    product: Some("tom_uam".into()),
+    version: Some("1.2.0".into()),
+});
+let md = impact_evaluation_markdown(&verdicts, &set, Some("tom_uam"), Some("1.2.0"));
+```
+
+- **`impact_set`**: findings (`SpecImpactFindingCode`) and no set, or the
+  set: `written`, `reliedOn`, the CodeSpecs areas with their IR documents
+  (`code_specs_ir_document`), `tests`, `code`, `byChangeItem`, the size
+  measure `measure`.
+- **`major_baseline(&model, &documents, &SpecMajorBaselineInputs)`**: the
+  baseline entry (`baseline_entry_id`) in each document's revision list
+  (`revision_list_path`), the previous major's entries dropped once each is
+  reachable at its tag (`SpecMajorBaseline`, `SpecBaselineStatus`); refused
+  with `SpecMajorBaselineRefusal` / `SpecMajorBaselineRefusalCode`;
+  `release_major_of`, `spec_item_id_of`.
+- **The clarification merge**: `clarification_worklist`,
+  `check_clarifications` (`SpecClarificationOutcome`,
+  `SpecClarificationFindingCode`), `test_mappings_of_backlinks`.
+- **`spec_criteria(&documents)`**: every criterion and example of a document
+  set (`SpecCriterion`), from the lists `CRITERION_LISTS` names.
+
+### Replays
+
+| Call | Does |
+| --- | --- |
+| `replay(&model, &items, &onto, &SpecReplayRequest, &releases, schemas)` | A released release of another line set up as a new patch release on the released release `onto`: the release folder created from it, one change item per replayed item (`replaces: <version>:<item>`, status `proposed`), the version in the `PRM`'s `replays` (`SpecReplayResult`, `SpecReplayedItem`); `SpecReplayError` holds the replay's refusal (`SpecReplayRefusalCode`) or the release folder's |
+| `owe_replay(&model, &release, &items, date)` | The debt recorded in a release in work's `owedReplays` (`SpecOweReplayResult`; `already_owed` when it was) |
+| `owed_replay_states(&release, &product)` | Each owed replay with the release documents that settled it (`SpecOwedReplayState`) |
+
+### Shared sections across products
+
+| Call | Does |
+| --- | --- |
+| `shared_sections_of(&set)` | The register entries (`SpecSharedSection`) |
+| `sync_check(&ours, partner, partner_product, &agreed, only)` | One `SpecSyncSectionResult` per shared section (verdict `SpecSyncVerdict`, reason, `entries`, the heading change items of both sides); `SpecSyncResult::clean()`, `counts()`, `to_json()` |
+| `resolve_shared_section(&set, Some(path))` | The `SpecResolvedSection` a register path names, or `None` |
+| `shared_section_values(&model, &doc, path)` | The section's values keyed relative to it, texts as the release has them |
+| `section_extract(&model, &doc, path)` | The `SpecSectionExtract`: the section and the entries its references name |
+| `align_extract(&model, &mut fragment, &reference, path)` | The list items along `path` of an extract moved back to their positions |
+
+### Release views and traces
+
+| Call | Does |
+| --- | --- |
+| `release_view_features(&release, &set)` | The features a release delivers (its change items' links; for an initial development also its stages' `includedFeatures`) |
+| `release_view(&documents, &features, later, path)` | The documents filtered by feature: each item of a feature judged `release`, `later` or `deferred` (`SpecReleaseViewState`), marked in its headline or left out (`SpecReleaseViewLater`) (`SpecReleaseView`) |
+| `release_notes(&release, diff)` | The change set, what was delivered, and the diff summary per document (`SpecReleaseNotes`) |
+| `spec_trace(&documents, item, section, &SpecTraceInputs)` | From a change item (own or qualified) or a section to its sections, the routed areas, extract areas, code and mapped tests, with the trace strip (`TRACE_STRIP_COLUMNS`, `SpecTraceState`) |
 
 ## When to prefer the generic path
 

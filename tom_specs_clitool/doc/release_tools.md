@@ -1186,14 +1186,34 @@ takeable and every entry it needs directly is agreed.
 | `interfaceChanged` | `depBodyDrift` `theirs`, `both` or `unknown`: the provider edited the body. | `text` | `adopt`, `keep` |
 | `negotiationOutcome` | The same on a todo whose negotiation ended `agreed` or `modified`: the agreed interface differs from ours. | `text` | `adopt`, `keep` |
 | `bodyRefresh` | `depBodyDrift` `ours`: our section changed since the body was filed; the refreshed body goes to the provider as a proposal. | `text` | `send`, `keep` |
-| `memberAdded` | `depAddedTodo`: the provider added a member to a filed group. | `todo` | `newEntry`, `addToEntry`, `ignore` |
+| `memberAdded` | `depAddedTodo`: the provider added a member to a filed group that nothing attributes to an entry (see below); `group` names the group. | `todo` | `newEntry`, `addToEntry`, `ignore` |
 | `todoDeleted` | `depRefDeleted`: a filed todo was deleted. It is never refiled on its own. | `todo` | `refile`, `markRefused` |
 
 Each carries both versions side by side (`ours`: the current extract or the
 filed todo; `theirs`: the todo's body or the added todo). `update` sets only
 what the owner holds on a filed todo — its tracking flow, and the `source` of
 an entry that moved here from another `PRM` of the product (it keeps its
-filed todos) — never the provider's title, description or body.
+filed todos) or of a member placed under its entry — never the provider's title, description or body.
+
+**The tracking flow** of a filed todo takes its entry's state mapped onto the
+flow's statuses (`tracking.flow.yaml`: filed, accepted, in-work, delivered,
+refused, withdrawn): `agreed` is `accepted`, `available` is `delivered`,
+`to-file` writes nothing. **A group is never an entry's todo**: the group the
+update files for a provider's `change` entries is listed by the first of them
+but shared; its tracking status is derived from every entry its members serve
+— `withdrawn` when every entry is, `refused` when every one left is,
+`delivered` when every one left has ended, `in-work` while one is in work or
+delivered, else `accepted` or `filed`.
+
+**Placing added members.** A todo of a listed group, or listed under an entry,
+is attributed to its own entry, in this order: its `source` (an entry of this
+`PRM`; a `tomspecs:` source naming another document leaves it alone); the todo
+whose work filed it (`filed_by.todo`) when that is an entry's filed todo; the
+one entry its `blocked_by` / `dependencies` name a todo of. Attributed todos
+count in turn for the todos filed by or linked to them. An attributed todo is
+added to its entry's `generated` (a planning write), moved there when listed
+under another entry, and gets the entry's `source` (`update`). Only a member
+nothing attributes is a `memberAdded` proposal.
 
 ### The plan and the applied record
 

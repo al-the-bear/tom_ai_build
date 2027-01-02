@@ -148,6 +148,13 @@ typedef struct {
   const char *file_stem;        /* the codec's file stem
                                  * (SpecMarkdownExportOptions.file_stem) */
   const SomMap *document_files; /* the codec's document files */
+  /* A release in work (SOM §11.9.3, *Release change marks*), or NULL: the
+   * merged values are written as release change marks of the context's
+   * items (spec_change_writer_adopt, the original as the view), and a value
+   * strips back when its release-clean text does (spec_release_clean_text).
+   * A refusal of the write path is the one conflict, named by its code.
+   * Borrowed. */
+  const struct SpecChangeContext *changes;
 } SpecStripMergeOptions;
 
 /* Merges `edited`, a `.readable.md` made from `original` and changed by a

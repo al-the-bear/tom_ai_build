@@ -329,7 +329,15 @@
                     "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
                   },
                   "status": {
-                    "type": "string"
+                    "enum": [
+                      "filed",
+                      "accepted",
+                      "in-work",
+                      "delivered",
+                      "refused",
+                      "withdrawn"
+                    ],
+                    "description": "The tracking flow's status (tracking.flow.yaml): the entry's state mapped (agreed is accepted, available is delivered); a group shared by several entries takes the status derived from every entry its members serve."
                   }
                 }
               }
@@ -427,6 +435,13 @@
             "string",
             "null"
           ]
+        },
+        "group": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "memberAdded: the generated group that comprises the todo, `<quest>/<id>`; the entry is the one listing the group. A member the update can attribute to its own entry (its source, the todo whose work filed it, the one entry its links name) is placed there and never proposed."
         },
         "concerns": {
           "enum": [

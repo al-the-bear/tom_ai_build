@@ -149,6 +149,13 @@
  *     is, every refusal and status covered — with the log
  *     `golden/major_baseline/typescript.log` byte-equal to `dart.log`
  *     (`UPDATE_MAJOR_BASELINE=1` rewrites it);
+ *   * the clarification merge at a major (`clarification_cases.json`,
+ *     `tom_specs_release_cycles.md` §RCY-DEF-MRG): `clarificationWorklist` —
+ *     the items holding clarifications, their mapped tests (a test mapping or
+ *     a back-link index), the overlaps — and `checkClarifications` — each
+ *     clarification folded, combined, kept or not folded, every finding code
+ *     and outcome covered — with the log `golden/clarification/typescript.log`
+ *     byte-equal to `dart.log` (`UPDATE_CLARIFICATION=1` rewrites it);
  *   * release views and traces (`release_views_cases.json`): `releaseView` —
  *     items of features the release does not deliver marked later or
  *     deferred, or omitted, restricted to a path — and `specTrace` — the
@@ -296,7 +303,11 @@ import {
 import type { SpecNodeKindValue, SpecStateFilterValue } from '../src/index';
 import { runEmbeddedTier } from './embedded_case_runner';
 import { runReleaseTier } from './release_case_runner';
-import { runChangeMarksTier } from './change_mark_case_runner';
+import {
+  applyCaseEdits as _applyCaseEdits,
+  runChangeMarksTier,
+  stripCaseOptions as _stripOptions,
+} from './change_mark_case_runner';
 import { runReleaseFolderTier } from './release_folder_case_runner';
 import { runRoundEndTier } from './round_end_case_runner';
 import { runSectionHistoryTier } from './section_history_case_runner';
@@ -313,6 +324,7 @@ import { runDepCheckTier } from './dep_check_case_runner';
 import { runDepUpdateTier } from './dep_update_case_runner';
 import { runCandidatesSyncTier } from './candidates_sync_case_runner';
 import { runMajorBaselineTier } from './major_baseline_case_runner';
+import { runClarificationTier } from './clarification_case_runner';
 import { runReleaseViewsTier } from './release_views_case_runner';
 import { runDefectCriteriaTier } from './defect_criteria_case_runner';
 
@@ -1072,16 +1084,6 @@ function testAnnotations(model: SpecModel, tree: SomMetaTree): void {
 
 // Stripped renditions (SOM §11.10): `strip_cases.json`, read like Dart's
 // strip_case_runner.dart.
-function _stripOptions(c: any): SpecStripOptions {
-  return SpecStripOptions.fromNames({
-    drop: c.drop ?? [],
-    unmark: c.unmark ?? [],
-    appendix: c.appendix ?? [],
-    appendixReferences: c.appendixReferences === true,
-    headingDivs: c.headingDivs === true,
-  });
-}
-
 function _stripOptionsJson(o: SpecStripOptions): Record<string, unknown> {
   return {
     drop: SpecStripOptions.ordered(o.drop),
@@ -1188,23 +1190,6 @@ function testStripCases(model: SpecModel): void {
 
 // The merge back (SOM §11.10): `strip_merge_cases.json`, read like Dart's
 // runStripMerge*Case in strip_case_runner.dart.
-function _applyCaseEdits(text: string, edits: any[] | undefined): string {
-  let out = text;
-  for (const [find, replace] of edits ?? []) {
-    if (find === '') {
-      if (out !== '') throw new Error('an empty find needs an empty text');
-      out = replace;
-      continue;
-    }
-    const at = out.indexOf(find);
-    if (at < 0 || out.indexOf(find, at + 1) >= 0) {
-      throw new Error(`the edit "${find}" does not occur exactly once`);
-    }
-    out = out.substring(0, at) + replace + out.substring(at + find.length);
-  }
-  return out;
-}
-
 function testStripMergeCases(model: SpecModel): void {
   const table = _readJson('strip_merge_cases.json');
   const schema = DocSpecsSchema.fromYamlText(_read('docspecs_schema.yaml'));
@@ -5011,6 +4996,11 @@ export function main(): number {
   // major_baseline_cases.json, and the log golden/major_baseline/typescript.log,
   // byte-equal to golden/major_baseline/dart.log.
   runMajorBaselineTier(_check);
+  // The clarification merge at a major (tom_specs_release_cycles.md
+  // §RCY-DEF-MRG): clarification_cases.json, and the log
+  // golden/clarification/typescript.log, byte-equal to
+  // golden/clarification/dart.log.
+  runClarificationTier(_check);
   // Release views and traces: release_views_cases.json, and the log
   // golden/release_views/typescript.log, byte-equal to
   // golden/release_views/dart.log.

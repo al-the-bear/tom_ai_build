@@ -510,6 +510,34 @@ final List<CorpusGuardedEnum> _guarded = [
     why: 'the history reset at a major: every document status has a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecClarificationFindingCode',
+    declared: _wire(SpecClarificationFindingCode.values),
+    corpusFile: 'clarification_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        if ((k['expect'] as Map)['check'] case final Map r)
+          for (final f in (r['findings'] as List).cast<Map>())
+            f['code'] as String,
+    },
+    why: 'the clarification merge check: every finding has a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecClarificationOutcome',
+    declared: _wire(SpecClarificationOutcome.values),
+    corpusFile: 'clarification_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        if ((k['expect'] as Map)['check'] case final Map r)
+          for (final o in (r['clarifications'] as List).cast<Map>())
+            o['outcome'] as String,
+    },
+    why: 'the clarification merge check: every outcome has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecChangeSetRefusalCode',
     declared: _wire(SpecChangeSetRefusalCode.values),
     corpusFile: 'change_set_cases.json',
@@ -755,8 +783,7 @@ final List<CorpusGuardedEnum> _guarded = [
             (u as Map)['code'] as String,
       },
       'embedded_cases.json': _embeddedCodes,
-      // The change-item token's findings (SOM §11.9.5), Dart and TypeScript
-      // only until 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      // The change-item token's findings (SOM §11.9.5).
       'release_mark_cases.json': (c) => {
         for (final k
             in ((c as Map<String, dynamic>)['cases'] as List)
@@ -1098,27 +1125,6 @@ final List<CorpusGuardedEnum> _guarded = [
 /// above, so the list doubles as the standing answer to "which parts of the
 /// runtime vocabulary are outside the shared corpus, and on whose authority".
 final List<ExemptEnum> _exempt = [
-  ExemptEnum(
-    enumName: 'SpecClarificationFindingCode',
-    reason: ExemptionReason.noCorpusYet,
-    note:
-        'The findings of the clarification merge check (checkClarifications, '
-        'tom_specs_release_cycles.md §RCY-DEF-MRG), in the Dart and '
-        'TypeScript runtimes and pinned by their unit tests '
-        '(spec_major_baseline_test); the corpus table comes with the port to '
-        'the other seven runtimes, '
-        '14_rcy3_alfj-round-end-section-history-diff-merge.',
-  ),
-  ExemptEnum(
-    enumName: 'SpecClarificationOutcome',
-    reason: ExemptionReason.noCorpusYet,
-    note:
-        'How a clarification stands after the merge (folded, combined, kept, '
-        'notFolded), answered by checkClarifications in the Dart and '
-        'TypeScript runtimes and pinned by their unit tests; the corpus table '
-        'comes with the port to the other seven runtimes, '
-        '14_rcy3_alfj-round-end-section-history-diff-merge.',
-  ),
   ExemptEnum(
     enumName: 'CoverageClass',
     reason: ExemptionReason.processCheck,

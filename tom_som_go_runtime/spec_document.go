@@ -46,6 +46,9 @@ type DocumentJson struct {
 	Headlines map[string]string            `json:"headlines,omitempty"`
 	CodeSpecs map[string]string            `json:"codeSpecs,omitempty"`
 	Units     map[string]string            `json:"units,omitempty"`
+	// Changes holds the heading change ids (SOM §11.2 `changes`) by path, the
+	// change items in first-written order.
+	Changes map[string][]string `json:"changes,omitempty"`
 }
 
 // SpecDocument is the sparse in-memory document.
@@ -74,6 +77,12 @@ type SpecDocument struct {
 	// the section and its subtree. Sparse like codeSpec: unset means the default
 	// (every unit with a mapping for the section's area).
 	units map[string]string
+	// changes are the heading change ids of a release (SOM §11.2 `changes`):
+	// any section path → the comma-joined change items, as written.
+	changes map[string]string
+	// embeddedBinding binds the embedded members (SOM §11.3 rule 7); nil:
+	// SetContent stores text as given.
+	embeddedBinding *SpecEmbeddedBinding
 
 	// valueIndex holds every stored key of content, form, listItems, headline,
 	// codeSpec and units plus every prefix of one that ends right before a '/' or a
@@ -107,6 +116,7 @@ func NewSpecDocument() *SpecDocument {
 		headline:      map[string]string{},
 		codeSpec:      map[string]string{},
 		units:         map[string]string{},
+		changes:       map[string]string{},
 	}
 }
 
@@ -119,6 +129,9 @@ func FromYaml(yaml string, tree *SomMetaTree) (*SpecDocument, error) {
 	decoded, err := DecodeYaml(yaml, tree)
 	if err != nil {
 		return nil, err
+	}
+	if SpecTreeHasEmbedded(tree) {
+		decoded.Document.SetEmbeddedBinding(NewSpecEmbeddedBindingOfTree(tree, nil))
 	}
 	return decoded.Document, nil
 }
@@ -159,6 +172,9 @@ func (d *SpecDocument) ensure() {
 	if d.units == nil {
 		d.units = map[string]string{}
 	}
+	if d.changes == nil {
+		d.changes = map[string]string{}
+	}
 }
 
 // --- content ---------------------------------------------------------------
@@ -181,8 +197,40 @@ func (d *SpecDocument) HasContent(path string) bool {
 	return d.ContentOr(path) != ""
 }
 
-// SetContent sets the content string at path. An empty value clears it.
-func (d *SpecDocument) SetContent(path, value string) {
+// SetContent sets the content string at path. An empty value clears it. An
+// embedded member of a bound document (EmbeddedBinding) is written
+// canonically, or refused with a *SpecEmbeddedException and nothing written.
+func (d *SpecDocument) SetContent(path, value string) error {
+	if d.embeddedBinding != nil && value != "" && d.embeddedBinding.ContentAt(path) != nil {
+		canonical, err := d.embeddedBinding.Canonical(d, path, value)
+		if err != nil {
+			return err
+		}
+		value = canonical
+	}
+	d.setContentRaw(path, value)
+	return nil
+}
+
+// EmbeddedBinding is the embedded members bound to this document, or nil (the
+// default): with a binding, every write of a non-empty value at an embedded
+// member through SetContent — a typed facade setter, the review operations,
+// any other writer — is read as YAML, checked against the member's schema and
+// stored canonically (SpecEmbeddedBinding.Canonical); a value that does not
+// read or does not pass is refused with a *SpecEmbeddedException and nothing
+// is written. Without one, SetContent stores text as given. The codecs' loads
+// (LoadJSON, the YAML and Markdown readers into a fresh document) are not
+// writes in this sense.
+func (d *SpecDocument) EmbeddedBinding() *SpecEmbeddedBinding { return d.embeddedBinding }
+
+// SetEmbeddedBinding binds this document's embedded members (nil unbinds
+// them).
+func (d *SpecDocument) SetEmbeddedBinding(binding *SpecEmbeddedBinding) {
+	d.embeddedBinding = binding
+}
+
+// setContentRaw is SetContent without the embedded binding.
+func (d *SpecDocument) setContentRaw(path, value string) {
 	d.dropValueIndex()
 	d.ensure()
 	if value == "" {
@@ -343,6 +391,54 @@ func (d *SpecDocument) UnitsPaths() []string {
 	for k := range d.units {
 		out = append(out, k)
 	}
+	return out
+}
+
+// --- heading change ids (SOM §11.2 `changes`) --------------------------------
+
+// SplitChanges reads a heading's change ids as stored (comma-joined) back
+// into its items: split on `,`, empty items kept.
+func SplitChanges(text string) []string {
+	return strings.Split(text, ",")
+}
+
+// JoinChanges joins the change items by `,`, as a heading's `changes` stores
+// them.
+func JoinChanges(items []string) string {
+	return strings.Join(items, ",")
+}
+
+// Changes returns the heading change ids at path: the change items as written,
+// in first-written order, and ok=false when the section carries none. A
+// qualified item (`1.4.1:CHI-ITEM-2`) is kept as it is.
+func (d *SpecDocument) Changes(path string) ([]string, bool) {
+	v, ok := d.changes[path]
+	if !ok {
+		return nil, false
+	}
+	return SplitChanges(v), true
+}
+
+// SetChanges sets the heading change ids at path to value, the change items
+// in order (an item holds no comma). An empty list clears them.
+func (d *SpecDocument) SetChanges(path string, value []string) {
+	d.dropValueIndex()
+	d.ensure()
+	if len(value) == 0 {
+		delete(d.changes, path)
+	} else {
+		d.changes[path] = JoinChanges(value)
+	}
+}
+
+// ChangesPaths returns every section path carrying heading change ids,
+// byte-sorted.
+func (d *SpecDocument) ChangesPaths() []string {
+	out := make([]string, 0, len(d.changes))
+	for k := range d.changes {
+		out = append(out, k)
+	}
+	sort.Strings(out)
 	return out
 }
 
@@ -635,6 +731,7 @@ func (d *SpecDocument) MoveListItem(
 	headline := rekeyStrings(d.headline)
 	codeSpec := rekeyStrings(d.codeSpec)
 	units := rekeyStrings(d.units)
+	changes := rekeyStrings(d.changes)
 	ids := rekeyStrings(d.itemSectionID)
 	for _, p := range pinned {
 		ids[remap(p.old)] = p.now
@@ -675,6 +772,7 @@ func (d *SpecDocument) MoveListItem(
 	d.headline = headline
 	d.codeSpec = codeSpec
 	d.units = units
+	d.changes = changes
 	d.itemSectionID = ids
 	d.listSeq = seq
 	d.listItems = lists
@@ -861,6 +959,11 @@ func (d *SpecDocument) purgeUnder(prefix string) {
 			delete(d.units, k)
 		}
 	}
+	for k := range d.changes {
+		if isUnder(k, prefix) {
+			delete(d.changes, k)
+		}
+	}
 }
 
 // RemoveValuesUnder drops every value at prefix or nested beneath it — content,
@@ -943,6 +1046,7 @@ func (d *SpecDocument) ApplyMarkdownResult(result *SpecMarkdownResult, allowReje
 		Headlines: map[string]string{},
 		CodeSpecs: map[string]string{},
 		Units:     map[string]string{},
+		Changes:   map[string][]string{},
 	}
 	for k, v := range held.Content {
 		merged.Content[k] = v
@@ -1000,6 +1104,12 @@ func (d *SpecDocument) ApplyMarkdownResult(result *SpecMarkdownResult, allowReje
 	}
 	for k, v := range result.Units {
 		merged.Units[k] = v
+	}
+	for k, v := range held.Changes {
+		merged.Changes[k] = v
+	}
+	for k, v := range result.Changes {
+		merged.Changes[k] = v
 	}
 	d.LoadJSON(merged)
 	return nil
@@ -1099,7 +1209,8 @@ func (e *ambiguousRootError) Error() string {
 // IsEmpty reports whether the document holds no values at all.
 func (d *SpecDocument) IsEmpty() bool {
 	return len(d.content) == 0 && len(d.form) == 0 && len(d.listItems) == 0 &&
-		len(d.headline) == 0 && len(d.codeSpec) == 0 && len(d.units) == 0
+		len(d.headline) == 0 && len(d.codeSpec) == 0 && len(d.units) == 0 &&
+		len(d.changes) == 0
 }
 
 // HasValuesUnder reports whether any value exists at prefix or nested beneath it
@@ -1141,6 +1252,9 @@ func (d *SpecDocument) buildValueIndex() map[string]struct{} {
 		add(k)
 	}
 	for k := range d.units {
+		add(k)
+	}
+	for k := range d.changes {
 		add(k)
 	}
 	return index
@@ -1261,6 +1375,13 @@ func (d *SpecDocument) ToJSON() *DocumentJson {
 		}
 		out.Units = units
 	}
+	if len(d.changes) > 0 {
+		changes := map[string][]string{}
+		for k, v := range d.changes {
+			changes[k] = SplitChanges(v)
+		}
+		out.Changes = changes
+	}
 	return out
 }
 
@@ -1283,6 +1404,7 @@ func (d *SpecDocument) LoadJSON(j *DocumentJson) {
 	d.headline = map[string]string{}
 	d.codeSpec = map[string]string{}
 	d.units = map[string]string{}
+	d.changes = map[string]string{}
 	if j == nil {
 		return
 	}
@@ -1327,6 +1449,11 @@ func (d *SpecDocument) LoadJSON(j *DocumentJson) {
 	for k, v := range j.Units {
 		if v != "" {
 			d.units[k] = v
+		}
+	}
+	for k, v := range j.Changes {
+		if text := JoinChanges(v); text != "" {
+			d.changes[k] = text
 		}
 	}
 }

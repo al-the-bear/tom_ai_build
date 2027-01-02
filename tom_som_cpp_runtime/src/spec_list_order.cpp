@@ -152,12 +152,14 @@ std::map<std::string, std::string> specRenumberLists(
       next.headlines = current.headlines;
       next.codeSpecs = current.codeSpecs;
       next.units = current.units;
+      next.changes = current.changes;
     } else {
       next.content = renameStore(current.content, map);
       next.forms = renameStore(current.forms, map);
       next.headlines = renameStore(current.headlines, map);
       next.codeSpecs = renameStore(current.codeSpecs, map);
       next.units = renameStore(current.units, map);
+      next.changes = renameStore(current.changes, map);
     }
     for (const auto& kv : current.lists) {
       DocListEntry other = kv.second;

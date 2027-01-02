@@ -1,5 +1,5 @@
 {
-  "description": "Release change marks read (SOM §11.9.3 Release change marks, SOM §11.9.5, SOM §11.9.6 Release change marks): the change-item token parsed, listed as kind change, validated, never decided in a review, a proposal kept beside one. Model change_marks.meta.json, documents and the schema folder relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/release_marks/<language>.log.",
+  "description": "Release change marks read (SOM §11.9.3 Release change marks, SOM §11.9.5, SOM §11.9.6 Release change marks): the change-item token parsed, listed as kind change, validated, never decided in a review, a proposal kept beside one. Model change_marks.meta.json, documents and the schema folder relative to this folder. Replayed by all nine runtimes; their logs are golden/release_marks/<language>.log.",
   "model": "change_marks.meta.json",
   "schemas": "change_schemas",
   "documents": [

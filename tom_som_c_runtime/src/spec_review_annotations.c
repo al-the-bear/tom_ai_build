@@ -6,6 +6,10 @@
  * ASCII or matched as a whole UTF-8 sequence, so the two agree on every
  * decision. */
 #include "spec_review_annotations.h"
+#include "spec_change_items.h"
+#include "spec_change_marks.h"
+#include "spec_embedded_api.h"
+#include "spec_validator.h"
 #include "spec_document_strip.h"
 #include "spec_value_markdown.h"
 
@@ -82,11 +86,28 @@ const char *spec_mark_kind_name(SpecMarkKind kind) {
 
 void spec_review_annotation_error_init(SpecReviewAnnotationError *err) {
   err->message = NULL;
+  err->refusal_code = NULL;
+  err->refusal_path = NULL;
+  err->refusal_field = NULL;
 }
 
 void spec_review_annotation_error_free(SpecReviewAnnotationError *err) {
   free(err->message);
-  err->message = NULL;
+  free(err->refusal_path);
+  free(err->refusal_field);
+  spec_review_annotation_error_init(err);
+}
+
+/* `*err` from a change writer's refusal (which is freed). */
+static void set_refusal(SpecReviewAnnotationError *err, SpecChangeRefusal *r) {
+  if (err != NULL) {
+    spec_review_annotation_error_free(err);
+    err->message = som_strdup(r->message != NULL ? r->message : "");
+    err->refusal_code = r->code;
+    err->refusal_path = r->path != NULL ? som_strdup(r->path) : NULL;
+    err->refusal_field = r->field != NULL ? som_strdup(r->field) : NULL;
+  }
+  spec_change_refusal_free(r);
 }
 
 static void set_error(SpecReviewAnnotationError *err, const char *fmt, ...) {
@@ -526,6 +547,14 @@ typedef struct {
   /* Whether whitespace was written inside the delimiters at the leading /
    * trailing edge of `text` and of `new_text` (SOM §11.9.3, edge spaces). */
   int text_lead, text_trail, new_lead, new_trail;
+  /* The offset right after the attribution token (or the mark, without
+   * one). */
+  size_t attr_end;
+  /* Whether the mark is a release change mark (SOM §11.9.3): a change-item
+   * token follows it. */
+  int release;
+  /* A release change mark's change items, as its token names them. */
+  SomStrList change_items;
 } Mark;
 
 typedef struct {
@@ -551,6 +580,11 @@ typedef struct {
    * `noArrow`. The codes are static strings. */
   MarkIssue *mark_issues;
   size_t mark_issues_len, mark_issues_cap;
+  /* Change-item token findings (SOM §11.9.5): the validation code (static)
+   * and the message, index for index. */
+  const char **token_codes;
+  size_t token_codes_len, token_codes_cap;
+  SomStrList token_messages;
 } Parsed;
 
 #define LINE(p, k) ((p)->lines.items[(k)])
@@ -651,10 +685,13 @@ static void parsed_free(Parsed *p) {
     som_strlist_free(&p->marks[i].authors);
     votes_free(p->marks[i].votes, p->marks[i].votes_len);
     free(p->marks[i].changed_at);
+    som_strlist_free(&p->marks[i].change_items);
   }
   free(p->marks);
   som_strlist_free(&p->malformed);
   free(p->mark_issues);
+  free(p->token_codes);
+  som_strlist_free(&p->token_messages);
 }
 
 /* The fenced-code flag of every line. */
@@ -1471,7 +1508,9 @@ static void add_mark(Parsed *p, size_t start, size_t end, size_t line,
   m.comment = comment;
   m.change_index = -1;
   m.comment_index = -1;
+  m.attr_end = end;
   som_strlist_init(&m.authors);
+  som_strlist_init(&m.change_items);
   PUSH(p->marks, p->marks_len, p->marks_cap, m);
 }
 
@@ -1641,6 +1680,58 @@ static size_t attach_token(Parsed *p, const char *seg, size_t len, size_t at,
   return (size_t)close + 1;
 }
 
+static void add_token_issue(Parsed *p, const char *code, char *message) {
+  PUSH(p->token_codes, p->token_codes_len, p->token_codes_cap, code);
+  som_strlist_push(&p->token_messages, message);
+}
+
+/* Reads the change-item token `{#…}` at segment offset `at` (SOM §11.9.3)
+ * into `m`, which it directly follows (after its attribution token), and
+ * returns the segment offset after it. The token makes `m` a release change
+ * mark and is part of it; a token that breaks the grammar (SOM §11.9.5) still
+ * makes the mark one and is a finding. */
+static size_t attach_change_token(Parsed *p, const char *seg, size_t len,
+                                  size_t at, size_t base, Mark *m) {
+  long long line_end = find(seg, len, at, "\n");
+  long long close = find(seg, len, at + 2, "}");
+  if (close < 0 || (line_end >= 0 && close > line_end)) {
+    add_token_issue(p, SPEC_VALIDATION_CODE_CHANGE_TOKEN_MALFORMED,
+                    fmt("line %zu: the change-item token \"{#\" is not closed "
+                        "on its line (SOM \xC2\xA7"
+                        "11.9.3)",
+                        m->line));
+    return at;
+  }
+  char *inside = som_strdup_n(seg + at + 2, (size_t)close - at - 2);
+  m->release = 1;
+  char *problem = spec_change_token_problem(inside);
+  if (problem != NULL) {
+    add_token_issue(p, SPEC_VALIDATION_CODE_CHANGE_TOKEN_MALFORMED,
+                    fmt("line %zu: the change-item token \"{#%s}\" is not a "
+                        "comma-separated list of items: %s (SOM \xC2\xA7"
+                        "11.9.5)",
+                        m->line, inside, problem));
+    free(problem);
+  } else {
+    som_strlist_free(&m->change_items);
+    spec_split_changes(inside, &m->change_items);
+    for (size_t k = 0; k < m->change_items.len; k++) {
+      const char *item = m->change_items.items[k];
+      if (!spec_is_change_item(item)) {
+        add_token_issue(
+            p, SPEC_VALIDATION_CODE_CHANGE_ITEM_INVALID,
+            fmt("line %zu: item \"%s\" of the change-item token is neither "
+                "CHI-ITEM-<n> nor <version>:CHI-ITEM-<n> (SOM \xC2\xA7"
+                "11.9.5)",
+                m->line, item));
+      }
+    }
+  }
+  free(inside);
+  m->end = base + (size_t)close + 1;
+  return (size_t)close + 1;
+}
+
 static void add_issue(Parsed *p, size_t line, const char *code) {
   MarkIssue m = {line, code};
   PUSH(p->mark_issues, p->mark_issues_len, p->mark_issues_cap, m);
@@ -1794,6 +1885,32 @@ static void scan_segment(Parsed *p, const char *seg, size_t len, size_t base,
       i = close < 0 ? i + 2 : (size_t)close + 1;
       continue;
     }
+    if (c == '{' && i + 1 < len && seg[i + 1] == '#') {
+      /* A change-item token no change mark precedes directly (a mark's own
+       * token is read with the mark, below). `{#…}` is also the reading
+       * notation's id attribute: only a token naming a change item is read as
+       * one. */
+      long long line_end = find(seg, len, i, "\n");
+      long long close = find(seg, len, i + 2, "}");
+      if (close >= 0 && (line_end < 0 || close < line_end)) {
+        char *inside = som_strdup_n(seg + i + 2, (size_t)close - i - 2);
+        if (strstr(inside, "CHI-ITEM") != NULL) {
+          add_token_issue(
+              p, SPEC_VALIDATION_CODE_CHANGE_TOKEN_WITHOUT_MARK,
+              fmt("line %zu: the change-item token \"{#%s}\" does not follow "
+                  "an insert, delete or substitute mark directly (SOM "
+                  "\xC2\xA7"
+                  "11.9.3)",
+                  line_of(line_start, p->lines.len, base + i), inside));
+          free(inside);
+          i = (size_t)close + 1;
+          continue;
+        }
+        free(inside);
+      }
+      i += 2;
+      continue;
+    }
     if (c != '{' || i + 3 > len) {
       i++;
       continue;
@@ -1910,6 +2027,13 @@ static void scan_segment(Parsed *p, const char *seg, size_t len, size_t base,
         seg[end + 1] == '@') {
       end = attach_token(p, seg, len, end, base, &p->marks[p->marks_len - 1]);
     }
+    if (p->marks_len > before) {
+      Mark *m = &p->marks[p->marks_len - 1];
+      m->attr_end = base + end;
+      if (is_change_mark(m->kind) && end + 1 < len && seg[end] == '{' &&
+          seg[end + 1] == '#')
+        end = attach_change_token(p, seg, len, end, base, m);
+    }
     i = end;
   }
 }
@@ -1948,6 +2072,7 @@ static void parse(const char *value, Parsed *p) {
   split_lines(value, &p->lines);
   p->code = code_lines(&p->lines);
   som_strlist_init(&p->malformed);
+  som_strlist_init(&p->token_messages);
   size_t n = p->lines.len;
   size_t i = 0;
   while (i < n) {
@@ -2011,6 +2136,7 @@ void spec_review_annotation_free(SpecReviewAnnotation *a) {
   alternatives_free(a->alternatives, a->alternatives_len);
   free(a->changed_at);
   free(a->answer_changed_at);
+  som_strlist_free(&a->change_items);
   memset(a, 0, sizeof(*a));
 }
 
@@ -2132,7 +2258,10 @@ static char *annotation_json(const SpecReviewAnnotation *a, int team) {
   som_buf_init(&b);
   int first = 1;
   som_buf_putc(&b, '{');
-  put_str(&b, &first, "kind", spec_review_annotation_kind_name(a->kind));
+  put_str(&b, &first, "kind",
+          a->kind == SPEC_REVIEW_ANNOTATION_MARK && a->release_change
+              ? "change"
+              : spec_review_annotation_kind_name(a->kind));
   put_str(&b, &first, "path", a->path);
   put_str(&b, &first, "field", a->field);
   put_int(&b, &first, "line", (long long)a->line);
@@ -2234,6 +2363,8 @@ static char *annotation_json(const SpecReviewAnnotation *a, int team) {
     put_str(&b, &first, "text", a->text);
     put_str(&b, &first, "newText", a->new_text);
     put_str(&b, &first, "comment", a->comment);
+    if (a->release_change)
+      put_str_list(&b, &first, "changeItems", &a->change_items);
     if (a->changed_at != NULL) {
       put_str(&b, &first, "changedAt", a->changed_at);
     }
@@ -2425,6 +2556,8 @@ static void annotations_of(const Parsed *p, const char *path, const char *field,
     e.a.votes = votes_copy(m->votes, m->votes_len);
     e.a.votes_len = m->votes_len;
     e.a.changed_at = dup_or_null(m->changed_at);
+    e.a.release_change = m->release;
+    som_strlist_copy(&e.a.change_items, &m->change_items);
     PUSH(o, len, cap, e);
   }
   if (len > 1)
@@ -2782,17 +2915,233 @@ static const char *mark_replacement(const Mark *m, int accept) {
 }
 
 char *spec_apply_inline_marks_text(const char *value, int accept) {
+  return spec_apply_inline_marks_text_skip(value, accept, 0);
+}
+
+char *spec_apply_inline_marks_text_skip(const char *value, int accept,
+                                        int skip_release_changes) {
   char *v = som_strdup(value);
   Parsed p;
   parse(value, &p);
   for (size_t k = p.marks_len; k-- > 0;) {
     const Mark *m = &p.marks[k];
+    if (skip_release_changes && m->release)
+      continue;
     char *next = replace_mark(v, m, mark_replacement(m, accept), accept != 0);
     free(v);
     v = next;
   }
   parsed_free(&p);
   return v;
+}
+
+/* ---- release change marks read (SOM §11.9.3) ------------------------------
+ */
+
+/* How a mark is decided by decide_where: 1 accept, 0 reject, -1 leave. */
+typedef int (*MarkDecider)(const Mark *m, void *ctx);
+
+/* `value` with its marks decided by `decide`, from the last up, by the
+ * whitespace rules of SOM §11.9.3. Owned. */
+static char *decide_where(const char *value, MarkDecider decide, void *ctx) {
+  if (strchr(value, '{') == NULL)
+    return som_strdup(value);
+  char *v = som_strdup(value);
+  Parsed p;
+  parse(v, &p);
+  for (size_t k = p.marks_len; k-- > 0;) {
+    int accept = decide(&p.marks[k], ctx);
+    if (accept < 0)
+      continue;
+    char *next = replace_mark(v, &p.marks[k],
+                              mark_replacement(&p.marks[k], accept), accept);
+    free(v);
+    v = next;
+  }
+  parsed_free(&p);
+  return v;
+}
+
+static int decide_clean(const Mark *m, void *ctx) {
+  (void)ctx;
+  return m->release ? 1 : 0;
+}
+
+static int decide_release_accept(const Mark *m, void *ctx) {
+  (void)ctx;
+  return m->release ? 1 : -1;
+}
+
+static int decide_release_reject(const Mark *m, void *ctx) {
+  (void)ctx;
+  return m->release ? 0 : -1;
+}
+
+/* The release clean text: release marks accepted, review marks rejected. */
+static char *clean_of(const char *value) {
+  return decide_where(value, decide_clean, NULL);
+}
+
+/* Why a review does not decide the release change mark `what` names. */
+static char *release_refusal(const char *what, const SomStrList *items) {
+  char *joined = spec_join_changes(items);
+  char *out = fmt("%s is a release change mark of %s: a review does not "
+                  "decide it; it is removed, its change kept, at the round's "
+                  "end (SOM \xC2\xA7"
+                  "11.9.3)",
+                  what, joined);
+  free(joined);
+  return out;
+}
+
+int spec_has_release_change_marks(const char *value) {
+  if (strstr(value, "{#") == NULL)
+    return 0;
+  Parsed p;
+  parse(value, &p);
+  int out = 0;
+  for (size_t k = 0; k < p.marks_len && !out; k++)
+    out = p.marks[k].release;
+  parsed_free(&p);
+  return out;
+}
+
+char *spec_accept_release_changes_text(const char *value) {
+  return decide_where(value, decide_release_accept, NULL);
+}
+
+char *spec_release_clean_text(const char *value) { return clean_of(value); }
+
+char *spec_reject_release_changes_text(const char *value) {
+  return decide_where(value, decide_release_reject, NULL);
+}
+
+void spec_release_change_marks_of(const char *value,
+                                  SpecReleaseChangeMarks *out) {
+  memset(out, 0, sizeof(*out));
+  if (strstr(value, "{#") == NULL)
+    return;
+  Parsed p;
+  parse(value, &p);
+  for (size_t k = 0; k < p.marks_len; k++) {
+    const Mark *m = &p.marks[k];
+    if (!m->release)
+      continue;
+    SpecReleaseChangeMark r;
+    r.kind = m->kind;
+    r.removed = som_strdup(m->kind == SPEC_MARK_INSERTION ? "" : m->text);
+    r.added = som_strdup(m->kind == SPEC_MARK_INSERTION ? m->text
+                         : m->kind == SPEC_MARK_SUBSTITUTION
+                             ? (m->new_text != NULL ? m->new_text : "")
+                             : "");
+    som_strlist_copy(&r.change_items, &m->change_items);
+    PUSH(out->items, out->len, out->cap, r);
+  }
+  parsed_free(&p);
+}
+
+/* Lines `from`..`to` (inclusive) of `p` joined by line breaks. Owned. */
+static char *lines_joined(const Parsed *p, size_t from, size_t to) {
+  SomBuf b;
+  som_buf_init(&b);
+  for (size_t k = from; k <= to; k++) {
+    if (k > from)
+      som_buf_putc(&b, '\n');
+    som_buf_puts(&b, LINE(p, k));
+  }
+  return som_buf_take(&b);
+}
+
+void spec_conflict_blocks_of(const char *value, SomStrList *out) {
+  som_strlist_init(out);
+  if (strstr(value, "X-") == NULL)
+    return;
+  Parsed p;
+  parse(value, &p);
+  for (size_t i = 0; i < p.blocks_len; i++) {
+    if (p.blocks[i].kind == SPEC_REVIEW_ANNOTATION_CONFLICT)
+      som_strlist_push(out,
+                       lines_joined(&p, p.blocks[i].start, p.blocks[i].end));
+  }
+  parsed_free(&p);
+}
+
+char *spec_remove_annotation_blocks_text(const char *value) {
+  char *v = som_strdup(value);
+  for (;;) {
+    Parsed p;
+    parse(v, &p);
+    if (p.blocks_len == 0) {
+      parsed_free(&p);
+      return v;
+    }
+    const Block *b = &p.blocks[p.blocks_len - 1];
+    char *next = remove_lines(v, b->start, b->end);
+    parsed_free(&p);
+    free(v);
+    v = next;
+  }
+}
+
+char *spec_replace_annotation_blocks_text(const char *value,
+                                          const char *blocks_from) {
+  Parsed mine, theirs;
+  parse(value, &mine);
+  parse(blocks_from, &theirs);
+  if (mine.blocks_len != theirs.blocks_len) {
+    parsed_free(&mine);
+    parsed_free(&theirs);
+    return NULL;
+  }
+  SomStrList lines;
+  som_strlist_copy(&lines, &mine.lines);
+  for (size_t k = mine.blocks_len; k-- > 0;) {
+    const Block *b = &mine.blocks[k];
+    const Block *o = &theirs.blocks[k];
+    SomStrList next;
+    som_strlist_init(&next);
+    for (size_t i = 0; i < b->start; i++)
+      som_strlist_push_copy(&next, lines.items[i]);
+    for (size_t i = o->start; i <= o->end; i++)
+      som_strlist_push_copy(&next, LINE(&theirs, i));
+    for (size_t i = b->end + 1; i < lines.len; i++)
+      som_strlist_push_copy(&next, lines.items[i]);
+    som_strlist_free(&lines);
+    lines = next;
+  }
+  char *out = som_strlist_join(&lines, "\n");
+  som_strlist_free(&lines);
+  parsed_free(&mine);
+  parsed_free(&theirs);
+  return out;
+}
+
+char *spec_change_token_problem(const char *inside) {
+  if (inside[0] == '\0')
+    return som_strdup("it is empty");
+  const unsigned char *q = (const unsigned char *)inside;
+  const unsigned char *end = q + strlen(inside);
+  while (q < end) {
+    if (js_is_space(next_cp(&q, end)))
+      return som_strdup("it holds a space");
+  }
+  SomStrList items;
+  spec_split_changes(inside, &items);
+  for (size_t i = 0; i < items.len; i++) {
+    if (items.items[i][0] == '\0') {
+      som_strlist_free(&items);
+      return fmt("item %zu is empty", i + 1);
+    }
+  }
+  som_strlist_free(&items);
+  return NULL;
+}
+
+char *spec_format_change_token(const SomStrList *items) {
+  char *joined = spec_join_changes(items);
+  char *out = fmt("{#%s}", joined);
+  free(joined);
+  return out;
 }
 
 /* `value` with the outcome written into the quote of change comment `q`:
@@ -2828,7 +3177,7 @@ char *spec_decide_all_marks_text(const char *value, int accept) {
   parse(value, &p);
   char *v = som_strdup(value);
   for (size_t k = p.marks_len; k-- > 0;) {
-    if (p.marks[k].has_quote)
+    if (p.marks[k].has_quote || p.marks[k].release)
       continue;
     char *next = decide_mark(v, &p, k, accept);
     free(v);
@@ -2937,7 +3286,7 @@ static char *stamp_marks(const char *before, const char *after,
   size_t from = 0;
   for (size_t k = 0; k < ap.marks_len; k++) {
     const Mark *m = &ap.marks[k];
-    if (!is_change_mark(m->kind) || m->end > m->body_end)
+    if (!is_change_mark(m->kind) || m->attr_end > m->body_end)
       continue;
     const char *token = fresh;
     size_t token_len = strlen(fresh);
@@ -2950,7 +3299,7 @@ static char *stamp_marks(const char *before, const char *after,
       }
       used[i] = 1;
       token = before + o->body_end;
-      token_len = o->end - o->body_end;
+      token_len = o->attr_end - o->body_end;
       break;
     }
     if (token_len == 0)
@@ -3059,6 +3408,8 @@ void spec_annotation_issues_text(const char *value, SomStrList *out) {
   parse(value, &p);
   som_strlist_init(out);
   som_strlist_copy(out, &p.malformed);
+  for (size_t i = 0; i < p.token_messages.len; i++)
+    som_strlist_push_copy(out, p.token_messages.items[i]);
   parsed_free(&p);
 }
 
@@ -3229,6 +3580,7 @@ SpecReviewAnnotations spec_review_annotations_make_with_clock(
   r.clock = clock;
   r.clock_context = clock_context;
   r.model = NULL;
+  r.change_writer = NULL;
   return r;
 }
 
@@ -4022,6 +4374,17 @@ int spec_review_annotations_apply_mark(const SpecReviewAnnotations *r,
     free(value);
     return 0;
   }
+  if (p.marks[index].release) {
+    char *what = fmt("mark %lld at %s%s%s", index, path,
+                     field == NULL ? "" : " / ", field == NULL ? "" : field);
+    char *why = release_refusal(what, &p.marks[index].change_items);
+    set_error(err, "%s", why);
+    free(why);
+    free(what);
+    parsed_free(&p);
+    free(value);
+    return 0;
+  }
   char *updated = decide_mark(value, &p, (size_t)index, accept);
   set_value(r->doc, path, field, updated);
   free(updated);
@@ -4071,6 +4434,10 @@ void spec_review_annotations_validate(const SpecReviewAnnotations *r,
     for (size_t m = 0; m < p.malformed.len; m++) {
       push_error(out, v->path, SPEC_VALIDATION_CODE_ANNOTATION_MALFORMED,
                  fmt("%s, %s", where, p.malformed.items[m]));
+    }
+    for (size_t t = 0; t < p.token_messages.len; t++) {
+      push_error(out, v->path, p.token_codes[t],
+                 fmt("%s, %s", where, p.token_messages.items[t]));
     }
     if (v->field != NULL) {
       for (size_t bi = 0; bi < p.blocks_len; bi++) {
@@ -4179,6 +4546,7 @@ void spec_mark_entry_free(SpecMarkEntry *e) {
   free(e->comment_id);
   free(e->change_id);
   free(e->changed_at);
+  som_strlist_free(&e->change_items);
   memset(e, 0, sizeof(*e));
 }
 
@@ -4197,6 +4565,10 @@ static char *mark_entry_json(const SpecMarkEntry *e, int team) {
   put_str(&b, &first, "comment", e->comment);
   put_str(&b, &first, "markup", e->markup);
   put_str(&b, &first, "context", e->context);
+  if (e->release_change) {
+    put_str(&b, &first, "kind", "change");
+    put_str_list(&b, &first, "changeItems", &e->change_items);
+  }
   if (e->quoted_change != NULL) {
     const SpecQuotedChange *q = e->quoted_change;
     put_key(&b, &first, "quotedChange");
@@ -4270,6 +4642,21 @@ void spec_mark_report_free(SpecMarkReport *r) {
     free(c->result);
   }
   free(r->conflicts);
+  for (size_t i = 0; i < r->refused_len; i++) {
+    free(r->refused[i].path);
+    free(r->refused[i].code);
+    free(r->refused[i].message);
+  }
+  free(r->refused);
+  for (size_t i = 0; i < r->skipped_len; i++) {
+    free(r->skipped[i].id);
+    free(r->skipped[i].path);
+    free(r->skipped[i].field);
+    som_strlist_free(&r->skipped[i].change_items);
+    free(r->skipped[i].markup);
+    free(r->skipped[i].reason);
+  }
+  free(r->skipped);
   spec_mark_report_init(r);
 }
 
@@ -4325,6 +4712,100 @@ static char *mark_report_json(const SpecMarkReport *r, int team) {
     }
     som_buf_putc(&b, ']');
   }
+  if (r->refused_len > 0) {
+    som_buf_puts(&b, ",\"refused\":[");
+    for (size_t i = 0; i < r->refused_len; i++) {
+      if (i > 0)
+        som_buf_putc(&b, ',');
+      char *j = spec_mark_refusal_to_json(&r->refused[i]);
+      som_buf_puts(&b, j);
+      free(j);
+    }
+    som_buf_putc(&b, ']');
+  }
+  if (r->skipped_len > 0) {
+    som_buf_puts(&b, ",\"skipped\":[");
+    for (size_t i = 0; i < r->skipped_len; i++) {
+      if (i > 0)
+        som_buf_putc(&b, ',');
+      char *j = spec_mark_skip_to_json(&r->skipped[i]);
+      som_buf_puts(&b, j);
+      free(j);
+    }
+    som_buf_putc(&b, ']');
+  }
+  som_buf_putc(&b, '}');
+  return som_buf_take(&b);
+}
+
+char *spec_mark_refusal_to_json(const SpecMarkRefusal *r) {
+  SomBuf b;
+  som_buf_init(&b);
+  int first = 1;
+  som_buf_putc(&b, '{');
+  put_str(&b, &first, "path", r->path);
+  put_str(&b, &first, "code", r->code);
+  put_str(&b, &first, "message", r->message);
+  som_buf_putc(&b, '}');
+  return som_buf_take(&b);
+}
+
+char *spec_mark_skip_to_json(const SpecMarkSkip *k) {
+  SomBuf b;
+  som_buf_init(&b);
+  int first = 1;
+  som_buf_putc(&b, '{');
+  put_str(&b, &first, "id", k->id);
+  put_str(&b, &first, "path", k->path);
+  put_str(&b, &first, "field", k->field);
+  put_int(&b, &first, "line", (long long)k->line);
+  put_str(&b, &first, "markKind", spec_mark_kind_name(k->mark_kind));
+  put_str_list(&b, &first, "changeItems", &k->change_items);
+  put_str(&b, &first, "markup", k->markup);
+  put_str(&b, &first, "reason", k->reason);
+  som_buf_putc(&b, '}');
+  return som_buf_take(&b);
+}
+
+char *spec_release_change_mark_to_json(const SpecReleaseChangeMark *m) {
+  SomBuf b;
+  som_buf_init(&b);
+  int first = 1;
+  som_buf_putc(&b, '{');
+  put_str(&b, &first, "kind", spec_mark_kind_name(m->kind));
+  put_str(&b, &first, "removed", m->removed);
+  put_str(&b, &first, "added", m->added);
+  put_str_list(&b, &first, "changeItems", &m->change_items);
+  som_buf_putc(&b, '}');
+  return som_buf_take(&b);
+}
+
+void spec_release_change_marks_free(SpecReleaseChangeMarks *l) {
+  for (size_t i = 0; i < l->len; i++) {
+    free(l->items[i].removed);
+    free(l->items[i].added);
+    som_strlist_free(&l->items[i].change_items);
+  }
+  free(l->items);
+  memset(l, 0, sizeof(*l));
+}
+
+void spec_change_marked_text_free(SpecChangeMarkedText *t) {
+  free(t->text);
+  free(t->refused_mark);
+  t->text = NULL;
+  t->refused_mark = NULL;
+}
+
+char *spec_change_marked_text_to_json(const SpecChangeMarkedText *t) {
+  SomBuf b;
+  som_buf_init(&b);
+  int first = 1;
+  som_buf_putc(&b, '{');
+  put_str(&b, &first, "text", t->text);
+  put_bool(&b, &first, "exact", t->exact);
+  put_bool(&b, &first, "changed", t->changed);
+  put_str(&b, &first, "refusedMark", t->refused_mark);
   som_buf_putc(&b, '}');
   return som_buf_take(&b);
 }
@@ -4439,6 +4920,8 @@ void spec_review_annotations_list_marks(const SpecReviewAnnotations *r,
                         ? NULL
                         : fmt("M-%zu", first + (size_t)m->change_index);
       e.changed_at = dup_or_null(m->changed_at);
+      e.release_change = m->release;
+      som_strlist_copy(&e.change_items, &m->change_items);
       PUSH(out->items, out->len, out->cap, e);
     }
     parsed_free(&p);
@@ -4451,7 +4934,8 @@ typedef struct {
   const SpecMarkDecisionItem *items; /* NULL: `all` applies to every mark */
   size_t len;
   SpecMarkDecision all;
-  /* With `all`: change comments are left (accept all / reject all). */
+  /* With `all`: change comments and release change marks are left (accept
+   * all / reject all). */
   int skip_quoted;
 } Decider;
 
@@ -4459,7 +4943,7 @@ typedef struct {
 static int decide(const Decider *d, const char *id, const Mark *m,
                   SpecMarkDecision *out) {
   if (d->items == NULL) {
-    if (d->skip_quoted && m->has_quote)
+    if (d->skip_quoted && (m->has_quote || m->release))
       return 0;
     *out = d->all;
     return 1;
@@ -4476,8 +4960,40 @@ static int decide(const Decider *d, const char *id, const Mark *m,
 
 /* Applies `d` to every mark in the subtree `under` (NULL: the whole
  * document), one write per value. */
+/* `value` as it is written at `path` / `field`: an embedded member of a
+ * bound document canonically; NULL, with the refusal added to `report`, when
+ * it does not read or pass. Owned. */
+static char *writable(const SpecReviewAnnotations *r, const char *path,
+                      const char *field, const char *value,
+                      SpecMarkReport *report) {
+  SpecEmbeddedBinding *binding = spec_document_embedded_binding(r->doc);
+  if (field != NULL || value[0] == '\0' || binding == NULL ||
+      !spec_embedded_binding_has_content_at(binding, path))
+    return som_strdup(value);
+  SpecEmbeddedError e;
+  spec_embedded_error_init(&e);
+  char *out = spec_embedded_binding_canonical(binding, r->doc, path, value, &e);
+  if (out == NULL) {
+    SpecMarkRefusal x = {som_strdup(path), som_strdup(e.code),
+                         som_strdup(e.message != NULL ? e.message : "")};
+    PUSH(report->refused, report->refused_len, report->refused_cap, x);
+  }
+  spec_embedded_error_free(&e);
+  return out;
+}
+
+static void apply_marks_skip(const SpecReviewAnnotations *r, const Decider *d,
+                             const char *under, int skip_release_changes,
+                             SpecMarkReport *out);
+
 static void apply_marks(const SpecReviewAnnotations *r, const Decider *d,
                         const char *under, SpecMarkReport *out) {
+  apply_marks_skip(r, d, under, 0, out);
+}
+
+static void apply_marks_skip(const SpecReviewAnnotations *r, const Decider *d,
+                             const char *under, int skip_release_changes,
+                             SpecMarkReport *out) {
   spec_mark_report_init(out);
   size_t n = 0;
   Values vals;
@@ -4499,6 +5015,23 @@ static void apply_marks(const SpecReviewAnnotations *r, const Decider *d,
       is.line = p.mark_issues[k].line;
       is.issue = som_strdup(p.mark_issues[k].code);
       PUSH(out->malformed, out->malformed_len, out->malformed_cap, is);
+    }
+    if (skip_release_changes) {
+      for (size_t k = 0; k < p.marks_len; k++) {
+        const Mark *m = &p.marks[k];
+        if (!m->release)
+          continue;
+        SpecMarkSkip sk;
+        sk.id = fmt("M-%zu", first_id + k);
+        sk.path = som_strdup(v->path);
+        sk.field = dup_or_null(v->field);
+        sk.line = m->line;
+        sk.mark_kind = m->kind;
+        som_strlist_copy(&sk.change_items, &m->change_items);
+        sk.markup = som_strdup_n(v->text + m->start, m->end - m->start);
+        sk.reason = som_strdup("changeMark");
+        PUSH(out->skipped, out->skipped_len, out->skipped_cap, sk);
+      }
     }
     char *text = som_strdup(v->text);
     size_t at = out->applied_len; /* this value's outcomes start here */
@@ -4548,12 +5081,176 @@ static void apply_marks(const SpecReviewAnnotations *r, const Decider *d,
       out->applied[a] = out->applied[b - 1];
       out->applied[b - 1] = t;
     }
-    if (strcmp(text, v->text) != 0)
-      set_value(r->doc, v->path, v->field, text);
+    if (strcmp(text, v->text) != 0) {
+      char *written = writable(r, v->path, v->field, text, out);
+      if (written == NULL) {
+        /* the binding refused the value: its marks stay undecided */
+        for (size_t k = out->applied_len; k > at; k--) {
+          SpecMarkOutcome *o = &out->applied[k - 1];
+          free(o->id);
+          free(o->path);
+          free(o->field);
+          free(o->markup);
+          free(o->result);
+        }
+        out->applied_len = at;
+      } else {
+        set_value(r->doc, v->path, v->field, written);
+        free(written);
+      }
+    }
     free(text);
     parsed_free(&p);
   }
   values_free(&vals);
+}
+
+/* Whether `kind` is a change a reviewer proposes. */
+static int is_change_kind(SpecMarkKind kind) { return is_change_mark(kind); }
+
+/* `decisions` in a release in work: an accepted change proposal becomes a
+ * release change mark through `writer`. 0 with `*err` when the writer
+ * refused (the report holds what was done). */
+static int decide_with_writer(const SpecReviewAnnotations *r,
+                              const SpecMarkDecisionItem *decisions,
+                              size_t decisions_len, SpecChangeWriter *writer,
+                              const char *under, int skip_release_changes,
+                              SpecMarkReport *out,
+                              SpecReviewAnnotationError *err) {
+  SpecMarkEntryList marks;
+  spec_review_annotations_list_marks(r, NULL, &marks);
+  /* the accepted proposals, per value; every other decision as given */
+  SpecMarkDecisionItem *plain = calloc(marks.len + 1, sizeof(*plain));
+  size_t plain_len = 0;
+  SomStrList at_paths, at_fields, at_ids; /* value index per taken id */
+  som_strlist_init(&at_paths);
+  som_strlist_init(&at_fields);
+  som_strlist_init(&at_ids);
+  size_t *taken_value = calloc(marks.len + 1, sizeof(size_t));
+  /* in document order */
+  for (size_t m = 0; m < marks.len; m++) {
+    const SpecMarkEntry *e = &marks.items[m];
+    int found = 0;
+    SpecMarkDecision d = SPEC_MARK_DECISION_LEAVE;
+    for (size_t k = 0; k < decisions_len; k++) {
+      if (strcmp(decisions[k].id, e->id) == 0) {
+        d = decisions[k].decision;
+        found = 1;
+      }
+    }
+    if (!found)
+      continue;
+    if (d == SPEC_MARK_DECISION_ACCEPT && is_change_kind(e->mark_kind) &&
+        !e->release_change) {
+      size_t a = 0;
+      while (
+          a < at_paths.len &&
+          !(strcmp(at_paths.items[a], e->path) == 0 &&
+            strcmp(at_fields.items[a], e->field != NULL ? e->field : "") == 0))
+        a++;
+      if (a == at_paths.len) {
+        som_strlist_push_copy(&at_paths, e->path);
+        som_strlist_push_copy(&at_fields, e->field != NULL ? e->field : "");
+      }
+      taken_value[at_ids.len] = a;
+      som_strlist_push_copy(&at_ids, e->id);
+      plain[plain_len].id = e->id;
+      plain[plain_len].decision = SPEC_MARK_DECISION_REJECT;
+      plain_len++;
+    } else {
+      plain[plain_len].id = e->id;
+      plain[plain_len].decision = d;
+      plain_len++;
+    }
+  }
+  /* What each value reads with its accepted proposals taken, on a scratch
+   * copy of the value, before anything changes. */
+  SomStrList targets;
+  som_strlist_init(&targets);
+  for (size_t a = 0; a < at_paths.len; a++) {
+    const char *path = at_paths.items[a];
+    const char *field =
+        at_fields.items[a][0] != '\0' ? at_fields.items[a] : NULL;
+    SpecDocument scratch;
+    spec_document_init(&scratch);
+    set_value(&scratch, path, field, get_value(r->doc, path, field));
+    SpecReviewAnnotations local = spec_review_annotations_make(&scratch, NULL);
+    SpecMarkEntryList local_marks;
+    spec_review_annotations_list_marks(&local, NULL, &local_marks);
+    SpecMarkDecisionItem *take =
+        calloc(local_marks.len + 1, sizeof(SpecMarkDecisionItem));
+    size_t own = 0;
+    for (size_t m = 0; m < marks.len; m++) {
+      const SpecMarkEntry *e = &marks.items[m];
+      if (strcmp(e->path, path) != 0 ||
+          strcmp(e->field != NULL ? e->field : "", at_fields.items[a]) != 0)
+        continue;
+      if (own < local_marks.len) {
+        int accepted = 0;
+        for (size_t t = 0; t < at_ids.len && !accepted; t++)
+          accepted = taken_value[t] == a && strcmp(at_ids.items[t], e->id) == 0;
+        take[own].id = local_marks.items[own].id;
+        take[own].decision =
+            accepted ? SPEC_MARK_DECISION_ACCEPT : SPEC_MARK_DECISION_LEAVE;
+      }
+      own++;
+    }
+    char *revision = spec_review_annotations_revision(&local);
+    SpecMarkReport scratch_report;
+    spec_review_annotations_decide_marks(
+        &local, take, own < local_marks.len ? own : local_marks.len, revision,
+        &scratch_report, NULL);
+    spec_mark_report_free(&scratch_report);
+    free(revision);
+    free(take);
+    spec_mark_entry_list_free(&local_marks);
+    som_strlist_push(&targets,
+                     spec_release_clean_text(get_value(&scratch, path, field)));
+    spec_document_free(&scratch);
+  }
+  static const SpecMarkDecisionItem none[1] = {{"", SPEC_MARK_DECISION_LEAVE}};
+  Decider d = {plain_len ? plain : none, plain_len, SPEC_MARK_DECISION_LEAVE,
+               0};
+  apply_marks_skip(r, &d, under, skip_release_changes, out);
+  int ok = 1;
+  for (size_t a = 0; a < at_paths.len && ok; a++) {
+    const char *field =
+        at_fields.items[a][0] != '\0' ? at_fields.items[a] : NULL;
+    SpecChangeMarkedText written;
+    SpecChangeRefusal refusal;
+    spec_change_refusal_init(&refusal);
+    if (spec_change_writer_set_value(writer, at_paths.items[a], field,
+                                     targets.items[a], &written, &refusal)) {
+      spec_change_marked_text_free(&written);
+    } else {
+      set_refusal(err, &refusal);
+      ok = 0;
+    }
+  }
+  if (ok) {
+    for (size_t k = 0; k < out->applied_len; k++) {
+      SpecMarkOutcome *o = &out->applied[k];
+      if (!som_strlist_contains(&at_ids, o->id))
+        continue;
+      o->decision = SPEC_MARK_DECISION_ACCEPT;
+      const SpecMarkEntry *e = NULL;
+      for (size_t m = 0; m < marks.len && e == NULL; m++) {
+        if (strcmp(marks.items[m].id, o->id) == 0)
+          e = &marks.items[m];
+      }
+      free(o->result);
+      o->result = som_strdup(
+          o->mark_kind == SPEC_MARK_DELETION || e == NULL ? "" : e->new_text);
+    }
+  }
+  som_strlist_free(&targets);
+  free(taken_value);
+  som_strlist_free(&at_ids);
+  som_strlist_free(&at_fields);
+  som_strlist_free(&at_paths);
+  free(plain);
+  spec_mark_entry_list_free(&marks);
+  return ok;
 }
 
 int spec_review_annotations_decide_marks(const SpecReviewAnnotations *r,
@@ -4585,8 +5282,23 @@ int spec_review_annotations_decide_marks(const SpecReviewAnnotations *r,
       spec_mark_entry_list_free(&marks);
       return 0;
     }
+    for (size_t i = 0; i < marks.len; i++) {
+      if (strcmp(marks.items[i].id, decisions[k].id) == 0 &&
+          marks.items[i].release_change &&
+          decisions[k].decision != SPEC_MARK_DECISION_LEAVE) {
+        char *why =
+            release_refusal(decisions[k].id, &marks.items[i].change_items);
+        set_error(err, "%s", why);
+        free(why);
+        spec_mark_entry_list_free(&marks);
+        return 0;
+      }
+    }
   }
   spec_mark_entry_list_free(&marks);
+  if (r->change_writer != NULL)
+    return decide_with_writer(r, decisions, decisions_len, r->change_writer,
+                              NULL, 0, out, err);
   static const SpecMarkDecisionItem none[1] = {{"", SPEC_MARK_DECISION_LEAVE}};
   Decider d = {decisions_len ? decisions : none, decisions_len,
                SPEC_MARK_DECISION_LEAVE, 0};
@@ -4597,15 +5309,42 @@ int spec_review_annotations_decide_marks(const SpecReviewAnnotations *r,
 void spec_review_annotations_accept_all_marks(const SpecReviewAnnotations *r,
                                               const char *path,
                                               SpecMarkReport *out) {
-  Decider d = {NULL, 0, SPEC_MARK_DECISION_ACCEPT, 1};
-  apply_marks(r, &d, path, out);
+  (void)spec_review_annotations_accept_all_marks_checked(r, path, out, NULL);
+}
+
+int spec_review_annotations_accept_all_marks_checked(
+    const SpecReviewAnnotations *r, const char *path, SpecMarkReport *out,
+    SpecReviewAnnotationError *err) {
+  if (r->change_writer == NULL) {
+    Decider d = {NULL, 0, SPEC_MARK_DECISION_ACCEPT, 1};
+    apply_marks_skip(r, &d, path, 1, out);
+    return 1;
+  }
+  SpecMarkEntryList marks;
+  spec_review_annotations_list_marks(r, path, &marks);
+  SpecMarkDecisionItem *decisions =
+      calloc(marks.len + 1, sizeof(SpecMarkDecisionItem));
+  size_t n = 0;
+  for (size_t i = 0; i < marks.len; i++) {
+    if (marks.items[i].quoted_change == NULL &&
+        !marks.items[i].release_change) {
+      decisions[n].id = marks.items[i].id;
+      decisions[n].decision = SPEC_MARK_DECISION_ACCEPT;
+      n++;
+    }
+  }
+  int ok =
+      decide_with_writer(r, decisions, n, r->change_writer, path, 1, out, err);
+  free(decisions);
+  spec_mark_entry_list_free(&marks);
+  return ok;
 }
 
 void spec_review_annotations_reject_all_marks(const SpecReviewAnnotations *r,
                                               const char *path,
                                               SpecMarkReport *out) {
   Decider d = {NULL, 0, SPEC_MARK_DECISION_REJECT, 1};
-  apply_marks(r, &d, path, out);
+  apply_marks_skip(r, &d, path, 1, out);
 }
 
 /* The mark `M-<n>` `mark_id`: its value (taken into `*value`) and parse, and
@@ -5063,8 +5802,15 @@ static char *apply_conflicts(const SpecReviewAnnotations *r, const Value *v,
     size_t block_start = p.blocks[c->block].start;
     char *tp = NULL, *tf = NULL;
     char *next = NULL;
-    if (split_path_field(c->text, &tp, &tf) &&
-        spec_document_form_field(r->doc, tp, tf) != NULL) {
+    int field_target = split_path_field(c->text, &tp, &tf);
+    /* A heading's markers (a three-way merge's `Value changed`): the chosen
+     * codeSpec or units goes to the heading. */
+    if (field_target && strcmp(tf, "codeSpec") == 0) {
+      spec_document_set_code_spec(r->doc, tp, result);
+    } else if (field_target && strcmp(tf, "units") == 0) {
+      spec_document_set_units(r->doc, tp, result);
+    } else if (field_target &&
+               spec_document_form_field(r->doc, tp, tf) != NULL) {
       spec_document_set_form_field(r->doc, tp, tf, result);
     } else if (v->field == NULL && strcmp(c->text, v->path) == 0) {
       next = replace_text_run(text, block_start, result);
@@ -5090,9 +5836,75 @@ static char *apply_conflicts(const SpecReviewAnnotations *r, const Value *v,
   return text;
 }
 
+/* remove_all_annotations in a release in work. */
+static int remove_all_in_release(const SpecReviewAnnotations *r,
+                                 SpecMarkReport *out,
+                                 SpecReviewAnnotationError *err) {
+  spec_mark_report_init(out);
+  SpecReviewAnnotationList all;
+  spec_review_annotations_list(r, &all);
+  SomStrList conflicts;
+  som_strlist_init(&conflicts);
+  for (size_t i = 0; i < all.len; i++) {
+    if (all.items[i].kind == SPEC_REVIEW_ANNOTATION_CONFLICT)
+      som_strlist_push_copy(&conflicts, all.items[i].id != NULL
+                                            ? all.items[i].id
+                                            : all.items[i].path);
+  }
+  spec_review_annotation_list_free(&all);
+  if (conflicts.len > 0) {
+    char *joined = som_strlist_join(&conflicts, ", ");
+    set_error(err,
+              "the document holds conflict blocks (%s): in a release in work "
+              "a decided conflict is not applied by removing the annotations; "
+              "write the decided text and remove the block",
+              joined);
+    free(joined);
+    som_strlist_free(&conflicts);
+    return 0;
+  }
+  som_strlist_free(&conflicts);
+  SpecMarkEntryList marks;
+  spec_review_annotations_list_marks(r, NULL, &marks);
+  SpecMarkDecisionItem *decisions =
+      calloc(marks.len + 1, sizeof(SpecMarkDecisionItem));
+  size_t n = 0;
+  for (size_t i = 0; i < marks.len; i++) {
+    if (!marks.items[i].release_change) {
+      decisions[n].id = marks.items[i].id;
+      decisions[n].decision = SPEC_MARK_DECISION_ACCEPT;
+      n++;
+    }
+  }
+  int ok =
+      decide_with_writer(r, decisions, n, r->change_writer, NULL, 0, out, err);
+  free(decisions);
+  spec_mark_entry_list_free(&marks);
+  if (!ok)
+    return 0;
+  Values vals;
+  values_of(r->doc, &vals);
+  for (size_t i = 0; i < vals.len; i++) {
+    const Value *v = &vals.items[i];
+    char *text = spec_remove_annotation_blocks_text(v->text);
+    if (strcmp(text, v->text) != 0) {
+      char *written = writable(r, v->path, v->field, text, out);
+      if (written != NULL)
+        set_value(r->doc, v->path, v->field, written);
+      free(written);
+    }
+    free(text);
+  }
+  values_free(&vals);
+  out->has_conflicts = 1;
+  return 1;
+}
+
 int spec_review_annotations_remove_all_annotations(
     const SpecReviewAnnotations *r, SpecMarkReport *out,
     SpecReviewAnnotationError *err) {
+  if (r->change_writer != NULL)
+    return remove_all_in_release(r, out, err);
   spec_mark_report_init(out);
   Values before;
   values_of(r->doc, &before);
@@ -5106,10 +5918,16 @@ int spec_review_annotations_remove_all_annotations(
   Decider all = {NULL, 0, SPEC_MARK_DECISION_ACCEPT, 0};
   apply_marks(r, &all, NULL, out);
   out->has_conflicts = 1;
+  size_t conflicts_before = out->conflicts_len;
   Values vals;
   values_of(r->doc, &vals);
   for (size_t i = 0; i < vals.len; i++) {
     const Value *v = &vals.items[i];
+    int refused_here = 0;
+    for (size_t k = 0; k < out->refused_len && !refused_here; k++)
+      refused_here = strcmp(out->refused[k].path, v->path) == 0;
+    if (v->field == NULL && refused_here)
+      continue;
     char *t;
     int here = 0;
     for (size_t d = 0; d < decided_len; d++) {
@@ -5130,11 +5948,35 @@ int spec_review_annotations_remove_all_annotations(
       free(t);
       t = next;
     }
-    if (strcmp(t, v->text) != 0)
-      set_value(r->doc, v->path, v->field, t);
+    if (strcmp(t, v->text) != 0) {
+      char *written = writable(r, v->path, v->field, t, out);
+      if (written != NULL)
+        set_value(r->doc, v->path, v->field, written);
+      free(written);
+    }
     free(t);
   }
   values_free(&vals);
+  /* a conflict of a value the binding refused is not applied */
+  size_t kept = conflicts_before;
+  for (size_t k = conflicts_before; k < out->conflicts_len; k++) {
+    SpecConflictOutcome *o = &out->conflicts[k];
+    int dropped = 0;
+    if (o->field == NULL) {
+      for (size_t x = 0; x < out->refused_len && !dropped; x++)
+        dropped = strcmp(out->refused[x].path, o->path) == 0;
+    }
+    if (dropped) {
+      free(o->id);
+      free(o->path);
+      free(o->field);
+      free(o->decision);
+      free(o->result);
+    } else {
+      out->conflicts[kept++] = *o;
+    }
+  }
+  out->conflicts_len = kept;
   decided_free(decided, decided_len);
   values_free(&before);
   return 1;
@@ -6123,16 +6965,72 @@ static char *marked_write_time(const SpecReviewAnnotations *r,
   return review_time(r, at, err);
 }
 
+/* `proposed`, marks written against `base` (`current` with its release
+ * change marks accepted), carried onto `current` so that its release change
+ * marks stay as they are (SOM §11.9.3); NULL (and `*err`) when a proposal
+ * touches one. Owned. */
+static char *keep_release_changes(const char *path, const char *field,
+                                  const char *current, const char *base,
+                                  const char *proposed,
+                                  SpecReviewAnnotationError *err) {
+  if (strcmp(base, current) == 0)
+    return som_strdup(proposed);
+  char *kept = spec_review_transplant_edits(base, proposed, current);
+  if (kept == NULL)
+    set_error(err,
+              "the change at %s%s%s touches a release change mark; a "
+              "proposal stays a separate mark beside it (SOM \xC2\xA7"
+              "11.9.3)",
+              path, field == NULL ? "" : " / ", field == NULL ? "" : field);
+  return kept;
+}
+
 /* Writes `result` at `path` / `field` with its change marks stamped against
- * `current`, the value before (SOM §11.9.10), into `*out`. */
-static void write_stamped(const SpecReviewAnnotations *r, const char *path,
-                          const char *field, const char *current,
-                          SpecMarkedChange result, const char *author,
-                          const char *time, SpecMarkedChange *out) {
-  out->text = stamp_marks(current, result.text, author, time);
-  out->exact = result.exact;
+ * `from` (the value before, release change marks accepted — SOM §11.9.10)
+ * and carried onto `current`, into `*out`; 0 with `*err` when it touches a
+ * release change mark. */
+static int write_stamped(const SpecReviewAnnotations *r, const char *path,
+                         const char *field, const char *current,
+                         const char *from, SpecMarkedChange result,
+                         const char *author, const char *time,
+                         SpecMarkedChange *out,
+                         SpecReviewAnnotationError *err) {
+  char *stamped = stamp_marks(from, result.text, author, time);
+  char *base = spec_accept_release_changes_text(current);
+  char *kept = keep_release_changes(path, field, current, base, stamped, err);
+  free(base);
+  free(stamped);
+  int exact = result.exact;
   spec_marked_change_free(&result);
+  if (kept == NULL)
+    return 0;
+  out->text = kept;
+  out->exact = exact;
   set_value(r->doc, path, field, out->text);
+  return 1;
+}
+
+/* set_marked / mark_against through the change writer. */
+static int write_through(const SpecReviewAnnotations *r, const char *path,
+                         const char *field, const char *text, int against,
+                         SpecMarkedChange *out,
+                         SpecReviewAnnotationError *err) {
+  SpecChangeMarkedText t;
+  SpecChangeRefusal refusal;
+  spec_change_refusal_init(&refusal);
+  int ok = against ? spec_change_writer_mark_against(r->change_writer, path,
+                                                     field, text, &t, &refusal)
+                   : spec_change_writer_set_value(r->change_writer, path, field,
+                                                  text, &t, &refusal);
+  if (!ok) {
+    set_refusal(err, &refusal);
+    return 0;
+  }
+  out->text = t.text;
+  out->exact = t.exact;
+  t.text = NULL;
+  spec_change_marked_text_free(&t);
+  return 1;
 }
 
 int spec_review_annotations_set_marked(const SpecReviewAnnotations *r,
@@ -6142,28 +7040,33 @@ int spec_review_annotations_set_marked(const SpecReviewAnnotations *r,
                                        SpecReviewAnnotationError *err) {
   out->text = NULL;
   out->exact = 0;
+  if (r->change_writer != NULL)
+    return write_through(r, path, field, text, 0, out, err);
   char *time = marked_write_time(r, author, at, err);
   if (time == NULL)
     return 0;
   char *current = som_strdup(get_value(r->doc, path, field));
+  char *base = spec_accept_release_changes_text(current);
   /* A Markdown value is marked in its canonical form: a reformatting is no
    * change mark (SOM §11.3, *Markdown inside a value*). */
-  if (review_is_markdown(r, path, field)) {
-    char *from = spec_normalize_value_markdown(current);
+  int ok;
+  if (strcmp(base, current) == 0 && review_is_markdown(r, path, field)) {
+    char *from = spec_normalize_value_markdown(base);
     char *canonical = spec_normalize_value_markdown(text);
-    write_stamped(r, path, field, from,
-                  mark_keeping_change_comments(from, canonical), author, time,
-                  out);
+    ok = write_stamped(r, path, field, current, from,
+                       mark_keeping_change_comments(from, canonical), author,
+                       time, out, err);
     free(canonical);
     free(from);
   } else {
-    write_stamped(r, path, field, current,
-                  mark_keeping_change_comments(current, text), author, time,
-                  out);
+    ok = write_stamped(r, path, field, current, base,
+                       mark_keeping_change_comments(base, text), author, time,
+                       out, err);
   }
+  free(base);
   free(current);
   free(time);
-  return 1;
+  return ok;
 }
 
 int spec_review_annotations_mark_against(const SpecReviewAnnotations *r,
@@ -6174,24 +7077,31 @@ int spec_review_annotations_mark_against(const SpecReviewAnnotations *r,
                                          SpecReviewAnnotationError *err) {
   out->text = NULL;
   out->exact = 0;
+  if (r->change_writer != NULL)
+    return write_through(r, path, field, earlier, 1, out, err);
   char *time = marked_write_time(r, author, at, err);
   if (time == NULL)
     return 0;
   char *current = som_strdup(get_value(r->doc, path, field));
-  if (review_is_markdown(r, path, field)) {
-    char *from = spec_normalize_value_markdown(current);
+  char *base = spec_accept_release_changes_text(current);
+  int ok;
+  if (strcmp(base, current) == 0 && review_is_markdown(r, path, field)) {
+    char *from = spec_normalize_value_markdown(base);
     char *canonical = spec_normalize_value_markdown(earlier);
-    write_stamped(r, path, field, from, spec_mark_change_text(canonical, from),
-                  author, time, out);
+    ok = write_stamped(r, path, field, current, from,
+                       spec_mark_change_text(canonical, from), author, time,
+                       out, err);
     free(canonical);
     free(from);
   } else {
-    write_stamped(r, path, field, current,
-                  spec_mark_change_text(earlier, current), author, time, out);
+    ok = write_stamped(r, path, field, current, base,
+                       spec_mark_change_text(earlier, base), author, time, out,
+                       err);
   }
+  free(base);
   free(current);
   free(time);
-  return 1;
+  return ok;
 }
 
 /* ---- text-level building blocks of the merge (SOM §11.9.9) --------------- */
@@ -6275,6 +7185,9 @@ void spec_review_marks(const char *value, SpecReviewMarks *out) {
     rm.accepted = som_strdup(mark_replacement(m, 1));
     rm.rejected = som_strdup(mark_replacement(m, 0));
     rm.changed_at = dup_or_null(m->changed_at);
+    rm.attribution_end = m->attr_end;
+    rm.release_change = m->release;
+    som_strlist_copy(&rm.change_items, &m->change_items);
     PUSH(out->items, out->len, out->cap, rm);
   }
   parsed_free(&p);
@@ -6289,6 +7202,7 @@ void spec_review_marks_free(SpecReviewMarks *ms) {
     free(m->accepted);
     free(m->rejected);
     free(m->changed_at);
+    som_strlist_free(&m->change_items);
   }
   free(ms->items);
   memset(ms, 0, sizeof(*ms));
@@ -6323,7 +7237,7 @@ char *spec_review_with_attribution(const char *value, const SpecReviewMark *m,
                                                      m->changed_at);
   som_buf_puts(&b, token);
   free(token);
-  som_buf_puts(&b, value + m->end);
+  som_buf_puts(&b, value + m->attribution_end);
   return som_buf_take(&b);
 }
 
@@ -6556,4 +7470,873 @@ char *spec_review_transplant_edits(const char *x, const char *y,
   toks_free(&bt);
   toks_free(&yt);
   return result;
+}
+
+/* ---------------------------------------------------------------------------
+ * Release change marks written (SOM §11.9.3, *Release change marks*).
+ * ------------------------------------------------------------------------- */
+
+typedef struct {
+  size_t from, to;
+} Range;
+
+static int is_continuation(char c) { return ((unsigned char)c & 0xC0) == 0x80; }
+
+/* Non-whitespace characters of `s` (UTF-8 continuation bytes not counted). */
+static size_t nsc(const char *s, size_t len) {
+  size_t n = 0;
+  for (size_t i = 0; i < len; i++) {
+    if (!is_anchor_space(s[i]) && !is_continuation(s[i]))
+      n++;
+  }
+  return n;
+}
+
+/* The range a mark covers in the value with every mark rejected, counted in
+ * non-whitespace characters: its start, and its end (equal for an insertion
+ * or a comment). `*out` has one range per mark (owned). */
+static Range *rejected_ranges(const char *value, const Parsed *p) {
+  Range *out = calloc(p->marks_len + 1, sizeof(Range));
+  size_t n = 0, pos = 0;
+  for (size_t k = 0; k < p->marks_len; k++) {
+    const Mark *m = &p->marks[k];
+    n += nsc(value + pos, m->start - pos);
+    const char *rep = mark_replacement(m, 0);
+    size_t ext = nsc(rep, strlen(rep));
+    out[k].from = n;
+    out[k].to = n + ext;
+    n += ext;
+    pos = m->end;
+  }
+  return out;
+}
+
+/* Whether two ranges overlap: they share a character, or one is empty and
+ * lies within or at an edge of the other. */
+static int ranges_overlap(Range a, Range b) {
+  if (a.from == a.to)
+    return b.from <= a.from && a.from <= b.to;
+  if (b.from == b.to)
+    return a.from <= b.from && b.from <= a.to;
+  return a.from < b.to && b.from < a.to;
+}
+
+/* Where `k` non-whitespace characters of `r` (with its marks `rm`) pass. */
+static size_t anchor_place_chars(const char *r, const Parsed *rm, size_t k) {
+  if (k == 0)
+    return 0;
+  size_t len = strlen(r);
+  size_t n = 0, i = 0, mi = 0;
+  while (i < len) {
+    if (mi < rm->marks_len && rm->marks[mi].start == i) {
+      const Mark *m = &rm->marks[mi++];
+      n += m->kind == SPEC_MARK_INSERTION ? 0 : nsc(m->text, strlen(m->text));
+      i = m->end;
+      if (n >= k)
+        return i;
+      continue;
+    }
+    if (!is_anchor_space(r[i]))
+      n++;
+    i++;
+    while (i < len && is_continuation(r[i]))
+      i++;
+    if (n >= k)
+      return i;
+  }
+  return len;
+}
+
+/* `lines` joined by line breaks. Owned. */
+static char *join_lines(const SomStrList *lines) {
+  return som_strlist_join(lines, "\n");
+}
+
+/* The units change_mark_text keeps or marks again: the lines of `value`, a
+ * line break inside one of `marks` (start, end offsets) or inside a fenced
+ * code block joining two lines into one unit. */
+static void line_units(const char *value, const Range *marks, size_t marks_len,
+                       SomStrList *out) {
+  SomStrList lines;
+  split_lines(value, &lines);
+  unsigned char *code = code_lines(&lines);
+  som_strlist_init(out);
+  size_t pos = 0;
+  for (size_t k = 0; k < lines.len; k++) {
+    int joins = 0;
+    if (k > 0) {
+      if (code[k] && code[k - 1]) {
+        joins = 1;
+      } else {
+        for (size_t m = 0; m < marks_len && !joins; m++) {
+          if (marks[m].from + 1 < pos && pos - 1 < marks[m].to)
+            joins = 1;
+        }
+      }
+    }
+    if (joins) {
+      char *last = out->items[out->len - 1];
+      out->items[out->len - 1] = fmt("%s\n%s", last, lines.items[k]);
+      free(last);
+    } else {
+      som_strlist_push_copy(out, lines.items[k]);
+    }
+    pos += strlen(lines.items[k]) + 1;
+  }
+  free(code);
+  som_strlist_free(&lines);
+}
+
+/* The mark ranges (byte offsets) of `value`. */
+static Range *mark_ranges(const char *value, size_t *len) {
+  Parsed p;
+  parse(value, &p);
+  Range *out = calloc(p.marks_len + 1, sizeof(Range));
+  for (size_t k = 0; k < p.marks_len; k++) {
+    out[k].from = p.marks[k].start;
+    out[k].to = p.marks[k].end;
+  }
+  *len = p.marks_len;
+  parsed_free(&p);
+  return out;
+}
+
+/* One segment of change_mark_by_line: units of current, new lines, kept. */
+typedef struct {
+  size_t *raw;
+  size_t raw_len;
+  SomStrList neu;
+  int keep;
+} LineSegment;
+
+typedef struct {
+  LineSegment *items;
+  size_t len, cap;
+} LineSegments;
+
+static void put_segment(LineSegments *s, const size_t *raw, size_t raw_len,
+                        const char *neu, int keep) {
+  if (s->len > 0 && !s->items[s->len - 1].keep && !keep) {
+    LineSegment *last = &s->items[s->len - 1];
+    last->raw =
+        realloc(last->raw, (last->raw_len + raw_len + 1) * sizeof(size_t));
+    memcpy(last->raw + last->raw_len, raw, raw_len * sizeof(size_t));
+    last->raw_len += raw_len;
+    if (neu != NULL)
+      som_strlist_push_copy(&last->neu, neu);
+    return;
+  }
+  LineSegment g;
+  g.raw = calloc(raw_len + 1, sizeof(size_t));
+  memcpy(g.raw, raw, raw_len * sizeof(size_t));
+  g.raw_len = raw_len;
+  som_strlist_init(&g.neu);
+  if (neu != NULL)
+    som_strlist_push_copy(&g.neu, neu);
+  g.keep = keep;
+  PUSH(s->items, s->len, s->cap, g);
+}
+
+static int last_kept(const LineSegments *s) {
+  return s->len > 0 && s->items[s->len - 1].keep;
+}
+
+static void segments_free(LineSegments *s) {
+  for (size_t i = 0; i < s->len; i++) {
+    free(s->items[i].raw);
+    som_strlist_free(&s->items[i].neu);
+  }
+  free(s->items);
+}
+
+static SpecChangeMarkedText marked_text(char *text, int exact, int changed,
+                                        char *refused) {
+  SpecChangeMarkedText t = {text, exact, changed, refused};
+  return t;
+}
+
+static SpecChangeMarkedText change_mark_holding(const char *current,
+                                                const char *clean,
+                                                const SomStrList *items,
+                                                const char *author,
+                                                const char *changed_at);
+
+static void toks_of_lines(const SomStrList *l, Toks *out) {
+  memset(out, 0, sizeof(*out));
+  for (size_t i = 0; i < l->len; i++) {
+    Tok t = {som_strdup(l->items[i]), strlen(l->items[i]), 0};
+    PUSH(out->items, out->len, out->cap, t);
+  }
+}
+
+/* change_mark_text line by line (its step 5): 0 when `current` is one unit,
+ * or when its units marked one by one do not read back as `clean` and the
+ * round original. */
+static int change_mark_by_line(const char *current, const char *clean,
+                               const SomStrList *items, const char *author,
+                               const char *changed_at,
+                               SpecChangeMarkedText *out) {
+  size_t mr_len;
+  Range *mr = mark_ranges(current, &mr_len);
+  SomStrList units;
+  line_units(current, mr, mr_len, &units);
+  free(mr);
+  if (units.len < 2) {
+    som_strlist_free(&units);
+    return 0;
+  }
+  /* each unit's clean text, NULL when it reads as nothing */
+  char **cleans = calloc(units.len + 1, sizeof(char *));
+  size_t *shown = calloc(units.len + 1, sizeof(size_t));
+  size_t shown_len = 0;
+  SomStrList shown_texts;
+  som_strlist_init(&shown_texts);
+  for (size_t k = 0; k < units.len; k++) {
+    char *c = clean_of(units.items[k]);
+    if (c[0] == '\0' && !is_blank(units.items[k])) {
+      free(c);
+      cleans[k] = NULL;
+    } else {
+      cleans[k] = c;
+      shown[shown_len++] = k;
+      som_strlist_push_copy(&shown_texts, c);
+    }
+  }
+  int result = 0;
+  char *joined = join_lines(&shown_texts);
+  char *whole = clean_of(current);
+  LineSegments segments = {NULL, 0, 0};
+  SomStrList target;
+  som_strlist_init(&target);
+  if (strcmp(joined, whole) != 0)
+    goto done;
+  line_units(clean, NULL, 0, &target);
+  Toks a, b;
+  toks_of_lines(&shown_texts, &a);
+  toks_of_lines(&target, &b);
+  DiffOps ops;
+  diff_toks(&a, &b, &ops);
+  size_t next = 0, s = 0, t = 0;
+  size_t *run = calloc(units.len + 2, sizeof(size_t));
+  for (size_t o = 0; o < ops.len; o++) {
+    if (ops.items[o].kind == 2) {
+      put_segment(&segments, NULL, 0, target.items[t++], 0);
+      continue;
+    }
+    size_t k = shown[s++];
+    size_t gone = 0;
+    for (size_t q = next; q < k; q++)
+      run[gone++] = q;
+    next = k + 1;
+    if (ops.items[o].kind == 0) {
+      if (gone > 0)
+        put_segment(&segments, run, gone, NULL, last_kept(&segments));
+      put_segment(&segments, &k, 1, NULL, 1);
+      t++;
+    } else {
+      run[gone++] = k;
+      put_segment(&segments, run, gone, NULL, 0);
+    }
+  }
+  if (next < units.len) {
+    size_t rest = 0;
+    for (size_t q = next; q < units.len; q++)
+      run[rest++] = q;
+    put_segment(&segments, run, rest, NULL, last_kept(&segments));
+  }
+  free(run);
+  free(ops.items);
+  toks_free(&a);
+  toks_free(&b);
+  int any_marked = 0;
+  for (size_t g = 0; g < segments.len; g++)
+    any_marked = any_marked || !segments.items[g].keep;
+  if (!any_marked)
+    goto done;
+  SomStrList pieces;
+  som_strlist_init(&pieces);
+  int exact = 1;
+  for (size_t g = 0; g < segments.len; g++) {
+    const LineSegment *seg = &segments.items[g];
+    SomStrList raw_lines;
+    som_strlist_init(&raw_lines);
+    for (size_t q = 0; q < seg->raw_len; q++)
+      som_strlist_push_copy(&raw_lines, units.items[seg->raw[q]]);
+    char *raw = join_lines(&raw_lines);
+    som_strlist_free(&raw_lines);
+    if (seg->keep) {
+      som_strlist_push(&pieces, raw);
+      continue;
+    }
+    char *neu = join_lines(&seg->neu);
+    SpecChangeMarkedText r =
+        change_mark_holding(raw, neu, items, author, changed_at);
+    free(neu);
+    free(raw);
+    if (r.refused_mark != NULL) {
+      *out = marked_text(som_strdup(current), r.exact, 0, r.refused_mark);
+      free(r.text);
+      som_strlist_free(&pieces);
+      result = 1;
+      goto done;
+    }
+    exact = exact && r.exact;
+    if (r.text[0] == '\0' && seg->neu.len == 0) {
+      free(r.text);
+      continue;
+    }
+    som_strlist_push(&pieces, r.text);
+  }
+  char *text = join_lines(&pieces);
+  som_strlist_free(&pieces);
+  char *text_clean = clean_of(text);
+  char *rej_text = spec_apply_inline_marks_text(text, 0);
+  char *rej_current = spec_apply_inline_marks_text(current, 0);
+  if (strcmp(text_clean, clean) == 0 && strcmp(rej_text, rej_current) == 0) {
+    *out = marked_text(text, exact, strcmp(text, current) != 0, NULL);
+    result = 1;
+  } else {
+    free(text);
+  }
+  free(text_clean);
+  free(rej_text);
+  free(rej_current);
+done:
+  segments_free(&segments);
+  som_strlist_free(&target);
+  free(joined);
+  free(whole);
+  for (size_t k = 0; k < units.len; k++)
+    free(cleans[k]);
+  free(cleans);
+  free(shown);
+  som_strlist_free(&shown_texts);
+  som_strlist_free(&units);
+  return result;
+}
+
+/* How often `p` occurs in `text` (non-overlapping). */
+static size_t occurrences(const char *text, const char *p) {
+  size_t n = 0, pl = strlen(p);
+  for (const char *at = strstr(text, p); at != NULL; at = strstr(at + pl, p))
+    n++;
+  return n;
+}
+
+/* The placeholder a held release change mark `i` stands for: private-use
+ * characters (U+E000, the number, U+E001). Owned. */
+static char *hold_token(size_t i) {
+  return fmt("\xEE\x80\x80%zu\xEE\x80\x81", i);
+}
+
+/* `current` with the marks `ks` of `c` standing for their placeholders. */
+static char *with_holds(const char *current, const Parsed *c, const size_t *ks,
+                        size_t len) {
+  char *out = som_strdup(current);
+  for (size_t i = len; i-- > 0;) {
+    const Mark *m = &c->marks[ks[i]];
+    char *token = hold_token(i);
+    char *next = fmt("%.*s%s%s", (int)m->start, out, token, out + m->end);
+    free(token);
+    free(out);
+    out = next;
+  }
+  return out;
+}
+
+/* The byte length of the UTF-8 character starting with `c`. */
+static size_t char_length(char c) {
+  unsigned char u = (unsigned char)c;
+  return u < 0x80         ? 1
+         : (u >> 5) == 6  ? 2
+         : (u >> 4) == 14 ? 3
+         : (u >> 3) == 30 ? 4
+                          : 1;
+}
+
+/* The characters of `s` (UTF-8): their byte offsets, `*n` of them. */
+static size_t *char_offsets(const char *s, size_t len, size_t *n) {
+  size_t *out = calloc(len + 2, sizeof(size_t));
+  size_t k = 0;
+  for (size_t i = 0; i < len;) {
+    out[k++] = i;
+    size_t w = char_length(s[i]);
+    i += w < len - i ? w : len - i;
+  }
+  out[k] = len;
+  *n = k;
+  return out;
+}
+
+static int char_eq(const char *a, const size_t *oa, size_t i, const char *b,
+                   const size_t *ob, size_t j) {
+  size_t la = oa[i + 1] - oa[i], lb = ob[j + 1] - ob[j];
+  return la == lb && memcmp(a + oa[i], b + ob[j], la) == 0;
+}
+
+/* For each byte of `a`, its index in `b` when the character diff keeps it,
+ * else -1 (the shared start and end matched first). Owned. */
+static long long *kept_characters(const char *a, const char *b) {
+  size_t la = strlen(a), lb = strlen(b);
+  long long *out = malloc((la + 1) * sizeof(long long));
+  for (size_t i = 0; i < la; i++)
+    out[i] = -1;
+  size_t na, nb;
+  size_t *oa = char_offsets(a, la, &na);
+  size_t *ob = char_offsets(b, lb, &nb);
+#define KEEP(i, j)                                                             \
+  for (size_t q = 0; q < oa[(i) + 1] - oa[(i)]; q++)                           \
+  out[oa[(i)] + q] = (long long)(ob[(j)] + q)
+  size_t head = 0;
+  while (head < na && head < nb && char_eq(a, oa, head, b, ob, head)) {
+    KEEP(head, head);
+    head++;
+  }
+  size_t tail = 0;
+  while (tail < na - head && tail < nb - head &&
+         char_eq(a, oa, na - 1 - tail, b, ob, nb - 1 - tail)) {
+    KEEP(na - 1 - tail, nb - 1 - tail);
+    tail++;
+  }
+  Toks ta, tb;
+  memset(&ta, 0, sizeof ta);
+  memset(&tb, 0, sizeof tb);
+  for (size_t q = head; q < na - tail; q++) {
+    Tok t = {som_strdup_n(a + oa[q], oa[q + 1] - oa[q]), oa[q + 1] - oa[q], 0};
+    PUSH(ta.items, ta.len, ta.cap, t);
+  }
+  for (size_t q = head; q < nb - tail; q++) {
+    Tok t = {som_strdup_n(b + ob[q], ob[q + 1] - ob[q]), ob[q + 1] - ob[q], 0};
+    PUSH(tb.items, tb.len, tb.cap, t);
+  }
+  DiffOps ops;
+  diff_toks(&ta, &tb, &ops);
+  size_t i = head, j = head;
+  for (size_t o = 0; o < ops.len; o++) {
+    if (ops.items[o].kind == 0) {
+      KEEP(i, j);
+      i++;
+      j++;
+    } else if (ops.items[o].kind == 1) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+#undef KEEP
+  free(ops.items);
+  toks_free(&ta);
+  toks_free(&tb);
+  free(oa);
+  free(ob);
+  return out;
+}
+
+typedef struct {
+  char *current;
+  char *clean;
+  SomStrList markups;
+} HeldMarks;
+
+static void held_free(HeldMarks *h) {
+  free(h->current);
+  free(h->clean);
+  som_strlist_free(&h->markups);
+}
+
+/* `current` and `clean` with the release change marks the edit leaves alone
+ * replaced by their placeholders, and those marks as written, in order; 0
+ * when there is none. A mark carrying a change comment is not held. */
+static int held_release_marks(const char *current, const char *clean,
+                              HeldMarks *out) {
+  if (strstr(current, "\xEE\x80\x80") != NULL ||
+      strstr(clean, "\xEE\x80\x80") != NULL)
+    return 0;
+  Parsed c;
+  parse(current, &c);
+  size_t *candidates = calloc(c.marks_len + 1, sizeof(size_t));
+  size_t cand_len = 0;
+  for (size_t k = 0; k < c.marks_len; k++) {
+    if (!c.marks[k].release)
+      continue;
+    int commented = 0;
+    for (size_t q = 0; q < c.marks_len && !commented; q++)
+      commented =
+          c.marks[q].has_quote && c.marks[q].change_index == (long long)k;
+    if (!commented)
+      candidates[cand_len++] = k;
+  }
+  int result = 0;
+  if (cand_len == 0)
+    goto done;
+  char *release = clean_of(current);
+  size_t rel_len = strlen(release);
+  long long *at = kept_characters(release, clean);
+  size_t *kept = calloc(cand_len + 1, sizeof(size_t));
+  Range *clean_spans = calloc(cand_len + 1, sizeof(Range));
+  size_t kept_len = 0;
+  for (size_t i = 0; i < cand_len; i++) {
+    char *held = with_holds(current, &c, &candidates[i], 1);
+    char *one = clean_of(held);
+    free(held);
+    char *p = hold_token(0);
+    const char *hit = strstr(one, p);
+    int fits = 0;
+    size_t before = 0, after = 0;
+    if (hit != NULL) {
+      before = (size_t)(hit - one);
+      after = strlen(hit + strlen(p));
+      fits = before + after <= rel_len && strncmp(release, one, before) == 0 &&
+             strcmp(release + rel_len - after, hit + strlen(p)) == 0;
+    }
+    free(p);
+    free(one);
+    if (!fits)
+      continue;
+    size_t from = before, to = rel_len - after;
+    if (from == to)
+      continue;
+    long long first = at[from];
+    int whole = first >= 0;
+    for (size_t q = from; whole && q < to; q++)
+      whole = at[q] == first + (long long)(q - from);
+    if (!whole)
+      continue;
+    kept[kept_len] = candidates[i];
+    clean_spans[kept_len].from = (size_t)first;
+    clean_spans[kept_len].to = (size_t)first + (to - from);
+    kept_len++;
+  }
+  if (kept_len > 0) {
+    char *cln = som_strdup(clean);
+    for (size_t i = kept_len; i-- > 0;) {
+      char *token = hold_token(i);
+      char *next = fmt("%.*s%s%s", (int)clean_spans[i].from, cln, token,
+                       cln + clean_spans[i].to);
+      free(token);
+      free(cln);
+      cln = next;
+    }
+    out->current = with_holds(current, &c, kept, kept_len);
+    out->clean = cln;
+    som_strlist_init(&out->markups);
+    for (size_t i = 0; i < kept_len; i++) {
+      const Mark *m = &c.marks[kept[i]];
+      som_strlist_push(&out->markups,
+                       som_strdup_n(current + m->start, m->end - m->start));
+    }
+    result = 1;
+  }
+  free(kept);
+  free(clean_spans);
+  free(at);
+  free(release);
+done:
+  free(candidates);
+  parsed_free(&c);
+  return result;
+}
+
+/* Whether the comment mark `m` is a change comment attached to a release
+ * change mark. */
+static int travels(const Parsed *c, const Mark *m) {
+  return m->has_quote && m->change_index >= 0 &&
+         c->marks[m->change_index].release;
+}
+
+typedef struct {
+  size_t at;
+  size_t order;
+  char *text;
+} Insert;
+
+static int decide_reject_all_but(const Mark *m, void *ctx) {
+  size_t rs = *(const size_t *)ctx;
+  if (m->release)
+    return 0;
+  if (m->start == rs)
+    return -1;
+  return 0;
+}
+
+/* change_mark_text for the whole value (its steps 2–4), `clean` the writer's
+ * text read clean. */
+static SpecChangeMarkedText change_mark_value(const char *current,
+                                              const char *clean,
+                                              const SomStrList *items,
+                                              const char *author,
+                                              const char *changed_at) {
+  Parsed c;
+  parse(current, &c);
+  size_t *review = calloc(c.marks_len + 1, sizeof(size_t));
+  size_t review_len = 0;
+  for (size_t k = 0; k < c.marks_len; k++) {
+    if (!c.marks[k].release && !travels(&c, &c.marks[k]))
+      review[review_len++] = k;
+  }
+  char *with_proposals = som_strdup(current);
+  for (size_t k = c.marks_len; k-- > 0;) {
+    const Mark *m = &c.marks[k];
+    char *next = NULL;
+    if (m->release)
+      next = replace_mark(with_proposals, m, mark_replacement(m, 0), 0);
+    else if (travels(&c, m))
+      next = replace_mark(with_proposals, m, "", -1);
+    if (next != NULL) {
+      free(with_proposals);
+      with_proposals = next;
+    }
+  }
+  char *original = spec_apply_inline_marks_text(with_proposals, 0);
+  SpecMarkedChange marked = spec_mark_change_text(original, clean);
+  Range *old_ranges = rejected_ranges(current, &c);
+  size_t *released = calloc(c.marks_len + 1, sizeof(size_t));
+  size_t released_len = 0;
+  for (size_t k = 0; k < c.marks_len; k++) {
+    if (c.marks[k].release)
+      released[released_len++] = k;
+  }
+  Parsed nm;
+  parse(marked.text, &nm);
+  Range *new_ranges = rejected_ranges(marked.text, &nm);
+  unsigned char *used = calloc(released_len + 1, 1);
+  long long *went_to = malloc((released_len + 1) * sizeof(long long));
+  for (size_t i = 0; i < released_len; i++)
+    went_to[i] = -1;
+  SomStrList who;
+  som_strlist_init(&who);
+  if (author != NULL)
+    som_strlist_push_copy(&who, author);
+  char *fresh = spec_review_format_attribution_token(&who, NULL, 0, changed_at);
+  som_strlist_free(&who);
+  Insert *all = NULL;
+  size_t all_len = 0, all_cap = 0;
+  for (size_t j = 0; j < nm.marks_len; j++) {
+    const Mark *m = &nm.marks[j];
+    if (!is_change_mark(m->kind))
+      continue;
+    char *token = NULL;
+    for (size_t i = 0; i < released_len && token == NULL; i++) {
+      const Mark *r = &c.marks[released[i]];
+      if (used[i] || r->kind != m->kind ||
+          old_ranges[released[i]].from != new_ranges[j].from ||
+          strcmp(mark_replacement(r, 0), mark_replacement(m, 0)) != 0 ||
+          strcmp(mark_replacement(r, 1), mark_replacement(m, 1)) != 0)
+        continue;
+      used[i] = 1;
+      went_to[i] = (long long)j;
+      token = som_strdup_n(current + r->body_end, r->end - r->body_end);
+    }
+    if (token == NULL) {
+      SomStrList its;
+      som_strlist_init(&its);
+      for (size_t i = 0; i < released_len; i++) {
+        if (!ranges_overlap(old_ranges[released[i]], new_ranges[j]))
+          continue;
+        if (went_to[i] < 0)
+          went_to[i] = (long long)j;
+        const SomStrList *ci = &c.marks[released[i]].change_items;
+        for (size_t x = 0; x < ci->len; x++) {
+          if (!som_strlist_contains(&its, ci->items[x]))
+            som_strlist_push_copy(&its, ci->items[x]);
+        }
+      }
+      for (size_t x = 0; x < items->len; x++) {
+        if (!som_strlist_contains(&its, items->items[x]))
+          som_strlist_push_copy(&its, items->items[x]);
+      }
+      char *ct = spec_format_change_token(&its);
+      token = fmt("%s%s", fresh, ct);
+      free(ct);
+      som_strlist_free(&its);
+    }
+    Insert in = {m->body_end, 0, token};
+    PUSH(all, all_len, all_cap, in);
+  }
+  size_t order = 1;
+  for (size_t k = 0; k < c.marks_len; k++) {
+    const Mark *m = &c.marks[k];
+    if (!travels(&c, m))
+      continue;
+    size_t i = 0;
+    while (i < released_len && released[i] != (size_t)m->change_index)
+      i++;
+    long long j = went_to[i];
+    size_t at = j >= 0 ? nm.marks[j].body_end
+                       : anchor_place_chars(marked.text, &nm,
+                                            old_ranges[released[i]].to);
+    Insert in = {at, order++,
+                 som_strdup_n(current + m->start, m->end - m->start)};
+    PUSH(all, all_len, all_cap, in);
+  }
+  /* a stable sort by (at, order) */
+  for (size_t x = 1; x < all_len; x++) {
+    Insert v = all[x];
+    size_t y = x;
+    while (y > 0 && (all[y - 1].at > v.at ||
+                     (all[y - 1].at == v.at && all[y - 1].order > v.order))) {
+      all[y] = all[y - 1];
+      y--;
+    }
+    all[y] = v;
+  }
+  char *out = som_strdup(marked.text);
+  for (size_t k = all_len; k-- > 0;) {
+    char *next =
+        fmt("%.*s%s%s", (int)all[k].at, out, all[k].text, out + all[k].at);
+    free(out);
+    out = next;
+  }
+  SpecChangeMarkedText result;
+  int refused = 0;
+  if (review_len > 0) {
+    char *kept = spec_review_transplant_edits(original, out, with_proposals);
+    if (kept == NULL) {
+      for (size_t q = 0; q < review_len && !refused; q++) {
+        const Mark *r = &c.marks[review[q]];
+        size_t rs = r->start;
+        char *alone = decide_where(current, decide_reject_all_but, &rs);
+        char *t = spec_review_transplant_edits(original, out, alone);
+        free(alone);
+        if (t == NULL) {
+          result =
+              marked_text(som_strdup(current), marked.exact, 0,
+                          som_strdup_n(current + r->start, r->end - r->start));
+          refused = 1;
+        }
+        free(t);
+      }
+      if (!refused) {
+        const Mark *r0 = &c.marks[review[0]];
+        result =
+            marked_text(som_strdup(current), marked.exact, 0,
+                        som_strdup_n(current + r0->start, r0->end - r0->start));
+        refused = 1;
+      }
+    } else {
+      free(out);
+      out = kept;
+    }
+  }
+  if (!refused)
+    result = marked_text(out, marked.exact, strcmp(out, current) != 0, NULL);
+  else
+    free(out);
+  for (size_t k = 0; k < all_len; k++)
+    free(all[k].text);
+  free(all);
+  free(fresh);
+  free(went_to);
+  free(used);
+  free(new_ranges);
+  parsed_free(&nm);
+  free(released);
+  free(old_ranges);
+  spec_marked_change_free(&marked);
+  free(original);
+  free(with_proposals);
+  free(review);
+  parsed_free(&c);
+  return result;
+}
+
+static SpecChangeMarkedText change_mark_holding(const char *current,
+                                                const char *clean,
+                                                const SomStrList *items,
+                                                const char *author,
+                                                const char *changed_at) {
+  HeldMarks held;
+  if (held_release_marks(current, clean, &held)) {
+    SpecChangeMarkedText r =
+        change_mark_value(held.current, held.clean, items, author, changed_at);
+    if (r.refused_mark == NULL) {
+      char *text = som_strdup(r.text);
+      int whole = 1;
+      for (size_t i = 0; i < held.markups.len && whole; i++) {
+        char *p = hold_token(i);
+        if (occurrences(text, p) != 1) {
+          whole = 0;
+        } else {
+          char *at = strstr(text, p);
+          char *next = fmt("%.*s%s%s", (int)(at - text), text,
+                           held.markups.items[i], at + strlen(p));
+          free(text);
+          text = next;
+        }
+        free(p);
+      }
+      if (whole) {
+        Parsed pm;
+        parse(text, &pm);
+        int every = 1;
+        for (size_t u = 0; u < held.markups.len && every; u++) {
+          const char *mu = held.markups.items[u];
+          size_t ml = strlen(mu);
+          int found = 0;
+          for (size_t k = 0; k < pm.marks_len && !found; k++) {
+            const Mark *m = &pm.marks[k];
+            found = m->end - m->start == ml &&
+                    strncmp(text + m->start, mu, ml) == 0;
+          }
+          every = every && found;
+        }
+        parsed_free(&pm);
+        if (every) {
+          char *tc = clean_of(text);
+          char *rt = spec_apply_inline_marks_text(text, 0);
+          char *rc = spec_apply_inline_marks_text(current, 0);
+          int ok = strcmp(tc, clean) == 0 && strcmp(rt, rc) == 0;
+          free(tc);
+          free(rt);
+          free(rc);
+          if (ok) {
+            SpecChangeMarkedText out =
+                marked_text(text, r.exact, strcmp(text, current) != 0, NULL);
+            spec_change_marked_text_free(&r);
+            held_free(&held);
+            return out;
+          }
+        }
+      }
+      free(text);
+    }
+    spec_change_marked_text_free(&r);
+    held_free(&held);
+  }
+  return change_mark_value(current, clean, items, author, changed_at);
+}
+
+SpecChangeMarkedText
+spec_change_mark_text(const char *current, const char *text,
+                      const SomStrList *change_items, const char *author,
+                      const char *changed_at, int canonical) {
+  if (strcmp(text, current) == 0)
+    return marked_text(som_strdup(current), 1, 0, NULL);
+  if (canonical) {
+    char *ct = clean_of(text);
+    char *clean = spec_normalize_value_markdown(ct);
+    char *rel = clean_of(current);
+    char *release = spec_normalize_value_markdown(rel);
+    int same = strcmp(clean, release) == 0;
+    free(ct);
+    free(clean);
+    free(rel);
+    free(release);
+    if (same)
+      return marked_text(som_strdup(current), 1, 0, NULL);
+  }
+  char *clean = clean_of(text);
+  char *now = clean_of(current);
+  if (strcmp(clean, now) == 0) {
+    free(clean);
+    free(now);
+    return marked_text(som_strdup(current), 1, 0, NULL);
+  }
+  free(now);
+  SpecChangeMarkedText out;
+  if (!change_mark_by_line(current, clean, change_items, author, changed_at,
+                           &out))
+    out = change_mark_holding(current, clean, change_items, author, changed_at);
+  free(clean);
+  return out;
 }

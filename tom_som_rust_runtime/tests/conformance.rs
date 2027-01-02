@@ -36,6 +36,9 @@
 //!     `SpecReviewAnnotations` over the scripts of annotation_cases.json, and
 //!     accepting / rejecting inline marks (inline_mark_cases.json), and
 //!     writing changes as marks (change_mark_cases.json);
+//!   - review annotations in the YAML form behaving as in the Markdown
+//!     rendition, a team round merged in either form included
+//!     (review_form_cases.json);
 //!   - extracting a review round's answers for a step folder and rendering
 //!     them as `answers.md` (answer_cases.json);
 //!   - stripped renditions (SOM §11.10): the strip of one value with each
@@ -44,9 +47,16 @@
 //!   - the merge back of an edited stripped rendition (SOM §11.10): one
 //!     value's merge and a whole document's (strip_merge_cases.json,
 //!     `valueCases` and `documentCases`);
-//!   - the embedded YAML sections' DocSpecs side (embedded_cases.json:
-//!     parse, check, resolve, docspecs, docspecsSchema;
-//!     `conformance_embedded/mod.rs`);
+//!   - the embedded YAML sections (embedded_cases.json, every case kind:
+//!     the DocSpecs side, the SOM embedded API, the canonical writing, the
+//!     binding and the bundled schema copies; `conformance_embedded/mod.rs`),
+//!     its log byte-equal to the Dart reference's;
+//!   - the release document `PRM` read with its Blueprint and its checks
+//!     (release_check_cases.json; `conformance_release/mod.rs`), and release
+//!     change marks with the write path of a release in work
+//!     (release_mark_cases.json, change_write_cases.json;
+//!     `conformance_change_marks/mod.rs`), their logs byte-equal to the Dart
+//!     reference's;
 //!   - the SOM §14 DocSpecs tier (one case per violation rule), and its
 //!     findings bound to document paths through the renderer's heading map
 //!     (docspecs_path_cases.json);
@@ -129,10 +139,30 @@ use tom_som_rust_runtime::{
     SpecStripUsageError, DOCSPECS_ALL_RULES, DOCSPECS_RULE_REJECTED_BLOCK, SPEC_STANDARD_EMITTERS,
 };
 
+mod conformance_case_docs;
+mod conformance_change_marks;
+mod conformance_change_set;
+mod conformance_clarification;
+mod conformance_consolidate;
+mod conformance_defect_criteria;
+mod conformance_diff;
 mod conformance_document_set;
 mod conformance_embedded;
+mod conformance_impact_set;
 mod conformance_links;
+mod conformance_log;
+mod conformance_major_baseline;
+mod conformance_release;
+mod conformance_release_folder;
+mod conformance_release_report;
+mod conformance_release_views;
 mod conformance_rendition;
+mod conformance_replay;
+mod conformance_round_end;
+mod conformance_section_history;
+mod conformance_sync_check;
+mod conformance_take_in;
+mod conformance_three_way_merge;
 
 const MODEL_VERSION: &str = "1.0";
 
@@ -223,6 +253,135 @@ fn byte_diff(label: &str, actual: &str, expected: &str) -> String {
     )
 }
 
+/// The semantic diff of two specification versions (diff_cases.json).
+#[test]
+fn conformance_diff() {
+    let mut c = Checker::new();
+    conformance_diff::test_diff(&mut c);
+    c.finish();
+}
+
+/// The cross-product check over shared sections (sync_check_cases.json).
+#[test]
+fn conformance_sync_check() {
+    let mut c = Checker::new();
+    conformance_sync_check::test_sync_check(&mut c);
+    c.finish();
+}
+
+/// The release-folder tier (release_folder_cases.json), on its own.
+#[test]
+fn conformance_release_folder() {
+    let mut c = Checker::new();
+    conformance_release_folder::test_release_folder(&mut c);
+    c.finish();
+}
+
+/// The change-set tier (change_set_cases.json), on its own.
+#[test]
+fn conformance_change_set() {
+    let mut c = Checker::new();
+    conformance_change_set::test_change_set(&mut c);
+    c.finish();
+}
+
+/// The consolidation tier (consolidate_cases.json), on its own.
+#[test]
+fn conformance_consolidate() {
+    let mut c = Checker::new();
+    conformance_consolidate::test_consolidate(&mut c);
+    c.finish();
+}
+
+/// The impact set of a release (impact_set_cases.json).
+#[test]
+fn conformance_impact_set() {
+    let mut c = Checker::new();
+    conformance_impact_set::test_impact_set(&mut c);
+    c.finish();
+}
+
+/// The history reset at a major (major_baseline_cases.json).
+#[test]
+fn conformance_major_baseline() {
+    let mut c = Checker::new();
+    conformance_major_baseline::test_major_baseline(&mut c);
+    c.finish();
+}
+
+/// The clarification merge at a major (clarification_cases.json).
+#[test]
+fn conformance_clarification() {
+    let mut c = Checker::new();
+    conformance_clarification::test_clarification(&mut c);
+    c.finish();
+}
+
+/// The document side of the defect tools (defect_criteria_cases.json).
+#[test]
+fn conformance_defect_criteria() {
+    let mut c = Checker::new();
+    conformance_defect_criteria::test_defect_criteria(&mut c);
+    c.finish();
+}
+
+/// The three-way merge tier (`three_way_merge_cases.json`).
+#[test]
+fn conformance_three_way_merge() {
+    let mut c = Checker::new();
+    conformance_three_way_merge::test_three_way_merge(&mut c);
+    c.finish();
+}
+
+/// The take-in tier (`take_in_cases.json`).
+#[test]
+fn conformance_take_in() {
+    let mut c = Checker::new();
+    conformance_take_in::test_take_in(&mut c);
+    c.finish();
+}
+
+/// The end of a review round (round_end_cases.json).
+#[test]
+fn conformance_round_end() {
+    let mut c = Checker::new();
+    conformance_round_end::test_round_end(&mut c);
+    c.finish();
+}
+
+/// A section's history from a release's round reports
+/// (section_history_cases.json).
+#[test]
+fn conformance_section_history() {
+    let mut c = Checker::new();
+    conformance_section_history::test_section_history(&mut c);
+    c.finish();
+}
+
+/// A release's change report (release_report_cases.json).
+#[test]
+fn conformance_release_report() {
+    let mut c = Checker::new();
+    conformance_release_report::test_release_report(&mut c);
+    c.finish();
+}
+
+/// Replays and owed replays (replay_cases.json).
+#[test]
+fn conformance_replay() {
+    let mut c = Checker::new();
+    conformance_replay::test_replay(&mut c);
+    c.finish();
+}
+
+/// Release views and traces (release_views_cases.json).
+#[test]
+fn conformance_release_views() {
+    let mut c = Checker::new();
+    conformance_release_views::test_release_views(&mut c);
+    c.finish();
+}
+
 #[test]
 fn conformance() {
     assert!(
@@ -253,6 +412,7 @@ fn conformance() {
     test_annotations(&mut c, &model, &tree);
     test_team_annotations(&mut c, &model, &tree);
     test_review_merge(&mut c, &model);
+    test_review_form(&mut c, &model, &tree);
     test_inline_marks(&mut c, &model, &tree);
     test_change_marks(&mut c, &model, &tree);
     test_answers(&mut c, &model);
@@ -275,6 +435,8 @@ fn conformance() {
     test_node_creation_script(&mut c, &model);
     test_docspecs(&mut c);
     conformance_embedded::test_embedded(&mut c);
+    conformance_release::test_release(&mut c);
+    conformance_change_marks::test_change_marks(&mut c);
     test_notation(&mut c);
     test_strip(&mut c, &model);
     test_strip_merge(&mut c, &model);
@@ -4324,6 +4486,164 @@ fn test_review_merge(c: &mut Checker, model: &SpecModel) {
     }
 }
 
+/// One `review_form_cases.json` case, run like the Dart `_runReviewFormCase`:
+/// the ops run once on the document read from the YAML form of `state` and
+/// once on the document read from its Markdown rendition; `sameAsMarkdown`
+/// says the two gave the same results and renditions equal byte for byte. A
+/// team-round case merges copies built in either form.
+fn run_review_form_case(model: &SpecModel, tree: &SomMetaTree, cc: &Json) -> Json {
+    let root = &model.roots[0];
+    let state_doc = || doc_from_state(&DocumentJson::from_json(cc.get("state").expect("state")));
+    let yaml_of = |d: &SpecDocument| encode_yaml(d, tree, MODEL_VERSION).expect("YAML form");
+    let rendition_of = |d: &SpecDocument| {
+        SpecDocumentMarkdown::new(model, d)
+            .export_root(root)
+            .expect("rendition")
+    };
+    let from_yaml = |d: &SpecDocument| {
+        decode_yaml(&yaml_of(d), tree)
+            .expect("the YAML form reads back")
+            .document
+    };
+    let from_rendition = |d: &SpecDocument| {
+        let r = SpecDocument::from_markdown(&rendition_of(d), model);
+        assert!(
+            r.rejections().is_empty(),
+            "the fixture does not read back from its rendition"
+        );
+        r.document
+    };
+    let apply = |d: &mut SpecDocument, ops: &[Json]| -> Json {
+        let mut out = Vec::new();
+        for op in ops {
+            let s = |k: &str| op.get(k).and_then(|v| v.as_str()).unwrap_or("");
+            match op.str_or("op").as_str() {
+                // The edits a reviewer types into a copy, beside the
+                // annotation ops.
+                "setContent" => {
+                    d.set_content(s("path"), s("text"));
+                    out.push(Json::Null);
+                }
+                "setFormField" => {
+                    d.set_form_field(s("path"), s("field"), s("text"));
+                    out.push(Json::Null);
+                }
+                _ => out.push(
+                    run_annotation_op(
+                        model,
+                        tree,
+                        d,
+                        op,
+                        None,
+                        CORPUS_NOW,
+                        SpecReviewJsonOptions::default(),
+                    )
+                    .unwrap_or_else(|_| obj(vec![("error", Json::Bool(true))])),
+                ),
+            }
+        }
+        Json::Array(out)
+    };
+    let ops_of = |j: &Json| -> Vec<Json> {
+        j.get("ops")
+            .and_then(|o| o.as_array())
+            .unwrap_or(&[])
+            .to_vec()
+    };
+
+    let Some(copies) = cc.get("copies").and_then(|c| c.as_array()) else {
+        let ops = ops_of(cc);
+        let mut y = from_yaml(&state_doc());
+        let mut m = from_rendition(&state_doc());
+        let ry = apply(&mut y, &ops);
+        let rm = apply(&mut m, &ops);
+        let rendition = rendition_of(&from_yaml(&y));
+        let same = ry == rm && rendition == rendition_of(&m);
+        return obj(vec![
+            ("results", ry),
+            ("yaml", jstr(&yaml_of(&y))),
+            ("rendition", jstr(&rendition)),
+            ("sameAsMarkdown", Json::Bool(same)),
+        ]);
+    };
+
+    let options = SpecReviewMergeOptions {
+        team: cc
+            .get("team")
+            .and_then(|t| t.as_array())
+            .unwrap_or(&[])
+            .iter()
+            .map(review_member)
+            .collect(),
+        date: "2026-11-07".to_string(),
+        author: "alice".to_string(),
+        question_prefix: None,
+    };
+    let merge = |read: &dyn Fn(&SpecDocument) -> SpecDocument| -> (String, String, Json) {
+        let base = read(&state_doc());
+        let reviewed: Vec<SpecReviewedCopy<SpecDocument>> = copies
+            .iter()
+            .map(|x| {
+                let mut d = read(&state_doc());
+                apply(&mut d, &ops_of(x));
+                // A returned copy arrives as a file in its own form.
+                SpecReviewedCopy {
+                    member: review_member(x),
+                    document: read(&d),
+                }
+            })
+            .collect();
+        let r = merge_reviews(model, &base, &reviewed, &options).expect("the round merges");
+        (
+            rendition_of(&r.merged),
+            yaml_of(&r.merged),
+            r.report.to_json(),
+        )
+    };
+    let (y_rendition, y_yaml, y_report) = merge(&from_yaml);
+    let (m_rendition, _, m_report) = merge(&from_rendition);
+    let same = y_rendition == m_rendition && y_report == m_report;
+    obj(vec![
+        ("yaml", jstr(&y_yaml)),
+        ("rendition", jstr(&y_rendition)),
+        ("report", y_report),
+        ("sameAsMarkdown", Json::Bool(same)),
+    ])
+}
+
+/// Review annotations in the YAML form behave as in the Markdown rendition
+/// (SOM §11.9, §12): `review_form_cases.json`. Each case equals its `expect`
+/// and its two forms agree (`sameAsMarkdown`).
+fn test_review_form(c: &mut Checker, model: &SpecModel, tree: &SomMetaTree) {
+    let table = read_json("review_form_cases.json");
+    let all = cases(&table, "cases");
+    c.check("reviewForm.cases", !all.is_empty(), "no cases");
+    for cc in all {
+        let name = format!("reviewForm[{}]", cc.str_or("name"));
+        let got = run_review_form_case(model, tree, cc);
+        c.check(
+            &format!("{} sameAsMarkdown", name),
+            got.get("sameAsMarkdown") == Some(&Json::Bool(true)),
+            "the YAML and Markdown forms differ",
+        );
+        let want = cc.get("expect").expect("review form expect");
+        let detail = match (
+            got.get("rendition").and_then(|r| r.as_str()),
+            want.get("rendition").and_then(|r| r.as_str()),
+        ) {
+            (Some(g), Some(w)) if g != w => byte_diff("rendition", g, w),
+            _ => match (
+                got.get("yaml").and_then(|r| r.as_str()),
+                want.get("yaml").and_then(|r| r.as_str()),
+            ) {
+                (Some(g), Some(w)) if g != w => byte_diff("yaml", g, w),
+                _ => format!("got {:?} want {:?}", got, want),
+            },
+        };
+        c.check(&name, json_eq(&got, want), &detail);
+    }
+}
+
 /// `inline_mark_cases.json`: `textCases` pin [`apply_inline_marks_text`] for
 /// accept and reject; `cases` are annotation scripts using the mark-review
 /// ops (`revision`, `listMarks`, `decideMarks`, `acceptAll`, `rejectAll`,
@@ -4777,9 +5097,33 @@ fn run_annotation_case(
         .to_string();
     let mut results = Vec::new();
     for op in cc.get("ops").and_then(|o| o.as_array()).unwrap_or(&[]) {
-        let now = now.clone();
-        let mut api =
-            SpecReviewAnnotations::with_clock(&mut doc, qualifier.as_deref(), move || now.clone());
+        results.push(run_annotation_op(
+            model,
+            tree,
+            &mut doc,
+            op,
+            qualifier.as_deref(),
+            &now,
+            json,
+        ));
+    }
+    (results, doc.to_json())
+}
+
+/// One op of an annotation script on `doc`, with the clock fixed at `now`
+/// (the runner of `annotation_cases.json`, shared by `review_form_cases.json`).
+fn run_annotation_op(
+    model: &SpecModel,
+    tree: &SomMetaTree,
+    doc: &mut SpecDocument,
+    op: &Json,
+    qualifier: Option<&str>,
+    now: &str,
+    json: SpecReviewJsonOptions,
+) -> AnnotationResult {
+    let now = now.to_string();
+    {
+        let mut api = SpecReviewAnnotations::with_clock(doc, qualifier, move || now.clone());
         let s = |k: &str| op.get(k).and_then(|v| v.as_str());
         let floor = op.get("floor").and_then(|v| v.as_i64()).unwrap_or(0).max(0) as u64;
         let draft = || SpecQuestionDraft::from_json(op.get("question").unwrap_or(&Json::Null));
@@ -4946,9 +5290,8 @@ fn run_annotation_case(
             }
             other => panic!("unknown annotation op {}", other),
         };
-        results.push(result);
+        result
     }
-    (results, doc.to_json())
 }
 
 /// `generation_unit_cases.json`: the standard emitters, then per case the units

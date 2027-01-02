@@ -3362,7 +3362,7 @@
                   {
                     "process": "tracking",
                     "owner": "tom_uam",
-                    "status": "agreed"
+                    "status": "accepted"
                   }
                 ]
               }
@@ -3763,7 +3763,7 @@
                   {
                     "process": "tracking",
                     "owner": "tom_uam",
-                    "status": "available"
+                    "status": "delivered"
                   }
                 ]
               }
@@ -4936,7 +4936,7 @@
           "update": [
             {
               "entry": "DEP-2",
-              "todo": "tom_uam/uamdep110_grp",
+              "todo": "tom_uam/uamdep110_m2",
               "quest": "tom_uam",
               "file": "todos.tom_uam.todo.yaml",
               "fields": {
@@ -4951,7 +4951,7 @@
             },
             {
               "entry": "DEP-2",
-              "todo": "tom_uam/uamdep110_m2",
+              "todo": "tom_uam/uamdep110_grp",
               "quest": "tom_uam",
               "file": "todos.tom_uam.todo.yaml",
               "fields": {
@@ -5231,7 +5231,7 @@
             {
               "process": "tracking",
               "owner": "tom_uam",
-              "status": "available"
+              "status": "delivered"
             }
           ]
         }
@@ -5263,7 +5263,7 @@
                   {
                     "process": "tracking",
                     "owner": "tom_uam",
-                    "status": "available"
+                    "status": "delivered"
                   }
                 ]
               }
@@ -5564,7 +5564,7 @@
                   {
                     "process": "tracking",
                     "owner": "tom_uam",
-                    "status": "agreed"
+                    "status": "accepted"
                   }
                 ]
               }
@@ -5846,7 +5846,7 @@
           "update": [
             {
               "entry": "DEP-2",
-              "todo": "tom_uam/uamdep110_grp",
+              "todo": "tom_uam/uamdep110_m1",
               "quest": "tom_uam",
               "file": "todos.tom_uam.todo.yaml",
               "fields": {
@@ -5861,7 +5861,7 @@
             },
             {
               "entry": "DEP-2",
-              "todo": "tom_uam/uamdep110_m1",
+              "todo": "tom_uam/uamdep110_grp",
               "quest": "tom_uam",
               "file": "todos.tom_uam.todo.yaml",
               "fields": {
@@ -7344,8 +7344,7 @@
         },
         {
           "ref": "tom_forge/their-extra",
-          "status": "not-started",
-          "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-2"
+          "status": "not-started"
         }
       ],
       "options": {
@@ -7371,6 +7370,7 @@
               "kind": "memberAdded",
               "entry": "DEP-2",
               "todo": "tom_forge/their-extra",
+              "group": "tom_uam/uamdep110_grp",
               "concerns": "todo",
               "ours": null,
               "theirs": "tom_forge/their-extra",
@@ -7436,6 +7436,818 @@
           }
         },
         "depch": "- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_uam/uamdep110_alma-tenant-export\n        flow: candidate@tom_core\n        flowStatus: accepted\n        status: in-progress\n    state: in-work\n    plannedAvailability: 2027-03-20\n    providerRelease: tom_core@2.3.0\n    providerReleaseStatus: inWork\n- id: DEP-2\n  title: An interface we need\n  description: What DEP-2 needs from its provider.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n    generated:\n      - todo: tom_uam/uamdep110_grp\n        status: group\n      - todo: tom_uam/uamdep110_m1\n        status: not-started\n    state: filed"
+      }
+    },
+    {
+      "name": "shared-group-members-placed",
+      "documents": [
+        "release/release.sbp.tomspecs.yaml",
+        "dep_update/dep_update.prm.tomspecs.yaml",
+        "dep_check/dep_check.iis.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-1/content",
+          "field": "todo",
+          "value": "tom_uam/ci1"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-2/content",
+          "field": "todo",
+          "value": "tom_uam/ci2"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-3/content",
+          "field": "todo",
+          "value": "tom_uam/ci3"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-5/content",
+          "field": "todo",
+          "value": "tom_uam/ci5"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-6/content",
+          "field": "todo",
+          "value": "tom_uam/ci6"
+        },
+        {
+          "op": "embedded",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/dependencyChanges/content",
+          "value": [
+            {
+              "id": "DEP-1",
+              "title": "Tenant export API in tom_core",
+              "description": "The export endpoint the tenant export calls.",
+              "status": "in-progress",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "IIS/externalInterfaces/EIE-INTE-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-1"
+                  ],
+                  "features": [
+                    "FPE-ITEM-1"
+                  ],
+                  "byContract": "phase4"
+                },
+                "changeItems": [
+                  "tom_uam@1.1.0#CHI-ITEM-1"
+                ],
+                "generated": [
+                  {
+                    "todo": "tom_uam/uamdep110_alma-tenant-export",
+                    "flow": "candidate@tom_core",
+                    "flowStatus": "accepted",
+                    "status": "in-progress"
+                  }
+                ],
+                "state": "in-work",
+                "plannedAvailability": "2027-03-20",
+                "providerRelease": "tom_core@2.3.0",
+                "providerReleaseStatus": "inWork"
+              }
+            },
+            {
+              "id": "DEP-2",
+              "title": "An interface we need",
+              "description": "What DEP-2 needs from its provider.",
+              "status": "in-progress",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-2",
+                "form": "change",
+                "interface": "IIS/externalInterfaces/EIE-INTE-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-1"
+                  ]
+                },
+                "generated": [
+                  {
+                    "todo": "tom_uam/uamdep110_grp",
+                    "status": "group"
+                  },
+                  {
+                    "todo": "tom_uam/uamdep110_m1",
+                    "status": "not-started"
+                  },
+                  {
+                    "todo": "tom_forge/by-link",
+                    "status": "not-started"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "DEP-3",
+              "title": "An interface we need",
+              "description": "What DEP-3 needs from its provider.",
+              "status": "in-progress",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-2",
+                "form": "change",
+                "interface": "IIS/externalInterfaces/EIE-INTE-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-1"
+                  ]
+                },
+                "generated": [
+                  {
+                    "todo": "tom_uam/uamdep110_m3",
+                    "status": "in-progress"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-tenant-export",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-1",
+          "change_item": "tom_core@2.3.0#CHI-ITEM-7",
+          "due": "2027-03-20",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "in-work"
+            },
+            {
+              "process": "candidate",
+              "owner": "tom_core",
+              "status": "accepted"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/ci1",
+          "status": "in-progress",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-1"
+        },
+        {
+          "ref": "tom_uam/ci2",
+          "status": "in-progress",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-2"
+        },
+        {
+          "ref": "tom_uam/ci3",
+          "status": "not-started",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-3"
+        },
+        {
+          "ref": "tom_uam/ci5",
+          "status": "completed",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-5"
+        },
+        {
+          "ref": "tom_uam/ci6",
+          "status": "not-started",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-6"
+        },
+        {
+          "ref": "tom_uam/uamdep110_grp",
+          "status": "group",
+          "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-2",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ],
+          "members": [
+            "uamdep110_m1",
+            "uamdep110_m3",
+            "tom_forge/by-source",
+            "tom_forge/by-filer",
+            "tom_forge/by-link",
+            "tom_forge/by-chain"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamdep110_m1",
+          "status": "completed",
+          "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-2",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "delivered"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamdep110_m3",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-3",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "in-work"
+            }
+          ]
+        },
+        {
+          "ref": "tom_forge/by-source",
+          "status": "not-started",
+          "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-3"
+        },
+        {
+          "ref": "tom_forge/by-filer",
+          "status": "not-started",
+          "filed_by": {
+            "quest": "tom_forge",
+            "todo": "tom_uam/uamdep110_m3"
+          }
+        },
+        {
+          "ref": "tom_forge/by-link",
+          "status": "not-started",
+          "dependencies": [
+            "by-nothing"
+          ],
+          "blocked_by": [
+            "tom_uam/uamdep110_m3"
+          ]
+        },
+        {
+          "ref": "tom_forge/by-chain",
+          "status": "not-started",
+          "dependencies": [
+            "by-filer"
+          ]
+        }
+      ],
+      "options": {
+        "ownerQuest": "tom_uam",
+        "prmSource": "tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml",
+        "providerReleases": {
+          "tom_core@2.3.0": "inWork"
+        }
+      },
+      "expect": {
+        "plan": {
+          "format": "dependency-update-plan",
+          "formatVersion": "1.0",
+          "release": "tom_uam@1.1.0",
+          "prm": "tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml",
+          "ownerQuest": "tom_uam",
+          "idStem": "uamdep110",
+          "create": [],
+          "update": [
+            {
+              "entry": "DEP-3",
+              "todo": "tom_forge/by-source",
+              "quest": "tom_forge",
+              "file": "todos.tom_forge.todo.yaml",
+              "fields": {
+                "processes": [
+                  {
+                    "process": "tracking",
+                    "owner": "tom_uam",
+                    "status": "in-work"
+                  }
+                ]
+              }
+            },
+            {
+              "entry": "DEP-3",
+              "todo": "tom_forge/by-filer",
+              "quest": "tom_forge",
+              "file": "todos.tom_forge.todo.yaml",
+              "fields": {
+                "processes": [
+                  {
+                    "process": "tracking",
+                    "owner": "tom_uam",
+                    "status": "in-work"
+                  }
+                ],
+                "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-3"
+              }
+            },
+            {
+              "entry": "DEP-3",
+              "todo": "tom_forge/by-link",
+              "quest": "tom_forge",
+              "file": "todos.tom_forge.todo.yaml",
+              "fields": {
+                "processes": [
+                  {
+                    "process": "tracking",
+                    "owner": "tom_uam",
+                    "status": "in-work"
+                  }
+                ],
+                "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-3"
+              }
+            },
+            {
+              "entry": "DEP-3",
+              "todo": "tom_forge/by-chain",
+              "quest": "tom_forge",
+              "file": "todos.tom_forge.todo.yaml",
+              "fields": {
+                "processes": [
+                  {
+                    "process": "tracking",
+                    "owner": "tom_uam",
+                    "status": "in-work"
+                  }
+                ],
+                "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-3"
+              }
+            },
+            {
+              "entry": "DEP-2",
+              "todo": "tom_uam/uamdep110_grp",
+              "quest": "tom_uam",
+              "file": "todos.tom_uam.todo.yaml",
+              "fields": {
+                "processes": [
+                  {
+                    "process": "tracking",
+                    "owner": "tom_uam",
+                    "status": "in-work"
+                  }
+                ]
+              }
+            }
+          ],
+          "place": [],
+          "proposals": [],
+          "messages": [],
+          "derived": {
+            "features": [
+              {
+                "feature": "FPE-ITEM-1",
+                "takeable": true,
+                "entries": [
+                  "DEP-1",
+                  "DEP-2",
+                  "DEP-3"
+                ],
+                "waitingFor": []
+              }
+            ],
+            "stages": [
+              {
+                "stage": "STAGE-STAG-2",
+                "ready": true,
+                "features": [
+                  "FPE-ITEM-1"
+                ],
+                "waitingFor": []
+              }
+            ]
+          },
+          "prmWrites": [
+            {
+              "entry": "DEP-2",
+              "field": "spec.generated",
+              "old": [
+                {
+                  "todo": "tom_uam/uamdep110_grp",
+                  "status": "group"
+                },
+                {
+                  "todo": "tom_uam/uamdep110_m1",
+                  "status": "not-started"
+                },
+                {
+                  "todo": "tom_forge/by-link",
+                  "status": "not-started"
+                }
+              ],
+              "new": [
+                {
+                  "todo": "tom_uam/uamdep110_grp",
+                  "status": "group"
+                },
+                {
+                  "todo": "tom_uam/uamdep110_m1",
+                  "status": "completed"
+                }
+              ]
+            },
+            {
+              "entry": "DEP-2",
+              "field": "spec.state",
+              "old": null,
+              "new": "available"
+            },
+            {
+              "entry": "DEP-3",
+              "field": "spec.generated",
+              "old": [
+                {
+                  "todo": "tom_uam/uamdep110_m3",
+                  "status": "in-progress"
+                }
+              ],
+              "new": [
+                {
+                  "todo": "tom_uam/uamdep110_m3",
+                  "status": "in-progress"
+                },
+                {
+                  "todo": "tom_forge/by-source",
+                  "status": "not-started"
+                },
+                {
+                  "todo": "tom_forge/by-filer",
+                  "status": "not-started"
+                },
+                {
+                  "todo": "tom_forge/by-link",
+                  "status": "not-started"
+                },
+                {
+                  "todo": "tom_forge/by-chain",
+                  "status": "not-started"
+                }
+              ]
+            },
+            {
+              "entry": "DEP-3",
+              "field": "spec.state",
+              "old": null,
+              "new": "in-work"
+            }
+          ],
+          "check": {
+            "outcome": "findings",
+            "findings": [
+              {
+                "code": "depNotAvailable",
+                "entry": "DEP-2",
+                "detail": "CHI-ITEM-1 needs it; it is neither available nor planned available by the release (2027-04-30)"
+              },
+              {
+                "code": "depStateMismatch",
+                "entry": "DEP-3",
+                "todo": "tom_forge/by-filer",
+                "detail": "the todo carries no source back to the entry"
+              },
+              {
+                "code": "depStateMismatch",
+                "entry": "DEP-3",
+                "todo": "tom_forge/by-link",
+                "detail": "the todo carries no source back to the entry"
+              },
+              {
+                "code": "depStateMismatch",
+                "entry": "DEP-3",
+                "todo": "tom_forge/by-chain",
+                "detail": "the todo carries no source back to the entry"
+              },
+              {
+                "code": "depNotAvailable",
+                "entry": "DEP-3",
+                "detail": "CHI-ITEM-1 needs it; it is neither available nor planned available by the release (2027-04-30)"
+              }
+            ]
+          }
+        },
+        "depch": "- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_uam/uamdep110_alma-tenant-export\n        flow: candidate@tom_core\n        flowStatus: accepted\n        status: in-progress\n    state: in-work\n    plannedAvailability: 2027-03-20\n    providerRelease: tom_core@2.3.0\n    providerReleaseStatus: inWork\n- id: DEP-2\n  title: An interface we need\n  description: What DEP-2 needs from its provider.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n    generated:\n      - todo: tom_uam/uamdep110_grp\n        status: group\n      - todo: tom_uam/uamdep110_m1\n        status: completed\n    state: available\n- id: DEP-3\n  title: An interface we need\n  description: What DEP-3 needs from its provider.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n    generated:\n      - todo: tom_uam/uamdep110_m3\n        status: in-progress\n      - todo: tom_forge/by-source\n        status: not-started\n      - todo: tom_forge/by-filer\n        status: not-started\n      - todo: tom_forge/by-link\n        status: not-started\n      - todo: tom_forge/by-chain\n        status: not-started\n    state: in-work"
+      }
+    },
+    {
+      "name": "group-tracking-delivered",
+      "documents": [
+        "release/release.sbp.tomspecs.yaml",
+        "dep_update/dep_update.prm.tomspecs.yaml",
+        "dep_check/dep_check.iis.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-1/content",
+          "field": "todo",
+          "value": "tom_uam/ci1"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-2/content",
+          "field": "todo",
+          "value": "tom_uam/ci2"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-3/content",
+          "field": "todo",
+          "value": "tom_uam/ci3"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-5/content",
+          "field": "todo",
+          "value": "tom_uam/ci5"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-6/content",
+          "field": "todo",
+          "value": "tom_uam/ci6"
+        },
+        {
+          "op": "embedded",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/dependencyChanges/content",
+          "value": [
+            {
+              "id": "DEP-1",
+              "title": "Tenant export API in tom_core",
+              "description": "The export endpoint the tenant export calls.",
+              "status": "in-progress",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "IIS/externalInterfaces/EIE-INTE-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-1"
+                  ],
+                  "features": [
+                    "FPE-ITEM-1"
+                  ],
+                  "byContract": "phase4"
+                },
+                "changeItems": [
+                  "tom_uam@1.1.0#CHI-ITEM-1"
+                ],
+                "generated": [
+                  {
+                    "todo": "tom_uam/uamdep110_alma-tenant-export",
+                    "flow": "candidate@tom_core",
+                    "flowStatus": "accepted",
+                    "status": "in-progress"
+                  }
+                ],
+                "state": "in-work",
+                "plannedAvailability": "2027-03-20",
+                "providerRelease": "tom_core@2.3.0",
+                "providerReleaseStatus": "inWork"
+              }
+            },
+            {
+              "id": "DEP-2",
+              "title": "An interface we need",
+              "description": "What DEP-2 needs from its provider.",
+              "status": "in-progress",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-2",
+                "form": "change",
+                "interface": "IIS/externalInterfaces/EIE-INTE-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-1"
+                  ]
+                },
+                "generated": [
+                  {
+                    "todo": "tom_uam/uamdep110_grp",
+                    "status": "group"
+                  },
+                  {
+                    "todo": "tom_uam/uamdep110_m1",
+                    "status": "not-started"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-tenant-export",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-1",
+          "change_item": "tom_core@2.3.0#CHI-ITEM-7",
+          "due": "2027-03-20",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "in-work"
+            },
+            {
+              "process": "candidate",
+              "owner": "tom_core",
+              "status": "accepted"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/ci1",
+          "status": "in-progress",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-1"
+        },
+        {
+          "ref": "tom_uam/ci2",
+          "status": "in-progress",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-2"
+        },
+        {
+          "ref": "tom_uam/ci3",
+          "status": "not-started",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-3"
+        },
+        {
+          "ref": "tom_uam/ci5",
+          "status": "completed",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-5"
+        },
+        {
+          "ref": "tom_uam/ci6",
+          "status": "not-started",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-6"
+        },
+        {
+          "ref": "tom_uam/uamdep110_grp",
+          "status": "group",
+          "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-2",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ],
+          "members": [
+            "uamdep110_m1"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamdep110_m1",
+          "status": "completed",
+          "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-2",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "in-work"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "ownerQuest": "tom_uam",
+        "prmSource": "tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml",
+        "providerReleases": {
+          "tom_core@2.3.0": "inWork"
+        }
+      },
+      "expect": {
+        "plan": {
+          "format": "dependency-update-plan",
+          "formatVersion": "1.0",
+          "release": "tom_uam@1.1.0",
+          "prm": "tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml",
+          "ownerQuest": "tom_uam",
+          "idStem": "uamdep110",
+          "create": [],
+          "update": [
+            {
+              "entry": "DEP-2",
+              "todo": "tom_uam/uamdep110_m1",
+              "quest": "tom_uam",
+              "file": "todos.tom_uam.todo.yaml",
+              "fields": {
+                "processes": [
+                  {
+                    "process": "tracking",
+                    "owner": "tom_uam",
+                    "status": "delivered"
+                  }
+                ]
+              }
+            },
+            {
+              "entry": "DEP-2",
+              "todo": "tom_uam/uamdep110_grp",
+              "quest": "tom_uam",
+              "file": "todos.tom_uam.todo.yaml",
+              "fields": {
+                "processes": [
+                  {
+                    "process": "tracking",
+                    "owner": "tom_uam",
+                    "status": "delivered"
+                  }
+                ]
+              }
+            }
+          ],
+          "place": [],
+          "proposals": [],
+          "messages": [],
+          "derived": {
+            "features": [
+              {
+                "feature": "FPE-ITEM-1",
+                "takeable": true,
+                "entries": [
+                  "DEP-1",
+                  "DEP-2"
+                ],
+                "waitingFor": []
+              }
+            ],
+            "stages": [
+              {
+                "stage": "STAGE-STAG-2",
+                "ready": true,
+                "features": [
+                  "FPE-ITEM-1"
+                ],
+                "waitingFor": []
+              }
+            ]
+          },
+          "prmWrites": [
+            {
+              "entry": "DEP-2",
+              "field": "spec.generated",
+              "old": [
+                {
+                  "todo": "tom_uam/uamdep110_grp",
+                  "status": "group"
+                },
+                {
+                  "todo": "tom_uam/uamdep110_m1",
+                  "status": "not-started"
+                }
+              ],
+              "new": [
+                {
+                  "todo": "tom_uam/uamdep110_grp",
+                  "status": "group"
+                },
+                {
+                  "todo": "tom_uam/uamdep110_m1",
+                  "status": "completed"
+                }
+              ]
+            },
+            {
+              "entry": "DEP-2",
+              "field": "spec.state",
+              "old": null,
+              "new": "available"
+            }
+          ],
+          "check": {
+            "outcome": "findings",
+            "findings": [
+              {
+                "code": "depNotAvailable",
+                "entry": "DEP-2",
+                "detail": "CHI-ITEM-1 needs it; it is neither available nor planned available by the release (2027-04-30)"
+              }
+            ]
+          }
+        },
+        "depch": "- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_uam/uamdep110_alma-tenant-export\n        flow: candidate@tom_core\n        flowStatus: accepted\n        status: in-progress\n    state: in-work\n    plannedAvailability: 2027-03-20\n    providerRelease: tom_core@2.3.0\n    providerReleaseStatus: inWork\n- id: DEP-2\n  title: An interface we need\n  description: What DEP-2 needs from its provider.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n    generated:\n      - todo: tom_uam/uamdep110_grp\n        status: group\n      - todo: tom_uam/uamdep110_m1\n        status: completed\n    state: available"
       }
     },
     {

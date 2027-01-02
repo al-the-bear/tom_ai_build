@@ -22,6 +22,8 @@
 
 namespace som {
 
+struct SpecChangeContext; // fwd (spec_change_marks.hpp)
+
 /* The kind of a SpecDeriveChange. */
 enum class SpecDeriveChangeKind {
   /* A value written. */
@@ -111,6 +113,18 @@ struct SpecDeriveOptions {
    * numbers included; a derivation outside stays as it is. Unset:
    * everywhere. */
   std::optional<std::vector<std::string>> scope;
+  /* Whether values holding pending review marks are read with the marks
+   * accepted (as proposed), else with them rejected; unset (the default): as
+   * `marked` says. */
+  std::optional<bool> readProposed;
+  /* A release in work (SOM §11.9.3, *Release change marks*), or null: the
+   * derivation runs plain on the release's view of the document
+   * (specReleaseView), reading the review marks still pending as proposed,
+   * and every change is written as release change marks of the context's
+   * items (SpecChangeWriter::adopt); `marked` and `author` then do not apply
+   * (`at` still dates generated ids). A place that follows the revision
+   * history is written plain instead. Borrowed. */
+  const SpecChangeContext* changes = nullptr;
 };
 
 /* Recomputes the derived places of `doc` (`tom_specs_model_rules.md` §9.7) in

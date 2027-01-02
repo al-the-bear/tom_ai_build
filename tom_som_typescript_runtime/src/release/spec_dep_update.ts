@@ -115,6 +115,37 @@ export const K_DEP_ENTRY_STATES: readonly string[] = Object.freeze([
 /** The entry states at which the interface is agreed. */
 export const K_DEP_AGREED_STATES: readonly string[] = Object.freeze(['agreed', 'in-work', 'available']);
 
+/**
+ * The tracking flow's status for an entry state (`tracking.flow.yaml`: filed,
+ * accepted, in-work, delivered, refused, withdrawn). `to-file` has none.
+ */
+export const K_DEP_TRACKING_STATUS_OF_STATE: Readonly<Record<string, string>> = Object.freeze({
+  filed: 'filed',
+  accepted: 'accepted',
+  agreed: 'accepted',
+  'in-work': 'in-work',
+  available: 'delivered',
+  refused: 'refused',
+  withdrawn: 'withdrawn',
+});
+
+/**
+ * The tracking flow of a group shared by several entries, from the tracking
+ * statuses of the entries its members serve (the Dart reference's
+ * `depGroupTrackingStatus`); null for none.
+ */
+export function depGroupTrackingStatus(statuses: Iterable<string>): string | null {
+  const all = [...statuses];
+  if (all.length === 0) return null;
+  const open = all.filter((s) => s !== 'withdrawn');
+  if (open.length === 0) return 'withdrawn';
+  if (open.every((s) => s === 'refused')) return 'refused';
+  if (open.every((s) => s === 'delivered' || s === 'refused')) return 'delivered';
+  if (open.some((s) => s === 'in-work' || s === 'delivered')) return 'in-work';
+  if (open.includes('accepted')) return 'accepted';
+  return 'filed';
+}
+
 /** The flow statuses that refuse a filed todo. */
 export const K_DEP_REFUSED_FLOW_STATUSES: readonly string[] = Object.freeze(['refused', 'rejected']);
 
@@ -363,6 +394,11 @@ class _Update {
   readonly writes: Json[] = [];
   private readonly states = new Map<string, string>();
   private readonly generated = new Map<string, Json[]>();
+  /** The todos an entry gains or gives up because each is attributed to its own entry. */
+  private readonly placeIn = new Map<string, string[]>();
+  private readonly placeOut = new Map<string, Set<string>>();
+  /** The live groups the entries list, each with the first entry listing it. */
+  private readonly groupsListed = new Map<string, string>();
 
   constructor(
     private readonly r: SpecRelease,
@@ -409,6 +445,7 @@ class _Update {
   // --- Back-sync ---------------------------------------------------------
 
   backSync(): Json[] {
+    this.placeMembers();
     const out: Json[] = [];
     for (const d of this.r.dependencyChanges) {
       const entry = _plain(d.entry) as Json;
@@ -418,10 +455,15 @@ class _Update {
           : {};
       entry.spec = spec;
 
-      let items: Json[] = d.generated.map((g) => this.item(g));
+      const gone = this.placeOut.get(d.id) ?? new Set<string>();
+      let items: Json[] = d.generated.filter((g) => !gone.has(g.todo ?? '')).map((g) => this.item(g));
       for (const a of this.applied.get(d.id) ?? []) {
         if (items.some((i) => i.todo === a.todo)) continue;
         items.push(_copy(a) as Json);
+      }
+      for (const ref of this.placeIn.get(d.id) ?? []) {
+        if (items.some((i) => i.todo === ref)) continue;
+        items.push({ todo: ref });
       }
       for (const i of items) {
         const t = this.todoOf(i);
@@ -473,7 +515,127 @@ class _Update {
 
       this.trackingUpdates(d, items, state, provider);
     }
+    this.groupTracking();
     return out;
+  }
+
+  // --- Placing added members ----------------------------------------------
+
+  private refIn(quest: string, id: string): string {
+    return id.includes('/') ? id : `${quest}/${id}`;
+  }
+
+  private isGroup(t: SpecDepTodo | undefined | null, itemStatus: string | null): boolean {
+    return ((t === undefined || t === null ? null : t.status) ?? itemStatus) === 'group';
+  }
+
+  private entryOfOwnSource(source: string | null): string | null {
+    for (const d of this.r.dependencyChanges) {
+      if (source === this.sourceOf(d)) return d.id;
+    }
+    return null;
+  }
+
+  /** The entry todo `t` serves: its source, the todo whose work filed it, the one entry its links name. */
+  private attribute(t: SpecDepTodo, anchors: ReadonlyMap<string, string>): string | null {
+    const source = t.source;
+    if (source !== null && source.startsWith('tomspecs:')) return this.entryOfOwnSource(source);
+    const by = t.filedByTodo === null ? undefined : anchors.get(this.refIn(t.quest, t.filedByTodo));
+    if (by !== undefined) return by;
+    const linked = new Set<string>();
+    for (const l of [...t.blockedBy, ...t.dependencies]) {
+      const e = anchors.get(this.refIn(t.quest, l));
+      if (e !== undefined) linked.add(e);
+    }
+    return linked.size === 1 ? [...linked][0] : null;
+  }
+
+  /** Attributes every todo the entries hold or their groups comprise to its own entry (Dart `_place`). */
+  private placeMembers(): void {
+    const anchors = new Map<string, string>();
+    const listedIn = new Map<string, string>();
+    const candidates: string[] = [];
+    const candidate = (ref: string): void => {
+      if (!candidates.includes(ref)) candidates.push(ref);
+    };
+    for (const d of this.r.dependencyChanges) {
+      for (const g of d.generated) {
+        const ref = g.todo;
+        if (ref === null) continue;
+        if (!listedIn.has(ref)) listedIn.set(ref, d.id);
+        const t = this.byRef.get(ref);
+        if (!this.live(t)) continue;
+        if (this.isGroup(t, g.status)) {
+          if (!this.groupsListed.has(ref)) this.groupsListed.set(ref, d.id);
+          for (const m of t.members) candidate(this.refIn(t.quest, m));
+        } else if (t.source === this.sourceOf(d)) {
+          anchors.set(ref, d.id);
+        } else {
+          candidate(ref);
+        }
+      }
+    }
+    const attributed = new Map<string, string>();
+    for (let changed = true; changed; ) {
+      changed = false;
+      for (const ref of candidates) {
+        if (attributed.has(ref) || anchors.has(ref)) continue;
+        const t = this.byRef.get(ref);
+        if (!this.live(t) || this.isGroup(t, null)) continue;
+        const entry = this.attribute(t, new Map([...anchors, ...attributed]));
+        if (entry === null) continue;
+        attributed.set(ref, entry);
+        changed = true;
+      }
+    }
+    for (const ref of candidates) {
+      const entry = attributed.get(ref);
+      const listed = listedIn.get(ref);
+      if (entry === undefined || listed === entry) continue;
+      if (listed !== undefined) {
+        if (!this.placeOut.has(listed)) this.placeOut.set(listed, new Set());
+        this.placeOut.get(listed)!.add(ref);
+      }
+      if (!this.placeIn.has(entry)) this.placeIn.set(entry, []);
+      this.placeIn.get(entry)!.push(ref);
+    }
+  }
+
+  /** The tracking flow of every group the entries list, from the entries its members serve. */
+  private groupTracking(): void {
+    for (const [ref, listing] of this.groupsListed) {
+      const g = this.byRef.get(ref)!;
+      const members = new Set(g.members.map((m) => this.refIn(g.quest, m)));
+      const entries: string[] = [];
+      for (const [id, items] of this.generated) {
+        if (items.some((i) => i.todo !== ref && members.has(String(i.todo)))) entries.push(id);
+      }
+      const statuses: string[] = [];
+      for (const e of entries.length === 0 ? [listing] : entries) {
+        const s = K_DEP_TRACKING_STATUS_OF_STATE[this.states.get(e) ?? ''];
+        if (s !== undefined) statuses.push(s);
+      }
+      const status = depGroupTrackingStatus(statuses);
+      if (status === null) continue;
+      const tracking = this.process(g, `${K_DEP_TRACKING_FLOW}@${this.ownerQuest}`);
+      if ((tracking === null ? null : tracking.status) === status) continue;
+      this.update.push({
+        entry: listing,
+        todo: ref,
+        quest: g.quest,
+        file: `todos.${g.quest}.todo.yaml`,
+        fields: { processes: [{ process: K_DEP_TRACKING_FLOW, owner: this.ownerQuest, status }] },
+      });
+    }
+  }
+
+  /** The live group the entries list that comprises `todo`, or null. */
+  private groupOf(todo: string | null): string | null {
+    for (const ref of this.groupsListed.keys()) {
+      const g = this.byRef.get(ref)!;
+      if (g.members.some((m) => this.refIn(g.quest, m) === todo)) return ref;
+    }
+    return null;
   }
 
   private item(g: SpecGeneratedTodo): Json {
@@ -573,14 +735,20 @@ class _Update {
     for (const i of items) {
       const ref = String(i.todo);
       const t = this.byRef.get(ref);
-      if (!this.live(t)) continue;
+      if (!this.live(t) || this.isGroup(t, null)) continue;
       const fields: Json = {};
       const tracking = this.process(t, `${K_DEP_TRACKING_FLOW}@${this.ownerQuest}`);
-      if ((tracking === null ? null : tracking.status) !== state) {
-        fields.processes = [{ process: K_DEP_TRACKING_FLOW, owner: this.ownerQuest, status: state }];
+      const status = K_DEP_TRACKING_STATUS_OF_STATE[state];
+      if (status !== undefined && (tracking === null ? null : tracking.status) !== status) {
+        fields.processes = [{ process: K_DEP_TRACKING_FLOW, owner: this.ownerQuest, status }];
       }
       const source = this.sourceOf(d);
-      if (t.source !== source && this.movedHere(t.source)) fields.source = source;
+      if (
+        t.source !== source &&
+        (this.movedHere(t.source) || (t.source === null && (this.placeIn.get(d.id) ?? []).includes(ref)))
+      ) {
+        fields.source = source;
+      }
       if (Object.keys(fields).length === 0) continue;
       this.update.push({
         entry: d.id,
@@ -925,6 +1093,7 @@ class _Update {
           kind: SpecDepProposalKind.memberAdded,
           entry: f.entry,
           todo: f.todo,
+          group: this.groupOf(f.todo),
           concerns: 'todo',
           ours: null,
           theirs: f.todo,

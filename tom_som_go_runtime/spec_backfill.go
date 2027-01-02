@@ -119,6 +119,9 @@ type SpecBackfillResult struct {
 	Changes []SpecBackfillChange
 	// Left are every finding in scope it did not resolve, with the reason.
 	Left []SpecBackfillLeft
+	// Renamed are the list items the closing derivation renumbered, old path
+	// → new (empty: none). Not part of the JSON form.
+	Renamed map[string]string
 }
 
 // ToJSON is the canonical JSON form (the Blueprint as its stores).
@@ -147,6 +150,11 @@ type SpecBackfillOptions struct {
 	Author string
 	// Date is the revision entry's date, "" for today.
 	Date string
+	// Changes is a release in work (SOM §11.9.3, *Release change marks*), or
+	// nil: the run works on the release's view of the set, and what it writes
+	// into the Blueprint is written as release change marks of the context's
+	// items (SpecChangeWriter.Adopt).
+	Changes *SpecChangeContext
 }
 
 // Backfill carries the end state of the Phase 3 documents into the
@@ -175,6 +183,9 @@ type SpecBackfillOptions struct {
 // the write. The documents themselves are not changed; the links across two
 // documents are still listed as left, read in the documents as they are.
 func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillResult, error) {
+	if options.Changes != nil {
+		return backfillInRelease(set, options)
+	}
 	scope := pairScope(options.Pairs)
 	bpName, ok := set.NameOf(set.BlueprintRoot)
 	if !ok {
@@ -275,6 +286,7 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 	baseline := NewSpecDocument()
 	baseline.LoadJSON(target.ToJSON())
 	w := &specBackfill{set: derived, doc: target, name: bpName, changes: []SpecBackfillChange{}, pairs: map[string]bool{}}
+	var renamed map[string]string
 	left := []SpecBackfillLeft{}
 	var apply []SpecSetFound
 	for _, o := range c.Out {
@@ -311,6 +323,7 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 		// DeriveFields ends with the lists numbered positionally: the changes
 		// made before it name the paths the document holds now.
 		w.renameChanges(derived.Renamed)
+		renamed = derived.Renamed
 		for _, d := range derived.Changes {
 			w.changes = append(w.changes, SpecBackfillChange{
 				Kind: SpecBackfillChangeDerived, Path: d.Path, Field: d.Field,
@@ -318,7 +331,7 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 			})
 		}
 	}
-	return &SpecBackfillResult{Blueprint: target, Changes: w.changes, Left: left}, nil
+	return &SpecBackfillResult{Blueprint: target, Changes: w.changes, Left: left, Renamed: renamed}, nil
 }
 
 type specBackfill struct {
@@ -842,4 +855,49 @@ func derivedPhase3(set *SpecDocumentSet, bpName string, day string) (*SpecDocume
 		}
 		derive()
 	}
+}
+
+// backfillInRelease is Backfill with SpecBackfillOptions.Changes: the run
+// works on the release's view of the set, and what it writes into the
+// Blueprint is written as release change marks (SpecChangeWriter.Adopt).
+func backfillInRelease(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillResult, error) {
+	bp, hasBp := set.NameOf(set.BlueprintRoot)
+	views, err := SpecReleaseViewsOf(set)
+	if err != nil {
+		return nil, err
+	}
+	plain := options
+	plain.Changes = nil
+	plain.DryRun = false
+	r, err := Backfill(views.Views, plain)
+	if err != nil {
+		return nil, err
+	}
+	var target *SpecDocument
+	if options.DryRun || !hasBp {
+		target = NewSpecDocument()
+		if hasBp {
+			target.LoadJSON(set.Get(bp).ToJSON())
+		}
+	} else {
+		target = set.Get(bp)
+	}
+	if len(r.Changes) > 0 && hasBp {
+		var before *SpecDocument
+		for _, b := range views.Befores {
+			if b.Name == bp {
+				before = b.Document
+			}
+		}
+		writer, err := NewSpecChangeWriter(target, *options.Changes, set.Model, nil, nil)
+		if err != nil {
+			return nil, err
+		}
+		if err := writer.Adopt(r.Blueprint, before, r.Renamed); err != nil {
+			return nil, err
+		}
+	}
+	out := NewSpecDocument()
+	out.LoadJSON(target.ToJSON())
+	return &SpecBackfillResult{Blueprint: out, Changes: r.Changes, Left: r.Left, Renamed: r.Renamed}, nil
 }

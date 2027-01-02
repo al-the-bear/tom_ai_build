@@ -17,6 +17,7 @@ this guide cites it and never restates it. The typed half is
 - [Core Components](#core-components)
 - [Driving a document by path](#driving-a-document-by-path)
 - [The model as data](#the-model-as-data)
+- [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -202,6 +203,48 @@ spec_derive_fields(model, &doc, &options, &derived);
 printf("%zu places written\n", derived.changes_len);
 spec_derive_result_free(&derived);
 ```
+
+## Embedded members and heading change ids
+
+Two stores of `SpecDocument` hold more than a string.
+
+An **embedded member** (SOM §11.3 rule 7) is a value whose model field is
+annotated `@ContentType('Embedded', …)` — the release document's dependency
+changes, `DEPCH`, are one. It is stored as its canonical YAML text and read as
+JSON data (`spec_embedded_api.h`):
+
+| Call | Does |
+| --- | --- |
+| `spec_embedded(doc, path, &value, &err)` | The member's value as an owned `SomJson` (NULL when empty) |
+| `spec_set_embedded(doc, path, value, model, schemas, &err)` | Writes the value canonically: keys in the schema's order (`SpecSchemaView`), strings quoted as the writing rules say; `schemas` NULL for the bundled copies |
+| `spec_embedded_entry(doc, "DEPCH", "DEP-3", model, &entry, &err)` | One list entry by its item key (`spec_embedded_section_id`) |
+| `spec_document_embedded_binding(doc)` | The `SpecEmbeddedBinding` of a document read from YAML holding embedded members: every write of such a member (`spec_document_try_set_content`) is made canonical, or refused with a `SpecEmbeddedError` (`code`, `path`, `findings`) |
+
+`spec_editor_set_embedded_value(&editor, path, json, &err)` writes one through
+the editor, checked against its schema (`SpecEditor.schemas`: the bundled
+copies when NULL). `validate_document_with_schemas(model, doc, schemas, &out)`
+checks every embedded member as phase 11, each finding with its `line` inside
+the YAML.
+
+The **heading change ids** of a release (SOM §11.2 `changes`) are the change
+items a section's heading collects, `CHI-ITEM-<n>` or
+`<version>:CHI-ITEM-<n>`:
+
+```c
+SomStrList ids;
+som_strlist_init(&ids);
+som_strlist_push_copy(&ids, "CHI-ITEM-3");
+spec_document_set_changes(&doc, "SBP/SCOPE", &ids);
+som_strlist_free(&ids);
+if (spec_document_changes(&doc, "SBP/SCOPE", &ids)) { /* ids: CHI-ITEM-3 */ }
+som_strlist_free(&ids);
+```
+
+They are written as `changes="CHI-ITEM-3"` in the Markdown heading and as the
+list `changes:` after `units` in YAML; `spec_changes_problem` says why a list
+is malformed (`changesMalformed`). A release in work writes them through
+`SpecChangeWriter` (the README, *Writing in a release*); `SpecEditor` takes
+one in `changes`.
 
 ## When to prefer the generic path
 

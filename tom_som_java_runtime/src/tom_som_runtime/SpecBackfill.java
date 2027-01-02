@@ -60,6 +60,27 @@ public final class SpecBackfill {
       throw new SpecBackfillError(
           SpecBackfillError.NO_BLUEPRINT, List.of(), "the set holds no Blueprint");
     }
+    if (options.changes != null) {
+      SpecChangeMarks.ReleaseViews views = SpecChangeMarks.specReleaseViews(set);
+      SpecBackfillOptions plain = new SpecBackfillOptions();
+      plain.pairs = options.pairs;
+      plain.path = options.path;
+      plain.author = options.author;
+      plain.date = options.date;
+      SpecBackfillResult r = backfill(views.views, plain);
+      SpecDocument target;
+      if (options.dryRun) {
+        target = new SpecDocument();
+        target.loadJson(set.get(bpName).toJson());
+      } else {
+        target = set.get(bpName);
+      }
+      if (!r.changes.isEmpty()) {
+        new SpecChangeWriter(target, options.changes, set.model, null)
+            .adopt(r.blueprint, views.befores.get(bpName), r.renamed);
+      }
+      return new SpecBackfillResult(target, r.changes, r.left, r.renamed);
+    }
     SpecReflection refl = set.refl;
 
     // No review in progress.
@@ -154,6 +175,7 @@ public final class SpecBackfill {
       left.add(new SpecBackfillLeft(f, reason));
     }
     w.apply(apply);
+    Map<String, String> renamed = null;
     if (!w.changes.isEmpty()) {
       String author = options.author == null || options.author.isEmpty() ? null : options.author;
       w.revisionEntry(author, date);
@@ -169,12 +191,13 @@ public final class SpecBackfill {
       // deriveFields ends with the lists numbered positionally: the changes made
       // before it name the paths the document holds now.
       w.renameChanges(rederived.renamed);
+      renamed = rederived.renamed;
       for (SpecDeriveChange d : rederived.changes) {
         w.changes.add(
             new SpecBackfillChange("", SpecBackfillChange.DERIVED, d.path, d.field, d.oldValue, d.newValue));
       }
     }
-    return new SpecBackfillResult(target, w.changes, left);
+    return new SpecBackfillResult(target, w.changes, left, renamed);
   }
 
   /**

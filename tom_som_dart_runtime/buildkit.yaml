@@ -21,7 +21,7 @@ conformance:
       needs: npm
     java:
       dir: ../tom_som_java_runtime
-      build: [rm -rf build, mkdir -p build, javac -Xlint:all -d build src/tom_som_runtime/*.java tests/ConformanceRunner.java]
+      build: [rm -rf build, mkdir -p build, javac -Xlint:all -d build src/tom_som_runtime/*.java tests/ConformanceRunner.java tests/EmbeddedCaseRunner.java tests/ReleaseCaseRunner.java tests/ChangeMarkCaseRunner.java]
       command: java -cp build ConformanceRunner {corpus}
       needs: javac
     go:
@@ -33,10 +33,10 @@ conformance:
     c: {dir: ../tom_som_c_runtime, command: 'make --no-print-directory test CORPUS={corpus}', needs: [make, cc]}
     cpp: {dir: ../tom_som_cpp_runtime, command: 'make --no-print-directory test CORPUS={corpus}', needs: [make, c++]}
   parity:
-    embedded_cases.json: [dart, typescript]
-    release_check_cases.json: [dart, typescript]
-    release_mark_cases.json: [dart, typescript]
-    change_write_cases.json: [dart, typescript]
+    embedded_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
+    release_check_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
+    release_mark_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
+    change_write_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
     release_folder_cases.json: [dart, typescript]
     round_end_cases.json: [dart, typescript]
     section_history_cases.json: [dart, typescript]
@@ -50,16 +50,17 @@ conformance:
     sync_check_cases.json: [dart, typescript]
     consolidate_cases.json: [dart, typescript]
     major_baseline_cases.json: [dart, typescript]
+    clarification_cases.json: [dart, typescript]
     release_views_cases.json: [dart, typescript]
     defect_criteria_cases.json: [dart, typescript]
     dep_check_cases.json: [dart, typescript]
     dep_update_cases.json: [dart, typescript]
     candidates_sync_cases.json: [dart, typescript]
-    review_form_cases.json: [dart, typescript]
+    review_form_cases.json: [dart, typescript, javascript, python, java, cpp, go, rust, c]
 
 # buildkit :regenerate: the embedded sections' JSON Schemas bundled into this
-# runtime and the TypeScript one, from the published files of the tom_binaries
-# clone (schemas/<id>/<version>/<id>.schema.json). tom_binaries is another
+# runtime and the TypeScript, JavaScript, Python, Java, C++, C, Go and Rust ones, from the
+# published files of the tom_binaries clone (schemas/<id>/<version>/<id>.schema.json). tom_binaries is another
 # repository, so its files are no input of the step: after a schema is
 # published there, run `buildkit -p tom_som_dart_runtime :regenerate --only
 # embedded-schemas --force`; test/spec_bundled_schemas_test.dart holds the
@@ -68,7 +69,7 @@ regenerate:
   embedded-schemas:
     kind: schemas
     inputs: [../tom_som_conformance/tool/bundle_embedded_schemas.dart]
-    outputs: [lib/src/spec_bundled_schemas.g.dart, ../tom_som_typescript_runtime/src/spec_bundled_schemas.ts]
+    outputs: [lib/src/spec_bundled_schemas.g.dart, ../tom_som_typescript_runtime/src/spec_bundled_schemas.ts, ../tom_som_javascript_runtime/tom_som_runtime/spec_bundled_schemas.js, ../tom_som_python_runtime/tom_som_runtime/spec_bundled_schemas.py, ../tom_som_java_runtime/src/tom_som_runtime/SpecBundledSchemas.java, ../tom_som_cpp_runtime/src/spec_bundled_schemas.cpp, ../tom_som_c_runtime/src/spec_bundled_schemas.c, ../tom_som_go_runtime/spec_bundled_schemas.go, ../tom_som_rust_runtime/src/spec_bundled_schemas.rs]
     command: [dart, ../tom_som_conformance/tool/bundle_embedded_schemas.dart]
 
 checks:

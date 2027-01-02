@@ -17,6 +17,8 @@ this guide cites it and never restates it. The typed half is
 - [Core Components](#core-components)
 - [Driving a document by path](#driving-a-document-by-path)
 - [The model as data](#the-model-as-data)
+- [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
+- [The release tools](#the-release-tools)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -181,6 +183,74 @@ for _, c := range result.Changes {
 	fmt.Println(c.Step, c.Kind, c.Path, c.Field, c.NewValue)
 }
 ```
+
+## Embedded members and heading change ids
+
+Two stores of `SpecDocument` hold more than a string.
+
+An **embedded member** (SOM §11.3 rule 7) is a value whose model field is
+annotated `@ContentType('Embedded', …)` — the release document's dependency
+changes, `DEPCH`, are one. It is stored as its canonical YAML text and read as
+JSON data (`*som.YamlMap`, `[]interface{}`, strings, numbers, booleans, nil):
+
+| Call | Does |
+| --- | --- |
+| `som.SpecEmbedded(doc, path)` / `doc.Embedded(path)` | The member's value and whether it holds one; a `*SpecEmbeddedException` when the stored text does not read |
+| `som.SpecSetEmbedded(doc, path, value, model, schemas)` / `doc.SetEmbedded(...)` | Writes the value canonically: keys in the schema's order (`SpecSchemaView`), strings quoted as the writing rules say; refused with a `*SpecEmbeddedException` (`Code`, `Path`, `Findings`) when the value does not pass |
+| `som.SpecEmbeddedEntry(doc, path, "DEP-3", model)` / `doc.EmbeddedEntry(...)` | One list entry by its item key (`DEPCH#DEP-3`, `SpecEmbeddedSectionID`) |
+| `doc.EmbeddedBinding()` | The `SpecEmbeddedBinding` of a document read from YAML holding embedded members: every `SetContent` of such a member is made canonical, or refused with a `*SpecEmbeddedException` |
+
+`SpecEditor.SetEmbeddedValue(path, value)` writes one through the editor,
+checked against its schema (`Schemas`: the bundled copies by default).
+`ValidateDocumentWithSchemas(model, doc, schemas)` checks every embedded member
+as phase 11, each finding with its `Line` inside the YAML.
+
+The **heading change ids** of a release (SOM §11.2 `changes`) are the change
+items a section's heading collects, `CHI-ITEM-<n>` or
+`<version>:CHI-ITEM-<n>`:
+
+```go
+doc.SetChanges("SBP/SCOPE", []string{"CHI-ITEM-3"})
+ids, ok := doc.Changes("SBP/SCOPE")
+for _, p := range doc.ChangesPaths() { /* ... */ }
+```
+
+They are written as `changes="CHI-ITEM-3"` in the Markdown heading and as the
+list `changes:` after `units` in YAML; `som.ChangesProblem` says why a list is
+malformed (`changesMalformed`). A release in work writes them through
+`SpecChangeWriter` (the README, *Writing in a release*); `SpecEditor` takes one
+in `Changes`.
+
+## The release tools
+
+The document-level release tools (`tom_specs_release_cycles.md`) work on
+document sets handed to them — reading files, git revisions and folder layouts
+is the `tomspecs` commands' part. Each answers a result with `ToJSON()` in the
+Dart reference's key order, or a refusal error carrying its code.
+
+| Call | Does |
+| --- | --- |
+| `som.CompareSpecVersions(from, to, model, view, schemas)` | Two versions of one document compared value by value (`SpecVersionComparison`): sections, list items matched by section id, form fields added, removed, moved, changed; a word-level text diff of content values; embedded YAML by key |
+| `som.SpecDiffOf(model, from, to, opts)` | Two document sets compared by document path, fragments assembled first (`SpecDiff`); `SpecDiffMarkdown` writes the report |
+| `som.MergeThreeWay(base, ours, theirs, opts)` | Two versions merged against their base (`SpecThreeWayResult`); a conflict is an `X-<n>` block; `SplitIntoFragments` cuts the result back into fragments |
+| `som.RoundEnd(model, opts)` / `som.BaseToReleaseReport(model, opts)` | A round's change report (`change-report/1.0`) and the documents with their release change marks removed (`SpecRoundEnd`) |
+| `som.ReadSpecChangeReport(...)`, `som.SectionHistory(...)` | One section's history over the round reports |
+| `som.ReleaseReport(model, opts)` | A release's change report, its round reports and the base-to-release report |
+| `som.TakeIn(model, req)` | Another line's released release taken into the release in work as release change marks naming qualified items |
+| `som.Replay(model, req)`, `som.OweReplay(...)`, `som.OwedReplayStates(...)` | A released release replayed onto a new patch release; an owed replay recorded and settled |
+| `som.CreateReleaseFolder(model, req)` | A release's folder contents from its base: the documents and the new `PRM` |
+| `som.ApplyChangeSetOps(model, prm, ops, blueprint)` | Add, take, remove, drop and move on a change set, all or nothing |
+| `som.Consolidate(releases)` | What a major's released releases delivered and what not |
+| `som.SyncCheck(ours, partner, product, agreed, only)` | The shared sections against a partner's, one `SpecSyncVerdict` each |
+| `som.ImpactSet(in)` | A release's impact set and its size measure |
+| `som.MajorBaseline(model, in)` | The history reset of a new major; `ClarificationWorklist` / `CheckClarifications` the clarification merge |
+| `som.ReleaseView(...)`, `som.ReleaseNotes(...)`, `som.SpecTraceOf(...)` | The documents as a release delivers them, its notes, a change item's trace |
+| `som.SpecCriteria(docs)` | Every acceptance criterion and example, in document order |
+
+Where a Go name takes another form than the Dart one: `SpecDiffOf` is Dart's
+`specDiff` and `SpecTraceOf` its `specTrace` (the result types hold the
+plain names), `SpecReleaseViewResult` is Dart's class `SpecReleaseView`
+(`SpecReleaseView` is the release's view of a document in the write path).
 
 ## When to prefer the generic path
 

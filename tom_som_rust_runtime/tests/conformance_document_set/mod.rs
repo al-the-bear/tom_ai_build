@@ -376,6 +376,8 @@ fn derive_case(model: &SpecModel, cc: &Json) -> Json {
                 .filter_map(|x| x.as_str().map(str::to_string))
                 .collect()
         }),
+        read_proposed: None,
+        changes: None,
     };
     let first = derive_fields(model, &mut doc, &options);
     let second = derive_fields(model, &mut doc, &options);
@@ -509,6 +511,7 @@ fn prefill_case(model: &SpecModel, cc: &Json) -> Json {
         name: cc.str_or("name_"),
         pairs: case_pairs(cc),
         date: cc.str_or("date"),
+        changes: None,
     };
     let run = |s: &mut SpecDocumentSet<'_>| match prefill(s, &cc.str_or("root"), &options) {
         Ok(r) => r.to_json(),
@@ -572,6 +575,7 @@ fn backfill_case(model: &SpecModel, cc: &Json) -> Json {
         dry_run: cc.bool_or("dryRun"),
         author: cc.str_or("author"),
         date: cc.str_or("date"),
+        changes: None,
     };
     let run = |s: &mut SpecDocumentSet<'_>| match backfill(s, &options) {
         Ok(r) => r.to_json(),

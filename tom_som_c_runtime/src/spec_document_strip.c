@@ -14,6 +14,7 @@
 
 #include "som_json.h"
 #include "spec_document_markdown.h"
+#include "spec_embedded_api.h"
 #include "spec_notation.h"
 #include "spec_review_annotations.h"
 #include "spec_document_strip_internal.h"
@@ -491,6 +492,18 @@ static const char *mark_closer(const char *t, size_t i) {
   return NULL;
 }
 
+/* After the token `{<sigil>...}` at `at` on its line; `at` when none is
+ * there. */
+static size_t token_at(const char *t, size_t n, size_t at, char sigil) {
+  if (at + 1 >= n || t[at] != '{' || t[at + 1] != sigil)
+    return at;
+  const char *close = strchr(t + at + 2, '}');
+  const char *line_end = strchr(t + at, '\n');
+  if (close == NULL || (line_end != NULL && close > line_end))
+    return at;
+  return (size_t)(close - t) + 1;
+}
+
 static void find_marks(const char *t, MarkAt **out, size_t *out_len) {
   size_t n = strlen(t);
   unsigned char *code = calloc(n + 1, 1);
@@ -585,8 +598,19 @@ static void find_marks(const char *t, MarkAt **out, size_t *out_len) {
     marks[ml].body_start = i + 3;
     marks[ml].body_end = c;
     marks[ml].sep = sep;
+    /* A release change mark's tokens go with it (SOM §11.9.3); a review
+     * mark's attribution token alone is left as before. */
+    size_t token_end = c + 3;
+    if (strncmp(t + i, "{++", 3) == 0 || strncmp(t + i, "{--", 3) == 0 ||
+        strncmp(t + i, "{~~", 3) == 0) {
+      size_t attributed = token_at(t, n, c + 3, '@');
+      size_t changed = token_at(t, n, attributed, '#');
+      if (changed > attributed)
+        token_end = changed;
+    }
+    marks[ml].token_end = token_end;
     ml++;
-    i = c + 3;
+    i = token_end;
   }
   free(code);
   *out = marks;
@@ -807,11 +831,11 @@ static void plan_remove_mark(Plan *p, const MarkAt *m) {
   size_t s = m->start;
   if (s > 0 && is_space_tab(t[s - 1]) && p->del[s - 1] == NULL) {
     p->del[s - 1] = "mark";
-  } else if ((s == 0 || t[s - 1] == '\n') && m->end < p->n &&
-             is_space_tab(t[m->end])) {
-    p->del[m->end] = "mark";
+  } else if ((s == 0 || t[s - 1] == '\n') && m->token_end < p->n &&
+             is_space_tab(t[m->token_end])) {
+    p->del[m->token_end] = "mark";
   }
-  plan_mark(p, m->start, m->end, "mark", 0);
+  plan_mark(p, m->start, m->token_end, "mark", 0);
 }
 
 static void plan_convert(Plan *p, const MarkAt *m, const char *delimiter,
@@ -829,7 +853,7 @@ static void plan_marks(Plan *p) {
   find_marks(p->t, &marks, &ml);
   for (size_t i = 0; i < ml; i++) {
     const MarkAt *m = &marks[i];
-    if (plan_all_deleted(p, m->start, m->end)) {
+    if (plan_all_deleted(p, m->start, m->token_end)) {
       p->marks_dropped++;
       continue;
     }
@@ -1757,6 +1781,7 @@ static int concerns(const char *finding_path, const char *path) {
 typedef struct {
   const SpecDocument *document;
   SpecDocument *copy;
+  const SpecModel *model; /* NULL: no model given */
   const SpecStripOptions *options;
   SpecStripValueRef *refs;
   size_t refs_len;
@@ -1765,6 +1790,18 @@ typedef struct {
   int *planned;
   long long **numbers; /* per planned ref: its entries' numbers */
 } Strip;
+
+/* Writes `text` at `ref`: an embedded member's YAML kept canonical (SOM
+ * §11.3 rule 7) when it still reads. */
+static void strip_write(Strip *s, const SpecStripValueRef *ref,
+                        const char *text) {
+  char *canonical = NULL;
+  if (s->model != NULL && ref->field == NULL && !ref->headline)
+    canonical = spec_embedded_canonical_text(s->model, ref->path, text, NULL);
+  spec_strip_value_ref_write(ref, s->copy,
+                             canonical != NULL ? canonical : text);
+  free(canonical);
+}
 
 static void strip_set_numbers(Strip *s, size_t index) {
   free(s->numbers[index]);
@@ -1778,7 +1815,7 @@ static void strip_apply(Strip *s) {
       continue;
     SpecStripTextResult r;
     plan_finish(&s->plans[i], s->numbers[i], &r);
-    spec_strip_value_ref_write(&s->refs[i], s->copy, r.text);
+    strip_write(s, &s->refs[i], r.text);
     spec_strip_text_result_free(&r);
   }
 }
@@ -1918,11 +1955,11 @@ static void emptying_rule(Strip *s, const SpecModel *model,
         if (blank(r.text)) {
           plan_free(&k);
           s->planned[index] = 0;
-          spec_strip_value_ref_write(ref, s->copy, s->originals[index]);
+          strip_write(s, ref, s->originals[index]);
         } else {
           s->plans[index] = k;
           strip_set_numbers(s, index);
-          spec_strip_value_ref_write(ref, s->copy, r.text);
+          strip_write(s, ref, r.text);
         }
         spec_strip_text_result_free(&r);
         changed = 1;
@@ -2418,6 +2455,7 @@ void spec_document_strip(const SpecDocument *document,
   }
 
   s.copy = doc_copy(document);
+  s.model = model;
   long long next = 1;
   for (size_t i = 0; i < s.refs_len; i++) {
     if (!s.planned[i])

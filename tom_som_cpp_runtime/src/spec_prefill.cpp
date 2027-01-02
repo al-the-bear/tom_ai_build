@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "som_json.hpp"
+#include "spec_change_marks.hpp"
 #include "spec_document_set_internal.hpp"
 #include "spec_reflection.hpp"
 
@@ -156,6 +157,37 @@ bool copyInto(SpecSetCheck& c, const SpecDocument& bp, const SpecSetSide& side,
 
 SpecPrefillResult prefill(SpecDocumentSet& set, const std::string& rootType,
                           const SpecPrefillOptions& options) {
+  if (options.changes != nullptr) {
+    SpecReleaseViews views = specReleaseViews(set);
+    SpecPrefillOptions plain = options;
+    plain.changes = nullptr;
+    SpecPrefillResult r = prefill(views.views, rootType, plain);
+    SpecDocument* target = nullptr;
+    if (r.created) {
+      SpecDocument created;
+      SpecChangeWriter(created, *options.changes, &set.model(), nullptr)
+          .adopt(r.document, SpecDocument());
+      set.put(r.name, std::move(created));
+      target = set.getMut(r.name);
+    } else {
+      target = set.getMut(r.name);
+      if (target == nullptr)
+        return r;
+      const SpecDocument* before = nullptr;
+      for (const auto& b : views.befores) {
+        if (b.first == r.name)
+          before = &b.second;
+      }
+      std::vector<std::pair<std::string, std::string>> renamed(
+          r.derived.renamed.begin(), r.derived.renamed.end());
+      SpecChangeWriter(*target, *options.changes, &set.model(), nullptr)
+          .adopt(r.document, before != nullptr ? *before : SpecDocument(),
+                 renamed);
+    }
+    r.findings = validateDocument(set.model(), *target);
+    r.document.loadJson(target->toJson());
+    return r;
+  }
   const std::optional<std::set<std::string>> scope =
       specSetPairScope(options.pairs);
   const std::string bpRoot = set.blueprintRoot();

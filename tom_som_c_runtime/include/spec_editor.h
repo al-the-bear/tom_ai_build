@@ -36,15 +36,50 @@
 #define SPEC_EDITOR_H
 
 #include "spec_document.h"
+#include "spec_json_schema.h"
 #include "spec_model.h"
 #include "spec_reflection.h"
 #include "spec_typed_values.h"
 
 /* Generic, typed, meta-validated editing over a `SpecDocument`. */
+/* The write path of a release in work (spec_change_marks.h). */
+typedef struct SpecChangeWriter SpecChangeWriter;
+
 typedef struct {
   SpecDocument *doc; /* borrowed; the sparse value stores being edited */
   SpecReflection reflection; /* the value-free meta queries validated against */
+  /* Finds the JSON Schemas of embedded members (SOM §11.3 rule 7); NULL (the
+   * default): the bundled copies. Borrowed. */
+  SpecSchemaResolver *schemas;
+  /* The write path of a release in work, or NULL (values written plainly,
+   * the default): every value is written as release change marks naming its
+   * change items, every structural change recorded in the heading change ids
+   * (SOM §11.9.3, *Release change marks*; SOM §11.2 `changes`). Borrowed. */
+  SpecChangeWriter *changes;
+  /* The refusal of the last write through `changes` that failed: its code
+   * (static; NULL when the last failure was none), path and field (owned). A
+   * refused write also writes its message to the call's `*err`. */
+  const char *refusal_code;
+  char *refusal_path;
+  char *refusal_field;
 } SpecEditor;
+
+/* Frees what the editor holds (the last refusal); the editor stays usable. */
+void spec_editor_free(SpecEditor *e);
+
+/* Writes the embedded member `path` (SOM §11.3 rule 7): `value` is its value
+ * (the embedded data model), checked against its schema and written
+ * canonically (spec_set_embedded; through `changes` in a release). 0 with
+ * `*err` when `path` is no embedded member or the value is refused. */
+int spec_editor_set_embedded_value(SpecEditor *e, const char *path,
+                                   const SomJson *value, char **err);
+
+/* Moves the list item at `item_path` to `to_index` of its list, or of
+ * `to_list` (spec_document_move_list_item); in a release through `changes`.
+ * `*out` initialised by the callee. */
+int spec_editor_move_list_item(SpecEditor *e, const char *item_path,
+                               long long to_index, const char *to_list,
+                               SpecListItemMove *out, char **err);
 
 /* Builds the editor over an existing reflection surface. */
 SpecEditor spec_editor_make(SpecDocument *doc, SpecReflection reflection);

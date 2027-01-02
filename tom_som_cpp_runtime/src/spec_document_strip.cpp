@@ -4,6 +4,8 @@
  * so offsets, the edit scripts and every "one character" step mean what they
  * mean in Dart and TypeScript. */
 #include "spec_document_strip.hpp"
+
+#include "spec_embedded.hpp"
 #include "spec_document_strip_internal.hpp"
 
 #include <algorithm>
@@ -292,6 +294,18 @@ std::vector<Op> diff(const U16& a, const U16& b, const std::string& label) {
 
 // ---- inline review marks ---------------------------------------------------
 
+/* After the token `{<sigil>…}` at `at` on its line; `at` when none is there.
+ */
+std::size_t tokenAt(const U16& t, std::size_t at, char16_t sigil) {
+  if (at + 1 >= t.size() || t[at] != u'{' || t[at + 1] != sigil)
+    return at;
+  const std::size_t close = t.find(u'}', at + 2);
+  const std::size_t lineEnd = t.find(u'\n', at);
+  if (close == U16::npos || (lineEnd != U16::npos && close > lineEnd))
+    return at;
+  return close + 1;
+}
+
 std::vector<MarkAt> findMarks(const U16& t) {
   std::vector<bool> code(t.size(), false);
   SpecMarkdownFenceTracker fence;
@@ -375,8 +389,17 @@ std::vector<MarkAt> findMarks(const U16& t) {
       }
       sep = (long long)sp;
     }
-    out.push_back(MarkAt{i, close + 3, i + 3, close, sep});
-    i = close + 3;
+    // A release change mark's tokens go with it (SOM §11.9.3); a review mark's
+    // attribution token alone is left as before.
+    std::size_t tokenEnd = close + 3;
+    if (opener == u"{++" || opener == u"{--" || opener == u"{~~") {
+      const std::size_t attributed = tokenAt(t, close + 3, u'@');
+      const std::size_t changed = tokenAt(t, attributed, u'#');
+      if (changed > attributed)
+        tokenEnd = changed;
+    }
+    out.push_back(MarkAt{i, close + 3, i + 3, close, sep, tokenEnd});
+    i = tokenEnd;
   }
   return out;
 }
@@ -588,7 +611,7 @@ private:
 
   void marks() {
     for (const MarkAt& m : findMarks(t_)) {
-      if (allDeleted(m.start, m.end)) {
+      if (allDeleted(m.start, m.tokenEnd)) {
         marksDropped_++;
         continue;
       }
@@ -618,11 +641,11 @@ private:
     const std::size_t s = m.start;
     if (s > 0 && space(t_[s - 1]) && del_[s - 1].empty()) {
       del_[s - 1] = "mark";
-    } else if ((s == 0 || t_[s - 1] == u'\n') && m.end < t_.size() &&
-               space(t_[m.end])) {
-      del_[m.end] = "mark";
+    } else if ((s == 0 || t_[s - 1] == u'\n') && m.tokenEnd < t_.size() &&
+               space(t_[m.tokenEnd])) {
+      del_[m.tokenEnd] = "mark";
     }
-    mark(m.start, m.end, "mark");
+    mark(m.start, m.tokenEnd, "mark");
   }
 
   void convert(const MarkAt& m, const U16& delimiter, std::size_t s,
@@ -1367,6 +1390,7 @@ KeyPaths tierFindings(const SpecModel& model, const DocSpecsSchema* schema,
 /* The state of one strip of a document. */
 struct Strip {
   const SpecDocument* document = nullptr;
+  const SpecModel* model = nullptr;
   SpecDocument copy;
   const SpecStripOptions* options = nullptr;
   std::vector<SpecStripValueRef> refs;
@@ -1377,11 +1401,19 @@ struct Strip {
   void setNumbers(std::size_t i) {
     numbers[i].assign(plans[i]->entryCount(), 0);
   }
+  /* Writes `text` at `ref`: an embedded member's YAML kept canonical (SOM
+   * §11.3 rule 7) when it still reads. */
+  void write(const SpecStripValueRef& ref, const std::string& text) {
+    std::optional<std::string> canonical;
+    if (model != nullptr && !ref.field && !ref.headline)
+      canonical = embeddedCanonicalText(*model, ref.path, text);
+    ref.write(copy, canonical ? *canonical : text);
+  }
   void apply() {
     for (std::size_t i = 0; i < refs.size(); i++) {
       if (plans[i] == nullptr)
         continue;
-      refs[i].write(copy, plans[i]->finish(&numbers[i]).text);
+      write(refs[i], plans[i]->finish(&numbers[i]).text);
     }
   }
 
@@ -1485,11 +1517,11 @@ struct Strip {
           const std::string text = k->finish().text;
           if (blank(text)) {
             plans[index].reset();
-            ref.write(copy, originals[index]);
+            write(ref, originals[index]);
           } else {
             plans[index] = std::move(k);
             setNumbers(index);
-            ref.write(copy, text);
+            write(ref, text);
           }
           changed = true;
         }
@@ -1766,6 +1798,7 @@ SpecDocumentStrip::strip(const SpecDocument& document,
   codec.linkTargets = extra.linkTargets;
 
   Strip s;
+  s.model = model;
   s.document = &document;
   s.options = &options;
   s.refs = valueRefs(document);

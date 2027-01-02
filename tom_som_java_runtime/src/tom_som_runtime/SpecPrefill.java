@@ -38,6 +38,33 @@ public final class SpecPrefill {
    */
   public static SpecPrefillResult prefill(
       SpecDocumentSet set, String rootType, SpecPrefillOptions options) {
+    if (options.changes != null) {
+      SpecChangeMarks.ReleaseViews views = SpecChangeMarks.specReleaseViews(set);
+      SpecPrefillOptions plain = new SpecPrefillOptions();
+      plain.name = options.name;
+      plain.pairs = options.pairs;
+      plain.date = options.date;
+      SpecPrefillResult r = prefill(views.views, rootType, plain);
+      SpecDocument target;
+      if (r.created) {
+        target = new SpecDocument();
+        new SpecChangeWriter(target, options.changes, set.model, null)
+            .adopt(r.document, new SpecDocument());
+        set.put(r.name, target);
+      } else {
+        target = set.get(r.name);
+        new SpecChangeWriter(target, options.changes, set.model, null)
+            .adopt(r.document, views.befores.get(r.name), r.derived.renamed);
+      }
+      return new SpecPrefillResult(
+          target,
+          r.name,
+          r.created,
+          r.filledPairs,
+          r.skippedPairs,
+          r.derived,
+          SpecValidator.validateDocument(set.model, target));
+    }
     Set<String> scope = SpecDocumentSet.pairScope(options.pairs);
     String bpRoot = set.blueprintRoot;
     String bpName = bpRoot == null ? null : set.nameOf(bpRoot);

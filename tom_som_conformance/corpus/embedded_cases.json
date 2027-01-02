@@ -570,6 +570,61 @@
       }
     },
     {
+      "name": "check-valid-depch14",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-2\n  title: Audit stream in tom_core_server\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      features:\n        - FPE-AUDIT-STREAM\n      byContract: phase4\n      release: tom_uam@1.3.0",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0]: Property \"description\" is required."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-todo14-ids",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.todos+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.4/todo.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "TODOS",
+      "text": "todos:\n  - id: todo1_abc\n    description: An id starting with a letter.\n    status: not-started\n  - id: 1a_b\n    description: An id starting with a digit, holding a letter.\n    status: completed\n",
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "name": "check-todo14-id-without-letter",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.todos+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.4/todo.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "TODOS",
+      "text": "todos:\n  - id: todo1_abc\n    description: An id starting with a letter.\n    status: not-started\n  - id: \"123\"\n    description: An id starting with a digit, holding a letter.\n    status: completed\n",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 5,
+            "message": "$.todos[1].id: Text must match the pattern \"^(?:[a-z][a-z0-9_äñößü-]*|[0-9][a-z0-9_äñößü-]*[a-zäñößü][a-z0-9_äñößü-]*)$\"."
+          }
+        ]
+      }
+    },
+    {
       "name": "check-valid-pairs",
       "kind": "check",
       "content": {
@@ -928,7 +983,7 @@
       "kind": "check",
       "content": {
         "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
-        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json",
         "shape": "list",
         "itemKey": "id"
       },
@@ -949,7 +1004,7 @@
           {
             "code": "embeddedSchema",
             "line": 1,
-            "message": "$[0].id: Text must match the pattern \"^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$\"."
+            "message": "$[0].id: Text must match the pattern \"^(?:[a-z][a-z0-9_äñößü-]*|[0-9][a-z0-9_äñößü-]*[a-zäñößü][a-z0-9_äñößü-]*)$\"."
           },
           {
             "code": "embeddedSchema",
@@ -2026,6 +2081,26 @@
         "found": true,
         "source": "bundled",
         "uri": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.1/todo.schema.json"
+      }
+    },
+    {
+      "name": "resolve-bundled-todo-1.4",
+      "kind": "resolve",
+      "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.4/todo.schema.json",
+      "expect": {
+        "found": true,
+        "source": "bundled",
+        "uri": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.4/todo.schema.json"
+      }
+    },
+    {
+      "name": "resolve-bundled-depch-1.4",
+      "kind": "resolve",
+      "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json",
+      "expect": {
+        "found": true,
+        "source": "bundled",
+        "uri": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json"
       }
     },
     {

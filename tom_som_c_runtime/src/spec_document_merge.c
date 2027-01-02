@@ -10,6 +10,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "spec_document_merge.h"
+#include "spec_change_marks.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -608,7 +609,7 @@ static int *piece_roles(const char *o, const BPiece *pieces, size_t np) {
     roles_pair(&r, marks[i].start,
                marks[i].sep >= 0 ? (size_t)marks[i].sep + 2
                                  : marks[i].body_start,
-               marks[i].body_end, marks[i].end);
+               marks[i].body_end, marks[i].token_end);
   }
   free(marks);
   int *roles = calloc(np + 1, sizeof(int));
@@ -1557,26 +1558,34 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
   }
   som_map_free(&b_lists);
   som_map_free(&e_lists);
-  for (int kind = 0; kind < 2; kind++) {
+  static const char *const kinds[] = {"codeSpec", "units", "changes"};
+  for (int kind = 0; kind < 3; kind++) {
     SomStrList bp, ep, all;
     if (kind == 0) {
       spec_document_code_spec_paths(b_doc, &bp);
       spec_document_code_spec_paths(e_doc, &ep);
-    } else {
+    } else if (kind == 1) {
       spec_document_units_paths(b_doc, &bp);
       spec_document_units_paths(e_doc, &ep);
+    } else {
+      spec_document_changes_paths(b_doc, &bp);
+      spec_document_changes_paths(e_doc, &ep);
     }
     union_sorted(&bp, &ep, roots, &all);
     for (size_t i = 0; i < all.len; i++) {
       const char *p = all.items[i];
-      const char *bv = kind == 0 ? spec_document_code_spec(b_doc, p)
-                                 : spec_document_units(b_doc, p);
-      const char *ev = kind == 0 ? spec_document_code_spec(e_doc, p)
-                                 : spec_document_units(e_doc, p);
+      const char *bv = kind == 0   ? spec_document_code_spec(b_doc, p)
+                       : kind == 1 ? spec_document_units(b_doc, p)
+                                   : spec_document_changes_text(b_doc, p);
+      const char *ev = kind == 0   ? spec_document_code_spec(e_doc, p)
+                       : kind == 1 ? spec_document_units(e_doc, p)
+                                   : spec_document_changes_text(e_doc, p);
       if (!js_streq(bv, ev)) {
-        refusal_push(
-            &refusals, kind == 0 ? "codeSpec" : "units", p,
-            som_strdup(kind == 0 ? "a changed codeSpec" : "a changed units"));
+        SomBuf m;
+        som_buf_init(&m);
+        som_buf_puts(&m, "a changed ");
+        som_buf_puts(&m, kinds[kind]);
+        refusal_push(&refusals, kinds[kind], p, som_buf_take(&m));
       }
     }
     som_strlist_free(&bp);
@@ -1676,6 +1685,30 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
       spec_strip_value_ref_write(&out->merged[i].ref, merged_doc,
                                  out->merged[i].text);
     }
+    const SpecChangeContext *changes = extra->changes;
+    if (changes != NULL) {
+      SpecDocument *marked = doc_copy(original);
+      SpecChangeRefusal refusal;
+      spec_change_refusal_init(&refusal);
+      SpecChangeWriter *w = spec_change_writer_new(marked, changes, model, NULL,
+                                                   NULL, NULL, &refusal);
+      int adopted =
+          w != NULL && spec_change_writer_adopt(w, merged_doc, original, NULL,
+                                                NULL, &refusal);
+      spec_change_writer_free(w);
+      if (!adopted) {
+        conflict_push(&conflicts,
+                      refusal.code != NULL ? refusal.code : "refused",
+                      refusal.message != NULL ? refusal.message : "");
+        spec_change_refusal_free(&refusal);
+        doc_release(marked);
+        doc_release(merged_doc);
+        goto done;
+      }
+      spec_change_refusal_free(&refusal);
+      doc_release(merged_doc);
+      merged_doc = marked;
+    }
     SomStrList expected, changed;
     som_strlist_init(&expected);
     som_strlist_init(&changed);
@@ -1718,7 +1751,17 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
       const SpecStripMergedValue *m = &out->merged[i];
       const char *got = spec_strip_value_ref_read(&m->ref, again.document);
       const char *want = spec_strip_value_ref_read(&m->ref, e_doc);
-      if (strcmp(got, want) != 0) {
+      int same;
+      if (changes == NULL) {
+        same = strcmp(got, want) == 0;
+      } else {
+        char *g = spec_release_clean_text(got);
+        char *w = spec_release_clean_text(want);
+        same = strcmp(g, w) == 0;
+        free(g);
+        free(w);
+      }
+      if (!same) {
         SpecStripMergeConflict *c = conflict_push(
             &conflicts, "notStrippedBack",
             "the merged value does not strip back to the edited text");

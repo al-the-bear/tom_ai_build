@@ -186,7 +186,9 @@ public final class SpecLinkValidatorTest {
     SpecValidationCode[] all = SpecValidationCode.values();
     check(
         "codes.proseBeforeUseCases",
-        all[all.length - 6] == SpecValidationCode.UNMARKABLE
+        all[all.length - 13] == SpecValidationCode.UNMARKABLE
+            && all[all.length - 12] == SpecValidationCode.EMBEDDED_MISSING
+            && all[all.length - 6] == SpecValidationCode.EMBEDDED_COMMENTS
             && all[all.length - 5] == SpecValidationCode.DANGLING_PROSE_REFERENCE
             && all[all.length - 4] == SpecValidationCode.USE_CASE_STEP_NUMBERING
             && all[all.length - 3] == SpecValidationCode.EXTENSION_LABEL_MISMATCH
@@ -329,6 +331,7 @@ public final class SpecLinkValidatorTest {
         v.historyPlaces.toString());
   }
 
+  @SuppressWarnings("unchecked")
   public static void main(String[] args) throws IOException {
     SpecModel model = SpecPlaceTest.linksModel();
     String text =

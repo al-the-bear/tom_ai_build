@@ -3396,6 +3396,10 @@ func RenameID(set *SpecDocumentSet, from, to string) ([]SpecRenameChange, error)
 			if !ok {
 				continue
 			}
+			// An embedded member's YAML is kept canonical (SOM §11.3 rule 7).
+			if canonical, ok := EmbeddedCanonicalText(set.Model, p, n, nil); ok {
+				n = canonical
+			}
 			doc.SetContent(p, n)
 			changes = append(changes, SpecRenameChange{Document: name, Path: p, Kind: "value", OldValue: v, NewValue: n})
 		}
@@ -3598,4 +3602,75 @@ func specValueDifference(a, b string) string {
 		}
 	}
 	return SpecSyncCodeSharedValueDiffers
+}
+
+// ToOrderedJSON is the canonical JSON form (ToJSON) with the keys in the
+// reference's order: what a JSON text or a golden log writes.
+func (r *SpecSyncReport) ToOrderedJSON() *YamlMap {
+	place := func(p SpecSyncPlace) *YamlMap {
+		m := NewYamlMap()
+		if p.Document != "" {
+			m.Set("document", p.Document)
+		} else {
+			m.Set("document", nil)
+		}
+		m.Set("root", p.Root)
+		m.Set("path", p.Path)
+		if p.Field != "" {
+			m.Set("field", p.Field)
+		}
+		if p.Value != nil {
+			m.Set("value", *p.Value)
+		}
+		m.Set("pendingMarks", p.PendingMarks)
+		return m
+	}
+	findings := []interface{}{}
+	for _, f := range r.Findings {
+		m := NewYamlMap()
+		m.Set("code", f.Code)
+		m.Set("pair", f.Pair)
+		m.Set("blueprint", place(f.Blueprint))
+		m.Set("detail", place(f.Detail))
+		m.Set("holder", f.Holder)
+		m.Set("resolution", f.Resolution)
+		m.Set("message", f.Message)
+		m.Set("info", f.IsInfo())
+		findings = append(findings, m)
+	}
+	documentFindings := []interface{}{}
+	for _, d := range r.DocumentFindings {
+		errs := []interface{}{}
+		for _, e := range d.Errors {
+			m := NewYamlMap()
+			m.Set("path", e.Path)
+			m.Set("code", e.Code)
+			m.Set("message", e.Message)
+			errs = append(errs, m)
+		}
+		documentFindings = append(documentFindings, []interface{}{d.Name, errs})
+	}
+	strs := func(items []string) []interface{} {
+		out := []interface{}{}
+		for _, s := range items {
+			out = append(out, s)
+		}
+		return out
+	}
+	counts := func(c []SpecSyncCount) []interface{} {
+		out := []interface{}{}
+		for _, x := range c {
+			out = append(out, []interface{}{x.Key, x.Count})
+		}
+		return out
+	}
+	m := NewYamlMap()
+	m.Set("findings", findings)
+	m.Set("documentFindings", documentFindings)
+	m.Set("notStarted", strs(r.NotStarted))
+	m.Set("notStartedPairs", strs(r.NotStartedPairs))
+	m.Set("countsByCode", counts(r.CountsByCode()))
+	m.Set("countsByResolution", counts(r.CountsByResolution()))
+	m.Set("clean", r.Clean())
+	return m
 }

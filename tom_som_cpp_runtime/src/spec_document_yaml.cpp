@@ -2,6 +2,9 @@
  * idiomatic-C++ port of the C `spec_document_yaml.c` (hierarchical format v2).
  */
 #include "spec_document_yaml.hpp"
+#include "spec_embedded.hpp"
+#include "spec_embedded_internal.hpp"
+#include "spec_json_schema.hpp"
 
 #include <algorithm>
 #include <cerrno>
@@ -561,9 +564,24 @@ public:
   std::map<std::string, std::string> headlines; // consumed as the walk places
   std::map<std::string, std::string> codeSpecs; // consumed as the walk places
   std::map<std::string, std::string> units;     // consumed as the walk places
+  // consumed as the walk places
+  std::map<std::string, std::vector<std::string>> changes;
+  const SpecSchemaResolver* schemasGiven = nullptr;
+  std::unique_ptr<SpecSchemaResolver> schemasMade;
+
+  const SpecSchemaResolver& schemas() {
+    if (schemasGiven != nullptr)
+      return *schemasGiven;
+    if (!schemasMade)
+      schemasMade = std::make_unique<SpecSchemaResolver>();
+    return *schemasMade;
+  }
 
   void init(const SpecDocument* d) {
     doc = d;
+    for (const std::string& path : d->changesPaths()) {
+      changes[path] = d->changes(path).value_or(std::vector<std::string>());
+    }
     for (const std::string& path : d->contentPaths()) {
       const std::string* v = d->contentOpt(path);
       content[path] = v != nullptr ? *v : "";
@@ -625,6 +643,108 @@ public:
     return true;
   }
 
+  /* Consumes the heading change ids at `path`; true when present. */
+  bool takeChanges(const std::string& path, std::vector<std::string>* out) {
+    auto it = changes.find(path);
+    if (it == changes.end()) {
+      return false;
+    }
+    *out = it->second;
+    changes.erase(it);
+    return true;
+  }
+
+  /* The heading change ids as the literal `changes` key: a block YAML list,
+   * one item per line, each a plain scalar when it self-verifies, else
+   * JSON-quoted (SOM §12.3 rule 6). */
+  void writeChanges(std::string& b, std::size_t indent,
+                    const std::vector<std::string>& items) {
+    b.append(indent, ' ');
+    b += "changes:\n";
+    for (const std::string& item : items) {
+      b.append(indent + 2, ' ');
+      b += "- ";
+      b += isPlainYamlScalar(item) ? item : jsonEncodeStr(item);
+      b.push_back('\n');
+    }
+  }
+
+  /* Writes the embedded value `text` under `key` as YAML structure (SOM §12.3
+   * rule 8); false (with `*err`) when it does not parse. */
+  bool writeEmbedded(std::string& b, std::size_t indent, const std::string& key,
+                     const std::string& text,
+                     const SpecEmbeddedContent& content,
+                     const std::string& path, std::string* err) {
+    bool rendition = isEmbeddedRenditionText(text);
+    SpecEmbeddedParse parsed;
+    if (!rendition)
+      parsed = parseEmbeddedYaml(text);
+    if (rendition || !parsed.ok()) {
+      setErr(err, "the embedded value at `" + path +
+                      "` does not parse as YAML" +
+                      (rendition ? std::string(" (it is a section body, not "
+                                               "one fenced yaml block)")
+                                 : ": " + parsed.errors.front().first) +
+                      "; it cannot be written as YAML structure");
+      return false;
+    }
+    JsonRef value = parsed.value;
+    std::vector<std::string> lines =
+        embeddedYamlLines(value, embeddedSchemaView(content, schemas()));
+    std::string rendered = specYamlPlainKey(key);
+    bool nonEmpty =
+        value != nullptr &&
+        ((value->type == JsonType::Array && !value->array.empty()) ||
+         (value->type == JsonType::Object && !value->object.empty()));
+    std::string padding(indent, ' ');
+    if (nonEmpty) {
+      b += padding + rendered + ":\n";
+      for (const std::string& line : lines)
+        b += (line.empty() ? std::string() : padding + "  " + line) + "\n";
+    } else {
+      b += padding + rendered + ": " + lines.front() + "\n";
+      for (std::size_t i = 1; i < lines.size(); i++)
+        b += (lines[i].empty() ? std::string() : padding + "  " + lines[i]) +
+             "\n";
+    }
+    return true;
+  }
+
+  /* Emits an embedded member (SOM §12.3 rule 8): its value as YAML structure
+   * under `key`, or — with a stored headline, codeSpec, units and/or change
+   * ids — under the literal `content` key of the extended mapping. */
+  bool writeEmbeddedNode(std::string& b, std::size_t indent,
+                         const std::string& key, bool hasHeadline,
+                         const std::string& headline, bool hasCodeSpec,
+                         const std::string& codeSpec, bool hasUnits,
+                         const std::string& unitIds, bool hasChanges,
+                         const std::vector<std::string>& changeIds,
+                         const std::string& value, bool hasValue,
+                         const SpecEmbeddedContent& content,
+                         const std::string& path, std::string* err) {
+    if (!hasHeadline && !hasCodeSpec && !hasUnits && !hasChanges) {
+      return !hasValue ||
+             writeEmbedded(b, indent, key, value, content, path, err);
+    }
+    b.append(indent, ' ');
+    b += specYamlPlainKey(key);
+    b += ":\n";
+    if (hasHeadline) {
+      writeText(b, indent + 2, "headline", headline);
+    }
+    if (hasCodeSpec) {
+      writeText(b, indent + 2, "codeSpec", codeSpec);
+    }
+    if (hasUnits) {
+      writeText(b, indent + 2, "units", unitIds);
+    }
+    if (hasChanges) {
+      writeChanges(b, indent + 2, changeIds);
+    }
+    return !hasValue ||
+           writeEmbedded(b, indent + 2, "content", value, content, path, err);
+  }
+
   void writeText(std::string& b, std::size_t indent, const std::string& key,
                  const std::string& value) {
     std::string repr = scalarRepr(value); // text as stored (SOM §12.4)
@@ -655,8 +775,9 @@ public:
                            const std::string& key, bool hasHeadline,
                            const std::string& headline, bool hasCodeSpec,
                            const std::string& codeSpec, bool hasUnits,
-                           const std::string& unitIds, const std::string& value,
-                           bool hasValue, bool text) {
+                           const std::string& unitIds, bool hasChanges,
+                           const std::vector<std::string>& changeIds,
+                           const std::string& value, bool hasValue, bool text) {
     b.append(indent, ' ');
     b += specYamlPlainKey(key);
     b += ":\n";
@@ -668,6 +789,9 @@ public:
     }
     if (hasUnits) {
       writeText(b, indent + 2, "units", unitIds);
+    }
+    if (hasChanges) {
+      writeChanges(b, indent + 2, changeIds);
     }
     if (hasValue) {
       if (text) {
@@ -689,13 +813,15 @@ public:
     bool hasCodeSpec = takeCodeSpec(path, &codeSpec);
     std::string unitIds;
     bool hasUnits = takeUnits(path, &unitIds);
+    std::vector<std::string> formChanges;
+    bool hasChanges = takeChanges(path, &formChanges);
     /* The form's preamble — the free text before its first field (SOM §11.4
      * rule 7, the DocSpecs `${text[]}` region) — rides in the same mapping
      * under the literal `content` key, exactly as a section's body does. */
     std::string content;
     bool hasContent = takeContent(path, &content);
     if ((!present || names.empty()) && !hasHeadline && !hasCodeSpec &&
-        !hasUnits && !hasContent) {
+        !hasUnits && !hasChanges && !hasContent) {
       return true;
     }
     for (const std::string& name : names) {
@@ -728,6 +854,13 @@ public:
                       "`units`");
       return false;
     }
+    if (hasChanges && node.form.has_value() &&
+        node.form->fieldNamed("changes") != nullptr) {
+      setErr(err, "cannot emit the stored changes at `" + path +
+                      "`: the form declares a field literally named "
+                      "`changes`");
+      return false;
+    }
     if (hasContent && node.form.has_value() &&
         node.form->fieldNamed("content") != nullptr) {
       setErr(err, "cannot emit the preamble content at `" + path +
@@ -746,6 +879,9 @@ public:
     }
     if (hasUnits) {
       writeText(b, indent + 2, "units", unitIds);
+    }
+    if (hasChanges) {
+      writeChanges(b, indent + 2, formChanges);
     }
     if (hasContent) {
       writeText(b, indent + 2, "content", content);
@@ -776,9 +912,11 @@ public:
     bool hasCodeSpec = takeCodeSpec(path, &codeSpec);
     std::string unitIds;
     bool hasUnits = takeUnits(path, &unitIds);
+    std::vector<std::string> listChanges;
+    bool hasChanges = takeChanges(path, &listChanges);
     const std::vector<std::string>* items = doc->listItemsPtr(path);
     if ((items == nullptr || items->empty()) && !hasHeadline && !hasCodeSpec &&
-        !hasUnits) {
+        !hasUnits && !hasChanges) {
       return true;
     }
     b.append(indent, ' ');
@@ -793,10 +931,14 @@ public:
     if (hasUnits) {
       writeText(b, indent + 2, "units", unitIds);
     }
+    if (hasChanges) {
+      writeChanges(b, indent + 2, listChanges);
+    }
     std::vector<std::string> used;
     used.push_back("headline");
     used.push_back("codeSpec");
     used.push_back("units");
+    used.push_back("changes");
     long long pos = 0;
     static const std::vector<std::string> kNoItems;
     for (const std::string& itemPath : (items != nullptr ? *items : kNoItems)) {
@@ -836,9 +978,11 @@ public:
         bool hasIcs = takeCodeSpec(itemPath, &ics);
         std::string iu;
         bool hasIu = takeUnits(itemPath, &iu);
-        if (hasIh || hasIcs || hasIu) {
+        std::vector<std::string> ich;
+        bool hasIch = takeChanges(itemPath, &ich);
+        if (hasIh || hasIcs || hasIu || hasIch) {
           writeScalarWithMeta(b, indent + 2, itemKey, hasIh, ih, hasIcs, ics,
-                              hasIu, iu, v, hasV, false);
+                              hasIu, iu, hasIch, ich, v, hasV, false);
         } else {
           writeValue(b, indent + 2, itemKey, v);
         }
@@ -913,6 +1057,21 @@ public:
       writeText(b, indent, "units", ownUnits);
     }
 
+    // The node's own heading change ids — the literal `changes` key, a YAML
+    // list right after `units` (SOM §12.3 rule 6).
+    std::vector<std::string> ownChanges;
+    if (takeChanges(path, &ownChanges)) {
+      for (const auto& child : node.children) {
+        if (specYamlNodeKey(*child) == "changes") {
+          setErr(err, "cannot emit the stored changes at `" + path +
+                          "`: a child of " + node.debugName() +
+                          " also serializes as key `changes`");
+          return false;
+        }
+      }
+      writeChanges(b, indent, ownChanges);
+    }
+
     // The node's own body text — the literal `content` key (SOM §12.2).
     std::string own;
     if (takeContent(path, &own)) {
@@ -942,9 +1101,16 @@ public:
         bool hasCs = takeCodeSpec(childPath, &cs);
         std::string u;
         bool hasU = takeUnits(childPath, &u);
-        if (hasH || hasCs || hasU) {
-          writeScalarWithMeta(b, indent, key, hasH, h, hasCs, cs, hasU, u, v,
-                              hasV, true);
+        std::vector<std::string> ch;
+        bool hasCh = takeChanges(childPath, &ch);
+        std::optional<SpecEmbeddedContent> embedded =
+            SpecEmbeddedContent::ofMeta(child.contentType);
+        if (embedded) {
+          ok = writeEmbeddedNode(b, indent, key, hasH, h, hasCs, cs, hasU, u,
+                                 hasCh, ch, v, hasV, *embedded, childPath, err);
+        } else if (hasH || hasCs || hasU || hasCh) {
+          writeScalarWithMeta(b, indent, key, hasH, h, hasCs, cs, hasU, u,
+                              hasCh, ch, v, hasV, true);
         } else if (hasV) {
           writeText(b, indent, key, v);
         }
@@ -957,9 +1123,11 @@ public:
         bool hasCs = takeCodeSpec(childPath, &cs);
         std::string u;
         bool hasU = takeUnits(childPath, &u);
-        if (hasH || hasCs || hasU) {
-          writeScalarWithMeta(b, indent, key, hasH, h, hasCs, cs, hasU, u, v,
-                              hasV, false);
+        std::vector<std::string> ch;
+        bool hasCh = takeChanges(childPath, &ch);
+        if (hasH || hasCs || hasU || hasCh) {
+          writeScalarWithMeta(b, indent, key, hasH, h, hasCs, cs, hasU, u,
+                              hasCh, ch, v, hasV, false);
         } else if (hasV) {
           writeValue(b, indent, key, v);
         }
@@ -1005,6 +1173,9 @@ public:
     for (const auto& kv : units) {
       leftovers.push_back("units at `" + kv.first + "`");
     }
+    for (const auto& kv : changes) {
+      leftovers.push_back("changes at `" + kv.first + "`");
+    }
     if (leftovers.empty()) {
       return true;
     }
@@ -1027,11 +1198,12 @@ public:
 std::optional<std::string> encodeYaml(const SpecDocument& document,
                                       const SomMetaTree& tree,
                                       const std::string& modelVersion,
-                                      std::string* err,
-                                      const YamlValue* review) {
+                                      std::string* err, const YamlValue* review,
+                                      const SpecSchemaResolver* schemas) {
   std::string out;
   specYamlWriteHeader(out, modelVersion);
   YamlEncoder e;
+  e.schemasGiven = schemas;
   e.init(&document);
   std::string body;
   if (!e.mappingBody(*tree.root(), tree.root()->segment(), 4, body, err)) {
@@ -1499,6 +1671,149 @@ class YamlDecoder {
 public:
   SpecDocument* doc = nullptr;
   const SomMetaTree* tree = nullptr;
+  const SpecSchemaResolver* schemasGiven = nullptr;
+  std::unique_ptr<SpecSchemaResolver> schemasMade;
+  // Why the full reader did not read the document, when it did not.
+  std::string fullError;
+  bool fullFailed = false;
+
+  const SpecSchemaResolver& schemas() {
+    if (schemasGiven != nullptr)
+      return *schemasGiven;
+    if (!schemasMade)
+      schemasMade = std::make_unique<SpecSchemaResolver>();
+    return *schemasMade;
+  }
+
+  /* The text of a full-reader key scalar. */
+  static std::string fullKeyText(const detail::YNodeP& k) {
+    if (k->scalar != nullptr && k->scalar->type == JsonType::Str)
+      return k->scalar->str;
+    return k->scalar != nullptr ? specYamlReviewScalar(*k->scalar) : k->source;
+  }
+
+  /* The full reader's node under `key` of the mapping node `full`. */
+  static detail::YNodeP fullChild(const detail::YNodeP& full,
+                                  const std::string& key) {
+    if (full == nullptr || full->kind != detail::YNode::Kind::Map)
+      return nullptr;
+    for (const auto& e : full->entries) {
+      if (e.first->kind == detail::YNode::Kind::Scalar &&
+          fullKeyText(e.first) == key)
+        return e.second;
+    }
+    return nullptr;
+  }
+
+  /* The heading change ids of a `changes:` key (SOM §12.3 rule 6): a YAML
+   * list of scalars, each kept as written; a scalar is read as the text of a
+   * heading's `changes` value. A mapping, or a list item that is not a scalar,
+   * does not read. */
+  bool changesOf(const YamlRef& value, const std::string& path,
+                 std::vector<std::string>* out, std::string* err) {
+    out->clear();
+    if (value == nullptr)
+      return true;
+    if (value->type == YamlType::Seq) {
+      for (const auto& item : value->seq) {
+        std::string s;
+        if (!decoderScalarOf(std::const_pointer_cast<const YamlValue>(item),
+                             path + " (changes)", &s, err))
+          return false;
+        out->push_back(s);
+      }
+      return true;
+    }
+    std::string text;
+    if (!decoderScalarOf(value, path + " (changes)", &text, err))
+      return false;
+    if (!text.empty())
+      *out = splitChanges(text);
+    return true;
+  }
+
+  bool loadChanges(const YamlRef& value, const std::string& path,
+                   std::string* err) {
+    std::vector<std::string> items;
+    if (!changesOf(value, path, &items, err))
+      return false;
+    doc->setChanges(path, items);
+    return true;
+  }
+
+  /* Loads an embedded member (SOM §12.3 rule 8): the node is the value. A
+   * mapping holding `content` and at least one of `headline`, `codeSpec`,
+   * `units`, `changes`, and no other key, is the extended form of a member
+   * that carries them; its `content` is the value. The value is stored as its
+   * canonical YAML text (keys in its schema's order). */
+  bool loadEmbedded(const SpecEmbeddedContent& content, const std::string& path,
+                    const std::string& key, const YamlRef& value,
+                    const detail::YNodeP& full, std::string* err) {
+    if (fullFailed) {
+      setErr(err, "embedded value `" + key + "` at `" + path +
+                      "`: the document does not read as YAML: " + fullError);
+      return false;
+    }
+    if (full == nullptr) {
+      setErr(err, "embedded value `" + key + "` at `" + path +
+                      "`: its node was not found");
+      return false;
+    }
+    static const std::set<std::string> reserved = {
+        "headline", "codeSpec", "units", "changes", "content"};
+    detail::YNodeP node = full;
+    if (full->kind == detail::YNode::Kind::Map) {
+      bool allReserved = true, hasContent = false, hasOther = false;
+      for (const auto& e : full->entries) {
+        bool scalar = e.first->kind == detail::YNode::Kind::Scalar;
+        std::string k = scalar ? fullKeyText(e.first) : std::string();
+        if (!scalar || reserved.count(k) == 0)
+          allReserved = false;
+        if (scalar && k == "content")
+          hasContent = true;
+        if (scalar && k != "content")
+          hasOther = true;
+      }
+      if (allReserved && hasContent && hasOther) {
+        for (const auto& e : full->entries) {
+          std::string k = fullKeyText(e.first);
+          YamlRef v = value != nullptr && value->type == YamlType::Map
+                          ? yamlGet(value, k)
+                          : nullptr;
+          std::string text;
+          if (k == "headline") {
+            if (!decoderScalarOf(v, path + " (headline)", &text, err))
+              return false;
+            doc->setHeadline(path, text);
+          } else if (k == "codeSpec") {
+            if (!decoderScalarOf(v, path + " (codeSpec)", &text, err))
+              return false;
+            doc->setCodeSpec(path, text);
+          } else if (k == "units") {
+            if (!decoderScalarOf(v, path + " (units)", &text, err))
+              return false;
+            doc->setUnits(path, text);
+          } else if (k == "changes") {
+            if (!loadChanges(v, path, err))
+              return false;
+          } else {
+            node = e.second;
+          }
+        }
+      }
+    }
+    JsonPtr json;
+    try {
+      json = detail::embeddedValueOfYamlNode(node);
+    } catch (const std::invalid_argument& e) {
+      setErr(err,
+             "embedded value `" + key + "` at `" + path + "`: " + e.what());
+      return false;
+    }
+    doc->setContent(
+        path, writeEmbeddedYaml(json, embeddedSchemaView(content, schemas())));
+    return true;
+  }
 
   const SomMetaNode* childByKey(const SomMetaNode& node,
                                 const std::string& key) {
@@ -1521,7 +1836,7 @@ public:
     if (!joined.empty()) {
       joined += ", ";
     }
-    joined += "`content`, `headline`, `codeSpec`, `units`";
+    joined += "`content`, `headline`, `codeSpec`, `units`, `changes`";
     return joined;
   }
 
@@ -1551,6 +1866,10 @@ public:
           return false;
         }
         doc->setUnits(path, s);
+      } else if (name == "changes") {
+        if (!loadChanges(v, path, err)) {
+          return false;
+        }
       } else if (name == "content") {
         std::string s;
         if (!decoderScalarOf(v, path + "/content", &s, err)) {
@@ -1558,12 +1877,11 @@ public:
         }
         doc->setContent(path, s);
       } else {
-        setErr(err,
-               "scalar node `" + key + "` at `" + path +
-                   "` may only hold `headline`/`codeSpec`/`units`/`content` "
-                   "keys "
-                   "when written as a mapping, found `" +
-                   name + "`");
+        setErr(err, "scalar node `" + key + "` at `" + path +
+                        "` may only hold "
+                        "`headline`/`codeSpec`/`units`/`changes`/`content` "
+                        "keys when written as a mapping, found `" +
+                        name + "`");
         return false;
       }
     }
@@ -1571,7 +1889,8 @@ public:
   }
 
   bool loadList(const SomMetaNode& node, const std::string& path,
-                const YamlRef& items, std::string* err) {
+                const YamlRef& items, const detail::YNodeP& full,
+                std::string* err) {
     const std::string& member = node.memberName;
     for (const auto& kv : items->map) {
       const std::string& key = kv.first;
@@ -1602,6 +1921,13 @@ public:
           return false;
         }
         doc->setUnits(path, v);
+        continue;
+      }
+      if (key == "changes") {
+        // The list container's own heading change ids (SOM §11.2).
+        if (!loadChanges(value, path, err)) {
+          return false;
+        }
         continue;
       }
       // anonymous: ^<memberName>-[0-9]+$
@@ -1650,7 +1976,8 @@ public:
                         "` must hold a mapping (use `{}` for an empty item)");
         return false;
       }
-      if (!loadMapping(*node.elementNode, itemPath, value, err)) {
+      if (!loadMapping(*node.elementNode, itemPath, value, fullChild(full, key),
+                       err)) {
         return false;
       }
     }
@@ -1659,8 +1986,14 @@ public:
 
   bool loadChild(const SomMetaNode& child, const std::string& path,
                  const std::string& key, const YamlRef& value,
-                 std::string* err) {
+                 const detail::YNodeP& full, std::string* err) {
     const std::string& kind = child.kind;
+    if (kind == kSomMetaKindContent) {
+      std::optional<SpecEmbeddedContent> embedded =
+          SpecEmbeddedContent::ofMeta(child.contentType);
+      if (embedded)
+        return loadEmbedded(*embedded, path, key, value, full, err);
+    }
     if (kind == kSomMetaKindContent || kind == kSomMetaKindScalar ||
         kind == kSomMetaKindEnumValue) {
       // A populated mapping is a headline-/codeSpec-extended scalar node (YRD3
@@ -1719,6 +2052,16 @@ public:
             doc->setUnits(path, v);
             continue;
           }
+          if (name == "changes") {
+            // The form's own heading change ids (SOM §11.2) — only reachable
+            // when the model declares no field literally named `changes`.
+            if (!loadChanges(
+                    std::const_pointer_cast<const YamlValue>(fv.second), path,
+                    err)) {
+              return false;
+            }
+            continue;
+          }
           if (name == "content") {
             /* The form's preamble (SOM §11.4 rule 7 / §12.2). */
             std::string v;
@@ -1751,7 +2094,7 @@ public:
                         "` must hold a mapping, not a scalar");
         return false;
       }
-      return loadMapping(child, path, value, err);
+      return loadMapping(child, path, value, full, err);
     }
     if (kind == kSomMetaKindList) {
       if (value == nullptr || value->type != YamlType::Map) {
@@ -1759,20 +2102,22 @@ public:
                         "` must hold an item mapping");
         return false;
       }
-      return loadList(child, path, value, err);
+      return loadList(child, path, value, full, err);
     }
     return true;
   }
 
   bool loadMapping(const SomMetaNode& node, const std::string& path,
-                   const YamlRef& body, std::string* err) {
+                   const YamlRef& body, const detail::YNodeP& full,
+                   std::string* err) {
     for (const auto& kv : body->map) {
       const std::string& key = kv.first;
       YamlRef value = std::const_pointer_cast<const YamlValue>(kv.second);
       const SomMetaNode* child = childByKey(node, key);
       if (child != nullptr) {
         std::string childPath = specPathJoin(path, child->segment());
-        if (!loadChild(*child, childPath, key, value, err)) {
+        if (!loadChild(*child, childPath, key, value, fullChild(full, key),
+                       err)) {
           return false;
         }
         continue;
@@ -1810,6 +2155,12 @@ public:
         doc->setUnits(path, v);
         continue;
       }
+      if (key == "changes") {
+        if (!loadChanges(value, path, err)) {
+          return false;
+        }
+        continue;
+      }
       setErr(err, "key `" + key + "` under `" + path +
                       "` matches no member of " + node.debugName() +
                       " (expected one of: " + expectedKeys(node) + ")");
@@ -1822,7 +2173,8 @@ public:
 } // namespace
 
 bool decodeYaml(const std::string& yamlText, const SomMetaTree& tree,
-                SpecYamlContents* out, std::string* err) {
+                SpecYamlContents* out, std::string* err,
+                const SpecSchemaResolver* schemas) {
   // Blank input is not a mapping.
   std::size_t p = 0;
   while (p < yamlText.size() && (yamlText[p] == ' ' || yamlText[p] == '\t' ||
@@ -1898,7 +2250,23 @@ bool decodeYaml(const std::string& yamlText, const SomMetaTree& tree,
     YamlDecoder d;
     d.doc = &document;
     d.tree = &tree;
-    if (!d.loadMapping(*tree.root(), tree.root()->segment(), body, err)) {
+    d.schemasGiven = schemas;
+    // An embedded member's node is any YAML (flow collections, anchors, quoted
+    // and folded scalars), which the codec's own reader does not cover: a
+    // document whose tree has one is also read by the full reader, walked
+    // beside the first.
+    detail::YNodeP full;
+    if (SpecEmbeddedBinding::treeHasEmbedded(tree)) {
+      try {
+        detail::YNodeP whole = detail::readFullYaml(yamlText);
+        full = YamlDecoder::fullChild(YamlDecoder::fullChild(whole, "document"),
+                                      docPass->map[0].first);
+      } catch (const std::exception& e) {
+        d.fullFailed = true;
+        d.fullError = e.what();
+      }
+    }
+    if (!d.loadMapping(*tree.root(), tree.root()->segment(), body, full, err)) {
       return false;
     }
   }

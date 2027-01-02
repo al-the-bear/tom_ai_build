@@ -54,6 +54,9 @@ std::vector<Op> diff(const U16& a, const U16& b, const std::string& label);
 struct MarkAt {
   std::size_t start, end, bodyStart, bodyEnd;
   long long sep; // -1 when none
+  /* After a release change mark's tokens (SOM §11.9.3), which go with it;
+   * `end` for every other mark. */
+  std::size_t tokenEnd;
 };
 
 /* The inline review marks of `t`, outside code. */

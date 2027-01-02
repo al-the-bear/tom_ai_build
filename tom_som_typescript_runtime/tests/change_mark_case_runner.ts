@@ -49,6 +49,9 @@ import {
   SpecReviewAnnotationKind,
   SpecReviewAnnotations,
   SpecSchemaResolver,
+  SpecDocumentStrip,
+  SpecStripMerge,
+  SpecStripOptions,
   acceptReleaseChangesText,
   applyInlineMarksText,
   buildSomMetaTree,
@@ -509,6 +512,44 @@ function _writerOp(
   throw new Error(`unknown op ${_str(op, 'op')}`);
 }
 
+/**
+ * The strip options of case `c` (a Map or an object: its `drop`, `unmark`, `appendix`,
+ * `appendixReferences`, `headingDivs`), read like Dart's `stripCaseOptions`.
+ */
+export function stripCaseOptions(c: any): SpecStripOptions {
+  // A case read with parseOrderedJson is a Map, one read with JSON.parse an object.
+  const g = (k: string): any => (c instanceof Map ? c.get(k) : c[k]);
+  return SpecStripOptions.fromNames({
+    drop: g('drop') ?? [],
+    unmark: g('unmark') ?? [],
+    appendix: g('appendix') ?? [],
+    appendixReferences: g('appendixReferences') === true,
+    headingDivs: g('headingDivs') === true,
+  });
+}
+
+/**
+ * `text` with each `[find, replace]` pair of `edits` applied once (the find
+ * occurs exactly once; an empty find replaces an empty text), like Dart's
+ * `applyCaseEdits`.
+ */
+export function applyCaseEdits(text: string, edits: any[] | undefined): string {
+  let out = text;
+  for (const [find, replace] of edits ?? []) {
+    if (find === '') {
+      if (out !== '') throw new Error('an empty find needs an empty text');
+      out = replace;
+      continue;
+    }
+    const at = out.indexOf(find);
+    if (at < 0 || out.indexOf(find, at + 1) >= 0) {
+      throw new Error(`the edit "${find}" does not occur exactly once`);
+    }
+    out = out.substring(0, at) + replace + out.substring(at + find.length);
+  }
+  return out;
+}
+
 /** The outcome of case `c` of `change_write_cases.json`, as its `expect`. */
 export function runChangeWriteCase(c: Case, ctx: ChangeMarksContext): Outcome {
   switch (_str(c, 'kind')) {
@@ -716,6 +757,25 @@ export function runChangeWriteCase(c: Case, ctx: ChangeMarksContext): Outcome {
       return _o([
         ['changes', changes.map((x) => x.toJson())],
         ['diffs', diffs],
+      ]);
+    }
+    case 'stripMerge': {
+      // A readable rendition of the document (the switches of the case),
+      // edited with `readableEdits` and merged back: with `context` as a
+      // release in work (the merged values release change marks), without
+      // one plainly (the initial development).
+      const d = ctx.load(_str(c, 'document'), _get(c, 'edits'));
+      const before = changeMarksStores(d);
+      const readable = SpecDocumentStrip.strip(d, stripCaseOptions(c), { model: ctx.model }).readable as string;
+      const ctxJson = _get(c, 'context');
+      const r = SpecStripMerge.merge(d, applyCaseEdits(readable, _get(c, 'readableEdits') as any[] | undefined), {
+        model: ctx.model,
+        changes: ctxJson === null || ctxJson === undefined ? null : _context(ctxJson),
+      });
+      return _o([
+        ['exitCode', r.exitCode],
+        ['report', r.report],
+        ['diff', changeMarksDiff(before, r.document ?? d)],
       ]);
     }
   }

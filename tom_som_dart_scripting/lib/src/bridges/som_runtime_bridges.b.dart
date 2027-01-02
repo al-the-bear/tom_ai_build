@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 62 files
-// Generated: 2026-12-31T10:55:32.312007 by tom_d4rt_generator 1.86.5
+// Generated: 2027-01-01T16:26:59.257051 by tom_d4rt_generator 1.86.5
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -2411,6 +2411,13 @@ class SomRuntimeBridge {
     }
     if (include == null || include('package:tom_som_dart_runtime/src/release/spec_dep_update.dart')) {
     try {
+      interpreter.registerGlobalVariable('kDepTrackingStatusOfState', $tom_som_dart_runtime_9.kDepTrackingStatusOfState, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart');
+    } catch (e) {
+      errors.add('Failed to register variable "kDepTrackingStatusOfState": $e');
+    }
+    }
+    if (include == null || include('package:tom_som_dart_runtime/src/release/spec_dep_update.dart')) {
+    try {
       interpreter.registerGlobalVariable('kDepRefusedFlowStatuses', $tom_som_dart_runtime_9.kDepRefusedFlowStatuses, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart');
     } catch (e) {
       errors.add('Failed to register variable "kDepRefusedFlowStatuses": $e');
@@ -3560,6 +3567,14 @@ class SomRuntimeBridge {
         final changes = D4.coerceList<$tom_som_dart_runtime_21.SpecEmbeddedChange>(positional[1], 'changes');
         return $tom_som_dart_runtime_9.specPlanningWrites(def, changes);
       },
+      'depGroupTrackingStatus': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'depGroupTrackingStatus');
+        if (positional.isEmpty) {
+          throw ArgumentError('depGroupTrackingStatus: Missing required argument "statuses" at position 0');
+        }
+        final statuses = D4.coerceList<String>(positional[0], 'statuses');
+        return $tom_som_dart_runtime_9.depGroupTrackingStatus(statuses);
+      },
       'depUpdateIdStem': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'depUpdateIdStem');
         final release = D4.getRequiredArg<$tom_som_dart_runtime_13.SpecRelease>(positional, 0, 'release', 'depUpdateIdStem');
@@ -3701,6 +3716,14 @@ class SomRuntimeBridge {
         final doc = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 1, 'doc', 'sectionExtract');
         final path = D4.getRequiredArg<String>(positional, 2, 'path', 'sectionExtract');
         return $tom_som_dart_runtime_20.sectionExtract(model, doc, path);
+      },
+      'alignExtract': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 4, 'alignExtract');
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_46.SpecModel>(positional, 0, 'model', 'alignExtract');
+        final fragment = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 1, 'fragment', 'alignExtract');
+        final reference = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 2, 'reference', 'alignExtract');
+        final path = D4.getRequiredArg<String>(positional, 3, 'path', 'alignExtract');
+        return $tom_som_dart_runtime_20.alignExtract(model, fragment, reference, path);
       },
       'readImpactTestsMap': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'readImpactTestsMap');
@@ -4357,6 +4380,7 @@ class SomRuntimeBridge {
       'phaseAfterGate': 'package:tom_som_dart_runtime/src/release/spec_dep_check.dart',
       'checkDependencies': 'package:tom_som_dart_runtime/src/release/spec_dep_check.dart',
       'specPlanningWrites': 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart',
+      'depGroupTrackingStatus': 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart',
       'depUpdateIdStem': 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart',
       'planDependencyUpdate': 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart',
       'applyDependencyUpdate': 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart',
@@ -4368,6 +4392,7 @@ class SomRuntimeBridge {
       'resolveSharedSection': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
       'sharedSectionValues': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
       'sectionExtract': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
+      'alignExtract': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
       'readImpactTestsMap': 'package:tom_som_dart_runtime/src/release/spec_impact_set.dart',
       'codeSpecsIrDocument': 'package:tom_som_dart_runtime/src/release/spec_impact_set.dart',
       'impactSet': 'package:tom_som_dart_runtime/src/release/spec_impact_set.dart',
@@ -4564,6 +4589,7 @@ class SomRuntimeBridge {
       'phaseAfterGate': 'int? phaseAfterGate(String gate)',
       'checkDependencies': 'SpecDepCheckResult checkDependencies(SpecRelease release, {required List<SpecDepTodo> todos, List<String> unreadable = const [], List<SpecRelease> otherReleases = const [], Set<String> excusedEntries = const {}, String? gate, String? prmFile, Map<String, SpecDocument> integrationAt = const {}})',
       'specPlanningWrites': 'Set<int> specPlanningWrites(SpecEmbeddedContent? def, List<SpecEmbeddedChange> changes)',
+      'depGroupTrackingStatus': 'String? depGroupTrackingStatus(Iterable<String> statuses)',
       'depUpdateIdStem': 'String depUpdateIdStem(SpecRelease release)',
       'planDependencyUpdate': 'SpecDepUpdateResult planDependencyUpdate(SpecRelease release, {required List<SpecDepTodo> todos, required String ownerQuest, required String prmSource, Map<String, String> interfaceBodies = const {}, Map<String, String> providerReleases = const {}, Map<String, String> phaseDates = const {}, List<String> unreadable = const [], List<SpecRelease> otherReleases = const [], Set<String> excusedEntries = const {}, String? gate, Map<String, SpecDocument> integrationAt = const {}})',
       'applyDependencyUpdate': 'SpecDepUpdateResult applyDependencyUpdate(SpecRelease release, Map<String, Object?> applied, {required List<SpecDepTodo> todos, required String ownerQuest, required String prmSource, Map<String, String> interfaceBodies = const {}, Map<String, String> providerReleases = const {}, Map<String, String> phaseDates = const {}, List<String> unreadable = const [], List<SpecRelease> otherReleases = const [], Set<String> excusedEntries = const {}, String? gate, Map<String, SpecDocument> integrationAt = const {}})',
@@ -4575,6 +4601,7 @@ class SomRuntimeBridge {
       'resolveSharedSection': 'SpecResolvedSection? resolveSharedSection(SpecDocumentSet set, String? path)',
       'sharedSectionValues': 'Map<String, String> sharedSectionValues(SpecModel model, SpecDocument doc, String path)',
       'sectionExtract': 'SpecSectionExtract sectionExtract(SpecModel model, SpecDocument doc, String path)',
+      'alignExtract': 'SpecDocument alignExtract(SpecModel model, SpecDocument fragment, SpecDocument reference, String path)',
       'readImpactTestsMap': 'List<SpecImpactTestMapping> readImpactTestsMap(String text)',
       'codeSpecsIrDocument': 'String codeSpecsIrDocument(CodeSpecsArea area)',
       'impactSet': 'SpecImpactSet impactSet({required List<SpecImpactRootWalk> walk, required SpecImpactVerdicts verdicts, required CodeSpecsAreaCatalog catalog, List<CodeSpecsExtract>? extracts, Map<String, Object?>? backlinks, List<SpecImpactTestMapping>? tests, String? product, String? version})',
@@ -18131,7 +18158,11 @@ BridgedClass _createSpecDepTodoBridge() {
         final blockedBy = named.containsKey('blockedBy') && named['blockedBy'] != null
             ? D4.coerceList<String>(named['blockedBy'], 'blockedBy')
             : const <String>[];
-        return $tom_som_dart_runtime_8.SpecDepTodo(ref: ref, status: status, source: source, changeItem: changeItem, body: body, bodyType: bodyType, due: due, file: file, deleted: deleted, processes: processes, members: members, title: title, description: description, groupKind: groupKind, product: product, blockedBy: blockedBy);
+        final dependencies = named.containsKey('dependencies') && named['dependencies'] != null
+            ? D4.coerceList<String>(named['dependencies'], 'dependencies')
+            : const <String>[];
+        final filedByTodo = D4.getOptionalNamedArg<String?>(named, 'filedByTodo');
+        return $tom_som_dart_runtime_8.SpecDepTodo(ref: ref, status: status, source: source, changeItem: changeItem, body: body, bodyType: bodyType, due: due, file: file, deleted: deleted, processes: processes, members: members, title: title, description: description, groupKind: groupKind, product: product, blockedBy: blockedBy, dependencies: dependencies, filedByTodo: filedByTodo);
       },
       'fromJson': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecDepTodo');
@@ -18159,10 +18190,12 @@ BridgedClass _createSpecDepTodoBridge() {
       'groupKind': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_8.SpecDepTodo>(target, 'SpecDepTodo').groupKind,
       'product': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_8.SpecDepTodo>(target, 'SpecDepTodo').product,
       'blockedBy': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_8.SpecDepTodo>(target, 'SpecDepTodo').blockedBy,
+      'dependencies': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_8.SpecDepTodo>(target, 'SpecDepTodo').dependencies,
+      'filedByTodo': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_8.SpecDepTodo>(target, 'SpecDepTodo').filedByTodo,
       'quest': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_8.SpecDepTodo>(target, 'SpecDepTodo').quest,
     },
     constructorSignatures: {
-      '': 'const SpecDepTodo({required String ref, String? status, String? source, String? changeItem, String? body, String? bodyType, String? due, String? file, bool deleted = false, List<SpecDepTodoProcess> processes = const [], List<String> members = const [], String? title, String? description, String? groupKind, String? product, List<String> blockedBy = const []})',
+      '': 'const SpecDepTodo({required String ref, String? status, String? source, String? changeItem, String? body, String? bodyType, String? due, String? file, bool deleted = false, List<SpecDepTodoProcess> processes = const [], List<String> members = const [], String? title, String? description, String? groupKind, String? product, List<String> blockedBy = const [], List<String> dependencies = const [], String? filedByTodo})',
       'fromJson': 'factory SpecDepTodo.fromJson(Map<String, Object?> json)',
     },
     getterSignatures: {
@@ -18182,6 +18215,8 @@ BridgedClass _createSpecDepTodoBridge() {
       'groupKind': 'String? get groupKind',
       'product': 'String? get product',
       'blockedBy': 'List<String> get blockedBy',
+      'dependencies': 'List<String> get dependencies',
+      'filedByTodo': 'String? get filedByTodo',
       'quest': 'String get quest',
     },
   );

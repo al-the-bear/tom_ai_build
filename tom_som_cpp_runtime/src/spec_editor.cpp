@@ -1,5 +1,8 @@
 #include "spec_editor.hpp"
 
+#include "spec_change_marks.hpp"
+#include "spec_embedded.hpp"
+
 #include <stdexcept>
 
 #include "spec_section_id.hpp"
@@ -106,12 +109,55 @@ SomValue SpecEditor::value(const std::string& path) const {
 
 void SpecEditor::setValue(const std::string& path, const SomValue& v) {
   SpecResolution r = valueLeaf(path);
+  // An embedded member (SOM §11.3 rule 7) given its YAML text: read first,
+  // then written as setEmbeddedValue writes a value.
+  if (r.kind == kSpecNodeKindContent && v.isString() &&
+      !v.stringValue().empty() &&
+      SpecEmbeddedContent::ofField(r.field).has_value()) {
+    SpecEmbeddedParse parsed = parseEmbeddedYaml(v.stringValue());
+    if (!parsed.ok()) {
+      std::vector<SpecEmbeddedFinding> findings;
+      for (const auto& e : parsed.errors)
+        findings.push_back({kSpecEmbeddedParse, e.first, e.second});
+      throw SpecEmbeddedException(kSpecEmbeddedParse, path,
+                                  parsed.errors.front().first, findings);
+    }
+    setEmbeddedValue(path, parsed.value);
+    return;
+  }
   const std::string formatted = format(v, r.kind, r.field, path);
   // A Markdown value is stored in its canonical form (SOM §11.3, *Markdown
   // inside a value*).
-  document_.setContent(path, specValueIsMarkdown(reflection_, path)
-                                 ? specNormalizeValueMarkdown(formatted)
-                                 : formatted);
+  const std::string text = specValueIsMarkdown(reflection_, path)
+                               ? specNormalizeValueMarkdown(formatted)
+                               : formatted;
+  if (changes_ != nullptr) {
+    changes_->setContent(path, text);
+  } else {
+    document_.setContent(path, text);
+  }
+}
+
+void SpecEditor::setEmbeddedValue(const std::string& path,
+                                  const JsonRef& value) {
+  SpecResolution r = valueLeaf(path);
+  if (r.kind != kSpecNodeKindContent ||
+      !SpecEmbeddedContent::ofField(r.field).has_value())
+    throw std::invalid_argument(path + ": is no embedded member");
+  if (changes_ != nullptr) {
+    changes_->setEmbedded(path, value);
+    return;
+  }
+  specSetEmbedded(document_, path, value, reflection_.model(), schemas_);
+}
+
+SpecListItemMove
+SpecEditor::moveListItem(const std::string& itemPath, long long toIndex,
+                         const std::optional<std::string>& toList) {
+  if (changes_ != nullptr)
+    return changes_->moveListItem(reflection_.model(), itemPath, toIndex,
+                                  toList);
+  return document_.moveListItem(reflection_.model(), itemPath, toIndex, toList);
 }
 
 /* ---- headlines (YRD3) --------------------------------------------------- */
@@ -128,7 +174,11 @@ std::optional<std::string> SpecEditor::headline(const std::string& path) const {
 void SpecEditor::setHeadline(const std::string& path,
                              const std::string& value) {
   resolve(path);
-  document_.setHeadline(path, value);
+  if (changes_ != nullptr) {
+    changes_->setHeadline(path, value);
+  } else {
+    document_.setHeadline(path, value);
+  }
 }
 
 /* ---- typed form fields -------------------------------------------------- */
@@ -194,7 +244,11 @@ void SpecEditor::setFormValue(const std::string& path, const std::string& field,
     stored = format(v, kSpecNodeKindScalar, nullptr, path, ff.type, field);
   }
   stored = specCanonicalValue(reflection_, path, field, stored);
-  document_.setFormField(path, field, stored);
+  if (changes_ != nullptr) {
+    changes_->setFormField(path, field, stored);
+  } else {
+    document_.setFormField(path, field, stored);
+  }
 }
 
 /* ---- structural operations ---------------------------------------------- */
@@ -217,6 +271,10 @@ std::string SpecEditor::addListItem(const std::string& listPath,
                                        day.value_or(today.second),
                                        document_.listItemSectionIds(listPath));
   }
+  if (changes_ != nullptr) {
+    return changes_->addListItem(
+        listPath, id.empty() ? std::nullopt : std::optional<std::string>(id));
+  }
   if (id.empty()) {
     return document_.addListItem(listPath);
   }
@@ -224,11 +282,17 @@ std::string SpecEditor::addListItem(const std::string& listPath,
 }
 
 bool SpecEditor::removeListItem(const std::string& itemPath) {
+  if (changes_ != nullptr)
+    return changes_->removeListItem(itemPath);
   return document_.removeListItem(itemPath);
 }
 
 void SpecEditor::clearSection(const std::string& path) {
   resolve(path);
+  if (changes_ != nullptr) {
+    changes_->clearSection(path);
+    return;
+  }
   document_.removeValuesUnder(path);
 }
 

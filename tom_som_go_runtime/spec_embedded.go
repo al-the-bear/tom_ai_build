@@ -543,15 +543,9 @@ func embeddedLines(first, second int) string {
 }
 
 // embeddedKeyString is an item key value as the address and the messages
-// write it: a string as it is, any other value as canonical YAML.
+// write it (EmbeddedKeyString).
 func embeddedKeyString(v interface{}) string {
-	switch t := v.(type) {
-	case string:
-		return t
-	case nil:
-		return "null"
-	}
-	return ReviewScalar(v)
+	return EmbeddedKeyString(v)
 }
 
 func embeddedJSONTypeArticle(value interface{}) string {

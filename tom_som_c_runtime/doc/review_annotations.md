@@ -13,6 +13,7 @@ value byte for byte as it was.
 - [Core Components](#core-components)
 - [Operations](#operations)
 - [Reviewing inline marks](#reviewing-inline-marks)
+- [Release change marks](#release-change-marks)
 - [Comments on changes](#comments-on-changes)
 - [Extracting answers for a step folder](#extracting-answers-for-a-step-folder)
 - [Team reviews](#team-reviews)
@@ -218,6 +219,41 @@ SpecMarkedChange r = spec_mark_change_text(
 printf("%s\n", r.text); /* Sessions expire after {~~ 30 ~> 15 ~~} minutes. */
 spec_marked_change_free(&r);
 ```
+
+## Release change marks
+
+A release in work marks every change with the change items it serves: the
+mark is followed by its change-item token after its attribution (SOM §11.9.3,
+*Release change marks*):
+
+```text
+Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2027-01-01T10:00+01:00}{#CHI-ITEM-3} minutes.
+```
+
+| Operation | Does |
+| --- | --- |
+| `spec_review_annotations_list_marks` | Lists them too, `release_change` set and `change_items` the items |
+| `spec_review_annotations_decide_marks` / `_accept_all_marks` / `_reject_all_marks` | Never decide one: an explicit decision is refused, accept all and reject all report it as skipped (`SpecMarkReport.skipped`, `SpecMarkSkip`) |
+| `spec_change_mark_text(current, text, items, author, at, canonical)` | `text` marked against the round's original, the marks already in `current` updated, never nested (`SpecChangeMarkedText`) |
+| `spec_release_clean_text(text)` | The text as the release has it so far: release change marks accepted, review marks left |
+| `spec_accept_release_changes_text` / `spec_reject_release_changes_text` | The release change marks accepted or rejected |
+| `spec_release_change_marks_of(text, …)` | The release change marks with their items |
+| `spec_remove_annotation_blocks_text(text)` | The comment, question and conflict blocks removed, the marks kept |
+
+With a change writer (`change_writer`, a `SpecChangeWriter` of the release):
+
+- `spec_review_annotations_set_marked` and `_mark_against` write release
+  change marks of the writer's items;
+- `spec_review_annotations_decide_marks` and `_accept_all_marks` write an
+  accepted proposal as a release change mark, decided in document order;
+- `spec_review_annotations_remove_all_annotations` keeps the release change
+  marks, writes every accepted proposal as one, and refuses a conflict block.
+
+A value the document's embedded binding refuses is reported in
+`SpecMarkReport.refused` (`SpecMarkRefusal`) and left as it was. The
+validation reports a change-item token without a mark
+(`changeTokenWithoutMark`), a malformed one (`changeTokenMalformed`) and an
+item of neither form (`changeItemInvalid`).
 
 ## Comments on changes
 

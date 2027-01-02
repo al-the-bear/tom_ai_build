@@ -184,6 +184,55 @@ static void test_change_json(void) {
         NULL);
 }
 
+/* With a release's change context the derivation is written as release
+ * change marks of its items: the release view holds what a plain run writes
+ * (the heading change ids aside), and a second run changes nothing. */
+static void test_in_release(const SomJson *t, const SpecModel *model) {
+  SpecDocument plain_doc, doc;
+  derive_doc(t, "step 1: a missing symmetric row", &plain_doc);
+  derive_doc(t, "step 1: a missing symmetric row", &doc);
+  SpecDeriveOptions plain;
+  memset(&plain, 0, sizeof(plain));
+  SpecDeriveResult r;
+  spec_derive_fields(model, &plain_doc, &plain, &r);
+  spec_derive_result_free(&r);
+  SomStrList items;
+  som_strlist_init(&items);
+  som_strlist_push_copy(&items, "CHI-ITEM-1");
+  SpecChangeContext context = {&items, "agent_spec_author",
+                               "2027-01-01T10:00+01:00"};
+  SpecDeriveOptions options;
+  memset(&options, 0, sizeof(options));
+  options.changes = &context;
+  spec_derive_fields(model, &doc, &options, &r);
+  check("release.changes", r.changes_len > 0, NULL);
+  spec_derive_result_free(&r);
+  char *stores = spec_document_stores_json(&doc);
+  check("release.token", strstr(stores, "{#CHI-ITEM-1}") != NULL, stores);
+  free(stores);
+  SpecDocument *view = spec_release_view(&doc, model, NULL);
+  /* The heading change ids stay on the sections the derivation changed. */
+  SomStrList changed;
+  spec_document_changes_paths(view, &changed);
+  check("release.changesIds", changed.len > 0, NULL);
+  for (size_t i = 0; i < changed.len; i++)
+    spec_document_set_changes(view, changed.items[i], NULL);
+  som_strlist_free(&changed);
+  char *want = spec_document_stores_json(&plain_doc);
+  char *got = spec_document_stores_json(view);
+  check("release.view", strcmp(want, got) == 0, got);
+  free(want);
+  free(got);
+  spec_document_free(view);
+  free(view);
+  spec_derive_fields(model, &doc, &options, &r);
+  check("release.again", r.changes_len == 0, NULL);
+  spec_derive_result_free(&r);
+  som_strlist_free(&items);
+  spec_document_free(&doc);
+  spec_document_free(&plain_doc);
+}
+
 int main(void) {
   SomJson *t = table("derive_cases.json");
   SpecModel *model = table_model(t);
@@ -192,6 +241,7 @@ int main(void) {
   test_marked(t, model);
   test_unresolved(t, model);
   test_change_json();
+  test_in_release(t, model);
   spec_model_free(model);
   som_json_free(t);
   return report_done("spec_derive_fields_test");

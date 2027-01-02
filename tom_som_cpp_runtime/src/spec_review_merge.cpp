@@ -3,6 +3,8 @@
  * contract. */
 #include "spec_review_merge.hpp"
 
+#include "spec_embedded.hpp"
+
 #include <algorithm>
 #include <cstdlib>
 #include <map>
@@ -485,7 +487,8 @@ std::string applyVotes(const std::string& text,
     if (!isChange(m))
       continue;
     const std::vector<std::string> authors =
-        m.end > m.bodyEnd ? m.authors : std::vector<std::string>{"agent"};
+        m.attributionEnd > m.bodyEnd ? m.authors
+                                     : std::vector<std::string>{"agent"};
     std::vector<SpecMarkVote> merged;
     for (const SpecMarkVote& x : m.votes) {
       const bool recast =
@@ -1172,6 +1175,8 @@ std::vector<std::string> storedPaths(const DocumentJson& json) {
     out.push_back(e.first);
   for (const auto& e : json.units)
     out.push_back(e.first);
+  for (const auto& e : json.changes)
+    out.push_back(e.first);
   for (const auto& [list, entry] : json.lists) {
     out.push_back(list);
     out.insert(out.end(), entry.items.begin(), entry.items.end());
@@ -1401,9 +1406,13 @@ void copyItem(const SpecDocument& src, const std::string& from,
   }
   for (const std::string& p : pathsUnder(src.contentPaths(), from)) {
     const std::string value = src.content(p);
-    dst.setContent(remap(p), isText(refl, p, std::nullopt)
-                                 ? asInsertion(value, members)
-                                 : value);
+    const std::string written =
+        isText(refl, p, std::nullopt) ? asInsertion(value, members) : value;
+    // An embedded member's YAML is kept canonical when it still reads (SOM
+    // §11.3 rule 7); merged review text that does not is kept as written.
+    const std::optional<std::string> embedded =
+        embeddedCanonicalText(refl.model(), p, written);
+    dst.setContent(remap(p), embedded ? *embedded : written);
   }
   for (const std::string& p : pathsUnder(src.formPaths(), from)) {
     for (const std::string& f : src.formFieldNames(p)) {
@@ -1421,6 +1430,10 @@ void copyItem(const SpecDocument& src, const std::string& from,
   }
   for (const std::string& p : pathsUnder(src.unitsPaths(), from)) {
     dst.setUnits(remap(p), src.units(p));
+  }
+  for (const std::string& p : pathsUnder(src.changesPaths(), from)) {
+    dst.setChanges(remap(p),
+                   src.changes(p).value_or(std::vector<std::string>()));
   }
 }
 

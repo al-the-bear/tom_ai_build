@@ -1225,6 +1225,10 @@ public final class SpecReviewMerge {
           continue;
         }
         String rest = join(segs, k, segs.length);
+        // An item below it the document lacks: no path.
+        if (rest.contains("#")) {
+          return null;
+        }
         return item + (rest.isEmpty() ? "" : "/" + rest);
       }
       return canonical.contains("#") ? null : canonical;
@@ -1256,6 +1260,7 @@ public final class SpecReviewMerge {
     paths.addAll(doc.headlinePaths());
     paths.addAll(doc.codeSpecPaths());
     paths.addAll(doc.unitsPaths());
+    paths.addAll(doc.changesPaths());
     for (String list : doc.listPaths()) {
       paths.add(list);
       paths.addAll(doc.listItems(list));
@@ -1492,13 +1497,20 @@ public final class SpecReviewMerge {
     }
     for (String p : pathsUnder(src.contentPaths(), from)) {
       String value = src.content(p);
-      dst.setContent(remap(moved, p), isText(refl, p, null) ? asInsertion(value, members) : value);
+      String written =
+          members != null && isText(refl, p, null) ? asInsertion(value, members) : value;
+      // An embedded member's YAML is kept canonical when it still reads (SOM
+      // §11.3 rule 7); merged review text that does not is kept as written.
+      String embedded = SpecEmbedded.embeddedCanonicalText(refl.model, p, written);
+      dst.setContent(remap(moved, p), embedded != null ? embedded : written);
     }
     for (String p : pathsUnder(src.formPaths(), from)) {
       for (String f : src.formFieldNames(p)) {
         String value = src.formField(p, f);
         dst.setFormField(
-            remap(moved, p), f, isText(refl, p, f) ? asInsertion(value, members) : value);
+            remap(moved, p),
+            f,
+            members != null && isText(refl, p, f) ? asInsertion(value, members) : value);
       }
     }
     for (String p : pathsUnder(src.headlinePaths(), from)) {
@@ -1509,6 +1521,9 @@ public final class SpecReviewMerge {
     }
     for (String p : pathsUnder(src.unitsPaths(), from)) {
       dst.setUnits(remap(moved, p), src.units(p));
+    }
+    for (String p : pathsUnder(src.changesPaths(), from)) {
+      dst.setChanges(remap(moved, p), src.changes(p));
     }
   }
 
@@ -1769,6 +1784,15 @@ public final class SpecReviewMerge {
    * fields sorted).
    */
   private static Texts somTexts(SpecDocument doc) {
+    return somTexts(doc, null);
+  }
+
+  /**
+   * {@link #somTexts(SpecDocument)}; with {@code model} (the merged values are
+   * written), an embedded member's YAML is kept canonical while it still reads
+   * (SOM §11.3 rule 7).
+   */
+  private static Texts somTexts(SpecDocument doc, SpecModel model) {
     return new Texts() {
       @Override
       public List<String> keys() {
@@ -1795,7 +1819,9 @@ public final class SpecReviewMerge {
       public void set(String key, String value) {
         String[] k = key.split("\u0000", -1);
         if (k[0].equals("c")) {
-          doc.setContent(k[1], value);
+          String canonical =
+              model == null ? null : SpecEmbedded.embeddedCanonicalText(model, k[1], value);
+          doc.setContent(k[1], canonical != null ? canonical : value);
         } else {
           doc.setFormField(k[1], k[2], value);
         }
@@ -2093,7 +2119,7 @@ public final class SpecReviewMerge {
     mergeTexts(
         values,
         v -> v.field == null ? contentKey(v.path) : fieldKey(v.path, v.field),
-        somTexts(merged),
+        somTexts(merged, model),
         baseValues,
         copyValues,
         members,

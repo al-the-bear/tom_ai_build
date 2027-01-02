@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include "spec_derive_fields.h"
+#include "spec_change_marks.h"
 #include "spec_document_set_internal.h"
 #include "spec_links_validator.h"
 #include "spec_list_order_internal.h"
@@ -181,6 +182,7 @@ void spec_backfill_result_free(SpecBackfillResult *r) {
   for (size_t i = 0; i < r->left_len; i++)
     spec_sync_finding_free(&r->left[i].finding);
   free(r->left);
+  som_map_free(&r->renamed);
   memset(r, 0, sizeof(*r));
 }
 
@@ -984,14 +986,141 @@ static int backfill_scope(const SpecDocumentSet *set, const SomStrList *pairs,
   return 1;
 }
 
+/* The release views of the documents of `set` (heap documents, by the set's
+ * names) and a set of them; 0 when the views do not make a set. */
+static int release_views(const SpecDocumentSet *set, SomStrList *names,
+                         SpecDocument ***befores, SpecDocumentSet *views) {
+  spec_document_set_names(set, names);
+  *befores = calloc(names->len + 1, sizeof(SpecDocument *));
+  SpecNamedDocument *named = calloc(names->len + 1, sizeof(SpecNamedDocument));
+  for (size_t i = 0; i < names->len; i++) {
+    (*befores)[i] = spec_release_view(
+        spec_document_set_get(set, names->items[i]), set->model, NULL);
+    named[i].name = names->items[i];
+    named[i].document = (*befores)[i];
+  }
+  SpecDocumentSetError se;
+  spec_document_set_error_init(&se);
+  int ok = spec_document_set_new(set->model, named, names->len, views, &se);
+  spec_document_set_error_free(&se);
+  free(named);
+  return ok;
+}
+
+static void release_views_free(SomStrList *names, SpecDocument **befores) {
+  for (size_t i = 0; i < names->len; i++) {
+    spec_document_free(befores[i]);
+    free(befores[i]);
+  }
+  free(befores);
+  som_strlist_free(names);
+}
+
+static const SpecDocument *before_of(const SomStrList *names,
+                                     SpecDocument **befores, const char *name) {
+  for (size_t i = 0; i < names->len; i++) {
+    if (strcmp(names->items[i], name) == 0)
+      return befores[i];
+  }
+  return NULL;
+}
+
+/* Adopts `after` (written on `view`) into `target` for `context`. */
+static void adopt_into(SpecDocument *target, const SpecChangeContext *context,
+                       const SpecModel *model, const SpecDocument *after,
+                       const SpecDocument *view, const SomMap *renamed) {
+  SpecChangeWriter *w =
+      spec_change_writer_new(target, context, model, NULL, NULL, NULL, NULL);
+  if (w == NULL)
+    return;
+  SomStrList from, to;
+  som_strlist_init(&from);
+  som_strlist_init(&to);
+  for (size_t i = 0; renamed != NULL && i < renamed->len; i++) {
+    som_strlist_push_copy(&from, renamed->entries[i].key);
+    som_strlist_push_copy(&to, renamed->entries[i].val);
+  }
+  spec_change_writer_adopt(w, after, view, &from, &to, NULL);
+  som_strlist_free(&from);
+  som_strlist_free(&to);
+  spec_change_writer_free(w);
+}
+
+/* spec_backfill with SpecBackfillOptions.changes: the release write path. */
+static int backfill_in_release(SpecDocumentSet *set,
+                               const SpecBackfillOptions *options,
+                               SpecBackfillResult *out,
+                               SpecBackfillError *err) {
+  const char *bp_c = spec_document_set_name_of(set, set->blueprint_root);
+  char *bp = bp_c != NULL ? som_strdup(bp_c) : NULL;
+  SomStrList names;
+  SpecDocument **befores;
+  SpecDocumentSet views;
+  if (!release_views(set, &names, &befores, &views)) {
+    release_views_free(&names, befores);
+    free(bp);
+    if (err != NULL) {
+      spec_backfill_error_free(err);
+      err->code = SPEC_BACKFILL_ERROR_NO_BLUEPRINT;
+      err->message = som_strdup("the set holds no Blueprint");
+    }
+    return 0;
+  }
+  SpecBackfillOptions plain = *options;
+  plain.changes = NULL;
+  plain.dry_run = 0;
+  SpecBackfillResult r;
+  int ok = spec_backfill(&views, &plain, &r, err);
+  if (ok) {
+    SpecDocument copy;
+    SpecDocument *target;
+    if (options->dry_run || bp == NULL) {
+      if (bp != NULL)
+        spec_document_copy(&copy, spec_document_set_get(set, bp));
+      else
+        spec_document_init(&copy);
+      target = &copy;
+    } else {
+      target = spec_document_set_get_mut(set, bp);
+    }
+    if (r.changes_len > 0 && bp != NULL)
+      adopt_into(target, options->changes, set->model, &r.blueprint,
+                 before_of(&names, befores, bp), &r.renamed);
+    spec_document_free(&out->blueprint);
+    spec_document_copy(&out->blueprint, target);
+    if (target == &copy)
+      spec_document_free(&copy);
+    out->changes = r.changes;
+    out->changes_len = r.changes_len;
+    out->changes_cap = r.changes_cap;
+    out->left = r.left;
+    out->left_len = r.left_len;
+    som_map_free(&out->renamed);
+    out->renamed = r.renamed;
+    r.changes = NULL;
+    r.changes_len = 0;
+    r.left = NULL;
+    r.left_len = 0;
+    som_map_init(&r.renamed);
+  }
+  spec_backfill_result_free(&r);
+  spec_document_set_free(&views);
+  release_views_free(&names, befores);
+  free(bp);
+  return ok;
+}
+
 int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
                   SpecBackfillResult *out, SpecBackfillError *err) {
   memset(out, 0, sizeof(*out));
   spec_document_init(&out->blueprint);
+  som_map_init(&out->renamed);
   SpecBackfillOptions none;
   memset(&none, 0, sizeof(none));
   if (options == NULL)
     options = &none;
+  if (options->changes != NULL)
+    return backfill_in_release(set, options, out, err);
   const SomStrList *scope = options->pairs;
   const char *bp_name_c = spec_document_set_name_of(set, set->blueprint_root);
   if (bp_name_c == NULL) {
@@ -1176,6 +1305,9 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
     /* spec_derive_fields ends with the lists numbered positionally: the
      * changes made before it name the paths the document holds now. */
     rename_changes(&w, &derived.renamed);
+    for (size_t i = 0; i < derived.renamed.len; i++)
+      som_map_set(&out->renamed, derived.renamed.entries[i].key,
+                  derived.renamed.entries[i].val);
     for (size_t i = 0; i < derived.changes_len; i++) {
       const SpecDeriveChange *dc = &derived.changes[i];
       push_change(&w, "", SPEC_BACKFILL_CHANGE_DERIVED, dc->path, dc->field,

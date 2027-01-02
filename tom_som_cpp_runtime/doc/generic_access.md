@@ -17,6 +17,7 @@ this guide cites it and never restates it. The typed half is
 - [Core Components](#core-components)
 - [Driving a document by path](#driving-a-document-by-path)
 - [The model as data](#the-model-as-data)
+- [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -173,6 +174,43 @@ som::SpecDeriveOptions options;  // plain values, in place
 som::SpecDeriveResult derived = som::deriveFields(*model, doc, options);
 std::cout << derived.changes.size() << " places written\n";
 ```
+
+## Embedded members and heading change ids
+
+Two stores of `SpecDocument` hold more than a string.
+
+An **embedded member** (SOM §11.3 rule 7) is a value whose model field is
+annotated `@ContentType('Embedded', …)` — the release document's dependency
+changes, `DEPCH`, are one. It is stored as its canonical YAML text and read as
+JSON data:
+
+| Call | Does |
+| --- | --- |
+| `som::specEmbedded(doc, path)` / `doc.embedded(path)` | The member's value as `som::Json` (nullopt when empty) |
+| `som::specSetEmbedded(doc, path, value)` / `doc.setEmbedded(path, value)` | Writes the value canonically: keys in the schema's order (`SpecSchemaView`), strings quoted as the writing rules say |
+| `som::specEmbeddedEntry(doc, "DEPCH#DEP-3")` / `doc.embeddedEntry(...)` | One list entry by its item key (`specEmbeddedSectionId`) |
+| `doc.embeddedBinding()` | The `SpecEmbeddedBinding` of a document read from YAML holding embedded members: every write of such a member is made canonical, or refused with a `SpecEmbeddedException` (`code`, `path`, `findings`) |
+
+`SpecEditor::setEmbeddedValue(path, json)` writes one through the editor,
+checked against its schema (`setSchemas`: the bundled copies by default).
+`validateDocument(model, doc, schemas)` checks every embedded member as phase
+11, each finding with its `line` inside the YAML.
+
+The **heading change ids** of a release (SOM §11.2 `changes`) are the change
+items a section's heading collects, `CHI-ITEM-<n>` or
+`<version>:CHI-ITEM-<n>`:
+
+```cpp
+doc.setChanges("SBP/SCOPE", std::vector<std::string>{"CHI-ITEM-3"});
+std::optional<std::vector<std::string>> ids = doc.changes("SBP/SCOPE");
+for (const std::string& p : doc.changesPaths()) { /* ... */ }
+```
+
+They are written as `changes="CHI-ITEM-3"` in the Markdown heading and as the
+list `changes:` after `units` in YAML; `som::changesProblem` says why a list is
+malformed (`changesMalformed`). A release in work writes them through
+`SpecChangeWriter` (the README, *Writing in a release*); `SpecEditor` takes one
+with `setChanges`.
 
 ## When to prefer the generic path
 

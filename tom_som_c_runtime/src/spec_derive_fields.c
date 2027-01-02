@@ -2,6 +2,7 @@
  * `spec_derive_fields.rs` (the Dart reference shares one document between the
  * checker and the writes, as this port does). */
 #include "spec_derive_fields.h"
+#include "spec_change_marks.h"
 
 #include <stdarg.h>
 #include <stdlib.h>
@@ -160,6 +161,8 @@ typedef struct {
   const SpecModel *model;
   SpecReflection refl;
   int marked;
+  /* Whether pending marks are read as proposed (accepted). */
+  int read_proposed;
   /* See SpecDeriveOptions.no_unbacked_rows. */
   int no_unbacked_rows;
   /* The derived values of SpecDeriveOptions.baseline (`path#field` ->
@@ -218,7 +221,11 @@ static void write_value(Deriver *d, SpecDocument *doc, long long step,
                         const char *value) {
   char *current = som_strdup(spec_set_get_value(doc, path, field));
   if (!d->marked) {
-    if (trimmed_equal(current, value)) {
+    char *reading = d->read_proposed ? spec_apply_inline_marks_text(current, 1)
+                                     : som_strdup(current);
+    int same = trimmed_equal(reading, value);
+    free(reading);
+    if (same) {
       free(current);
       return;
     }
@@ -706,7 +713,7 @@ static void run(Deriver *d, SpecDocument *doc) {
   /* Step 1: link ends and rows. Removals first, so a row removed and a row
    * added for the same id do not cancel out. */
   SpecLinkValidator v;
-  spec_link_validator_init(&v, d->model, doc, d->marked);
+  spec_link_validator_init(&v, d->model, doc, d->read_proposed);
   v.no_unbacked_rows = d->no_unbacked_rows;
   v.baseline_values = d->baseline_values;
   spec_link_validator_run(&v);
@@ -732,7 +739,7 @@ static void run(Deriver *d, SpecDocument *doc) {
   for (int round = 0; round < 4; round++) {
     size_t before = d->out->changes_len;
     spec_link_validator_free(&v);
-    spec_link_validator_init(&v, d->model, doc, d->marked);
+    spec_link_validator_init(&v, d->model, doc, d->read_proposed);
     v.no_unbacked_rows = d->no_unbacked_rows;
     v.baseline_values = d->baseline_values;
     spec_link_validator_run(&v);
@@ -759,7 +766,7 @@ static void run(Deriver *d, SpecDocument *doc) {
   spec_link_validator_free(&v);
   for (int round = 0; round < 4; round++) {
     SpecLinkValidator v2;
-    spec_link_validator_init(&v2, d->model, doc, d->marked);
+    spec_link_validator_init(&v2, d->model, doc, d->read_proposed);
     v2.no_unbacked_rows = d->no_unbacked_rows;
     v2.baseline_values = d->baseline_values;
     spec_link_validator_run(&v2);
@@ -773,7 +780,7 @@ static void run(Deriver *d, SpecDocument *doc) {
     }
     spec_link_validator_free(&v2);
     SpecLinkValidator v3;
-    spec_link_validator_init(&v3, d->model, doc, d->marked);
+    spec_link_validator_init(&v3, d->model, doc, d->read_proposed);
     v3.no_unbacked_rows = d->no_unbacked_rows;
     v3.baseline_values = d->baseline_values;
     spec_link_validator_run(&v3);
@@ -809,7 +816,7 @@ static void run(Deriver *d, SpecDocument *doc) {
 
   /* Step 3: counts, products, ranks. */
   SpecDerivedNumbers numbers;
-  spec_derived_numbers(d->model, doc, d->marked, &numbers);
+  spec_derived_numbers(d->model, doc, d->read_proposed, &numbers);
   for (size_t i = 0; i < numbers.len; i++) {
     if (!in_scope(d, numbers.items[i].path))
       continue;
@@ -887,7 +894,7 @@ static void renumber(Deriver *d, SpecDocument *doc, SomMap *renamed) {
   som_strlist_init(&order_lists);
   SomStrList *orders = NULL;
   SpecLinkValidator v;
-  spec_link_validator_init(&v, d->model, doc, d->marked);
+  spec_link_validator_init(&v, d->model, doc, d->read_proposed);
   SomStrList copies, holders;
   spec_link_validator_same_as_pairs(&v, &copies, &holders);
   spec_link_validator_free(&v);
@@ -987,12 +994,15 @@ static void derive_into(const SpecModel *model, SpecDocument *doc,
   d.model = model;
   d.refl = spec_reflection_make(model);
   d.marked = options != NULL && options->marked;
+  d.read_proposed = options != NULL && options->read_proposed_set
+                        ? options->read_proposed
+                        : d.marked;
   d.no_unbacked_rows = options != NULL && options->no_unbacked_rows;
   d.scope = options != NULL ? options->scope : NULL;
   d.baseline_values = NULL;
   if (options != NULL && options->baseline != NULL && d.no_unbacked_rows) {
     SpecLinkValidator bv;
-    spec_link_validator_init(&bv, model, options->baseline, d.marked);
+    spec_link_validator_init(&bv, model, options->baseline, d.read_proposed);
     spec_link_validator_run(&bv);
     d.baseline_values = (SomMap *)malloc(sizeof(SomMap));
     *d.baseline_values = bv.derived_values;
@@ -1026,9 +1036,72 @@ static void derive_into(const SpecModel *model, SpecDocument *doc,
   }
 }
 
+/* spec_derive_fields with SpecDeriveOptions.changes: the release write
+ * path. */
+static void derive_in_release(const SpecModel *model, SpecDocument *target,
+                              const SpecDeriveOptions *options,
+                              SpecDeriveResult *out) {
+  memset(out, 0, sizeof(*out));
+  SpecChangeWriter *writer = spec_change_writer_new(
+      target, (const SpecChangeContext *)options->changes, model, NULL, NULL,
+      NULL, NULL);
+  SpecDocument *before = spec_release_view(target, model, NULL);
+  SpecDocument view;
+  spec_document_copy(&view, before);
+  SpecDeriveOptions plain;
+  memset(&plain, 0, sizeof plain);
+  plain.read_proposed_set = 1;
+  plain.read_proposed = 1;
+  plain.at = options->at;
+  plain.no_unbacked_rows = options->no_unbacked_rows;
+  plain.baseline = options->baseline;
+  plain.scope = options->scope;
+  derive_into(model, &view, &plain, out);
+  /* A place that follows the revision history (a lookup with `newest`, the
+   * header's version, date and author) is written plain: the revision entry
+   * it follows is the change of record. */
+  SpecLinkValidator lv;
+  spec_link_validator_init(&lv, model, &view, 1);
+  spec_link_validator_run(&lv);
+  for (size_t i = 0; i < out->changes_len; i++) {
+    const SpecDeriveChange *c = &out->changes[i];
+    if (c->field == NULL || c->field[0] == '\0')
+      continue;
+    char *key = scat(c->path, "#", c->field, NULL);
+    int history = som_map_get(&lv.history_places, key) != NULL;
+    free(key);
+    if (!history)
+      continue;
+    const char *v = spec_document_form_field(&view, c->path, c->field);
+    spec_document_set_form_field(target, c->path, c->field, v);
+    spec_document_set_form_field(before, c->path, c->field, v);
+  }
+  spec_link_validator_free(&lv);
+  if (writer != NULL && (out->changes_len > 0 || out->renamed.len > 0)) {
+    SomStrList from, to;
+    som_strlist_init(&from);
+    som_strlist_init(&to);
+    for (size_t i = 0; i < out->renamed.len; i++) {
+      som_strlist_push_copy(&from, out->renamed.entries[i].key);
+      som_strlist_push_copy(&to, out->renamed.entries[i].val);
+    }
+    spec_change_writer_adopt(writer, &view, before, &from, &to, NULL);
+    som_strlist_free(&from);
+    som_strlist_free(&to);
+  }
+  spec_change_writer_free(writer);
+  spec_document_free(&view);
+  spec_document_free(before);
+  free(before);
+}
+
 void spec_derive_fields(const SpecModel *model, SpecDocument *doc,
                         const SpecDeriveOptions *options,
                         SpecDeriveResult *out) {
+  if (options != NULL && options->changes != NULL && !options->dry_run) {
+    derive_in_release(model, doc, options, out);
+    return;
+  }
   if (options != NULL && options->dry_run) {
     spec_derive_fields_dry_run(model, doc, options, out);
     return;
@@ -1043,6 +1116,9 @@ void spec_derive_fields_dry_run(const SpecModel *model, const SpecDocument *doc,
   memset(out, 0, sizeof(*out));
   SpecDocument *target = (SpecDocument *)malloc(sizeof(SpecDocument));
   spec_document_copy(target, doc);
-  derive_into(model, target, options, out);
+  if (options != NULL && options->changes != NULL)
+    derive_in_release(model, target, options, out);
+  else
+    derive_into(model, target, options, out);
   out->document = target;
 }

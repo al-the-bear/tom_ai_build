@@ -1,7 +1,9 @@
 package tom_som_runtime;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The generic, meta-model-driven modification API (YRD7) — a faithful port of
@@ -38,14 +40,61 @@ public final class SpecEditor {
   /** The value-free meta-model queries the editor validates against. */
   public final SpecReflection reflection;
 
+  /**
+   * Finds the JSON Schemas of embedded members (SOM §11.3 rule 7); {@code
+   * null}: the bundled copies.
+   */
+  public final SpecSchemaResolver schemas;
+
   public SpecEditor(SpecDocument document, SpecReflection reflection) {
+    this(document, reflection, null);
+  }
+
+  /** An editor whose embedded members find their schemas through {@code schemas} ({@code null}: the bundled copies). */
+  public SpecEditor(SpecDocument document, SpecReflection reflection, SpecSchemaResolver schemas) {
+    this(document, reflection, schemas, null);
+  }
+
+  /**
+   * The write path of a release in work, or null (values written plainly): every value is written
+   * as release change marks naming its change items, every structural change recorded in the
+   * heading change ids (SOM §11.9.3, <i>Release change marks</i>; SOM §11.2 {@code changes}).
+   */
+  public final SpecChangeWriter changes;
+
+  /**
+   * An editor writing through {@code changes} (a release in work; null: plainly); {@code schemas}
+   * as {@link #SpecEditor(SpecDocument, SpecReflection, SpecSchemaResolver)}.
+   */
+  public SpecEditor(
+      SpecDocument document,
+      SpecReflection reflection,
+      SpecSchemaResolver schemas,
+      SpecChangeWriter changes) {
     this.document = document;
     this.reflection = reflection;
+    this.schemas = schemas;
+    this.changes = changes;
   }
 
   /** Convenience: builds the editor for {@code document} over {@code model}. */
   public static SpecEditor forModel(SpecDocument document, SpecModel model) {
     return new SpecEditor(document, new SpecReflection(model));
+  }
+
+  /** {@link #forModel(SpecDocument, SpecModel)} with the resolver of embedded schemas. */
+  public static SpecEditor forModel(
+      SpecDocument document, SpecModel model, SpecSchemaResolver schemas) {
+    return new SpecEditor(document, new SpecReflection(model), schemas);
+  }
+
+  /** {@link #forModel(SpecDocument, SpecModel, SpecSchemaResolver)} writing through {@code changes}. */
+  public static SpecEditor forModel(
+      SpecDocument document,
+      SpecModel model,
+      SpecSchemaResolver schemas,
+      SpecChangeWriter changes) {
+    return new SpecEditor(document, new SpecReflection(model), schemas, changes);
   }
 
   // --- resolution -----------------------------------------------------------
@@ -96,16 +145,56 @@ public final class SpecEditor {
    * (or a {@link String}, taken verbatim); for enum leaves {@code v} must be one
    * of the field's constant names. Throws {@link IllegalArgumentException} for a
    * non-leaf path, a wrong value type, or an out-of-domain enum name.
+   *
+   * <p>An embedded member (SOM §11.3 rule 7) is written through {@link
+   * SpecEmbedded#setEmbedded}: {@code v} is its value (the embedded data model:
+   * lists, maps, scalars), or a {@link String} holding its YAML text, which is
+   * read first (a text that does not parse throws a {@link
+   * SpecEmbeddedException} with {@code embeddedParse}). Either way the value is
+   * checked against its schema ({@link #schemas}) and written canonically.
    */
   public void setValue(String path, Object v) {
     SpecResolution r = valueLeaf(path);
+    if (r.kind == SpecNodeKind.CONTENT
+        && SpecEmbeddedContent.ofField(r.field) != null
+        && v != null
+        && !"".equals(v)) {
+      Object value = v;
+      if (v instanceof String) {
+        SpecEmbeddedParse parsed = SpecEmbeddedParse.parse((String) v);
+        if (!parsed.ok()) {
+          List<SpecEmbeddedFinding> findings = new ArrayList<>();
+          for (SpecEmbeddedParse.Problem p : parsed.errors) {
+            findings.add(
+                new SpecEmbeddedFinding(DocSpecsViolation.RULE_EMBEDDED_PARSE, p.message, p.line));
+          }
+          throw new SpecEmbeddedException(
+              DocSpecsViolation.RULE_EMBEDDED_PARSE, path, parsed.errors.get(0).message, findings);
+        }
+        value = parsed.value;
+      }
+      if (changes != null) {
+        changes.setEmbedded(path, value);
+        return;
+      }
+      SpecEmbedded.setEmbedded(document, path, value, reflection.model, schemas);
+      return;
+    }
+    if (v instanceof List || v instanceof Map) {
+      throw new IllegalArgumentException(
+          "path '" + path + "': a " + r.kind.value + " leaf takes a scalar value");
+    }
     String formatted = format(v, r.kind, r.field, path, null, null);
     // A Markdown value is stored in its canonical form (SOM §11.3, *Markdown inside a value*).
-    document.setContent(
-        path,
+    String text =
         formatted != null && SpecValueMarkdown.specValueIsMarkdown(reflection, path, null)
             ? SpecValueMarkdown.specNormalizeValueMarkdown(formatted)
-            : formatted);
+            : formatted;
+    if (changes != null) {
+      changes.setContent(path, text == null ? "" : text);
+    } else {
+      document.setContent(path, text);
+    }
   }
 
   private SpecResolution valueLeaf(String path) {
@@ -134,7 +223,11 @@ public final class SpecEditor {
    */
   public void setHeadline(String path, String value) {
     resolve(path);
-    document.setHeadline(path, value == null ? "" : value);
+    if (changes != null) {
+      changes.setHeadline(path, value == null ? "" : value);
+    } else {
+      document.setHeadline(path, value == null ? "" : value);
+    }
   }
 
   // --- typed form fields ----------------------------------------------------
@@ -191,7 +284,11 @@ public final class SpecEditor {
     if (stored != null) {
       stored = SpecValueMarkdown.specCanonicalValue(reflection, path, field, stored);
     }
-    document.setFormField(path, field, stored);
+    if (changes != null) {
+      changes.setFormField(path, field, stored == null ? "" : stored);
+    } else {
+      document.setFormField(path, field, stored);
+    }
   }
 
   /**
@@ -263,6 +360,9 @@ public final class SpecEditor {
               day != null ? day : today.getDayOfMonth(),
               document.listItemSectionIds(listPath));
     }
+    if (changes != null) {
+      return changes.addListItem(listPath, id);
+    }
     return document.addListItem(listPath, id);
   }
 
@@ -271,7 +371,26 @@ public final class SpecEditor {
    * Returns {@code true} when an item was found and removed.
    */
   public boolean removeListItem(String itemPath) {
+    if (changes != null) {
+      return changes.removeListItem(itemPath);
+    }
     return document.removeListItem(itemPath);
+  }
+
+  /** {@link #moveListItem(String, int, String)} within the item's own list. */
+  public SpecListItemMove moveListItem(String itemPath, int toIndex) {
+    return moveListItem(itemPath, toIndex, null);
+  }
+
+  /**
+   * Moves the list item at {@code itemPath} to {@code toIndex} of its list, or of {@code toList}
+   * ({@link SpecDocument#moveListItem}); in a release through {@link #changes}.
+   */
+  public SpecListItemMove moveListItem(String itemPath, int toIndex, String toList) {
+    if (changes != null) {
+      return changes.moveListItem(reflection.model, itemPath, toIndex, toList);
+    }
+    return document.moveListItem(reflection.model, itemPath, toIndex, toList);
   }
 
   /**
@@ -282,6 +401,10 @@ public final class SpecEditor {
    */
   public void clearSection(String path) {
     resolve(path);
+    if (changes != null) {
+      changes.clearSection(path);
+      return;
+    }
     document.removeValuesUnder(path);
   }
 

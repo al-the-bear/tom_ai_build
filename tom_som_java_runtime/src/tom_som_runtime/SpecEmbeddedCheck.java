@@ -58,6 +58,35 @@ public final class SpecEmbeddedCheck {
     return findings;
   }
 
+  /**
+   * The findings of a stored embedded value {@code text} of the member {@code
+   * content} in the section {@code sectionId} (the instance tier, SOM §9
+   * phase 11): {@code embeddedMissing} for an empty value, and for rendition
+   * text ({@link SpecEmbedded#isEmbeddedRenditionText}) whose content is not
+   * one fenced {@code yaml} block (else its block is checked, lines counted in
+   * {@code text}); otherwise {@link #checkYaml}, lines counted in the YAML
+   * text.
+   */
+  public static List<SpecEmbeddedFinding> checkStored(
+      String text, SpecEmbeddedContent content, SpecSchemaResolver resolver, String sectionId) {
+    List<SpecEmbeddedFinding> out = new ArrayList<>();
+    if (text.trim().isEmpty()) {
+      out.add(
+          new SpecEmbeddedFinding(
+              DocSpecsViolation.RULE_EMBEDDED_MISSING, "the member holds no value", null));
+      return out;
+    }
+    if (SpecEmbedded.isEmbeddedRenditionText(text)) {
+      SpecEmbeddedBlock block = SpecEmbeddedBlock.find(java.util.Arrays.asList(text.split("\n", -1)));
+      if (block.problem != null) {
+        out.add(new SpecEmbeddedFinding(DocSpecsViolation.RULE_EMBEDDED_MISSING, block.problem, null));
+        return out;
+      }
+      return checkYaml(block.content, content, resolver, sectionId, block.contentLine);
+    }
+    return checkYaml(text, content, resolver, sectionId, 1);
+  }
+
   private static Integer doc(int firstLine, Integer yamlLine) {
     return yamlLine == null ? null : firstLine + yamlLine - 1;
   }
@@ -190,12 +219,37 @@ public final class SpecEmbeddedCheck {
         + ")";
   }
 
-  /** An item key value as the address writes it: a string as it is, any other value as YAML. */
-  private static String keyString(Object v) {
+  /**
+   * An item key value as the address and the messages write it, as Dart's
+   * string interpolation prints it: a string as it is, a boolean or number as
+   * canonical YAML, a list or map in Dart's {@code [a, b]} / {@code {k: v}}
+   * form.
+   */
+  static String keyString(Object v) {
+    if (v == null) {
+      return "null";
+    }
     if (v instanceof String) {
       return (String) v;
     }
-    return SpecDocumentYaml.reviewScalar(v == null ? "null" : v);
+    if (v instanceof Boolean || v instanceof Number) {
+      return SpecDocumentYaml.reviewScalar(v);
+    }
+    if (v instanceof List) {
+      List<String> parts = new ArrayList<>();
+      for (Object x : (List<?>) v) {
+        parts.add(keyString(x));
+      }
+      return "[" + String.join(", ", parts) + "]";
+    }
+    if (v instanceof Map) {
+      List<String> parts = new ArrayList<>();
+      for (Map.Entry<?, ?> e : ((Map<?, ?>) v).entrySet()) {
+        parts.add(e.getKey() + ": " + keyString(e.getValue()));
+      }
+      return "{" + String.join(", ", parts) + "}";
+    }
+    return String.valueOf(v);
   }
 
   private static String jsonTypeArticle(Object value) {

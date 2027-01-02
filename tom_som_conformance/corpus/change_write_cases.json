@@ -1,5 +1,5 @@
 {
-  "description": "The write path of a release in work (SOM §11.9.3 Release change marks, SOM §11.2 changes): changeMarkText, specChangeMode, SpecChangeWriter and the writers on it (SpecEditor, SpecReviewAnnotations, adopt, renameId). Model change_marks.meta.json, documents and the schema folder relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/change_write/<language>.log.",
+  "description": "The write path of a release in work (SOM §11.9.3 Release change marks, SOM §11.2 changes): changeMarkText, specChangeMode, SpecChangeWriter and the writers on it (SpecEditor, SpecReviewAnnotations, adopt, renameId) and the strip merge of a readable rendition (stripMerge). Model change_marks.meta.json, documents and the schema folder relative to this folder. Replayed by all nine runtimes; their logs are golden/change_write/<language>.log.",
   "model": "change_marks.meta.json",
   "schemas": "change_schemas",
   "documents": [
@@ -1843,6 +1843,159 @@
             "- id: T-1\n  title: Export audit\n  description: Write the {~~ export to the audit log. ~> export. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15"
           ]
         ]
+      }
+    },
+    {
+      "name": "stripMerge: in a release in work the merged values are release change marks; the section gets the items",
+      "kind": "stripMerge",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "drop": [
+        "comments"
+      ],
+      "readableEdits": [
+        [
+          "expire after 30 minutes",
+          "expire after 15 minutes"
+        ],
+        [
+          "exports the tenant.",
+          "exports the whole tenant."
+        ]
+      ],
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "expect": {
+        "exitCode": 0,
+        "report": [
+          "MERGED SBP/SCOPE — 0 pieces put back",
+          "MERGED SBP/requirements/FRE-REQU-LST-1/content / description — 0 pieces put back"
+        ],
+        "diff": [
+          [
+            "changes|SBP/SCOPE",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-1",
+            "CHI-ITEM-1",
+            "CHI-ITEM-1,CHI-ITEM-3"
+          ],
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export.\n\nSessions expire after 30 minutes of inactivity.",
+            "The release covers the export.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity."
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/content|description",
+            "A tenant administrator exports the tenant.",
+            "A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} tenant."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "stripMerge: a second item on a value changed before; the items of its marks are kept",
+      "kind": "stripMerge",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "drop": [
+        "comments"
+      ],
+      "readableEdits": [
+        [
+          "covers the export and the import",
+          "covers the export, the import and the purge"
+        ]
+      ],
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-7"
+        ],
+        "at": "2026-12-06T09:30+01:00"
+      },
+      "expect": {
+        "exitCode": 0,
+        "report": [
+          "MERGED SBP/SCOPE — 6 pieces put back"
+        ],
+        "diff": [
+          [
+            "changes|SBP/SCOPE",
+            null,
+            "CHI-ITEM-7"
+          ],
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "The release covers the {~~ export. ~> export, the import and the purge. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-1,CHI-ITEM-7}\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "stripMerge: the initial development merges plainly",
+      "kind": "stripMerge",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "drop": [
+        "comments"
+      ],
+      "readableEdits": [
+        [
+          "expire after 30 minutes",
+          "expire after 15 minutes"
+        ]
+      ],
+      "expect": {
+        "exitCode": 0,
+        "report": [
+          "MERGED SBP/SCOPE — 0 pieces put back"
+        ],
+        "diff": [
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export.\n\nSessions expire after 30 minutes of inactivity.",
+            "The release covers the export.\n\nSessions expire after 15 minutes of inactivity."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "stripMerge: a write with an invalid change item is refused, nothing written",
+      "kind": "stripMerge",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "drop": [
+        "comments"
+      ],
+      "readableEdits": [
+        [
+          "expire after 30 minutes",
+          "expire after 15 minutes"
+        ]
+      ],
+      "context": {
+        "changeItems": [
+          "CI-3"
+        ]
+      },
+      "expect": {
+        "exitCode": 1,
+        "report": [
+          "MERGED SBP/SCOPE — 0 pieces put back",
+          "CONFLICT (document) — the change items of the write are not a list of change items: item 1 (\"CI-3\") is neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n>"
+        ],
+        "diff": []
       }
     },
     {

@@ -19,8 +19,20 @@ public final class SpecSchemaValidation {
   private SpecSchemaValidation() {}
 
   /**
+   * {@link #validateSpecDocument(SpecModel, SpecDocument, DocSpecsSchema, String,
+   * SpecSchemaResolver)} with the embedded sections checked against the bundled
+   * schema copies.
+   */
+  public static List<DocSpecsViolation> validateSpecDocument(
+      SpecModel model, SpecDocument document, DocSpecsSchema schema, String rootType) {
+    return validateSpecDocument(model, document, schema, rootType, null);
+  }
+
+  /**
    * Renders {@code document} (root {@code rootType}, else its single populated
-   * root), validates the rendition against {@code schema}, and returns every
+   * root), validates the rendition against {@code schema} (embedded YAML
+   * sections against the JSON Schemas {@code schemas} finds; {@code null}: the
+   * bundled copies), and returns every
    * finding with {@link DocSpecsViolation#path} set to the document path of the
    * section its line belongs to (an already-set path is kept).
    *
@@ -28,10 +40,14 @@ public final class SpecSchemaValidation {
    * whose heading its line points at — exactly as its {@code sectionId} does.
    */
   public static List<DocSpecsViolation> validateSpecDocument(
-      SpecModel model, SpecDocument document, DocSpecsSchema schema, String rootType) {
+      SpecModel model,
+      SpecDocument document,
+      DocSpecsSchema schema,
+      String rootType,
+      SpecSchemaResolver schemas) {
     SpecMarkdownRendition rendition = document.toMarkdownWithMap(model, rootType);
     List<DocSpecsViolation> out = new ArrayList<>();
-    for (DocSpecsViolation v : new DocSpecsValidator(schema, true).validateMarkdown(rendition.markdown)) {
+    for (DocSpecsViolation v : new DocSpecsValidator(schema, true, schemas).validateMarkdown(rendition.markdown)) {
       out.add(new DocSpecsViolation(
           v.rule,
           v.line,

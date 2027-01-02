@@ -587,7 +587,7 @@ func mergeApplyVotes(text string, baseMarks []reviewMark, readings []*mergeUnitR
 			continue
 		}
 		authors := []string{"agent"}
-		if m.end > m.bodyEnd {
+		if m.attributionEnd > m.bodyEnd {
 			authors = m.authors
 		}
 		var merged []SpecMarkVote
@@ -1380,7 +1380,12 @@ func (c *mergeCanonicalPaths) pathOf(canonical string) (string, bool) {
 		if !ok {
 			continue
 		}
-		if rest := strings.Join(segs[k:], "/"); rest != "" {
+		rest := strings.Join(segs[k:], "/")
+		// An item below it the document lacks: no path.
+		if strings.Contains(rest, "#") {
+			return "", false
+		}
+		if rest != "" {
 			return item + "/" + rest, true
 		}
 		return item, true
@@ -1429,6 +1434,9 @@ func mergeCheckStructure(doc *SpecDocument, what string, refl *SpecReflection) e
 		paths = append(paths, p)
 	}
 	for p := range j.Units {
+		paths = append(paths, p)
+	}
+	for p := range j.Changes {
 		paths = append(paths, p)
 	}
 	for list, l := range j.Lists {
@@ -1612,7 +1620,9 @@ func mergeAsInsertion(value string, members []string) string {
 }
 
 // mergeCopyItem copies item from of src, with everything under it, to item to
-// of dst; its text values as insertions attributed to members.
+// of dst: its text values as insertions attributed to members, or as they
+// stand when members is nil (a three-way merge takes a side's item as
+// written).
 func mergeCopyItem(src *SpecDocument, from string, dst *SpecDocument, to string, members []string,
 	refl *SpecReflection) error {
 	moved := map[string]string{from: to}
@@ -1653,8 +1663,14 @@ func mergeCopyItem(src *SpecDocument, from string, dst *SpecDocument, to string,
 			continue
 		}
 		value := src.ContentOr(p)
-		if mergeIsText(refl, p, "") {
+		if members != nil && mergeIsText(refl, p, "") {
 			value = mergeAsInsertion(value, members)
+		}
+		// An embedded member's YAML is kept canonical when it still reads
+		// (SOM §11.3 rule 7); merged review text that does not is kept as
+		// written.
+		if canonical, ok := EmbeddedCanonicalText(refl.Model, p, value, nil); ok {
+			value = canonical
 		}
 		dst.SetContent(remap(p), value)
 	}
@@ -1664,7 +1680,7 @@ func mergeCopyItem(src *SpecDocument, from string, dst *SpecDocument, to string,
 		}
 		for _, f := range src.FormFieldNames(p) {
 			value := src.FormFieldOr(p, f)
-			if mergeIsText(refl, p, f) {
+			if members != nil && mergeIsText(refl, p, f) {
 				value = mergeAsInsertion(value, members)
 			}
 			dst.SetFormField(remap(p), f, value)
@@ -1683,6 +1699,12 @@ func mergeCopyItem(src *SpecDocument, from string, dst *SpecDocument, to string,
 	for _, p := range src.UnitsPaths() {
 		if mergeUnder(p, from) {
 			dst.SetUnits(remap(p), src.UnitsOr(p))
+		}
+	}
+	for _, p := range src.ChangesPaths() {
+		if mergeUnder(p, from) {
+			ids, _ := src.Changes(p)
+			dst.SetChanges(remap(p), ids)
 		}
 	}
 	return nil

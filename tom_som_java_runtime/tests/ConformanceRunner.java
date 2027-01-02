@@ -40,12 +40,6 @@ import tom_som_runtime.DocSpecsDocument;
 import tom_som_runtime.DocSpecsSchema;
 import tom_som_runtime.DocSpecsValidator;
 import tom_som_runtime.DocSpecsViolation;
-import tom_som_runtime.SpecEmbeddedCheck;
-import tom_som_runtime.SpecEmbeddedContent;
-import tom_som_runtime.SpecEmbeddedFinding;
-import tom_som_runtime.SpecEmbeddedParse;
-import tom_som_runtime.SpecResolvedSchema;
-import tom_som_runtime.SpecSchemaResolver;
 import tom_som_runtime.FormFieldSpec;
 import tom_som_runtime.Json;
 import tom_som_runtime.SomEditability;
@@ -1159,6 +1153,160 @@ public final class ConformanceRunner {
   private static SpecReviewMember reviewMember(Map<String, Object> m) {
     return new SpecReviewMember(
         (String) m.get("memberId"), (String) m.get("displayName"), (String) m.get("role"));
+  }
+
+  /**
+   * {@code review_form_cases.json}: review annotations in the YAML form behave exactly as in the
+   * Markdown rendition (SOM §11.9, §12). Each case equals its {@code expect}, and its
+   * {@code sameAsMarkdown} is true.
+   */
+  @SuppressWarnings("unchecked")
+  private static void testReviewFormCases(SpecModel model, SomMetaTree tree) throws IOException {
+    for (Object caseObj : (List<Object>) readJsonObject("review_form_cases.json").get("cases")) {
+      Map<String, Object> c = (Map<String, Object>) caseObj;
+      String name = "reviewForm[" + c.get("name") + "]";
+      Object expect = c.get("expect");
+      try {
+        Map<String, Object> got = Json.parseObject(Json.write(runReviewFormCase(model, tree, c)));
+        check(
+            name + " sameAsMarkdown",
+            Boolean.TRUE.equals(got.get("sameAsMarkdown")),
+            "the YAML and Markdown forms differ");
+        check(name, got.equals(expect), jsonMismatch(got, expect));
+      } catch (RuntimeException e) {
+        check(name, false, "threw " + e);
+      }
+    }
+  }
+
+  /** The YAML form of a document, as the review-form cases write it. */
+  private static String reviewFormYaml(SpecDocument d, SomMetaTree tree) {
+    return SpecDocumentYaml.encode(d, tree, MODEL_VERSION);
+  }
+
+  /** The rendition of a document's first root, as the review-form cases write it. */
+  private static String reviewFormRendition(SpecModel model, SpecDocument d) {
+    return new SpecDocumentMarkdown(model, d).exportRoot(model.roots.get(0));
+  }
+
+  /** A document read back from its YAML form. */
+  private static SpecDocument reviewFormFromYaml(SpecDocument d, SomMetaTree tree) {
+    return SpecDocumentYaml.decode(reviewFormYaml(d, tree), tree).document;
+  }
+
+  /** A document read back from its rendition; a rejection is an error. */
+  private static SpecDocument reviewFormFromRendition(SpecModel model, SpecDocument d) {
+    SpecMarkdownImport r = SpecDocument.fromMarkdown(reviewFormRendition(model, d), model);
+    if (!r.rejections().isEmpty()) {
+      throw new IllegalStateException("the fixture does not read back from its rendition");
+    }
+    return r.document;
+  }
+
+  /**
+   * Applies a review-form case's ops: {@code setContent} and {@code setFormField} plainly (the
+   * edits a reviewer types into a copy), every other op as in the annotation cases.
+   */
+  @SuppressWarnings("unchecked")
+  private static List<Object> applyReviewFormOps(
+      SpecModel model, SomMetaTree tree, SpecDocument d, List<Object> ops) {
+    SpecReviewAnnotations api = new SpecReviewAnnotations(d, null, () -> CORPUS_NOW);
+    List<Object> out = new ArrayList<>();
+    for (Object opObj : ops) {
+      Map<String, Object> op = (Map<String, Object>) opObj;
+      String kind = (String) op.get("op");
+      if ("setContent".equals(kind)) {
+        d.setContent((String) op.get("path"), (String) op.get("text"));
+        out.add(null);
+        continue;
+      }
+      if ("setFormField".equals(kind)) {
+        d.setFormField((String) op.get("path"), (String) op.get("field"), (String) op.get("text"));
+        out.add(null);
+        continue;
+      }
+      try {
+        out.add(runAnnotationOp(model, tree, d, api, op, false));
+      } catch (SpecReviewAnnotationError e) {
+        Map<String, Object> err = new LinkedHashMap<>();
+        err.put("error", true);
+        out.add(err);
+      }
+    }
+    return out;
+  }
+
+  /** Runs one {@code review_form_cases.json} case on both forms; the expect form. */
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> runReviewFormCase(
+      SpecModel model, SomMetaTree tree, Map<String, Object> c) {
+    java.util.function.Supplier<SpecDocument> stateDoc =
+        () -> documentFromState(Json.parseObject(Json.write(c.get("state"))));
+    java.util.function.UnaryOperator<SpecDocument> fromYaml = d -> reviewFormFromYaml(d, tree);
+    java.util.function.UnaryOperator<SpecDocument> fromRendition =
+        d -> reviewFormFromRendition(model, d);
+    Map<String, Object> out = new LinkedHashMap<>();
+    List<Object> copies = (List<Object>) c.get("copies");
+    if (copies == null) {
+      SpecDocument y = fromYaml.apply(stateDoc.get());
+      SpecDocument m = fromRendition.apply(stateDoc.get());
+      List<Object> ry = applyReviewFormOps(model, tree, y, (List<Object>) c.get("ops"));
+      List<Object> rm = applyReviewFormOps(model, tree, m, (List<Object>) c.get("ops"));
+      String rendition = reviewFormRendition(model, fromYaml.apply(y));
+      out.put("results", ry);
+      out.put("yaml", reviewFormYaml(y, tree));
+      out.put("rendition", rendition);
+      out.put(
+          "sameAsMarkdown",
+          Json.write(ry).equals(Json.write(rm))
+              && rendition.equals(reviewFormRendition(model, m)));
+      return out;
+    }
+    List<SpecReviewMember> team = new ArrayList<>();
+    for (Object t : (List<Object>) c.get("team")) {
+      team.add(reviewMember((Map<String, Object>) t));
+    }
+    SpecReviewMergeOptions options =
+        new SpecReviewMergeOptions(team, "2026-11-07", "alice", null, model);
+    Map<String, Object> y = mergeReviewForm(model, tree, stateDoc, fromYaml, copies, options);
+    Map<String, Object> m = mergeReviewForm(model, tree, stateDoc, fromRendition, copies, options);
+    out.put("yaml", y.get("yaml"));
+    out.put("rendition", y.get("rendition"));
+    out.put("report", y.get("report"));
+    out.put(
+        "sameAsMarkdown",
+        y.get("rendition").equals(m.get("rendition"))
+            && Json.write(y.get("report")).equals(Json.write(m.get("report"))));
+    return out;
+  }
+
+  /**
+   * A team round of a review-form case in one form: the base and each copy read in that form,
+   * the copy's ops applied and the copy read back in that form, merged.
+   */
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> mergeReviewForm(
+      SpecModel model,
+      SomMetaTree tree,
+      java.util.function.Supplier<SpecDocument> stateDoc,
+      java.util.function.UnaryOperator<SpecDocument> read,
+      List<Object> copies,
+      SpecReviewMergeOptions options) {
+    SpecDocument base = read.apply(stateDoc.get());
+    List<SpecReviewedCopy<SpecDocument>> reviewed = new ArrayList<>();
+    for (Object x : copies) {
+      Map<String, Object> copy = (Map<String, Object>) x;
+      SpecDocument d = read.apply(stateDoc.get());
+      applyReviewFormOps(model, tree, d, (List<Object>) copy.get("ops"));
+      // A returned copy arrives as a file in its own form.
+      reviewed.add(new SpecReviewedCopy<>(reviewMember(copy), read.apply(d)));
+    }
+    SpecReviewMergeResult<SpecDocument> r = SpecReviewMerge.mergeReviews(base, reviewed, options);
+    Map<String, Object> out = new LinkedHashMap<>();
+    out.put("rendition", reviewFormRendition(model, r.merged));
+    out.put("yaml", reviewFormYaml(r.merged, tree));
+    out.put("report", r.report.toJson());
+    return out;
   }
 
   /**
@@ -2655,7 +2803,7 @@ public final class ConformanceRunner {
     }
 
     // The embedded-YAML rules are held by the `docspecs` cases of
-    // embedded_cases.json (replayed by testEmbeddedCases).
+    // embedded_cases.json (replayed by EmbeddedCaseRunner).
     for (Object caseObj : (List<Object>) readJsonObject("embedded_cases.json").get("cases")) {
       Map<String, Object> c = (Map<String, Object>) caseObj;
       if (!"docspecs".equals(c.get("kind"))) {
@@ -2675,256 +2823,44 @@ public final class ConformanceRunner {
     check("docspecs.ruleCoverage", uncovered.isEmpty(), "uncovered: " + uncovered);
   }
 
-  // --- embedded_cases.json: embedded YAML sections, the DocSpecs side -------
-
-  /** The reason a case that needs the bundled schema copies is skipped. */
-  private static final String SKIP_BUNDLED = "bundled schema copies: 14_rcy2";
-
-  /** The reason a case of the SOM embedded API is skipped. */
-  private static final String SKIP_SOM_API = "SOM embedded API: 14_rcy2";
+  // --- embedded_cases.json: embedded sections -------------------------------
 
   /**
-   * The {@code $id}s of the schema copies the Dart reference bundles; this
-   * runtime bundles none, so a case reaching one is skipped.
+   * {@code embedded_cases.json}: embedded sections (SOM §11.3 rule 7, SOM §12.3
+   * rule 8; DocSpecs specification, <i>Embedded YAML</i>) — every case kind,
+   * replayed by {@link EmbeddedCaseRunner}: each outcome against the case's
+   * {@code expect}, the log against {@code golden/embedded/java.log} and byte
+   * for byte against {@code golden/embedded/dart.log}.
    */
-  private static final Set<String> REFERENCE_BUNDLED_IDS =
-      new HashSet<>(
-          java.util.Arrays.asList(
-              "change-report/1.0/change-report",
-              "change-report/1.1/change-report",
-              "dependency-change/1.0/dependency-change",
-              "dependency-change/1.1/dependency-change",
-              "dependency-change/1.2/dependency-change",
-              "dependency-change/1.3/dependency-change",
-              "todo/1.0/todo",
-              "todo/1.1/todo",
-              "todo/1.2/todo",
-              "todo/1.3/todo"));
-
-  private static boolean isReferenceBundledId(String id) {
-    String prefix = "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/";
-    String suffix = ".schema.json";
-    return id.startsWith(prefix)
-        && id.endsWith(suffix)
-        && REFERENCE_BUNDLED_IDS.contains(
-            id.substring(prefix.length(), id.length() - suffix.length()));
-  }
-
-  /**
-   * {@code embedded_cases.json}: the DocSpecs side of embedded sections (SOM
-   * §11.3 rule 7; DocSpecs specification, <i>Embedded YAML</i>) — the kinds
-   * {@code parse}, {@code check}, {@code resolve}, {@code docspecs} and {@code
-   * docspecsSchema}, each outcome compared with the case's {@code expect} as
-   * the Dart {@code embedded_case_runner.dart} computes it. The resolver of a
-   * case reads the file's {@code overrideDirs} (or the case's own) and {@code
-   * baseDir} below the corpus, with no bundled copies: a case that reaches a
-   * copy the reference bundles is skipped, and so are the other kinds (the SOM
-   * embedded API).
-   */
-  @SuppressWarnings("unchecked")
   private static void testEmbeddedCases() throws IOException {
-    Map<String, Object> table = readJsonObject("embedded_cases.json");
-    Path baseDir = corpus.resolve((String) table.get("baseDir")).normalize();
-    List<Object> defaultOverrides = (List<Object>) table.get("overrideDirs");
-    String docspecsSchema = (String) table.get("docspecsSchema");
-    int run = 0;
-    int skipped = 0;
-    for (Object caseObj : (List<Object>) table.get("cases")) {
-      Map<String, Object> c = (Map<String, Object>) caseObj;
-      String name = (String) c.get("name");
-      String kind = (String) c.get("kind");
-      if (!java.util.Arrays.asList("parse", "check", "resolve", "docspecs", "docspecsSchema")
-          .contains(kind)) {
-        System.out.println("SKIP embedded[" + name + "]: " + SKIP_SOM_API);
-        skipped++;
-        continue;
-      }
-      Set<String> bundledAsked = new LinkedHashSet<>();
-      Map<String, String> bundled =
-          new java.util.AbstractMap<String, String>() {
-            @Override
-            public String get(Object key) {
-              bundledAsked.add(String.valueOf(key));
-              return null;
-            }
-
-            @Override
-            public Set<Map.Entry<String, String>> entrySet() {
-              return java.util.Collections.emptySet();
-            }
-          };
-      List<String> overrides = new ArrayList<>();
-      for (Object d : c.containsKey("overrideDirs")
-          ? (List<Object>) c.get("overrideDirs")
-          : defaultOverrides) {
-        overrides.add(corpus.resolve((String) d).toString());
-      }
-      SpecSchemaResolver resolver = new SpecSchemaResolver(overrides, baseDir.toString(), bundled);
-      Object outcome;
-      try {
-        outcome = runEmbeddedCase(c, resolver, docspecsSchema);
-      } catch (RuntimeException e) {
-        outcome = "threw " + e;
-      }
-      boolean needsBundled = name.startsWith("resolve-bundled-");
-      for (String id : bundledAsked) {
-        needsBundled |= isReferenceBundledId(id);
-      }
-      if (needsBundled) {
-        System.out.println("SKIP embedded[" + name + "]: " + SKIP_BUNDLED);
-        skipped++;
-        continue;
-      }
-      run++;
-      Object want = c.get("expect");
-      check("embedded[" + name + "]", sameJson(outcome, want),
-          Json.write(outcome) + " != " + Json.write(want));
-    }
-    System.out.println("embedded cases: " + run + " run, " + skipped + " skipped");
+    EmbeddedCaseRunner.run(corpus, ConformanceRunner::check);
   }
 
-  /** The outcome of one {@code embedded_cases.json} case, in the shape of its {@code expect}. */
-  @SuppressWarnings("unchecked")
-  private static Object runEmbeddedCase(
-      Map<String, Object> c, SpecSchemaResolver resolver, String docspecsSchema) {
-    Map<String, Object> out = new LinkedHashMap<>();
-    switch ((String) c.get("kind")) {
-      case "parse": {
-        SpecEmbeddedParse p = SpecEmbeddedParse.parse((String) c.get("text"));
-        out.put("ok", p.ok());
-        if (p.ok()) {
-          out.put("value", p.value);
-        } else {
-          List<Object> lines = new ArrayList<>();
-          for (SpecEmbeddedParse.Problem e : p.errors) {
-            lines.add(e.line);
-          }
-          out.put("errors", lines);
-        }
-        out.put("commentLine", p.commentLine);
-        if (Boolean.TRUE.equals(c.get("lines")) && p.ok()) {
-          out.put("lines", new LinkedHashMap<String, Object>(p.lines));
-        }
-        return out;
-      }
-      case "check": {
-        Map<String, Object> m = (Map<String, Object>) c.get("content");
-        SpecEmbeddedContent content =
-            new SpecEmbeddedContent(
-                (String) m.get("mediaType"),
-                (String) m.get("schema"),
-                (String) m.get("shape"),
-                (String) m.get("itemKey"));
-        Object firstLine = c.get("firstLine");
-        List<Object> findings = new ArrayList<>();
-        for (SpecEmbeddedFinding f :
-            SpecEmbeddedCheck.checkYaml(
-                (String) c.get("text"),
-                content,
-                resolver,
-                (String) c.get("sectionId"),
-                firstLine == null ? 1 : ((Number) firstLine).intValue())) {
-          Map<String, Object> finding = new LinkedHashMap<>();
-          finding.put("code", f.code);
-          finding.put("line", f.line);
-          finding.put(
-              "message", f.message.startsWith(SpecEmbeddedParse.PARSER_PREFIX) ? null : f.message);
-          findings.add(finding);
-        }
-        out.put("findings", findings);
-        return out;
-      }
-      case "docspecs": {
-        DocSpecsSchema schema = DocSpecsSchema.fromYamlText(docspecsSchema);
-        List<Object> violations = new ArrayList<>();
-        for (DocSpecsViolation v :
-            new DocSpecsValidator(schema, resolver).validateMarkdown((String) c.get("markdown"))) {
-          if (!v.rule.startsWith("embedded")) {
-            continue;
-          }
-          Map<String, Object> m = new LinkedHashMap<>();
-          m.put("rule", v.rule);
-          m.put("sectionId", v.sectionId);
-          m.put("line", v.line);
-          m.put(
-              "message", v.message.startsWith(SpecEmbeddedParse.PARSER_PREFIX) ? null : v.message);
-          m.put("warning", v.isWarning());
-          violations.add(m);
-        }
-        out.put("violations", violations);
-        return out;
-      }
-      case "docspecsSchema":
-        try {
-          DocSpecsSchema.fromYamlText((String) c.get("schema"));
-          out.put("error", null);
-        } catch (IllegalStateException e) {
-          out.put("error", e.getMessage());
-        }
-        return out;
-      case "resolve": {
-        SpecResolvedSchema found = resolver.resolve((String) c.get("schema"));
-        if (found == null) {
-          out.put("found", false);
-          return out;
-        }
-        out.put("found", true);
-        out.put("source", found.source);
-        if (found.uri.startsWith("file:")) {
-          out.put("file", corpusRelative(found.file));
-        } else {
-          out.put("uri", found.uri);
-        }
-        if ("override".equals(found.source)) {
-          out.put("file", corpusRelative(found.file));
-        }
-        return out;
-      }
-      default:
-        throw new IllegalArgumentException("unknown case kind " + c.get("kind"));
-    }
+  // --- release_check_cases.json: the release document and its checks -------
+
+  /**
+   * {@code release_check_cases.json}: the release document {@code PRM} and its
+   * checks ({@code tom_specs_model_rules.md} §2.7) and the heading change ids
+   * (SOM §11.2, SOM §12.3) — every case kind, replayed by {@link
+   * ReleaseCaseRunner}: each outcome against the case's {@code expect}, the log
+   * against {@code golden/release/java.log} and byte for byte against {@code
+   * golden/release/dart.log}.
+   */
+  private static void testReleaseCases() throws IOException {
+    ReleaseCaseRunner.run(corpus, ConformanceRunner::check);
   }
 
-  /** {@code file} below the corpus folder, written with {@code /}. */
-  private static String corpusRelative(String file) {
-    Path abs = Paths.get(file).toAbsolutePath().normalize();
-    Path base = corpus.toAbsolutePath().normalize();
-    return abs.startsWith(base) ? base.relativize(abs).toString().replace('\\', '/') : file;
-  }
+  // --- release_mark_cases.json / change_write_cases.json: release change marks
 
-  /** JSON equality, key order aside; numbers by value. */
-  @SuppressWarnings("unchecked")
-  private static boolean sameJson(Object a, Object b) {
-    if (a instanceof Number && b instanceof Number) {
-      return ((Number) a).doubleValue() == ((Number) b).doubleValue();
-    }
-    if (a instanceof List && b instanceof List) {
-      List<Object> x = (List<Object>) a;
-      List<Object> y = (List<Object>) b;
-      if (x.size() != y.size()) {
-        return false;
-      }
-      for (int i = 0; i < x.size(); i++) {
-        if (!sameJson(x.get(i), y.get(i))) {
-          return false;
-        }
-      }
-      return true;
-    }
-    if (a instanceof Map && b instanceof Map) {
-      Map<String, Object> x = (Map<String, Object>) a;
-      Map<String, Object> y = (Map<String, Object>) b;
-      if (x.size() != y.size()) {
-        return false;
-      }
-      for (String k : x.keySet()) {
-        if (!y.containsKey(k) || !sameJson(x.get(k), y.get(k))) {
-          return false;
-        }
-      }
-      return true;
-    }
-    return Objects.equals(a, b);
+  /**
+   * {@code release_mark_cases.json} and {@code change_write_cases.json}: the release change marks
+   * (SOM §11.9.3, §11.9.5, §11.2 {@code changes}) — the notation read and the write path of a
+   * release in work, replayed by {@link ChangeMarkCaseRunner}: each outcome against the case's
+   * {@code expect}, each log against its {@code java.log} and byte for byte against its {@code
+   * dart.log}.
+   */
+  private static void testChangeMarkCases() throws IOException {
+    ChangeMarkCaseRunner.run(corpus, ConformanceRunner::check);
   }
 
   /**
@@ -3007,7 +2943,7 @@ public final class ConformanceRunner {
    * A case's strip options, from its name lists and flags; throws {@link
    * SpecStripUsageError} for a usage error.
    */
-  private static SpecStripOptions stripOptions(Map<String, Object> c) {
+  static SpecStripOptions stripOptions(Map<String, Object> c) {
     return SpecStripOptions.fromNames(
         c.get("drop") == null ? null : stringList(c.get("drop")),
         c.get("unmark") == null ? null : stringList(c.get("unmark")),
@@ -3168,7 +3104,7 @@ public final class ConformanceRunner {
 
   /** {@code text} with each {@code [find, replace]} applied to its one occurrence. */
   @SuppressWarnings("unchecked")
-  private static String applyCaseEdits(String text, Object edits) {
+  static String applyCaseEdits(String text, Object edits) {
     String out = text;
     if (edits == null) {
       return out;
@@ -6026,6 +5962,7 @@ public final class ConformanceRunner {
     testAnnotationCases(model, tree);
     testTeamAnnotationCases(model, tree);
     testReviewMergeCases(model);
+    testReviewFormCases(model, tree);
     testInlineMarkCases(model, tree);
     testChangeMarkCases(model, tree);
     testAnswerCases(model);
@@ -6042,6 +5979,8 @@ public final class ConformanceRunner {
     testSerializationOrder();
     testDocSpecs();
     testEmbeddedCases();
+    testReleaseCases();
+    testChangeMarkCases();
     testNotation();
     testStripCases(model);
     testStripMergeCases(model);

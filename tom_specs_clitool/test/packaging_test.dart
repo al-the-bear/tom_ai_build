@@ -177,6 +177,52 @@ void main() {
     });
   });
 
+  group('alignReadmeVersionContent: a runtime README names the version its '
+      'manifest declares', () {
+    test('the status statement is rewritten to the version', () {
+      const src = '## Status\n\nVersion **1.13.9**, tracking the model.\n';
+      expect(
+        alignReadmeVersionContent(src, '1.31.1'),
+        '## Status\n\nVersion **1.31.1**, tracking the model.\n',
+      );
+    });
+
+    test('a README naming the version, or none, is left as it is', () {
+      const named = 'Version **1.31.1**, tracking the model.\n';
+      expect(alignReadmeVersionContent(named, '1.31.1'), same(named));
+      const none = '# Runtime\n\nNo status statement.\n';
+      expect(alignReadmeVersionContent(none, '1.31.1'), same(none));
+    });
+
+    test('alignRuntimeManifestVersion rewrites the README beside the '
+        'manifest to the version the manifest keeps', () {
+      final dir = Directory(
+        p.join(
+          Directory.current.path,
+          'build',
+          'packaging_readme_${DateTime.now().microsecondsSinceEpoch}',
+        ),
+      )..createSync(recursive: true);
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final descriptor = packagingDescriptorFor(SomLanguage.rust)!;
+      File(p.join(dir.path, descriptor.runtimeManifestFileName))
+          .writeAsStringSync('[package]\nname = "x"\nversion = "1.40.0"\n');
+      File(p.join(dir.path, 'README.md'))
+          .writeAsStringSync('Version **1.13.9**, tracking the model.\n');
+      alignRuntimeManifestVersion(
+        runtimeDir: dir.path,
+        descriptor: descriptor,
+        version: '1.31.1',
+      );
+      // The runtime is ahead of the model: it keeps 1.40.0, and so does its
+      // README.
+      expect(
+        File(p.join(dir.path, 'README.md')).readAsStringSync(),
+        'Version **1.40.0**, tracking the model.\n',
+      );
+    });
+  });
+
   group('alignManifestVersionContent: a runtime released past the model '
       'keeps its version', () {
     test('a runtime behind the model is raised to it', () {

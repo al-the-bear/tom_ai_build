@@ -207,6 +207,33 @@ public final class SpecDocumentMarkdown {
   static final Pattern UNITS_PATTERN =
       Pattern.compile("(?:^|\\s)units=(?:\"([^\"]*)\"|'([^']*)'|([^,\\s>]+))");
 
+  // The `changes=` value inside the meta region (SOM §11.2): the quoting of
+  // `units=`.
+  static final Pattern CHANGES_PATTERN =
+      Pattern.compile("(?:^|\\s)changes=(?:\"([^\"]*)\"|'([^']*)'|([^,\\s>]+))");
+
+  /**
+   * Extracts the {@code changes="…"} value — the heading change ids of a
+   * release (SOM §11.2) — from a heading-comment key=value region, with the
+   * quoting rules of {@link #unitsOf}. Returns the empty string when the region
+   * carries no {@code changes} key. The value is returned as written; whether
+   * it is a list of change items is the validator's ({@code changesMalformed}).
+   */
+  public static String changesOf(String region) {
+    if (region == null) {
+      return "";
+    }
+    Matcher m = CHANGES_PATTERN.matcher(region);
+    if (m.find()) {
+      for (int g = 1; g <= 3; g++) {
+        if (m.group(g) != null) {
+          return m.group(g).trim();
+        }
+      }
+    }
+    return "";
+  }
+
   /**
    * Extracts the {@code units="…"} value from a heading-comment key=value region
    * (SOM §11.2): double-quoted, single-quoted or bare, trimmed. Returns the
@@ -1236,7 +1263,9 @@ public final class SpecDocumentMarkdown {
   private boolean hasKeys(String path) {
     String codeSpec = document.codeSpec(path);
     String units = document.units(path);
-    return (codeSpec != null && !codeSpec.isEmpty()) || (units != null && !units.isEmpty());
+    return (codeSpec != null && !codeSpec.isEmpty())
+        || (units != null && !units.isEmpty())
+        || document.changes(path) != null;
   }
 
   private static List<SomFormFieldMeta> fieldsOf(SomMetaNode node) {
@@ -1264,6 +1293,9 @@ public final class SpecDocumentMarkdown {
       return false;
     }
     if (!under(sorted("units", doc.unitsPaths()), itemPath).isEmpty()) {
+      return false;
+    }
+    if (!under(sorted("changes", doc.changesPaths()), itemPath).isEmpty()) {
       return false;
     }
     for (String k : under(sorted("forms", doc.formPaths()), itemPath)) {
@@ -1345,6 +1377,7 @@ public final class SpecDocumentMarkdown {
       if (!under(sorted("content", doc.contentPaths()), itemPath).isEmpty()
           || !under(sorted("lists", doc.listPaths()), itemPath).isEmpty()
           || !under(sorted("units", doc.unitsPaths()), itemPath).isEmpty()
+          || !under(sorted("changes", doc.changesPaths()), itemPath).isEmpty()
           || !under(sorted("headlines", doc.headlinePaths()), itemPath).isEmpty()
           || hasKeys(itemPath)
           || hasKeys(refPath)) {
@@ -1935,6 +1968,11 @@ public final class SpecDocumentMarkdown {
     if (units != null && !units.isEmpty()) {
       cs += " units=\"" + units + "\"";
     }
+    // SOM §11.2: the heading change ids follow codeSpec and units.
+    List<String> changeIds = document.changes(path);
+    if (changeIds != null) {
+      cs += " changes=\"" + String.join(",", changeIds) + "\"";
+    }
     // A heading is one line: a stored headline's line breaks travel as `<br>`.
     // The section id follows as an HTML anchor after the id comment and its
     // keys, so `#<ID>` links jump in every viewer; below a list item or in a
@@ -2070,6 +2108,11 @@ public final class SpecDocumentMarkdown {
    * fences. Throws {@link IllegalStateException} for an unterminated fence.
    */
   private String prepareValue(String value, String path) {
+    // An embedded member's YAML is the one fenced `yaml` block of its section
+    // (SOM §11.3 rule 7), passed through verbatim.
+    if (isEmbedded(path)) {
+      value = SpecEmbedded.embeddedYamlFence(value);
+    }
     String collapsed = LEADING_NL.matcher(value).replaceAll("");
     collapsed = TRAILING_NL.matcher(collapsed).replaceAll("");
     MarkdownFenceTracker fence = new MarkdownFenceTracker();
@@ -2166,6 +2209,19 @@ public final class SpecDocumentMarkdown {
    */
   private SpecReflection reflection;
 
+  /** Whether each path asked about is an embedded member, by path. */
+  private final Map<String, Boolean> embeddedPaths = new java.util.HashMap<>();
+
+  /** Whether the value at {@code path} is an embedded member (SOM §11.3 rule 7). */
+  private boolean isEmbedded(String path) {
+    Boolean known = embeddedPaths.get(path);
+    if (known == null) {
+      known = SpecEmbedded.specEmbeddedContentAt(model, path) != null;
+      embeddedPaths.put(path, known);
+    }
+    return known;
+  }
+
   /** The model's reflection, for {@link SpecValueMarkdown#isMarkdown}. */
   private SpecReflection reflection() {
     if (reflection == null) {
@@ -2180,10 +2236,15 @@ public final class SpecDocumentMarkdown {
     SpecMarkdownResult result = new SpecMarkdownResult();
     result.content.putAll(p.content);
     result.forms.putAll(p.forms);
-    // Every Markdown value is staged in its canonical form, a resolved reference `[ID](#…/ID)`
-    // read back as `[ID]` (SOM §11.3, *Markdown inside a value*).
+    // An embedded member stores the inner text of its one fenced `yaml` block;
+    // text that is not one such block is kept as written (SOM §11.3 rule 7),
+    // for the validators to report.
     for (Map.Entry<String, String> e : result.content.entrySet()) {
-      if (SpecValueMarkdown.specValueIsMarkdown(reflection(), e.getKey(), null)) {
+      if (isEmbedded(e.getKey())) {
+        e.setValue(SpecEmbedded.embeddedTextOfRendition(e.getValue()));
+      } else if (SpecValueMarkdown.specValueIsMarkdown(reflection(), e.getKey(), null)) {
+        // Every Markdown value is staged in its canonical form, a resolved reference
+        // `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown inside a value*).
         e.setValue(SpecValueMarkdown.specNormalizeValueMarkdown(e.getValue()));
       }
     }
@@ -2198,6 +2259,7 @@ public final class SpecDocumentMarkdown {
     result.headlines.putAll(p.headlines);
     result.codeSpecs.putAll(p.codeSpecs);
     result.units.putAll(p.units);
+    result.changes.putAll(p.changes);
     result.rejections.addAll(p.rejections);
     result.rootPrefixes.addAll(p.rootPrefixes);
     result.keptContent.putAll(p.keptContent);
@@ -2450,6 +2512,9 @@ public final class SpecDocumentMarkdown {
     final Map<String, String> codeSpecs = new LinkedHashMap<>();
     // Stored generation units staged from the `units="…"` key (SOM §11.2).
     final Map<String, String> units = new LinkedHashMap<>();
+    // Stored heading change ids staged during the parse (SOM §11.2): staged
+    // exactly like units.
+    final Map<String, String> changes = new LinkedHashMap<>();
     final Map<String, MdListState> lists = new LinkedHashMap<>();
     final List<String> listOrder = new ArrayList<>();
     final List<SpecMarkdownRejection> rejections = new ArrayList<>();
@@ -2716,6 +2781,7 @@ public final class SpecDocumentMarkdown {
       String id = m.group(1);
       String codeSpec = codeSpecOf(m.group(2));
       String unitIds = unitsOf(m.group(2));
+      String changeIds = changesOf(m.group(2));
       // Reading view: an anchor equal to the section id after the id comment,
       // or to its qualified form (SOM §11.2), is the renderer's, not part of
       // the title.
@@ -2723,7 +2789,7 @@ public final class SpecDocumentMarkdown {
       String title = titleWithoutAnchor(rawTitle, id, id);
 
       if (stack.isEmpty()) {
-        openRoot(level, id, title, codeSpec, unitIds, lineNo);
+        openRoot(level, id, title, codeSpec, unitIds, lineNo, changeIds);
         return;
       }
 
@@ -2754,7 +2820,7 @@ public final class SpecDocumentMarkdown {
         QualifiedAnchor q = qualifyAnchor(
             parent.anchorScope, parent.anchorSection, id, AnchorRole.ITEM);
         openItemHeading(level, parent, pNode, id,
-            titleWithoutAnchor(rawTitle, id, q.anchor), codeSpec, unitIds, lineNo);
+            titleWithoutAnchor(rawTitle, id, q.anchor), codeSpec, unitIds, lineNo, changeIds);
         MdFrame last = stack.get(stack.size() - 1);
         last.anchorScope = q.scope;
         last.anchorSection = id;
@@ -2791,6 +2857,10 @@ public final class SpecDocumentMarkdown {
           if (!unitIds.isEmpty()) {
             units.put(childPath, unitIds);
           }
+          // SOM §11.2: `changes` is staged exactly like units.
+          if (!changeIds.isEmpty()) {
+            changes.put(childPath, changeIds);
+          }
           MdFrame frame = new MdFrame(level, entry.node, childPath, lineNo, false);
           frame.anchorScope = q.scope;
           frame.anchorSection = container ? parent.anchorSection : id;
@@ -2818,10 +2888,11 @@ public final class SpecDocumentMarkdown {
      * item carrying the stored id.
      */
     void openItemHeading(int level, MdFrame container, SomMetaNode listNode,
-        String id, String title, String codeSpec, String unitIds, int lineNo) {
+        String id, String title, String codeSpec, String unitIds, int lineNo,
+        String changeIds) {
       ItemIdentity identity = itemIdentity(listNode, id);
       openItem(level, container.path, listNode, identity.n, identity.storedId,
-          title, codeSpec, unitIds, lineNo, true);
+          title, codeSpec, unitIds, lineNo, true, changeIds);
     }
 
     /**
@@ -2849,7 +2920,7 @@ public final class SpecDocumentMarkdown {
     }
 
     void openRoot(int level, String id, String title, String codeSpec, String unitIds,
-        int lineNo) {
+        int lineNo, String changeIds) {
       for (SpecRoot root : codec.model.roots) {
         String seg = root.sectionId;
         if (seg == null || seg.isEmpty()) {
@@ -2880,6 +2951,10 @@ public final class SpecDocumentMarkdown {
           // SOM §11.2: `units` is staged exactly like codeSpec.
           if (!unitIds.isEmpty()) {
             units.put(seg, unitIds);
+          }
+          // SOM §11.2: `changes` is staged exactly like units.
+          if (!changeIds.isEmpty()) {
+            changes.put(seg, changeIds);
           }
           MdFrame frame = new MdFrame(level, tree.root, seg, lineNo, false);
           frame.anchorSection = seg;
@@ -2917,6 +2992,18 @@ public final class SpecDocumentMarkdown {
     String openItem(int level, String listPath, SomMetaNode listNode,
         Integer n, String storedId, String title, String codeSpec,
         String unitIds, int lineNo, boolean push) {
+      return openItem(level, listPath, listNode, n, storedId, title, codeSpec, unitIds,
+          lineNo, push, "");
+    }
+
+    /**
+     * {@link #openItem(int, String, SomMetaNode, Integer, String, String, String,
+     * String, int, boolean)} with the item heading's change ids
+     * {@code changeIds} (SOM §11.2), staged like its units.
+     */
+    String openItem(int level, String listPath, SomMetaNode listNode,
+        Integer n, String storedId, String title, String codeSpec,
+        String unitIds, int lineNo, boolean push, String changeIds) {
       MdListState state = lists.get(listPath);
       if (state == null) {
         state = new MdListState();
@@ -2946,6 +3033,10 @@ public final class SpecDocumentMarkdown {
       // SOM §11.2: `units` is staged exactly like codeSpec.
       if (!unitIds.isEmpty()) {
         units.put(itemPath, unitIds);
+      }
+      // SOM §11.2: `changes` is staged exactly like units.
+      if (!changeIds.isEmpty()) {
+        changes.put(itemPath, changeIds);
       }
       if (push) {
         stack.add(new MdFrame(level, listNode.elementNode, itemPath, lineNo, false));

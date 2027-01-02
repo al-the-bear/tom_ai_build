@@ -456,9 +456,26 @@ public final class SpecDocumentYaml {
    */
   public static String encode(
       SpecDocument document, SomMetaTree tree, String modelVersion, Map<?, ?> review) {
+    return encode(document, tree, modelVersion, review, null);
+  }
+
+  /**
+   * As {@link #encode(SpecDocument, SomMetaTree, String, Map)}; an embedded
+   * member (SOM §12.3 rule 8) is written as the YAML list or mapping itself,
+   * canonically ({@link SpecEmbedded#embeddedYamlLines}, keys in the order of
+   * the schema {@code schemas} finds — {@code null}: the bundled copies).
+   * Stored text that does not parse as YAML cannot be written as structure and
+   * throws {@link SpecYamlFormatException}.
+   */
+  public static String encode(
+      SpecDocument document,
+      SomMetaTree tree,
+      String modelVersion,
+      Map<?, ?> review,
+      SpecSchemaResolver schemas) {
     StringBuilder b = new StringBuilder();
     writeHeader(b, modelVersion);
-    new YamlEncoder(document).writeDocumentPass(b, tree);
+    new YamlEncoder(document, schemas).writeDocumentPass(b, tree);
     if (review != null) {
       writeReviewPass(b, review);
     }
@@ -696,9 +713,13 @@ public final class SpecDocumentYaml {
     private final Map<String, String> headlines = new LinkedHashMap<>();
     private final Map<String, String> codeSpecs = new LinkedHashMap<>();
     private final Map<String, String> units = new LinkedHashMap<>();
+    private final Map<String, List<String>> changes = new LinkedHashMap<>();
+    private final SpecSchemaResolver schemasGiven;
+    private SpecSchemaResolver schemasMade;
 
-    YamlEncoder(SpecDocument doc) {
+    YamlEncoder(SpecDocument doc, SpecSchemaResolver schemas) {
       this.doc = doc;
+      this.schemasGiven = schemas;
       for (String p : doc.contentPaths()) {
         content.put(p, doc.content(p));
       }
@@ -714,6 +735,10 @@ public final class SpecDocumentYaml {
         String u = doc.units(p);
         units.put(p, u != null ? u : "");
       }
+      for (String p : doc.changesPaths()) {
+        List<String> ch = doc.changes(p);
+        changes.put(p, ch != null ? ch : List.of());
+      }
       for (String p : doc.formPaths()) {
         Map<String, String> fields = new LinkedHashMap<>();
         for (String f : doc.formFieldNames(p)) {
@@ -724,6 +749,11 @@ public final class SpecDocumentYaml {
       for (String p : doc.listPaths()) {
         lists.add(p);
       }
+    }
+
+    /** The heading change ids at {@code path}, consumed; {@code null} when none. */
+    private List<String> takeChanges(String path) {
+      return changes.remove(path);
     }
 
     void writeDocumentPass(StringBuilder b, SomMetaTree tree) {
@@ -791,6 +821,20 @@ public final class SpecDocumentYaml {
         writeText(b, indent, "units", ownUnits);
       }
 
+      // The node's own heading change ids — the literal `changes` key, a YAML
+      // list right after `units` (SOM §12.3 rule 6).
+      List<String> ownChanges = takeChanges(path);
+      if (ownChanges != null) {
+        for (SomMetaNode c : node.children) {
+          if (nodeKey(c).equals("changes")) {
+            throw new SpecYamlFormatException(
+                "cannot emit the stored changes at `" + path + "`: a child of "
+                    + node.debugName() + " also serializes as key `changes`");
+          }
+        }
+        writeChanges(b, indent, ownChanges);
+      }
+
       // The node's own body text — the literal `content` key (SOM §12.2).
       if (content.containsKey(path)) {
         String own = content.remove(path);
@@ -817,8 +861,12 @@ public final class SpecDocumentYaml {
             String cs = hasCs ? codeSpecs.remove(childPath) : null;
             boolean hasU = units.containsKey(childPath);
             String u = hasU ? units.remove(childPath) : null;
-            if (hasH || hasCs || hasU) {
-              writeScalarWithMeta(b, indent, key, h, cs, u, v, true);
+            List<String> ch = takeChanges(childPath);
+            SpecEmbeddedContent embedded = SpecEmbeddedContent.ofMeta(child.contentType);
+            if (embedded != null) {
+              writeEmbeddedNode(b, indent, key, h, cs, u, ch, v, embedded, childPath);
+            } else if (hasH || hasCs || hasU || ch != null) {
+              writeScalarWithMeta(b, indent, key, h, cs, u, ch, v, true);
             } else if (hasV) {
               writeText(b, indent, key, v);
             }
@@ -834,8 +882,9 @@ public final class SpecDocumentYaml {
             String cs = hasCs ? codeSpecs.remove(childPath) : null;
             boolean hasU = units.containsKey(childPath);
             String u = hasU ? units.remove(childPath) : null;
-            if (hasH || hasCs || hasU) {
-              writeScalarWithMeta(b, indent, key, h, cs, u, v, false);
+            List<String> ch = takeChanges(childPath);
+            if (hasH || hasCs || hasU || ch != null) {
+              writeScalarWithMeta(b, indent, key, h, cs, u, ch, v, false);
             } else if (hasV) {
               writeValue(b, indent, key, v);
             }
@@ -862,6 +911,94 @@ public final class SpecDocumentYaml {
       return b.toString();
     }
 
+    private SpecSchemaResolver schemas() {
+      if (schemasMade == null) {
+        schemasMade = schemasGiven != null ? schemasGiven : new SpecSchemaResolver();
+      }
+      return schemasMade;
+    }
+
+    /**
+     * Emits an embedded member (SOM §12.3 rule 8): its value as YAML structure
+     * under {@code key}, or — with a stored headline, codeSpec and/or units —
+     * under the literal {@code content} key of the extended mapping.
+     */
+    private void writeEmbeddedNode(
+        StringBuilder b,
+        int indent,
+        String key,
+        String headline,
+        String codeSpec,
+        String units,
+        List<String> changes,
+        String value,
+        SpecEmbeddedContent content,
+        String path) {
+      if (headline == null && codeSpec == null && units == null && changes == null) {
+        if (value != null) {
+          writeEmbedded(b, indent, key, value, content, path);
+        }
+        return;
+      }
+      b.append(pad(indent)).append(plainKey(key)).append(":\n");
+      if (headline != null) {
+        writeText(b, indent + 2, "headline", headline);
+      }
+      if (codeSpec != null) {
+        writeText(b, indent + 2, "codeSpec", codeSpec);
+      }
+      if (units != null) {
+        writeText(b, indent + 2, "units", units);
+      }
+      if (changes != null) {
+        writeChanges(b, indent + 2, changes);
+      }
+      if (value != null) {
+        writeEmbedded(b, indent + 2, "content", value, content, path);
+      }
+    }
+
+    private void writeEmbedded(
+        StringBuilder b,
+        int indent,
+        String key,
+        String text,
+        SpecEmbeddedContent content,
+        String path) {
+      SpecEmbeddedParse parsed =
+          SpecEmbedded.isEmbeddedRenditionText(text) ? null : SpecEmbeddedParse.parse(text);
+      if (parsed == null || !parsed.ok()) {
+        throw new SpecYamlFormatException(
+            "the embedded value at `"
+                + path
+                + "` does not parse as YAML"
+                + (parsed == null
+                    ? " (it is a section body, not one fenced yaml block)"
+                    : ": " + parsed.errors.get(0).message)
+                + "; it cannot be written as YAML structure");
+      }
+      Object value = parsed.value;
+      List<String> lines =
+          SpecEmbedded.embeddedYamlLines(value, SpecEmbedded.embeddedSchemaView(content, schemas()));
+      String padding = pad(indent);
+      String rendered = plainKey(key);
+      boolean nonEmpty =
+          (value instanceof List && !((List<?>) value).isEmpty())
+              || (value instanceof Map && !((Map<?, ?>) value).isEmpty());
+      if (nonEmpty) {
+        b.append(padding).append(rendered).append(":\n");
+        for (String line : lines) {
+          b.append(line.isEmpty() ? "" : padding + "  " + line).append('\n');
+        }
+      } else {
+        b.append(padding).append(rendered).append(": ").append(lines.get(0)).append('\n');
+        for (int i = 1; i < lines.size(); i++) {
+          String line = lines.get(i);
+          b.append(line.isEmpty() ? "" : padding + "  " + line).append('\n');
+        }
+      }
+    }
+
     /**
      * Emits a scalar-valued node (content/scalar/enum leaf or scalar list item)
      * that carries a stored headline, a codeSpec mapping and/or units as a
@@ -872,7 +1009,8 @@ public final class SpecDocumentYaml {
      * {@code value == null} means "no content".
      */
     private void writeScalarWithMeta(StringBuilder b, int indent, String key,
-        String headline, String codeSpec, String units, String value, boolean text) {
+        String headline, String codeSpec, String units, List<String> changes, String value,
+        boolean text) {
       b.append(pad(indent)).append(plainKey(key)).append(":\n");
       if (headline != null) {
         writeText(b, indent + 2, "headline", headline);
@@ -882,6 +1020,9 @@ public final class SpecDocumentYaml {
       }
       if (units != null) {
         writeText(b, indent + 2, "units", units);
+      }
+      if (changes != null) {
+        writeChanges(b, indent + 2, changes);
       }
       if (value != null) {
         if (text) {
@@ -901,6 +1042,7 @@ public final class SpecDocumentYaml {
       String codeSpec = hasCodeSpec ? codeSpecs.remove(path) : null;
       boolean hasUnits = units.containsKey(path);
       String formUnits = hasUnits ? units.remove(path) : null;
+      List<String> formChanges = takeChanges(path);
       // The form's preamble — the free text before its first field (SOM §11.4
       // rule 7, the DocSpecs `${text[]}` region) — rides in the same mapping
       // under the literal `content` key, exactly as a section's body does.
@@ -910,6 +1052,7 @@ public final class SpecDocumentYaml {
           && !hasHeadline
           && !hasCodeSpec
           && !hasUnits
+          && formChanges == null
           && !hasContent) {
         return;
       }
@@ -939,6 +1082,11 @@ public final class SpecDocumentYaml {
             "cannot emit the stored units at `" + path + "`: the form declares a "
                 + "field literally named `units`");
       }
+      if (formChanges != null && meta.fieldNamed("changes") != null) {
+        throw new SpecYamlFormatException(
+            "cannot emit the stored changes at `" + path + "`: the form declares a "
+                + "field literally named `changes`");
+      }
       if (hasContent && meta.fieldNamed("content") != null) {
         throw new SpecYamlFormatException(
             "cannot emit the preamble content at `" + path + "`: the form declares a "
@@ -953,6 +1101,9 @@ public final class SpecDocumentYaml {
       }
       if (hasUnits) {
         writeText(b, indent + 2, "units", formUnits);
+      }
+      if (formChanges != null) {
+        writeChanges(b, indent + 2, formChanges);
       }
       if (hasContent) {
         writeText(b, indent + 2, "content", ownContent);
@@ -979,8 +1130,9 @@ public final class SpecDocumentYaml {
       String codeSpec = hasCodeSpec ? codeSpecs.remove(path) : null;
       boolean hasUnits = units.containsKey(path);
       String listUnits = hasUnits ? units.remove(path) : null;
+      List<String> listChanges = takeChanges(path);
       List<String> items = doc.listItems(path);
-      if (items.isEmpty() && !hasHeadline && !hasCodeSpec && !hasUnits) {
+      if (items.isEmpty() && !hasHeadline && !hasCodeSpec && !hasUnits && listChanges == null) {
         return;
       }
       b.append(pad(indent)).append(plainKey(key)).append(":\n");
@@ -993,10 +1145,14 @@ public final class SpecDocumentYaml {
       if (hasUnits) {
         writeText(b, indent + 2, "units", listUnits);
       }
+      if (listChanges != null) {
+        writeChanges(b, indent + 2, listChanges);
+      }
       Set<String> used = new HashSet<>();
       used.add("headline");
       used.add("codeSpec");
       used.add("units");
+      used.add("changes");
       int pos = 0;
       for (String itemPath : items) {
         pos++;
@@ -1031,8 +1187,9 @@ public final class SpecDocumentYaml {
           String ics = hasIcs ? codeSpecs.remove(itemPath) : null;
           boolean hasIu = units.containsKey(itemPath);
           String iu = hasIu ? units.remove(itemPath) : null;
-          if (hasIh || hasIcs || hasIu) {
-            writeScalarWithMeta(b, indent + 2, itemKey, ih, ics, iu, v, false);
+          List<String> ich = takeChanges(itemPath);
+          if (hasIh || hasIcs || hasIu || ich != null) {
+            writeScalarWithMeta(b, indent + 2, itemKey, ih, ics, iu, ich, v, false);
           } else {
             writeValue(b, indent + 2, itemKey, hasV ? v : "");
           }
@@ -1045,6 +1202,22 @@ public final class SpecDocumentYaml {
             b.append(sub);
           }
         }
+      }
+    }
+
+    /**
+     * The heading change ids as the literal {@code changes} key: a block YAML
+     * list, one item per line, each a plain scalar when it self-verifies, else
+     * JSON-quoted (SOM §12.3 rule 6).
+     */
+    private void writeChanges(StringBuilder b, int indent, List<String> items) {
+      b.append(pad(indent)).append("changes:\n");
+      for (String item : items) {
+        String plain = plainScalar(item);
+        b.append(pad(indent + 2))
+            .append("- ")
+            .append(plain != null ? plain : Json.encodeString(item))
+            .append('\n');
       }
     }
 
@@ -1086,6 +1259,9 @@ public final class SpecDocumentYaml {
       for (String p : units.keySet()) {
         leftovers.add("units at `" + p + "`");
       }
+      for (String p : changes.keySet()) {
+        leftovers.add("changes at `" + p + "`");
+      }
       if (leftovers.isEmpty()) {
         return;
       }
@@ -1108,8 +1284,19 @@ public final class SpecDocumentYaml {
    * for malformed value shapes. A missing/empty {@code document:} pass decodes
    * as an empty document.
    */
-  @SuppressWarnings("unchecked")
   public static SpecYamlContents decode(String yamlText, SomMetaTree tree) {
+    return decode(yamlText, tree, null);
+  }
+
+  /**
+   * As {@link #decode(String, SomMetaTree)}; an embedded member's node (SOM
+   * §12.3 rule 8) is read as its value and stored as its canonical YAML text,
+   * keys in the order of the schema {@code schemas} finds ({@code null}: the
+   * bundled copies).
+   */
+  @SuppressWarnings("unchecked")
+  public static SpecYamlContents decode(
+      String yamlText, SomMetaTree tree, SpecSchemaResolver schemas) {
     Object root = yamlText.trim().isEmpty() ? null : Yaml.parse(yamlText);
     if (!(root instanceof Map)) {
       throw new SpecYamlFormatException(
@@ -1180,8 +1367,21 @@ public final class SpecDocumentYaml {
           throw new SpecYamlFormatException(
               "root `" + rootKey + "` must hold a mapping, not a scalar");
         }
-        YamlDecoder d = new YamlDecoder(document);
-        d.loadMapping(tree.root, tree.root.segment(), (Map<String, Object>) body);
+        // An embedded member's node is any YAML (flow collections, anchors,
+        // quoted and folded scalars), which the codec's own reader does not
+        // cover: a document whose tree has one is also read by the full
+        // reader, walked beside the first.
+        YamlDecoder d = new YamlDecoder(document, schemas);
+        SpecEmbeddedYamlReader.Node full = null;
+        if (hasEmbedded(tree.root, new java.util.HashSet<>())) {
+          try {
+            SpecEmbeddedYamlReader.Node whole = SpecEmbeddedYamlReader.read(yamlText);
+            full = YamlDecoder.fullChild(YamlDecoder.fullChild(whole, "document"), keys.get(0));
+          } catch (RuntimeException e) {
+            d.fullError = e.getMessage() == null ? e.toString() : e.getMessage();
+          }
+        }
+        d.loadMapping(tree.root, tree.root.segment(), (Map<String, Object>) body, full);
       }
     }
 
@@ -1200,6 +1400,22 @@ public final class SpecDocumentYaml {
     return parsedScalarStr(v);
   }
 
+  /** Whether the metadata tree under {@code node} holds an embedded member. */
+  private static boolean hasEmbedded(SomMetaNode node, Set<SomMetaNode> seen) {
+    if (!seen.add(node)) {
+      return false;
+    }
+    if (node.contentType != null && node.contentType.isEmbedded()) {
+      return true;
+    }
+    for (SomMetaNode c : node.children) {
+      if (hasEmbedded(c, seen)) {
+        return true;
+      }
+    }
+    return node.elementNode != null && hasEmbedded(node.elementNode, seen);
+  }
+
   /**
    * One decode run: walks a parsed YAML mapping alongside the metadata tree
    * and populates {@code doc}. Any key that matches nothing at its position is
@@ -1207,18 +1423,46 @@ public final class SpecDocumentYaml {
    */
   private static final class YamlDecoder {
     private final SpecDocument doc;
+    private final SpecSchemaResolver schemasGiven;
+    private SpecSchemaResolver schemasMade;
 
-    YamlDecoder(SpecDocument doc) {
+    /** Why the full reader did not read the document, when it did not. */
+    String fullError;
+
+    YamlDecoder(SpecDocument doc, SpecSchemaResolver schemas) {
       this.doc = doc;
+      this.schemasGiven = schemas;
     }
 
-    void loadMapping(SomMetaNode node, String path, Map<String, Object> body) {
+    private SpecSchemaResolver schemas() {
+      if (schemasMade == null) {
+        schemasMade = schemasGiven != null ? schemasGiven : new SpecSchemaResolver();
+      }
+      return schemasMade;
+    }
+
+    /** The full reader's node under {@code key} of the mapping node {@code full}. */
+    static SpecEmbeddedYamlReader.Node fullChild(SpecEmbeddedYamlReader.Node full, String key) {
+      if (full == null || full.kind != SpecEmbeddedYamlReader.Node.MAP) {
+        return null;
+      }
+      for (int i = 0; i < full.keys.size(); i++) {
+        SpecEmbeddedYamlReader.Node k = full.keys.get(i);
+        if (k.kind == SpecEmbeddedYamlReader.Node.SCALAR && parsedScalarStr(k.value).equals(key)) {
+          return full.values.get(i);
+        }
+      }
+      return null;
+    }
+
+    void loadMapping(
+        SomMetaNode node, String path, Map<String, Object> body, SpecEmbeddedYamlReader.Node full) {
       for (Map.Entry<String, Object> entry : body.entrySet()) {
         String key = entry.getKey();
         Object value = entry.getValue();
         SomMetaNode child = childByKey(node, key);
         if (child != null) {
-          loadChild(child, SpecPaths.join(path, child.segment()), key, value);
+          loadChild(child, SpecPaths.join(path, child.segment()), key, value, fullChild(full, key));
           continue;
         }
         if (key.equals("content")) {
@@ -1235,6 +1479,10 @@ public final class SpecDocumentYaml {
         }
         if (key.equals("units")) {
           doc.setUnits(path, scalarOf(value, path + " (units)"));
+          continue;
+        }
+        if (key.equals("changes")) {
+          doc.setChanges(path, changesOf(value, path));
           continue;
         }
         throw new SpecYamlFormatException(
@@ -1254,7 +1502,7 @@ public final class SpecDocumentYaml {
     }
 
     private static List<String> expectedKeys(SomMetaNode node) {
-      List<String> out = new ArrayList<>(node.children.size() + 4);
+      List<String> out = new ArrayList<>(node.children.size() + 5);
       for (SomMetaNode c : node.children) {
         out.add("`" + nodeKey(c) + "`");
       }
@@ -1262,11 +1510,25 @@ public final class SpecDocumentYaml {
       out.add("`headline`");
       out.add("`codeSpec`");
       out.add("`units`");
+      out.add("`changes`");
       return out;
     }
 
     @SuppressWarnings("unchecked")
-    private void loadChild(SomMetaNode child, String path, String key, Object value) {
+    private void loadChild(
+        SomMetaNode child,
+        String path,
+        String key,
+        Object value,
+        SpecEmbeddedYamlReader.Node full) {
+      SpecEmbeddedContent embedded =
+          SomMetaKind.CONTENT.equals(child.kind)
+              ? SpecEmbeddedContent.ofMeta(child.contentType)
+              : null;
+      if (embedded != null) {
+        loadEmbedded(embedded, path, key, value, full);
+        return;
+      }
       switch (child.kind) {
         case SomMetaKind.CONTENT:
         case SomMetaKind.SCALAR:
@@ -1310,6 +1572,13 @@ public final class SpecDocumentYaml {
                 doc.setUnits(path, scalarOf(fe.getValue(), path + " (units)"));
                 continue;
               }
+              if (name.equals("changes")) {
+                // The form's own heading change ids (SOM §11.2) — only
+                // reachable when the model declares no field literally named
+                // `changes`.
+                doc.setChanges(path, changesOf(fe.getValue(), path));
+                continue;
+              }
               if (name.equals("content")) {
                 // The form's preamble (SOM §11.4 rule 7 / §12.2) — only
                 // reachable when the model declares no field literally named
@@ -1333,7 +1602,7 @@ public final class SpecDocumentYaml {
                 "section `" + key + "` at `" + path + "` must hold a mapping, "
                     + "not a scalar");
           }
-          loadMapping(child, path, (Map<String, Object>) value);
+          loadMapping(child, path, (Map<String, Object>) value, full);
           return;
         case SomMetaKind.LIST:
           if (value == null) {
@@ -1343,15 +1612,93 @@ public final class SpecDocumentYaml {
             throw new SpecYamlFormatException(
                 "list `" + key + "` at `" + path + "` must hold an item mapping");
           }
-          loadList(child, path, (Map<String, Object>) value);
+          loadList(child, path, (Map<String, Object>) value, full);
           return;
         default:
           return;
       }
     }
 
+    /**
+     * Loads an embedded member (SOM §12.3 rule 8): the node is the value. A
+     * mapping holding {@code content} and at least one of {@code headline},
+     * {@code codeSpec}, {@code units}, and no other key, is the extended form of
+     * a member that carries them; its {@code content} is the value. The value is
+     * stored as its canonical YAML text ({@link SpecEmbedded#writeEmbeddedYaml},
+     * keys in its schema's order).
+     */
     @SuppressWarnings("unchecked")
-    private void loadList(SomMetaNode node, String path, Map<String, Object> items) {
+    private void loadEmbedded(
+        SpecEmbeddedContent content,
+        String path,
+        String key,
+        Object value,
+        SpecEmbeddedYamlReader.Node full) {
+      if (fullError != null) {
+        throw new SpecYamlFormatException(
+            "embedded value `" + key + "` at `" + path
+                + "`: the document does not read as YAML: " + fullError);
+      }
+      if (full == null) {
+        throw new SpecYamlFormatException(
+            "embedded value `" + key + "` at `" + path + "`: its node was not found");
+      }
+      Set<String> reserved =
+          new HashSet<>(List.of("headline", "codeSpec", "units", "changes", "content"));
+      SpecEmbeddedYamlReader.Node node = full;
+      if (full.kind == SpecEmbeddedYamlReader.Node.MAP) {
+        boolean allReserved = true;
+        boolean hasContent = false;
+        boolean hasOther = false;
+        for (SpecEmbeddedYamlReader.Node k : full.keys) {
+          boolean scalar = k.kind == SpecEmbeddedYamlReader.Node.SCALAR;
+          if (!scalar || !reserved.contains(String.valueOf(k.value))) {
+            allReserved = false;
+          }
+          if (scalar && "content".equals(k.value)) {
+            hasContent = true;
+          }
+          if (scalar && !"content".equals(k.value)) {
+            hasOther = true;
+          }
+        }
+        if (allReserved && hasContent && hasOther) {
+          Map<String, Object> map = value instanceof Map ? (Map<String, Object>) value : null;
+          for (int i = 0; i < full.keys.size(); i++) {
+            String k = String.valueOf(full.keys.get(i).value);
+            Object v = map == null ? null : map.get(k);
+            if (k.equals("headline")) {
+              doc.setHeadline(path, scalarOf(v, path + " (headline)"));
+            } else if (k.equals("codeSpec")) {
+              doc.setCodeSpec(path, scalarOf(v, path + " (codeSpec)"));
+            } else if (k.equals("units")) {
+              doc.setUnits(path, scalarOf(v, path + " (units)"));
+            } else if (k.equals("changes")) {
+              doc.setChanges(path, changesOf(v, path));
+            } else {
+              node = full.values.get(i);
+            }
+          }
+        }
+      }
+      Object json;
+      try {
+        json = SpecEmbedded.embeddedValueOfYamlNode(node);
+      } catch (IllegalArgumentException e) {
+        throw new SpecYamlFormatException(
+            "embedded value `" + key + "` at `" + path + "`: " + e.getMessage());
+      }
+      doc.setContent(
+          path,
+          SpecEmbedded.writeEmbeddedYaml(json, SpecEmbedded.embeddedSchemaView(content, schemas())));
+    }
+
+    @SuppressWarnings("unchecked")
+    private void loadList(
+        SomMetaNode node,
+        String path,
+        Map<String, Object> items,
+        SpecEmbeddedYamlReader.Node full) {
       Pattern anonymous =
           Pattern.compile("^" + Pattern.quote(node.memberName) + "-[0-9]+$");
       for (Map.Entry<String, Object> entry : items.entrySet()) {
@@ -1371,6 +1718,11 @@ public final class SpecDocumentYaml {
         if (key.equals("units")) {
           // The list container's own generation units (SOM §11.2), not an item.
           doc.setUnits(path, scalarOf(value, path + " (units)"));
+          continue;
+        }
+        if (key.equals("changes")) {
+          // The list container's own heading change ids (SOM §11.2).
+          doc.setChanges(path, changesOf(value, path));
           continue;
         }
         String itemPath =
@@ -1410,7 +1762,7 @@ public final class SpecDocumentYaml {
               "list item `" + key + "` at `" + path + "` must hold a mapping "
                   + "(use `{}` for an empty item)");
         }
-        loadMapping(element, itemPath, (Map<String, Object>) value);
+        loadMapping(element, itemPath, (Map<String, Object>) value, fullChild(full, key));
       }
     }
 
@@ -1435,16 +1787,43 @@ public final class SpecDocumentYaml {
           doc.setUnits(path, scalarOf(v, path + " (units)"));
           continue;
         }
+        if (name.equals("changes")) {
+          doc.setChanges(path, changesOf(v, path));
+          continue;
+        }
         if (name.equals("content")) {
           doc.setContent(path, scalarOf(v, path + "/content"));
           continue;
         }
         throw new SpecYamlFormatException(
             "scalar node `" + key + "` at `" + path + "` may only hold "
-                + "`headline`/`codeSpec`/`units`/`content` keys when written as a mapping, "
+                + "`headline`/`codeSpec`/`units`/`changes`/`content` keys when written as a "
+                + "mapping, "
                 + "found `"
                 + name + "`");
       }
+    }
+
+    /**
+     * The heading change ids of a {@code changes:} key (SOM §12.3 rule 6): a
+     * YAML list of scalars, each kept as written; a scalar is read as the text
+     * of a heading's {@code changes} value (the validator reports what is not a
+     * list of change items, {@code changesMalformed}). A mapping, or a list item
+     * that is not a scalar, does not read.
+     */
+    private static List<String> changesOf(Object value, String path) {
+      if (value == null) {
+        return List.of();
+      }
+      if (value instanceof List) {
+        List<String> out = new ArrayList<>();
+        for (Object item : (List<?>) value) {
+          out.add(scalarOf(item, path + " (changes)"));
+        }
+        return out;
+      }
+      String text = scalarOf(value, path + " (changes)");
+      return text.isEmpty() ? List.of() : List.of(text.split(",", -1));
     }
 
     /**

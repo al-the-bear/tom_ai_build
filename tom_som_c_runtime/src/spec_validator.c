@@ -1,4 +1,7 @@
 #include "spec_validator.h"
+#include "spec_change_items.h"
+#include "spec_change_marks.h"
+#include "spec_embedded_api.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -38,6 +41,10 @@ const char *const SPEC_VALIDATION_ALL_CODES[SPEC_VALIDATION_ALL_CODES_COUNT] = {
     SPEC_VALIDATION_CODE_UNIT_BUILDS_NOTHING,
     SPEC_VALIDATION_CODE_UNIT_AREA_MALFORMED,
     SPEC_VALIDATION_CODE_UNIT_EMITTER_UNKNOWN,
+    SPEC_VALIDATION_CODE_CHANGES_MALFORMED,
+    SPEC_VALIDATION_CODE_CHANGE_TOKEN_WITHOUT_MARK,
+    SPEC_VALIDATION_CODE_CHANGE_TOKEN_MALFORMED,
+    SPEC_VALIDATION_CODE_CHANGE_ITEM_INVALID,
     SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS,
     SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED,
     SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING,
@@ -52,6 +59,13 @@ const char *const SPEC_VALIDATION_ALL_CODES[SPEC_VALIDATION_ALL_CODES_COUNT] = {
     SPEC_VALIDATION_CODE_SAME_AS_MISMATCH,
     SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
     SPEC_VALIDATION_CODE_UNMARKABLE,
+    SPEC_VALIDATION_CODE_EMBEDDED_MISSING,
+    SPEC_VALIDATION_CODE_EMBEDDED_PARSE,
+    SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA,
+    SPEC_VALIDATION_CODE_EMBEDDED_DUPLICATE_KEY,
+    SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_NOT_FOUND,
+    SPEC_VALIDATION_CODE_EMBEDDED_SCHEMA_UNSUPPORTED,
+    SPEC_VALIDATION_CODE_EMBEDDED_COMMENTS,
     SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
     SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING,
     SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH,
@@ -79,7 +93,12 @@ static void errors_push(SpecValidationErrors *errs, const char *path,
   errs->items[errs->len].path = som_strdup(path);
   errs->items[errs->len].code = som_strdup(code);
   errs->items[errs->len].message = message_owned;
+  errs->items[errs->len].line = 0;
   errs->len++;
+}
+
+int spec_validation_error_is_warning(const SpecValidationError *e) {
+  return strcmp(e->code, SPEC_VALIDATION_CODE_EMBEDDED_COMMENTS) == 0;
 }
 
 void spec_validation_errors_push(SpecValidationErrors *errs, const char *path,
@@ -2727,8 +2746,103 @@ static void validate_use_cases(const SpecReflection *refl,
   som_map_free(&u.step_owner);
 }
 
+/* Whether a value of `doc` (content, form field or headline) holds a release
+ * change mark. */
+static int holds_release_change_marks(const SpecDocument *doc) {
+  for (size_t i = 0; i < doc->content.len; i++) {
+    if (spec_has_release_change_marks(doc->content.entries[i].val))
+      return 1;
+  }
+  for (size_t i = 0; i < doc->forms_len; i++) {
+    for (size_t k = 0; k < doc->forms[i].fields.len; k++) {
+      if (spec_has_release_change_marks(doc->forms[i].fields.entries[k].val))
+        return 1;
+    }
+  }
+  for (size_t i = 0; i < doc->headline.len; i++) {
+    if (spec_has_release_change_marks(doc->headline.entries[i].val))
+      return 1;
+  }
+  return 0;
+}
+
+/* One `changesMalformed` per section whose heading change ids are not a list
+ * of distinct change items, naming the first problem. */
+static void validate_changes(const SpecDocument *doc,
+                             SpecValidationErrors *out) {
+  for (size_t i = 0; i < doc->changes.len; i++) {
+    SomStrList items;
+    spec_split_changes(doc->changes.entries[i].val, &items);
+    char *problem = spec_changes_problem(&items);
+    if (problem != NULL) {
+      SomBuf b;
+      som_buf_init(&b);
+      som_buf_puts(&b, "heading change ids \"");
+      som_buf_puts(&b, doc->changes.entries[i].val);
+      som_buf_puts(&b, "\": ");
+      som_buf_puts(&b, problem);
+      errors_push(out, doc->changes.entries[i].key,
+                  SPEC_VALIDATION_CODE_CHANGES_MALFORMED, som_buf_take(&b));
+      free(problem);
+    }
+    som_strlist_free(&items);
+  }
+}
+
+/* Phase 11: the findings of every filled embedded content leaf of `doc`. */
+static void validate_embedded(const SpecModel *model,
+                              const SpecReflection *refl,
+                              const SpecDocument *doc,
+                              SpecSchemaResolver *schemas,
+                              SpecValidationErrors *out) {
+  SpecSchemaResolver *made = NULL;
+  for (size_t i = 0; i < doc->content.len; i++) {
+    const char *path = doc->content.entries[i].key;
+    SpecResolution res;
+    if (!spec_reflection_resolve(refl, path, &res))
+      continue;
+    SpecEmbeddedContent def;
+    int embedded = strcmp(res.kind, SPEC_NODE_KIND_CONTENT) == 0 &&
+                   spec_embedded_content_of_field(res.field, &def);
+    spec_resolution_free(&res);
+    if (!embedded)
+      continue;
+    if (schemas == NULL)
+      schemas = made = spec_schema_resolver_new_bundled(NULL, 0, NULL);
+    char *section = spec_embedded_section_id(model, doc, path);
+    SpecEmbeddedFindingList found;
+    spec_embedded_finding_list_init(&found);
+    spec_check_embedded_stored(doc->content.entries[i].val, &def, schemas,
+                               section, &found);
+    for (size_t k = 0; k < found.len; k++) {
+      errors_push(out, path, found.items[k].code,
+                  som_strdup(found.items[k].message));
+      out->items[out->len - 1].line = found.items[k].line;
+    }
+    spec_embedded_finding_list_free(&found);
+    free(section);
+    spec_embedded_content_free(&def);
+  }
+  spec_schema_resolver_free(made);
+}
+
 void validate_document(const SpecModel *model, const SpecDocument *doc,
                        SpecValidationErrors *out) {
+  validate_document_with_schemas(model, doc, NULL, out);
+}
+
+void validate_document_with_schemas(const SpecModel *model,
+                                    const SpecDocument *stored,
+                                    SpecSchemaResolver *schemas,
+                                    SpecValidationErrors *out) {
+  /* A document holding release change marks (SOM §11.9.3) is checked as the
+   * release has it so far (its release view, the marks read accepted); the
+   * embedded members, the review annotations and the heading change ids stay
+   * on the document as stored. */
+  SpecDocument *view = holds_release_change_marks(stored)
+                           ? spec_release_view(stored, model, schemas)
+                           : NULL;
+  const SpecDocument *doc = view != NULL ? view : stored;
   out->items = NULL;
   out->len = 0;
   out->cap = 0;
@@ -3011,6 +3125,11 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
     spec_validation_errors_free(&links);
   }
 
+  /* 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
+     leaf, in path order, parsed and checked against its schema as DocSpecs
+     checks it. */
+  validate_embedded(model, &refl, stored, schemas, out);
+
   /* 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
      bare id of a registry the document reaches that names no section of it. */
   validate_prose_references(&refl, doc, out);
@@ -3026,7 +3145,7 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
      reader writes nothing, so the const document is safe to wrap. */
   {
     SpecReviewAnnotations review =
-        spec_review_annotations_make((SpecDocument *)doc, NULL);
+        spec_review_annotations_make((SpecDocument *)stored, NULL);
     SpecValidationErrors found;
     spec_review_annotations_validate(&review, &found);
     for (size_t i = 0; i < found.len; i++) {
@@ -3035,6 +3154,14 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
       found.items[i].message = NULL;
     }
     spec_validation_errors_free(&found);
+  }
+
+  /* And the heading change ids (SOM §11.2 `changes`, SOM §11.9.5
+     `changesMalformed`), in path order. */
+  validate_changes(stored, out);
+  if (view != NULL) {
+    spec_document_free(view);
+    free(view);
   }
 }
 

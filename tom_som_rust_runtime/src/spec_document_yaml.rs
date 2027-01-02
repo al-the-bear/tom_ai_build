@@ -48,7 +48,16 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt;
 
+use crate::json::Json;
 use crate::spec_document::SpecDocument;
+use crate::spec_embedded::{parse_embedded_yaml, SpecEmbeddedContent};
+use crate::spec_embedded_api::{
+    embedded_non_empty_collection, embedded_schema_view, embedded_value_of_yaml_node,
+    embedded_yaml_lines, is_embedded_rendition_text, spec_embedded_content_of_meta,
+    spec_tree_has_embedded, write_embedded_yaml,
+};
+use crate::spec_embedded_yaml::{read_yaml, YKind, YNode};
+use crate::spec_json_schema::SpecSchemaResolver;
 use crate::spec_meta::{
     SomFormMeta, SomMetaNode, SomMetaTree, SOM_META_KIND_COMPLEX, SOM_META_KIND_CONTENT,
     SOM_META_KIND_ENUM_VALUE, SOM_META_KIND_FORM, SOM_META_KIND_LIST, SOM_META_KIND_SCALAR,
@@ -679,9 +688,29 @@ pub fn encode_yaml_with_review(
     model_version: &str,
     review: Option<&YamlMap>,
 ) -> Result<String, SpecYamlError> {
+    encode_yaml_with_schemas(document, tree, model_version, review, None)
+}
+
+/// [`encode_yaml_with_review`] with the resolver that finds the JSON Schemas
+/// of embedded members (`None`: the bundled copies). An embedded member (SOM
+/// §12.3 rule 8) is written as the YAML list or mapping itself, canonically
+/// ([`embedded_yaml_lines`], keys in the order of the schema `schemas`
+/// finds); stored text that does not parse as YAML cannot be written as
+/// structure and fails. A section's heading change ids (SOM §11.2) are written
+/// as the literal `changes` key, a block YAML list right after `units` (SOM
+/// §12.3 rule 6).
+pub fn encode_yaml_with_schemas(
+    document: &SpecDocument,
+    tree: &SomMetaTree,
+    model_version: &str,
+    review: Option<&YamlMap>,
+    schemas: Option<&SpecSchemaResolver>,
+) -> Result<String, SpecYamlError> {
     let mut b = YamlBuffer::new();
     write_header_to(&mut b, model_version);
-    YamlEncoder::new(document).write_document_pass(&mut b, tree)?;
+    let mut encoder = YamlEncoder::new(document);
+    encoder.schemas = schemas.cloned().unwrap_or_default();
+    encoder.write_document_pass(&mut b, tree)?;
     if let Some(review) = review {
         write_review_pass_to(&mut b, review);
     }
@@ -932,6 +961,8 @@ struct YamlEncoder<'a> {
     headlines: BTreeMap<String, String>,
     code_specs: BTreeMap<String, String>,
     units: BTreeMap<String, String>,
+    changes: BTreeMap<String, Vec<String>>,
+    schemas: SpecSchemaResolver,
 }
 
 impl<'a> YamlEncoder<'a> {
@@ -944,7 +975,13 @@ impl<'a> YamlEncoder<'a> {
             headlines: BTreeMap::new(),
             code_specs: BTreeMap::new(),
             units: BTreeMap::new(),
+            changes: BTreeMap::new(),
+            schemas: SpecSchemaResolver::default(),
         };
+        for p in doc.changes_paths() {
+            let v = doc.changes(&p).unwrap_or_default();
+            e.changes.insert(p, v);
+        }
         for p in doc.content_paths() {
             let v = doc.content_or(&p);
             e.content.insert(p, v);
@@ -1058,6 +1095,21 @@ impl<'a> YamlEncoder<'a> {
             self.write_text(&mut b, indent, "units", &own_units);
         }
 
+        // The node's own heading change ids — the literal `changes` key, a
+        // YAML list right after `units` (SOM §12.3 rule 6).
+        if let Some(own_changes) = self.changes.remove(path) {
+            for c in &node.children {
+                if node_key(c) == "changes" {
+                    return Err(yaml_format_err(format!(
+                        "cannot emit the stored changes at `{}`: a child of {} also serializes as key `changes`",
+                        path,
+                        node.debug_name()
+                    )));
+                }
+            }
+            self.write_changes(&mut b, indent, &own_changes);
+        }
+
         // The node's own body text — the literal `content` key (SOM §12.2).
         if let Some(own) = self.content.remove(path) {
             for c in &node.children {
@@ -1081,8 +1133,27 @@ impl<'a> YamlEncoder<'a> {
                     let h = self.headlines.remove(&child_path);
                     let cs = self.code_specs.remove(&child_path);
                     let u = self.units.remove(&child_path);
-                    if h.is_some() || cs.is_some() || u.is_some() {
-                        self.write_scalar_with_meta(&mut b, indent, &key, &h, &cs, &u, &v, true);
+                    let ch = self.changes.remove(&child_path);
+                    let keys = MetaKeys {
+                        headline: h,
+                        code_spec: cs,
+                        units: u,
+                        changes: ch,
+                    };
+                    if let Some(embedded) =
+                        spec_embedded_content_of_meta(child.content_type.as_ref())
+                    {
+                        self.write_embedded_node(
+                            &mut b,
+                            indent,
+                            &key,
+                            &keys,
+                            &v,
+                            &embedded,
+                            &child_path,
+                        )?;
+                    } else if keys.any() {
+                        self.write_scalar_with_meta(&mut b, indent, &key, &keys, &v, true);
                     } else if let Some(v) = v {
                         self.write_text(&mut b, indent, &key, &v);
                     }
@@ -1092,8 +1163,15 @@ impl<'a> YamlEncoder<'a> {
                     let h = self.headlines.remove(&child_path);
                     let cs = self.code_specs.remove(&child_path);
                     let u = self.units.remove(&child_path);
-                    if h.is_some() || cs.is_some() || u.is_some() {
-                        self.write_scalar_with_meta(&mut b, indent, &key, &h, &cs, &u, &v, false);
+                    let ch = self.changes.remove(&child_path);
+                    let keys = MetaKeys {
+                        headline: h,
+                        code_spec: cs,
+                        units: u,
+                        changes: ch,
+                    };
+                    if keys.any() {
+                        self.write_scalar_with_meta(&mut b, indent, &key, &keys, &v, false);
                     } else if let Some(v) = v {
                         self.write_value(&mut b, indent, &key, &v);
                     }
@@ -1123,28 +1201,17 @@ impl<'a> YamlEncoder<'a> {
     /// codespecs_mapping.md §9.2 + SOM §12.3 rule 6). Each entry is emitted
     /// only when its value is `Some`; at least one of
     /// `headline`/`code_spec`/`units` is `Some` at every call.
-    #[allow(clippy::too_many_arguments)]
     fn write_scalar_with_meta(
         &self,
         b: &mut YamlBuffer,
         indent: usize,
         key: &str,
-        headline: &Option<String>,
-        code_spec: &Option<String>,
-        units: &Option<String>,
+        keys: &MetaKeys,
         value: &Option<String>,
         text: bool,
     ) {
         b.writeln(&format!("{}{}:", " ".repeat(indent), plain_key(key)));
-        if let Some(h) = headline {
-            self.write_text(b, indent + 2, "headline", h);
-        }
-        if let Some(cs) = code_spec {
-            self.write_text(b, indent + 2, "codeSpec", cs);
-        }
-        if let Some(u) = units {
-            self.write_text(b, indent + 2, "units", u);
-        }
+        self.write_meta_keys(b, indent + 2, keys);
         if let Some(v) = value {
             if text {
                 self.write_text(b, indent + 2, "content", v);
@@ -1166,6 +1233,7 @@ impl<'a> YamlEncoder<'a> {
         let headline = self.headlines.remove(path);
         let code_spec = self.code_specs.remove(path);
         let units = self.units.remove(path);
+        let form_changes = self.changes.remove(path);
         // The form's preamble — the free text before its first field (SOM §11.4
         // rule 7, the DocSpecs `${text[]}` region) — rides in the same mapping
         // under the literal `content` key, exactly as a section's body does.
@@ -1174,6 +1242,7 @@ impl<'a> YamlEncoder<'a> {
             && headline.is_none()
             && code_spec.is_none()
             && units.is_none()
+            && form_changes.is_none()
             && content.is_none()
         {
             return Ok(());
@@ -1206,6 +1275,12 @@ impl<'a> YamlEncoder<'a> {
                 path
             )));
         }
+        if form_changes.is_some() && meta.field_named("changes").is_some() {
+            return Err(yaml_format_err(format!(
+                "cannot emit the stored changes at `{}`: the form declares a field literally named `changes`",
+                path
+            )));
+        }
         if content.is_some() && meta.field_named("content").is_some() {
             return Err(yaml_format_err(format!(
                 "cannot emit the preamble content at `{}`: the form declares a field literally named `content`",
@@ -1221,6 +1296,9 @@ impl<'a> YamlEncoder<'a> {
         }
         if let Some(u) = &units {
             self.write_text(b, indent + 2, "units", u);
+        }
+        if let Some(ch) = &form_changes {
+            self.write_changes(b, indent + 2, ch);
         }
         if let Some(c) = &content {
             self.write_text(b, indent + 2, "content", c);
@@ -1251,8 +1329,14 @@ impl<'a> YamlEncoder<'a> {
         let headline = self.headlines.remove(path);
         let code_spec = self.code_specs.remove(path);
         let units = self.units.remove(path);
+        let list_changes = self.changes.remove(path);
         let items = self.doc.list_items(path);
-        if items.is_empty() && headline.is_none() && code_spec.is_none() && units.is_none() {
+        if items.is_empty()
+            && headline.is_none()
+            && code_spec.is_none()
+            && units.is_none()
+            && list_changes.is_none()
+        {
             return Ok(());
         }
         b.writeln(&format!("{}{}:", " ".repeat(indent), plain_key(key)));
@@ -1265,10 +1349,14 @@ impl<'a> YamlEncoder<'a> {
         if let Some(u) = &units {
             self.write_text(b, indent + 2, "units", u);
         }
+        if let Some(ch) = &list_changes {
+            self.write_changes(b, indent + 2, ch);
+        }
         let mut used: HashSet<String> = HashSet::new();
         used.insert("headline".to_string());
         used.insert("codeSpec".to_string());
         used.insert("units".to_string());
+        used.insert("changes".to_string());
         let mut pos = 0usize;
         for item_path in &items {
             pos += 1;
@@ -1318,8 +1406,15 @@ impl<'a> YamlEncoder<'a> {
                 let h = self.headlines.remove(item_path);
                 let cs = self.code_specs.remove(item_path);
                 let u = self.units.remove(item_path);
-                if h.is_some() || cs.is_some() || u.is_some() {
-                    self.write_scalar_with_meta(b, indent + 2, item_key, &h, &cs, &u, &v, false);
+                let ch = self.changes.remove(item_path);
+                let keys = MetaKeys {
+                    headline: h,
+                    code_spec: cs,
+                    units: u,
+                    changes: ch,
+                };
+                if keys.any() {
+                    self.write_scalar_with_meta(b, indent + 2, item_key, &keys, &v, false);
                 } else {
                     self.write_value(b, indent + 2, item_key, &v.unwrap_or_default());
                 }
@@ -1343,6 +1438,122 @@ impl<'a> YamlEncoder<'a> {
             }
         }
         Ok(())
+    }
+
+    /// Writes the stored headline, codeSpec, units and heading change ids of
+    /// `keys`, each when present, at `indent`.
+    fn write_meta_keys(&self, b: &mut YamlBuffer, indent: usize, keys: &MetaKeys) {
+        if let Some(h) = &keys.headline {
+            self.write_text(b, indent, "headline", h);
+        }
+        if let Some(cs) = &keys.code_spec {
+            self.write_text(b, indent, "codeSpec", cs);
+        }
+        if let Some(u) = &keys.units {
+            self.write_text(b, indent, "units", u);
+        }
+        if let Some(ch) = &keys.changes {
+            self.write_changes(b, indent, ch);
+        }
+    }
+
+    /// Writes the heading change ids as the literal `changes` key: a block
+    /// YAML list, one item per line, each a plain scalar when it
+    /// self-verifies, else JSON-quoted (SOM §12.3 rule 6).
+    fn write_changes(&self, b: &mut YamlBuffer, indent: usize, items: &[String]) {
+        b.writeln(&format!("{}changes:", " ".repeat(indent)));
+        for item in items {
+            let rendered = if is_plain_yaml_scalar(item) {
+                item.clone()
+            } else {
+                js_json_string(item)
+            };
+            b.writeln(&format!("{}- {}", " ".repeat(indent + 2), rendered));
+        }
+    }
+
+    /// Writes the embedded value `text` under `key` as YAML structure (SOM
+    /// §12.3 rule 8); an error when it does not parse.
+    fn write_embedded(
+        &self,
+        b: &mut YamlBuffer,
+        indent: usize,
+        key: &str,
+        text: &str,
+        content: &SpecEmbeddedContent,
+        path: &str,
+    ) -> Result<(), SpecYamlError> {
+        let rendition = is_embedded_rendition_text(text);
+        let parsed = if rendition {
+            None
+        } else {
+            Some(parse_embedded_yaml(text))
+        };
+        let parsed = match parsed {
+            Some(p) if p.ok() => p,
+            other => {
+                let why = match other {
+                    Some(p) => format!(": {}", p.errors[0].0),
+                    None => " (it is a section body, not one fenced yaml block)".to_string(),
+                };
+                return Err(yaml_format_err(format!(
+                    "the embedded value at `{}` does not parse as YAML{}; it cannot be written as YAML structure",
+                    path, why
+                )));
+            }
+        };
+        let value = &parsed.value;
+        let view = embedded_schema_view(Some(content), &self.schemas);
+        let lines = embedded_yaml_lines(value, view.as_ref());
+        let padding = " ".repeat(indent);
+        let line = |l: &str| {
+            if l.is_empty() {
+                String::new()
+            } else {
+                format!("{}  {}", padding, l)
+            }
+        };
+        if embedded_non_empty_collection(value) {
+            b.writeln(&format!("{}{}:", padding, plain_key(key)));
+            for l in &lines {
+                b.writeln(&line(l));
+            }
+            return Ok(());
+        }
+        b.writeln(&format!("{}{}: {}", padding, plain_key(key), lines[0]));
+        for l in &lines[1..] {
+            b.writeln(&line(l));
+        }
+        Ok(())
+    }
+
+    /// Emits an embedded member (SOM §12.3 rule 8): its value as YAML
+    /// structure under `key`, or — with a stored headline, codeSpec, units
+    /// and/or change ids — under the literal `content` key of the extended
+    /// mapping.
+    #[allow(clippy::too_many_arguments)]
+    fn write_embedded_node(
+        &self,
+        b: &mut YamlBuffer,
+        indent: usize,
+        key: &str,
+        keys: &MetaKeys,
+        value: &Option<String>,
+        content: &SpecEmbeddedContent,
+        path: &str,
+    ) -> Result<(), SpecYamlError> {
+        if !keys.any() {
+            return match value {
+                Some(v) => self.write_embedded(b, indent, key, v, content, path),
+                None => Ok(()),
+            };
+        }
+        b.writeln(&format!("{}{}:", " ".repeat(indent), plain_key(key)));
+        self.write_meta_keys(b, indent + 2, keys);
+        match value {
+            Some(v) => self.write_embedded(b, indent + 2, "content", v, content, path),
+            None => Ok(()),
+        }
     }
 
     /// Writes a text value as stored: a self-verified block scalar (or the
@@ -1386,6 +1597,9 @@ impl<'a> YamlEncoder<'a> {
         for p in self.units.keys() {
             leftovers.push(format!("units at `{}`", p));
         }
+        for p in self.changes.keys() {
+            leftovers.push(format!("changes at `{}`", p));
+        }
         if leftovers.is_empty() {
             return Ok(());
         }
@@ -1407,6 +1621,19 @@ impl<'a> YamlEncoder<'a> {
 /// path), for any key the metadata tree cannot place, and for malformed value
 /// shapes. A missing/empty `document:` pass decodes as an empty document.
 pub fn decode_yaml(yaml_text: &str, tree: &SomMetaTree) -> Result<SpecYamlContents, SpecYamlError> {
+    decode_yaml_with_schemas(yaml_text, tree, None)
+}
+
+/// [`decode_yaml`] with the resolver that finds the JSON Schemas of embedded
+/// members (`None`: the bundled copies). An embedded member's node (SOM §12.3
+/// rule 8) is read as its value and stored as its canonical YAML text, keys in
+/// the order of the schema `schemas` finds; a `changes` key holds a section's
+/// heading change ids.
+pub fn decode_yaml_with_schemas(
+    yaml_text: &str,
+    tree: &SomMetaTree,
+    schemas: Option<&SpecSchemaResolver>,
+) -> Result<SpecYamlContents, SpecYamlError> {
     let root = if yaml_text.trim().is_empty() {
         None
     } else {
@@ -1493,8 +1720,27 @@ re-save the document in the hierarchical v2 format"
                     )))
                 }
             };
-            let mut d = YamlDecoder { doc: &mut document };
-            d.load_mapping(&tree.root, tree.root.segment(), body_map)?;
+            let mut d = YamlDecoder {
+                doc: &mut document,
+                schemas: schemas.cloned().unwrap_or_default(),
+                full_error: None,
+            };
+            // An embedded member's node is any YAML (flow collections,
+            // anchors, quoted and folded scalars), which the codec's own
+            // reader does not cover: a document whose tree has one is also
+            // read by the full reader, walked beside the first.
+            let mut full: Option<YNode> = None;
+            if spec_tree_has_embedded(tree) {
+                match read_yaml(yaml_text) {
+                    Err((message, _)) => d.full_error = Some(message),
+                    Ok(whole) => {
+                        full = full_child(Some(&whole), "document")
+                            .and_then(|n| full_child(Some(n), &root_key))
+                            .cloned();
+                    }
+                }
+            }
+            d.load_mapping(&tree.root, tree.root.segment(), body_map, full.as_ref())?;
         }
     }
 
@@ -1520,19 +1766,165 @@ fn version_repr(v: &YamlValue) -> String {
 /// error.
 struct YamlDecoder<'a> {
     doc: &'a mut SpecDocument,
+    schemas: SpecSchemaResolver,
+    /// Why the full reader did not read the document; `None` when it did
+    /// (or was not needed).
+    full_error: Option<String>,
+}
+
+/// The text of a full-reader key scalar.
+fn full_key_text(k: &YNode) -> Option<String> {
+    match &k.kind {
+        YKind::Scalar { value, .. } => Some(match value {
+            Json::Str(s) => s.clone(),
+            Json::Null => "null".to_string(),
+            Json::Bool(b) => b.to_string(),
+            Json::Int(n) => n.to_string(),
+            Json::Float(f) => format_yaml_float(*f),
+            other => crate::spec_json_schema::spec_json_encode(other),
+        }),
+        _ => None,
+    }
+}
+
+/// The full reader's node under `key` of the mapping node `full`.
+fn full_child<'n>(full: Option<&'n YNode>, key: &str) -> Option<&'n YNode> {
+    match &full?.kind {
+        YKind::Map(entries) => entries
+            .iter()
+            .find(|(k, _)| full_key_text(k).as_deref() == Some(key))
+            .map(|(_, v)| v),
+        _ => None,
+    }
+}
+
+/// The stored headline, codeSpec, units and heading change ids of one node,
+/// each when present.
+struct MetaKeys {
+    headline: Option<String>,
+    code_spec: Option<String>,
+    units: Option<String>,
+    changes: Option<Vec<String>>,
+}
+
+impl MetaKeys {
+    fn any(&self) -> bool {
+        self.headline.is_some()
+            || self.code_spec.is_some()
+            || self.units.is_some()
+            || self.changes.is_some()
+    }
 }
 
 impl YamlDecoder<'_> {
+    /// The heading change ids of a `changes:` key (SOM §12.3 rule 6): a YAML
+    /// list of scalars, each kept as written; a scalar is read as the text of
+    /// a heading's `changes` value. A mapping, or a list item that is not a
+    /// scalar, does not read.
+    fn changes_of(value: &YamlValue, path: &str) -> Result<Vec<String>, SpecYamlError> {
+        let where_ = format!("{} (changes)", path);
+        if let YamlValue::Seq(items) = value {
+            return items
+                .iter()
+                .map(|i| decoder_scalar_of(i, &where_))
+                .collect();
+        }
+        let text = decoder_scalar_of(value, &where_)?;
+        if text.is_empty() {
+            return Ok(Vec::new());
+        }
+        Ok(crate::spec_document::split_changes(&text))
+    }
+
+    fn load_changes(&mut self, value: &YamlValue, path: &str) -> Result<(), SpecYamlError> {
+        let items = Self::changes_of(value, path)?;
+        self.doc.set_changes(path, &items);
+        Ok(())
+    }
+
+    /// Loads an embedded member (SOM §12.3 rule 8): the node is the value. A
+    /// mapping holding `content` and at least one of `headline`, `codeSpec`,
+    /// `units`, `changes`, and no other key, is the extended form of a member
+    /// that carries them; its `content` is the value. The value is stored as
+    /// its canonical YAML text (keys in its schema's order).
+    fn load_embedded(
+        &mut self,
+        content: &SpecEmbeddedContent,
+        path: &str,
+        key: &str,
+        value: &YamlValue,
+        full: Option<&YNode>,
+    ) -> Result<(), SpecYamlError> {
+        if let Some(e) = &self.full_error {
+            return Err(yaml_format_err(format!(
+                "embedded value `{}` at `{}`: the document does not read as YAML: {}",
+                key, path, e
+            )));
+        }
+        let Some(full) = full else {
+            return Err(yaml_format_err(format!(
+                "embedded value `{}` at `{}`: its node was not found",
+                key, path
+            )));
+        };
+        const RESERVED: [&str; 5] = ["headline", "codeSpec", "units", "changes", "content"];
+        let mut node = full;
+        if let YKind::Map(entries) = &full.kind {
+            let keys: Vec<Option<String>> = entries.iter().map(|(k, _)| full_key_text(k)).collect();
+            let all_reserved = keys
+                .iter()
+                .all(|k| k.as_deref().is_some_and(|k| RESERVED.contains(&k)));
+            let has_content = keys.iter().any(|k| k.as_deref() == Some("content"));
+            let has_other = keys
+                .iter()
+                .any(|k| k.as_deref().is_some_and(|k| k != "content"));
+            if all_reserved && has_content && has_other {
+                let value_map = value.as_map();
+                for (k, v) in entries {
+                    let k = full_key_text(k).unwrap_or_default();
+                    let codec = value_map
+                        .and_then(|m| m.get(&k))
+                        .cloned()
+                        .unwrap_or(YamlValue::Null);
+                    match k.as_str() {
+                        "headline" => {
+                            let text = decoder_scalar_of(&codec, &format!("{} (headline)", path))?;
+                            self.doc.set_headline(path, &text);
+                        }
+                        "codeSpec" => {
+                            let text = decoder_scalar_of(&codec, &format!("{} (codeSpec)", path))?;
+                            self.doc.set_code_spec(path, &text);
+                        }
+                        "units" => {
+                            let text = decoder_scalar_of(&codec, &format!("{} (units)", path))?;
+                            self.doc.set_units(path, &text);
+                        }
+                        "changes" => self.load_changes(&codec, path)?,
+                        _ => node = v,
+                    }
+                }
+            }
+        }
+        let json = embedded_value_of_yaml_node(node).map_err(|e| {
+            yaml_format_err(format!("embedded value `{}` at `{}`: {}", key, path, e))
+        })?;
+        let view = embedded_schema_view(Some(content), &self.schemas);
+        let text = write_embedded_yaml(&json, view.as_ref());
+        self.doc.set_content_raw(path, &text);
+        Ok(())
+    }
+
     fn load_mapping(
         &mut self,
         node: &SomMetaNode,
         path: &str,
         body: &YamlMap,
+        full: Option<&YNode>,
     ) -> Result<(), SpecYamlError> {
         for (key, value) in body.iter() {
             if let Some(child) = decoder_child_by_key(node, key) {
                 let child_path = spec_path_join(path, child.segment());
-                self.load_child(&child, &child_path, key, value)?;
+                self.load_child(&child, &child_path, key, value, full_child(full, key))?;
                 continue;
             }
             if key == "content" {
@@ -1555,6 +1947,10 @@ impl YamlDecoder<'_> {
                 self.doc.set_units(path, &v);
                 continue;
             }
+            if key == "changes" {
+                self.load_changes(value, path)?;
+                continue;
+            }
             return Err(yaml_format_err(format!(
                 "key `{}` under `{}` matches no member of {} (expected one of: {})",
                 key,
@@ -1572,7 +1968,13 @@ impl YamlDecoder<'_> {
         path: &str,
         key: &str,
         value: &YamlValue,
+        full: Option<&YNode>,
     ) -> Result<(), SpecYamlError> {
+        if child.kind == SOM_META_KIND_CONTENT {
+            if let Some(embedded) = spec_embedded_content_of_meta(child.content_type.as_ref()) {
+                return self.load_embedded(&embedded, path, key, value, full);
+            }
+        }
         match child.kind.as_str() {
             SOM_META_KIND_CONTENT | SOM_META_KIND_SCALAR | SOM_META_KIND_ENUM_VALUE => {
                 // A populated mapping is a headline-/codeSpec-extended scalar
@@ -1618,6 +2020,13 @@ impl YamlDecoder<'_> {
                             self.doc.set_units(path, &v);
                             continue;
                         }
+                        if name == "changes" {
+                            // The form's own heading change ids (SOM §11.2) —
+                            // only reachable when the model declares no field
+                            // literally named `changes`.
+                            self.load_changes(raw, path)?;
+                            continue;
+                        }
                         if name == "content" {
                             // The form's preamble (SOM §11.4 rule 7 / §12.2).
                             let v = decoder_scalar_of(raw, &format!("{}/content", path))?;
@@ -1644,7 +2053,7 @@ impl YamlDecoder<'_> {
                         )))
                     }
                 };
-                self.load_mapping(child, path, mapping)
+                self.load_mapping(child, path, mapping, full)
             }
             SOM_META_KIND_LIST => {
                 let items = match value.as_map() {
@@ -1656,7 +2065,7 @@ impl YamlDecoder<'_> {
                         )))
                     }
                 };
-                self.load_list(child, path, items)
+                self.load_list(child, path, items, full)
             }
             _ => Ok(()),
         }
@@ -1667,6 +2076,7 @@ impl YamlDecoder<'_> {
         node: &SomMetaNode,
         path: &str,
         items: &YamlMap,
+        full: Option<&YNode>,
     ) -> Result<(), SpecYamlError> {
         for (key, value) in items.iter() {
             if key == "headline" {
@@ -1687,6 +2097,11 @@ impl YamlDecoder<'_> {
                 // an item.
                 let v = decoder_scalar_of(value, &format!("{} (units)", path))?;
                 self.doc.set_units(path, &v);
+                continue;
+            }
+            if key == "changes" {
+                // The list container's own heading change ids (SOM §11.2).
+                self.load_changes(value, path)?;
                 continue;
             }
             let item_path = if is_anonymous_item_key(&node.member_name, key) {
@@ -1732,7 +2147,7 @@ impl YamlDecoder<'_> {
                             )))
                         }
                     };
-                    self.load_mapping(element, &item_path, mapping)?;
+                    self.load_mapping(element, &item_path, mapping, full_child(full, key))?;
                 }
             }
         }
@@ -1762,13 +2177,14 @@ impl YamlDecoder<'_> {
                     let s = decoder_scalar_of(v, &format!("{} (units)", path))?;
                     self.doc.set_units(path, &s);
                 }
+                "changes" => self.load_changes(v, path)?,
                 "content" => {
                     let s = decoder_scalar_of(v, &format!("{}/content", path))?;
                     self.doc.set_content(path, &s);
                 }
                 _ => {
                     return Err(yaml_format_err(format!(
-                        "scalar node `{}` at `{}` may only hold `headline`/`codeSpec`/`units`/`content` keys when written as a mapping, found `{}`",
+                        "scalar node `{}` at `{}` may only hold `headline`/`codeSpec`/`units`/`changes`/`content` keys when written as a mapping, found `{}`",
                         key, path, name
                     )));
                 }
@@ -1804,6 +2220,7 @@ fn decoder_expected_keys(node: &SomMetaNode) -> Vec<String> {
     out.push("`headline`".to_string());
     out.push("`codeSpec`".to_string());
     out.push("`units`".to_string());
+    out.push("`changes`".to_string());
     out
 }
 

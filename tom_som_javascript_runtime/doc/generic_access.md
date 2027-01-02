@@ -17,6 +17,7 @@ this guide cites it and never restates it. The typed half is
 - [Core Components](#core-components)
 - [Driving a document by path](#driving-a-document-by-path)
   - [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
+  - [Release tools on document sets](#release-tools-on-document-sets)
 - [The model as data](#the-model-as-data)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
@@ -117,6 +118,44 @@ member is bound (`embeddedBinding`): every later `setContent` of such a member
 is written canonically or refused with a `SpecEmbeddedException`. The heading
 change ids of a release (SOM §11.2 `changes`) are a store of their own:
 `changes(path)`, `setChanges(path, items)` and `changesPaths`.
+
+### Release tools on document sets
+
+The release tools of `tom_specs_release_cycles.md` work on the documents
+given to them, by name, and answer data: reading folders, git versions and
+writing files stay with `tomspecs`. Each throws its own refusal
+(`SpecDiffRefusal`, `SpecRoundEndRefusal`, `SpecTakeInRefusal`, …) with a
+`code` from its refusal-code object.
+
+| Function | Answers |
+| --- | --- |
+| `specDiff`, `specDiffMarkdown` | The semantic diff of two document sets by document path, and its report |
+| `compareSpecVersions` | Two versions of one document compared value by value |
+| `mergeThreeWay`, `splitIntoFragments` | The three-way merge against a common base, conflicts as `X-<n>` blocks; a merged document cut back into its fragments |
+| `roundEnd`, `baseToReleaseReport` | The round change report (`change-report/1.0`) and the documents with their release change marks removed |
+| `sectionHistory`, `SpecChangeReport.read` | One section's history through a release's round reports |
+| `takeIn`, `replay`, `oweReplay`, `owedReplayStates` | Another line's release taken in or replayed, and the replays a release owes |
+| `createReleaseFolder`, `impactSet`, `releaseReport`, `applyChangeSetOps` | A release folder from its base, the impact set, the release's change report, the change set written |
+| `syncCheck`, `sharedSectionsOf`, `sectionExtract` | The cross-product check over shared sections |
+| `consolidate`, `majorBaseline`, `clarificationWorklist`, `checkClarifications` | The consolidation of a major, its history reset and the clarification merge |
+| `releaseView`, `releaseNotes`, `specTrace`, `specCriteria` | Release views, notes and traces, and the criteria the defect tools map to tests |
+
+```javascript
+const { SpecDocument, buildSomMetaTree, specDiff, specDiffMarkdown } = require('tom_som_javascript_runtime');
+
+const tree = buildSomMetaTree(model, 'D00SolutionBlueprint');
+const before = SpecDocument.fromYaml(yaml, tree);
+const after = SpecDocument.fromYaml(yaml, tree);
+after.setContent('SBP/content', 'The Tom UAM Solution Blueprint, cut further.');
+
+const diff = specDiff(model, {
+  from: new Map([['a.sbp.tomspecs.yaml', before]]),
+  to: new Map([['a.sbp.tomspecs.yaml', after]]),
+});
+for (const d of diff.documents) for (const c of d.changes) console.log(c.kind, c.path);
+// changed SBP/content
+console.log(specDiffMarkdown(diff)); // # Specification Diff ...
+```
 
 ## The model as data
 

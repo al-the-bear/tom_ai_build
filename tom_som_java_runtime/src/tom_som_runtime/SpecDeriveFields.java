@@ -59,10 +59,13 @@ public final class SpecDeriveFields {
       target = new SpecDocument();
       target.loadJson(doc.toJson());
     }
+    if (options.changes != null) {
+      return deriveInRelease(model, target, options);
+    }
     Deriver d = new Deriver(model, target, options);
     if (options.baseline != null && !options.proposeUnbackedRows) {
       d.baselineValues =
-          new SpecLinkValidator(model, options.baseline, options.marked).run().derivedValues;
+          new SpecLinkValidator(model, options.baseline, d.readProposed).run().derivedValues;
     }
     d.run();
     Map<String, String> renamed = d.renumber();
@@ -84,6 +87,39 @@ public final class SpecDeriveFields {
     return new SpecDeriveResult(target, changes, unresolved, renamed);
   }
 
+  /** {@link #deriveFields} with {@link SpecDeriveOptions#changes}: the release write path. */
+  private static SpecDeriveResult deriveInRelease(
+      SpecModel model, SpecDocument target, SpecDeriveOptions options) {
+    SpecChangeWriter writer = new SpecChangeWriter(target, options.changes, model, null);
+    SpecDocument before = SpecChangeWriter.releaseView(target, model, null);
+    SpecDocument view = new SpecDocument();
+    view.loadJson(before.toJson());
+    SpecDeriveOptions plain = new SpecDeriveOptions();
+    plain.marked = false;
+    plain.readProposed = true;
+    plain.at = options.at;
+    plain.proposeUnbackedRows = options.proposeUnbackedRows;
+    plain.baseline = options.baseline;
+    plain.scope = options.scope;
+    SpecDeriveResult r = deriveFields(model, view, plain);
+    // A place that follows the revision history (a lookup with `newest`, the header's version,
+    // date and author) is written plain: the revision entry it follows is the change of record.
+    Set<String> history = new SpecLinkValidator(model, view, true).run().historyPlaces;
+    for (SpecDeriveChange c : r.changes) {
+      if (c.field == null || !history.contains(c.path + "#" + c.field)) {
+        continue;
+      }
+      String value = view.formField(c.path, c.field);
+      String v = value == null ? "" : value;
+      target.setFormField(c.path, c.field, v);
+      before.setFormField(c.path, c.field, v);
+    }
+    if (!r.changes.isEmpty() || !r.renamed.isEmpty()) {
+      writer.adopt(view, before, r.renamed);
+    }
+    return new SpecDeriveResult(target, r.changes, r.unresolved, r.renamed);
+  }
+
   private static String blankToNull(String s) {
     return s == null || s.isEmpty() ? null : s;
   }
@@ -92,6 +128,8 @@ public final class SpecDeriveFields {
     final SpecModel model;
     final SpecDocument doc;
     final boolean marked;
+    /** See {@link SpecDeriveOptions#readProposed}. */
+    final boolean readProposed;
     /** See {@link SpecDeriveOptions#proposeUnbackedRows}. */
     final boolean proposeUnbackedRows;
     final String author;
@@ -121,6 +159,7 @@ public final class SpecDeriveFields {
       this.model = model;
       this.doc = doc;
       this.marked = options.marked;
+      this.readProposed = options.readProposed != null ? options.readProposed : options.marked;
       this.proposeUnbackedRows = options.proposeUnbackedRows;
       this.scope = options.scope == null ? null : new ArrayList<>(options.scope);
       this.author = blankToNull(options.author);
@@ -131,7 +170,7 @@ public final class SpecDeriveFields {
     }
 
     SpecLinkValidator check() {
-      return new SpecLinkValidator(model, doc, marked, proposeUnbackedRows, baselineValues)
+      return new SpecLinkValidator(model, doc, readProposed, proposeUnbackedRows, baselineValues)
           .run();
     }
 
@@ -205,7 +244,7 @@ public final class SpecDeriveFields {
       }
 
       // Step 3: counts, products, ranks.
-      for (SpecDerivedNumber n : SpecValidator.derivedNumbers(model, doc, marked)) {
+      for (SpecDerivedNumber n : SpecValidator.derivedNumbers(model, doc, readProposed)) {
         if (!inScope(n.path)) {
           continue;
         }
@@ -303,7 +342,9 @@ public final class SpecDeriveFields {
     void write(int step, String path, String field, String value) {
       String current = SpecSetCheck.getValue(doc, path, field);
       if (!marked) {
-        if (current.strip().equals(value.strip())) {
+        String reading =
+            readProposed ? SpecReviewAnnotations.applyInlineMarksText(current, true) : current;
+        if (reading.strip().equals(value.strip())) {
           return;
         }
         SpecSetCheck.setValue(doc, path, field, value);

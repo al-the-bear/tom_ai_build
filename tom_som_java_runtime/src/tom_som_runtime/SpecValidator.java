@@ -45,9 +45,39 @@ public final class SpecValidator {
    * references, stated counts, derived values, generation units, then the link
    * checks of {@link #validateLinks} as phases 9 and 10), the section ids
    * named in prose (phase 12), the shape of a use case (phase 13), then the
-   * review-annotation findings.
+   * review-annotation findings — with the embedded members (phase 11) checked
+   * against the bundled schema copies ({@link #validateDocument(SpecModel,
+   * SpecDocument, SpecSchemaResolver)}).
    */
   public static List<SpecValidationError> validateDocument(SpecModel model, SpecDocument doc) {
+    return validateDocument(model, doc, null);
+  }
+
+  /**
+   * Validates {@code doc} against {@code model}. Returns an empty list when the
+   * document is valid; otherwise one error per problem, in a stable order: the
+   * ten phases of SOM §9 (content paths, forms, lists, {@code @OneOf} cases,
+   * references, stated counts, derived values, generation units, then the link
+   * checks of {@link #validateLinks} as phases 9 and 10), the embedded members
+   * as phase 11, the section ids named in prose (phase 12), the shape of a use
+   * case (phase 13), the review-annotation findings, then the heading change
+   * ids ({@code changesMalformed}). A document whose
+   * findings are all warnings ({@link SpecValidationError#isWarning}) is valid.
+   *
+   * <p>{@code schemas} finds the JSON Schemas of embedded members (SOM §11.3
+   * rule 7); {@code null}: the copies bundled with the runtime, a workspace's
+   * override folders given through its own resolver.
+   */
+  public static List<SpecValidationError> validateDocument(
+      SpecModel model, SpecDocument stored, SpecSchemaResolver schemas) {
+    // A document holding release change marks (SOM §11.9.3) is checked as the
+    // release has it so far (its release view, the marks read accepted); the
+    // embedded members, the review annotations and the heading change ids
+    // stay on the document as stored.
+    SpecDocument doc =
+        holdsReleaseChangeMarks(stored)
+            ? SpecChangeWriter.releaseView(stored, model, schemas)
+            : stored;
     SpecReflection refl = new SpecReflection(model);
     List<SpecValidationError> errors = new ArrayList<>();
 
@@ -248,6 +278,11 @@ public final class SpecValidator {
     // validateLinks returns them: sorted by path, then by code.
     errors.addAll(SpecLinkValidator.validateLinks(model, doc));
 
+    // 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
+    // leaf, in path order, parsed and checked against its schema as DocSpecs
+    // checks it.
+    errors.addAll(validateEmbedded(model, refl, stored, schemas));
+
     // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
     // bare id of a registry the document reaches that names no section of it.
     errors.addAll(validateProseReferences(refl, doc));
@@ -260,9 +295,88 @@ public final class SpecValidator {
     // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
     // comment blocks, question blocks and inline marks. Findings, never parse
     // rejections — the rest of the document still validates.
-    errors.addAll(new SpecReviewAnnotations(doc).validate());
+    errors.addAll(new SpecReviewAnnotations(stored).validate());
+
+    // And the heading change ids (SOM §11.2 `changes`, SOM §11.9.5
+    // `changesMalformed`), in path order.
+    errors.addAll(validateChanges(stored));
 
     return errors;
+  }
+
+  /**
+   * One {@code changesMalformed} per section whose heading change ids are not a
+   * list of distinct change items ({@link SpecChangeItems#CHANGE_ITEM_PATTERN}),
+   * naming the first problem.
+   */
+  /** Whether a value of {@code doc} (content, form field or headline) holds a release change mark. */
+  private static boolean holdsReleaseChangeMarks(SpecDocument doc) {
+    for (String p : doc.contentPaths()) {
+      if (SpecReviewAnnotations.hasReleaseChangeMarks(doc.content(p))) {
+        return true;
+      }
+    }
+    for (String p : doc.formPaths()) {
+      for (String f : doc.formFieldNames(p)) {
+        if (SpecReviewAnnotations.hasReleaseChangeMarks(doc.formField(p, f))) {
+          return true;
+        }
+      }
+    }
+    for (String p : doc.headlinePaths()) {
+      if (SpecReviewAnnotations.hasReleaseChangeMarks(doc.headline(p))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static List<SpecValidationError> validateChanges(SpecDocument doc) {
+    List<SpecValidationError> out = new ArrayList<>();
+    for (String path : new TreeSet<>(doc.changesPaths())) {
+      List<String> items = doc.changes(path);
+      String problem = SpecChangeItems.changesProblem(items);
+      if (problem == null) {
+        continue;
+      }
+      out.add(
+          new SpecValidationError(
+              path,
+              SpecValidationCode.CHANGES_MALFORMED,
+              "heading change ids \"" + String.join(",", items) + "\": " + problem));
+    }
+    return out;
+  }
+
+  /** Phase 11: the findings of every filled embedded content leaf of {@code doc}. */
+  private static List<SpecValidationError> validateEmbedded(
+      SpecModel model, SpecReflection refl, SpecDocument doc, SpecSchemaResolver schemas) {
+    List<SpecValidationError> out = new ArrayList<>();
+    SpecSchemaResolver resolver = schemas;
+    for (String path : new TreeSet<>(doc.contentPaths())) {
+      SpecResolution res = refl.resolve(path);
+      if (res == null || res.kind != SpecNodeKind.CONTENT) {
+        continue;
+      }
+      SpecEmbeddedContent def = SpecEmbeddedContent.ofField(res.field);
+      if (def == null) {
+        continue;
+      }
+      if (resolver == null) {
+        resolver = new SpecSchemaResolver();
+      }
+      String text = doc.content(path);
+      for (SpecEmbeddedFinding f :
+          SpecEmbeddedCheck.checkStored(
+              text == null ? "" : text,
+              def,
+              resolver,
+              SpecEmbedded.specEmbeddedSectionId(model, doc, path))) {
+        out.add(
+            new SpecValidationError(path, SpecValidationCode.ofValue(f.code), f.message, f.line));
+      }
+    }
+    return out;
   }
 
   /**

@@ -42,6 +42,7 @@ const {
   SpecChangeWriter,
   SpecDocument,
   SpecDocumentSet,
+  SpecDocumentStrip,
   SpecEditor,
   SpecEmbeddedBinding,
   SpecEmbeddedException,
@@ -51,6 +52,7 @@ const {
   SpecReviewAnnotationKind,
   SpecReviewAnnotations,
   SpecSchemaResolver,
+  SpecStripMerge,
   acceptReleaseChangesText,
   applyInlineMarksText,
   buildSomMetaTree,
@@ -688,6 +690,35 @@ function runChangeWriteCase(c, ctx) {
       }
       outcome.set('diff', changeMarksDiff(before, d));
       return outcome;
+    }
+    case 'stripMerge': {
+      // A readable rendition of the document (the switches of the case),
+      // edited with `readableEdits` and merged back: with `context` as a
+      // release in work (the merged values release change marks), without
+      // one plainly (the initial development). The strip options and the
+      // edits are read as the strip_merge_cases runner reads them.
+      const { _stripOptions, _applyCaseEdits } = require('./conformance_runner');
+      const d = ctx.load(_str(c, 'document'), _get(c, 'edits'));
+      const before = changeMarksStores(d);
+      // The case is an ordered map: its switches as the strip runner's plain object.
+      const switches = {};
+      for (const k of ['drop', 'unmark', 'appendix', 'appendixReferences', 'headingDivs']) {
+        const v = _get(c, k);
+        if (v !== undefined) switches[k] = v;
+      }
+      const readable = SpecDocumentStrip.strip(d, _stripOptions(switches), {
+        model: ctx.model,
+      }).readable;
+      const ctxJson = _get(c, 'context');
+      const r = SpecStripMerge.merge(d, _applyCaseEdits(readable, _get(c, 'readableEdits')), {
+        model: ctx.model,
+        changes: ctxJson === undefined || ctxJson === null ? null : _context(ctxJson),
+      });
+      return _o([
+        ['exitCode', r.exitCode],
+        ['report', r.report],
+        ['diff', changeMarksDiff(before, r.document ?? d)],
+      ]);
     }
     case 'renameId': {
       const edits = _get(c, 'edits');

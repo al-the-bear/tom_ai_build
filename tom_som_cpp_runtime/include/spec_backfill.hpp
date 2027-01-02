@@ -10,6 +10,7 @@
 #define SPEC_BACKFILL_HPP
 
 #include <exception>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -18,6 +19,8 @@
 #include "spec_document_set.hpp"
 
 namespace som {
+
+struct SpecChangeContext; // fwd (spec_change_marks.hpp)
 
 /* Why backfill refuses a set. */
 enum class SpecBackfillErrorCode {
@@ -120,6 +123,9 @@ struct SpecBackfillResult {
   std::vector<SpecBackfillChange> changes;
   /* Every finding in scope it did not resolve, with the reason. */
   std::vector<SpecBackfillLeft> left;
+  /* The list items the closing derivation renumbered, old path -> new
+   * (empty: none). Not part of the JSON form. */
+  std::map<std::string, std::string> renamed;
 
   /* `{changes, left, blueprint}` (the Blueprint as its stores). */
   std::string toJson() const;
@@ -138,6 +144,11 @@ struct SpecBackfillOptions {
   std::string author;
   /* The revision entry's date, "" for today (UTC). */
   std::string date;
+  /* A release in work (SOM §11.9.3, *Release change marks*), or null: the
+   * run works on the release's view of the set, and what it writes into the
+   * Blueprint is written as release change marks of the context's items
+   * (SpecChangeWriter::adopt). Borrowed. */
+  const SpecChangeContext* changes = nullptr;
 };
 
 /* Carries the end state of the Phase 3 documents into the Blueprint, as plain

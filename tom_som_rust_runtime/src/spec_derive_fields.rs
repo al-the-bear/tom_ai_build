@@ -122,6 +122,10 @@ pub struct SpecDeriveResult {
     /// holding paths of its own carries them through this map. Not part of
     /// the JSON form.
     pub renamed: HashMap<String, String>,
+    /// Why the release write path ([`SpecDeriveOptions::changes`]) wrote
+    /// nothing — a refusal of the change writer; `None` otherwise. Not part of
+    /// the JSON form.
+    pub refusal: Option<crate::spec_change_marks::SpecChangeError>,
 }
 
 impl SpecDeriveResult {
@@ -173,6 +177,20 @@ pub struct SpecDeriveOptions {
     /// numbers included; a derivation outside stays as it is. `None`:
     /// everywhere.
     pub scope: Option<Vec<String>>,
+    /// Whether values holding pending review marks are read with the marks
+    /// accepted (as proposed), else with them rejected; `None` (the
+    /// default): as `marked` says.
+    pub read_proposed: Option<bool>,
+    /// A release in work (SOM §11.9.3, *Release change marks*), or `None`:
+    /// the derivation runs plain on the release's view of the document
+    /// ([`spec_release_view`](crate::spec_release_view)), reading the review
+    /// marks still pending as proposed, and every change is written as
+    /// release change marks of the context's items
+    /// ([`SpecChangeWriter::adopt`](crate::SpecChangeWriter::adopt));
+    /// `marked` and `author` then do not apply (`at` still dates generated
+    /// ids). A place that follows the revision history is written plain
+    /// instead.
+    pub changes: Option<crate::spec_change_marks::SpecChangeContext>,
 }
 
 impl PartialEq for SpecDeriveOptions {
@@ -185,6 +203,8 @@ impl PartialEq for SpecDeriveOptions {
             && self.baseline.as_ref().map(SpecDocument::to_json)
                 == other.baseline.as_ref().map(SpecDocument::to_json)
             && self.scope == other.scope
+            && self.read_proposed == other.read_proposed
+            && self.changes == other.changes
     }
 }
 
@@ -200,7 +220,16 @@ impl Default for SpecDeriveOptions {
             propose_unbacked_rows: true,
             baseline: None,
             scope: None,
+            read_proposed: None,
+            changes: None,
         }
+    }
+}
+
+impl SpecDeriveOptions {
+    /// Whether the options read pending marks as proposed.
+    fn reads_proposed(&self) -> bool {
+        self.read_proposed.unwrap_or(self.marked)
     }
 }
 
@@ -234,6 +263,9 @@ pub fn derive_fields(
     if options.dry_run {
         return derive_fields_dry_run(model, doc, options);
     }
+    if let Some(context) = &options.changes {
+        return derive_in_release(model, doc, options, context);
+    }
     let mut d = Deriver::new(model, options);
     d.run(doc);
     d.result(doc)
@@ -248,6 +280,11 @@ pub fn derive_fields_dry_run(
 ) -> SpecDeriveResult {
     let mut target = SpecDocument::new();
     target.load_json(&doc.to_json());
+    if let Some(context) = &options.changes {
+        let mut result = derive_in_release(model, &mut target, options, context);
+        result.document = Some(target);
+        return result;
+    }
     let mut d = Deriver::new(model, options);
     d.run(&mut target);
     let mut result = d.result(&mut target);
@@ -258,6 +295,7 @@ pub fn derive_fields_dry_run(
 struct Deriver<'m> {
     model: &'m SpecModel,
     marked: bool,
+    read_proposed: bool,
     author: String,
     at: String,
     propose_unbacked_rows: bool,
@@ -275,12 +313,13 @@ impl<'m> Deriver<'m> {
         Deriver {
             model,
             marked: options.marked,
+            read_proposed: options.reads_proposed(),
             author: options.author.clone(),
             at: options.at.clone(),
             propose_unbacked_rows: options.propose_unbacked_rows,
             baseline_values: match &options.baseline {
                 Some(b) if !options.propose_unbacked_rows => {
-                    let mut v = SpecLinkValidator::new(model, b, options.marked);
+                    let mut v = SpecLinkValidator::new(model, b, options.reads_proposed());
                     v.run();
                     Some(v.derived_values)
                 }
@@ -307,7 +346,7 @@ impl<'m> Deriver<'m> {
         // Step 1: link ends and rows. Removals first, so a row removed and a
         // row added for the same id do not cancel out.
         let snap = doc.clone();
-        let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
+        let mut v = SpecLinkValidator::new(self.model, &snap, self.read_proposed);
         v.propose_unbacked_rows = self.propose_unbacked_rows;
         v.baseline_values = self.baseline_values.clone();
         v.run();
@@ -333,7 +372,7 @@ impl<'m> Deriver<'m> {
         for _ in 0..4 {
             let before = self.changes.len();
             let snap = doc.clone();
-            let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
+            let mut v = SpecLinkValidator::new(self.model, &snap, self.read_proposed);
             v.propose_unbacked_rows = self.propose_unbacked_rows;
             v.baseline_values = self.baseline_values.clone();
             v.run();
@@ -354,7 +393,7 @@ impl<'m> Deriver<'m> {
         let mut last_errors: Vec<SpecValidationError> = v.errors.clone();
         for _ in 0..4 {
             let snap = doc.clone();
-            let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
+            let mut v = SpecLinkValidator::new(self.model, &snap, self.read_proposed);
             v.propose_unbacked_rows = self.propose_unbacked_rows;
             v.baseline_values = self.baseline_values.clone();
             v.run();
@@ -366,7 +405,7 @@ impl<'m> Deriver<'m> {
                 }
             }
             let snap = doc.clone();
-            let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
+            let mut v = SpecLinkValidator::new(self.model, &snap, self.read_proposed);
             v.propose_unbacked_rows = self.propose_unbacked_rows;
             v.baseline_values = self.baseline_values.clone();
             v.run();
@@ -392,7 +431,7 @@ impl<'m> Deriver<'m> {
         }
 
         // Step 3: counts, products, ranks.
-        for n in spec_derived_numbers(self.model, doc, self.marked) {
+        for n in spec_derived_numbers(self.model, doc, self.read_proposed) {
             if !self.in_scope(&n.path) {
                 continue;
             }
@@ -412,7 +451,7 @@ impl<'m> Deriver<'m> {
                 Some(dash) if dash > 0 => doc.list_items(&path[..dash]).iter().any(|i| i == path),
                 _ => false,
             };
-            let pairs = SpecLinkValidator::new(self.model, doc, self.marked).same_as_pairs();
+            let pairs = SpecLinkValidator::new(self.model, doc, self.read_proposed).same_as_pairs();
             for (copy, holder) in &pairs {
                 // A copy's list → its holder's list, matching items by id on
                 // the way.
@@ -492,6 +531,7 @@ impl<'m> Deriver<'m> {
             changes,
             unresolved,
             renamed,
+            refusal: None,
         }
     }
 
@@ -508,7 +548,12 @@ impl<'m> Deriver<'m> {
     fn write(&mut self, doc: &mut SpecDocument, step: i64, path: &str, field: &str, value: &str) {
         let current = spec_get_value(doc, path, field);
         if !self.marked {
-            if current.trim() == value.trim() {
+            let reading = if self.read_proposed {
+                apply_inline_marks_text(&current, true)
+            } else {
+                current.clone()
+            };
+            if reading.trim() == value.trim() {
                 return;
             }
             spec_set_value(doc, path, field, value);
@@ -530,6 +575,7 @@ impl<'m> Deriver<'m> {
                         "{} would become \"{}\", a change that cannot be marked exactly; it is left for the agent",
                         what, value
                     ),
+                    line: None,
                 });
                 return;
             }
@@ -619,6 +665,7 @@ impl<'m> Deriver<'m> {
                          deriveFields added: fill it",
                         ff.name
                     ),
+                    line: None,
                 });
             }
         }
@@ -966,4 +1013,72 @@ fn parse_month_day(day: &str) -> Option<(i64, i64)> {
         return None;
     }
     Some((month, d))
+}
+
+/// [`derive_fields`] with [`SpecDeriveOptions::changes`]: the release write
+/// path.
+fn derive_in_release(
+    model: &SpecModel,
+    target: &mut SpecDocument,
+    options: &SpecDeriveOptions,
+    context: &crate::spec_change_marks::SpecChangeContext,
+) -> SpecDeriveResult {
+    let refused = |e| SpecDeriveResult {
+        document: None,
+        changes: Vec::new(),
+        unresolved: Vec::new(),
+        renamed: HashMap::new(),
+        refusal: Some(e),
+    };
+    let mut writer = match crate::spec_change_marks::SpecChangeWriter::new(
+        context.clone(),
+        Some(model),
+        None,
+        None,
+    ) {
+        Ok(w) => w,
+        Err(e) => return refused(e),
+    };
+    let mut before = crate::spec_change_marks::spec_release_view(target, Some(model), None);
+    let mut view = SpecDocument::new();
+    view.load_json(&before.to_json());
+    let plain = SpecDeriveOptions {
+        marked: false,
+        read_proposed: Some(true),
+        at: options.at.clone(),
+        propose_unbacked_rows: options.propose_unbacked_rows,
+        baseline: options.baseline.clone(),
+        scope: options.scope.clone(),
+        ..SpecDeriveOptions::default()
+    };
+    let r = derive_fields(model, &mut view, &plain);
+    // A place that follows the revision history (a lookup with `newest`, the
+    // header's version, date and author) is written plain: the revision entry
+    // it follows is the change of record.
+    let mut lv = SpecLinkValidator::new(model, &view, true);
+    lv.run();
+    for c in &r.changes {
+        if c.field.is_empty()
+            || !lv
+                .history_places
+                .contains(&format!("{}#{}", c.path, c.field))
+        {
+            continue;
+        }
+        let v = view.form_field_or(&c.path, &c.field);
+        target.set_form_field(&c.path, &c.field, &v);
+        before.set_form_field(&c.path, &c.field, &v);
+    }
+    if !r.changes.is_empty() || !r.renamed.is_empty() {
+        if let Err(e) = writer.adopt(target, &view, &before, &r.renamed) {
+            return refused(e);
+        }
+    }
+    SpecDeriveResult {
+        document: None,
+        changes: r.changes,
+        unresolved: r.unresolved,
+        renamed: r.renamed,
+        refusal: None,
+    }
 }

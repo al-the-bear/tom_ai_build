@@ -40,6 +40,93 @@ void som_json_free(SomJson *v) {
   free(v);
 }
 
+SomJson *som_json_new_null(void) { return json_new(SOM_JSON_NULL); }
+
+SomJson *som_json_new_bool(int b) {
+  SomJson *v = json_new(SOM_JSON_BOOL);
+  v->as.boolean = b != 0;
+  return v;
+}
+
+SomJson *som_json_new_int(long long n) {
+  SomJson *v = json_new(SOM_JSON_INT);
+  v->as.integer = n;
+  return v;
+}
+
+SomJson *som_json_new_float(double d) {
+  SomJson *v = json_new(SOM_JSON_FLOAT);
+  v->as.real = d;
+  return v;
+}
+
+SomJson *som_json_new_str(const char *s) {
+  SomJson *v = json_new(SOM_JSON_STR);
+  v->as.str = som_strdup(s != NULL ? s : "");
+  return v;
+}
+
+SomJson *som_json_new_array(void) { return json_new(SOM_JSON_ARRAY); }
+
+SomJson *som_json_new_object(void) { return json_new(SOM_JSON_OBJECT); }
+
+void som_json_array_push(SomJson *arr, SomJson *owned) {
+  arr->as.array.items = (SomJson **)realloc(
+      arr->as.array.items, (arr->as.array.len + 1) * sizeof(SomJson *));
+  arr->as.array.items[arr->as.array.len++] = owned;
+}
+
+void som_json_object_put(SomJson *obj, const char *key, SomJson *owned) {
+  for (size_t i = 0; i < obj->as.object.len; i++) {
+    if (strcmp(obj->as.object.members[i].key, key) == 0) {
+      som_json_free(obj->as.object.members[i].value);
+      obj->as.object.members[i].value = owned;
+      return;
+    }
+  }
+  obj->as.object.members = (SomJsonMember *)realloc(
+      obj->as.object.members, (obj->as.object.len + 1) * sizeof(SomJsonMember));
+  obj->as.object.members[obj->as.object.len].key = som_strdup(key);
+  obj->as.object.members[obj->as.object.len].value = owned;
+  obj->as.object.len++;
+}
+
+SomJson *som_json_clone(const SomJson *v) {
+  if (v == NULL)
+    return NULL;
+  switch (v->type) {
+  case SOM_JSON_NULL:
+    return som_json_new_null();
+  case SOM_JSON_BOOL:
+    return som_json_new_bool(v->as.boolean);
+  case SOM_JSON_INT:
+    return som_json_new_int(v->as.integer);
+  case SOM_JSON_FLOAT:
+    return som_json_new_float(v->as.real);
+  case SOM_JSON_STR:
+    return som_json_new_str(v->as.str);
+  case SOM_JSON_ARRAY: {
+    SomJson *out = som_json_new_array();
+    for (size_t i = 0; i < v->as.array.len; i++)
+      som_json_array_push(out, som_json_clone(v->as.array.items[i]));
+    return out;
+  }
+  case SOM_JSON_OBJECT: {
+    SomJson *out = som_json_new_object();
+    out->as.object.members =
+        (SomJsonMember *)calloc(v->as.object.len + 1, sizeof(SomJsonMember));
+    for (size_t i = 0; i < v->as.object.len; i++) {
+      out->as.object.members[i].key = som_strdup(v->as.object.members[i].key);
+      out->as.object.members[i].value =
+          som_json_clone(v->as.object.members[i].value);
+    }
+    out->as.object.len = v->as.object.len;
+    return out;
+  }
+  }
+  return NULL;
+}
+
 /* ---- accessors ---------------------------------------------------------- */
 
 const SomJson *som_json_get(const SomJson *v, const char *key) {

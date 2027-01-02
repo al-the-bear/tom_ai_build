@@ -1079,11 +1079,25 @@ String alignManifestVersionContent(
   return rewriteManifestVersion(content, format, version);
 }
 
+/// The `Version **X.Y.Z**` statement of a README's status section.
+final RegExp _readmeVersionStatement = RegExp(r'Version \*\*([^*\s]+)\*\*');
+
+/// [content], a hand-authored runtime README, with its first
+/// `Version **X.Y.Z**` statement naming [version]; unchanged when it names it
+/// already or has no such statement.
+String alignReadmeVersionContent(String content, String version) {
+  final m = _readmeVersionStatement.firstMatch(content);
+  if (m == null || m.group(1) == version) return content;
+  return content.replaceRange(m.start, m.end, 'Version **$version**');
+}
+
 /// Realigns the hand-authored runtime package's version to [version]. The
 /// runtime source is never regenerated; only its manifest version field is
 /// rewritten so runtime and facade stay in step with the model version
 /// ([alignManifestVersionContent]: a runtime released past the model keeps
-/// its version). No-op (leaves the file untouched) when nothing changes.
+/// its version), and its `README.md` states the version the manifest then
+/// declares ([alignReadmeVersionContent]), so the README cannot name an older
+/// one. No-op (leaves the files untouched) when nothing changes.
 void alignRuntimeManifestVersion({
   required String runtimeDir,
   required PackagingDescriptor descriptor,
@@ -1102,6 +1116,15 @@ void alignRuntimeManifestVersion({
   if (updated != content) {
     manifest.writeAsStringSync(updated);
   }
+  final declared = readManifestVersion(
+    updated,
+    descriptor.runtimeManifestFormat,
+  );
+  final readme = File(p.join(runtimeDir, 'README.md'));
+  if (declared == null || !readme.existsSync()) return;
+  final text = readme.readAsStringSync();
+  final aligned = alignReadmeVersionContent(text, declared);
+  if (aligned != text) readme.writeAsStringSync(aligned);
 }
 
 /// The per-language packaging descriptor registry.

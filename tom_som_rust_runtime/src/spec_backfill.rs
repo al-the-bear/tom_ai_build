@@ -29,6 +29,9 @@ pub enum SpecBackfillErrorCode {
     SetHasMarks,
     /// The set has no Blueprint.
     NoBlueprint,
+    /// The write path of a release in work refused the write
+    /// ([`SpecBackfillOptions::changes`]).
+    ChangeRefused,
 }
 
 impl SpecBackfillErrorCode {
@@ -38,6 +41,7 @@ impl SpecBackfillErrorCode {
         match self {
             SpecBackfillErrorCode::SetHasMarks => "setHasMarks",
             SpecBackfillErrorCode::NoBlueprint => "noBlueprint",
+            SpecBackfillErrorCode::ChangeRefused => "changeRefused",
         }
     }
 }
@@ -207,6 +211,9 @@ pub struct SpecBackfillResult {
     pub changes: Vec<SpecBackfillChange>,
     /// Every finding in scope it did not resolve, with the reason.
     pub left: Vec<SpecBackfillLeft>,
+    /// The list items the closing derivation renumbered, old path → new
+    /// (empty: none). Not part of the JSON form.
+    pub renamed: HashMap<String, String>,
 }
 
 impl SpecBackfillResult {
@@ -244,6 +251,12 @@ pub struct SpecBackfillOptions {
     pub author: String,
     /// The revision entry's date, `""` for today (UTC).
     pub date: String,
+    /// A release in work (SOM §11.9.3, *Release change marks*), or `None`:
+    /// the run works on the release's view of the set, and what it writes
+    /// into the Blueprint is written as release change marks of the
+    /// context's items
+    /// ([`SpecChangeWriter::adopt`](crate::SpecChangeWriter::adopt)).
+    pub changes: Option<crate::spec_change_marks::SpecChangeContext>,
 }
 
 /// Carries the end state of the Phase 3 documents into the Blueprint, as
@@ -277,7 +290,11 @@ pub fn backfill(
     set: &mut SpecDocumentSet<'_>,
     options: &SpecBackfillOptions,
 ) -> Result<SpecBackfillResult, SpecBackfillError> {
+    if let Some(context) = &options.changes {
+        return backfill_in_release(set, options, context);
+    }
     let scope = pair_scope(options.pairs.as_deref());
+    let mut renamed: HashMap<String, String> = HashMap::new();
     let bp_name = set.name_of(&set.blueprint_root).ok_or(SpecBackfillError {
         code: SpecBackfillErrorCode::NoBlueprint,
         places: Vec::new(),
@@ -441,6 +458,7 @@ pub fn backfill(
             // derive_fields ends with the lists numbered positionally: the
             // changes made before it name the paths the document holds now.
             w.rename_changes(&derived.renamed);
+            renamed = derived.renamed.clone();
             for d in derived.changes {
                 w.changes.push(SpecBackfillChange {
                     pair: String::new(),
@@ -461,6 +479,63 @@ pub fn backfill(
         blueprint: target,
         changes,
         left,
+        renamed,
+    })
+}
+
+/// [`backfill`] with [`SpecBackfillOptions::changes`]: the run works on the
+/// release's view of the set, and what it writes into the Blueprint is
+/// written as release change marks
+/// ([`SpecChangeWriter::adopt`](crate::SpecChangeWriter::adopt)).
+fn backfill_in_release(
+    set: &mut SpecDocumentSet<'_>,
+    options: &SpecBackfillOptions,
+    context: &crate::spec_change_marks::SpecChangeContext,
+) -> Result<SpecBackfillResult, SpecBackfillError> {
+    let refused = |message: String| SpecBackfillError {
+        code: SpecBackfillErrorCode::ChangeRefused,
+        places: Vec::new(),
+        message,
+    };
+    let model = set.model;
+    let bp = set.name_of(&set.blueprint_root);
+    let mut views =
+        crate::spec_change_marks::spec_release_views_of(set).map_err(|e| refused(e.message))?;
+    let plain = SpecBackfillOptions {
+        changes: None,
+        dry_run: false,
+        ..options.clone()
+    };
+    let r = backfill(&mut views.views, &plain)?;
+    let mut target = match &bp {
+        Some(name) => set.get(name).cloned().unwrap_or_default(),
+        None => SpecDocument::new(),
+    };
+    if !r.changes.is_empty() {
+        if let Some(name) = &bp {
+            let before = views.before(name).cloned().unwrap_or_default();
+            let mut writer = crate::spec_change_marks::SpecChangeWriter::new(
+                context.clone(),
+                Some(model),
+                None,
+                None,
+            )
+            .map_err(|e| refused(e.to_string()))?;
+            writer
+                .adopt(&mut target, &r.blueprint, &before, &r.renamed)
+                .map_err(|e| refused(e.to_string()))?;
+        }
+    }
+    if let (false, Some(name)) = (options.dry_run, &bp) {
+        set.replace(name, target.clone());
+    }
+    let mut out = SpecDocument::new();
+    out.load_json(&target.to_json());
+    Ok(SpecBackfillResult {
+        blueprint: out,
+        changes: r.changes,
+        left: r.left,
+        renamed: r.renamed,
     })
 }
 

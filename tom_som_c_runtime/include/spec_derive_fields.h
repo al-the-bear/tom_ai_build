@@ -114,6 +114,19 @@ typedef struct {
    * numbers included; a derivation outside stays as it is. NULL: everywhere.
    * Borrowed. */
   const SomStrList *scope;
+  /* Whether values holding pending review marks are read with the marks
+   * accepted (as proposed), else with them rejected: `read_proposed` when
+   * `read_proposed_set`, else as `marked` says (the default). */
+  int read_proposed_set;
+  int read_proposed;
+  /* A release in work (SOM §11.9.3, *Release change marks*), or NULL: the
+   * derivation runs plain on the release's view of the document
+   * (spec_release_view), reading the review marks still pending as proposed,
+   * and every change is written as release change marks of the context's
+   * items (spec_change_writer_adopt); `marked` and `author` then do not apply
+   * (`at` still dates generated ids). A place that follows the revision
+   * history is written plain instead. Borrowed. */
+  const struct SpecChangeContext *changes;
 } SpecDeriveOptions;
 
 /* Recomputes the derived places of `doc` in three steps, each reading the

@@ -2,6 +2,112 @@
 
 ## Unreleased
 
+- The document-level release tools of the Dart reference (tom_specs
+  14_rcy3), with the same names in Rust's case, result shapes and refusal
+  codes; the tools work on document sets given to them (git access and file
+  layout stay in the `tomspecs` commands).
+- New `spec_version_compare`: `compare_spec_versions` (`SpecCompareView`,
+  `SpecVersionComparison`, `SpecVersionChange`, `SpecVersionChangeKind`,
+  `SpecVersionValueKind`, `SpecEmbeddedChange`), `spec_compare_view_text`,
+  `spec_round_original_text`, `diff_embedded_values`,
+  `embedded_values_equal`, `spec_list_item_section_id`, `spec_list_of_item`.
+- New `spec_diff`: `spec_diff` with `SpecDiffOptions` and
+  `spec_diff_markdown` (`SpecDiff`, `SpecDiffDocument`, `SpecDiffChange`,
+  `SpecDiffChangeKind`, `SpecDiffMarks`, `SpecDiffRefusal` /
+  `SpecDiffRefusalCode`).
+- New `spec_round_end`: `round_end` (`SpecRoundEndOptions`) ends a review
+  round of a release in work — the changes with their change items and
+  attribution (`SpecRoundChange`), the changed sections as they stood and
+  stand (`SpecRoundSection`), the dependency update's planning writes
+  (`SpecPlanningWrite`, `spec_planning_writes`), the `change-report/1.0`
+  (`1.2`) report with its embedded YAML section, and the documents with their
+  release change marks removed (`SpecRemovedMarks`); refusals
+  `SpecRoundEndRefusal` / `SpecRoundEndRefusalCode`;
+  `spec_round_end_release`, `base_to_release_report`, `spec_section_chain`,
+  the `K_CHANGE_REPORT_*` constants.
+- New `spec_section_history`: `SpecChangeReport::read` (the `CHANGES` block
+  checked against `change-report/1.1`, `SpecChangeReportSection`) and
+  `section_history` (`SpecSectionHistory`, `SpecSectionRound`,
+  `SpecSectionHistoryRefusal` / `SpecSectionHistoryRefusalCode`).
+- New `spec_release_report`: `release_report` (`SpecReleaseReportOptions`,
+  `SpecReleaseReport`, `SpecEscapedChange`, `SpecReleaseArtefactPart`,
+  `SpecReleaseReportError`, `K_RELEASE_REPORT_INDEX_DOC_SPEC`).
+- New `spec_three_way_merge`: `merge_three_way`,
+  `SpecThreeWayOptions`, `SpecThreeWayResult`, `SpecThreeWayReport`,
+  `SpecThreeWayChange`, `SpecThreeWayConflict`, `SpecThreeWayRename`, and
+  `split_into_fragments` — the three-way merge of two versions of a document
+  against their base on the review merge's engine.
+- New `spec_take_in`: `take_in`, `take_in_flows_forward`,
+  `SpecTakeInSide`, `SpecTakeInOptions`, `SpecTakeInResult`, `SpecTakeInMark`,
+  `SpecTakeInOverlap`, `SpecTakeInRefusal`, `SpecTakeInRefusalCode`.
+- The review merge's canonical path of an item the document lacks below an
+  item it holds is none, as the Dart reference has it; a sync report's place
+  writes `document` first, as the Dart reference does.
+- New `spec_release_folder`: `create_release_folder`
+  with `SpecReleaseFolderRequest`, `SpecReleaseFolderBase`,
+  `SpecReleaseFolder` and `SpecReleaseFolderRefusal` /
+  `SpecReleaseFolderRefusalCode`; `compare_release_versions`,
+  `release_version_bump`; `SPEC_FINISHED_DEPENDENCY_CHANGE_STATUSES`,
+  `SPEC_OPEN_SYNC_POINT_STATES`, `SPEC_RELEASE_FOLDER_AUTHOR`,
+  `SPEC_NEW_RELEASE_STATUS`.
+- New `spec_change_set`: `apply_change_set_ops` with `SpecChangeSetOp`,
+  `SpecChangeSetOpResult`, `SpecChangeSetResult`, `SpecChangeSetError`,
+  `SpecChangeSetRefusalCode`; `SPEC_CHANGE_CATEGORY_LETTERS`,
+  `SPEC_CHANGE_SOURCES`, `SPEC_CHANGE_LINK_FIELDS`,
+  `SPEC_REMOVABLE_ITEM_STATUSES`.
+- New `spec_consolidate`: `consolidate`, `SpecConsolidation`,
+  `SpecConsolidatedEntry`, `SpecConsolidatedItem`, `SpecNotDelivered`,
+  `SpecConsolidationFinding` / `SpecConsolidationFindingCode`,
+  `release_minor_line`, `SPEC_TAKEN_ITEM_STATUSES`.
+- `spec_release_checks` exports the registries `release_registry_ids` reads
+  by: `SPEC_FEATURE_REGISTRY`, `SPEC_REQUIREMENT_REGISTRIES`,
+  `SPEC_STAGE_REGISTRY`, and `SPEC_CHANGED_ITEM_STATUSES`.
+- New `spec_impact_set`: the impact set of a release — `SpecImpactVerdicts`
+  (`read`), `read_impact_tests_map`, `impact_set` with `SpecImpactSetInputs`
+  (the sections written and relied on, CodeSpecs areas and IR documents,
+  tests, code, per change item, the size measure `measure`),
+  `impact_evaluation_markdown`, `code_specs_ir_document`, `SpecImpactSet`,
+  `SpecImpactFinding` / `SpecImpactFindingCode`, `SpecImpactSetRefusal` /
+  `SpecImpactSetRefusalCode`, `SpecImpactVerdictKind`, `SpecImpactTestMapping`.
+- New `spec_major_baseline`: `major_baseline` (`SpecMajorBaselineInputs`,
+  `SpecMajorBaseline`, `SpecBaselineDocument`, `SpecBaselineStatus`,
+  `SpecDroppedRevision`, `SpecMajorBaselineRefusal` /
+  `SpecMajorBaselineRefusalCode`), `revision_list_path`, `spec_item_id_of`,
+  `release_major_of`, `baseline_entry_id`; the clarification merge
+  `clarification_worklist`, `test_mappings_of_backlinks`,
+  `check_clarifications` (`SpecClarificationWorklist`, `SpecClarificationItem`,
+  `SpecClarification`, `SpecClarificationCheck`, `SpecClarificationOutcome`,
+  `SpecClarificationFinding` / `SpecClarificationFindingCode`).
+- New `spec_defect_tools`: `spec_criteria`, `SpecCriterion`,
+  `CRITERION_LISTS`.
+- New `spec_sync_check`, the cross-product check over shared sections
+  (`tom_specs_release_cycles.md` §RCY-SYN-CHK, `tom_specs_model_rules.md`
+  §9.7.1): `sync_check` with `SpecSyncSide`, `SpecSyncAgreed`,
+  `SpecSyncResult`, `SpecSyncSectionResult`, `SpecSyncDiffEntry` and the
+  verdicts `SpecSyncVerdict`; the register `shared_sections_of`
+  (`SpecSharedSection`), `resolve_shared_section` (`SpecResolvedSection`),
+  `shared_section_values`, `section_extract` (`SpecSectionExtract`) and
+  `align_extract`; `K_SYNC_CLEAN_VERDICTS`, `K_BLUEPRINT_SECTION_ID`,
+  `K_SHARED_SECTIONS_LIST_ID`.
+- New `spec_replay`: `replay` with `SpecReplayRequest` (`SpecReplayResult`,
+  `SpecReplayedItem`, `SpecReplayError`), `owe_replay`
+  (`SpecOweReplayResult`), `owed_replay_states` (`SpecOwedReplayState`),
+  `SpecReplayRefusal` / `SpecReplayRefusalCode`.
+- New `spec_release_views`: `release_view_features`, `release_view`
+  (`SpecReleaseView`, `SpecReleaseViewItem`, `SpecReleaseViewLater`,
+  `SpecReleaseViewState`), `release_notes` (`SpecReleaseNotes`,
+  `SpecReleaseNoteItem`, `SpecReleaseNoteDocument`), `spec_trace` with
+  `SpecTraceInputs` (`SpecTrace`, `SpecTraceSection`, `SpecTraceRoute`,
+  `SpecTraceExtractEntry`, `SpecTraceRun`, `SpecTraceState`,
+  `TRACE_STRIP_COLUMNS`), `RELEASE_VIEW_EXCLUDED_STATUSES`.
+- `SpecEvidenceRun` and `SpecDefectDetail` implement `Default`.
+- The conformance runner replays the sixteen tables of the release tools —
+  `diff`, `three_way_merge`, `round_end`, `section_history`, `take_in`,
+  `release_folder`, `impact_set`, `release_report`, `change_set`, `replay`,
+  `sync_check`, `consolidate`, `major_baseline`, `clarification`,
+  `release_views`, `defect_criteria` — each a test of its own, every
+  `golden/<table>/rust.log` byte-equal to `dart.log`.
+
 - A set rendition's pair note for an element the other document lacks reads
   `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The document set's `crossReferenceDangling`, as the Dart runtime has it: a
@@ -25,15 +131,60 @@
   each node's line by JSON Pointer, the first comment's line),
   `check_embedded_yaml` / `check_embedded_value` / `check_embedded_section`.
 - New `spec_json_schema`: `SpecSchemaResolver` (paths relative to a base
-  folder, absolute paths, `file:` URIs, `$id`s in override folders; bundled
-  copies only when passed: the crate ships none) and
+  folder, absolute paths, `file:` URIs, `$id`s in override folders, then
+  the bundled copies) and
   `SpecJsonSchemaChecker` (the keyword set of the Dart checker, its error
   order and messages, unsupported keywords reported once per place).
   `DocSpecsValidator::with_schemas` sets the resolver.
-- The conformance runner replays the DocSpecs side of
-  `embedded_cases.json` (parse, check, resolve, docspecs, docspecsSchema);
-  the cases that need bundled schema copies and those of the SOM embedded
-  API are skipped with their reason.
+- Embedded members on the SOM side (SOM §11.3 rule 7, §12.3 rule 8): new
+  `spec_embedded_api` with `spec_embedded_content_of_field` /
+  `spec_embedded_content_of_meta`, `spec_embedded`, `spec_set_embedded`,
+  `spec_embedded_entry`, `spec_embedded_section_id`, the canonical writing
+  `write_embedded_yaml` (keys in the schema's order, `SpecSchemaView`),
+  `SpecEmbeddedBinding` (every write of a bound document canonical or
+  refused, `SpecEmbeddedException`) and `check_embedded_stored`;
+  `SpecDocument::embedded` / `set_embedded` / `embedded_entry`,
+  `SpecDocument::try_set_content` answers the refusal of a bound member
+  (`set_content` leaves a refused value unwritten); the YAML codec writes an
+  embedded member as the YAML itself (`encode_yaml_with_schemas`,
+  `decode_yaml_with_schemas`), the Markdown codec as its fenced block;
+  `SpecEditor::set_embedded_value`.
+- The bundled schema copies (`spec_bundled_schemas.rs`, generated by
+  `tom_som_conformance/tool/bundle_embedded_schemas.dart`):
+  `SPEC_BUNDLED_JSON_SCHEMAS`, the default of `SpecSchemaResolver::new`
+  (`with_bundled` with an empty map for none). The todo and
+  dependency-change schemas 1.0 to 1.3 keep their lookahead id pattern,
+  which the crate's matcher reports unsupported; 1.4 is checked.
+- `validate_document_with_schemas(model, doc, schemas)` checks the embedded
+  members as phase 11 (`SpecValidationError::line`, `is_warning`), the
+  change-item tokens and the heading change ids: eleven new validation codes,
+  51 in all.
+- The heading change ids of a release (SOM §11.2 `changes`):
+  `SpecDocument::changes` / `set_changes` / `changes_paths`, written as the
+  `changes="…"` heading key and the YAML `changes:` list; new
+  `spec_change_items` (`is_change_item`, `parse_change_item`,
+  `changes_problem`, `is_release_version`).
+- New `spec_release` and `spec_release_checks`: the release document `PRM`
+  read with its Blueprint (`read_spec_release`) and checked
+  (`release_checks`, `release_line_findings`, `RELEASE_CATEGORY_TABLE`,
+  `SpecReleaseFinding`).
+- Release change marks (SOM §11.9.3): the change-item token read with its
+  mark, listed (`release_change`, `change_items`), never decided in a review
+  (`SpecMarkReport::skipped`), validated; `change_mark_text`,
+  `release_clean_text`, `accept_release_changes_text`,
+  `reject_release_changes_text`, `release_change_marks_of`,
+  `remove_annotation_blocks_text`; with a change writer
+  `SpecReviewAnnotations` writes release change marks and decides with it
+  (`accept_all_marks_checked`).
+- New `spec_change_marks`: the release write path (`SpecChangeWriter`,
+  `SpecChangeContext`, `spec_change_mode_of`, `spec_release_of_prm`,
+  `spec_release_view`, `SpecChangeRefusal`, `SpecChangeError`), taken by
+  `SpecEditor`, `derive_fields`, `backfill`, `prefill`, `SpecStripMerge::merge`
+  (their options' `changes`) and `rename_id_in_release`.
+- The conformance runner replays every case of `embedded_cases.json`,
+  `release_check_cases.json`, `release_mark_cases.json` and
+  `change_write_cases.json`, writing `golden/<area>/rust.log`, byte-equal to
+  the Dart reference's `dart.log`.
 
 ## 1.27.0
 

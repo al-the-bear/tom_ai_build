@@ -78,11 +78,11 @@ tag / path-`replace` routes and how to pin.
 | `spec_prefill.go` | `Prefill` — a Phase 3 document started from the Blueprint: the pairs that hold nothing yet copied with their elements' ids, then derived. |
 | `spec_backfill.go` | `Backfill` — the accepted Phase 3 end state carried into the Blueprint as plain values, with one revision entry, every list numbered positionally; refused while a document holds marks or annotation blocks. |
 | `spec_reflection.go` | Value-free enumeration + path resolution (`SpecReflection`, `SpecResolution`, `SpecNodeKind*`). |
-| `spec_document.go` | A sparse in-memory document — values keyed by section path. |
+| `spec_document.go` | A sparse in-memory document — values keyed by section path; the heading change ids of a release (`Changes` / `SetChanges` / `ChangesPaths`, SOM §11.2) and the embedded members (`Embedded` / `SetEmbedded` / `EmbeddedEntry`, `EmbeddedBinding`; SOM §11.3 rule 7) among its stores. `SetContent` answers the refusal of a bound embedded member (`*SpecEmbeddedException`). |
 | `spec_document_assembly.go` | Assembles one document from fragments written in parallel (`AssembleSpecDocuments`, `SpecDocumentAssemble`) — a refusing merge: a place two fragments both write is reported as a `SpecAssemblyOverlap` and yields no document. |
 | `spec_typed_values.go` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided; a typed value holding inline marks reads as its old value (`SomTypedReading`, SOM §11.9.3). |
-| `spec_editor.go` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade. |
-| `spec_validator.go` | Validates a document's values against the model (typed values and references under review read as their old value); `SpecDerivedNumbers` gives the values `countOf`, `productOf` and `rankOf` call for. `ValidateDocument` runs the ten phases of SOM §9, the link checks of `ValidateLinks` as phases 9 and 10, then the review annotations. |
+| `spec_editor.go` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade; an embedded member is written through `SetEmbeddedValue` (checked against its schema, `Schemas`), and with a `SpecChangeWriter` (`Changes`) every value, list item, move (`MoveListItem`) and cleared section is written through the release write path. |
+| `spec_validator.go` | Validates a document's values against the model (typed values and references under review read as their old value); `SpecDerivedNumbers` gives the values `countOf`, `productOf` and `rankOf` call for. `ValidateDocument` / `ValidateDocumentWithSchemas(model, doc, schemas)` run the ten phases of SOM §9, the link checks of `ValidateLinks` as phases 9 and 10, the embedded members as phase 11 (against the bundled schema copies, or the resolver given; `SpecValidationError.Line`, the warning `embeddedComments`, `IsWarning`), the review annotations with the change-item tokens (`changeTokenWithoutMark`, `changeTokenMalformed`, `changeItemInvalid`), then the heading change ids (`changesMalformed`); a document holding release change marks is checked as the release has it so far. |
 | `spec_text_pattern.go` | The portable pattern subset (`SomTextPattern`) — a hand-written leftmost-first backtracker over UTF-16 code units, so match spans agree with every other runtime (Go's RE2-based `regexp` is leftmost-longest and would not). |
 | `spec_query.go` | The lexical/structural query surface (`SpecQueryEngine`, `SpecQuery`, `SpecQueryCursor`) plus the flat tier-1 node projection (`SpecNodeProjection`). |
 | `spec_node_creation.go` | The constrained node-creation gate (`CheckAddNode`, `SpecNodeCreator`) — a document may only grow in ways the model permits. |
@@ -91,14 +91,14 @@ tag / path-`replace` routes and how to pin.
 | `spec_generation_units.go` | The generation-unit register of a document (SOM §11.2): `SpecGenerationUnits` reads each unit (`SpecGenerationUnit`: id, kind, mappings per area, the standard `Emitters` it ships), recognised by `@NoArtifact(generation)` as validation phase 8 recognises it; `SpecStandardEmitters` lists the emitters an emitter may name (phase 8 reports any other as `unitEmitterUnknown`); `SpecDefaultUnits` is the default destination of an area — the extract fills an entry's `Units` from it when no section stores units. |
 | `spec_codespecs_gate.go` | The Phase-4 Stage-A gate (`CodeSpecsGate`) — checks A1–A5 of `codespecs_prompt.md` §4 run as one over model, document, area catalogue (its `gate` tables) and DocSpecs schema; a check that cannot run is reported not run and fails the gate. |
 | `spec_codespecs_records.go` | Reads a Phase-4 run back: `CodeSpecsExtractFromYaml` (the byte-stable inverse of `ToYaml`), the Stage-B gate record `gate.verdicts.yaml` (`CodeSpecsGateRecord` — read, checked, written), and `CodeSpecsExtractSet`, a tree of extracts scoped by its gate record. |
-| `spec_document_yaml.go` | Byte-stable `*.tomspecs.yaml` codec (`SOM §12`). |
+| `spec_document_yaml.go` | Byte-stable `*.tomspecs.yaml` codec (`SOM §12`): an embedded member written as the YAML list or mapping itself, canonically (SOM §12.3 rule 8; `EncodeYamlWithSchemas` / `DecodeYamlWithSchemas` take a `SpecSchemaResolver`), the heading change ids as the list `changes:` after `units`. |
 | `spec_document_markdown.go` | Meta-data-driven Markdown import/export codec (`SOM §11`): the emitter writes the reading view's form tables, record tables, reference lines and section tables with an anchor in every heading, a value no table cell holds as a `Field:` paragraph (SOM §11.2, §11.4, §11.5); with `HeadingDivs` styled-div headings below level six and with `ReadableHeader` a stripped rendition's readable header (SOM §11.1, §11.2); the parser reads them (a form or section table headed `TomSpecField` or `DocSpecsField`, any case; the writer writes `TomSpecField`), styled-div headings and the older `Field:` layout, skips a readable header (`SpecMarkdownResult.ReadableHeader`) and stops at the appendix marker; an import accepting rejections keeps each rejected block as a `rejected` div for review (SOM §11.7); the anchors below a list item and in a `@SameAs` copy are qualified, a `linked` marker follows each markable heading and the generated parts open their sections (SOM §11.2, §11.11, §11.12; fields `LinkedMarkers`, `GeneratedParts`), all removed on parse. |
 | `spec_document_markdown_linked.go` | The rendition's navigation: qualified anchors below a list item and in a `@SameAs` copy (SOM §11.2), the `linked` marker of each link (`Also in`, `Summary of`, `Summarised in`, `Derived from`, `Extracted from`, `Copy of`, `Copied to`) and the summary rows' `Id` links (SOM §11.11). |
 | `spec_document_markdown_generated.go` | The rendition's generated parts (SOM §11.12): the requirement views' tables in `derived` blocks, read back as nothing. |
 | `spec_document_strip.go` | Stripped renditions (SOM §11.10). The strip of one value: `StripNotationText(value, options)` drops, unmarks or moves to the appendix the secondary prose of the named kinds (`provenance`, `trace`, `editorial`, `aside`, `linked`, `derived`, `comments`) and returns a `SpecStripTextResult` — the text, the counts per kind, `MarksDropped`, the appendix entries (`SpecAppendixEntry`) and the pieces it removed (`SpecStripPiece`, UTF-16 offsets); a value with a notation error is refused unchanged. `SpecStripOptionsFromNames` reads the kind names a user gives (`all`, comma-joined lists) and refuses a misuse with `SpecStripUsageError`. The strip of a document: `SpecDocumentStrip{}.Strip` strips every value into a copy with the emptying rule and writes its readable rendition, the readable header (`SpecReadableHeader`, `SpecReadableSource`) and the appendix *Notes* included (`SpecStripResult`); dropping or unmarking `linked` / `derived` leaves the markers / generated parts out. |
 | `spec_document_merge.go` | The merge back of an edited stripped rendition (SOM §11.10). One value: `MergeStrippedValue(original, stripped, edited, pieces)` puts every piece the strip removed back between its unchanged neighbours, places it after an edited run (`SpecStripMergePlaced`) or reports a conflict (`SpecStripMergeConflict`: `crossesBoundary`, `sentenceRemoved`, `stripTextEdited`, `unplaceable`, `notation`, `annotations`) in a `SpecStripValueMerge`. A document: `SpecStripMerge{}.Merge(original, edited, options)` reads the switches from the readable header (or `SpecStripMergeOptions.Options`), merges three ways from a base when the original is stale (`CurrentRevision`, `Base`, `LoadBase`; `GitShowFile` reads a commit's file), refuses structural edits (`SpecStripMergeRefusal`), takes a wrapped paragraph read back on one line as no edit (SOM §11.4 rule 13) and checks the merged document strips back and adds no finding (`SpecStripMergeResult`: `OK`, `ExitCode`, `Report`). |
 | `som_facade.go` | Editing-facade base types (`SomNode`, `SomScalar`, `SomList[T]`) for the generated `tom_som_go_v0`. |
-| `spec_review_annotations.go` | Review annotations (SOM §11.9): comments, questions and their answers (team and individual), inline marks, in headlines too under `KSpecHeadlineField` (`SpecReviewAnnotations`: insert, answer, decide, comment on a change, assign comment ids, strip, validate), conflict blocks, change times and attribution. |
+| `spec_review_annotations.go` | Review annotations (SOM §11.9): comments, questions and their answers (team and individual), inline marks, in headlines too under `KSpecHeadlineField` (`SpecReviewAnnotations`: insert, answer, decide, comment on a change, assign comment ids, strip, validate), conflict blocks, change times and attribution. Release change marks (a mark followed by its change-item token `{#CHI-ITEM-3}`, SOM §11.9.3) are read and listed (`ReleaseChange`, `ChangeItems`), never decided in a review (reported as skipped, `SpecMarkSkip`); `AcceptReleaseChangesText`, `RejectReleaseChangesText`, `ReleaseCleanText`, `ReleaseChangeMarksOf`, `RemoveAnnotationBlocksText`, `HasReleaseChangeMarks`. With a `ChangeWriter`, `SetMarked` / `MarkAgainst` write release change marks and `DecideMarks`, `AcceptAllMarksChecked` and `RemoveAllAnnotations` write an accepted proposal as one. A value a bound document refuses is reported (`SpecMarkRefusal`). |
 | `spec_review_merge.go` | Team review (SOM §11.9.8): `MergeReviews` / `MergeMarkdownReviews` merge the returned copies of a round into one document with votes, individual answers and conflict blocks. |
 | `spec_answers.go` | A review round's answers (SOM §11.9.7): `ExtractAnswers` collects the answered questions and comments with their section-id chain and line, `RenderAnswers` writes `answers.md`. |
 | `spec_meta.go` | The metadata tree types (`SomMetaTree`, `SomMetaNode`, …) the YAML codec and the facade navigate by. |
@@ -108,8 +108,21 @@ tag / path-`replace` routes and how to pin.
 | `spec_section_id.go` | List-item section ids: `GenerateListItemSectionID`, `EncodeTwoLetterDate`, `EffectiveListItemSectionID`, `SectionIDPatternPrefix`, `SpecSectionIDCollision`. |
 | `spec_serialization_order.go` | `SpecSerializationOrder` — the model's member order (`OrderKey`, `OrderPaths`, `OrderFormFields`), which every codec writes in. |
 | `docspecs_validator.go` | DocSpecs Markdown documents: the schema-free parse (`DocSpecsDocument`, its sections and `AllSections`), the schema check (`DocSpecsValidator`, with the nine reading-notation rules; `NewDocSpecsValidatorWithTomSpecs(schema, true)`: scanned per form-field value, unknown kinds and classless divs reported; it reads the reading view's form tables (headed `TomSpecField` or `DocSpecsField`, any case), list bodies (`refs`, `records`), section tables and styled-div headings, `docspecs_validator_tables.go`; a stripped rendition's readable header and appendix are skipped; a `format: yaml` section type's `content:` block is checked as embedded YAML, its JSON Schemas found through `NewDocSpecsValidatorWithSchemas(schema, resolver)`) and `DocSpecsReplaceSectionBody`. |
-| `spec_embedded.go` | Embedded YAML sections as DocSpecs checks them (SOM §11.3 rule 7): the `content:` block (`SpecEmbeddedContent`, `SpecEmbeddedContentFromDocSpecs`), the section's one fenced `yaml` block (`FindEmbeddedYamlBlock`), its value with each node's line (`ParseEmbeddedYaml`) and the checks (`CheckEmbeddedYaml`, `CheckEmbeddedValue`) under the seven `embedded…` rules. The SOM embedded API (setEmbedded, the canonical writing) is not ported yet. |
-| `spec_json_schema.go` | The JSON Schemas of embedded sections: `SpecSchemaResolver` (override folders, a base folder, `file:` URIs; this runtime bundles no schema copies) and `SpecJsonSchemaChecker` (the supported keywords, each unsupported one reported; a `pattern` RE2 cannot compile is reported unsupported), `SpecJsonPath`. |
+| `spec_embedded.go`, `spec_embedded_api.go` | Embedded YAML sections (SOM §11.3 rule 7, SOM §12.3 rule 8): the `content:` block (`SpecEmbeddedContent`, `SpecEmbeddedContentFromDocSpecs`) or a member annotated `@ContentType('Embedded', …)` (`SpecEmbeddedContentOfField` / `SpecEmbeddedContentOfMeta`), the section's one fenced `yaml` block (`FindEmbeddedYamlBlock`), its value with each node's line (`ParseEmbeddedYaml`) and the checks (`CheckEmbeddedYaml`, `CheckEmbeddedValue`, `CheckEmbeddedStored`) under the seven `embedded…` rules. The SOM side: `SpecEmbedded` / `SpecSetEmbedded` / `SpecEmbeddedEntry` read, write canonically (`WriteEmbeddedYaml`: keys in the schema's order, `SpecSchemaView`) and address (`DEPCH#DEP-3`, `SpecEmbeddedSectionID`) an embedded member; `SpecEmbeddedBinding` makes every write of a bound document canonical or refused (`SpecEmbeddedException`). |
+| `spec_json_schema.go`, `spec_schema_view.go`, `spec_bundled_schemas.go` | The JSON Schemas of embedded sections: `SpecSchemaResolver` (override folders by `<id>/<version>/<id>.schema.json`, then the bundled copies; a base folder, `file:` URIs; never the network), `SpecJsonSchemaChecker` (the supported keywords, each unsupported one reported; a `pattern` RE2 cannot compile is reported unsupported), `SpecSchemaView` (the property order and the schema of a key or list item the canonical writing reads), `SpecJsonPath`, `SpecJSONEncode`. `spec_bundled_schemas.go` is generated, not edited: `SpecBundledJsonSchemas`, the published `change-report` 1.0 / 1.1 and `dependency-change` and `todo` 1.0 to 1.4 schemas byte for byte, written by `tom_som_conformance/tool/bundle_embedded_schemas.dart` from `tom_binaries/schemas/`. Go's RE2 has no lookahead: the todo and dependency-change schemas 1.0 to 1.3 keep the id pattern `^(?=.*[a-zäñößü])…` and it is reported unsupported here (`embeddedSchemaUnsupported`); 1.4, which the model names and new documents use, writes it without a lookahead and is checked. |
+| `spec_change_items.go` | The change items of a release as the documents name them (SOM §11.2 `changes`): `CHI-ITEM-<n>` or `<version>:CHI-ITEM-<n>` (`IsChangeItem`, `ParseChangeItem`), the release version pattern (`IsReleaseVersion`), and `ChangesProblem` — why a heading's change ids are no list of distinct change items (`changesMalformed`). |
+| `spec_release.go`, `spec_release_checks.go` | The release document `PRM` read with its Solution Blueprint (`tom_specs_model_rules.md` §2.7): `ReadSpecRelease(set)` answers typed views of the release (its taken-in releases, replays and owed replays), its change set (`SpecChangeItem`, `SpecDefectDetail`), providers, dependency changes (the embedded list `DEPCH`, `SpecDependencyChange`), synchronization points, impact set and delivery record. `ReleaseChecks(set, atGate)`: references resolve, categories fit the kind (`ReleaseCategoryTable`, `ReleaseCategoryCondition`), a category C feature is not blocked, every heading change id names an item of the change set or a qualified taken-in item, a category F item at a gate is complete, delivered only when the delivery record's conditions hold; `ReleaseLineFindings` checks versions, bases and the releases in work per line (`SpecReleaseFinding`, `SpecReleaseFindingCode`). |
+| `spec_change_text.go`, `spec_change_marks.go`, `spec_change_mode.go` | The write path of a release in work (SOM §11.9.3 *Release change marks*, SOM §11.2 `changes`): `ChangeMarkText` (`SpecChangeMarkedText`), `SpecChangeContext` (the change items, author and time a write is attributed to), `SpecChangeWriter` (values marked against their round original, structure recorded in the heading change ids, embedded prose marked inside its strings, `Adopt` of a whole operation's result), `SpecChangeModeOf`, `SpecReleaseOfPrm` and `NewSpecChangeWriterForRelease` (whether a release marks its writes), `SpecReleaseView`, `SpecChangeRefusal` (`releasedFolder`, `noActiveChangeItems`, `changeItemInvalid`, `reviewMarkInTheWay`), and `RenameIDInRelease`. |
+| `spec_release_versions.go` | `CompareReleaseVersions` (semantic-version precedence) and `ReleaseVersionBump` (which part of a version rises to another), shared by the release tools. |
+| `spec_version_compare.go`, `spec_diff.go` | The semantic comparison of two versions (`tom_specs_release_cycles.md` §RCY-MRK): `CompareSpecVersions` compares two versions of one document value by value (`SpecVersionComparison`, `SpecVersionChange`, `SpecEmbeddedChange`; list items matched by section id, embedded YAML by key, different model stamps as added / removed), read as a view reads them (`SpecCompareView`, `SpecCompareViewText`, `SpecRoundOriginalText`); `SpecDiffOf` (Dart `specDiff`) diffs two document sets by document path, fragments assembled first (`SpecDiff`, `SpecDiffChange`, `SpecDiffDocument`, `SpecDiffOptions`, `SpecDiffMarks`, `SpecDiffRefusal`), `SpecDiffMarkdown` its report. |
+| `spec_three_way_merge.go` | `MergeThreeWay` — two versions merged against their common base on the review merge engine: list items and sections added, removed and moved (matched by section id), values per paragraph, field or headline, embedded YAML by key, a conflict as an `X-<n>` block (`SpecThreeWayOptions`, `SpecThreeWayResult`, `SpecThreeWayReport`, `SpecThreeWayChange`, `SpecThreeWayConflict`, `SpecThreeWayRename`); `SplitIntoFragments` cuts a merged document back into its fragments. |
+| `spec_round_end.go`, `spec_section_history.go`, `spec_release_report.go` | The end of a review round (`tom_specs_change_report.md`): `RoundEnd` answers a `SpecRoundEnd` — the round's changes with their change items and attribution (`SpecRoundChange`, `SpecRoundSection`), the `change-report/1.0` DocSpecs Markdown with its embedded YAML section, and the documents with their release change marks removed while reviewers' proposals stay (`SpecRemovedMarks`) — or a `SpecRoundEndRefusal`; `BaseToReleaseReport`, `SpecRoundEndRelease`, `SpecSectionChain`, `SpecPlanningWrites`. `ReadSpecChangeReport` and `SectionHistory` give one section's history over the round reports (`SpecSectionHistory`, `SpecSectionHistoryRefusal`); `ReleaseReport` assembles a release's change report (`SpecReleaseReport`). |
+| `spec_take_in.go`, `spec_replay.go` | Work between release lines (`tom_specs_release_cycles.md` §RCY-PAR): `TakeIn` merges a released release of another line into the release in work as release change marks naming qualified items (`1.4.1:CHI-ITEM-2`), records it in `takenIn`, runs the set checks and sets the taken-in paths against the impact set (`SpecTakeInResult`, `SpecTakeInMark`, `SpecTakeInOverlap`, `SpecTakeInRefusal`), `TakeInFlowsForward`; `Replay` (a new patch release replaying a released one's items), `OweReplay` and `OwedReplayStates` (`SpecReplayResult`, `SpecOweReplayResult`, `SpecOwedReplayState`, `SpecReplayRefusal` with `SpecReplayRefusalCode`). |
+| `spec_release_folder.go`, `spec_change_set.go`, `spec_consolidate.go` | `CreateReleaseFolder` — a release folder from its base: documents with their heading change ids stripped and a new `PRM` carrying the open state over (`SpecReleaseFolderRequest`, `SpecReleaseFolder`, `SpecReleaseFolderRefusal`); `ApplyChangeSetOps` — add, take, remove, drop and move on a `PRM`'s change set, all or nothing (`SpecChangeSetOp`, `SpecChangeSetResult`, `SpecChangeSetRefusalCode`); `Consolidate` — what a major's released releases delivered and what not (`SpecConsolidation`, `SpecConsolidationFindingCode`), `ReleaseMinorLine`. |
+| `spec_sync_check.go` | `SyncCheck` — a release's shared sections against a partner's, one `SpecSyncVerdict` per section against the agreed versions (`SpecSyncResult`); `SharedSectionsOf`, `ResolveSharedSection`, `SharedSectionValues`, `SectionExtract`, `AlignExtract`. |
+| `spec_impact_set.go` | `ImpactSet` — a release's impact set from the impact walk and the analyst's verdicts (`ReadSpecImpactVerdicts`, `ReadImpactTestsMap`): written and relied-on sections, areas with their IR documents (`CodeSpecsIrDocument`), tests, code, per change item, and its size measure; `ImpactEvaluationMarkdown`. |
+| `spec_major_baseline.go` | `MajorBaseline` — the history reset of a new major (the baseline entry `BaselineEntryID`, the dropped revision entries; `SpecMajorBaselineRefusalCode`, `SpecBaselineStatus`), `RevisionListPath`, `SpecItemIDOf`, `ReleaseMajorOf`; the clarification merge: `ClarificationWorklist`, `TestMappingsOfBacklinks`, `CheckClarifications` (`SpecClarificationFindingCode`, `SpecClarificationOutcome`). |
+| `spec_release_views.go`, `spec_defect_tools.go` | What the documents say for a release: `ReleaseViewFeatures`, `ReleaseView` (items of undelivered features marked or omitted, `SpecReleaseViewLater`, `SpecReleaseViewState`; the result type `SpecReleaseViewResult`, Dart `SpecReleaseView`), `ReleaseNotes`, `SpecTraceOf` (Dart `specTrace`; `SpecTrace`, `SpecTraceState`); `SpecCriteria` lists every criterion and example (`SpecCriterion`, `CriterionLists`). |
 | `spec_schema_validation.go` | `ValidateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
 | `yaml.go` | The YAML reader the codec uses (`YamlParse`, `YamlParseMap`) and the insertion-ordered `YamlMap` the review pass is read into. |
 | `yaml_full.go` | The full YAML 1.2 reader of embedded sections (`ParseYamlNode`): flow collections, anchors and aliases, quoted and block scalars, each `YamlNode` with its place in the text. |
@@ -222,6 +235,78 @@ guard and the `ROUTE-TOTAL` error cases), the stripped renditions
 (`strip_cases.json`) and the merge back of an edited one
 (`strip_merge_cases.json`).
 
+It also replays every case of `embedded_cases.json`
+(`tests/conformance_embedded_test.go`), of `release_check_cases.json`
+(`tests/conformance_release_test.go`, `TestConformanceRelease`) and of
+`release_mark_cases.json` and `change_write_cases.json`
+(`tests/conformance_change_marks_test.go`,
+`TestConformanceReleaseChangeMarks`), each writing its outcome log and
+checking it byte for byte against
+`tom_som_conformance/golden/<area>/go.log` (`embedded`, `release`,
+`release_marks`, `change_write`; `UPDATE_EMBEDDED=1`, `UPDATE_RELEASE=1`,
+`UPDATE_CHANGE_MARKS=1` rewrite them) and against `dart.log`.
+
+The release tools have one runner each, `tests/conformance_<table>_test.go`
+(`TestConformance<Table>`), replaying `<table>_cases.json` and writing
+`golden/<table>/go.log` for the tables `diff`, `three_way_merge`,
+`round_end`, `section_history`, `take_in`, `release_folder`, `impact_set`,
+`release_report`, `change_set`, `replay`, `sync_check`, `consolidate`,
+`major_baseline`, `clarification`, `release_views` and `defect_criteria`
+(`UPDATE_<TABLE>=1`, e.g. `UPDATE_THREE_WAY_MERGE=1`, or `UPDATE_CORPUS=1`
+rewrites them).
+
+### Writing in a release
+
+Once a release is in work, every change a writer makes to its documents is a
+release change mark naming the change items it serves (SOM §11.9.3, *Release
+change marks*), and the section the changed value belongs to — not its
+parents — collects the items in its heading change ids (SOM §11.2
+`changes`). `SpecChangeWriter` is the one write path:
+
+```go
+release, _ := som.SpecReleaseOfPrm(model, prm)
+context := &som.SpecChangeContext{ChangeItems: []string{"CHI-ITEM-3"}, Author: "agent_spec_author"}
+writer, err := som.NewSpecChangeWriterForRelease(doc, release, context, false, model, nil)
+if err == nil && writer != nil { // nil: the release writes plain
+	writer.SetContent("SBP/SCOPE", "Sessions expire after 15 minutes.")
+	// Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author …}{#CHI-ITEM-3} minutes.
+}
+```
+
+- **When it marks** (`SpecChangeModeOf`): a release `inWork`, its kind not
+  `initial`, with a change set. The initial development, a planned release
+  and one without a change set write plain (no writer); a `released` or
+  `withdrawn` one refuses every write (`releasedFolder`) unless
+  `allowReleased`. A context without items is refused
+  (`noActiveChangeItems`), an item of neither form too (`changeItemInvalid`).
+- **A value** (`SetValue`, `SetContent`, `SetFormField`, `SetHeadline`) is
+  marked against its round original with `ChangeMarkText`: a second edit of a
+  passage updates its mark, never nests one; a mark overlapping an earlier
+  item's names both; an unchanged mark keeps its tokens. A reviewer's
+  proposal (a mark without a token) stays a mark of its own; a write that
+  would change the passage it holds is refused (`reviewMarkInTheWay`).
+- **Structure**: a new list item gets the items in its own heading's change
+  ids and its values are written plain; a removed one puts them on its
+  list's heading; a moved or renamed item keeps its ids and gets the items;
+  `ClearSection` marks every value deleted (all or nothing).
+- **Embedded values** (`SetEmbedded`): the prose fields of an entry — a
+  string whose schema declares `contentMediaType: text/markdown` — are
+  marked inside the string; every other changed key is recorded only through
+  the heading change ids of the embedded section; a new entry is plain.
+- **Whole operations** run plain on the release's view of a document
+  (`SpecReleaseView`: its release change marks accepted) and hand the result
+  to `Adopt`, which writes it as release change marks (all or nothing).
+  `DeriveFields`, `Backfill`, `Prefill`, `SpecStripMerge{}.Merge` (their
+  options' `Changes`) and `RenameIDInRelease` do this; `SpecEditor` and
+  `SpecReviewAnnotations` take the writer itself.
+
+A release change mark is never decided in a review (accept all and reject all
+report it as skipped, `changeMark`; an explicit decision is refused). With a
+change writer, `DecideMarks`, `AcceptAllMarksChecked` and
+`RemoveAllAnnotations` write an accepted proposal as a release change mark;
+`RemoveAllAnnotations` keeps the release change marks and refuses a conflict
+block.
+
 ## Architecture
 
 ```text
@@ -305,6 +390,6 @@ guard and the `ROUTE-TOTAL` error cases), the stripped renditions
 
 ## Status
 
-Version **1.13.9**, tracking the TomSpecs model version. Requires Go ≥ 1.21.
-Covered by 31 test files; the conformance runner reports
-**OK: 2714 checks passed** and `testkit :test` is green.
+Version **1.31.1**, tracking the TomSpecs model version. Requires Go ≥ 1.21.
+`testkit :test` runs its suites and the conformance runner against the shared
+corpus; the counts are in its output, not here.

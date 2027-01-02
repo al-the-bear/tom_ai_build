@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- The SOM runtime's bridges regenerated on tom_som_dart_runtime 1.43.0
+  (`alignExtract`, the interface extract placed back by its section id;
+  tom_specs checksplit14).
+
 ## 0.1.2
 
 - The SOM runtime's bridges regenerated on tom_som_dart_runtime 1.40.0 (its

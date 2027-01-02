@@ -49,7 +49,11 @@ golden byte-for-byte and matches every behavioural case:
     and release change marks (``release_mark_cases.json``,
     ``change_write_cases.json``): the runners ``tests/embedded_case_runner.py``,
     ``tests/release_case_runner.py`` and ``tests/change_mark_case_runner.py``,
-    each writing ``golden/<area>/python.log`` byte-equal to ``dart.log``.
+    each writing ``golden/<area>/python.log`` byte-equal to ``dart.log``;
+  * the document-level release tools (``tom_specs_release_cycles.md``), one
+    runner each, ``tests/<table>_case_runner.py`` over
+    ``<table>_cases.json``: release_folder, round_end, section_history, diff, impact_set, release_report, change_set, three_way_merge, take_in, replay, sync_check, consolidate, major_baseline, clarification, release_views, defect_criteria —
+    each log ``golden/<table>/python.log`` byte-equal to ``dart.log``.
 
 Run with: ``python3 tests/conformance_runner.py``. Exit code 0 == all green.
 """
@@ -71,9 +75,29 @@ _CORPUS = os.path.normpath(
 sys.path.insert(0, _PKG_ROOT)
 sys.path.insert(0, _HERE)
 
-from change_mark_case_runner import run_change_marks_tier  # noqa: E402
+from change_mark_case_runner import (  # noqa: E402
+    apply_case_edits as _apply_case_edits,
+    run_change_marks_tier,
+    strip_case_options as _strip_case_options,
+)
 from embedded_case_runner import run_embedded_tier  # noqa: E402
 from release_case_runner import run_release_tier  # noqa: E402
+from release_folder_case_runner import run_release_folder_tier  # noqa: E402
+from round_end_case_runner import run_round_end_tier  # noqa: E402
+from section_history_case_runner import run_section_history_tier  # noqa: E402
+from diff_case_runner import run_diff_tier  # noqa: E402
+from impact_set_case_runner import run_impact_set_tier  # noqa: E402
+from release_report_case_runner import run_release_report_tier  # noqa: E402
+from change_set_case_runner import run_change_set_tier  # noqa: E402
+from three_way_merge_case_runner import run_three_way_merge_tier  # noqa: E402
+from take_in_case_runner import run_take_in_tier  # noqa: E402
+from replay_case_runner import run_replay_tier  # noqa: E402
+from sync_check_case_runner import run_sync_check_tier  # noqa: E402
+from consolidate_case_runner import run_consolidate_tier  # noqa: E402
+from major_baseline_case_runner import run_major_baseline_tier  # noqa: E402
+from clarification_case_runner import run_clarification_tier  # noqa: E402
+from release_views_case_runner import run_release_views_tier  # noqa: E402
+from defect_criteria_case_runner import run_defect_criteria_tier  # noqa: E402
 
 from tom_som_runtime import (  # noqa: E402
     SpecDocumentStrip,
@@ -1235,6 +1259,102 @@ def test_release_change_marks() -> None:
     run_change_marks_tier(_check)
 
 
+def test_release_folder() -> None:
+    """The release-tools tier of the release folder (release_folder_cases.json): every case against its
+    ``expect`` and ``golden/release_folder/python.log`` byte-equal to ``dart.log``
+    (``tests/release_folder_case_runner.py``)."""
+    run_release_folder_tier(_check)
+
+def test_round_end() -> None:
+    """The release-tools tier of the round end and its change report (round_end_cases.json): every case against its
+    ``expect`` and ``golden/round_end/python.log`` byte-equal to ``dart.log``
+    (``tests/round_end_case_runner.py``)."""
+    run_round_end_tier(_check)
+
+def test_section_history() -> None:
+    """The release-tools tier of a section's history over round reports (section_history_cases.json): every case against its
+    ``expect`` and ``golden/section_history/python.log`` byte-equal to ``dart.log``
+    (``tests/section_history_case_runner.py``)."""
+    run_section_history_tier(_check)
+
+def test_diff() -> None:
+    """The release-tools tier of the semantic diff (diff_cases.json): every case against its
+    ``expect`` and ``golden/diff/python.log`` byte-equal to ``dart.log``
+    (``tests/diff_case_runner.py``)."""
+    run_diff_tier(_check)
+
+def test_impact_set() -> None:
+    """The release-tools tier of the impact set and its size (impact_set_cases.json): every case against its
+    ``expect`` and ``golden/impact_set/python.log`` byte-equal to ``dart.log``
+    (``tests/impact_set_case_runner.py``)."""
+    run_impact_set_tier(_check)
+
+def test_release_report() -> None:
+    """The release-tools tier of the release's change report (release_report_cases.json): every case against its
+    ``expect`` and ``golden/release_report/python.log`` byte-equal to ``dart.log``
+    (``tests/release_report_case_runner.py``)."""
+    run_release_report_tier(_check)
+
+def test_change_set() -> None:
+    """The release-tools tier of the change set's operations (change_set_cases.json): every case against its
+    ``expect`` and ``golden/change_set/python.log`` byte-equal to ``dart.log``
+    (``tests/change_set_case_runner.py``)."""
+    run_change_set_tier(_check)
+
+def test_three_way_merge() -> None:
+    """The release-tools tier of the three-way merge and its split into fragments (three_way_merge_cases.json): every case against its
+    ``expect`` and ``golden/three_way_merge/python.log`` byte-equal to ``dart.log``
+    (``tests/three_way_merge_case_runner.py``)."""
+    run_three_way_merge_tier(_check)
+
+def test_take_in() -> None:
+    """The release-tools tier of a take-in of another line's release (take_in_cases.json): every case against its
+    ``expect`` and ``golden/take_in/python.log`` byte-equal to ``dart.log``
+    (``tests/take_in_case_runner.py``)."""
+    run_take_in_tier(_check)
+
+def test_replay() -> None:
+    """The release-tools tier of the replay and the owed replays (replay_cases.json): every case against its
+    ``expect`` and ``golden/replay/python.log`` byte-equal to ``dart.log``
+    (``tests/replay_case_runner.py``)."""
+    run_replay_tier(_check)
+
+def test_sync_check() -> None:
+    """The release-tools tier of the cross-product sync check (sync_check_cases.json): every case against its
+    ``expect`` and ``golden/sync_check/python.log`` byte-equal to ``dart.log``
+    (``tests/sync_check_case_runner.py``)."""
+    run_sync_check_tier(_check)
+
+def test_consolidate() -> None:
+    """The release-tools tier of the consolidation of a major (consolidate_cases.json): every case against its
+    ``expect`` and ``golden/consolidate/python.log`` byte-equal to ``dart.log``
+    (``tests/consolidate_case_runner.py``)."""
+    run_consolidate_tier(_check)
+
+def test_major_baseline() -> None:
+    """The release-tools tier of the major baseline (major_baseline_cases.json): every case against its
+    ``expect`` and ``golden/major_baseline/python.log`` byte-equal to ``dart.log``
+    (``tests/major_baseline_case_runner.py``)."""
+    run_major_baseline_tier(_check)
+
+def test_clarification() -> None:
+    """The release-tools tier of the clarification merge (clarification_cases.json): every case against its
+    ``expect`` and ``golden/clarification/python.log`` byte-equal to ``dart.log``
+    (``tests/clarification_case_runner.py``)."""
+    run_clarification_tier(_check)
+
+def test_release_views() -> None:
+    """The release-tools tier of the release views, notes and trace (release_views_cases.json): every case against its
+    ``expect`` and ``golden/release_views/python.log`` byte-equal to ``dart.log``
+    (``tests/release_views_case_runner.py``)."""
+    run_release_views_tier(_check)
+
+def test_defect_criteria() -> None:
+    """The release-tools tier of the defect tools' criteria (defect_criteria_cases.json): every case against its
+    ``expect`` and ``golden/defect_criteria/python.log`` byte-equal to ``dart.log``
+    (``tests/defect_criteria_case_runner.py``)."""
+    run_defect_criteria_tier(_check)
+
 def test_notation() -> None:
     """The reading notation (``notation_cases.json``): each text value scanned
     with :func:`scan_notation` — its elements (UTF-16 ``start``/``end``,
@@ -1274,18 +1394,6 @@ def test_notation() -> None:
             got == case["violations"],
             f"{got} != {case['violations']}",
         )
-
-
-def _strip_case_options(case: dict) -> SpecStripOptions:
-    """A strip case's options, from its name lists and flags; raises
-    :class:`SpecStripUsageError` for a usage error."""
-    return SpecStripOptions.from_names(
-        drop=case.get("drop") or [],
-        unmark=case.get("unmark") or [],
-        appendix=case.get("appendix") or [],
-        appendix_references=case.get("appendixReferences") is True,
-        heading_divs=case.get("headingDivs") is True,
-    )
 
 
 def _strip_unstrip(stripped: str, pieces) -> str:
@@ -1415,22 +1523,6 @@ def test_strip(model: SpecModel) -> None:
             "findings": [f.kind for f in r.findings],
         }
         _check(tag, got == case["expect"], _json_mismatch(got, case["expect"]))
-
-
-def _apply_case_edits(text: str, edits) -> str:
-    """*text* with each ``[find, replace]`` applied to its one occurrence."""
-    out = text
-    for find, replace in edits or []:
-        if find == "":
-            if out != "":
-                raise ValueError("an empty find needs an empty text")
-            out = replace
-            continue
-        at = out.find(find)
-        if at < 0 or out.find(find, at + 1) >= 0:
-            raise ValueError(f'the edit "{find}" does not occur exactly once')
-        out = out[:at] + replace + out[at + len(find):]
-    return out
 
 
 def _state_document(state: dict) -> SpecDocument:
@@ -1928,6 +2020,131 @@ def test_review_merge(model: SpecModel) -> None:
             got == case["expect"],
             _json_mismatch(got, case["expect"]),
         )
+
+
+def _run_review_form_case(model: SpecModel, tree, case: dict) -> dict:
+    """One ``review_form_cases.json`` case, run like Dart's
+    ``_runReviewFormCase``: the ops run once on the document read from the
+    YAML form of ``state`` and once on the document read from its Markdown
+    rendition; ``sameAsMarkdown`` says the two gave the same results and
+    renditions equal byte for byte. A team-round case merges copies built in
+    either form."""
+    root = model.roots[0]
+
+    def state_doc() -> SpecDocument:
+        return _document_from_state(json.loads(json.dumps(case["state"])))
+
+    def yaml_of(d: SpecDocument) -> str:
+        return yaml_encode(d, tree, model_version=_MODEL_VERSION)
+
+    def rendition_of(d: SpecDocument) -> str:
+        return SpecDocumentMarkdown(model, d).export_root(root)
+
+    def from_yaml(d: SpecDocument) -> SpecDocument:
+        return yaml_decode(yaml_of(d), tree).document
+
+    def from_rendition(d: SpecDocument) -> SpecDocument:
+        r = SpecDocument.from_markdown(rendition_of(d), model)
+        if r.rejections:
+            raise RuntimeError("the fixture does not read back from its rendition")
+        return r.document
+
+    def apply(d: SpecDocument, ops: list) -> list:
+        # The edits a reviewer types into a copy, beside the annotation ops.
+        annotation: list = []
+        out: list = []
+
+        def flush() -> None:
+            if not annotation:
+                return
+            api = SpecReviewAnnotations(d, qualifier=None, clock=lambda: _CORPUS_NOW)
+            for op in annotation:
+                try:
+                    out.append(_run_annotation_op(model, tree, d, api, op))
+                except SpecReviewAnnotationError:
+                    out.append({"error": True})
+            annotation.clear()
+
+        for op in ops:
+            if op["op"] == "setContent":
+                flush()
+                d.set_content(op["path"], op["text"])
+                out.append(None)
+            elif op["op"] == "setFormField":
+                flush()
+                d.set_form_field(op["path"], op["field"], op["text"])
+                out.append(None)
+            else:
+                annotation.append(op)
+        flush()
+        return out
+
+    copies = case.get("copies")
+    if copies is None:
+        y = from_yaml(state_doc())
+        m = from_rendition(state_doc())
+        ry = apply(y, case["ops"])
+        rm = apply(m, case["ops"])
+        rendition = rendition_of(from_yaml(y))
+        return {
+            "results": ry,
+            "yaml": yaml_of(y),
+            "rendition": rendition,
+            "sameAsMarkdown": json.dumps(ry) == json.dumps(rm)
+            and rendition == rendition_of(m),
+        }
+
+    options = SpecReviewMergeOptions(
+        team=tuple(SpecReviewMember.from_json(t) for t in case["team"]),
+        date="2026-11-07",
+        author="alice",
+        model=model,
+    )
+
+    def merge(read) -> dict:
+        base = read(state_doc())
+        reviewed = []
+        for x in copies:
+            d = read(state_doc())
+            apply(d, x["ops"])
+            # A returned copy arrives as a file in its own form.
+            reviewed.append(SpecReviewedCopy(
+                member_id=x["memberId"],
+                display_name=x["displayName"],
+                role=x["role"],
+                document=read(d),
+            ))
+        r = merge_reviews(base, reviewed, options)
+        return {
+            "rendition": rendition_of(r.merged),
+            "yaml": yaml_of(r.merged),
+            "report": r.report.to_json(),
+        }
+
+    y = merge(from_yaml)
+    m = merge(from_rendition)
+    return {
+        "yaml": y["yaml"],
+        "rendition": y["rendition"],
+        "report": y["report"],
+        "sameAsMarkdown": y["rendition"] == m["rendition"]
+        and json.dumps(y["report"]) == json.dumps(m["report"]),
+    }
+
+
+def test_review_form(model: SpecModel, tree) -> None:
+    """``review_form_cases.json``: review annotations in the YAML form behave
+    as in the Markdown rendition (SOM §11.9, §12)."""
+    for case in _read_json("review_form_cases.json")["cases"]:
+        name = f"reviewForm[{case['name']}]"
+        try:
+            got = json.loads(json.dumps(_run_review_form_case(model, tree, case)))
+        except Exception as e:  # noqa: BLE001 - a throwing case is a failure
+            _check(name, False, f"threw {e!r}")
+            continue
+        _check(f"{name} sameAsMarkdown", got.get("sameAsMarkdown") is True,
+               "the YAML and Markdown forms differ")
+        _check(name, got == case["expect"], _json_mismatch(got, case["expect"]))
 
 
 def test_inline_marks(model: SpecModel, tree) -> None:
@@ -4284,6 +4501,7 @@ def main() -> int:
     test_annotations(model, tree)
     test_team_annotations(model, tree)
     test_review_merge(model)
+    test_review_form(model, tree)
     test_inline_marks(model, tree)
     test_change_marks(model, tree)
     test_value_markdown(model)
@@ -4312,6 +4530,22 @@ def main() -> int:
     test_rendition_schema_tier()
     test_release()
     test_release_change_marks()
+    test_release_folder()
+    test_round_end()
+    test_section_history()
+    test_diff()
+    test_impact_set()
+    test_release_report()
+    test_change_set()
+    test_three_way_merge()
+    test_take_in()
+    test_replay()
+    test_sync_check()
+    test_consolidate()
+    test_major_baseline()
+    test_clarification()
+    test_release_views()
+    test_defect_criteria()
 
     total = _passed + len(_failed)
     if _failed:

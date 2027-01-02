@@ -1,0 +1,1069 @@
+{
+  "description": "The clarification merge at a major (tom_specs_release_cycles.md §RCY-DEF-MRG): clarificationWorklist lists, per item that holds clarifications (a criterion or example with an origin), its main text, each clarification with the tests mapped to it, and the clarifications that overlap (same item, same when); testMappingsOfBacklinks reads a back-link index as the test mapping; checkClarifications checks the documents after the merge against the worklist as the author edited it: each clarification folded, combined, kept (with a reason) or notFolded, findings clarificationNotFolded and clarificationTestUnmapped. Model and documents: the history reset's (major_baseline.meta.json, major_baseline/); document files are relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/clarification/<language>.log.",
+  "model": "major_baseline.meta.json",
+  "documents": [
+    "major_baseline/major_baseline.sbp.tomspecs.yaml",
+    "major_baseline/major_baseline.prm.tomspecs.yaml"
+  ],
+  "cases": [
+    {
+      "name": "worklist: the items, the clarifications with their tests, the overlaps",
+      "kind": "worklist",
+      "tests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "FACRIT-CRIT-3"
+          ]
+        },
+        {
+          "test": "test/limit_cents_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "changeItem": "CHI-ITEM-4",
+      "edits": [],
+      "expect": {
+        "worklist": {
+          "format": "clarification-worklist",
+          "formatVersion": 1,
+          "changeItem": "CHI-ITEM-4",
+          "items": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "path": "SBP/BRULE-RULE-LST-1",
+              "sectionId": "BRULE-RULE-LIMIT",
+              "headline": "The order limit",
+              "mainText": {
+                "statement": "An order above the limit is refused."
+              },
+              "clarifications": [
+                {
+                  "sectionId": "FACRIT-CRIT-2",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-2",
+                  "kind": "criterion",
+                  "origin": "1.0.1:CHI-ITEM-1",
+                  "fields": {
+                    "origin": "1.0.1:CHI-ITEM-1",
+                    "then": "it is accepted",
+                    "when": "an order of exactly the limit is placed"
+                  },
+                  "tests": [
+                    "test/limit_test.dart"
+                  ],
+                  "decision": "fold",
+                  "reason": ""
+                },
+                {
+                  "sectionId": "FACRIT-CRIT-3",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-3",
+                  "kind": "criterion",
+                  "origin": "1.0.2:CHI-ITEM-1",
+                  "fields": {
+                    "origin": "1.0.2:CHI-ITEM-1",
+                    "then": "no warning is shown",
+                    "when": "an order of exactly the limit is placed"
+                  },
+                  "tests": [
+                    "test/limit_warning_test.dart"
+                  ],
+                  "decision": "fold",
+                  "reason": ""
+                },
+                {
+                  "sectionId": "FAEXM-EXAM-1",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1",
+                  "kind": "example",
+                  "origin": "1.1.1:CHI-ITEM-2",
+                  "fields": {
+                    "expectedOutcome": "refused",
+                    "input": "1000.01 EUR",
+                    "origin": "1.1.1:CHI-ITEM-2"
+                  },
+                  "tests": [
+                    "test/limit_cents_test.dart"
+                  ],
+                  "decision": "fold",
+                  "reason": ""
+                }
+              ],
+              "overlaps": [
+                [
+                  "FACRIT-CRIT-2",
+                  "FACRIT-CRIT-3"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "worklist: no test mapping, no change item",
+      "kind": "worklist",
+      "tests": [],
+      "changeItem": null,
+      "edits": [],
+      "expect": {
+        "worklist": {
+          "format": "clarification-worklist",
+          "formatVersion": 1,
+          "changeItem": null,
+          "items": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "path": "SBP/BRULE-RULE-LST-1",
+              "sectionId": "BRULE-RULE-LIMIT",
+              "headline": "The order limit",
+              "mainText": {
+                "statement": "An order above the limit is refused."
+              },
+              "clarifications": [
+                {
+                  "sectionId": "FACRIT-CRIT-2",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-2",
+                  "kind": "criterion",
+                  "origin": "1.0.1:CHI-ITEM-1",
+                  "fields": {
+                    "origin": "1.0.1:CHI-ITEM-1",
+                    "then": "it is accepted",
+                    "when": "an order of exactly the limit is placed"
+                  },
+                  "tests": [],
+                  "decision": "fold",
+                  "reason": ""
+                },
+                {
+                  "sectionId": "FACRIT-CRIT-3",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-3",
+                  "kind": "criterion",
+                  "origin": "1.0.2:CHI-ITEM-1",
+                  "fields": {
+                    "origin": "1.0.2:CHI-ITEM-1",
+                    "then": "no warning is shown",
+                    "when": "an order of exactly the limit is placed"
+                  },
+                  "tests": [],
+                  "decision": "fold",
+                  "reason": ""
+                },
+                {
+                  "sectionId": "FAEXM-EXAM-1",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1",
+                  "kind": "example",
+                  "origin": "1.1.1:CHI-ITEM-2",
+                  "fields": {
+                    "expectedOutcome": "refused",
+                    "input": "1000.01 EUR",
+                    "origin": "1.1.1:CHI-ITEM-2"
+                  },
+                  "tests": [],
+                  "decision": "fold",
+                  "reason": ""
+                }
+              ],
+              "overlaps": [
+                [
+                  "FACRIT-CRIT-2",
+                  "FACRIT-CRIT-3"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "worklist: the back-link index as the test mapping",
+      "kind": "worklist",
+      "backlinks": {
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/limit.dart",
+            "name": "OrderLimit",
+            "docSpec": [
+              {
+                "token": "FACRIT-CRIT-2",
+                "description": "the limit"
+              }
+            ],
+            "tokens": [
+              "FACRIT-CRIT-2",
+              "BRULE-RULE-LIMIT"
+            ]
+          },
+          {
+            "package": "shop_shared",
+            "file": "lib/limit.dart",
+            "name": "OrderLimitWarning",
+            "tokens": [
+              "FACRIT-CRIT-3"
+            ]
+          },
+          {
+            "package": "shop_shared",
+            "file": "lib/limit.dart",
+            "name": "OrderLimitCents",
+            "docSpec": [
+              {
+                "token": "FAEXM-EXAM-1"
+              }
+            ]
+          },
+          {
+            "package": "x",
+            "file": "y",
+            "name": "Z",
+            "tokens": []
+          }
+        ]
+      },
+      "changeItem": null,
+      "edits": [],
+      "expect": {
+        "tests": [
+          {
+            "test": "shop_shared/lib/limit.dart#OrderLimit",
+            "sections": [
+              "FACRIT-CRIT-2",
+              "BRULE-RULE-LIMIT"
+            ]
+          },
+          {
+            "test": "shop_shared/lib/limit.dart#OrderLimitWarning",
+            "sections": [
+              "FACRIT-CRIT-3"
+            ]
+          },
+          {
+            "test": "shop_shared/lib/limit.dart#OrderLimitCents",
+            "sections": [
+              "FAEXM-EXAM-1"
+            ]
+          }
+        ],
+        "worklist": {
+          "format": "clarification-worklist",
+          "formatVersion": 1,
+          "changeItem": null,
+          "items": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "path": "SBP/BRULE-RULE-LST-1",
+              "sectionId": "BRULE-RULE-LIMIT",
+              "headline": "The order limit",
+              "mainText": {
+                "statement": "An order above the limit is refused."
+              },
+              "clarifications": [
+                {
+                  "sectionId": "FACRIT-CRIT-2",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-2",
+                  "kind": "criterion",
+                  "origin": "1.0.1:CHI-ITEM-1",
+                  "fields": {
+                    "origin": "1.0.1:CHI-ITEM-1",
+                    "then": "it is accepted",
+                    "when": "an order of exactly the limit is placed"
+                  },
+                  "tests": [
+                    "shop_shared/lib/limit.dart#OrderLimit"
+                  ],
+                  "decision": "fold",
+                  "reason": ""
+                },
+                {
+                  "sectionId": "FACRIT-CRIT-3",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-3",
+                  "kind": "criterion",
+                  "origin": "1.0.2:CHI-ITEM-1",
+                  "fields": {
+                    "origin": "1.0.2:CHI-ITEM-1",
+                    "then": "no warning is shown",
+                    "when": "an order of exactly the limit is placed"
+                  },
+                  "tests": [
+                    "shop_shared/lib/limit.dart#OrderLimitWarning"
+                  ],
+                  "decision": "fold",
+                  "reason": ""
+                },
+                {
+                  "sectionId": "FAEXM-EXAM-1",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1",
+                  "kind": "example",
+                  "origin": "1.1.1:CHI-ITEM-2",
+                  "fields": {
+                    "expectedOutcome": "refused",
+                    "input": "1000.01 EUR",
+                    "origin": "1.1.1:CHI-ITEM-2"
+                  },
+                  "tests": [
+                    "shop_shared/lib/limit.dart#OrderLimitCents"
+                  ],
+                  "decision": "fold",
+                  "reason": ""
+                }
+              ],
+              "overlaps": [
+                [
+                  "FACRIT-CRIT-2",
+                  "FACRIT-CRIT-3"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "worklist: a second item, a test mapped by a path below the clarification",
+      "kind": "worklist",
+      "tests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "FACRIT-CRIT-3"
+          ]
+        },
+        {
+          "test": "test/limit_cents_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1"
+          ]
+        },
+        {
+          "test": "test/currency_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-2/examplesAndCriteria/FAEXM-EXAM-LST-1/content"
+          ]
+        }
+      ],
+      "changeItem": null,
+      "edits": [
+        {
+          "op": "addItem",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-2/examplesAndCriteria/FAEXM-EXAM-LST",
+          "sectionId": "FAEXM-EXAM-USD"
+        },
+        {
+          "op": "formField",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-2/examplesAndCriteria/FAEXM-EXAM-LST-1/content",
+          "field": "expectedOutcome",
+          "value": "refused"
+        },
+        {
+          "op": "formField",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-2/examplesAndCriteria/FAEXM-EXAM-LST-1/content",
+          "field": "origin",
+          "value": "1.2.0:CHI-ITEM-3"
+        }
+      ],
+      "expect": {
+        "worklist": {
+          "format": "clarification-worklist",
+          "formatVersion": 1,
+          "changeItem": null,
+          "items": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "path": "SBP/BRULE-RULE-LST-1",
+              "sectionId": "BRULE-RULE-LIMIT",
+              "headline": "The order limit",
+              "mainText": {
+                "statement": "An order above the limit is refused."
+              },
+              "clarifications": [
+                {
+                  "sectionId": "FACRIT-CRIT-2",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-2",
+                  "kind": "criterion",
+                  "origin": "1.0.1:CHI-ITEM-1",
+                  "fields": {
+                    "origin": "1.0.1:CHI-ITEM-1",
+                    "then": "it is accepted",
+                    "when": "an order of exactly the limit is placed"
+                  },
+                  "tests": [
+                    "test/limit_test.dart"
+                  ],
+                  "decision": "fold",
+                  "reason": ""
+                },
+                {
+                  "sectionId": "FACRIT-CRIT-3",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-3",
+                  "kind": "criterion",
+                  "origin": "1.0.2:CHI-ITEM-1",
+                  "fields": {
+                    "origin": "1.0.2:CHI-ITEM-1",
+                    "then": "no warning is shown",
+                    "when": "an order of exactly the limit is placed"
+                  },
+                  "tests": [
+                    "test/limit_warning_test.dart"
+                  ],
+                  "decision": "fold",
+                  "reason": ""
+                },
+                {
+                  "sectionId": "FAEXM-EXAM-1",
+                  "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1",
+                  "kind": "example",
+                  "origin": "1.1.1:CHI-ITEM-2",
+                  "fields": {
+                    "expectedOutcome": "refused",
+                    "input": "1000.01 EUR",
+                    "origin": "1.1.1:CHI-ITEM-2"
+                  },
+                  "tests": [
+                    "test/limit_cents_test.dart"
+                  ],
+                  "decision": "fold",
+                  "reason": ""
+                }
+              ],
+              "overlaps": [
+                [
+                  "FACRIT-CRIT-2",
+                  "FACRIT-CRIT-3"
+                ]
+              ]
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "path": "SBP/BRULE-RULE-LST-2",
+              "sectionId": "BRULE-RULE-CURRENCY",
+              "headline": "The currency",
+              "mainText": {
+                "statement": "Orders are placed in EUR."
+              },
+              "clarifications": [
+                {
+                  "sectionId": "FAEXM-EXAM-USD",
+                  "path": "SBP/BRULE-RULE-LST-2/examplesAndCriteria/FAEXM-EXAM-LST-1",
+                  "kind": "example",
+                  "origin": "1.2.0:CHI-ITEM-3",
+                  "fields": {
+                    "expectedOutcome": "refused",
+                    "origin": "1.2.0:CHI-ITEM-3"
+                  },
+                  "tests": [
+                    "test/currency_test.dart"
+                  ],
+                  "decision": "fold",
+                  "reason": ""
+                }
+              ],
+              "overlaps": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "worklist: a document without clarifications",
+      "kind": "worklist",
+      "tests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "FACRIT-CRIT-3"
+          ]
+        },
+        {
+          "test": "test/limit_cents_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "changeItem": null,
+      "edits": [
+        {
+          "op": "clear",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST"
+        }
+      ],
+      "expect": {
+        "worklist": {
+          "format": "clarification-worklist",
+          "formatVersion": 1,
+          "changeItem": null,
+          "items": []
+        }
+      }
+    },
+    {
+      "name": "check: nothing merged, every clarification not folded",
+      "kind": "check",
+      "tests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "FACRIT-CRIT-3"
+          ]
+        },
+        {
+          "test": "test/limit_cents_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "worklistTests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "FACRIT-CRIT-3"
+          ]
+        },
+        {
+          "test": "test/limit_cents_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "decisions": [],
+      "edits": [],
+      "expect": {
+        "check": {
+          "clarifications": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-2",
+              "outcome": "notFolded"
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-3",
+              "outcome": "notFolded"
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FAEXM-EXAM-1",
+              "outcome": "notFolded"
+            }
+          ],
+          "findings": [
+            {
+              "code": "clarificationNotFolded",
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-2",
+              "test": null,
+              "message": "the main text of BRULE-RULE-LIMIT is not rewritten around FACRIT-CRIT-2; fold it, or list it as kept with a reason"
+            },
+            {
+              "code": "clarificationNotFolded",
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-3",
+              "test": null,
+              "message": "the main text of BRULE-RULE-LIMIT is not rewritten around FACRIT-CRIT-3; fold it, or list it as kept with a reason"
+            },
+            {
+              "code": "clarificationNotFolded",
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FAEXM-EXAM-1",
+              "test": null,
+              "message": "the main text of BRULE-RULE-LIMIT is not rewritten around FAEXM-EXAM-1; fold it, or list it as kept with a reason"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "check: the merge, main text rewritten, two combined, one kept",
+      "kind": "check",
+      "tests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_cents_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "worklistTests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "FACRIT-CRIT-3"
+          ]
+        },
+        {
+          "test": "test/limit_cents_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "sectionId": "FAEXM-EXAM-1",
+          "decision": "kept",
+          "reason": "the example is the boundary the main text names"
+        }
+      ],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "field": "statement",
+          "value": "An order above the limit is refused; an order of exactly the limit is accepted without a warning; the limit is compared to the cent."
+        },
+        {
+          "op": "removeItem",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-3"
+        }
+      ],
+      "expect": {
+        "check": {
+          "clarifications": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-2",
+              "outcome": "folded"
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-3",
+              "outcome": "combined"
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FAEXM-EXAM-1",
+              "outcome": "kept"
+            }
+          ],
+          "findings": []
+        }
+      }
+    },
+    {
+      "name": "check: a test left unmapped, an origin lost, kept without a reason",
+      "kind": "check",
+      "tests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "FACRIT-CRIT-9"
+          ]
+        }
+      ],
+      "worklistTests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "FACRIT-CRIT-3"
+          ]
+        },
+        {
+          "test": "test/limit_cents_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "sectionId": "FAEXM-EXAM-1",
+          "decision": "kept",
+          "reason": ""
+        }
+      ],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "field": "statement",
+          "value": "Rewritten."
+        },
+        {
+          "op": "formField",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-2/content",
+          "field": "origin",
+          "value": ""
+        }
+      ],
+      "expect": {
+        "check": {
+          "clarifications": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-2",
+              "outcome": "notFolded"
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-3",
+              "outcome": "folded"
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FAEXM-EXAM-1",
+              "outcome": "notFolded"
+            }
+          ],
+          "findings": [
+            {
+              "code": "clarificationNotFolded",
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-2",
+              "test": null,
+              "message": "FACRIT-CRIT-2 lost its origin 1.0.1:CHI-ITEM-1 (now none)"
+            },
+            {
+              "code": "clarificationTestUnmapped",
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-3",
+              "test": "test/limit_warning_test.dart",
+              "message": "the test test/limit_warning_test.dart of FACRIT-CRIT-3 is mapped to FACRIT-CRIT-9, none of which the documents hold"
+            },
+            {
+              "code": "clarificationTestUnmapped",
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FAEXM-EXAM-1",
+              "test": "test/limit_cents_test.dart",
+              "message": "the test test/limit_cents_test.dart of FAEXM-EXAM-1 is mapped to nothing any more"
+            },
+            {
+              "code": "clarificationNotFolded",
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FAEXM-EXAM-1",
+              "test": null,
+              "message": "FAEXM-EXAM-1 is listed as kept without a reason"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "check: both overlapping clarifications gone, none kept",
+      "kind": "check",
+      "tests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "BRULE-RULE-LIMIT"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "BRULE-RULE-LIMIT"
+          ]
+        },
+        {
+          "test": "test/limit_cents_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "worklistTests": [
+        {
+          "test": "test/limit_test.dart",
+          "sections": [
+            "FACRIT-CRIT-2"
+          ]
+        },
+        {
+          "test": "test/limit_warning_test.dart",
+          "sections": [
+            "FACRIT-CRIT-3"
+          ]
+        },
+        {
+          "test": "test/limit_cents_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "decisions": [],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "field": "statement",
+          "value": "An order above the limit is refused; an order of exactly the limit is accepted without a warning; the limit is compared to the cent."
+        },
+        {
+          "op": "removeItem",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-3"
+        },
+        {
+          "op": "removeItem",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-2"
+        }
+      ],
+      "expect": {
+        "check": {
+          "clarifications": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-2",
+              "outcome": "notFolded"
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-3",
+              "outcome": "notFolded"
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FAEXM-EXAM-1",
+              "outcome": "folded"
+            }
+          ],
+          "findings": [
+            {
+              "code": "clarificationNotFolded",
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-2",
+              "test": null,
+              "message": "FACRIT-CRIT-2 is gone, and no overlapping clarification it was combined into is kept"
+            },
+            {
+              "code": "clarificationNotFolded",
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-3",
+              "test": null,
+              "message": "FACRIT-CRIT-3 is gone, and no overlapping clarification it was combined into is kept"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "check: the back-link indexes before and after, one citation left stale",
+      "kind": "check",
+      "backlinks": {
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/limit.dart",
+            "name": "OrderLimit",
+            "docSpec": [
+              {
+                "token": "FACRIT-CRIT-2",
+                "description": "the limit"
+              }
+            ],
+            "tokens": [
+              "FACRIT-CRIT-2",
+              "BRULE-RULE-LIMIT"
+            ]
+          },
+          {
+            "package": "shop_shared",
+            "file": "lib/limit.dart",
+            "name": "OrderLimitWarning",
+            "tokens": [
+              "FACRIT-CRIT-3"
+            ]
+          },
+          {
+            "package": "shop_shared",
+            "file": "lib/limit.dart",
+            "name": "OrderLimitCents",
+            "docSpec": [
+              {
+                "token": "FAEXM-EXAM-1"
+              }
+            ]
+          }
+        ]
+      },
+      "worklistBacklinks": {
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/limit.dart",
+            "name": "OrderLimit",
+            "docSpec": [
+              {
+                "token": "FACRIT-CRIT-2",
+                "description": "the limit"
+              }
+            ],
+            "tokens": [
+              "FACRIT-CRIT-2",
+              "BRULE-RULE-LIMIT"
+            ]
+          },
+          {
+            "package": "shop_shared",
+            "file": "lib/limit.dart",
+            "name": "OrderLimitWarning",
+            "tokens": [
+              "FACRIT-CRIT-3"
+            ]
+          },
+          {
+            "package": "shop_shared",
+            "file": "lib/limit.dart",
+            "name": "OrderLimitCents",
+            "docSpec": [
+              {
+                "token": "FAEXM-EXAM-1"
+              }
+            ]
+          },
+          {
+            "package": "x",
+            "file": "y",
+            "name": "Z",
+            "tokens": []
+          }
+        ]
+      },
+      "decisions": [
+        {
+          "sectionId": "FAEXM-EXAM-1",
+          "decision": "kept",
+          "reason": "the example is the boundary the main text names"
+        }
+      ],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "field": "statement",
+          "value": "An order above the limit is refused; an order of exactly the limit is accepted without a warning; the limit is compared to the cent."
+        },
+        {
+          "op": "removeItem",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-3"
+        }
+      ],
+      "expect": {
+        "tests": [
+          {
+            "test": "shop_shared/lib/limit.dart#OrderLimit",
+            "sections": [
+              "FACRIT-CRIT-2",
+              "BRULE-RULE-LIMIT"
+            ]
+          },
+          {
+            "test": "shop_shared/lib/limit.dart#OrderLimitWarning",
+            "sections": [
+              "FACRIT-CRIT-3"
+            ]
+          },
+          {
+            "test": "shop_shared/lib/limit.dart#OrderLimitCents",
+            "sections": [
+              "FAEXM-EXAM-1"
+            ]
+          }
+        ],
+        "check": {
+          "clarifications": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-2",
+              "outcome": "folded"
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-3",
+              "outcome": "combined"
+            },
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FAEXM-EXAM-1",
+              "outcome": "kept"
+            }
+          ],
+          "findings": [
+            {
+              "code": "clarificationTestUnmapped",
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "sectionId": "FACRIT-CRIT-3",
+              "test": "shop_shared/lib/limit.dart#OrderLimitWarning",
+              "message": "the test shop_shared/lib/limit.dart#OrderLimitWarning of FACRIT-CRIT-3 is mapped to FACRIT-CRIT-3, none of which the documents hold"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1023,16 +1023,13 @@ runs do.
 
 [`corpus/embedded_cases.json`](corpus/embedded_cases.json) pins embedded
 sections: a member annotated `@ContentType('Embedded', …)` holding a YAML
-value checked against a JSON Schema (the release document's `DEPCH`). The Dart
-and TypeScript runtimes replay every case. The other seven replay its DocSpecs
-side — the kinds `parse`, `check`, `resolve`, `docspecs` and `docspecsSchema`
-— and skip the rest with a printed reason: the document API's kinds (`SOM
-embedded API: 14_rcy2`) and the cases whose schema only the bundled copies
-hold (`bundled schema copies: 14_rcy2`), until
-`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports them.
+value checked against a JSON Schema (the release document's `DEPCH`). Every
+runtime replays every case, the DocSpecs side — the kinds `parse`, `check`,
+`resolve`, `docspecs` and `docspecsSchema` — and the document API's kinds
+alike, each writing `golden/embedded/<language>.log` byte-identical to
+`dart.log`.
 The parity table of `tom_som_dart_runtime`'s `conformance:` section lists the
-file in one place, so a gate over it requires the Dart and TypeScript runners;
-a mutation of a DocSpecs-side case names the nine with `--runner`.
+file in one place, so a gate over it requires all nine runners.
 
 The shared invalid DocSpecs fixture of the golden harness
 ([`samples/invalid_demo_document.tomspecs.md`](samples/invalid_demo_document.tomspecs.md))
@@ -1107,22 +1104,29 @@ log.
 
 The bundled schemas come from one source:
 [`tool/bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart)
-reads the published files of `tom_binaries/schemas` and writes
-`tom_som_dart_runtime/lib/src/spec_bundled_schemas.g.dart` and
-`tom_som_typescript_runtime/src/spec_bundled_schemas.ts`; a Dart test holds
-each bundled text byte-equal to its published file.
+reads the published files of `tom_binaries/schemas` (`change-report` 1.0 and
+1.1, `dependency-change` and `todo` 1.0 to 1.4) and writes the copies of the
+Dart, TypeScript, JavaScript, Python, Java, C++, C, Go and Rust runtimes
+(`spec_bundled_schemas.g.dart`, `.ts`, `.js`, `.py`, `SpecBundledSchemas.java`,
+`spec_bundled_schemas.cpp`, `spec_bundled_schemas.c`,
+`spec_bundled_schemas.go`, `spec_bundled_schemas.rs`);
+a Dart test holds each bundled text byte-equal to its published file. The
+`todo` and `dependency-change` 1.4 are 1.3 with the todo id pattern written
+without a regex lookahead, which the engines of Go, Rust and C lack; the cases
+`check-todo14-*`, `check-depch-invalid` and `resolve-bundled-*-1.4` check
+them.
 
-##### …and the release checks (`tom_specs_model_rules.md` §2.7) — Dart and TypeScript
+##### …and the release checks (`tom_specs_model_rules.md` §2.7)
 
 [`corpus/release_check_cases.json`](corpus/release_check_cases.json) pins the
 release document `PRM` (`D14ProductReleaseManagement`) read into one model
 with its release's Solution Blueprint (`SpecRelease.read`) and checked with it
 (`releaseChecks`, `releaseLineFindings`), and the heading change ids of a
 release (SOM §11.2 `changes`, SOM §12.3 rule 6, SOM §11.9.5
-`changesMalformed`). It is replayed by the Dart and TypeScript runtimes only,
-until `14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports it to the
-other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
-section lists it beside `embedded_cases.json`.
+`changesMalformed`). All nine runtimes replay it, each writing
+`golden/release/<language>.log` byte-identical to `dart.log`; the parity table
+of `tom_som_dart_runtime`'s `conformance:` section lists it beside
+`embedded_cases.json`.
 
 Its model is [`corpus/release.meta.json`](corpus/release.meta.json): the
 `PRM` with the model's member names, classes and section ids, and a Solution
@@ -1184,7 +1188,7 @@ and the Dart log.
 
 ##### …and the release change marks and their write path (SOM §11.9.3)
 
-Run by the Dart and TypeScript runtimes only.
+Run by all nine runtimes.
 
 Two tables pin the release change marks of SOM §11.9.3 (*Release change
 marks*: an insert, delete or substitute mark followed by a change-item token
@@ -1210,12 +1214,15 @@ path every writer of a release in work goes through:
   `SpecChangeWriter` (values, typed values, headlines, list items added,
   removed, moved and renamed, a section cleared, an embedded member's prose
   fields), `SpecEditor` and `SpecReviewAnnotations` on it, `adopt` (a whole
-  document from a plain operation, renumbered lists included) and `renameId`.
+  document from a plain operation, renumbered lists included), `renameId`
+  and the strip merge (`SpecStripMerge.merge` with `changes`: an edited readable
+  rendition merged back as release change marks, plainly without a context,
+  refused with an invalid change item).
 
-They are not cases of `change_mark_cases.json`, which all nine runtimes
-replay: both are replayed by the Dart and TypeScript runtimes only, until
-`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports them, and
-the parity table of `tom_som_dart_runtime`'s `conformance:` section lists both.
+They are not cases of `change_mark_cases.json`; all nine runtimes replay
+both as well, each writing `golden/release_marks/<language>.log` and
+`golden/change_write/<language>.log` byte-identical to `dart.log`, and the
+parity table of `tom_som_dart_runtime`'s `conformance:` section lists both.
 Their model is [`corpus/change_marks.meta.json`](corpus/change_marks.meta.json)
 (the release fixture's model with a priority enum and an effort int on the
 functional requirement and an embedded task register `SBP/tasks`), their
@@ -1246,6 +1253,7 @@ the document up plainly first (`content`, `formField`, `headline`,
 | | `annotations` | `document`, `edits`, `context`, `ops` (`setMarked`, `markAgainst`) | `outcomes`, `diff` |
 | | `adopt` | `document`, `edits`, `context`, `viewOps`, `renamed` | `refused` (when), `diff` |
 | | `renameId` | `edits` (by document), `context`, `from`, `to` | `changes`, `diffs` |
+| | `stripMerge` | `document`, `edits`, the strip switches (`drop`, `unmark`, `appendix`, as in `strip_merge_cases.json`), `readableEdits` (`[find, replace]` on the readable rendition), `context` or none | `exitCode`, `report`, `diff` |
 
 <!-- markdownlint-restore -->
 
@@ -1288,7 +1296,7 @@ version as base), an empty change set and the open state of the base PRM
 (its providers, its dependency changes not `completed` nor `cancelled`, its
 synchronization points `open` or `differences`, copied with their ids), and
 the refusals. It is replayed by the Dart and TypeScript runtimes only, until
-`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports it to the
+`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the
 other seven; the parity table of `tom_som_dart_runtime`'s `conformance:`
 section lists it.
 
@@ -1350,7 +1358,7 @@ the round start and stand now (their part of the rendition), the change
 report (`change-report/1.0`, or `1.2` when it lists the dependency update's
 planning writes), the documents with every release change mark removed, and
 the refusals. It is replayed by the Dart and TypeScript
-runtimes only, until `14_rcy2_alfj-embedded-sections-prm-checks-change-marks`
+runtimes only, until `14_rcy3_alfj-round-end-section-history-diff-merge`
 ports it to the other seven; the parity table
 of `tom_som_dart_runtime`'s `conformance:` section lists it.
 
@@ -2003,7 +2011,7 @@ cancel, `F` finding). Fields are separated by a tab.
 `tom_som_dart_runtime`) rewrites the model, the documents, the table and the
 Dart log.
 
-##### …and the review notation in the YAML form — Dart and TypeScript
+##### …and the review notation in the YAML form
 
 [`corpus/review_form_cases.json`](corpus/review_form_cases.json) proves that
 review annotations in a document's YAML form behave exactly as in its Markdown
@@ -2036,12 +2044,10 @@ in both forms.
 <!-- markdownlint-restore -->
 
 The Dart reference writes the file (`UPDATE_CORPUS=1 dart test
-test/conformance_test.dart` in `tom_som_dart_runtime`); the Dart and
-TypeScript runtimes replay it, each case to its `expect` with `sameAsMarkdown`
-true. The other seven runtimes have every operation it uses and replay it once
-`14_rcy5_alnr-review-form-cases-other-seven-runtimes` adds their case runners;
-the parity table of `tom_som_dart_runtime`'s `conformance:` section lists it
-until then.
+test/conformance_test.dart` in `tom_som_dart_runtime`); all nine runtimes
+replay it, each case to its `expect` with `sameAsMarkdown` true, and the
+parity table of `tom_som_dart_runtime`'s `conformance:` section names all
+nine.
 
 ##### …and the canonical form of a value's Markdown
 
@@ -2111,6 +2117,54 @@ Fields are separated by a tab, text escaped (`\\`, `\n`, `\r`, `\t`).
 `UPDATE_MAJOR_BASELINE=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the model, the documents, the table and the
 Dart log.
+
+##### …and the clarification merge at a major — Dart and TypeScript
+
+[`corpus/clarification_cases.json`](corpus/clarification_cases.json) pins the
+clarification merge that follows the history reset
+(`tom_specs_release_cycles.md` §RCY-DEF-MRG). `clarificationWorklist` lists,
+per item that holds clarifications (a criterion or example with an `origin`),
+its main text, each clarification with the tests mapped to it, and the
+clarifications that overlap (same item, same `when`); `testMappingsOfBacklinks`
+reads a back-link index (`codespecs-backlinks`) as the test mapping;
+`checkClarifications` checks the documents after the merge against the
+worklist as the author edited it: each clarification `folded`, `combined`,
+`kept` (with a reason) or `notFolded`, with the findings
+`clarificationNotFolded` and `clarificationTestUnmapped`. The tier reuses the
+history reset's model and documents (`corpus/major_baseline.meta.json`,
+`corpus/major_baseline/`). Its cases: the worklist with tests and a change
+item, without either, from a back-link index, with a second item and a test
+mapped by a path below the clarification, and of a document without
+clarifications; the check with nothing merged, with the merge done (folded,
+combined, kept), with a test left unmapped, an origin lost and a clarification
+kept without a reason, with both overlapping clarifications gone, and with
+back-link indexes before and after the merge. It is replayed by the Dart and
+TypeScript runtimes only, until
+`14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
+seven; the parity table of `tom_som_dart_runtime`'s `conformance:` section
+lists it.
+
+<!-- markdownlint-capture -->
+<!-- markdownlint-disable MD013 -->
+
+| Inputs | `expect` |
+| --- | --- |
+| `kind` (`worklist` or `check`), `tests` or `backlinks`; a worklist: `changeItem`, `edits` to the documents; a check: `worklistTests` or `worklistBacklinks`, `decisions` written into the worklist, `edits` (the merge) | `tests` (the mapping a back-link index gave) and `worklist` (`SpecClarificationWorklist.toJson`) or `check` (`SpecClarificationCheck.toJson`: `clarifications` with their outcomes, `findings`) |
+
+<!-- markdownlint-restore -->
+
+Both runners write one log —
+[`golden/clarification/dart.log`](golden/clarification/dart.log) and
+`golden/clarification/typescript.log`, committed — which must be
+byte-identical: a header, `FORMAT 1`, then per case a `CASE` line, a `TEST`
+line per mapping a back-link index gave, and for a worklist a `WORKLIST` line,
+per item an `ITEM` line with a `CLARIFICATION` line per clarification and an
+`OVERLAP` line per group, for a check an `OUTCOME` line per clarification and
+a `FINDING` line per finding. Fields are separated by a tab, text escaped
+(`\\`, `\n`, `\r`, `\t`).
+
+`UPDATE_CLARIFICATION=1 dart test test/conformance_test.dart` (in
+`tom_som_dart_runtime`) rewrites the table and the Dart log.
 
 ##### …and release views and traces — Dart and TypeScript
 
@@ -2506,7 +2560,7 @@ tom_som_conformance/
 | [`samples/`](samples/) | The shared specification samples: the Meridian pair (`meridian_order_management.tomspecs.yaml` + `.md`, authored through the Dart typed facade and loaded by every language's golden generator), the hand-authored UAM access-hub sample, the generated full-model exercise sample, and the deliberately invalid companion fixture. Together the `*.tomspecs.yaml` samples instantiate the **full** SBP-reachable model (the coverage manifest is empty); only the Meridian pair feeds the golden harness. See [`samples/README.md`](samples/README.md). |
 | [`samples/meridian_codespecs/`](samples/meridian_codespecs/) | The Phase-4 CodeSpecs trio authored from the Meridian sample's extracts — `meridian_codespec_shared` / `_client` / `_server`, the three-project split. Skeletal `Cs*`-annotated Dart depending only on [`tom_code_specs`](../tom_code_specs/), kept as a worked reference for what Phase 4 produces; outside the golden harness and outside the coverage gate, which read `*.tomspecs.yaml` only. |
 | [`corpus/`](corpus/) | Language-agnostic case tables plus their expected outputs, consumed by each runtime's conformance runner. **Every tier has a `##### …and so does the <tier>` subsection above, and each one names its own tables** — the tiers are not listed here, because a list in two places is a list that goes stale in one of them (it did: the scripting tier and the version check were both added without this row noticing). What keeps the tables *complete* is the enum-coverage guard — see "Corpus completeness" above before adding a check to any runtime. |
-| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by the golden family (`testkit :test --family golden` in `tom_som_dart_v0`). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/`, `golden/change_write/`, `golden/release_folder/`, `golden/round_end/`, `golden/section_history/`, `golden/diff/`, `golden/impact_set/`, `golden/release_report/`, `golden/change_set/`, `golden/three_way_merge/`, `golden/take_in/`, `golden/replay/`, `golden/sync_check/`, `golden/consolidate/`, `golden/major_baseline/`, `golden/release_views/` and `golden/defect_criteria/`: the embedded-sections, release-checks, release-change-marks, release write-path, release-folder, round-end, section-history, semantic-diff, impact-set, release-report, change-set, three-way-merge, take-in, replay, cross-product-check, consolidation, history-reset, release-views and defect-criteria logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
+| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by the golden family (`testkit :test --family golden` in `tom_som_dart_v0`). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/`, `golden/change_write/`, `golden/release_folder/`, `golden/round_end/`, `golden/section_history/`, `golden/diff/`, `golden/impact_set/`, `golden/release_report/`, `golden/change_set/`, `golden/three_way_merge/`, `golden/take_in/`, `golden/replay/`, `golden/sync_check/`, `golden/consolidate/`, `golden/major_baseline/`, `golden/clarification/`, `golden/release_views/` and `golden/defect_criteria/`: the embedded-sections, release-checks, release-change-marks, release write-path, release-folder, round-end, section-history, semantic-diff, impact-set, release-report, change-set, three-way-merge, take-in, replay, cross-product-check, consolidation, history-reset, clarification-merge, release-views and defect-criteria logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
 | [`generated-doc/`](generated-doc/) | Generator output, kept out of the hand-written tree so a stray ad-hoc run cannot leave a stale copy among authored files. One type so far: `codespecs_extracts/`, the 27 per-area Phase-4 extracts emitted by `spec_codespecs_extract` over the Meridian sample, as `.extract.yaml` (the artifact of record) / `.extract.md` (the rendered view) pairs plus `gate.verdicts.yaml`. |
 | [`tool/`](tool/) | The programs the sections and rules of the SOM packages run (none of them is run by hand): the `sample_coverage` gate — [`check_sample_coverage.dart`](tool/check_sample_coverage.dart) with its committed remaining set [`sample_coverage_manifest.yaml`](tool/sample_coverage_manifest.yaml) (now empty — see "The parity claim's bound"), the rule `som.sample-coverage`; the exercise-sample generator [`build_exercise_sample.dart`](tool/build_exercise_sample.dart), the `exercise-sample` step of `tom_som_dart_v0`'s `regenerate:`; the corpus-copies gate [`check_corpus_copies.dart`](tool/check_corpus_copies.dart), the rule `som.corpus-copies`; the bundled schemas of the embedded sections — [`bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart), the `embedded-schemas` step of `tom_som_dart_runtime`'s `regenerate:`. The golden harness is the `golden:` section of `tom_som_dart_v0`, the parity gate `testkit :parity` in `tom_som_dart_runtime`, the `sample_decode` and `sample_validate` gates programs of `tom_som_dart_v0`. |
 

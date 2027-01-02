@@ -87,11 +87,11 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_backfill.cpp` | `backfill` — the accepted Phase 3 end state carried into the Blueprint as plain values, with a revision entry, every list numbered positionally; what it leaves is listed with the reason (`SpecBackfillError` for a set holding marks or without a Blueprint). |
 | `spec_prefill.cpp` | `prefill` — a Phase 3 document started from the Blueprint: the pairs that hold nothing yet filled once, then derived (`SpecPrefillError`). |
 | `spec_reflection.cpp` | Value-free enumeration + path resolution (`SpecReflection`, `SpecResolution`, node-kind constants). |
-| `spec_document.cpp` | A sparse in-memory document — values keyed by section path. |
+| `spec_document.cpp` | A sparse in-memory document — values keyed by section path; the heading change ids of a release (`changes` / `setChanges` / `changesPaths`, SOM §11.2) and the embedded members (`embedded` / `setEmbedded` / `embeddedEntry`, `embeddedBinding()`; SOM §11.3 rule 7) among its stores. |
 | `spec_document_assembly.cpp` | Assembling one document from fragments written in parallel (`SpecDocument::assemble`, `assembleSpecDocuments`) — a refusing merge of the plain-data stores: any place two fragments both write is a `SpecAssemblyOverlap`, and an assembly with an overlap yields no document. |
 | `spec_typed_values.cpp` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided; a value holding inline marks reads as its old value (`somTypedReading`). |
-| `spec_editor.cpp` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade. |
-| `spec_validator.cpp` | Validates a document's values against the model; a typed value or reference holding inline marks is read as its old value (SOM §11.9.3), a `countOf` target as a `SpecPlaceFilter`. `specDerivedNumbers` gives the value every `countOf`, `productOf` and `rankOf` field calls for. `validateDocument` runs the ten phases of SOM §9, the link checks of `validateLinks` as phases 9 and 10, then the review annotations. |
+| `spec_editor.cpp` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade; an embedded member is written through `setEmbeddedValue` (checked against its schema, `setSchemas`), and with a `SpecChangeWriter` (`setChanges`) every value, list item, move (`moveListItem`) and cleared section is written through the release write path. |
+| `spec_validator.cpp` | Validates a document's values against the model; a typed value or reference holding inline marks is read as its old value (SOM §11.9.3), a `countOf` target as a `SpecPlaceFilter`. `specDerivedNumbers` gives the value every `countOf`, `productOf` and `rankOf` field calls for. `validateDocument(model, doc, schemas)` runs the ten phases of SOM §9, the link checks of `validateLinks` as phases 9 and 10, the embedded members as phase 11 (against the bundled schema copies, or the resolver given; `SpecValidationError::line`, the warning `embeddedComments`), the review annotations with the change-item tokens (`changeTokenWithoutMark`, `changeTokenMalformed`, `changeItemInvalid`), then the heading change ids (`changesMalformed`); a document holding release change marks is checked as the release has it so far. |
 | `spec_text_pattern.cpp` | The portable pattern subset (`SomTextPattern`) — a hand-written leftmost-first backtracker over UTF-16 code units, so match spans agree with every other runtime (`std::regex` is a different grammar with locale-sensitive folding). |
 | `spec_query.cpp` | The lexical/structural query surface (`SpecQueryEngine`, `SpecQuery`, `SpecQueryCursor`) plus the flat tier-1 node projection (`SpecNodeProjection`). |
 | `spec_node_creation.cpp` | The constrained node-creation gate (`checkAddNode`, `SpecNodeCreator::add`) — a document may only grow in ways the model permits. |
@@ -102,7 +102,7 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_value_markdown.cpp` | The canonical form of Markdown inside a value (SOM §11.3, *Markdown inside a value*): `specNormalizeValueMarkdown` (compact tables, `*` emphasis, `[ID]` references, lead-ins, `{name}` placeholders, autolinks, blank lines, list nesting; code, quotes, review marks and the codec's divs as written; the Dart regular expressions as UTF-8 scanners), `specValueIsMarkdown` (where it applies) and `specLinkValueReferences` (a rendition's `[ID]` as links). The codec stages, the editor stores and the review tools with a model mark Markdown values in this form. |
 | `spec_codespecs_records.cpp` | Reads Phase-4 output back: `CodeSpecsExtract::fromYaml` (the inverse of `toYaml`), the Stage-B gate record `gate.verdicts.yaml` (`CodeSpecsGateRecord` — read, checked, written byte-stable), and `CodeSpecsExtractSet`, a set of extract files scoped by its gate record. Failures throw `CodeSpecsRecordError`. |
 | `spec_codespecs_gate.cpp` | The Stage-A gate (`CodeSpecsGate`, `codespecs_prompt.md` §4): runs A1 (DocSpecs completeness of the rendered Markdown), A2 (`validateDocument`), A3 (every section routed, then the extraction), A4 (required marker arguments populated, from the catalogue's `gate` tables) and A5 (carriers still in the model) as one, reporting a not-run check as not run. |
-| `spec_document_yaml.cpp` | Byte-stable `*.tomspecs.yaml` codec (`SOM §12`). |
+| `spec_document_yaml.cpp` | Byte-stable `*.tomspecs.yaml` codec (`SOM §12`): an embedded member written as the YAML list or mapping itself, canonically (SOM §12.3 rule 8; `encodeYaml` / `decodeYaml` take a `SpecSchemaResolver`), the heading change ids as the list `changes:` after `units`. |
 | `spec_document_markdown.cpp` | Meta-data-driven Markdown import/export codec (`SOM §11`): the emitter writes the reading view's form, record and section tables, reference lines and heading anchors (SOM §11.4, §11.5), a value no cell holds as a `Field:` paragraph, and with `markdownExportRootWithOptions` styled-div headings below level six and a readable header (SOM §11.1, §11.2), the file stem and document files of links to another document root, and the navigation and generated parts on or off; the parser reads that layout (a form or section table's field column headed `TomSpecField`, which the emitter writes, or `DocSpecsField`, any case), styled-div headings and the older `Field:` lines, removes the `linked` marker and the generated blocks, skips a readable header and stops at the appendix marker; an import accepting rejections keeps each rejected block as a `rejected` div for review (SOM §11.7). |
 | `spec_document_markdown_linked.cpp` | The rendition's navigation, internal to the codec (`src/spec_document_markdown_internal.hpp`): qualified anchors from one anchor walk, the `linked` marker's entries `Also in`, `Summary of`, `Summarised in`, `Derived from`, `Extracted from`, `Copy of`, `Copied to` (SOM §11.11), the summary rows' `Id` links. |
 | `spec_document_markdown_generated.cpp` | The rendition's generated parts, internal to the codec: the requirement views' tables in `derived` blocks (SOM §11.12), and the headings they force out. |
@@ -110,7 +110,7 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `yaml.cpp` | Hand-rolled, dependency-free reader for the constrained docspecs YAML subset. |
 | `som_json.cpp` | Hand-rolled, dependency-free JSON reader/encoder. |
 | `som_util.cpp` | Small numeric/string helpers. |
-| `spec_review_annotations.cpp` | Review annotations (SOM §11.9): comments, questions and their answers (team and individual), inline marks, conflict blocks, change times and attribution (`SpecReviewAnnotations`). |
+| `spec_review_annotations.cpp` | Review annotations (SOM §11.9): comments, questions and their answers (team and individual), inline marks, conflict blocks, change times and attribution (`SpecReviewAnnotations`). Release change marks (a mark followed by its change-item token `{#CHI-ITEM-3}`, SOM §11.9.3) are read and listed (`releaseChange`, `changeItems`), never decided in a review (reported as skipped, `SpecMarkSkip`), and written by `changeMarkText` (`SpecChangeMarkedText`); `acceptReleaseChangesText`, `rejectReleaseChangesText`, `releaseCleanText`, `releaseChangeMarksOf`, `removeAnnotationBlocksText`. With a `changeWriter`, `setMarked` / `markAgainst` write release change marks and `decideMarks`, `acceptAllMarks` and `removeAllAnnotations` write an accepted proposal as one. A value a bound document refuses is reported (`SpecMarkRefusal`). |
 | `spec_review_merge.cpp` | Team review (SOM §11.9.8): `mergeReviews` merges the returned copies of a round into one document (or Markdown file) with votes, individual answers and conflict blocks. |
 | `spec_answers.cpp` | A review round's answers (SOM §11.9.7): `extractAnswers` and `renderAnswers` (`answers.md`). |
 | `spec_meta.cpp` | The metadata tree types (`SomMetaTree`, `SomMetaNode`, …) the YAML codec and the facade navigate by. |
@@ -119,12 +119,15 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_section_id.cpp` | List-item section ids: `specGenerateListItemSectionId`, `specEncodeTwoLetterDate`, `specSectionIdPatternPrefix`. |
 | `spec_serialization_order.cpp` | `SpecSerializationOrder` — the model's member order (`orderKey`, `orderPaths`), which every codec writes in. |
 | `docspecs_validator.cpp` | DocSpecs Markdown documents: the schema-free parse (`DocSpecsDocument`) and the schema check (`DocSpecsValidator`; its `tomSpecs` flag for a TomSpecs rendition), the reading notation's nine rules included; it reads the reading view's form tables (the field column headed `TomSpecField` or `DocSpecsField`, any case), list bodies (`refs`, `records`), section tables and styled-div headings, and the rendition's `linked` marker and generated blocks as no text. A section type with `format: yaml` and a `content:` block is an embedded YAML section, checked by `spec_embedded` under the seven `embedded…` rules (`embeddedComments` a warning, `DocSpecsViolation::isWarning`); the validator takes a `SpecSchemaResolver` for its JSON Schemas. |
-| `spec_embedded.cpp` | Embedded YAML sections, the DocSpecs side (SOM §11.3 rule 7; DocSpecs specification, *Embedded YAML*): the `content:` block (`SpecEmbeddedContent::fromDocSpecs`), the one fenced `yaml` block (`findEmbeddedYamlBlock`), a YAML 1.2 core-schema reader into the JSON data model with each node's line by JSON Pointer and the first comment line (`parseEmbeddedYaml`), and the checks (`checkEmbeddedYaml`, `checkEmbeddedValue`: shape, item key, schema). The SOM document API of embedded members (setEmbedded, canonical writing) is not ported. |
-| `spec_json_schema.cpp` | The JSON Schemas of embedded sections: `SpecSchemaResolver` (override folders by `<id>/<version>/<id>.schema.json`, paths relative to `baseDir`, `file:` URIs, bundled copies passed as a map — this runtime ships none) and `SpecJsonSchemaChecker` (the keywords the bundled schemas use; others reported as unsupported; `missingReference`), `specJsonPath`. |
+| `spec_embedded.cpp`, `spec_embedded_api.cpp` | Embedded YAML sections (SOM §11.3 rule 7, SOM §12.3 rule 8; DocSpecs specification, *Embedded YAML*): the `content:` block (`SpecEmbeddedContent::fromDocSpecs`) or a member annotated `@ContentType('Embedded', …)` (`SpecEmbeddedContent::ofField` / `ofMeta`), the one fenced `yaml` block (`findEmbeddedYamlBlock`), a YAML 1.2 core-schema reader into the JSON data model with each node's line by JSON Pointer and the first comment line (`parseEmbeddedYaml`), and the checks (`checkEmbeddedYaml`, `checkEmbeddedValue`, `checkEmbeddedStored`). The SOM side: `specEmbedded` / `specSetEmbedded` / `specEmbeddedEntry` read, write canonically (`writeEmbeddedYaml`: keys in the schema's order, `SpecSchemaView`) and address (`DEPCH#DEP-3`, `specEmbeddedSectionId`) an embedded member; `SpecEmbeddedBinding` makes every write of a bound document canonical or refused (`SpecEmbeddedException`). |
+| `spec_json_schema.cpp`, `spec_bundled_schemas.cpp` | The JSON Schemas of embedded sections: `SpecSchemaResolver` (override folders by `<id>/<version>/<id>.schema.json`, then the bundled copies; paths relative to `baseDir`, `file:` URIs; never the network), `SpecJsonSchemaChecker` (the keywords the bundled schemas use; others reported as unsupported; `missingReference`), `SpecSchemaView` (the property order and the schema of a key or list item the canonical writing reads), `specJsonPath`. `spec_bundled_schemas.cpp` is generated, not edited: `specBundledJsonSchemas()`, the published `change-report`, `dependency-change` and `todo` schemas byte for byte, written by `tom_som_conformance/tool/bundle_embedded_schemas.dart` from `tom_binaries/schemas/`. |
 | `spec_document_strip.cpp` | Stripped renditions (SOM §11.10): `stripNotationText` drops, unmarks or moves to an appendix the secondary prose of named kinds of one value (`SpecStripOptions::fromNames`), reporting the removed pieces with their offsets (`SpecStripTextResult`, `SpecStripPiece`, `SpecAppendixEntry`); `SpecDocumentStrip::strip` strips a whole document with the emptying rule and writes its readable rendition, the readable header (`SpecReadableHeader`) and the appendix *Notes* included (`SpecStripResult`). |
 | `spec_document_merge.cpp` | The merge back of an edited stripped rendition (SOM §11.10): `mergeStrippedValue` puts one value's removed pieces back into its edited text (placed pieces, conflicts); `SpecStripMerge::merge` merges an edited readable rendition onto its document — the switches from the readable header, a stale original merged three ways from a base (`SpecStripMerge::gitShowFile`), structural edits refused, the result checked (`SpecStripMergeResult`, `exitCode()`). |
 | `spec_notation.cpp` | The reading notation's scanner (DocSpecs Reading Notation RN-1 to RN-13): `scanNotation` returns a value's fenced divs, bracketed spans and citation shapes, nested, with UTF-16 offsets, and its findings (`NotationScan`, `NotationElement`, `NotationFinding`). |
 | `spec_schema_validation.cpp` | `validateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
+| `spec_change_items.cpp` | The change items of a release as the documents name them (SOM §11.2 `changes`): `CHI-ITEM-<n>` or `<version>:CHI-ITEM-<n>` (`isChangeItem`, `parseChangeItem`), the release version pattern (`isReleaseVersion`), and `changesProblem` — why a heading's change ids are no list of distinct change items (`changesMalformed`). |
+| `spec_release.cpp`, `spec_release_checks.cpp` | The release document `PRM` read with its Solution Blueprint (`tom_specs_model_rules.md` §2.7): `SpecRelease::read(set)` answers typed views of the release (its taken-in releases, replays and owed replays), its change set (`SpecChangeItem`, `SpecDefectDetail`), providers, dependency changes (the embedded list `DEPCH`, `SpecDependencyChange`), synchronization points, impact set and delivery record. `releaseChecks(set, atGate)`: references resolve, categories fit the kind (`kReleaseCategoryTable`, `releaseCategoryCondition`), a category C feature is not blocked, every heading change id names an item of the change set or a qualified taken-in item, a category F item at a gate is complete, delivered only when the delivery record's conditions hold; `releaseLineFindings` checks versions, bases and the releases in work per line (`SpecReleaseFinding`, `SpecReleaseFindingCode`). |
+| `spec_change_marks.cpp` | The write path of a release in work (SOM §11.9.3 *Release change marks*, SOM §11.2 `changes`): `SpecChangeContext` (the change items, author and time a write is attributed to), `SpecChangeWriter` (values marked against their round original, structure recorded in the heading change ids, embedded prose marked inside its strings, `adopt` of a whole operation's result), `specChangeMode` and `specReleaseOfPrm` (whether a release marks its writes), `specReleaseView`, `SpecChangeRefusal` (`releasedFolder`, `noActiveChangeItems`, `changeItemInvalid`, `reviewMarkInTheWay`), and `renameId` with a context. |
 
 ## Quick start
 
@@ -227,6 +230,68 @@ the fixture model `corpus/links.meta.json` and, for the cases naming it, the rea
 `tests/spec_document_markdown_generated_test.cpp` hold the C++ surface around
 the rendition.
 
+The harness also replays every case of `embedded_cases.json`
+(`tests/conformance_embedded.hpp`), of `release_check_cases.json`
+(`tests/conformance_release.hpp`) and of `release_mark_cases.json` and
+`change_write_cases.json` (`tests/conformance_change_marks.hpp`), each writing
+its outcome log and checking it byte for byte against
+`tom_som_conformance/golden/<area>/cpp.log` (`embedded`, `release`,
+`release_marks`, `change_write`; `UPDATE_EMBEDDED=1`, `UPDATE_RELEASE=1`,
+`UPDATE_CHANGE_MARKS=1` rewrite them) and against `dart.log`.
+`tests/spec_change_items_test.cpp` holds the C++ surface around them.
+
+### Writing in a release
+
+Once a release is in work, every change a writer makes to its documents is a
+release change mark naming the change items it serves (SOM §11.9.3, *Release
+change marks*), and the section the changed value belongs to — not its
+parents — collects the items in its heading change ids (SOM §11.2
+`changes`). `SpecChangeWriter` is the one write path:
+
+```cpp
+std::optional<som::SpecRelease> release = som::specReleaseOfPrm(model, prm);
+som::SpecChangeContext context{{"CHI-ITEM-3"}, "agent_spec_author", std::nullopt};
+std::optional<som::SpecChangeWriter> writer = som::SpecChangeWriter::forRelease(
+    doc, release ? &*release : nullptr, context, false, &model);
+if (writer) { // nullopt: the release writes plain
+  writer->setContent("SBP/SCOPE", "Sessions expire after 15 minutes.");
+  // Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author …}{#CHI-ITEM-3} minutes.
+}
+```
+
+- **When it marks** (`specChangeMode`): a release `inWork`, its kind not
+  `initial`, with a change set. The initial development, a planned release
+  and one without a change set write plain (`forRelease` answers nullopt); a
+  `released` or `withdrawn` one refuses every write (`releasedFolder`) unless
+  `allowReleased`. A context without items is refused
+  (`noActiveChangeItems`), an item of neither form too (`changeItemInvalid`).
+- **A value** (`setValue`, `setContent`, `setFormField`, `setHeadline`) is
+  marked against its round original with `changeMarkText`: a second edit of a
+  passage updates its mark, never nests one; a mark overlapping an earlier
+  item's names both; an unchanged mark keeps its tokens. A reviewer's
+  proposal (a mark without a token) stays a mark of its own; a write that
+  would change the passage it holds is refused (`reviewMarkInTheWay`).
+- **Structure**: a new list item gets the items in its own heading's change
+  ids and its values are written plain; a removed one puts them on its
+  list's heading; a moved or renamed item keeps its ids and gets the items;
+  `clearSection` marks every value deleted (all or nothing).
+- **Embedded values** (`setEmbedded`): the prose fields of an entry — a
+  string whose schema declares `contentMediaType: text/markdown` — are
+  marked inside the string; every other changed key is recorded only through
+  the heading change ids of the embedded section; a new entry is plain.
+- **Whole operations** run plain on the release's view of a document
+  (`specReleaseView`: its release change marks accepted) and hand the result
+  to `adopt`, which writes it as release change marks (all or nothing).
+  `deriveFields`, `backfill`, `prefill`, `SpecStripMerge::merge` (their
+  options' `changes`) and `renameId` (a `SpecChangeContext`) do this;
+  `SpecEditor` and `SpecReviewAnnotations` take the writer itself.
+
+A release change mark is never decided in a review (accept all and reject all
+report it as skipped, `changeMark`; an explicit decision is refused). With a
+change writer, `decideMarks`, `acceptAllMarks` and `removeAllAnnotations`
+write an accepted proposal as a release change mark; `removeAllAnnotations`
+keeps the release change marks and refuses a conflict block.
+
 The corpus directory can be overridden:
 
 ```sh
@@ -318,6 +383,7 @@ make test CORPUS=/path/to/corpus
 
 ## Status
 
-Version **1.13.9**, tracking the TomSpecs model version. Requires a C++17
-compiler. Covered by 24 test files; the conformance runner reports
-**OK: 4555 checks passed** and `testkit :test` is green.
+Version **1.31.1**, tracking the TomSpecs model version. Requires a C++17
+compiler.
+`testkit :test` runs its suites and the conformance runner against the shared
+corpus; the counts are in its output, not here.

@@ -145,6 +145,32 @@ static int rx_class_match(const char *cls, size_t cls_len, char c) {
   }
   int found = 0;
   while (i < end) {
+    if (cls[i] == '\\' && i + 1 < end) {
+      /* An escape inside a class: `\d`, `\w`, `\s` and their negations, else
+       * the escaped character itself. */
+      char e = cls[i + 1];
+      char lower = (char)(e | 0x20);
+      int in;
+      if (lower == 'd' || lower == 'w' || lower == 's') {
+        if (lower == 'd') {
+          in = c >= '0' && c <= '9';
+        } else if (lower == 'w') {
+          in = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') ||
+               (c >= 'a' && c <= 'z') || c == '_';
+        } else {
+          in = c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
+               c == '\v';
+        }
+        if (e >= 'A' && e <= 'Z')
+          in = !in;
+      } else {
+        in = c == e;
+      }
+      if (in)
+        found = 1;
+      i += 2;
+      continue;
+    }
     if (i + 2 < end && cls[i + 1] == '-' && cls[i + 2] != ']') {
       char lo = cls[i];
       char hi = cls[i + 2];

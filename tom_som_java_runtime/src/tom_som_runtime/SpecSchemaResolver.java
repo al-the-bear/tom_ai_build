@@ -35,8 +35,11 @@ import java.util.regex.Pattern;
  *
  * A {@code $ref} to another schema resolves through the same lookup.
  *
- * <p><b>Bundled copies.</b> This runtime ships none: {@link #bundled} is empty
- * unless the caller passes a map ({@code $id} → JSON text).
+ * <p><b>Bundled copies.</b> The runtime ships the published schemas of the
+ * release documents ({@link SpecBundledSchemas#SCHEMAS}: the dependency
+ * changes, the todos, the change report, each version), so a document checks
+ * without a workspace; an override folder holding a newer copy of a {@code
+ * $id} wins over the bundled one. A caller may pass its own copies instead.
  */
 public final class SpecSchemaResolver {
   private static final Pattern SCHEME = Pattern.compile("^[A-Za-z][A-Za-z0-9+.\\-]+:");
@@ -50,19 +53,23 @@ public final class SpecSchemaResolver {
    */
   public final String baseDir;
 
-  /** The bundled copies, {@code $id} → JSON text; empty by default. */
+  /** The bundled copies, {@code $id} → JSON text; {@link SpecBundledSchemas#SCHEMAS} by default. */
   public final Map<String, String> bundled;
 
   private final Map<String, SpecResolvedSchema> cache = new HashMap<>();
 
-  /** A resolver of paths relative to the current folder, with no override folder. */
+  /**
+   * A resolver of paths relative to the current folder, with no override
+   * folder and the bundled copies.
+   */
   public SpecSchemaResolver() {
     this(null, null, null);
   }
 
   /**
    * A resolver; {@code overrideDirs} {@code null} is none, {@code bundled}
-   * {@code null} is the (empty) bundled copies of this runtime.
+   * {@code null} is the copies bundled with this runtime ({@link
+   * SpecBundledSchemas#SCHEMAS}); pass an empty map for none.
    */
   public SpecSchemaResolver(List<String> overrideDirs, String baseDir, Map<String, String> bundled) {
     this.overrideDirs =
@@ -70,7 +77,7 @@ public final class SpecSchemaResolver {
             ? Collections.emptyList()
             : Collections.unmodifiableList(new ArrayList<>(overrideDirs));
     this.baseDir = baseDir;
-    this.bundled = bundled == null ? Collections.emptyMap() : bundled;
+    this.bundled = bundled == null ? SpecBundledSchemas.SCHEMAS : bundled;
   }
 
   /**

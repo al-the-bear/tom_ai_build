@@ -196,6 +196,11 @@ pub(crate) fn spec_renumber_lists(
             next.headlines = rename_store(&current.headlines, &map);
             next.code_specs = rename_store(&current.code_specs, &map);
             next.units = rename_store(&current.units, &map);
+            next.changes = current
+                .changes
+                .iter()
+                .map(|(k, v)| (rename(k, &map), v.clone()))
+                .collect();
             next.forms = current
                 .forms
                 .iter()

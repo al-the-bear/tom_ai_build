@@ -11,6 +11,9 @@
 #include <set>
 
 #include "som_util.hpp"
+#include "spec_change_items.hpp"
+#include "spec_change_marks.hpp"
+#include "spec_embedded.hpp"
 #include "spec_generation_units.hpp"
 #include "spec_links_validator.hpp"
 #include "spec_paths.hpp"
@@ -1474,8 +1477,92 @@ std::string specRegistrySectionId(const std::string& target) {
   return registrySectionId(target);
 }
 
+namespace {
+
+/* Whether a value of `doc` (content, form field or headline) holds a release
+ * change mark. */
+bool holdsReleaseChangeMarks(const SpecDocument& doc) {
+  for (const std::string& p : doc.contentPaths()) {
+    if (hasReleaseChangeMarks(doc.content(p)))
+      return true;
+  }
+  for (const std::string& p : doc.formPaths()) {
+    for (const std::string& f : doc.formFieldNames(p)) {
+      if (hasReleaseChangeMarks(doc.formField(p, f)))
+        return true;
+    }
+  }
+  for (const std::string& p : doc.headlinePaths()) {
+    if (hasReleaseChangeMarks(doc.headline(p)))
+      return true;
+  }
+  return false;
+}
+
+/* One `changesMalformed` per section whose heading change ids are not a list
+ * of distinct change items, naming the first problem. */
+std::vector<SpecValidationError> validateChanges(const SpecDocument& doc) {
+  std::vector<SpecValidationError> out;
+  for (const std::string& path : doc.changesPaths()) {
+    std::vector<std::string> items =
+        doc.changes(path).value_or(std::vector<std::string>());
+    std::optional<std::string> problem = changesProblem(items);
+    if (!problem)
+      continue;
+    out.push_back(
+        {path, kSpecValidationCodeChangesMalformed,
+         "heading change ids \"" + joinChanges(items) + "\": " + *problem});
+  }
+  return out;
+}
+
+/* Phase 11: the findings of every filled embedded content leaf of `doc`. */
+std::vector<SpecValidationError>
+validateEmbedded(const SpecModel& model, const SpecReflection& refl,
+                 const SpecDocument& doc, const SpecSchemaResolver* schemas) {
+  std::vector<SpecValidationError> out;
+  std::unique_ptr<SpecSchemaResolver> made;
+  for (const std::string& path : doc.contentPaths()) {
+    std::optional<SpecResolution> res = refl.resolve(path);
+    if (!res || res->kind != kSpecNodeKindContent)
+      continue;
+    std::optional<SpecEmbeddedContent> def =
+        SpecEmbeddedContent::ofField(res->field);
+    if (!def)
+      continue;
+    if (schemas == nullptr) {
+      if (!made)
+        made = std::make_unique<SpecSchemaResolver>();
+      schemas = made.get();
+    }
+    for (const SpecEmbeddedFinding& f :
+         checkEmbeddedStored(doc.content(path), *def, *schemas,
+                             specEmbeddedSectionId(model, doc, path))) {
+      SpecValidationError e{path, f.code, f.message, f.line};
+      out.push_back(std::move(e));
+    }
+  }
+  return out;
+}
+
+} // namespace
+
 std::vector<SpecValidationError> validateDocument(const SpecModel& model,
                                                   const SpecDocument& doc) {
+  return validateDocument(model, doc, nullptr);
+}
+
+std::vector<SpecValidationError>
+validateDocument(const SpecModel& model, const SpecDocument& stored,
+                 const SpecSchemaResolver* schemas) {
+  // A document holding release change marks (SOM §11.9.3) is checked as the
+  // release has it so far (its release view, the marks read accepted); the
+  // embedded members, the review annotations and the heading change ids stay
+  // on the document as stored.
+  std::optional<SpecDocument> view;
+  if (holdsReleaseChangeMarks(stored))
+    view = specReleaseView(stored, model, schemas);
+  const SpecDocument& doc = view ? *view : stored;
   std::vector<SpecValidationError> out;
   SpecReflection refl(model);
 
@@ -1673,6 +1760,14 @@ std::vector<SpecValidationError> validateDocument(const SpecModel& model,
     out.push_back(std::move(e));
   }
 
+  // 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
+  // leaf, in path order, parsed and checked against its schema as DocSpecs
+  // checks it.
+  for (SpecValidationError& e :
+       validateEmbedded(model, refl, stored, schemas)) {
+    out.push_back(std::move(e));
+  }
+
   // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
   // bare id of a registry the document reaches that names no section of it.
   for (SpecValidationError& e : validateProseReferences(refl, doc)) {
@@ -1689,7 +1784,13 @@ std::vector<SpecValidationError> validateDocument(const SpecModel& model,
   // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
   // comment blocks, question blocks and inline marks. Findings, never parse
   // rejections — the rest of the document still validates.
-  for (SpecValidationError& e : validateReviewAnnotations(doc)) {
+  for (SpecValidationError& e : validateReviewAnnotations(stored)) {
+    out.push_back(std::move(e));
+  }
+
+  // And the heading change ids (SOM §11.2 `changes`, SOM §11.9.5
+  // `changesMalformed`), in path order.
+  for (SpecValidationError& e : validateChanges(stored)) {
     out.push_back(std::move(e));
   }
 

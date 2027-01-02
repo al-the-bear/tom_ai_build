@@ -104,6 +104,33 @@ public enum SpecValidationCode {
    * {@code jsonschema}, {@code icu}, {@code asyncapi}, {@code markdown}).
    */
   UNIT_EMITTER_UNKNOWN("unitEmitterUnknown"),
+  /**
+   * A section's heading change ids (SOM §11.2 {@code changes}, the YAML
+   * {@code changes:} key of SOM §12.3) are not a list of change items — an
+   * empty item, an item with a space, an item that is neither
+   * {@code CHI-ITEM-<n>} nor {@code <version>:CHI-ITEM-<n>} — or name one item
+   * twice (SOM §11.9.5). That each names an item of the release is the
+   * {@code PRM}'s check ({@link SpecReleaseChecks#releaseChecks},
+   * {@code prmUnnamedChange}).
+   */
+  CHANGES_MALFORMED("changesMalformed"),
+  /**
+   * A change-item token {@code {#…}} (SOM §11.9.3, a release change mark) with
+   * no insert, delete or substitute mark — and its attribution token — directly
+   * before it (SOM §11.9.5). Only a token naming a change item is read as one:
+   * {@code {#n1}} is the reading notation's id attribute.
+   */
+  CHANGE_TOKEN_WITHOUT_MARK("changeTokenWithoutMark"),
+  /**
+   * A change-item token that does not read as a comma-separated list of items:
+   * empty, an empty item, or a space (SOM §11.9.5).
+   */
+  CHANGE_TOKEN_MALFORMED("changeTokenMalformed"),
+  /**
+   * An item of a change-item token that is neither {@code CHI-ITEM-<n>} nor
+   * {@code <version>:CHI-ITEM-<n>} (SOM §11.9.5).
+   */
+  CHANGE_ITEM_INVALID("changeItemInvalid"),
 
   // The link checks of one document (SpecLinkValidator#validateLinks,
   // tom_specs_model_rules.md §9.7). A stored derived value its sources do not
@@ -177,6 +204,45 @@ public enum SpecValidationCode {
    * is left as it was, for the agent.
    */
   UNMARKABLE("unmarkable"),
+
+  // Embedded content (SOM §11.3 rule 7, phase 11): an embedded member's YAML
+  // parsed and checked against its schema as DocSpecs checks it
+  // (SpecEmbeddedCheck.checkStored). The finding's `line` is the line in the
+  // stored YAML text.
+
+  /**
+   * The member holds no value, or (rendition text kept from a Markdown section)
+   * text that is not one fenced {@code yaml} block.
+   */
+  EMBEDDED_MISSING("embeddedMissing"),
+  /** The YAML does not parse, or a map key is not a string. */
+  EMBEDDED_PARSE("embeddedParse"),
+  /**
+   * One schema error, with its JSON path ({@code $[1].provider: …}); also a top
+   * level that does not fit the member's {@code shape}.
+   */
+  EMBEDDED_SCHEMA("embeddedSchema"),
+  /**
+   * A {@code shape: list} value with an {@code itemKey}: an entry without the
+   * key, or a key value that repeats (reported at the repeat).
+   */
+  EMBEDDED_DUPLICATE_KEY("embeddedDuplicateKey"),
+  /**
+   * The schema the member names is neither a readable path nor a known {@code
+   * $id}, or a schema it {@code $ref}s is not found. The rest still validates.
+   */
+  EMBEDDED_SCHEMA_NOT_FOUND("embeddedSchemaNotFound"),
+  /**
+   * The schema uses a keyword the runtime's checker does not support; the rest
+   * of the schema is still checked.
+   */
+  EMBEDDED_SCHEMA_UNSUPPORTED("embeddedSchemaUnsupported"),
+  /**
+   * A warning, the one of {@link SpecValidator#validateDocument} ({@link
+   * SpecValidationError#isWarning}): the YAML holds comments, which the
+   * canonical writing drops.
+   */
+  EMBEDDED_COMMENTS("embeddedComments"),
   /**
    * A value's prose names a section that does not exist (phase 12): a
    * same-document reference {@code [ID]}, or a bare section id of a registry
@@ -208,5 +274,15 @@ public enum SpecValidationCode {
 
   SpecValidationCode(String value) {
     this.value = value;
+  }
+
+  /** The code whose {@link #value} is {@code value}; {@code null} when none is. */
+  public static SpecValidationCode ofValue(String value) {
+    for (SpecValidationCode c : values()) {
+      if (c.value.equals(value)) {
+        return c;
+      }
+    }
+    return null;
   }
 }

@@ -20,6 +20,7 @@ package somruntime
 // thirty units either side.
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -251,6 +252,11 @@ type SpecStripMergeOptions struct {
 	// FileStem and DocumentFiles are the codec's (SpecDocumentMarkdown).
 	FileStem      string
 	DocumentFiles map[string]string
+	// Changes is a release in work (SOM §11.9.3, *Release change marks*), or
+	// nil: the merged values are written into the document as release change
+	// marks of the context's items (SpecChangeWriter.Adopt), and a merged
+	// value is checked back as the release reads it.
+	Changes *SpecChangeContext
 }
 
 // --- text helpers (UTF-16 code units) --------------------------------------------
@@ -677,7 +683,7 @@ func smergePieceRoles(o []uint16, original string, pieces []SpecStripPiece, remo
 		if m.sep >= 0 {
 			openEnd = m.sep + 2
 		}
-		pair(m.start, openEnd, m.bodyEnd, m.end)
+		pair(m.start, openEnd, m.bodyEnd, m.tokenEnd)
 	}
 	roles := make([]int, len(pieces))
 	for i := range pieces {
@@ -1246,19 +1252,28 @@ func (SpecStripMerge) Merge(original *SpecDocument, edited string, extra SpecStr
 				Message: "list items added, removed, moved or renamed"})
 		}
 	}
-	for _, code := range []string{"codeSpec", "units"} {
-		isCode := code == "codeSpec"
+	for _, code := range []string{"codeSpec", "units", "changes"} {
+		name := code
 		read := func(d *SpecDocument, p string) (string, bool) {
-			if isCode {
+			switch name {
+			case "codeSpec":
 				return d.CodeSpec(p)
+			case "units":
+				return d.Units(p)
 			}
-			return d.Units(p)
+			ids, ok := d.Changes(p)
+			return JoinChanges(ids), ok
 		}
 		all := map[string]bool{}
 		for _, d := range []*SpecDocument{bDoc, eDoc} {
-			paths := d.UnitsPaths()
-			if isCode {
+			var paths []string
+			switch name {
+			case "codeSpec":
 				paths = d.CodeSpecPaths()
+			case "units":
+				paths = d.UnitsPaths()
+			default:
+				paths = d.ChangesPaths()
 			}
 			for _, p := range paths {
 				if inRoot(p) {
@@ -1377,6 +1392,23 @@ func (SpecStripMerge) Merge(original *SpecDocument, edited string, extra SpecStr
 		}
 		m.Value.Write(out, m.Text)
 	}
+	if extra.Changes != nil {
+		marked := smergeCopyDocument(original)
+		writer, err := NewSpecChangeWriter(marked, *extra.Changes, model, nil, nil)
+		if err == nil {
+			err = writer.Adopt(out, original, nil)
+		}
+		if err != nil {
+			code := "changeRefused"
+			var refusal *SpecChangeRefusal
+			if errors.As(err, &refusal) {
+				code = string(refusal.Code)
+			}
+			res.Conflicts = append(res.Conflicts, SpecStripMergeConflict{Code: code, Message: err.Error()})
+			return res, nil
+		}
+		out = marked
+	}
 	changed := map[string]bool{}
 	for _, d := range []*SpecDocument{original, out} {
 		for _, r := range stripValueRefs(d) {
@@ -1393,7 +1425,11 @@ func (SpecStripMerge) Merge(original *SpecDocument, edited string, extra SpecStr
 	for _, m := range res.Merged {
 		back := m.Value.Read(again.Document)
 		want := m.Value.Read(eDoc)
-		if back != want {
+		same := back == want
+		if extra.Changes != nil {
+			same = ReleaseCleanText(back) == ReleaseCleanText(want)
+		}
+		if !same {
 			ref := m.Value
 			res.Conflicts = append(res.Conflicts, SpecStripMergeConflict{Code: "notStrippedBack",
 				Message: "the merged value does not strip back to the edited text", Value: &ref,

@@ -63,8 +63,10 @@ type SpecResolvedSchema struct {
 //
 // A `$ref` to another schema resolves through the same lookup.
 //
-// This runtime bundles no schema copies: Bundled is empty unless the caller
-// passes a map (the Dart reference's default is its generated bundle).
+// The runtime bundles copies of the published schemas the model names
+// (SpecBundledJsonSchemas: the dependency changes, the todo record and the
+// change report); an override folder holding a copy of a `$id` wins over the
+// bundled one.
 type SpecSchemaResolver struct {
 	// OverrideDirs are the folders searched for a `$id` before the bundled
 	// copies, in order.
@@ -79,10 +81,11 @@ type SpecSchemaResolver struct {
 }
 
 // NewSpecSchemaResolver creates a resolver over overrideDirs, baseDir and the
-// bundled copies (nil: none).
+// bundled copies (nil: the copies bundled with the runtime,
+// SpecBundledJsonSchemas; an empty non-nil map: none).
 func NewSpecSchemaResolver(overrideDirs []string, baseDir string, bundled map[string]string) *SpecSchemaResolver {
 	if bundled == nil {
-		bundled = map[string]string{}
+		bundled = SpecBundledJsonSchemas
 	}
 	return &SpecSchemaResolver{
 		OverrideDirs: overrideDirs,
@@ -1061,6 +1064,11 @@ func specJSONEqual(a, b interface{}) bool {
 	}
 	return a == b
 }
+
+// SpecJSONEncode writes v — the JSON data model (*YamlMap, []interface{},
+// strings, numbers, bools, nil) — as JSON in the data model's order, as
+// Dart's jsonEncode writes it: compact, keys in insertion order.
+func SpecJSONEncode(v interface{}) string { return specJSONEncode(v) }
 
 // specJSONEncode writes v as JSON in the data model's order (Dart's
 // jsonEncode: compact, keys in insertion order).

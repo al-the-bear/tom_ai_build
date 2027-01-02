@@ -255,6 +255,7 @@ func TestConformance(t *testing.T) {
 	testAnnotations(c, t, model, tree)
 	testTeamAnnotations(c, t, model, tree)
 	testReviewMerge(c, t, model)
+	testReviewForm(c, t, model, tree)
 	testInlineMarks(c, t, model, tree)
 	testChangeMarks(c, t, model, tree)
 	testAnswers(c, t, model)
@@ -3481,7 +3482,6 @@ const corpusNow = "2026-11-07T14:05+01:00"
 // team renders the results in the extended form team_annotation_cases.json
 // pins (SOM §11.9.8); the older case files pin the form without it.
 func runAnnotationCase(t *testing.T, model *som.SpecModel, tree *som.SomMetaTree, cc annotationCase, team bool) any {
-	form := som.SpecReviewJSONOptions{Team: team}
 	state := cc.State
 	doc := docFromState(&state)
 	qualifier := ""
@@ -3494,9 +3494,19 @@ func runAnnotationCase(t *testing.T, model *som.SpecModel, tree *som.SomMetaTree
 	if cc.Now != nil {
 		now = *cc.Now
 	}
+	results := applyAnnotationOps(t, model, tree, doc, cc.Ops, now, qualifier, team, cc.Name)
+	return toGenericJSON(t, map[string]any{"results": results, "state": doc.ToJSON()})
+}
+
+// applyAnnotationOps runs annotation ops in order on doc (a port of the Dart
+// harness's `_applyAnnotationOps`): the results, an op that fails answering
+// `{error: true}`. caseName names the case in a fatal error.
+func applyAnnotationOps(t *testing.T, model *som.SpecModel, tree *som.SomMetaTree, doc *som.SpecDocument,
+	ops []map[string]any, now, qualifier string, team bool, caseName string) []any {
+	form := som.SpecReviewJSONOptions{Team: team}
 	api := som.NewSpecReviewAnnotationsWithClock(doc, qualifier, func() string { return now })
 	results := []any{}
-	for _, op := range cc.Ops {
+	for _, op := range ops {
 		var result any
 		var err error
 		switch name := opString(op, "op"); name {
@@ -3626,18 +3636,18 @@ func runAnnotationCase(t *testing.T, model *som.SpecModel, tree *som.SomMetaTree
 			}
 			result = map[string]any{"yaml": yamlOK, "markdown": mdOK}
 		default:
-			t.Fatalf("annotations[%s]: unknown op %s", cc.Name, name)
+			t.Fatalf("annotations[%s]: unknown op %s", caseName, name)
 		}
 		if err != nil {
 			var ae *som.SpecReviewAnnotationError
 			if !errors.As(err, &ae) {
-				t.Fatalf("annotations[%s]: unexpected error %v", cc.Name, err)
+				t.Fatalf("annotations[%s]: unexpected error %v", caseName, err)
 			}
 			result = map[string]any{"error": true}
 		}
 		results = append(results, result)
 	}
-	return toGenericJSON(t, map[string]any{"results": results, "state": doc.ToJSON()})
+	return results
 }
 
 // testAnnotations replays annotation_cases.json: listing, counting, id

@@ -38,12 +38,12 @@ public final class SpecRenameChange {
     Map<String, Object> out = new LinkedHashMap<>();
     out.put("document", document);
     out.put("path", path);
-    out.put("kind", kind);
-    out.put("old", oldValue);
-    out.put("new", newValue);
     if (field != null) {
       out.put("field", field);
     }
+    out.put("kind", kind);
+    out.put("old", oldValue);
+    out.put("new", newValue);
     return out;
   }
 }

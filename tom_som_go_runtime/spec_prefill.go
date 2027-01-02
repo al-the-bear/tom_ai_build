@@ -84,6 +84,12 @@ type SpecPrefillOptions struct {
 	// Date (`YYYY-MM-DD`, "" for today) dates the ids of rows the derivation
 	// adds.
 	Date string
+	// Changes is a release in work (SOM §11.9.3, *Release change marks*), or
+	// nil: the run works on the release's view of the set, and what it writes
+	// into an existing document is written as release change marks of the
+	// context's items (SpecChangeWriter.Adopt); a document it creates is
+	// written plain, its root getting the items in its heading change ids.
+	Changes *SpecChangeContext
 }
 
 // Prefill fills the pairs of rootType (a root's type name or section id) that
@@ -99,6 +105,9 @@ type SpecPrefillOptions struct {
 // options.Name (default: the root's type name) and added to the set once it
 // holds a value.
 func Prefill(set *SpecDocumentSet, rootType string, options SpecPrefillOptions) (*SpecPrefillResult, error) {
+	if options.Changes != nil {
+		return prefillInRelease(set, rootType, options)
+	}
 	scope := pairScope(options.Pairs)
 	bpRoot := set.BlueprintRoot
 	bpName, ok := set.NameOf(bpRoot)
@@ -306,4 +315,61 @@ func prefillCopy(c *SpecSetCheck, bp *SpecDocument, side *SpecSetSide, doc *Spec
 		wrote = true
 	}
 	return wrote
+}
+
+// prefillInRelease is Prefill with SpecPrefillOptions.Changes: the run works
+// on the release's view of the set, and what it writes is adopted through the
+// release write path.
+func prefillInRelease(set *SpecDocumentSet, rootType string, options SpecPrefillOptions) (*SpecPrefillResult, error) {
+	views, err := SpecReleaseViewsOf(set)
+	if err != nil {
+		return nil, err
+	}
+	plain := options
+	plain.Changes = nil
+	r, err := Prefill(views.Views, rootType, plain)
+	if err != nil {
+		return nil, err
+	}
+	var target *SpecDocument
+	if r.Created {
+		created := NewSpecDocument()
+		writer, err := NewSpecChangeWriter(created, *options.Changes, set.Model, nil, nil)
+		if err != nil {
+			return nil, err
+		}
+		if err := writer.Adopt(r.Document, NewSpecDocument(), nil); err != nil {
+			return nil, err
+		}
+		if err := set.Put(r.Name, created); err != nil {
+			return nil, err
+		}
+		target = set.Get(r.Name)
+	} else {
+		target = set.Get(r.Name)
+		if target == nil {
+			return r, nil
+		}
+		before := NewSpecDocument()
+		for _, b := range views.Befores {
+			if b.Name == r.Name {
+				before = b.Document
+			}
+		}
+		var renamed map[string]string
+		if r.Derived != nil {
+			renamed = r.Derived.Renamed
+		}
+		writer, err := NewSpecChangeWriter(target, *options.Changes, set.Model, nil, nil)
+		if err != nil {
+			return nil, err
+		}
+		if err := writer.Adopt(r.Document, before, renamed); err != nil {
+			return nil, err
+		}
+	}
+	r.Findings = ValidateDocument(set.Model, target)
+	r.Document = NewSpecDocument()
+	r.Document.LoadJSON(target.ToJSON())
+	return r, nil
 }

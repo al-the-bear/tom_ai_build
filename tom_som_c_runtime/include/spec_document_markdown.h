@@ -153,6 +153,13 @@ char *spec_markdown_code_spec_of(const char *region);
  * the region or follow whitespace. "" when absent. Owned result (free()). */
 char *spec_markdown_units_of(const char *region);
 
+/* The `changes="…"` value — the heading change ids of a release (SOM §11.2) —
+ * of a heading-comment key=value region, with the quoting of
+ * spec_markdown_units_of; "" when absent (owned). The value is returned as
+ * written; whether it is a list of change items is the validator's
+ * (`changesMalformed`). */
+char *spec_markdown_changes_of(const char *region);
+
 /* Derives the DocSpecs schema id of a `@Document` name (SOM §11.1):
  * `Demo Document` → `demo-document`. Every run of characters other than
  * letters and digits becomes one dash, and dashes at either end go, the

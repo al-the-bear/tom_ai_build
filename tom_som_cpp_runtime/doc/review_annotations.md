@@ -13,6 +13,7 @@ rest of the value byte for byte as it was.
 - [Core Components](#core-components)
 - [Operations](#operations)
 - [Reviewing inline marks](#reviewing-inline-marks)
+- [Release change marks](#release-change-marks)
 - [Comments on changes](#comments-on-changes)
 - [Extracting answers for a step folder](#extracting-answers-for-a-step-folder)
 - [Team reviews](#team-reviews)
@@ -179,6 +180,41 @@ const som::SpecMarkedChange r = som::markChangeText(
     "Sessions expire after 30 minutes.", "Sessions expire after 15 minutes.");
 std::cout << r.text << "\n";  // Sessions expire after {~~ 30 ~> 15 ~~} minutes.
 ```
+
+## Release change marks
+
+A release in work marks every change with the change items it serves: the
+mark is followed by its change-item token after its attribution (SOM §11.9.3,
+*Release change marks*):
+
+```text
+Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2027-01-01T10:00+01:00}{#CHI-ITEM-3} minutes.
+```
+
+| Operation | Does |
+| --- | --- |
+| `listMarks()` | Lists them too, `releaseChange` true and `changeItems` the items |
+| `decideMarks` / `acceptAllMarks` / `rejectAllMarks` | Never decide one: an explicit decision is refused, accept all and reject all report it as skipped (`SpecMarkReport::skipped`, `SpecMarkSkip`) |
+| `som::changeMarkText(original, current, next, items, author, at)` | `next` marked against the round `original`, the marks already in `current` updated, never nested (`SpecChangeMarkedText`) |
+| `som::releaseCleanText(text)` | The text as the release has it so far: release change marks accepted, review marks left |
+| `som::acceptReleaseChangesText` / `som::rejectReleaseChangesText` | The release change marks accepted or rejected |
+| `som::releaseChangeMarksOf(text)` | The release change marks with their items (`SpecReleaseChangeMark`) |
+| `som::removeAnnotationBlocksText(text)` | The comment, question and conflict blocks removed, the marks kept |
+
+With a change writer (`setChangeWriter`, a `SpecChangeWriter` of the release):
+
+- `setMarked` and `markAgainst` write release change marks of the writer's
+  items;
+- `decideMarks` and `acceptAllMarks` write an accepted proposal as a release
+  change mark, decided in document order;
+- `removeAllAnnotations` keeps the release change marks, writes every
+  accepted proposal as one, and refuses a conflict block.
+
+A value the document's embedded binding refuses is reported in
+`SpecMarkReport::refused` (`SpecMarkRefusal`) and left as it was. The
+validation reports a change-item token without a mark
+(`changeTokenWithoutMark`), a malformed one (`changeTokenMalformed`) and an
+item of neither form (`changeItemInvalid`).
 
 ## Comments on changes
 

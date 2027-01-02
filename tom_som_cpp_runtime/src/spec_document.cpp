@@ -8,6 +8,7 @@
 #include "som_util.hpp"
 #include "spec_document_markdown.hpp"
 #include "spec_document_yaml.hpp"
+#include "spec_embedded.hpp"
 #include "spec_model.hpp"
 #include "spec_reflection.hpp"
 #include "spec_section_id.hpp"
@@ -114,6 +115,9 @@ void SpecDocument::applyMarkdownResult(const SpecMarkdownResult& result,
   for (const auto& kv : parsed.units) {
     merged.units[kv.first] = kv.second;
   }
+  for (const auto& kv : parsed.changes) {
+    merged.changes[kv.first] = kv.second;
+  }
   loadJson(merged);
 }
 
@@ -127,6 +131,9 @@ std::optional<SpecDocument> SpecDocument::fromYaml(const std::string& yaml,
     return std::nullopt;
   }
   // The decoded document already carries its stamped model version.
+  if (SpecEmbeddedBinding::treeHasEmbedded(tree)) {
+    decoded.document.setEmbeddedBinding(SpecEmbeddedBinding::ofTree(tree));
+  }
   return std::move(decoded.document);
 }
 
@@ -246,6 +253,27 @@ DocumentJson documentJsonFromJson(const JsonRef& v) {
       const std::string* s = jsonAsStr(m.second);
       if (s != nullptr) {
         out.units[m.first] = *s;
+      }
+    }
+  }
+
+  // A list of items, or the comma-joined text.
+  JsonRef changes = jsonGet(v, "changes");
+  if (changes != nullptr && changes->type == JsonType::Object) {
+    for (const auto& m : changes->object) {
+      std::vector<std::string> items;
+      if (m.second != nullptr && m.second->type == JsonType::Array) {
+        for (const auto& x : m.second->array) {
+          const std::string* s = jsonAsStr(x);
+          items.push_back(s != nullptr ? *s : std::string());
+        }
+      } else if (const std::string* s = jsonAsStr(m.second)) {
+        if (!s->empty()) {
+          items = splitChanges(*s);
+        }
+      }
+      if (!items.empty()) {
+        out.changes[m.first] = items;
       }
     }
   }
@@ -404,6 +432,31 @@ std::string documentJsonToCanonicalJson(const DocumentJson& d) {
     b.push_back('}');
   }
 
+  if (!d.changes.empty()) {
+    if (!first) {
+      b.push_back(',');
+    }
+    first = false;
+    b += "\"changes\":{";
+    bool inner = true;
+    for (const auto& kv : d.changes) {
+      if (!inner) {
+        b.push_back(',');
+      }
+      inner = false;
+      b += jsonEncodeStr(kv.first);
+      b += ":[";
+      for (std::size_t i = 0; i < kv.second.size(); i++) {
+        if (i > 0) {
+          b.push_back(',');
+        }
+        b += jsonEncodeStr(kv.second[i]);
+      }
+      b.push_back(']');
+    }
+    b.push_back('}');
+  }
+
   b.push_back('}');
   return b;
 }
@@ -432,6 +485,17 @@ bool SpecDocument::hasContent(const std::string& path) const {
 
 void SpecDocument::setContent(const std::string& path,
                               const std::string& value) {
+  if (embeddedBinding_ != nullptr && !value.empty() &&
+      embeddedBinding_->contentAt(path)) {
+    std::string canonical = embeddedBinding_->canonical(*this, path, value);
+    setContentRaw(path, canonical);
+    return;
+  }
+  setContentRaw(path, value);
+}
+
+void SpecDocument::setContentRaw(const std::string& path,
+                                 const std::string& value) {
   dropValueIndex();
   if (value.empty()) {
     content_.erase(path);
@@ -649,6 +713,72 @@ std::vector<std::string> SpecDocument::codeSpecPaths() const {
   return out;
 }
 
+std::vector<std::string> splitChanges(const std::string& text) {
+  std::vector<std::string> out;
+  std::size_t from = 0;
+  for (;;) {
+    std::size_t comma = text.find(',', from);
+    out.push_back(text.substr(
+        from, comma == std::string::npos ? std::string::npos : comma - from));
+    if (comma == std::string::npos)
+      return out;
+    from = comma + 1;
+  }
+}
+
+std::string joinChanges(const std::vector<std::string>& items) {
+  std::string out;
+  for (std::size_t i = 0; i < items.size(); i++)
+    out += (i == 0 ? "" : ",") + items[i];
+  return out;
+}
+
+/* --- heading change ids (SOM §11.2 `changes`) --- */
+
+std::optional<std::vector<std::string>>
+SpecDocument::changes(const std::string& path) const {
+  auto it = changes_.find(path);
+  if (it == changes_.end())
+    return std::nullopt;
+  return splitChanges(it->second);
+}
+
+void SpecDocument::setChanges(const std::string& path,
+                              const std::vector<std::string>& value) {
+  dropValueIndex();
+  if (value.empty()) {
+    changes_.erase(path);
+  } else {
+    changes_[path] = joinChanges(value);
+  }
+}
+
+std::vector<std::string> SpecDocument::changesPaths() const {
+  std::vector<std::string> out;
+  for (const auto& kv : changes_) {
+    out.push_back(kv.first);
+  }
+  return out;
+}
+
+/* --- embedded values (SOM §11.3 rule 7) --- */
+
+JsonRef SpecDocument::embedded(const std::string& path) const {
+  return specEmbedded(*this, path);
+}
+
+void SpecDocument::setEmbedded(const std::string& path, const JsonRef& value,
+                               const SpecModel& model,
+                               const SpecSchemaResolver* schemas) {
+  specSetEmbedded(*this, path, value, model, schemas);
+}
+
+JsonRef SpecDocument::embeddedEntry(const std::string& path,
+                                    const std::string& key,
+                                    const SpecModel& model) const {
+  return specEmbeddedEntry(*this, path, key, model);
+}
+
 /* --- stored generation units (SOM §11.2 `units`) — mirror of codeSpec --- */
 
 const std::string* SpecDocument::unitsOpt(const std::string& path) const {
@@ -741,6 +871,13 @@ void SpecDocument::purgeUnder(const std::string& prefix) {
       ++it;
     }
   }
+  for (auto it = changes_.begin(); it != changes_.end();) {
+    if (isUnder(it->first, prefix)) {
+      it = changes_.erase(it);
+    } else {
+      ++it;
+    }
+  }
 }
 
 bool SpecDocument::removeListItem(const std::string& itemPath) {
@@ -780,7 +917,8 @@ bool SpecDocument::removeListItem(const std::string& itemPath) {
 
 bool SpecDocument::isEmpty() const {
   return content_.empty() && forms_.empty() && listItems_.empty() &&
-         headline_.empty() && codeSpec_.empty() && units_.empty();
+         headline_.empty() && codeSpec_.empty() && units_.empty() &&
+         changes_.empty();
 }
 
 bool SpecDocument::hasValuesUnder(const std::string& prefix) const {
@@ -815,6 +953,8 @@ const std::unordered_set<std::string>& SpecDocument::valueIndex() const {
     for (const auto& kv : codeSpec_)
       addKey(kv.first);
     for (const auto& kv : units_)
+      addKey(kv.first);
+    for (const auto& kv : changes_)
       addKey(kv.first);
     valueIndex_.keys = std::move(index);
   }
@@ -1062,6 +1202,7 @@ SpecDocument::moveListItem(const SpecModel& model, const std::string& itemPath,
   auto headline = rekeyStore(headline_, renamed);
   auto codeSpec = rekeyStore(codeSpec_, renamed);
   auto units = rekeyStore(units_, renamed);
+  auto changes = rekeyStore(changes_, renamed);
   auto ids = rekeyStore(itemSectionId_, renamed);
   for (const auto& [old, id] : result.pinnedIds) {
     ids[remap(old)] = id;
@@ -1094,6 +1235,7 @@ SpecDocument::moveListItem(const SpecModel& model, const std::string& itemPath,
   headline_ = std::move(headline);
   codeSpec_ = std::move(codeSpec);
   units_ = std::move(units);
+  changes_ = std::move(changes);
   itemSectionId_ = std::move(ids);
   listSeq_ = std::move(seq);
   listItems_ = std::move(lists);
@@ -1129,6 +1271,9 @@ DocumentJson SpecDocument::toJson() const {
   out.headlines = headline_;
   out.codeSpecs = codeSpec_;
   out.units = units_;
+  for (const auto& kv : changes_) {
+    out.changes[kv.first] = splitChanges(kv.second);
+  }
   return out;
 }
 
@@ -1142,6 +1287,7 @@ void SpecDocument::loadJson(const DocumentJson& j) {
   headline_.clear();
   codeSpec_.clear();
   units_.clear();
+  changes_.clear();
 
   content_ = j.content;
   for (const auto& kv : j.forms) {
@@ -1180,6 +1326,13 @@ void SpecDocument::loadJson(const DocumentJson& j) {
       continue;
     }
     units_[kv.first] = kv.second;
+  }
+  for (const auto& kv : j.changes) {
+    std::string text = joinChanges(kv.second);
+    if (text.empty()) {
+      continue;
+    }
+    changes_[kv.first] = text;
   }
 }
 

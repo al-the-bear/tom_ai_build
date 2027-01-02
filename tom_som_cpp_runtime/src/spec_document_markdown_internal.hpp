@@ -102,12 +102,21 @@ public:
   /* The class names each root reaches, for reference links. */
   std::map<std::string, std::set<std::string>> reach;
 
+  /* Whether the value at `path` is an embedded member (SOM §11.3 rule 7);
+   * cached per path. */
+  bool isEmbedded(const std::string& path);
+  /* The codec of the export or parse in progress on this thread (the
+   * innermost), or null. */
+  static MdCodec* active();
+
 private:
   const SpecModel& model_;
   const SpecDocument* document_;
   std::map<std::string, std::unique_ptr<SomMetaTree>> trees_;
   std::optional<std::pair<std::string, std::vector<SpecSyncPair>>> sync_;
   std::unique_ptr<SpecDocument> empty_;
+  std::map<std::string, bool> embeddedPaths_;
+  MdCodec* previousActive_ = nullptr;
 };
 
 /* ---- the codec's helpers (spec_document_markdown.cpp) -------------------- */

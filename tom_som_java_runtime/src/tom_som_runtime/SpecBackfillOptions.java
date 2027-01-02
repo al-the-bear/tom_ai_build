@@ -14,4 +14,11 @@ public final class SpecBackfillOptions {
   public String author;
   /** The revision entry's date ({@code YYYY-MM-DD}), {@code null} for today. */
   public String date;
+
+  /**
+   * A release in work (SOM §11.9.3, <i>Release change marks</i>), or null: the run works on the
+   * release's view of the set, and what it writes into an existing document is written as release
+   * change marks of the context's items ({@link SpecChangeWriter#adopt}).
+   */
+  public SpecChangeContext changes;
 }

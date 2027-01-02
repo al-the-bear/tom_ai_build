@@ -67,7 +67,7 @@ class DepCheckTodoSource implements TomTodoSource {
 /// [DepCheckTodos.unreadable] and its todos are left out. A todo is read from
 /// its YAML as written (`status`, `source`, `change_item`, `body`,
 /// `body_type`, `due`, `processes`, `comprised_of`, `title`, `description`,
-/// `group_kind`, `product`, `blocked_by`), with the name of the file it is
+/// `group_kind`, `product`, `blocked_by`, `dependencies`, `filed_by`), with the name of the file it is
 /// in; a pointer (`ref`) carries the
 /// fields of the record [TomTodoResolver] resolves it to, and `deleted` when
 /// that record is deleted. The live entry of an id wins over an archived one,
@@ -168,5 +168,12 @@ SpecDepTodo _snapshot(
     groupKind: text('group_kind'),
     product: text('product'),
     blockedBy: [for (final b in (f['blocked_by'] as List?) ?? const []) '$b'],
+    dependencies: [
+      for (final b in (f['dependencies'] as List?) ?? const []) '$b',
+    ],
+    filedByTodo: switch (f['filed_by']) {
+      final Map m when m['todo'] != null => '${m['todo']}',
+      _ => null,
+    },
   );
 }

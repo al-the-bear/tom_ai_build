@@ -21,20 +21,21 @@ use std::fmt;
 use crate::spec_document::{DocumentJson, SpecDocument};
 
 /// The fixed order overlaps are reported in, by the stores' plain-data names.
-const STORE_ORDER: [&str; 6] = [
+const STORE_ORDER: [&str; 7] = [
     "content",
     "forms",
     "lists",
     "headlines",
     "codeSpecs",
     "units",
+    "changes",
 ];
 
 /// One place two or more fragments both write.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SpecAssemblyOverlap {
-    /// The store: `content`, `forms`, `lists`, `headlines`, `codeSpecs` or
-    /// `units`.
+    /// The store: `content`, `forms`, `lists`, `headlines`, `codeSpecs`,
+    /// `units` or `changes`.
     pub store: String,
     /// The document path.
     pub path: String,
@@ -138,6 +139,10 @@ pub fn assemble_spec_documents(fragments: &[(&str, &SpecDocument)]) -> SpecDocum
         for (path, value) in json.units {
             note(&mut writers[5], path.clone(), name);
             merged.units.entry(path).or_insert(value);
+        }
+        for (path, items) in json.changes {
+            note(&mut writers[6], path.clone(), name);
+            merged.changes.entry(path).or_insert(items);
         }
     }
 

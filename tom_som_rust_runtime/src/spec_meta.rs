@@ -386,7 +386,7 @@ fn match_pattern_parts(parts: &[&str], id: &str) -> bool {
 /// The metadata tree of one document root: parent/path wiring plus the two
 /// dynamic lookups (`by_id`, `by_path`) SOM §10 requires every runtime to
 /// keep.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct SomMetaTree {
     /// The document root node (carries [`SomMetaNode::document`]).
     pub root: Rc<SomMetaNode>,

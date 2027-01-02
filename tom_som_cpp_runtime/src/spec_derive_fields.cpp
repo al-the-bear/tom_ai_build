@@ -6,6 +6,7 @@
 #include <unordered_set>
 
 #include "som_json.hpp"
+#include "spec_change_marks.hpp"
 #include "spec_document_set.hpp"
 #include "spec_document_set_internal.hpp"
 #include "spec_links_validator.hpp"
@@ -55,12 +56,16 @@ std::string SpecDeriveResult::toJson(const SpecDocument& given) const {
 
 namespace {
 
+bool readProposedOf(const SpecDeriveOptions& options) {
+  return options.readProposed.value_or(options.marked);
+}
+
 class Deriver {
 public:
   Deriver(const SpecModel& model, const SpecDeriveOptions& options)
       : model_(model), refl_(model), options_(options) {
     if (options.baseline != nullptr && !options.proposeUnbackedRows) {
-      SpecLinkValidator b(model, *options.baseline, options.marked);
+      SpecLinkValidator b(model, *options.baseline, readProposedOf(options));
       b.run();
       baselineValues_ = std::move(b.derivedValues);
     }
@@ -70,7 +75,7 @@ public:
   std::vector<SpecValidationError> unresolved;
 
   void run(SpecDocument& doc) {
-    const bool marked = options_.marked;
+    const bool marked = readProposedOf(options_);
     // Step 1: link ends and rows. Removals first, so a row removed and a row
     // added for the same id do not cancel out.
     std::vector<SpecValidationError> last;
@@ -170,7 +175,7 @@ public:
         return false;
       return contains(doc.listItems(path.substr(0, dash)), path);
     };
-    SpecLinkValidator v(model_, doc, options_.marked);
+    SpecLinkValidator v(model_, doc, readProposedOf(options_));
     v.run();
     for (const auto& pair : v.sameAsPairs()) {
       const std::string& copy = pair.first;
@@ -261,7 +266,10 @@ private:
              const std::string& field, const std::string& value) {
     const std::string current = specSetGetValue(doc, path, field);
     if (!options_.marked) {
-      if (trimmed(current) == trimmed(value))
+      const std::string reading = readProposedOf(options_)
+                                      ? applyInlineMarksText(current, true)
+                                      : current;
+      if (trimmed(reading) == trimmed(value))
         return;
       specSetSetValue(doc, path, field, value);
     } else {
@@ -641,10 +649,55 @@ SpecDeriveResult finish(Deriver& d, SpecDocument& doc) {
 
 } // namespace
 
+namespace {
+
+/* deriveFields with SpecDeriveOptions::changes: the release write path. */
+SpecDeriveResult deriveInRelease(const SpecModel& model, SpecDocument& target,
+                                 const SpecDeriveOptions& options) {
+  SpecChangeWriter writer(target, *options.changes, &model, nullptr);
+  SpecDocument before = specReleaseView(target, &model, nullptr);
+  SpecDocument view;
+  view.loadJson(before.toJson());
+  SpecDeriveOptions plain;
+  plain.marked = false;
+  plain.readProposed = true;
+  plain.at = options.at;
+  plain.proposeUnbackedRows = options.proposeUnbackedRows;
+  plain.baseline = options.baseline;
+  plain.scope = options.scope;
+  SpecDeriveResult r = deriveFields(model, view, plain);
+  // A place that follows the revision history (a lookup with `newest`, the
+  // header's version, date and author) is written plain: the revision entry
+  // it follows is the change of record.
+  SpecLinkValidator lv(model, view, true);
+  lv.run();
+  for (const SpecDeriveChange& c : r.changes) {
+    if (c.field.empty() || lv.historyPlaces.count(c.path + "#" + c.field) == 0)
+      continue;
+    const std::string v = view.formField(c.path, c.field);
+    target.setFormField(c.path, c.field, v);
+    before.setFormField(c.path, c.field, v);
+  }
+  if (!r.changes.empty() || !r.renamed.empty()) {
+    std::vector<std::pair<std::string, std::string>> renamed(r.renamed.begin(),
+                                                             r.renamed.end());
+    writer.adopt(view, before, renamed);
+  }
+  SpecDeriveResult out;
+  out.changes = std::move(r.changes);
+  out.unresolved = std::move(r.unresolved);
+  out.renamed = std::move(r.renamed);
+  return out;
+}
+
+} // namespace
+
 SpecDeriveResult deriveFields(const SpecModel& model, SpecDocument& doc,
                               const SpecDeriveOptions& options) {
   if (options.dryRun)
     return deriveFieldsDryRun(model, doc, options);
+  if (options.changes != nullptr)
+    return deriveInRelease(model, doc, options);
   Deriver d(model, options);
   d.run(doc);
   return finish(d, doc);
@@ -655,6 +708,11 @@ SpecDeriveResult deriveFieldsDryRun(const SpecModel& model,
                                     const SpecDeriveOptions& options) {
   SpecDocument target;
   target.loadJson(doc.toJson());
+  if (options.changes != nullptr) {
+    SpecDeriveResult r = deriveInRelease(model, target, options);
+    r.document = std::move(target);
+    return r;
+  }
   Deriver d(model, options);
   d.run(target);
   SpecDeriveResult r = finish(d, target);
