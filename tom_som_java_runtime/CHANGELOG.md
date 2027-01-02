@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- The dependency update, as the Dart and TypeScript runtimes have it
+  (tom_specs 14_rcy4b): `SpecDepUpdate.planDependencyUpdate` and
+  `applyDependencyUpdate` back-sync the filed todos (a `SpecDepTodo`
+  snapshot) into a release's dependency changes, plan the todos to file per
+  provider kind, re-run the double check and derive the takeable features
+  and ready stages; the plan `SpecDepUpdatePlan`
+  (`dependency-update-plan/1.0`), the result `SpecDepUpdateResult` with
+  `writeTo` (`setEmbedded`, no change marks), `SpecDepUpdateRefusal`
+  (`embeddedParse`, `embeddedSchema`, `appliedInvalid`) and
+  `SpecDepProposalKind`; the options `SpecDepUpdateOptions` (`ownerQuest`,
+  `prmSource`, `interfaceBodies`, `providerReleases`, `phaseDates`);
+  `depUpdateIdStem`, `depGroupTrackingStatus` and the plan, applied-record,
+  tracking-flow, `on_event` and entry-state constants. `specPlanningWrites`,
+  which the round end reads, stays in `SpecDepUpdate`.
+  `DepUpdateCaseRunner` replays `dep_update_cases.json`; its `java.log`
+  equals the Dart reference's.
+
 - The dependency double check, as the Dart and TypeScript runtimes have it
   (tom_specs 14_rcy4): `SpecDepCheck.checkDependencies` compares a release's
   `PRM` — its dependency changes and change items — with a todo snapshot

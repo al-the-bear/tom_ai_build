@@ -2872,7 +2872,8 @@ public final class ConformanceRunner {
    * {@code release_report_cases.json}, {@code change_set_cases.json}, {@code replay_cases.json},
    * {@code sync_check_cases.json}, {@code consolidate_cases.json}, {@code
    * major_baseline_cases.json}, {@code clarification_cases.json}, {@code release_views_cases.json}
-   * and {@code defect_criteria_cases.json}: each outcome against the case's {@code expect}, each
+   * {@code defect_criteria_cases.json}, {@code dep_check_cases.json} and {@code
+   * dep_update_cases.json}: each outcome against the case's {@code expect}, each
    * log against its {@code java.log} and byte for byte against its {@code dart.log}.
    */
   private static void testReleaseToolCases() throws IOException {
@@ -2893,6 +2894,7 @@ public final class ConformanceRunner {
     ReleaseViewsCaseRunner.run(corpus, ConformanceRunner::check);
     DefectCriteriaCaseRunner.run(corpus, ConformanceRunner::check);
     DepCheckCaseRunner.run(corpus, ConformanceRunner::check);
+    DepUpdateCaseRunner.run(corpus, ConformanceRunner::check);
   }
 
   /**

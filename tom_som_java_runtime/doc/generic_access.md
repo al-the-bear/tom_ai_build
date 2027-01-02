@@ -151,6 +151,7 @@ methods with its result types beside it, as the Dart reference has them
 | `SpecReleaseViews` | `releaseViewFeatures`, `releaseView`, `releaseNotes`, `specTrace` (`SpecImpactSet.codeSpecsIrDocument`) |
 | `SpecDefectTools` | `specCriteria` (`CRITERION_LISTS`) |
 | `SpecDepCheck` | `checkDependencies` (a release against a todo snapshot, `SpecDepCheckOptions`: `otherReleases`, `excusedEntries`, `gate`, `prmFile`, `integrationAt`), `phaseAfterGate` |
+| `SpecDepUpdate` | `planDependencyUpdate`, `applyDependencyUpdate` (a release against a todo snapshot, `SpecDepUpdateOptions`: `ownerQuest`, `prmSource`, `interfaceBodies`, `providerReleases`, `phaseDates` and the check's; answers a `SpecDepUpdateResult` with its `SpecDepUpdatePlan` and `writeTo`), `depUpdateIdStem`, `depGroupTrackingStatus`, `specPlanningWrites` |
 
 A refusal is an exception carrying its code (`SpecDiffRefusal`,
 `SpecRoundEndRefusal`, `SpecTakeInRefusal`, `SpecReplayRefusal`, ...), each
