@@ -157,10 +157,13 @@ two versions value by value), `merge_three_way` and `split_into_fragments`,
 (`clarification_worklist`, `check_clarifications`), `release_view`,
 `release_notes`, `spec_trace`, `spec_criteria`, `check_dependencies` (the
 dependency double check of a release against a todo snapshot,
-`SpecDepTodo`; its findings carry a `SpecDepCheckCode`) and
+`SpecDepTodo`; its findings carry a `SpecDepCheckCode`),
 `plan_dependency_update` / `apply_dependency_update` (the dependency update:
 a `SpecDepUpdatePlan` for the todo side and the dependency changes written
-with `SpecDepUpdateResult.write_to`). A refusal is an exception
+with `SpecDepUpdateResult.write_to`) and `plan_candidates_sync` (the
+candidates sync: a `SpecCandidatesSyncPlan` that keeps a product's candidates
+group level with the Blueprint's deferred features and open stages). A
+refusal is an exception
 carrying a `code` (`SpecDiffRefusal`, `SpecRoundEndRefusal`, `SpecDepUpdateRefusal`,
 `SpecTakeInRefusal`, ...); every result has a `to_json` form.
 

@@ -787,6 +787,19 @@ from .release.spec_dep_update import (
     plan_dependency_update,
     apply_dependency_update,
 )
+from .release.spec_candidates_sync import (
+    K_CANDIDATES_SYNC_PLAN_FORMAT,
+    K_CANDIDATES_SYNC_PLAN_VERSION,
+    K_CANDIDATES_SYNC_PLAN_SCHEMA_ID,
+    K_CANDIDATE_FLOW,
+    K_CANDIDATE_FLOW_ACCEPTED,
+    K_CANDIDATE_CATEGORY_FEATURE,
+    K_CANDIDATE_CLOSED_STATUSES,
+    SpecCandidatesSyncPlan,
+    candidates_sync_id_stem,
+    candidates_file_of,
+    plan_candidates_sync,
+)
 
 __all__ = [
     "SpecDocumentYaml",
@@ -1446,4 +1459,15 @@ __all__ = [
     "dep_update_id_stem",
     "plan_dependency_update",
     "apply_dependency_update",
+    "K_CANDIDATES_SYNC_PLAN_FORMAT",
+    "K_CANDIDATES_SYNC_PLAN_VERSION",
+    "K_CANDIDATES_SYNC_PLAN_SCHEMA_ID",
+    "K_CANDIDATE_FLOW",
+    "K_CANDIDATE_FLOW_ACCEPTED",
+    "K_CANDIDATE_CATEGORY_FEATURE",
+    "K_CANDIDATE_CLOSED_STATUSES",
+    "SpecCandidatesSyncPlan",
+    "candidates_sync_id_stem",
+    "candidates_file_of",
+    "plan_candidates_sync",
 ]

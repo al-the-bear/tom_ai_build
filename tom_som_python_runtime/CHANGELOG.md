@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The candidates sync, as the Dart and TypeScript runtimes have it, in
+  `tom_som_runtime.release.spec_candidates_sync`: `plan_candidates_sync` over
+  the Solution Blueprint with its model, the product's releases
+  (`SpecRelease`; the released ones count, those in work for their scope) and
+  a todo snapshot (`SpecDepTodo`; options `quest`, `product`,
+  `blueprint_source`), answering a `SpecCandidatesSyncPlan`
+  (`candidates-sync-plan/1.0`) with `is_empty`; `candidates_sync_id_stem`,
+  `candidates_file_of` and the constants. The runner
+  `tests/candidates_sync_case_runner.py` replays `candidates_sync_cases.json`;
+  its log equals the Dart reference (tom_specs 14_rcy4c).
 - The dependency update, as the Dart and TypeScript runtimes have it, in
   `tom_som_runtime.release.spec_dep_update`: `plan_dependency_update` and
   `apply_dependency_update` over a `SpecRelease` and a todo snapshot

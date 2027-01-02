@@ -127,6 +127,7 @@ editable routes and how to pin.
 | `release.spec_defect_tools` | The criteria and examples of a release's documents the defect checks map to tests (`spec_criteria`, `SpecCriterion`, `K_CRITERION_LISTS`). |
 | `release.spec_dep_check` | The dependency double check (`check_dependencies`: the `PRM`'s dependency changes and change items against a todo snapshot, `SpecDepTodo` with `SpecDepTodoProcess`; options `other_releases`, `excused_entries`, `gate`, `prm_file`, `integration_at`), its `SpecDepCheckResult` of `SpecDepCheckFinding`s with a `SpecDepCheckCode`; `phase_after_gate`. |
 | `release.spec_dep_update` | The dependency update (`plan_dependency_update`, `apply_dependency_update`: the `PRM`'s dependency changes against a todo snapshot, `SpecDepTodo` with its `due`; options `owner_quest`, `prm_source`, `interface_bodies`, `provider_releases`, `phase_dates` and the double check's), its `SpecDepUpdateResult` with the plan `SpecDepUpdatePlan` (`dependency-update-plan/1.0`: create, update, place, proposals, messages, derived, prm_writes, check) and `write_to` (`set_embedded`, no change marks); `SpecDepUpdateRefusal`, `SpecDepProposalKind`, `dep_update_id_stem`, `dep_group_tracking_status`, the constants (`K_DEP_UPDATE_PLAN_FORMAT`, `K_DEP_TRACKING_FLOW`, `K_DEP_UPDATE_ON_EVENT`, `K_DEP_ENTRY_STATES`, ...), and the planning writes the round end reads (`spec_planning_writes`, `K_DEP_CHANGES_MEDIA_TYPE`, `K_DEP_PLANNING_PLACES`). |
+| `release.spec_candidates_sync` | The candidates sync (`plan_candidates_sync`: the Solution Blueprint's deferred features and the open features of its stage plan against the product's released releases, those in work and a todo snapshot, `SpecDepTodo` with its title, description, group kind, product and `blocked_by`; options `quest`, `product`, `blueprint_source`), its plan `SpecCandidatesSyncPlan` (`candidates-sync-plan/1.0`: ensure_groups, create, update, move, cancel, findings, releases, candidates_group, id_stem; `is_empty`); `candidates_sync_id_stem`, `candidates_file_of` and the constants (`K_CANDIDATES_SYNC_PLAN_FORMAT`, `K_CANDIDATES_SYNC_PLAN_VERSION`, `K_CANDIDATES_SYNC_PLAN_SCHEMA_ID`, `K_CANDIDATE_FLOW`, `K_CANDIDATE_FLOW_ACCEPTED`, `K_CANDIDATE_CATEGORY_FEATURE`, `K_CANDIDATE_CLOSED_STATUSES`). |
 | `spec_schema_validation` | `validate_spec_document` — the DocSpecs schema tier over a document's Markdown rendition. |
 | `som_facade` | Editing-facade base types (`SomNode`, `SomScalar`, `SomList`) for the generated `tom_som_python_v0`. |
 
@@ -211,7 +212,8 @@ The document-level release tools have one runner each,
 `three_way_merge`, `round_end`, `section_history`, `take_in`,
 `release_folder`, `impact_set`, `release_report`, `change_set`, `replay`,
 `sync_check`, `consolidate`, `major_baseline`, `clarification`,
-`release_views`, `defect_criteria`, `dep_check` and `dep_update` (`UPDATE_<TABLE>=1`, e.g.
+`release_views`, `defect_criteria`, `dep_check`, `dep_update` and
+`candidates_sync` (`UPDATE_<TABLE>=1`, e.g.
 `UPDATE_DIFF=1`, rewrites one; `UPDATE_CORPUS=1` every one but
 `release_folder`).
 
