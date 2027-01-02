@@ -152,6 +152,7 @@ methods with its result types beside it, as the Dart reference has them
 | `SpecDefectTools` | `specCriteria` (`CRITERION_LISTS`) |
 | `SpecDepCheck` | `checkDependencies` (a release against a todo snapshot, `SpecDepCheckOptions`: `otherReleases`, `excusedEntries`, `gate`, `prmFile`, `integrationAt`), `phaseAfterGate` |
 | `SpecDepUpdate` | `planDependencyUpdate`, `applyDependencyUpdate` (a release against a todo snapshot, `SpecDepUpdateOptions`: `ownerQuest`, `prmSource`, `interfaceBodies`, `providerReleases`, `phaseDates` and the check's; answers a `SpecDepUpdateResult` with its `SpecDepUpdatePlan` and `writeTo`), `depUpdateIdStem`, `depGroupTrackingStatus`, `specPlanningWrites` |
+| `SpecCandidatesSync` | `planCandidatesSync` (a Blueprint and its model against the product's releases and a todo snapshot, `SpecCandidatesSyncOptions`: `quest`, `product`, `blueprintSource`, `releases`, `todos`; answers a `SpecCandidatesSyncPlan` with `toJson` and `isEmpty`), `candidatesSyncIdStem`, `candidatesFileOf` |
 
 A refusal is an exception carrying its code (`SpecDiffRefusal`,
 `SpecRoundEndRefusal`, `SpecTakeInRefusal`, `SpecReplayRefusal`, ...), each

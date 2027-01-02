@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- The candidates sync, as the Dart and TypeScript runtimes have it
+  (tom_specs 14_rcy4c): `SpecCandidatesSync.planCandidatesSync` plans the
+  sync of a product's candidates group with the Solution Blueprint — its
+  deferred features and the stage plan's features no released `PRM`
+  delivered and no release in work has in its scope — over the product's
+  releases (`SpecRelease`) and a `SpecDepTodo` snapshot; the plan
+  `SpecCandidatesSyncPlan` (`candidates-sync-plan/1.0`: `ensureGroups`,
+  `create`, `update`, `move`, `cancel`, `findings`, `releases`,
+  `candidatesGroup`, `idStem`; `isEmpty`), the options
+  `SpecCandidatesSyncOptions` (`quest`, `product`, `blueprintSource`),
+  `candidatesSyncIdStem`, `candidatesFileOf` and the plan, candidate-flow,
+  category and closed-status constants. `CandidatesSyncCaseRunner` replays
+  `candidates_sync_cases.json`; its `java.log` equals the Dart reference's.
+
 - The dependency update, as the Dart and TypeScript runtimes have it
   (tom_specs 14_rcy4b): `SpecDepUpdate.planDependencyUpdate` and
   `applyDependencyUpdate` back-sync the filed todos (a `SpecDepTodo`
