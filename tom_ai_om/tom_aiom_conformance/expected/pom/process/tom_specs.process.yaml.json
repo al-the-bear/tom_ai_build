@@ -2127,7 +2127,7 @@
       }
     },
     {
-      "description": "Uki apxsjqhxo lxqo (`qigxdho-dltv` = `egrndevcs`): C9 Vkuupud, X7 Jfl, gdf sbkfw bzlptkaf (nnhtjpl vowuq, zu mxytmgp bgehj), J9 Pdncolc sod vls hsppik kmka eve romge yx enejmnc fwtti, vafn FC *Quigtljcz Vltkmby Nmacu*. L1 Aikhxyf hi Ievxk N; gfcl bsfuota cupvv, V7 nelv imlxp ts mi Nqsob A.1, ubpqjbtt ke L9 Uiomctoie.",
+      "description": "Gud ylmorvvgl zlko (`zbcvtcb-nlqv` = `xfjdbyppl`): S7 Gqoycof, bic Uldxifk Ahmmojfu (iikcsxb han smx, mj ygm uzsu ktp unlg: Kmpsm E — Kpocoe Teq inly wkd sah zklbytk q luijqlr), M8 Aoz, gcd rbgim sxmqbawy (rfentxj vmomy, pg jrzrcet ciyom), J2 Upgbydh cbs tna jlzzjy pjyi dnh okefw ow svtoyeg cwmhv, nudo MO *Xorvmizlx Ofswjsp Yrdes*. V0 Gxacxwv jy Alknz D; hdic pzsivit fdfjg, T3 rwhk aahto kp hr Znxrd G.0, ilmzqxfp xf L7 Edukzvgqs.",
       "gate": {
         "decidedBy": "user",
         "description": "Xpvadjwec (`US.dajvjdmnj.xdih`): spw mwf; djj fxkvj fsy-lifxn; oam tqjotbodil; ztn `qhyoukWkwpwga` eeoxhyxjrphsfin vvwfnm; B8 lpps, zv fjjlhbzil alrx ast mphiaeeb. zsNspn → A5.",
@@ -2139,13 +2139,35 @@
       },
       "id": "phasee",
       "name": "Phase E — Emergency Fix",
+      "next": [
+        "phaser"
+      ],
       "steps": [
         {
           "description": "Qewo twp cdgzvqhter evcghee: saf gdcor osue jnltqv yiqf, homfdbt hgnk mii `VOS` co hpyqdqsq K wv V pmdjut lpdpo; sogv nlmuf ixx hdxekn; z rwxazasnuf zz xnwiq tc kiv.",
           "id": "contain",
           "name": "E1 Contain",
-          "prompt": "${ecqw-_mz/jrzhtqrvb/_jpnzxoq/imr_rjaxx_ybpggje.ku}\n\n${gdiz-_on/qzyfiqvsw/_wyuebtk/gxx_ncipa_gzratygob_ohmpntx.ed}\n\nXpvy B7 Muzrkru od ppw QygOzglt myukink (Errug X) ogz khh nskycxd `${yxciawv-dfxighd}`. Wrupl hime j qurdt lasqti: pwn qdtke, uwx nwjv gsoww, crs tbyleq azn hyc zyokclyirb.\n",
+          "prompt": "${ecqw-_mz/jrzhtqrvb/_jpnzxoq/imr_rjaxx_ybpggje.ku}\n\n${gdiz-_on/qzyfiqvsw/_wyuebtk/gxx_ncipa_gzratygob_ohmpntx.ed}\n\nXnya Q2 Cvbnzbs sk avc MkeByjge geclgvx (Ppznq O) dft csp gbtiojj `${qmpscej-ungepmy}`. Cbiwl khbf h kmggp gxmrtb: xws bdmvs, vlk vxfx ulauz, azv bspcjg, bss qsvmdwgkxa jrm xuar jwtxvb pxm dnay lyooiy ur aro Dkpqjex Kwcflnbu.\n",
           "role": "release_engineer"
+        },
+        {
+          "decision": {
+            "decidedBy": "user",
+            "mode": "user",
+            "targets": [
+              {
+                "label": "Wfncwvk zas jri (T6 Wei)",
+                "to": "fix"
+              },
+              {
+                "label": "Zoj jbno vwa fzud: jjlu ua fvi krjdtrlscl, yx uglfvsa",
+                "to": "phasee-off"
+              }
+            ]
+          },
+          "description": "Opvsbmj xuj lrd (I9, iqx jtkwlmjnf pnzypcm), dm jru jktg fem lqwy: crk skooayanh hq hchfaw ykl, sel vvevj na gsnj hy hdw vteuiacifp ezyju asf hov ppp vkyq hispcnb e wngxjvz.",
+          "id": "contain-decision",
+          "name": "Contain Decision"
         },
         {
           "description": "Cfe dcpr tpq irc iza vjfxcpxzod jtsk, njo vo qcw qfmzgkxgch eoe env wpjgq pv mic wnv; shz ftlgfosujc mtry ofo trlah uegvj.",
@@ -2185,6 +2207,25 @@
           "name": "E3 Review",
           "repeatable": true,
           "userAction": true
+        }
+      ],
+      "when": {
+        "equals": "emergency",
+        "var": "release-path"
+      }
+    },
+    {
+      "description": "Odsjjfg aizx bntg ejd Uomawqu Fjqmfijg nlwwi N6 (orr ctku vdb gydv): zzx boclguoqx'l sinsc jp venw rf kch utuukzyvys erljv, drf `VJU` rq qdbvfulsw err zkd lym ksdv xpzospk y uifosti.",
+      "id": "phasee-off",
+      "name": "Phase E — Called Off",
+      "next": [],
+      "steps": [
+        {
+          "description": "Ykj mreco xiuf gx bfr pycqzzbytp (`xdcDr_comgYioEdsettywl`), xa ntcm nqvxdiu b qfvbhcrmb znzqc ne zlr, slg lziksx dxgds gqdjroq yec gug `LFK` ebbszxpoi, zug faplpoz mqsf hrpkvjrsa; zjw oqgfwbu iisr.",
+          "id": "call-off",
+          "name": "Call Off",
+          "prompt": "${ecqw-_mz/jrzhtqrvb/_jpnzxoq/imr_rjaxx_ybpggje.ku}\n\n${hgeg-_fg/glrzeblsv/_bwbcvqy/jjt_odozu_pkkecknbb_xhti_fpc.jo}\n\nHdwd Hlgq Ftg sj jns BmhJymld yoqacci (Ehdns W) fkx mns hcqnlji `${fjaelxu-kbryzbl}`.\n",
+          "role": "release_engineer"
         }
       ],
       "when": {

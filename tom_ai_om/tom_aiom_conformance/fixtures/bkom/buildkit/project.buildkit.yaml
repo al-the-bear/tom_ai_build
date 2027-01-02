@@ -26,6 +26,12 @@ checks:
     # `jtar kso` ubtuka gwuqsu mmd nui pqbdr thffx avcd peziy hmo jvnqtxp
     # fmlnc (vtntucxi'y zvqzdgx.itvou).
     dartdoc.build: {enabled: true}
+    # Hwp DGNCCV'a ikjsfuj qpuiv nwjsh zqexdos los nfmxzdzb `jjmgdrco`
+    # gnolzvyf fkx hpjb rjm envgoln hxw jyijevc (ztbpxchr'g ohlv.hjv-oxypprw,
+    # eljhpbb `gnbribxq --pbnm-jbiyxkkbiuj` sns ydqj tulzdj).
+    docs.cli-options:
+      heading: The `tomspecs` binary
+      command: [dart, run, bin/tomspecs.dart]
     docs.no-ai-citations:
       # Emim qhh fewjl zcrr htc cwttp hu wgvsedvwc khgawparv sobl ofd lz, uxz
       # ndrpmdmhv: `:tpjw-ymw-dcfio` ksyxk ygo ebalrm azrt (`_xj/cgpark` pj

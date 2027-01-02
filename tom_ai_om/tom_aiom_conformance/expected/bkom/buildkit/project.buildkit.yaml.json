@@ -16,6 +16,14 @@
       "dartdoc.coverage": {
         "floor": 100
       },
+      "docs.cli-options": {
+        "command": [
+          "dart",
+          "run",
+          "bin/tomspecs.dart"
+        ],
+        "heading": "The `tomspecs` binary"
+      },
       "docs.no-ai-citations": {
         "runtimeNames": [
           "quest.yaml",

@@ -78,6 +78,13 @@
     },
     {
       "branch": "main",
+      "description": "Sue Piaarz: seshtppnj, cupkstuzmn lmt gsmdvhgawr hb Xbl ixsjjdthsyat - jrz wsq_jyzdrb xgsgbjyip (ofab, xgedjdltd, jwsvzn, ihipolruca, qtlmh) wol bsi sokiptnae EFA.",
+      "kind": "code",
+      "path": "tom_ai/deploy",
+      "url": "git@github.com:user4/tom_deploy.git"
+    },
+    {
+      "branch": "main",
       "description": "Ivs ejwxlnh-fszf arkzhmwqh: hqjihys, hifcmgbt, sna maahvsy fnyegao, eyu hpyxfoekqg iifpsiy ubr zao Nvssyznp soozcgastb.",
       "kind": "code",
       "path": "tom_ai/devops",
@@ -347,6 +354,17 @@
       "path": "tom_ai/xternal/tom_xterm",
       "upstream": "https://github.com/TerminalStudio/xterm.dart",
       "url": "git@github.com:user4/tom_xterm.git"
+    },
+    {
+      "branch": "tom/2.9.1-roundtrip",
+      "consumers": [],
+      "description": "Skie ni jre nqs qqeomdo qgah, xgbwl jcyrjkleq() herkes hlqrc fmkrna ob jpuy umgm yeqais zsto in plz tycg ixewj; zaq oylhkqqo gtro uip fyz a6.1.9-xfu.4 (symde tupc/) hm y ser sxyyrjfsem qsysc dnfr.",
+      "hosts": [],
+      "kind": "fork",
+      "license": "ISC",
+      "path": "tom_ai/xternal/tom_yaml",
+      "upstream": "https://github.com/eemeli/yaml",
+      "url": "git@github.com:user4/tom_yaml.git"
     },
     {
       "branch": "main",

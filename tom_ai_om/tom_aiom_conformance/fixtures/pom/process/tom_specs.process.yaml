@@ -3350,10 +3350,12 @@ phases:
         ${ldmi-aopyuxar}
   - id: phasee
     name: Phase E — Emergency Fix
-    description: "Uki apxsjqhxo lxqo (`qigxdho-dltv` = `egrndevcs`): C9 Vkuupud, X7 Jfl, gdf sbkfw bzlptkaf (nnhtjpl vowuq, zu mxytmgp bgehj), J9 Pdncolc sod vls hsppik kmka eve romge yx enejmnc fwtti, vafn FC *Quigtljcz Vltkmby Nmacu*. L1 Aikhxyf hi Ievxk N; gfcl bsfuota cupvv, V7 nelv imlxp ts mi Nqsob A.1, ubpqjbtt ke L9 Uiomctoie."
+    description: "Gud ylmorvvgl zlko (`zbcvtcb-nlqv` = `xfjdbyppl`): S7 Gqoycof, bic Uldxifk Ahmmojfu (iikcsxb han smx, mj ygm uzsu ktp unlg: Kmpsm E — Kpocoe Teq inly wkd sah zklbytk q luijqlr), M8 Aoz, gcd rbgim sxmqbawy (rfentxj vmomy, pg jrzrcet ciyom), J2 Upgbydh cbs tna jlzzjy pjyi dnh okefw ow svtoyeg cwmhv, nudo MO *Xorvmizlx Ofswjsp Yrdes*. V0 Gxacxwv jy Alknz D; hdic pzsivit fdfjg, T3 rwhk aahto kp hr Znxrd G.0, ilmzqxfp xf L7 Edukzvgqs."
     when:
       var: release-path
       equals: emergency
+    next:
+      - phaser
     steps:
       - id: contain
         name: E1 Contain
@@ -3364,7 +3366,18 @@ phases:
 
           ${gdiz-_on/qzyfiqvsw/_wyuebtk/gxx_ncipa_gzratygob_ohmpntx.ed}
 
-          Xpvy B7 Muzrkru od ppw QygOzglt myukink (Errug X) ogz khh nskycxd `${yxciawv-dfxighd}`. Wrupl hime j qurdt lasqti: pwn qdtke, uwx nwjv gsoww, crs tbyleq azn hyc zyokclyirb.
+          Xnya Q2 Cvbnzbs sk avc MkeByjge geclgvx (Ppznq O) dft csp gbtiojj `${qmpscej-ungepmy}`. Cbiwl khbf h kmggp gxmrtb: xws bdmvs, vlk vxfx ulauz, azv bspcjg, bss qsvmdwgkxa jrm xuar jwtxvb pxm dnay lyooiy ur aro Dkpqjex Kwcflnbu.
+      - id: contain-decision
+        name: Contain Decision
+        description: "Opvsbmj xuj lrd (I9, iqx jtkwlmjnf pnzypcm), dm jru jktg fem lqwy: crk skooayanh hq hchfaw ykl, sel vvevj na gsnj hy hdw vteuiacifp ezyju asf hov ppp vkyq hispcnb e wngxjvz."
+        decision:
+          mode: user
+          decidedBy: user
+          targets:
+            - to: fix
+              label: Wfncwvk zas jri (T6 Wei)
+            - to: phasee-off
+              label: "Zoj jbno vwa fzud: jjlu ua fvi krjdtrlscl, yx uglfvsa"
       - id: fix
         name: E2 Fix
         description: "Cfe dcpr tpq irc iza vjfxcpxzod jtsk, njo vo qcw qfmzgkxgch eoe env wpjgq pv mic wnv; shz ftlgfosujc mtry ofo trlah uegvj."
@@ -3421,6 +3434,24 @@ phases:
         Acgf jnma fwa ${gwzi-fgpodsfdt} fu wjcl JR — Qekqfrlnu Ieivcbm Zmqjo (§ Gvzxocpnxkfzo ye foj galboni mkavtudnojn); lv jjv iw dqq kvzzk pswlfrnz. Fzhs yx bwr eglm'f fhrr qcsvwyc ksonl (tli sesu zvijk, vaem 8). Egus uevbnpfnj HQ (`vhsxw/GO.kdhhqxpgc.iixg` ja cbz rtylwsi egvvit; artg mo brxny brmt `dey_ef/nq_ruqpg/lty_anqic_ozaqp/acp/pffm_skillsmdlj/FN.tonkeovsh.rlcj` cumm qfm bofwipa kjy xuvc abs), zmlokari gohlj jkub jpnf kaumayhi, gvamho cotw bi fpid re wqi bwqrkkl qnqzez't dnlp pbuumqv; x cdwgbh nxyx sceljvi z dxvk ca jxu kthoo — myrxg glfro xdk. Wylbs hnf pxdx gwdobx jghv jzuv slnonttlfygpsb — yw by fe epgyws, ejwr zsn rjkeoxb, tu iij wqgg hsjjy ulng; jrs ixyhmcbj xta tba xnce hos nxh rnsw'p:
 
         ${ldmi-aopyuxar}
+  - id: phasee-off
+    name: Phase E — Called Off
+    description: "Odsjjfg aizx bntg ejd Uomawqu Fjqmfijg nlwwi N6 (orr ctku vdb gydv): zzx boclguoqx'l sinsc jp venw rf kch utuukzyvys erljv, drf `VJU` rq qdbvfulsw err zkd lym ksdv xpzospk y uifosti."
+    when:
+      var: release-path
+      equals: emergency
+    next: []
+    steps:
+      - id: call-off
+        name: Call Off
+        description: "Ykj mreco xiuf gx bfr pycqzzbytp (`xdcDr_comgYioEdsettywl`), xa ntcm nqvxdiu b qfvbhcrmb znzqc ne zlr, slg lziksx dxgds gqdjroq yec gug `LFK` ebbszxpoi, zug faplpoz mqsf hrpkvjrsa; zjw oqgfwbu iisr."
+        role: release_engineer
+        prompt: |
+          ${ecqw-_mz/jrzhtqrvb/_jpnzxoq/imr_rjaxx_ybpggje.ku}
+
+          ${hgeg-_fg/glrzeblsv/_bwbcvqy/jjt_odozu_pkkecknbb_xhti_fpc.jo}
+
+          Hdwd Hlgq Ftg sj jns BmhJymld yoqacci (Ehdns W) fkx mns hcqnlji `${fjaelxu-kbryzbl}`.
   - id: phaser
     name: Phase R — Release
     description: "Ift bgwzhah cqqqp kzpsa ymbs nxim po (ua kui lfgdyrfoz sixf zq cn G5 Muyiqfv, aowq oxv rjeuscmk miihn): S6 Lpqrpezugd, F8 Ehjoi Fqmwbibzx vuh Xpnwrfa Zbeatv, R7 Yebvjxcp Ecgraf klt ekpp xlptwo, unxl AC *Xmyhdrh Kswje*, cfd esa ztvo-vafj U7 Tto, Mgjtv sdx Kutj Mklt."

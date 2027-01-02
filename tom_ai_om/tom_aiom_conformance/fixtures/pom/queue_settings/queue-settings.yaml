@@ -21,11 +21,12 @@ runs-by-quest:
       deputy: ""
       review: ""
     another:
-      auto-send-enabled: true
-      auto-start-enabled: false
+      auto-send-enabled: false
+      auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
       auto-resume-held: true
+      standard-lane-defaults: ""
       walk-continuations: 2
       default-anthropic-profile-id: opus-5-5-agent-sdk-mm
       default-anthropic-config-id: ""
@@ -117,7 +118,7 @@ runs-by-quest:
       walk-continuations: 2
       default-anthropic-profile-id: ""
       default-anthropic-config-id: ""
-      default-agent-sdk-session: ""
+      default-agent-sdk-session: default-continuous@quest-master
       default-message-template-id: ""
       default-role: quest_master
       guidelines: {}
@@ -151,7 +152,7 @@ runs-by-quest:
       review: ""
   tom_secrets_manager:
     default:
-      auto-send-enabled: false
+      auto-send-enabled: true
       auto-start-enabled: false
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -281,7 +282,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     questions:
-      auto-send-enabled: true
+      auto-send-enabled: false
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -324,7 +325,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     planning:
-      auto-send-enabled: true
+      auto-send-enabled: false
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -347,7 +348,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     quest-master:
-      auto-send-enabled: true
+      auto-send-enabled: false
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -370,6 +371,26 @@ runs-by-quest:
       deputy: ""
       review: ""
     workspace_tooling:
+      auto-send-enabled: false
+      auto-start-enabled: false
+      auto-pause-enabled: true
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: ""
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: default
+      guidelines: {}
+      hidden: ""
+      work-type: {}
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    another:
       auto-send-enabled: true
       auto-start-enabled: false
       auto-pause-enabled: true
@@ -412,10 +433,11 @@ runs-by-quest:
       review: ""
     another:
       auto-send-enabled: true
-      auto-start-enabled: false
+      auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
       auto-resume-held: true
+      standard-lane-defaults: ""
       walk-continuations: 2
       default-anthropic-profile-id: opus-5-5-agent-sdk-mm
       default-anthropic-config-id: ""
@@ -520,7 +542,7 @@ runs-by-quest:
       review: ""
   webwork:
     default:
-      auto-send-enabled: false
+      auto-send-enabled: true
       auto-start-enabled: false
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -583,7 +605,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     planning:
-      auto-send-enabled: true
+      auto-send-enabled: false
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -606,7 +628,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     quest-master:
-      auto-send-enabled: false
+      auto-send-enabled: true
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -630,7 +652,7 @@ runs-by-quest:
       review: ""
   tom_forge:
     default:
-      auto-send-enabled: false
+      auto-send-enabled: true
       auto-start-enabled: false
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -773,7 +795,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     another_run:
-      auto-send-enabled: false
+      auto-send-enabled: true
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -816,7 +838,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     planning:
-      auto-send-enabled: true
+      auto-send-enabled: false
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -884,7 +906,7 @@ runs-by-quest:
   d4rt:
     default:
       auto-send-enabled: true
-      auto-start-enabled: false
+      auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
       auto-resume-held: true
@@ -946,7 +968,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     planning:
-      auto-send-enabled: true
+      auto-send-enabled: false
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -993,7 +1015,7 @@ runs-by-quest:
       review: ""
   al_the_bear:
     default:
-      auto-send-enabled: false
+      auto-send-enabled: true
       auto-start-enabled: false
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -1013,7 +1035,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     another:
-      auto-send-enabled: true
+      auto-send-enabled: false
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -1032,44 +1054,8 @@ runs-by-quest:
       leases: ""
       deputy: ""
       review: ""
-    urgent_questions:
-      auto-send-enabled: false
-      auto-start-enabled: false
-      auto-pause-enabled: false
-      auto-continue-enabled: false
-      auto-resume-held: true
-      walk-continuations: 2
-      default-anthropic-profile-id: opus-5-5-agent-sdk-mm
-      default-anthropic-config-id: ""
-      default-agent-sdk-session: ""
-      default-message-template-id: default-raw
-      default-role: default
-      guidelines: {}
-      hidden: ""
-      work-type: {}
-      branches-auto-merge: ""
-      leases: ""
-      deputy: ""
-    workspace_restructuring:
-      auto-send-enabled: true
-      auto-start-enabled: false
-      auto-pause-enabled: false
-      auto-continue-enabled: false
-      auto-resume-held: true
-      walk-continuations: 2
-      default-anthropic-profile-id: fable-5-2-agent-sdk-mm
-      default-anthropic-config-id: ""
-      default-agent-sdk-session: ""
-      default-message-template-id: default-raw
-      default-role: default
-      guidelines: {}
-      hidden: ""
-      work-type: {}
-      branches-auto-merge: ""
-      leases: ""
-      deputy: ""
     quest-keeper:
-      auto-send-enabled: false
+      auto-send-enabled: true
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -1092,7 +1078,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     planning:
-      auto-send-enabled: false
+      auto-send-enabled: true
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -1115,7 +1101,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     quest-master:
-      auto-send-enabled: false
+      auto-send-enabled: true
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -1124,7 +1110,7 @@ runs-by-quest:
       walk-continuations: 2
       default-anthropic-profile-id: ""
       default-anthropic-config-id: ""
-      default-agent-sdk-session: ""
+      default-agent-sdk-session: default-continous
       default-message-template-id: ""
       default-role: quest_master
       guidelines: {}
@@ -1133,6 +1119,26 @@ runs-by-quest:
         todo: none
         queuedPrompt: none
         chatPrompt: none
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    workspace_restructuring:
+      auto-send-enabled: true
+      auto-start-enabled: false
+      auto-pause-enabled: true
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: ""
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: default
+      guidelines: {}
+      hidden: ""
+      work-type: {}
       branches-auto-merge: ""
       leases: ""
       deputy: ""
@@ -1227,7 +1233,7 @@ runs-by-quest:
       walk-continuations: 2
       default-anthropic-profile-id: ""
       default-anthropic-config-id: ""
-      default-agent-sdk-session: ""
+      default-agent-sdk-session: default-continuous@quest-master
       default-message-template-id: ""
       default-role: quest_master
       guidelines: {}
@@ -1243,7 +1249,7 @@ runs-by-quest:
     ak_a:
       auto-send-enabled: true
       auto-start-enabled: true
-      auto-pause-enabled: true
+      auto-pause-enabled: false
       auto-continue-enabled: false
       auto-resume-held: true
       standard-lane-defaults: ""
@@ -1283,7 +1289,7 @@ runs-by-quest:
     ak_c:
       auto-send-enabled: true
       auto-start-enabled: true
-      auto-pause-enabled: true
+      auto-pause-enabled: false
       auto-continue-enabled: false
       auto-resume-held: true
       standard-lane-defaults: ""
@@ -1400,7 +1406,7 @@ runs-by-quest:
       review: ""
     default:
       auto-send-enabled: true
-      auto-start-enabled: false
+      auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
       auto-resume-held: true
@@ -1465,7 +1471,7 @@ runs-by-quest:
       deputy: ""
       review: ""
     quest-master:
-      auto-send-enabled: false
+      auto-send-enabled: true
       auto-start-enabled: true
       auto-pause-enabled: false
       auto-continue-enabled: false
@@ -1508,8 +1514,8 @@ runs-by-quest:
       deputy: ""
       review: ""
     tr-prep:
-      auto-send-enabled: true
-      auto-start-enabled: false
+      auto-send-enabled: false
+      auto-start-enabled: true
       auto-pause-enabled: true
       auto-continue-enabled: false
       auto-resume-held: true
@@ -1536,8 +1542,8 @@ runs-by-quest:
       deputy: ""
       review: ""
     tr-method:
-      auto-send-enabled: true
-      auto-start-enabled: false
+      auto-send-enabled: false
+      auto-start-enabled: true
       auto-pause-enabled: true
       auto-continue-enabled: false
       auto-resume-held: true
@@ -1564,8 +1570,8 @@ runs-by-quest:
       deputy: ""
       review: ""
     tr-plan-1:
-      auto-send-enabled: true
-      auto-start-enabled: false
+      auto-send-enabled: false
+      auto-start-enabled: true
       auto-pause-enabled: true
       auto-continue-enabled: false
       auto-resume-held: true
@@ -1592,8 +1598,8 @@ runs-by-quest:
       deputy: ""
       review: ""
     tr-plan-2:
-      auto-send-enabled: true
-      auto-start-enabled: false
+      auto-send-enabled: false
+      auto-start-enabled: true
       auto-pause-enabled: true
       auto-continue-enabled: false
       auto-resume-held: true
@@ -1854,6 +1860,286 @@ runs-by-quest:
       auto-pause-enabled: true
       auto-continue-enabled: false
       auto-resume-held: true
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: default
+      guidelines: {}
+      hidden: ""
+      work-type: {}
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+  tom_deploy:
+    quest-keeper:
+      auto-send-enabled: false
+      auto-start-enabled: true
+      auto-pause-enabled: false
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: true
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: quest_keeper
+      guidelines: {}
+      hidden: ""
+      work-type:
+        todo: none
+        queuedPrompt: quest-keeper
+        chatPrompt: none
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    planning:
+      auto-send-enabled: false
+      auto-start-enabled: true
+      auto-pause-enabled: false
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: true
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: todo_planner
+      guidelines: {}
+      hidden: ""
+      work-type:
+        todo: none
+        queuedPrompt: none
+        chatPrompt: none
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    quest-master:
+      auto-send-enabled: true
+      auto-start-enabled: true
+      auto-pause-enabled: false
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: true
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: quest_master
+      guidelines: {}
+      hidden: ""
+      work-type:
+        todo: none
+        queuedPrompt: quest-master
+        chatPrompt: none
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    default:
+      auto-send-enabled: true
+      auto-start-enabled: true
+      auto-pause-enabled: false
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: ""
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: default
+      guidelines: {}
+      hidden: ""
+      work-type: {}
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    dp-core:
+      auto-send-enabled: false
+      auto-start-enabled: true
+      auto-pause-enabled: true
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: ""
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: default
+      guidelines: {}
+      hidden: ""
+      work-type: {}
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    dp-docs:
+      auto-send-enabled: false
+      auto-start-enabled: false
+      auto-pause-enabled: true
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: ""
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: default
+      guidelines: {}
+      hidden: ""
+      work-type: {}
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    dp-devops:
+      auto-send-enabled: false
+      auto-start-enabled: false
+      auto-pause-enabled: true
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: ""
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: default
+      guidelines: {}
+      hidden: ""
+      work-type: {}
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    dp-processes:
+      auto-send-enabled: false
+      auto-start-enabled: true
+      auto-pause-enabled: true
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: ""
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: default
+      guidelines: {}
+      hidden: ""
+      work-type: {}
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    dp-cli:
+      auto-send-enabled: false
+      auto-start-enabled: true
+      auto-pause-enabled: true
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: ""
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: default
+      guidelines: {}
+      hidden: ""
+      work-type: {}
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+  tom_sqm:
+    quest-keeper:
+      auto-send-enabled: true
+      auto-start-enabled: true
+      auto-pause-enabled: false
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: true
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: quest_keeper
+      guidelines: {}
+      hidden: ""
+      work-type:
+        todo: none
+        queuedPrompt: quest-keeper
+        chatPrompt: none
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    planning:
+      auto-send-enabled: true
+      auto-start-enabled: true
+      auto-pause-enabled: false
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: true
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: todo_planner
+      guidelines: {}
+      hidden: ""
+      work-type:
+        todo: none
+        queuedPrompt: none
+        chatPrompt: none
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    quest-master:
+      auto-send-enabled: true
+      auto-start-enabled: true
+      auto-pause-enabled: false
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: true
+      walk-continuations: 2
+      default-anthropic-profile-id: ""
+      default-anthropic-config-id: ""
+      default-agent-sdk-session: ""
+      default-message-template-id: ""
+      default-role: quest_master
+      guidelines: {}
+      hidden: ""
+      work-type:
+        todo: none
+        queuedPrompt: quest-master
+        chatPrompt: none
+      branches-auto-merge: ""
+      leases: ""
+      deputy: ""
+      review: ""
+    default:
+      auto-send-enabled: false
+      auto-start-enabled: true
+      auto-pause-enabled: true
+      auto-continue-enabled: false
+      auto-resume-held: true
+      standard-lane-defaults: ""
       walk-continuations: 2
       default-anthropic-profile-id: ""
       default-anthropic-config-id: ""

@@ -80,11 +80,11 @@ files:
   - {source: "_ai/chat_variables/ai_runtime.{host}.chatvariable.yaml", target: pom/chat_variables/window.chatvariable.yaml}
   - {source: _ai/queue/queue-settings.yaml, target: pom/queue_settings/queue-settings.yaml}
   - {source: "_ai/queue/{host}_local_tom_brain_261228_135803-7f640596.inbox.queue.yaml", target: pom/queue_inbox/unclaimed.inbox.queue.yaml}
-  - {source: "_ai/queue/{host}_local_tom_core_261228_150233-c626035d.inbox.queue.yaml.claimed-3d975090_c627bb2b", target: pom/queue_inbox/claimed.inbox.queue.yaml}
+  - {source: "_ai/queue/{host}_local_tom_deploy_270102_012201-e3e50633.inbox.queue.yaml.claimed-358b249f_c627bb2b", target: pom/queue_inbox/claimed.inbox.queue.yaml}
   - {source: _ai/local/ai_runtime.anthropic.prompt-panel.yaml, target: pom/prompt_panel/anthropic.prompt-panel.yaml}
   - {source: _ai/local/ai_runtime.chatvars.yaml, target: pom/chat_variables_panel/chatvars.yaml}
   - {source: "_ai/local/{host}_local_ai_runtime.timed.yaml", target: pom/timed_requests/timed.yaml}
-  - {source: _ai/local/2066b56b_c627bb2b.window-state.json, target: pom/window_state/window-state.json}
+  - {source: _ai/local/a4286be0_c627bb2b.window-state.json, target: pom/window_state/window-state.json}
 
   # POM — journals: Q&A trail files.
   - {source: _ai/quests/reflection/question_and_answers/20261216_141634_rfxseg1-complete-now-or-wait-for-the-Windows-binary.qa.yaml, target: pom/qa_trail/question.qa.yaml}

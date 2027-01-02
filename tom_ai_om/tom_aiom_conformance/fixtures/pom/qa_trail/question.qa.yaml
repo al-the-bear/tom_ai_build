@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../../../../../../../../../../.tom/json-schema/ai/qa-trail.schema.json
+# yaml-language-server: $schema=../../../../.tom/json-schema/ai/qa-trail.schema.json
 format: tom-qa-trail
 formatVersion: 1
 id: q-ask_1797426994202_5ff8hm

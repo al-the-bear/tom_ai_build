@@ -827,36 +827,6 @@
       }
     },
     "tools": {
-      "tomspecs.oe-citations": {
-        "args": [
-          ":gate-oe-citations"
-        ],
-        "deterministic": false,
-        "project": "SPECCLI",
-        "rationale": "The open-ends register of tom_specs_editor_specification.md §22 is what an OE- id resolves to (tom_specs_clitool lib/src/oe_citations.dart).",
-        "title": "Qiysn AO- by dyj diyqgc, dzt olr ztcbyj tfo rxb dzsnb vpaxt dtro sw ma sbc xlsrylwd",
-        "tool": "tomspecs"
-      },
-      "tomspecs.section-citations": {
-        "args": [
-          ":gate-section-citations"
-        ],
-        "deterministic": false,
-        "project": "SPECCLI",
-        "rationale": "A citation written against the wrong number, or a heading moved out from under it (tom_specs_clitool lib/src/section_citations.dart).",
-        "title": "Dvypc dhoyxuo cjkhuprh ow wio BdmBjecl ike cao mfqquaml",
-        "tool": "tomspecs"
-      },
-      "tomspecs.todo-citations": {
-        "args": [
-          ":gate-todo-citations"
-        ],
-        "deterministic": false,
-        "project": "SPECCLI",
-        "rationale": "A citation goes stale from either side: a doc names the wrong id, or a todo is archived while a doc still cites it (tom_specs_clitool lib/src/todo_citations.dart).",
-        "title": "Hekvt acnun-mrnv ds rol SkgXnwic ayc hbi qmsve umfqxlww bo xpg gbms",
-        "tool": "tomspecs"
-      },
       "webwork.future-expectations": {
         "deterministic": false,
         "project": "WWCORE",
@@ -1505,11 +1475,161 @@
             ]
           },
           "docs.section-refs": {
+            "convention": [
+              "default",
+              "index-md"
+            ],
             "exclude": [
               "**/CHANGELOG.md",
-              "**.reflection.dart",
-              "tom_specs_clitool/test/section_citations_test.dart"
+              "**.reflection.dart"
             ],
+            "indexMd": {
+              "closure": [
+                "tom_ai/ai_build/tom_code_specs",
+                "tom_ai/ai_build/tom_doc_scanner",
+                "tom_ai/ai_build/tom_doc_specs",
+                "tom_ai/ai_build/tom_spec_engine",
+                "tom_ai/ai_build/tom_spec_engine_scripting",
+                "tom_ai/ai_build/tom_som_dart_scripting",
+                "tom_ai/ai_build/tom_som_conformance",
+                "tom_ai/ai_build/tom_specs_samples",
+                "tom_ai/ai_build/tom_specs_clitool",
+                "tom_ai/ai_build/tom_specs_core",
+                "tom_ai/ai_build/tom_specs_model",
+                "tom_ai/ai_build/tom_specs_reviewer",
+                "tom_ai/ai_build/tom_core_codespecs",
+                "tom_ai/modules_forge/tom_specs_editor",
+                "tom_ai/ai_build/tom_som_c_runtime",
+                "tom_ai/ai_build/tom_som_c_v0",
+                "tom_ai/ai_build/tom_som_cpp_runtime",
+                "tom_ai/ai_build/tom_som_cpp_v0",
+                "tom_ai/ai_build/tom_som_dart_runtime",
+                "tom_ai/ai_build/tom_som_dart_v0",
+                "tom_ai/ai_build/tom_som_go_runtime",
+                "tom_ai/ai_build/tom_som_go_v0",
+                "tom_ai/ai_build/tom_som_java_runtime",
+                "tom_ai/ai_build/tom_som_java_v0",
+                "tom_ai/ai_build/tom_som_javascript_runtime",
+                "tom_ai/ai_build/tom_som_javascript_v0",
+                "tom_ai/ai_build/tom_som_python_runtime",
+                "tom_ai/ai_build/tom_som_python_v0",
+                "tom_ai/ai_build/tom_som_rust_runtime",
+                "tom_ai/ai_build/tom_som_rust_v0",
+                "tom_ai/ai_build/tom_som_typescript_runtime",
+                "tom_ai/ai_build/tom_som_typescript_v0"
+              ],
+              "corpusDocuments": [
+                "tom_ai/ai_build/tom_core_codespecs/doc/codespecs_mapping.md",
+                "tom_ai/ai_build/tom_core_codespecs/doc/codespecs_derivation_contract.md"
+              ],
+              "docFolders": [
+                "tom_ai/ai_build/tom_code_specs/doc",
+                "tom_ai/ai_build/tom_spec_engine/doc",
+                "tom_ai/ai_build/tom_spec_engine_scripting/doc",
+                "tom_ai/ai_build/tom_som_dart_scripting/doc",
+                "tom_ai/ai_build/tom_som_conformance/doc",
+                "tom_ai/ai_build/tom_specs_clitool/doc",
+                "tom_ai/ai_build/tom_specs_core/doc",
+                "tom_ai/ai_build/tom_specs_model/doc/api",
+                "tom_ai/ai_build/tom_specs_model/doc/package",
+                "tom_ai/ai_build/tom_specs_reviewer/doc",
+                "tom_ai/ai_build/tom_core_codespecs/doc",
+                "tom_ai/ai_build/tom_som_dart_runtime/doc",
+                "tom_ai/ai_build/tom_som_dart_v0/doc",
+                "tom_ai/ai_build/tom_som_python_runtime/doc",
+                "tom_ai/ai_build/tom_som_python_v0/doc",
+                "tom_ai/ai_build/tom_som_javascript_runtime/doc",
+                "tom_ai/ai_build/tom_som_javascript_v0/doc",
+                "tom_ai/ai_build/tom_som_typescript_runtime/doc",
+                "tom_ai/ai_build/tom_som_typescript_v0/doc",
+                "tom_ai/ai_build/tom_som_go_runtime/doc",
+                "tom_ai/ai_build/tom_som_go_v0/doc",
+                "tom_ai/ai_build/tom_som_rust_runtime/doc",
+                "tom_ai/ai_build/tom_som_rust_v0/doc",
+                "tom_ai/ai_build/tom_som_java_runtime/doc",
+                "tom_ai/ai_build/tom_som_java_v0/doc",
+                "tom_ai/ai_build/tom_som_c_runtime/doc",
+                "tom_ai/ai_build/tom_som_c_v0/doc",
+                "tom_ai/ai_build/tom_som_cpp_runtime/doc",
+                "tom_ai/ai_build/tom_som_cpp_v0/doc"
+              ],
+              "index": "tom_ai/ai_build/tom_specs_model/doc",
+              "readmes": [
+                "tom_ai/ai_build/tom_code_specs/README.md",
+                "tom_ai/ai_build/tom_doc_scanner/README.md",
+                "tom_ai/ai_build/tom_doc_specs/README.md",
+                "tom_ai/ai_build/tom_spec_engine/README.md",
+                "tom_ai/ai_build/tom_spec_engine_scripting/README.md",
+                "tom_ai/ai_build/tom_som_dart_scripting/README.md",
+                "tom_ai/ai_build/tom_specs_clitool/README.md",
+                "tom_ai/ai_build/tom_specs_core/README.md",
+                "tom_ai/ai_build/tom_specs_model/README.md",
+                "tom_ai/ai_build/tom_specs_reviewer/README.md",
+                "tom_ai/ai_build/tom_som_conformance/README.md",
+                "tom_ai/ai_build/tom_specs_samples/README.md",
+                "tom_ai/ai_build/tom_core_codespecs/README.md",
+                "tom_ai/modules_forge/tom_specs_editor/README.md",
+                "tom_ai/ai_build/tom_som_dart_runtime/README.md",
+                "tom_ai/ai_build/tom_som_dart_v0/README.md",
+                "tom_ai/ai_build/tom_som_python_runtime/README.md",
+                "tom_ai/ai_build/tom_som_python_v0/README.md",
+                "tom_ai/ai_build/tom_som_javascript_runtime/README.md",
+                "tom_ai/ai_build/tom_som_javascript_v0/README.md",
+                "tom_ai/ai_build/tom_som_typescript_runtime/README.md",
+                "tom_ai/ai_build/tom_som_typescript_v0/README.md",
+                "tom_ai/ai_build/tom_som_go_runtime/README.md",
+                "tom_ai/ai_build/tom_som_go_v0/README.md",
+                "tom_ai/ai_build/tom_som_rust_runtime/README.md",
+                "tom_ai/ai_build/tom_som_rust_v0/README.md",
+                "tom_ai/ai_build/tom_som_java_runtime/README.md",
+                "tom_ai/ai_build/tom_som_java_v0/README.md",
+                "tom_ai/ai_build/tom_som_c_runtime/README.md",
+                "tom_ai/ai_build/tom_som_c_v0/README.md",
+                "tom_ai/ai_build/tom_som_cpp_runtime/README.md",
+                "tom_ai/ai_build/tom_som_cpp_v0/README.md"
+              ],
+              "shortNames": {
+                "SOM": "som_multiplatform_spec_model.md"
+              },
+              "sources": [
+                "tom_ai/ai_build/tom_code_specs/lib",
+                "tom_ai/ai_build/tom_som_c_v0/tool",
+                "tom_ai/ai_build/tom_som_dart_v0/example",
+                "tom_ai/ai_build/tom_som_dart_v0/test",
+                "tom_ai/modules_forge/tom_specs_editor/test",
+                "tom_ai/ai_build/tom_code_specs/test",
+                "tom_ai/ai_build/tom_doc_scanner/test",
+                "tom_ai/ai_build/tom_doc_specs/lib",
+                "tom_ai/ai_build/tom_spec_engine/lib",
+                "tom_ai/ai_build/tom_spec_engine/test",
+                "tom_ai/ai_build/tom_spec_engine_scripting/lib",
+                "tom_ai/ai_build/tom_spec_engine_scripting/test",
+                "tom_ai/ai_build/tom_som_conformance/tool",
+                "tom_ai/ai_build/tom_som_dart_runtime/lib",
+                "tom_ai/ai_build/tom_som_dart_runtime/test",
+                "tom_ai/ai_build/tom_som_dart_v0/lib",
+                "tom_ai/ai_build/tom_som_dart_v0/tool",
+                "tom_ai/ai_build/tom_specs_clitool/bin",
+                "tom_ai/ai_build/tom_specs_clitool/lib",
+                "tom_ai/ai_build/tom_specs_clitool/test",
+                "tom_ai/ai_build/tom_specs_clitool/tool",
+                "tom_ai/ai_build/tom_specs_core/lib",
+                "tom_ai/ai_build/tom_specs_model/lib",
+                "tom_ai/ai_build/tom_specs_model/test",
+                "tom_ai/ai_build/tom_specs_reviewer/lib",
+                "tom_ai/ai_build/tom_specs_reviewer/test",
+                "tom_ai/ai_build/tom_core_codespecs/lib",
+                "tom_ai/ai_build/tom_core_codespecs/test",
+                "tom_ai/modules_forge/tom_specs_editor/lib",
+                "tom_ai/ai_build/tom_som_cpp_v0/tool",
+                "tom_ai/ai_build/tom_som_go_v0/tool",
+                "tom_ai/ai_build/tom_som_java_v0/tool",
+                "tom_ai/ai_build/tom_som_javascript_v0/tool",
+                "tom_ai/ai_build/tom_som_python_v0/tool",
+                "tom_ai/ai_build/tom_som_rust_v0/examples",
+                "tom_ai/ai_build/tom_som_typescript_v0/tool"
+              ]
+            },
             "namedDocuments": [
               "\\bSOM\\b",
               "\\bD\\d+\\b",
@@ -1521,6 +1641,131 @@
             "roots": [
               "../core"
             ]
+          },
+          "docs.todo-citations": {
+            "docFolders": [
+              "tom_ai/ai_build/tom_specs_model/doc"
+            ],
+            "documents": [
+              "tom_ai/ai_build/tom_code_specs/README.md",
+              "tom_ai/ai_build/tom_doc_scanner/README.md",
+              "tom_ai/ai_build/tom_doc_specs/README.md",
+              "tom_ai/ai_build/tom_spec_engine/README.md",
+              "tom_ai/ai_build/tom_spec_engine_scripting/README.md",
+              "tom_ai/ai_build/tom_som_dart_scripting/README.md",
+              "tom_ai/ai_build/tom_specs_clitool/README.md",
+              "tom_ai/ai_build/tom_specs_core/README.md",
+              "tom_ai/ai_build/tom_specs_model/README.md",
+              "tom_ai/ai_build/tom_specs_reviewer/README.md",
+              "tom_ai/ai_build/tom_som_conformance/README.md",
+              "tom_ai/ai_build/tom_specs_samples/README.md",
+              "tom_ai/ai_build/tom_core_codespecs/README.md",
+              "tom_ai/modules_forge/tom_specs_editor/README.md",
+              "tom_ai/ai_build/tom_som_dart_runtime/README.md",
+              "tom_ai/ai_build/tom_som_dart_v0/README.md",
+              "tom_ai/ai_build/tom_som_python_runtime/README.md",
+              "tom_ai/ai_build/tom_som_python_v0/README.md",
+              "tom_ai/ai_build/tom_som_javascript_runtime/README.md",
+              "tom_ai/ai_build/tom_som_javascript_v0/README.md",
+              "tom_ai/ai_build/tom_som_typescript_runtime/README.md",
+              "tom_ai/ai_build/tom_som_typescript_v0/README.md",
+              "tom_ai/ai_build/tom_som_go_runtime/README.md",
+              "tom_ai/ai_build/tom_som_go_v0/README.md",
+              "tom_ai/ai_build/tom_som_rust_runtime/README.md",
+              "tom_ai/ai_build/tom_som_rust_v0/README.md",
+              "tom_ai/ai_build/tom_som_java_runtime/README.md",
+              "tom_ai/ai_build/tom_som_java_v0/README.md",
+              "tom_ai/ai_build/tom_som_c_runtime/README.md",
+              "tom_ai/ai_build/tom_som_c_v0/README.md",
+              "tom_ai/ai_build/tom_som_cpp_runtime/README.md",
+              "tom_ai/ai_build/tom_som_cpp_v0/README.md"
+            ],
+            "markdownFolders": [
+              "tom_ai/ai_build/tom_code_specs/doc",
+              "tom_ai/ai_build/tom_spec_engine/doc",
+              "tom_ai/ai_build/tom_spec_engine_scripting/doc",
+              "tom_ai/ai_build/tom_som_dart_scripting/doc",
+              "tom_ai/ai_build/tom_som_conformance/doc",
+              "tom_ai/ai_build/tom_specs_clitool/doc",
+              "tom_ai/ai_build/tom_specs_core/doc",
+              "tom_ai/ai_build/tom_specs_model/doc/api",
+              "tom_ai/ai_build/tom_specs_model/doc/package",
+              "tom_ai/ai_build/tom_specs_reviewer/doc",
+              "tom_ai/ai_build/tom_core_codespecs/doc",
+              "tom_ai/ai_build/tom_som_dart_runtime/doc",
+              "tom_ai/ai_build/tom_som_dart_v0/doc",
+              "tom_ai/ai_build/tom_som_python_runtime/doc",
+              "tom_ai/ai_build/tom_som_python_v0/doc",
+              "tom_ai/ai_build/tom_som_javascript_runtime/doc",
+              "tom_ai/ai_build/tom_som_javascript_v0/doc",
+              "tom_ai/ai_build/tom_som_typescript_runtime/doc",
+              "tom_ai/ai_build/tom_som_typescript_v0/doc",
+              "tom_ai/ai_build/tom_som_go_runtime/doc",
+              "tom_ai/ai_build/tom_som_go_v0/doc",
+              "tom_ai/ai_build/tom_som_rust_runtime/doc",
+              "tom_ai/ai_build/tom_som_rust_v0/doc",
+              "tom_ai/ai_build/tom_som_java_runtime/doc",
+              "tom_ai/ai_build/tom_som_java_v0/doc",
+              "tom_ai/ai_build/tom_som_c_runtime/doc",
+              "tom_ai/ai_build/tom_som_c_v0/doc",
+              "tom_ai/ai_build/tom_som_cpp_runtime/doc",
+              "tom_ai/ai_build/tom_som_cpp_v0/doc"
+            ],
+            "quests": [
+              "tom_specs",
+              "tom_core"
+            ],
+            "vocabulary": [
+              "address2",
+              "arm64",
+              "float64",
+              "host4",
+              "libsqlite3",
+              "python3",
+              "sqlite3_auto_extension",
+              "sqlite3_enable_load_extension",
+              "sqlite3_flutter_libs",
+              "sqlite3_load_extension",
+              "sqlite3_vec_init",
+              "vec0",
+              "csex7",
+              "csrb99",
+              "tier1",
+              "tier2",
+              "utf16_units",
+              "phase4_codespecs_run",
+              "heading6",
+              "uamdep110"
+            ]
+          },
+          "locks.current": {
+            "everyLock": true,
+            "floors": {
+              "packages": [
+                "tom_specs_core",
+                "tom_doc_scanner",
+                "tom_doc_specs",
+                "tom_code_specs",
+                "tom_core_codespecs",
+                "tom_som_dart_runtime",
+                "tom_som_dart_v0",
+                "tom_specs_model",
+                "tom_specs_clitool"
+              ],
+              "surfaces": [
+                "tom_ai/ai_build/tom_specs_samples"
+              ]
+            },
+            "undeclaredPaths": true
+          },
+          "release.archive-ignores": {
+            "manifest": "tom_specs_clitool/tool/release_set.yaml"
+          },
+          "release.closure": {
+            "manifest": "tom_specs_clitool/tool/release_set.yaml"
+          },
+          "release.drift": {
+            "manifest": "tom_specs_clitool/tool/release_set.yaml"
           }
         },
         "tools": {
@@ -2356,15 +2601,6 @@
     {
       "checks": {
         "off": {
-          "docs.api-summary": "API summaries behind the code (8 to 549 findings per package on 2026-12-27); suggested todo tom_secrets_manager/apisum1_aläv-api-summaries-behind-code"
-        }
-      },
-      "scope": "tom_ai/secrets_clients/clients/dart/tom_secrets_client"
-    },
-    {
-      "checks": {
-        "off": {
-          "docs.api-summary": "API summaries behind the code (8 to 549 findings per package on 2026-12-27); suggested todo tom_secrets_manager/apisum1_aläv-api-summaries-behind-code",
           "docs.error-keys": "an error key no test names (1 on 2026-12-28); suggested todo tom_secrets_manager/errkeys1_alñq-secrets-provider-untested-key"
         }
       },
@@ -2372,25 +2608,14 @@
     },
     {
       "checks": {
-        "off": {
-          "docs.api-summary": "API summaries behind the code (8 to 549 findings per package on 2026-12-27); suggested todo tom_secrets_manager/apisum1_aläv-api-summaries-behind-code"
-        }
-      },
-      "scope": "tom_ai/secrets_manager/tom_secrets_age"
-    },
-    {
-      "checks": {
-        "off": {
-          "docs.api-summary": "API summaries behind the code (8 to 549 findings per package on 2026-12-27); suggested todo tom_secrets_manager/apisum1_aläv-api-summaries-behind-code"
-        }
-      },
-      "scope": "tom_ai/secrets_manager/tom_secrets_core"
-    },
-    {
-      "checks": {
-        "off": {
-          "docs.api-summary": "API summaries behind the code (8 to 549 findings per package on 2026-12-27); suggested todo tom_secrets_manager/apisum1_aläv-api-summaries-behind-code"
-        }
+        "exceptions": [
+          {
+            "match": "is public API no summary names",
+            "path": "lib/**",
+            "reason": "qot ktmi' tht ldhvzal fpc wjsmo, rla mw XDL jax mouat edhwfdra: rktbnywrre tq rlh HMWTQO, mby DYE aeozygb rlmpny raz nqxac, wewzp tfl vjczlbhxoickw khpbw zxbnzwmv wabdh (fsz_xrgmzsd_zzcyvcd uemzdj4_jyml-dpk-shgsqdtar-dharwu-bfev)",
+            "rule": "docs.api-summary"
+          }
+        ]
       },
       "scope": "app_secrets_manager/tom_secrets_ui"
     },
@@ -2421,6 +2646,30 @@
           }
         }
       },
+      "release": {
+        "apt": {
+          "debs": [
+            "tom_secrets_build/release/{version}/deb/*.deb"
+          ],
+          "description": "Qpl Wvnzppt Ndbaqdu ({fhxsr}; lm nhkmtvyqlav)",
+          "extra-files": [
+            {
+              "from": "tom_secrets_build/tool/apt_repository_index.html",
+              "to": "index.html"
+            }
+          ],
+          "key": "4D2EAD973973FB5CC5C319D12B4FC47EC92DC5ED",
+          "key-name": "tom-secrets-manager",
+          "kind": "apt",
+          "origin": "Tom Secrets Manager",
+          "suites": [
+            "stable",
+            "testing"
+          ],
+          "url": "git@github.com:user4/tom_apt_repository.git",
+          "version-file": "tom_secrets_app/pubspec.yaml"
+        }
+      },
       "scope": "app_secrets_manager"
     },
     {
@@ -2431,7 +2680,7 @@
             "path": "**",
             "reason": "§ kmrdnfzvcj neas ftyl jf kdpgukkw b svomfb uca tgwb, ct m mizcnlp rai tzirrhvt mzxys, kgtmwmo sr 0622-70-60 zvrlz nfsavti'j kmjj sqgzxpl bjjn",
             "rule": "docs.section-refs",
-            "todo": "webwork/secrefs1_alök-section-references-name-documents"
+            "todo": "webwork/secrefs8_alök-section-references-name-documents"
           }
         ],
         "settings": {
@@ -2451,7 +2700,8 @@
             "exclude": [
               "**/CHANGELOG.md",
               "**.reflection.dart",
-              "tom_aibuild_base/test/check/section_refs_rule_test.dart"
+              "tom_aibuild_base/test/check/section_refs_rule_test.dart",
+              "tom_aibuild_base/test/check/citations/section_citations_test.dart"
             ],
             "namedDocuments": [
               "\\bD\\d+\\b",
@@ -2470,7 +2720,7 @@
             "path": "**",
             "reason": "§ kmrdnfzvcj neas ftyl jf kdpgukkw b svomfb uca tgwb, ct m mizcnlp rai tzirrhvt mzxys, kgtmwmo sr 0622-70-60 zvrlz nfsavti'j kmjj sqgzxpl bjjn",
             "rule": "docs.section-refs",
-            "todo": "webwork/secrefs1_alök-section-references-name-documents"
+            "todo": "webwork/secrefs8_alök-section-references-name-documents"
           }
         ],
         "settings": {
@@ -2514,18 +2764,11 @@
       "checks": {
         "exceptions": [
           {
-            "count": 2114,
+            "count": 283,
             "path": "tom_webwork_*/**",
             "reason": "§ kmrdnfzvcj neas ftyl jf kdpgukkw b svomfb uca tgwb, ct m mizcnlp rai tzirrhvt mzxys, kgtmwmo sr 0622-70-60 zvrlz nfsavti'j kmjj sqgzxpl bjjn",
             "rule": "docs.section-refs",
-            "todo": "webwork/secrefs1_alök-section-references-name-documents"
-          },
-          {
-            "count": 2,
-            "path": "tom_website_editor_core/lib/src/config/config_schema.dart",
-            "reason": "xqa ghhxhr jazga lgpnntfrmmxy nwqha jdgl unr jlpbvlw'c kmb §27/§35; jgceuvctp hldx fepvkvognei rlh ruqvmfkgz izdimb mr taq Ghd jjfo, rkcnk aadcahvgxk yoninkq tqt mfxj abzl egsdttj1 bdn",
-            "rule": "docs.section-refs",
-            "todo": "tom_forge/secrefs2_alßt-website-schema-descriptions-spec-sections"
+            "todo": "webwork/secrefs8_alök-section-references-name-documents"
           }
         ],
         "scripts": {
@@ -2545,10 +2788,29 @@
           }
         },
         "settings": {
+          "docs.register-ids": {
+            "prefix": "OE-",
+            "register": {
+              "file": "tom_ai/ai_build/tom_specs_model/doc/tom_specs_editor_specification.md",
+              "section": "Open-Ends Register"
+            },
+            "roots": [
+              "tom_ai/modules_forge/tom_specs_editor/lib",
+              "tom_ai/modules_forge/tom_specs_editor/test",
+              "tom_ai/modules_forge/tom_specs_editor/pubspec.yaml",
+              "tom_ai/modules_forge/tom_specs_editor/buildkit.yaml",
+              "tom_ai/ai_build/tom_specs_model/doc",
+              "tom_ai/ai_build/tom_specs_clitool/doc",
+              "tom_ai/ai_build/tom_specs_model/README.md",
+              "_ai/quests/tom_specs/deferred.tom_specs.md",
+              "_ai/quests/tom_specs/overview.tom_specs.md"
+            ]
+          },
           "docs.section-refs": {
             "namedDocuments": [
               "\\bD\\d+\\b",
-              "\\bSOM\\b"
+              "\\bSOM\\b",
+              "\\bMPL\\b"
             ]
           },
           "docs.source-paths": {
@@ -2568,7 +2830,7 @@
             "path": "**",
             "reason": "§ kmrdnfzvcj neas ftyl jf kdpgukkw b svomfb uca tgwb, ct m mizcnlp rai tzirrhvt mzxys, kgtmwmo sr 0622-70-60 zvrlz nfsavti'j kmjj sqgzxpl bjjn",
             "rule": "docs.section-refs",
-            "todo": "webwork/secrefs1_alök-section-references-name-documents"
+            "todo": "webwork/secrefs8_alök-section-references-name-documents"
           }
         ]
       },
@@ -2622,7 +2884,7 @@
             "path": "**",
             "reason": "§ pbwfcgcepx nxdk zycy yx wvqasilt o hfdnks mfq ethv, qo s xyjzaau vrz guqyirli vpubk, kwfemwm bg 2036-04-50 eocwd lzuuca_cebaiwxfx'd xpsv tgwbxme mflk",
             "rule": "docs.section-refs",
-            "todo": "vscode_extension/secrefs1_alök-section-references-name-documents"
+            "todo": "vscode_extension/05c_wst4_alök-section-references-name-documents"
           }
         ],
         "settings": {
