@@ -1525,14 +1525,14 @@ pub fn merge_reviews_markdown(
 // ---------------------------------------------------------------------------
 
 /// Whether `path` is `item` or lies under it.
-fn is_under(path: &str, item: &str) -> bool {
+pub(crate) fn is_under(path: &str, item: &str) -> bool {
     path == item || (path.starts_with(item) && path[item.len()..].starts_with('/'))
 }
 
 /// A document's paths with every list item named by its section id instead
 /// of its position (`DEMO/CARD-LST#CARD-BETA/content`), so the same item has
 /// the same name in the base, in every copy and in the merged document.
-struct CanonicalPaths {
+pub(crate) struct CanonicalPaths {
     /// Item path → its list's path.
     list_of: HashMap<String, String>,
     /// Item path → the section id it is matched by.
@@ -1544,7 +1544,7 @@ struct CanonicalPaths {
 }
 
 impl CanonicalPaths {
-    fn new(doc: &SpecDocument, refl: &SpecReflection) -> CanonicalPaths {
+    pub(crate) fn new(doc: &SpecDocument, refl: &SpecReflection) -> CanonicalPaths {
         let mut out = CanonicalPaths {
             list_of: HashMap::new(),
             ids: HashMap::new(),
@@ -1577,17 +1577,17 @@ impl CanonicalPaths {
     }
 
     /// The item paths of the list at `list`, in order.
-    fn items(&self, list: &str) -> Vec<String> {
+    pub(crate) fn items(&self, list: &str) -> Vec<String> {
         self.items.get(list).cloned().unwrap_or_default()
     }
 
     /// The section id an item is matched by.
-    fn id_of(&self, item: &str) -> String {
+    pub(crate) fn id_of(&self, item: &str) -> String {
         self.ids.get(item).cloned().unwrap_or_default()
     }
 
     /// The canonical form of `path`.
-    fn of(&self, path: &str) -> String {
+    pub(crate) fn of(&self, path: &str) -> String {
         let segs: Vec<&str> = path.split('/').collect();
         for k in (1..=segs.len()).rev() {
             let prefix = segs[..k].join("/");
@@ -1607,13 +1607,17 @@ impl CanonicalPaths {
 
     /// The document's path for a canonical path, or `None` when the document
     /// lacks one of its items.
-    fn path_of(&self, canonical: &str) -> Option<String> {
+    pub(crate) fn path_of(&self, canonical: &str) -> Option<String> {
         let segs: Vec<&str> = canonical.split('/').collect();
         for k in (1..=segs.len()).rev() {
             let Some(item) = self.by_canonical.get(&segs[..k].join("/")) else {
                 continue;
             };
             let rest = segs[k..].join("/");
+            // An item below it the document lacks: no path.
+            if rest.contains('#') {
+                return None;
+            }
             return Some(if rest.is_empty() {
                 item.clone()
             } else {
@@ -1667,7 +1671,7 @@ fn form_field_spec(refl: &SpecReflection, path: &str, field: &str) -> Option<For
 /// Whether the value at `path` / `field` is text, which can hold marks: a
 /// content value (a form's preamble included) or a String form field that is
 /// not code. Scalar and enum leaves, and typed or code fields, are not.
-fn is_text(refl: &SpecReflection, path: &str, field: Option<&str>) -> bool {
+pub(crate) fn is_text(refl: &SpecReflection, path: &str, field: Option<&str>) -> bool {
     if let Some(field) = field {
         return form_field_spec(refl, path, field).is_none_or(|s| s.type_ == "String" && !s.code);
     }
@@ -1707,7 +1711,7 @@ fn first_content_slot(refl: &SpecReflection, path: &str, deep: bool) -> Option<S
 /// the first content value at or below it in document order (`own_first`);
 /// else the first node at or below it that can hold content; else its
 /// nearest ancestor's own.
-fn block_home(
+pub(crate) fn block_home(
     doc: &SpecDocument,
     refl: &SpecReflection,
     path: &str,
@@ -1780,7 +1784,7 @@ fn add_structural(
 
 /// The ids of `ids` that are not in their longest common subsequence with
 /// `order`.
-fn moved_ids(order: &[String], ids: &[String]) -> Vec<String> {
+pub(crate) fn moved_ids(order: &[String], ids: &[String]) -> Vec<String> {
     let (n, m) = (order.len(), ids.len());
     let mut l = vec![vec![0usize; m + 1]; n + 1];
     for i in (0..n).rev() {
@@ -1838,13 +1842,15 @@ fn list_error(e: impl std::fmt::Display) -> SpecReviewMergeError {
 }
 
 /// Copies item `from` of `src`, with everything under it, to item `to` of
-/// `dst`, its text written as insertions attributed to `members`.
-fn copy_item(
+/// `dst`: its text written as insertions attributed to `members`, or as it
+/// stands when `members` is `None` (a three-way merge takes a side's item as
+/// written).
+pub(crate) fn copy_item(
     src: &SpecDocument,
     from: &str,
     dst: &mut SpecDocument,
     to: &str,
-    members: &[String],
+    members: Option<&[String]>,
     refl: &SpecReflection,
 ) -> Result<(), SpecReviewMergeError> {
     let mut moved: HashMap<String, String> = HashMap::from([(from.to_string(), to.to_string())]);
@@ -1880,10 +1886,9 @@ fn copy_item(
         .filter(|x| is_under(x, from))
     {
         let value = src.content_or(&p);
-        let mut written = if is_text(refl, &p, None) {
-            as_insertion(&value, members)
-        } else {
-            value
+        let mut written = match members {
+            Some(members) if is_text(refl, &p, None) => as_insertion(&value, members),
+            _ => value,
         };
         // An embedded member's YAML is kept canonical when it still reads
         // (SOM §11.3 rule 7); merged review text that does not is kept as
@@ -1898,10 +1903,9 @@ fn copy_item(
     for p in src.form_paths().into_iter().filter(|x| is_under(x, from)) {
         for f in src.form_field_names(&p) {
             let value = src.form_field_or(&p, &f);
-            let written = if is_text(refl, &p, Some(&f)) {
-                as_insertion(&value, members)
-            } else {
-                value
+            let written = match members {
+                Some(members) if is_text(refl, &p, Some(&f)) => as_insertion(&value, members),
+                _ => value,
             };
             dst.set_form_field(&remap(&moved, &p), &f, &written);
         }
@@ -1935,7 +1939,7 @@ fn copy_item(
 
 /// Everything under an item, as one comparable value, independent of the
 /// item's position: copies adding the same item alike add it once.
-fn item_signature(doc: &SpecDocument, item: &str) -> String {
+pub(crate) fn item_signature(doc: &SpecDocument, item: &str) -> String {
     let json = doc.to_json();
     // Nested item paths start with the item's own path, which is a position:
     // cut it.
@@ -2120,7 +2124,7 @@ fn merge_structure(
                 &src_item,
                 merged,
                 &item,
-                &g.members,
+                Some(&g.members),
                 refl,
             )?;
             added.push(node.clone());
@@ -2360,7 +2364,11 @@ fn som_values(
 }
 
 /// The class field of `cls` named `name` with kind `kind`, or `None`.
-fn class_field<'c>(cls: Option<&'c SpecClass>, name: &str, kind: &str) -> Option<&'c SpecField> {
+pub(crate) fn class_field<'c>(
+    cls: Option<&'c SpecClass>,
+    name: &str,
+    kind: &str,
+) -> Option<&'c SpecField> {
     cls?.field_named(name).filter(|f| f.kind == kind)
 }
 
@@ -2540,7 +2548,7 @@ fn add_revision_entry(
 
 /// The root segment of a document: the first segment of its paths, else the
 /// model's first root.
-fn root_of(doc: &SpecDocument, refl: &SpecReflection) -> Option<String> {
+pub(crate) fn root_of(doc: &SpecDocument, refl: &SpecReflection) -> Option<String> {
     let json = doc.to_json();
     let any = json
         .content

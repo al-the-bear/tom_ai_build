@@ -958,12 +958,12 @@ impl SpecSyncPlace {
     /// The canonical JSON form.
     pub fn to_json(&self) -> Json {
         let mut out = vec![
-            ("root", set_jstr(&self.root)),
-            ("path", set_jstr(&self.path)),
             (
                 "document",
                 self.document.as_deref().map_or(Json::Null, set_jstr),
             ),
+            ("root", set_jstr(&self.root)),
+            ("path", set_jstr(&self.path)),
         ];
         if !self.field.is_empty() {
             out.push(("field", set_jstr(&self.field)));

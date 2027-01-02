@@ -1,0 +1,71 @@
+# TomSpecs SOM clarification merge — corpus/clarification_cases.json.
+# Dart and TypeScript must emit byte-identical output.
+FORMAT	1
+CASE	0	worklist	worklist: the items, the clarifications with their tests, the overlaps
+WORKLIST	CHI-ITEM-4	1	3
+ITEM	major_baseline.sbp.tomspecs.yaml	BRULE-RULE-LIMIT	SBP/BRULE-RULE-LST-1	The order limit	statement=An order above the limit is refused.
+CLARIFICATION	FACRIT-CRIT-2	criterion	1.0.1:CHI-ITEM-1	test/limit_test.dart	origin=1.0.1:CHI-ITEM-1; then=it is accepted; when=an order of exactly the limit is placed
+CLARIFICATION	FACRIT-CRIT-3	criterion	1.0.2:CHI-ITEM-1	test/limit_warning_test.dart	origin=1.0.2:CHI-ITEM-1; then=no warning is shown; when=an order of exactly the limit is placed
+CLARIFICATION	FAEXM-EXAM-1	example	1.1.1:CHI-ITEM-2	test/limit_cents_test.dart	expectedOutcome=refused; input=1000.01 EUR; origin=1.1.1:CHI-ITEM-2
+OVERLAP	FACRIT-CRIT-2,FACRIT-CRIT-3
+CASE	1	worklist	worklist: no test mapping, no change item
+WORKLIST	-	1	3
+ITEM	major_baseline.sbp.tomspecs.yaml	BRULE-RULE-LIMIT	SBP/BRULE-RULE-LST-1	The order limit	statement=An order above the limit is refused.
+CLARIFICATION	FACRIT-CRIT-2	criterion	1.0.1:CHI-ITEM-1	-	origin=1.0.1:CHI-ITEM-1; then=it is accepted; when=an order of exactly the limit is placed
+CLARIFICATION	FACRIT-CRIT-3	criterion	1.0.2:CHI-ITEM-1	-	origin=1.0.2:CHI-ITEM-1; then=no warning is shown; when=an order of exactly the limit is placed
+CLARIFICATION	FAEXM-EXAM-1	example	1.1.1:CHI-ITEM-2	-	expectedOutcome=refused; input=1000.01 EUR; origin=1.1.1:CHI-ITEM-2
+OVERLAP	FACRIT-CRIT-2,FACRIT-CRIT-3
+CASE	2	worklist	worklist: the back-link index as the test mapping
+TEST	shop_shared/lib/limit.dart#OrderLimit	FACRIT-CRIT-2,BRULE-RULE-LIMIT
+TEST	shop_shared/lib/limit.dart#OrderLimitWarning	FACRIT-CRIT-3
+TEST	shop_shared/lib/limit.dart#OrderLimitCents	FAEXM-EXAM-1
+WORKLIST	-	1	3
+ITEM	major_baseline.sbp.tomspecs.yaml	BRULE-RULE-LIMIT	SBP/BRULE-RULE-LST-1	The order limit	statement=An order above the limit is refused.
+CLARIFICATION	FACRIT-CRIT-2	criterion	1.0.1:CHI-ITEM-1	shop_shared/lib/limit.dart#OrderLimit	origin=1.0.1:CHI-ITEM-1; then=it is accepted; when=an order of exactly the limit is placed
+CLARIFICATION	FACRIT-CRIT-3	criterion	1.0.2:CHI-ITEM-1	shop_shared/lib/limit.dart#OrderLimitWarning	origin=1.0.2:CHI-ITEM-1; then=no warning is shown; when=an order of exactly the limit is placed
+CLARIFICATION	FAEXM-EXAM-1	example	1.1.1:CHI-ITEM-2	shop_shared/lib/limit.dart#OrderLimitCents	expectedOutcome=refused; input=1000.01 EUR; origin=1.1.1:CHI-ITEM-2
+OVERLAP	FACRIT-CRIT-2,FACRIT-CRIT-3
+CASE	3	worklist	worklist: a second item, a test mapped by a path below the clarification
+WORKLIST	-	2	4
+ITEM	major_baseline.sbp.tomspecs.yaml	BRULE-RULE-LIMIT	SBP/BRULE-RULE-LST-1	The order limit	statement=An order above the limit is refused.
+CLARIFICATION	FACRIT-CRIT-2	criterion	1.0.1:CHI-ITEM-1	test/limit_test.dart	origin=1.0.1:CHI-ITEM-1; then=it is accepted; when=an order of exactly the limit is placed
+CLARIFICATION	FACRIT-CRIT-3	criterion	1.0.2:CHI-ITEM-1	test/limit_warning_test.dart	origin=1.0.2:CHI-ITEM-1; then=no warning is shown; when=an order of exactly the limit is placed
+CLARIFICATION	FAEXM-EXAM-1	example	1.1.1:CHI-ITEM-2	test/limit_cents_test.dart	expectedOutcome=refused; input=1000.01 EUR; origin=1.1.1:CHI-ITEM-2
+OVERLAP	FACRIT-CRIT-2,FACRIT-CRIT-3
+ITEM	major_baseline.sbp.tomspecs.yaml	BRULE-RULE-CURRENCY	SBP/BRULE-RULE-LST-2	The currency	statement=Orders are placed in EUR.
+CLARIFICATION	FAEXM-EXAM-USD	example	1.2.0:CHI-ITEM-3	test/currency_test.dart	expectedOutcome=refused; origin=1.2.0:CHI-ITEM-3
+CASE	4	worklist	worklist: a document without clarifications
+WORKLIST	-	0	0
+CASE	5	check	check: nothing merged, every clarification not folded
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-2	notFolded
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-3	notFolded
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FAEXM-EXAM-1	notFolded
+FINDING	clarificationNotFolded	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-2	-	the main text of BRULE-RULE-LIMIT is not rewritten around FACRIT-CRIT-2; fold it, or list it as kept with a reason
+FINDING	clarificationNotFolded	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-3	-	the main text of BRULE-RULE-LIMIT is not rewritten around FACRIT-CRIT-3; fold it, or list it as kept with a reason
+FINDING	clarificationNotFolded	major_baseline.sbp.tomspecs.yaml	FAEXM-EXAM-1	-	the main text of BRULE-RULE-LIMIT is not rewritten around FAEXM-EXAM-1; fold it, or list it as kept with a reason
+CASE	6	check	check: the merge, main text rewritten, two combined, one kept
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-2	folded
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-3	combined
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FAEXM-EXAM-1	kept
+CASE	7	check	check: a test left unmapped, an origin lost, kept without a reason
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-2	notFolded
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-3	folded
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FAEXM-EXAM-1	notFolded
+FINDING	clarificationNotFolded	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-2	-	FACRIT-CRIT-2 lost its origin 1.0.1:CHI-ITEM-1 (now none)
+FINDING	clarificationTestUnmapped	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-3	test/limit_warning_test.dart	the test test/limit_warning_test.dart of FACRIT-CRIT-3 is mapped to FACRIT-CRIT-9, none of which the documents hold
+FINDING	clarificationTestUnmapped	major_baseline.sbp.tomspecs.yaml	FAEXM-EXAM-1	test/limit_cents_test.dart	the test test/limit_cents_test.dart of FAEXM-EXAM-1 is mapped to nothing any more
+FINDING	clarificationNotFolded	major_baseline.sbp.tomspecs.yaml	FAEXM-EXAM-1	-	FAEXM-EXAM-1 is listed as kept without a reason
+CASE	8	check	check: both overlapping clarifications gone, none kept
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-2	notFolded
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-3	notFolded
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FAEXM-EXAM-1	folded
+FINDING	clarificationNotFolded	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-2	-	FACRIT-CRIT-2 is gone, and no overlapping clarification it was combined into is kept
+FINDING	clarificationNotFolded	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-3	-	FACRIT-CRIT-3 is gone, and no overlapping clarification it was combined into is kept
+CASE	9	check	check: the back-link indexes before and after, one citation left stale
+TEST	shop_shared/lib/limit.dart#OrderLimit	FACRIT-CRIT-2,BRULE-RULE-LIMIT
+TEST	shop_shared/lib/limit.dart#OrderLimitWarning	FACRIT-CRIT-3
+TEST	shop_shared/lib/limit.dart#OrderLimitCents	FAEXM-EXAM-1
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-2	folded
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-3	combined
+OUTCOME	major_baseline.sbp.tomspecs.yaml	FAEXM-EXAM-1	kept
+FINDING	clarificationTestUnmapped	major_baseline.sbp.tomspecs.yaml	FACRIT-CRIT-3	shop_shared/lib/limit.dart#OrderLimitWarning	the test shop_shared/lib/limit.dart#OrderLimitWarning of FACRIT-CRIT-3 is mapped to FACRIT-CRIT-3, none of which the documents hold

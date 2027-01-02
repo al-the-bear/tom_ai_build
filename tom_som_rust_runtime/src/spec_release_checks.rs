@@ -442,6 +442,20 @@ const CODE_ONLY_ROOT_CAUSES: [&str; 2] = ["f1TestNotDerived", "f2TestWrong"];
 const FEATURE_REGISTRY: [&str; 1] = ["FPE"];
 const REQUIREMENT_REGISTRIES: [&str; 4] = ["FRE", "TERQ", "SECRQ", "ORRQ"];
 const STAGE_REGISTRY: [&str; 1] = ["STAGE"];
+
+/// The change item statuses from `specified` on (Dart's
+/// `kChangedItemStatuses`).
+pub const SPEC_CHANGED_ITEM_STATUSES: [&str; 3] = CHANGED_ITEM_STATUSES;
+
+/// The registry of the features, by the section id of its class (Dart's
+/// `kFeatureRegistry`).
+pub const SPEC_FEATURE_REGISTRY: [&str; 1] = FEATURE_REGISTRY;
+
+/// The registries of the requirements (Dart's `kRequirementRegistries`).
+pub const SPEC_REQUIREMENT_REGISTRIES: [&str; 4] = REQUIREMENT_REGISTRIES;
+
+/// The registry of the stages (Dart's `kStageRegistry`).
+pub const SPEC_STAGE_REGISTRY: [&str; 1] = STAGE_REGISTRY;
 const SHARED_SECTION_REGISTRY: [&str; 1] = ["SHSEC"];
 
 fn in_list(v: &[&str], s: Option<&str>) -> bool {

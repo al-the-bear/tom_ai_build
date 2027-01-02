@@ -187,7 +187,7 @@ impl SpecReleasePart {
 }
 
 /// One run of a category F item's evidence.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct SpecEvidenceRun {
     pub path: String,
     pub id: String,
@@ -238,7 +238,7 @@ impl SpecGapClosure {
 }
 
 /// A category F item's defect detail.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct SpecDefectDetail {
     pub path: String,
     pub root_cause: Option<String>,

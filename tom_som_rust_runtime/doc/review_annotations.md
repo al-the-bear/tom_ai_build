@@ -17,6 +17,7 @@ value byte for byte as it was.
 - [Comments on changes](#comments-on-changes)
 - [Extracting answers for a step folder](#extracting-answers-for-a-step-folder)
 - [Team reviews](#team-reviews)
+- [Three-way merges and take-ins](#three-way-merges-and-take-ins)
 - [Change times](#change-times)
 - [Validation](#validation)
 - [Error Handling](#error-handling)
@@ -422,6 +423,56 @@ and asserts the output.
 A unit whose copy no longer holds more than 16 of the base's marks as written
 is read as an edit (step 4 of SOM §11.9.9): the decision combinations would
 grow past 65536.
+
+## Three-way merges and take-ins
+
+`merge_three_way(base, ours, theirs, &SpecThreeWayOptions)` merges two
+versions of one document against their common base, per section and per
+value, never as one text; none of the three is written. It answers a
+`SpecThreeWayResult`: `merged` (ours with their changes taken and the
+conflicts written as `X-<n>` blocks, numbered after the highest of ours) and
+`report` (`SpecThreeWayReport`: `merged`, `conflicts`, `added`, `removed`,
+`moved`, `renamed` — `SpecThreeWayChange`, `SpecThreeWayConflict`,
+`SpecThreeWayRename`); `clean()` when no conflict is left.
+
+- List items are matched by section id; an item added, removed or moved on
+  one side is taken; removed on one side and changed on the other it is kept
+  with an `Item removed` block; moved differently on both, it stays where ours
+  put it with an `Item moved` block. Both sides adding one id with different
+  content take theirs beside ours under a new id (`renamed`).
+- A value changed on one side is taken; changed differently, the base (or,
+  with `conflict_keeps_ours`, ours) stays beside a block: a content value
+  paragraph by paragraph, a form field or typed value `Value changed`, a
+  headline `Headline changed`; a heading's `codeSpec` / `units` block
+  (`<path> codeSpec`) writes the chosen value back to the heading when its
+  decision is applied.
+- Embedded values are merged as data (a keyed list by its item key, a mapping
+  by key); heading change ids as sets (`merge_change_ids`).
+- `SpecThreeWayOptions::new(model)` sets the defaults; `path` takes only
+  their changes at or below a path, `view` reads the texts before comparing
+  (a take-in: `release_clean_text`), `ours_label` / `theirs_label` name the
+  sides in the blocks.
+
+`split_into_fragments(model, merged, fragments)` cuts a document merged from
+an assembly back into its fragments, every value to the fragment holding it or
+its nearest ancestor, by section id.
+
+`take_in(model, &release, &from, &base, &SpecTakeInOptions)` takes another
+line's released release into a release in work (§RCY-PAR-TAK): every document
+(`SpecTakeInSide`: documents by name, one per root, and the `PRM`) is merged
+three-way keeping the release's own marks; each change taken from `from` is
+written as release change marks naming the qualified items of its section
+(`1.0.2:CHI-ITEM-1`; an item already qualified keeps its release) and recorded
+in the heading change ids; the `PRM`'s `takenIn` gets
+`{version, date, changeItems, how}`; the set checks (`sync_report`) run over
+the merged set, and the taken-in paths are set against the impact set's
+`written` and `reliedOn` rows. It answers a `SpecTakeInResult` (`marks`:
+`SpecTakeInMark`, `overlaps`: `SpecTakeInOverlap`, `to_json`) or a
+`SpecTakeInRefusal` (`SpecTakeInRefusalCode`: `noBase`, `pastPhase3`,
+`notReleased`, `wrongDirection`, `baseMismatch`, `prmInvalid`); a version taken
+in already answers `already_taken_in`. `take_in_flows_forward(from, into)`
+says whether results may flow from one release into another
+(§RCY-PAR-FWD).
 
 ## Change times
 

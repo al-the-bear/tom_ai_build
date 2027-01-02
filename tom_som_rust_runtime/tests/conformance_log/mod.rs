@@ -171,9 +171,27 @@ fn first_diff(actual: &str, expected: &str) -> String {
 /// Checks `log` against `golden/<dir>/rust.log` and `golden/<dir>/dart.log`;
 /// the environment variable `update` set to `1` rewrites `rust.log` first.
 pub(super) fn check_log(c: &mut Checker, prefix: &str, dir: &str, log: &str, update: &str) {
+    check_log_with(c, prefix, dir, log, update, false);
+}
+
+/// [`check_log`], `UPDATE_CORPUS=1` rewriting `rust.log` too (the runners of
+/// the release tools, as the Dart and TypeScript ones).
+#[allow(dead_code)]
+pub(super) fn check_log_or_corpus(
+    c: &mut Checker,
+    prefix: &str,
+    dir: &str,
+    log: &str,
+    update: &str,
+) {
+    check_log_with(c, prefix, dir, log, update, true);
+}
+
+fn check_log_with(c: &mut Checker, prefix: &str, dir: &str, log: &str, update: &str, corpus: bool) {
     let golden = corpus_dir().join("..").join("golden").join(dir);
     let own = golden.join("rust.log");
-    if std::env::var(update).as_deref() == Ok("1") {
+    let on = |v: &str| std::env::var(v).as_deref() == Ok("1");
+    if on(update) || (corpus && on("UPDATE_CORPUS")) {
         let _ = std::fs::create_dir_all(&golden);
         if let Err(e) = std::fs::write(&own, log) {
             c.check(&format!("{}.log written", prefix), false, &e.to_string());

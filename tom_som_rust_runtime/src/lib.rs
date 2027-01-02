@@ -21,10 +21,14 @@ pub mod spec_backfill;
 pub mod spec_bundled_schemas;
 pub mod spec_change_items;
 pub mod spec_change_marks;
+pub mod spec_change_set;
 pub mod spec_codespecs_extract;
 pub mod spec_codespecs_gate;
 pub mod spec_codespecs_records;
+pub mod spec_consolidate;
+pub mod spec_defect_tools;
 pub mod spec_derive_fields;
+pub mod spec_diff;
 pub mod spec_document;
 pub mod spec_document_assembly;
 pub mod spec_document_markdown;
@@ -38,10 +42,12 @@ pub mod spec_embedded;
 pub mod spec_embedded_api;
 pub(crate) mod spec_embedded_yaml;
 pub mod spec_generation_units;
+pub mod spec_impact_set;
 pub mod spec_impact_walk;
 pub mod spec_json_schema;
 pub mod spec_links_validator;
 pub(crate) mod spec_list_order;
+pub mod spec_major_baseline;
 pub mod spec_markdown_table;
 pub mod spec_meta;
 pub mod spec_meta_bridge;
@@ -58,15 +64,25 @@ pub(crate) mod spec_reference_aliases;
 pub mod spec_reflection;
 pub mod spec_release;
 pub mod spec_release_checks;
+pub mod spec_release_folder;
+pub mod spec_release_report;
+pub mod spec_release_views;
+pub mod spec_replay;
 pub mod spec_review_annotations;
 pub mod spec_review_merge;
+pub mod spec_round_end;
 pub mod spec_schema_validation;
+pub mod spec_section_history;
 pub mod spec_section_id;
 pub mod spec_serialization_order;
+pub mod spec_sync_check;
+pub mod spec_take_in;
 pub mod spec_text_pattern;
+pub mod spec_three_way_merge;
 pub mod spec_typed_values;
 pub mod spec_validator;
 pub mod spec_value_markdown;
+pub mod spec_version_compare;
 pub mod yaml;
 
 // Flat re-exports so consumers (and the generated `tom_som_rust_v0`) can `use
@@ -117,6 +133,11 @@ pub use spec_change_marks::{
     spec_release_view, spec_release_views_of, SpecChangeContext, SpecChangeError, SpecChangeMode,
     SpecChangeRefusal, SpecChangeRefusalCode, SpecChangeWriter, SpecReleaseViews,
 };
+pub use spec_change_set::{
+    apply_change_set_ops, SpecChangeSetError, SpecChangeSetOp, SpecChangeSetOpResult,
+    SpecChangeSetRefusalCode, SpecChangeSetResult, SPEC_CHANGE_CATEGORY_LETTERS,
+    SPEC_CHANGE_LINK_FIELDS, SPEC_CHANGE_SOURCES, SPEC_REMOVABLE_ITEM_STATUSES,
+};
 pub use spec_codespecs_extract::{
     code_specs_class_routing, code_specs_field_routing, code_specs_yaml_string, CodeSpecsArea,
     CodeSpecsAreaCatalog, CodeSpecsCarrier, CodeSpecsExtract, CodeSpecsExtractEntry,
@@ -135,9 +156,19 @@ pub use spec_codespecs_records::{
     CODE_SPECS_EXTRACT_FILE_SUFFIX, CODE_SPECS_GATE_DESCOPED, CODE_SPECS_GATE_RECORD_FILE,
     CODE_SPECS_GATE_RECORD_FORMAT,
 };
+pub use spec_consolidate::{
+    consolidate, release_minor_line, SpecConsolidatedEntry, SpecConsolidatedItem,
+    SpecConsolidation, SpecConsolidationFinding, SpecConsolidationFindingCode, SpecNotDelivered,
+    SPEC_TAKEN_ITEM_STATUSES,
+};
+pub use spec_defect_tools::{spec_criteria, SpecCriterion, CRITERION_LISTS};
 pub use spec_derive_fields::{
     derive_fields, derive_fields_dry_run, SpecDeriveChange, SpecDeriveChangeKind,
     SpecDeriveOptions, SpecDeriveResult,
+};
+pub use spec_diff::{
+    spec_diff, spec_diff_markdown, SpecDiff, SpecDiffChange, SpecDiffChangeKind, SpecDiffDocument,
+    SpecDiffMarks, SpecDiffOptions, SpecDiffRefusal, SpecDiffRefusalCode,
 };
 pub use spec_document::{
     join_changes, split_changes, DocumentJson, ListJson, SpecDocument, SpecListItemMove,
@@ -208,6 +239,12 @@ pub use spec_generation_units::{
     spec_default_units, spec_generation_units, SpecGenerationUnit, SpecGenerationUnitMapping,
     SPEC_STANDARD_EMITTERS,
 };
+pub use spec_impact_set::{
+    code_specs_ir_document, impact_evaluation_markdown, impact_set, read_impact_tests_map,
+    SpecImpactFinding, SpecImpactFindingCode, SpecImpactSet, SpecImpactSetInputs,
+    SpecImpactSetRefusal, SpecImpactSetRefusalCode, SpecImpactTestMapping, SpecImpactVerdict,
+    SpecImpactVerdictKind, SpecImpactVerdicts, IMPACT_SET_FORMAT, IMPACT_SET_FORMAT_VERSION,
+};
 pub use spec_impact_walk::{
     spec_impact_document_files, spec_impact_level, spec_impact_walk, spec_impact_walk_markdown,
     SpecImpactFolder, SpecImpactLevel, SpecImpactLevelDocument, SpecImpactRootWalk, SpecImpactRow,
@@ -223,6 +260,15 @@ pub use spec_links_validator::{
     spec_resolve_place_at, validate_links, SpecLinkFix, SpecLinkValidator, SpecSubtreeValue,
     SPEC_LINK_FIX_ADD_ROW, SPEC_LINK_FIX_APPEND, SPEC_LINK_FIX_COPY, SPEC_LINK_FIX_LIST,
     SPEC_LINK_FIX_REMOVE_ROW, SPEC_LINK_FIX_SET,
+};
+pub use spec_major_baseline::{
+    baseline_entry_id, check_clarifications, clarification_worklist, major_baseline,
+    release_major_of, revision_list_path, spec_item_id_of, test_mappings_of_backlinks,
+    SpecBaselineDocument, SpecBaselineStatus, SpecClarification, SpecClarificationCheck,
+    SpecClarificationFinding, SpecClarificationFindingCode, SpecClarificationItem,
+    SpecClarificationOutcome, SpecClarificationWorklist, SpecDroppedRevision, SpecMajorBaseline,
+    SpecMajorBaselineInputs, SpecMajorBaselineRefusal, SpecMajorBaselineRefusalCode,
+    BASELINE_ENTRY_STEM, CLARIFICATION_WORKLIST_FORMAT, CLARIFICATION_WORKLIST_FORMAT_VERSION,
 };
 pub use spec_markdown_table::spec_markdown_table_row;
 pub use spec_meta::{
@@ -291,7 +337,30 @@ pub use spec_release_checks::{
     dependency_change_available, release_category_condition, release_category_table_json,
     release_checks, release_findings, release_line_findings, release_line_of, release_registry_ids,
     sort_release_findings, SpecReleaseFinding, SpecReleaseFindingCode, RELEASE_CATEGORY_TABLE,
-    SPEC_CHANGE_CATEGORIES, SPEC_RELEASE_KINDS,
+    SPEC_CHANGED_ITEM_STATUSES, SPEC_CHANGE_CATEGORIES, SPEC_FEATURE_REGISTRY, SPEC_RELEASE_KINDS,
+    SPEC_REQUIREMENT_REGISTRIES, SPEC_STAGE_REGISTRY,
+};
+pub use spec_release_folder::{
+    compare_release_versions, create_release_folder, release_version_bump, SpecReleaseFolder,
+    SpecReleaseFolderBase, SpecReleaseFolderRefusal, SpecReleaseFolderRefusalCode,
+    SpecReleaseFolderRequest, SPEC_FINISHED_DEPENDENCY_CHANGE_STATUSES, SPEC_NEW_RELEASE_STATUS,
+    SPEC_OPEN_SYNC_POINT_STATES, SPEC_RELEASE_FOLDER_AUTHOR,
+};
+pub use spec_release_report::{
+    release_report, SpecEscapedChange, SpecReleaseArtefactPart, SpecReleaseReport,
+    SpecReleaseReportError, SpecReleaseReportOptions, K_RELEASE_REPORT_INDEX_DOC_SPEC,
+};
+pub use spec_release_views::{
+    release_notes, release_view, release_view_features, spec_trace, SpecReleaseNoteDocument,
+    SpecReleaseNoteItem, SpecReleaseNotes, SpecReleaseView, SpecReleaseViewItem,
+    SpecReleaseViewLater, SpecReleaseViewState, SpecTrace, SpecTraceExtractEntry, SpecTraceInputs,
+    SpecTraceRoute, SpecTraceRun, SpecTraceSection, SpecTraceState, RELEASE_VIEW_EXCLUDED_STATUSES,
+    TRACE_STRIP_COLUMNS,
+};
+pub use spec_replay::{
+    owe_replay, owed_replay_states, replay, SpecOweReplayResult, SpecOwedReplayState,
+    SpecReplayError, SpecReplayRefusal, SpecReplayRefusalCode, SpecReplayRequest, SpecReplayResult,
+    SpecReplayedItem,
 };
 pub use spec_review_annotations::{
     accept_release_changes_text, annotation_issues_text, apply_inline_marks_text,
@@ -314,14 +383,39 @@ pub use spec_review_merge::{
     SpecMergeUnanimous, SpecMergeVotes, SpecReviewMember, SpecReviewMergeError,
     SpecReviewMergeOptions, SpecReviewMergeReport, SpecReviewMergeResult, SpecReviewedCopy,
 };
+pub use spec_round_end::{
+    base_to_release_report, round_end, spec_planning_writes, spec_round_end_release,
+    spec_section_chain, SpecPlanningWrite, SpecRemovedMarks, SpecRoundChange, SpecRoundEnd,
+    SpecRoundEndOptions, SpecRoundEndRefusal, SpecRoundEndRefusalCode, SpecRoundSection,
+    K_CHANGE_REPORT_DOC_SPEC, K_CHANGE_REPORT_MEDIA_TYPE, K_CHANGE_REPORT_PLANNING_DOC_SPEC,
+    K_CHANGE_REPORT_SCHEMA_ID,
+};
 pub use spec_schema_validation::validate_spec_document;
+pub use spec_section_history::{
+    section_history, SpecChangeReport, SpecChangeReportSection, SpecSectionHistory,
+    SpecSectionHistoryRefusal, SpecSectionHistoryRefusalCode, SpecSectionRound,
+};
 pub use spec_section_id::{
     effective_list_item_section_id, encode_two_letter_date, generate_list_item_section_id,
     is_collision, section_id_pattern_prefix, today_month_day, SpecSectionIdCollision,
     SpecSectionIdError, K_SECTION_ID_SLOT,
 };
 pub use spec_serialization_order::{SpecSerializationOrder, SERIALIZATION_UNORDERED_FALLBACK};
+pub use spec_sync_check::{
+    align_extract, resolve_shared_section, section_extract, shared_section_values,
+    shared_sections_of, sync_check, SpecResolvedSection, SpecSectionExtract, SpecSharedSection,
+    SpecSyncAgreed, SpecSyncDiffEntry, SpecSyncResult, SpecSyncSectionResult, SpecSyncSide,
+    SpecSyncVerdict, K_BLUEPRINT_SECTION_ID, K_SHARED_SECTIONS_LIST_ID, K_SYNC_CLEAN_VERDICTS,
+};
+pub use spec_take_in::{
+    take_in, take_in_flows_forward, SpecTakeInMark, SpecTakeInOptions, SpecTakeInOverlap,
+    SpecTakeInRefusal, SpecTakeInRefusalCode, SpecTakeInResult, SpecTakeInSide,
+};
 pub use spec_text_pattern::{SomPatternError, SomTextPattern, SpecMatchSpan};
+pub use spec_three_way_merge::{
+    merge_three_way, split_into_fragments, SpecThreeWayChange, SpecThreeWayConflict,
+    SpecThreeWayOptions, SpecThreeWayRename, SpecThreeWayReport, SpecThreeWayResult,
+};
 pub use spec_typed_values::{
     som_format_bool, som_format_double, som_format_enum_name, som_format_int, som_format_num,
     som_is_typed_field, som_parse_bool, som_parse_double, som_parse_enum_name, som_parse_int,
@@ -362,4 +456,10 @@ pub use spec_value_markdown::{
     spec_canonical_value, spec_canonical_values, spec_link_value_references,
     spec_normalize_url_value, spec_normalize_value_markdown, spec_url_autolink,
     spec_value_is_markdown, spec_value_is_url,
+};
+pub use spec_version_compare::{
+    compare_spec_versions, diff_embedded_values, embedded_values_equal, spec_compare_view_text,
+    spec_list_item_section_id, spec_list_of_item, spec_round_original_text, SpecCompareView,
+    SpecEmbeddedChange, SpecVersionChange, SpecVersionChangeKind, SpecVersionComparison,
+    SpecVersionValueKind,
 };

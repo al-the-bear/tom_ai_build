@@ -1,0 +1,61 @@
+# TomSpecs SOM history reset at a major — corpus/major_baseline_cases.json.
+# Dart and TypeScript must emit byte-identical output.
+FORMAT	1
+CASE	0	both documents: the baseline entry, three entries dropped
+BASELINE	2	2.0.0	1.4.0	v1.4.0	RVENT-REVS-BASELINE-2
+ENTRY	2.0.0	2026-12-09	v1.4.0	Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.
+DOCUMENT	major_baseline.prm.tomspecs.yaml	written	PRM/RVENT-REVS-LST-1	carol
+DROPPED	RVENT-REVS-CREATED	1.0	c3
+KEPT	RVENT-REVS-BASELINE-2	2.0.0	carol	v1.4.0
+DOCUMENT	major_baseline.sbp.tomspecs.yaml	written	SBP/documentControl/RVENT-REVS-LST-1	bob
+DROPPED	RVENT-REVS-INITIAL	1.0	c1
+DROPPED	RVENT-REVS-ROUND-2	1.1	c2
+KEPT	RVENT-REVS-BASELINE-2	2.0.0	bob	v1.4.0
+CASE	1	the author given
+BASELINE	2	2.0.0	1.4.0	v1.4.0	RVENT-REVS-BASELINE-2
+ENTRY	2.0.0	2026-12-09	v1.4.0	Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.
+DOCUMENT	major_baseline.prm.tomspecs.yaml	written	PRM/RVENT-REVS-LST-1	release_master
+DROPPED	RVENT-REVS-CREATED	1.0	c3
+KEPT	RVENT-REVS-BASELINE-2	2.0.0	release_master	v1.4.0
+DOCUMENT	major_baseline.sbp.tomspecs.yaml	written	SBP/documentControl/RVENT-REVS-LST-1	release_master
+DROPPED	RVENT-REVS-INITIAL	1.0	c1
+DROPPED	RVENT-REVS-ROUND-2	1.1	c2
+KEPT	RVENT-REVS-BASELINE-2	2.0.0	release_master	v1.4.0
+CASE	2	unreachableRevision: an entry not reachable at the tag
+REFUSED	unreachableRevision	v1.4.0	1 revision entry is not reachable at v1.4.0: major_baseline.sbp.tomspecs.yaml RVENT-REVS-ROUND-2 (c2)
+UNREACHABLE	major_baseline.sbp.tomspecs.yaml	RVENT-REVS-ROUND-2	c2
+CASE	3	unreachableRevision: an entry that names no revision
+REFUSED	unreachableRevision	v1.4.0	1 revision entry is not reachable at v1.4.0: major_baseline.sbp.tomspecs.yaml RVENT-REVS-INITIAL (no revision)
+UNREACHABLE	major_baseline.sbp.tomspecs.yaml	RVENT-REVS-INITIAL	-
+CASE	4	idempotent: the Blueprint has the baseline entry already
+BASELINE	2	2.0.0	1.4.0	v1.4.0	RVENT-REVS-BASELINE-2
+ENTRY	2.0.0	2026-12-09	v1.4.0	Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.
+DOCUMENT	major_baseline.prm.tomspecs.yaml	written	PRM/RVENT-REVS-LST-1	carol
+DROPPED	RVENT-REVS-CREATED	1.0	c3
+KEPT	RVENT-REVS-BASELINE-2	2.0.0	carol	v1.4.0
+DOCUMENT	major_baseline.sbp.tomspecs.yaml	unchanged	SBP/documentControl/RVENT-REVS-LST-1	dave
+CASE	5	a document without revision entries: the baseline entry alone
+BASELINE	2	2.0.0	1.4.0	v1.4.0	RVENT-REVS-BASELINE-2
+ENTRY	2.0.0	2026-12-09	v1.4.0	Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.
+DOCUMENT	major_baseline.prm.tomspecs.yaml	written	PRM/RVENT-REVS-LST-1	release_master
+KEPT	RVENT-REVS-BASELINE-2	2.0.0	release_master	v1.4.0
+DOCUMENT	major_baseline.sbp.tomspecs.yaml	written	SBP/documentControl/RVENT-REVS-LST-1	bob
+DROPPED	RVENT-REVS-INITIAL	1.0	c1
+DROPPED	RVENT-REVS-ROUND-2	1.1	c2
+KEPT	RVENT-REVS-BASELINE-2	2.0.0	bob	v1.4.0
+CASE	6	noRevisionHistory: a document that holds no root
+BASELINE	2	2.0.0	1.4.0	v1.4.0	RVENT-REVS-BASELINE-2
+ENTRY	2.0.0	2026-12-09	v1.4.0	Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.
+DOCUMENT	major_baseline.prm.tomspecs.yaml	noRevisionHistory	-	-
+DOCUMENT	major_baseline.sbp.tomspecs.yaml	written	SBP/documentControl/RVENT-REVS-LST-1	bob
+DROPPED	RVENT-REVS-INITIAL	1.0	c1
+DROPPED	RVENT-REVS-ROUND-2	1.1	c2
+KEPT	RVENT-REVS-BASELINE-2	2.0.0	bob	v1.4.0
+CASE	7	releaseReleased
+REFUSED	releaseReleased	2.0.0	the release 2.0.0 is released; its history is final
+CASE	8	notMajor
+REFUSED	notMajor	1.5.0	the release 1.5.0 is of kind minor, not major: only a major starts clean
+CASE	9	previousNotReleased
+REFUSED	previousNotReleased	1.4.0	the previous release 1.4.0 is inWork, not released
+CASE	10	previousNoTag
+REFUSED	previousNoTag	1.4.0	the previous release 1.4.0 has no tag: the dropped entries are confirmed at it

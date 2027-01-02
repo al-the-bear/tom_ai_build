@@ -1,0 +1,156 @@
+# TomSpecs SOM consolidation — corpus/consolidate_cases.json.
+# Dart and TypeScript must emit byte-identical output.
+FORMAT	1
+CASE	0	a major: three released releases and one in work
+MAJOR	tom_uam	1
+RELEASES	1.0.0,1.0.1,1.1.0
+LEFTOUT	1.2.0/release.prm.tomspecs.yaml
+FEATURE	FPE-ITEM-1	1.0.0	1.0.0	-	true
+FEATURE	FPE-ITEM-2	-	-	1.1.0	true
+REQUIREMENT	FRE-REQU-1	1.0.0	1.0.0	-	true
+REQUIREMENT	FRE-REQU-2	1.0.1	1.0.1	-	true
+REQUIREMENT	TERQ-REQU-1	-	-	-	true
+REQUIREMENT	SECRQ-REQU-1	-	-	-	true
+REQUIREMENT	ORRQ-REQU-1	-	-	-	true
+STAGE	STAGE-STAG-1	1.0.0	1.0.0	-	true
+STAGE	STAGE-STAG-2	-	-	-	true
+ITEM	1.0.0:CHI-ITEM-1	delivered	-	1.0.0	1.0	-
+ITEM	1.0.1:CHI-ITEM-1	delivered	-	1.0.1	1.0	-
+ITEM	1.1.0:CHI-ITEM-1	specified	-	-	-	-
+ITEM	1.1.0:CHI-ITEM-2	proposed	-	-	-	-
+ITEM	1.1.0:CHI-ITEM-3	taken	-	-	-	-
+NOTITEM	1.1.0:CHI-ITEM-1	specified	true
+NOTITEM	1.1.0:CHI-ITEM-3	taken	false
+NOTFEATURE	FPE-ITEM-2	1.1.0	Billing: the invoice export interface
+NOTSTAGE	STAGE-STAG-2
+OPEN	1.1.0	DEP-1	in-progress	Tenant export API in tom_core
+FINDING	deliveredWithoutRelease	tom_uam@1.2.0	CHI-ITEM-1	the delivery record of tom_uam@1.2.0 names CHI-ITEM-1 delivered, but the release is not released
+FINDING	notReleased	tom_uam@1.2.0	1.2.0	tom_uam@1.2.0 is inWork, not released: its content is left out
+CASE	1	a replay on two lines: the item delivered on both
+MAJOR	tom_uam	1
+RELEASES	1.0.0,1.0.1,1.1.0,1.1.1
+LEFTOUT	-
+FEATURE	FPE-ITEM-1	1.0.0	1.0.0	-	true
+FEATURE	FPE-ITEM-2	-	-	-	true
+REQUIREMENT	FRE-REQU-1	1.0.0	1.0.0	-	true
+REQUIREMENT	FRE-REQU-2	1.0.1	1.0.1,1.1.1	-	true
+REQUIREMENT	TERQ-REQU-1	-	-	-	true
+REQUIREMENT	SECRQ-REQU-1	-	-	-	true
+REQUIREMENT	ORRQ-REQU-1	-	-	-	true
+STAGE	STAGE-STAG-1	1.0.0	1.0.0	-	true
+STAGE	STAGE-STAG-2	-	-	-	true
+ITEM	1.0.0:CHI-ITEM-1	delivered	-	1.0.0	1.0	-
+ITEM	1.0.1:CHI-ITEM-1	delivered	-	1.0.1,1.1.1	1.0,1.1	1.1.1:CHI-ITEM-1
+ITEM	1.1.1:CHI-ITEM-1	delivered	1.0.1:CHI-ITEM-1	1.1.1	1.1	-
+NOTSTAGE	STAGE-STAG-2
+OPEN	1.1.1	DEP-1	in-progress	Tenant export API in tom_core
+CASE	2	a replay on its own line: no second delivery
+MAJOR	tom_uam	1
+RELEASES	1.0.0,1.0.1,1.0.2
+LEFTOUT	-
+FEATURE	FPE-ITEM-1	1.0.0	1.0.0	-	true
+FEATURE	FPE-ITEM-2	-	-	-	true
+REQUIREMENT	FRE-REQU-1	1.0.0	1.0.0	-	true
+REQUIREMENT	FRE-REQU-2	1.0.1	1.0.1,1.0.2	-	true
+REQUIREMENT	TERQ-REQU-1	-	-	-	true
+REQUIREMENT	SECRQ-REQU-1	-	-	-	true
+REQUIREMENT	ORRQ-REQU-1	-	-	-	true
+STAGE	STAGE-STAG-1	1.0.0	1.0.0	-	true
+STAGE	STAGE-STAG-2	-	-	-	true
+ITEM	1.0.0:CHI-ITEM-1	delivered	-	1.0.0	1.0	-
+ITEM	1.0.1:CHI-ITEM-1	delivered	-	1.0.1,1.0.2	1.0	1.0.2:CHI-ITEM-1
+ITEM	1.0.2:CHI-ITEM-1	delivered	1.0.1:CHI-ITEM-1	1.0.2	1.0	-
+NOTSTAGE	STAGE-STAG-2
+OPEN	1.0.2	DEP-1	in-progress	Tenant export API in tom_core
+CASE	3	a take-in: the item counted once, at its original release
+MAJOR	tom_uam	1
+RELEASES	1.0.0,1.0.1,1.1.0
+LEFTOUT	-
+FEATURE	FPE-ITEM-1	1.0.0	1.0.0	-	true
+FEATURE	FPE-ITEM-2	-	-	-	true
+REQUIREMENT	FRE-REQU-1	1.0.0	1.0.0	-	true
+REQUIREMENT	FRE-REQU-2	1.0.1	1.0.1	-	true
+REQUIREMENT	TERQ-REQU-1	-	-	-	true
+REQUIREMENT	SECRQ-REQU-1	-	-	-	true
+REQUIREMENT	ORRQ-REQU-1	-	-	-	true
+STAGE	STAGE-STAG-1	1.0.0	1.0.0	-	true
+STAGE	STAGE-STAG-2	-	-	-	true
+ITEM	1.0.0:CHI-ITEM-1	delivered	-	1.0.0	1.0	-
+ITEM	1.0.1:CHI-ITEM-1	delivered	-	1.0.1	1.0	-
+NOTSTAGE	STAGE-STAG-2
+OPEN	1.1.0	DEP-1	in-progress	Tenant export API in tom_core
+CASE	4	deliveredTwice: an item delivered again on its own line
+MAJOR	tom_uam	1
+RELEASES	1.0.0,1.0.1,1.0.2
+LEFTOUT	-
+FEATURE	FPE-ITEM-1	1.0.0	1.0.0	-	true
+FEATURE	FPE-ITEM-2	-	-	-	true
+REQUIREMENT	FRE-REQU-1	1.0.0	1.0.0	-	true
+REQUIREMENT	FRE-REQU-2	1.0.1	1.0.1,1.0.2	-	true
+REQUIREMENT	TERQ-REQU-1	-	-	-	true
+REQUIREMENT	SECRQ-REQU-1	-	-	-	true
+REQUIREMENT	ORRQ-REQU-1	-	-	-	true
+STAGE	STAGE-STAG-1	1.0.0	1.0.0	-	true
+STAGE	STAGE-STAG-2	-	-	-	true
+ITEM	1.0.0:CHI-ITEM-1	delivered	-	1.0.0	1.0	-
+ITEM	1.0.1:CHI-ITEM-1	delivered	-	1.0.1,1.0.2	1.0	-
+NOTSTAGE	STAGE-STAG-2
+OPEN	1.0.2	DEP-1	in-progress	Tenant export API in tom_core
+FINDING	deliveredTwice	tom_uam@1.0.2	1.0.1:CHI-ITEM-1	1.0.1:CHI-ITEM-1 is delivered by 1.0.1 and 1.0.2, two releases of line 1.0
+CASE	5	deliveredTwice: a feature delivered by two releases of one line
+MAJOR	tom_uam	1
+RELEASES	1.0.0,1.0.1
+LEFTOUT	-
+FEATURE	FPE-ITEM-1	1.0.0	1.0.0,1.0.1	-	true
+FEATURE	FPE-ITEM-2	-	-	-	true
+REQUIREMENT	FRE-REQU-1	1.0.0	1.0.0	-	true
+REQUIREMENT	FRE-REQU-2	-	-	-	true
+REQUIREMENT	TERQ-REQU-1	-	-	-	true
+REQUIREMENT	SECRQ-REQU-1	-	-	-	true
+REQUIREMENT	ORRQ-REQU-1	-	-	-	true
+STAGE	STAGE-STAG-1	1.0.0	1.0.0	-	true
+STAGE	STAGE-STAG-2	-	-	-	true
+ITEM	1.0.0:CHI-ITEM-1	delivered	-	1.0.0	1.0	-
+NOTSTAGE	STAGE-STAG-2
+OPEN	1.0.1	DEP-1	in-progress	Tenant export API in tom_core
+FINDING	deliveredTwice	tom_uam@1.0.1	FPE-ITEM-1	feature FPE-ITEM-1 is delivered by 1.0.0 and 1.0.1, two releases of line 1.0
+CASE	6	a feature switched off, then delivered by a later release
+MAJOR	tom_uam	1
+RELEASES	1.0.0,1.1.0,1.2.0
+LEFTOUT	-
+FEATURE	FPE-ITEM-1	1.0.0	1.0.0	-	true
+FEATURE	FPE-ITEM-2	1.2.0	1.2.0	1.1.0	true
+REQUIREMENT	FRE-REQU-1	1.0.0	1.0.0	-	true
+REQUIREMENT	FRE-REQU-2	-	-	-	true
+REQUIREMENT	TERQ-REQU-1	-	-	-	true
+REQUIREMENT	SECRQ-REQU-1	-	-	-	true
+REQUIREMENT	ORRQ-REQU-1	-	-	-	true
+STAGE	STAGE-STAG-1	1.0.0	1.0.0	-	true
+STAGE	STAGE-STAG-2	1.2.0	1.2.0	-	true
+ITEM	1.0.0:CHI-ITEM-1	delivered	-	1.0.0	1.0	-
+ITEM	1.1.0:CHI-ITEM-1	delivered	-	1.1.0	1.1	-
+ITEM	1.2.0:CHI-ITEM-1	delivered	-	1.2.0	1.2	-
+OPEN	1.2.0	DEP-1	in-progress	Tenant export API in tom_core
+CASE	7	baseMissing: a release whose base was not given
+MAJOR	tom_uam	1
+RELEASES	1.0.0,1.0.2
+LEFTOUT	-
+FEATURE	FPE-ITEM-1	1.0.0	1.0.0	-	true
+FEATURE	FPE-ITEM-2	-	-	-	true
+REQUIREMENT	FRE-REQU-1	1.0.0	1.0.0	-	true
+REQUIREMENT	FRE-REQU-2	1.0.2	1.0.2	-	true
+REQUIREMENT	TERQ-REQU-1	-	-	-	true
+REQUIREMENT	SECRQ-REQU-1	-	-	-	true
+REQUIREMENT	ORRQ-REQU-1	-	-	-	true
+STAGE	STAGE-STAG-1	1.0.0	1.0.0	-	true
+STAGE	STAGE-STAG-2	-	-	-	true
+ITEM	1.0.0:CHI-ITEM-1	delivered	-	1.0.0	1.0	-
+ITEM	1.0.2:CHI-ITEM-1	delivered	-	1.0.2	1.0	-
+NOTSTAGE	STAGE-STAG-2
+OPEN	1.0.2	DEP-1	in-progress	Tenant export API in tom_core
+FINDING	baseMissing	tom_uam@1.0.2	1.0.1	the base 1.0.1 of tom_uam@1.0.2 is not among the releases given, and tom_uam@1.0.2 is not the major's first
+CASE	8	nothing released: everything left out
+MAJOR	tom_uam	-
+RELEASES	-
+LEFTOUT	2.0.0/release.prm.tomspecs.yaml
+FINDING	notReleased	tom_uam@2.0.0	2.0.0	tom_uam@2.0.0 is planned, not released: its content is left out

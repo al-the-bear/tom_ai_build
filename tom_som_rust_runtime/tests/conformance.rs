@@ -139,13 +139,30 @@ use tom_som_rust_runtime::{
     SpecStripUsageError, DOCSPECS_ALL_RULES, DOCSPECS_RULE_REJECTED_BLOCK, SPEC_STANDARD_EMITTERS,
 };
 
+mod conformance_case_docs;
 mod conformance_change_marks;
+mod conformance_change_set;
+mod conformance_clarification;
+mod conformance_consolidate;
+mod conformance_defect_criteria;
+mod conformance_diff;
 mod conformance_document_set;
 mod conformance_embedded;
+mod conformance_impact_set;
 mod conformance_links;
 mod conformance_log;
+mod conformance_major_baseline;
 mod conformance_release;
+mod conformance_release_folder;
+mod conformance_release_report;
+mod conformance_release_views;
 mod conformance_rendition;
+mod conformance_replay;
+mod conformance_round_end;
+mod conformance_section_history;
+mod conformance_sync_check;
+mod conformance_take_in;
+mod conformance_three_way_merge;
 
 const MODEL_VERSION: &str = "1.0";
 
@@ -234,6 +251,135 @@ fn byte_diff(label: &str, actual: &str, expected: &str) -> String {
         actual.len(),
         expected.len()
     )
+}
+
+/// The semantic diff of two specification versions (diff_cases.json).
+#[test]
+fn conformance_diff() {
+    let mut c = Checker::new();
+    conformance_diff::test_diff(&mut c);
+    c.finish();
+}
+
+/// The cross-product check over shared sections (sync_check_cases.json).
+#[test]
+fn conformance_sync_check() {
+    let mut c = Checker::new();
+    conformance_sync_check::test_sync_check(&mut c);
+    c.finish();
+}
+
+/// The release-folder tier (release_folder_cases.json), on its own.
+#[test]
+fn conformance_release_folder() {
+    let mut c = Checker::new();
+    conformance_release_folder::test_release_folder(&mut c);
+    c.finish();
+}
+
+/// The change-set tier (change_set_cases.json), on its own.
+#[test]
+fn conformance_change_set() {
+    let mut c = Checker::new();
+    conformance_change_set::test_change_set(&mut c);
+    c.finish();
+}
+
+/// The consolidation tier (consolidate_cases.json), on its own.
+#[test]
+fn conformance_consolidate() {
+    let mut c = Checker::new();
+    conformance_consolidate::test_consolidate(&mut c);
+    c.finish();
+}
+
+/// The impact set of a release (impact_set_cases.json).
+#[test]
+fn conformance_impact_set() {
+    let mut c = Checker::new();
+    conformance_impact_set::test_impact_set(&mut c);
+    c.finish();
+}
+
+/// The history reset at a major (major_baseline_cases.json).
+#[test]
+fn conformance_major_baseline() {
+    let mut c = Checker::new();
+    conformance_major_baseline::test_major_baseline(&mut c);
+    c.finish();
+}
+
+/// The clarification merge at a major (clarification_cases.json).
+#[test]
+fn conformance_clarification() {
+    let mut c = Checker::new();
+    conformance_clarification::test_clarification(&mut c);
+    c.finish();
+}
+
+/// The document side of the defect tools (defect_criteria_cases.json).
+#[test]
+fn conformance_defect_criteria() {
+    let mut c = Checker::new();
+    conformance_defect_criteria::test_defect_criteria(&mut c);
+    c.finish();
+}
+
+/// The three-way merge tier (`three_way_merge_cases.json`).
+#[test]
+fn conformance_three_way_merge() {
+    let mut c = Checker::new();
+    conformance_three_way_merge::test_three_way_merge(&mut c);
+    c.finish();
+}
+
+/// The take-in tier (`take_in_cases.json`).
+#[test]
+fn conformance_take_in() {
+    let mut c = Checker::new();
+    conformance_take_in::test_take_in(&mut c);
+    c.finish();
+}
+
+/// The end of a review round (round_end_cases.json).
+#[test]
+fn conformance_round_end() {
+    let mut c = Checker::new();
+    conformance_round_end::test_round_end(&mut c);
+    c.finish();
+}
+
+/// A section's history from a release's round reports
+/// (section_history_cases.json).
+#[test]
+fn conformance_section_history() {
+    let mut c = Checker::new();
+    conformance_section_history::test_section_history(&mut c);
+    c.finish();
+}
+
+/// A release's change report (release_report_cases.json).
+#[test]
+fn conformance_release_report() {
+    let mut c = Checker::new();
+    conformance_release_report::test_release_report(&mut c);
+    c.finish();
+}
+
+/// Replays and owed replays (replay_cases.json).
+#[test]
+fn conformance_replay() {
+    let mut c = Checker::new();
+    conformance_replay::test_replay(&mut c);
+    c.finish();
+}
+
+/// Release views and traces (release_views_cases.json).
+#[test]
+fn conformance_release_views() {
+    let mut c = Checker::new();
+    conformance_release_views::test_release_views(&mut c);
+    c.finish();
 }
 
 #[test]
