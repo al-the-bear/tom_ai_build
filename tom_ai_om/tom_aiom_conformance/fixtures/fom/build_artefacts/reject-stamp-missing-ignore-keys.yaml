@@ -1,0 +1,6 @@
+# expect: reject, code required, path /stamps/0/ignoreKeys
+kinds:
+  - id: versioner
+    patterns: ['*.versioner.dart']
+stamps:
+  - pattern: .generated-by

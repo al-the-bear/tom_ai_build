@@ -44,6 +44,30 @@
       "open": true,
       "rules": []
     },
+    "BuildArtefactStamp": {
+      "fields": {
+        "ignoreKeys": {
+          "itemMinLength": 1,
+          "minItems": 1,
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "List<String>",
+          "unique": false
+        },
+        "pattern": {
+          "minLength": 1,
+          "nullable": false,
+          "required": true,
+          "rules": [],
+          "type": "String",
+          "unique": false
+        }
+      },
+      "mapRoot": false,
+      "open": false,
+      "rules": []
+    },
     "BuildArtefactsFile": {
       "fields": {
         "kinds": {
@@ -51,6 +75,22 @@
           "required": true,
           "rules": [],
           "type": "List<BuildArtefactKind>",
+          "unique": false
+        },
+        "neverTracked": {
+          "itemMinLength": 1,
+          "nullable": false,
+          "pattern": "^[^/]+/?$",
+          "required": false,
+          "rules": [],
+          "type": "List<String>",
+          "unique": false
+        },
+        "stamps": {
+          "nullable": false,
+          "required": false,
+          "rules": [],
+          "type": "List<BuildArtefactStamp>",
           "unique": false
         }
       },

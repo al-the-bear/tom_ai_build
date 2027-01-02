@@ -11474,7 +11474,7 @@
           "nullable": false,
           "required": true,
           "rules": [
-            "@AnyOf({\"alternatives\":[{\"kind\":\"ShapeKind.string\",\"pattern\":\"^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$\",\"unique\":false},{\"kind\":\"ShapeKind.string\",\"pattern\":\"^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$\",\"unique\":false}]})"
+            "@AnyOf({\"alternatives\":[{\"kind\":\"ShapeKind.string\",\"pattern\":\"^(?:[a-z][a-z0-9_äñößü-]*|[0-9][a-z0-9_äñößü-]*[a-zäñößü][a-z0-9_äñößü-]*)$\",\"unique\":false},{\"kind\":\"ShapeKind.string\",\"pattern\":\"^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$\",\"unique\":false}]})"
           ],
           "type": "String",
           "unique": false
@@ -12311,7 +12311,7 @@
       "rules": [
         "@When({\"field\":\"itemTypes\",\"otherwise\":[],\"refuse\":false,\"test\":\"ConditionTest.contains\",\"then\":[{\"field\":\"id\",\"kind\":\"RequireKind.pattern\",\"pattern\":\"^DEP-[1-9][0-9]*$\"}],\"value\":\"dependency-change\"})",
         "@When({\"field\":\"itemTypes\",\"otherwise\":[],\"refuse\":false,\"test\":\"ConditionTest.contains\",\"then\":[{\"field\":\"id\",\"kind\":\"RequireKind.pattern\",\"pattern\":\"^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$\"}],\"value\":\"issue\"})",
-        "@When({\"field\":\"itemTypes\",\"otherwise\":[{\"field\":\"id\",\"kind\":\"RequireKind.pattern\",\"pattern\":\"^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$\"}],\"refuse\":false,\"test\":\"ConditionTest.contains\",\"then\":[{\"alternatives\":[{\"kind\":\"ShapeKind.string\",\"pattern\":\"^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$\",\"unique\":false},{\"kind\":\"ShapeKind.string\",\"pattern\":\"^DEP-[1-9][0-9]*$\",\"unique\":false}],\"field\":\"id\",\"kind\":\"RequireKind.anyOf\"}],\"value\":[\"issue\",\"dependency-change\"]})",
+        "@When({\"field\":\"itemTypes\",\"otherwise\":[{\"field\":\"id\",\"kind\":\"RequireKind.pattern\",\"pattern\":\"^(?:[a-z][a-z0-9_äñößü-]*|[0-9][a-z0-9_äñößü-]*[a-zäñößü][a-z0-9_äñößü-]*)$\"}],\"refuse\":false,\"test\":\"ConditionTest.contains\",\"then\":[{\"alternatives\":[{\"kind\":\"ShapeKind.string\",\"pattern\":\"^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$\",\"unique\":false},{\"kind\":\"ShapeKind.string\",\"pattern\":\"^DEP-[1-9][0-9]*$\",\"unique\":false}],\"field\":\"id\",\"kind\":\"RequireKind.anyOf\"}],\"value\":[\"issue\",\"dependency-change\"]})",
         "@When({\"field\":\"ref\",\"ofType\":\"JsonType.string\",\"otherwise\":[],\"refuse\":true,\"test\":\"ConditionTest.present\",\"then\":[]})"
       ]
     },

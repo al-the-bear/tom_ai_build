@@ -137,6 +137,10 @@ pairs:
         reason: >-
           optional means omitted or null: the vocabulary's rule for every optional field (the generated schema admits null beside the type); the hand-kept schema leaves null out, and no fixture holds a null there
     allowed:
+      - path: /properties/settings/properties/releaseMaster
+        keyword: property
+        reason: >-
+          main's extension dropped the release master's quiet check (tom_vscode 76021c7c, relevt2) and with it `settings.releaseMaster`, which its schema now refuses; within format 16 the definition keeps the key declared so a process file written before still reads (DP-part-definition-4: an unused attribute stays readable within a major), and no fixture holds it (ai_runtime 06a_agkit3)
       - path: /properties/phases/items/properties/next/items/anyOf/1/properties/end
         keyword: type
         reason: >-

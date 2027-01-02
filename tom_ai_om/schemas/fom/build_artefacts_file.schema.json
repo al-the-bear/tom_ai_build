@@ -3,7 +3,7 @@
   "$id": "https://tom.ai/schemas/yaml/fleet/build_artefacts.schema.json",
   "title": "BuildArtefactsFile",
   "$comment": "schema version 1",
-  "description": "The build-artefact kinds of the rules for pull and reconcile (repo_skills.md § 2.4, rule 7): the files a build or a generator writes into tracked paths. On a peer they are put back to the driver's committed files instead of being merged or asked about; only the driver commits them. buildkit (tom_aibuild_base BuildArtefacts) and the fleet skills read this one list; a tree without the file uses the same list built into buildkit.",
+  "description": "The build-artefact kinds of the rules for pull and reconcile (repo_skills.md § 2.4, rule 7): the files a build or a generator writes into tracked paths. On a peer they are put back to the driver's committed files instead of being merged or asked about; only the driver commits them. buildkit (tom_aibuild_base BuildArtefacts) and the fleet skills read this one list; a tree without the file uses the same list built into buildkit. It also holds the never-tracked folders and the build stamps of the dirty work's usual rules (repo_skills.md § 2.5, rules 1 and 3).",
   "type": "object",
   "properties": {
     "kinds": {
@@ -11,6 +11,28 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/BuildArtefactKind"
+      }
+    },
+    "neverTracked": {
+      "description": "Rule 1 of the dirty work's usual rules (repo_skills.md § 2.5): folder names never tracked in any repository. Untracked files in such a folder are no question: the skills add the folder to the repository's own .gitignore and commit it alone. Without the key: testlog, build, .dart_tool, node_modules, coverage, ztmp.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^[^/]+/?$",
+        "minLength": 1
+      }
+    },
+    "stamps": {
+      "description": "Rule 3 of the dirty work's usual rules (repo_skills.md § 2.5): a modified file whose only change is its build stamp is treated as no change. Without the key: .generated-by, ignoring build.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/BuildArtefactStamp"
       }
     }
   },
@@ -64,6 +86,30 @@
         "patterns"
       ],
       "additionalProperties": true
+    },
+    "BuildArtefactStamp": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "description": "A glob on the file name, as the kinds' patterns.",
+          "type": "string",
+          "minLength": 1
+        },
+        "ignoreKeys": {
+          "description": "The top-level JSON keys that hold the stamp; the file counts as unchanged when the rest is equal.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "pattern",
+        "ignoreKeys"
+      ],
+      "additionalProperties": false
     }
   }
 }

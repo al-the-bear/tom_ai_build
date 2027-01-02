@@ -61,6 +61,9 @@ class ProcessDefinitionSettings {
 
   ProcessDefinitionSettingsBranches? branches;
 
+  // No longer written: main's extension dropped the release master's quiet check (relevt2) and its schema refuses the
+  // key. Kept declared within format 16 so an older process file still reads (DP-part-definition-4; the schema
+  // comparison's allowance names it).
   ProcessDefinitionSettingsReleaseMaster? releaseMaster;
 
   /// The what-changed prompts to the quest keeper: the master switch and one per trigger.

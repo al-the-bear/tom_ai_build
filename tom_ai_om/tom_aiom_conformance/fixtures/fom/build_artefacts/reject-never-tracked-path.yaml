@@ -1,0 +1,5 @@
+# expect: reject, code pattern, path /neverTracked/1
+kinds:
+  - id: versioner
+    patterns: ['*.versioner.dart']
+neverTracked: [testlog, build/outputs]

@@ -49,5 +49,21 @@
       "title": "Kvbilfi oymiti kgxyloggnmx, rr g ntjc",
       "where": "fork"
     }
+  ],
+  "neverTracked": [
+    "testlog",
+    "build",
+    ".dart_tool",
+    "node_modules",
+    "coverage",
+    "ztmp"
+  ],
+  "stamps": [
+    {
+      "ignoreKeys": [
+        "build"
+      ],
+      "pattern": ".generated-by"
+    }
   ]
 }

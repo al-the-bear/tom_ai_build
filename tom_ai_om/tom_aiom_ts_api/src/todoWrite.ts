@@ -23,7 +23,7 @@ import { writeFileAtomic } from './files';
 export { writeFileAtomic } from './files';
 
 /** The id pattern of a todo (tom_todo_model `tomTodoIdPattern`). */
-export const TODO_ID_PATTERN = /^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$/u;
+export const TODO_ID_PATTERN = /^(?:[a-z][a-z0-9_äñößü-]*|[0-9][a-z0-9_äñößü-]*[a-zäñößü][a-z0-9_äñößü-]*)$/u;
 
 /** The id pattern of an issue item (tom_todo_model `tomIssueIdPattern`). */
 export const ISSUE_ID_PATTERN = /^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$/u;

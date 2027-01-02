@@ -96,7 +96,7 @@ void main() {
       );
       expect(_changes(base, after), [
         'fom Host: the class is closed now (was @Open)',
-        'fom Host: a rule was added or changed: @OnePresent({"keys":["a","c"]})',
+        'fom Host: a rule was added or changed: `@OnePresent({"keys":["a","c"]})`',
         'fom Host.id: the type changed from String to int',
         'fom Host.alias: the field is required now',
         'fom Host.alias: minLength raised: 3',
@@ -189,6 +189,40 @@ void main() {
       expect(
         (await generate(omRoot: om.omRoot, definitionPath: om.definition)).problems.single,
         contains('FleetHost.owner'),
+      );
+    });
+
+    test('--accept-compatible: a changed pattern is written as accepted; a removal never is; not with check', () async {
+      await generate(omRoot: om.omRoot, definitionPath: om.definition);
+      fleet().writeAsStringSync(
+        fleet().readAsStringSync().replaceFirst(
+          r"@Field(pattern: r'^[a-z][a-z0-9]*$')",
+          r"@Field(pattern: r'^[a-z][a-z0-9_]*$')",
+        ),
+      );
+      final flagged = await generate(omRoot: om.omRoot, definitionPath: om.definition);
+      expect(flagged.written, isEmpty);
+      expect(flagged.problems.single, contains(r'FleetFile.driver: pattern changed: `^[a-z][a-z0-9_]*$`'));
+      expect(flagged.problems.single, endsWith(', or --accept-compatible when it reads every file the old shape read'));
+      final accepted = await generate(omRoot: om.omRoot, definitionPath: om.definition, acceptCompatible: true);
+      expect(accepted.problems, isEmpty);
+      expect(accepted.notes, [
+        r'format major 16: accepted as compatible: fom FleetFile.driver: pattern changed: `^[a-z][a-z0-9_]*$`',
+      ]);
+      expect((await generate(omRoot: om.omRoot, definitionPath: om.definition, check: true)).ok, isTrue);
+
+      fleet().writeAsStringSync(
+        fleet().readAsStringSync().replaceFirst(
+          '  /// A short alias.\n  @Field(minLength: 2, maxLength: 4)\n  String? alias;\n',
+          '',
+        ),
+      );
+      final removal = await generate(omRoot: om.omRoot, definitionPath: om.definition, acceptCompatible: true);
+      expect(removal.problems.single, contains('FleetHost.alias: the field was removed'));
+      expect(removal.problems.single, isNot(contains('--accept-compatible')));
+      expect(
+        () => generate(omRoot: om.omRoot, definitionPath: om.definition, check: true, acceptCompatible: true),
+        throwsArgumentError,
       );
     });
   });

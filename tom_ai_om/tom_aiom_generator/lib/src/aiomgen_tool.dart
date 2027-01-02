@@ -39,6 +39,12 @@ const ToolDefinition aiomgenTool = ToolDefinition(
           name: 'check',
           description: 'Write nothing; fail when a committed output differs from a fresh run',
         ),
+        OptionDefinition.flag(
+          name: 'accept-compatible',
+          description:
+              'Accept the changes the format major check flags as compatible (an equivalent or widened '
+              'pattern or rule) and write the new shapes; never with --check',
+        ),
         OptionDefinition.option(
           name: 'root',
           description: 'The tom_ai_om folder (default: the folder above the generator)',
@@ -80,10 +86,17 @@ Map<String, CommandExecutor> createAiomgenExecutors({required String generatorDi
     onExecuteWithoutTraversal: (args) async {
       final o = args.optionsFor('generate');
       final check = o['check'] == true;
+      final acceptCompatible = o['accept-compatible'] == true;
+      if (check && acceptCompatible) return _fail('aiomgen: --accept-compatible writes; not with --check', exitCode: 2);
       final omRoot = p.normalize(p.absolute((o['root'] as String?) ?? p.dirname(generatorDir)));
       final GenerationReport report;
       try {
-        report = await generate(omRoot: omRoot, definitionPath: p.join(omRoot, 'tom_aiom_definition'), check: check);
+        report = await generate(
+          omRoot: omRoot,
+          definitionPath: p.join(omRoot, 'tom_aiom_definition'),
+          check: check,
+          acceptCompatible: acceptCompatible,
+        );
       } on StateError catch (e) {
         return _fail('aiomgen: ${e.message}', exitCode: 2);
       } on Exception catch (e) {

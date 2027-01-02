@@ -8,7 +8,7 @@ import 'package:tom_om_generator_base/annotations.dart';
 import '../../json_value.dart';
 
 /// A todo id (tom_todo_model `tomTodoIdPattern`).
-const todoIdPattern = r'^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$';
+const todoIdPattern = r'^(?:[a-z][a-z0-9_äñößü-]*|[0-9][a-z0-9_äñößü-]*[a-zäñößü][a-z0-9_äñößü-]*)$';
 
 /// An issue item's id (`$defs/issueId`, tom_todo_model `tomIssueIdPattern`).
 const issueIdPattern = r'^[A-Z][A-Z0-9]{1,5}-[a-z][a-l][a-zßäñöü][a-x][A-Za-zÄÖÜäöüŒœ]{2}[a-z]?$';

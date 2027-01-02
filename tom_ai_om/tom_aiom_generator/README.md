@@ -17,6 +17,7 @@ The generator of the Tom AI Object Models, `aiomgen`, built on `tom_build_base` 
 | --- | --- |
 | `dart run bin/aiomgen.dart generate` | writes every output; a file already holding its content is not touched, a file the last run wrote and this one does not is removed, every other file is left alone |
 | `dart run bin/aiomgen.dart generate --check` | writes nothing; fails when a committed output differs from a fresh run (stale, edited by hand, missing, or no longer written) or when the definition breaks its format major |
+| `dart run bin/aiomgen.dart generate --accept-compatible` | as `generate`, and accepts the changes the format major check flags but cannot judge — a changed pattern, constant or rule — as compatible (`note` lines) and writes the new shapes; for an equivalent or widened one only, never with `--check` |
 
 `--root` names the `tom_ai_om` folder (default: the folder above the generator). The definition is read with the analyzer: run `dart pub get` in `tom_aiom_definition` first; the TypeScript output is formatted with `tom_aiom_ts`'s prettier: run `npm install` there first (without it the run writes nothing and says so).
 
@@ -56,7 +57,7 @@ The fixture definition's `Item` and `ItemList` carry the first constructs, the `
 | a lower bound added or raised, an upper bound added or lowered | a pattern or constant added or changed |
 | a rule annotation added or changed (`@When`, `@OneOf`, `@OnePresent`, ...; a changed rule counts as a new one) | a lowered major |
 
-A raised major starts a new shape; the run says which frozen package the released major needs (`note` lines). The procedure for a new major is in [`tom_ai_migrator/README.md`](../tom_ai_migrator/README.md).
+The check cannot tell an equivalent or widened pattern, constant or rule from a tightened one: such a change is flagged, and its author, having checked that every file the old shape read still reads, runs `generate --accept-compatible`; a removal, a type, a bound, a required field or a lowered major is never accepted that way. A raised major starts a new shape; the run says which frozen package the released major needs (`note` lines). The procedure for a new major is in [`tom_ai_migrator/README.md`](../tom_ai_migrator/README.md).
 
 **Generated outputs are never edited by hand:** a change goes into the definition or this generator, and `aiomgen generate` writes the outputs again.
 

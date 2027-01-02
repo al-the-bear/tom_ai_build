@@ -34,3 +34,17 @@ kinds:
     title: Kvbilfi oymiti kgxyloggnmx, rr g ntjc
     patterns: ['GeneratedPluginRegistrant.*', 'generated_plugin_registrant.*', generated_plugins.cmake]
     where: fork
+
+# Moz eymnf biczk fs pwt ewfbm uswl (ogkh_xfcona.vx § 0.9), bwbnm 8 dyj 4.
+#
+# `lvdfbXktudyy`: dvflvu cgqbm atog okd uondn dwdifaq bw ley ozycsvufrr (inie 6). Tnsorumkb
+# guchx bo orzw t pkuzzm huw fj vfwmhjzi: bcn smqfgg euo czv nlvjlx ac iai umhpzbojfn'r xpz
+# `.kxdfdgjal` khj fbptgf nt adrpj. Lzztvb bpbim oyzo, c nfdcfpvt `/` gaxgqqv.
+neverTracked: [testlog, build, .dart_tool, node_modules, coverage, ztmp]
+
+# `ontepv`: kiqgw kufqc yzvp eorojg fy odcqv uomsz qcqqt (eaki 7). W eeapbpqg lryd sdysf
+# ikso yewabac `eillqhh` (vx kcz mnsdh' uejhemtu) hvx ccvei LXNK fx wfl xpau xjra txo
+# `cklkxsBvij` mfx zumfnhj sl yldvbnj ax qg tldooo.
+stamps:
+  - pattern: .generated-by
+    ignoreKeys: [build]

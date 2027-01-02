@@ -1,0 +1,8 @@
+# expect: reject, code unknownField, path /stamps/0/keys
+kinds:
+  - id: versioner
+    patterns: ['*.versioner.dart']
+stamps:
+  - pattern: .generated-by
+    ignoreKeys: [build]
+    keys: [build]

@@ -149,20 +149,25 @@ Future<GeneratorOutputs> buildOutputs(
 /// Generates every output of the definition at [definitionPath] into
 /// [omRoot] (the `tom_ai_om` folder); with [check], writes nothing and
 /// reports the outputs that differ from a fresh run. A breaking change within a model's format major (against the
-/// committed shapes, `format_major.dart`) is a problem: nothing is written. [prettierScript]
+/// committed shapes, `format_major.dart`) is a problem: nothing is written; with [acceptCompatible] (never with
+/// [check]) the author accepts the acceptable ones as compatible, reported as notes. [prettierScript]
 /// defaults to `tom_aiom_ts`'s pinned prettier ([defaultPrettierScript]).
 Future<GenerationReport> generate({
   required String omRoot,
   required String definitionPath,
   bool check = false,
+  bool acceptCompatible = false,
   String? prettierScript,
 }) async {
+  if (check && acceptCompatible) throw ArgumentError('acceptCompatible writes the shapes; it does not go with check');
   final report = GenerationReport();
   final definition = await AiomDefinition.read(definitionPath);
   final schemasDir = p.join(omRoot, 'schemas');
   if (definition.findings.isEmpty) {
-    report.problems.addAll(formatMajorProblems(definition, schemasDir));
+    final format = formatMajorProblems(definition, schemasDir, acceptCompatible: acceptCompatible);
+    report.problems.addAll(format.problems);
     if (report.problems.isNotEmpty) return report;
+    report.notes.addAll(format.accepted);
     report.notes.addAll(raisedMajors(definition, schemasDir));
   }
   final outputs = await buildOutputs(

@@ -130,13 +130,18 @@ String encodeShape(Map<String, Object?> shape) => '${const JsonEncoder.withInden
 /// A change of a model's shape that an older file of the same major would not read through.
 class BreakingChange {
   /// Creates a breaking change.
-  const BreakingChange(this.location, this.message);
+  const BreakingChange(this.location, this.message, {this.acceptable = false});
 
   /// `<model>`, `<model> <Class>` or `<model> <Class>.<key>`.
   final String location;
 
   /// What changed.
   final String message;
+
+  /// Whether an author may accept it as compatible (`aiomgen generate --accept-compatible`): a changed pattern,
+  /// constant or rule, which the check cannot tell from an equivalent or widened one and the author can. Everything
+  /// the check judges exactly (a removal, a type, a bound, required, a lowered major) is not.
+  final bool acceptable;
 
   @override
   String toString() => '$location: $message';
@@ -214,7 +219,9 @@ void _compareField(String at, Map<String, Object?> was, Map<String, Object?> now
     }
   }
   for (final k in _exactConstraints) {
-    if (now[k] != null && now[k] != was[k]) out.add(BreakingChange(at, '$k ${was[k] == null ? 'added' : 'changed'}'));
+    if (now[k] != null && now[k] != was[k]) {
+      out.add(BreakingChange(at, '$k ${was[k] == null ? 'added' : 'changed'}: `${now[k]}`', acceptable: true));
+    }
   }
   for (final k in _lowerBounds) {
     final a = was[k] as num?;
@@ -233,7 +240,7 @@ void _compareField(String at, Map<String, Object?> was, Map<String, Object?> now
 void _newRules(String at, Object? was, Object? now, List<BreakingChange> out) {
   final old = _strings(was).toSet();
   for (final r in _strings(now).where((r) => !old.contains(r))) {
-    out.add(BreakingChange(at, 'a rule was added or changed: $r'));
+    out.add(BreakingChange(at, 'a rule was added or changed: `$r`', acceptable: true));
   }
 }
 
@@ -265,20 +272,31 @@ int? _committedMajor(String schemasDir, String model) {
   return ((jsonDecode(file.readAsStringSync()) as Map)['formatMajor'] as num?)?.toInt();
 }
 
-/// The breaking changes of [definition] against the shapes committed under [schemasDir] (`tom_ai_om/schemas`), each
-/// as a problem line; a model without a committed shape has none (its first shape is written).
-List<String> formatMajorProblems(AiomDefinition definition, String schemasDir) {
+/// The breaking changes of [definition] against the shapes committed under [schemasDir] (`tom_ai_om/schemas`): each
+/// as a line of `problems`, or, with [acceptCompatible], of `accepted` when the author may accept it (the README's
+/// `--accept-compatible`); a model without a committed shape has none (its first shape is written).
+({List<String> problems, List<String> accepted}) formatMajorProblems(
+  AiomDefinition definition,
+  String schemasDir, {
+  bool acceptCompatible = false,
+}) {
   final problems = <String>[];
+  final accepted = <String>[];
   for (final m in definition.models) {
     final file = File(p.join(schemasDir, formatShapePath(m.name)));
     if (!file.existsSync()) continue;
     final before = (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
     for (final c in breakingChanges(before, modelShape(m))) {
-      problems.add(
-        'format major ${m.formatMajor}: $c — a breaking change needs the next major '
-        "(@ObjectModel('${m.name}', formatMajor: ${(m.formatMajor ?? 0) + 1}); the README's procedure)",
-      );
+      if (acceptCompatible && c.acceptable) {
+        accepted.add('format major ${m.formatMajor}: accepted as compatible: $c');
+      } else {
+        problems.add(
+          'format major ${m.formatMajor}: $c — a breaking change needs the next major '
+          "(@ObjectModel('${m.name}', formatMajor: ${(m.formatMajor ?? 0) + 1}); the README's procedure)"
+          '${c.acceptable ? ', or --accept-compatible when it reads every file the old shape read' : ''}',
+        );
+      }
     }
   }
-  return problems;
+  return (problems: problems, accepted: accepted);
 }

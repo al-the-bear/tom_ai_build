@@ -8,7 +8,7 @@
       "op": "read",
       "fixture": "fom/build_artefacts/build_artefacts.yaml",
       "expected": "fom/build_artefacts/build_artefacts.yaml.json",
-      "description": "the scrubbed build artefacts file"
+      "description": "the scrubbed build artefacts file, the never-tracked folders and the build stamps included"
     },
     {
       "id": "build-artefacts-round-trip-build_artefacts",
@@ -25,6 +25,36 @@
         "path": "/kinds/0/patterns"
       },
       "description": "an artefact kind without its patterns"
+    },
+    {
+      "id": "build-artefacts-reject-stamp-missing-ignore-keys",
+      "op": "reject",
+      "fixture": "fom/build_artefacts/reject-stamp-missing-ignore-keys.yaml",
+      "error": {
+        "code": "required",
+        "path": "/stamps/0/ignoreKeys"
+      },
+      "description": "a build stamp without the keys that hold the stamp"
+    },
+    {
+      "id": "build-artefacts-reject-never-tracked-path",
+      "op": "reject",
+      "fixture": "fom/build_artefacts/reject-never-tracked-path.yaml",
+      "error": {
+        "code": "pattern",
+        "path": "/neverTracked/1"
+      },
+      "description": "a never-tracked entry that is a path, not a folder name"
+    },
+    {
+      "id": "build-artefacts-reject-stamp-unknown-key",
+      "op": "reject",
+      "fixture": "fom/build_artefacts/reject-stamp-unknown-key.yaml",
+      "error": {
+        "code": "unknownField",
+        "path": "/stamps/0/keys"
+      },
+      "description": "a build stamp is closed: a key it does not know"
     }
   ]
 }
