@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- The dependency update (tom_specs 14_rcy4b, `tomspecs :spec-dep-update`):
+  new `spec_dep_update` — `spec_plan_dependency_update` and
+  `spec_apply_dependency_update` (the Dart `planDependencyUpdate` and
+  `applyDependencyUpdate`) over a release and a `SpecDepTodo` snapshot with
+  `SpecDepUpdateOptions` (`owner_quest`, `prm_source`, `interface_bodies`,
+  `provider_releases`, `phase_dates`, the check's options), answering
+  `SpecDepUpdateResult` (the plan `SpecDepUpdatePlan`,
+  `dependency-update-plan/1.0`, and `spec_dep_update_result_write_to`) or a
+  `SpecDepUpdateRefusal`; `SpecDepProposalKind`, `spec_dep_update_id_stem`,
+  the plan and tracking constants. `spec_planning_writes`,
+  `SPEC_DEP_CHANGES_MEDIA_TYPE` and `SPEC_DEP_PLANNING_PLACES` moved here from
+  `spec_round_end` (whose header includes this one); the header is in the
+  umbrella header. The harness replays `dep_update_cases.json`
+  (`UPDATE_DEP_UPDATE`); `golden/dep_update/c.log` is byte-identical to
+  `dart.log`.
 - The dependency double check (tom_specs 14_rcy4, `tomspecs
   :spec-dep-check`): new `spec_dep_check` — `spec_check_dependencies` (the
   Dart `checkDependencies`) over a release and a todo snapshot

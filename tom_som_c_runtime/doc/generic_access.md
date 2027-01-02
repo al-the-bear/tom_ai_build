@@ -373,6 +373,46 @@ spec_dep_todo_free(&todo);
 | `spec_dep_todo_from_json(json, &todo)` / `spec_dep_todo_free(&todo)` | A todo of the snapshot (`SpecDepTodo`, `SpecDepTodoProcess`) |
 | `spec_phase_after_gate(gate)` | The phase a gate leads to (`G3.1` 3, `G3.2` 4, `GR` 9; -1 for none) |
 
+## The dependency update
+
+`spec_plan_dependency_update` (`spec_dep_update.h`, Dart's
+`planDependencyUpdate`) plans what is to be filed for the `PRM`'s dependency
+changes, back-syncs the todos already filed into the entries' planning state
+(`generated`, `state`, `plannedAvailability`, `providerRelease`,
+`providerReleaseStatus`), runs the double check on the result and proposes
+what needs a person. `spec_apply_dependency_update`
+(`applyDependencyUpdate`) takes the extension's record of what it created
+(`dependency-update-applied`) and does the same. Neither reads a file nor
+writes one: the caller applies the plan and writes the entries.
+
+```c
+SpecDepUpdateOptions opts = {0};
+opts.owner_quest = "tom_uam";
+opts.prm_source = "tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml";
+SpecDepUpdateResult r;
+SpecDepUpdateRefusal refusal;
+if (spec_plan_dependency_update(&release, todos, len, &opts, &r, &refusal)) {
+  char *plan = spec_dep_update_plan_to_json(&r.plan);
+  /* ... apply the plan's create, update and place ... */
+  free(plan);
+  spec_dep_update_result_write_to(&r, prm, model, NULL, NULL);
+  spec_dep_update_result_free(&r);
+}
+spec_dep_update_refusal_free(&refusal);
+```
+
+| Call | Does |
+| --- | --- |
+| `spec_plan_dependency_update(release, todos, len, options, &out, &refusal)` | The plan and the entries (`SpecDepUpdateResult`, `SpecDepUpdatePlan`); 0 with `SpecDepUpdateRefusal` (`embeddedParse`, `embeddedSchema`) |
+| `spec_apply_dependency_update(release, applied, todos, len, options, &out, &refusal)` | The same after the applied record; refused also `appliedInvalid` |
+| `SpecDepUpdateOptions` | `owner_quest` (`ownerQuest`), `prm_source` (`prmSource`), `interface_bodies` (`interfaceBodies`), `provider_releases` (`providerReleases`), `phase_dates` (`phaseDates`), `check` (`SpecDepCheckOptions`) |
+| `spec_dep_update_plan_to_json(plan)` | The plan file (`dependency-update-plan/1.0`: create, update, place, proposals, messages, derived, prmWrites, check) |
+| `spec_dep_update_result_write_to(result, prm, model, schemas, &err)` | The entries into the `PRM` with `spec_set_embedded`, no change marks; nothing when `spec_dep_update_result_changes_prm` is 0 |
+| `spec_dep_update_id_stem(release)` | The id stem of the filed todos (`tom_uam@1.1.0` → `uamdep110`) |
+| `spec_dep_proposal_kind_name(kind)` | `interfaceChanged`, `negotiationOutcome`, `bodyRefresh`, `memberAdded`, `todoDeleted` (`SpecDepProposalKind`) |
+| `spec_dep_tracking_status_of_state(state)` / `spec_dep_group_tracking_status(statuses, len)` | The owner's tracking flow status of an entry and of a shared group |
+| `spec_planning_writes(def, changes, &out, &len)` | The planning writes among an embedded value's changes (`SPEC_DEP_CHANGES_MEDIA_TYPE`, `SPEC_DEP_PLANNING_PLACES`); the round end reports them |
+
 ## When to prefer the generic path
 
 | Prefer the **typed facade** when | Prefer the **generic store** when |

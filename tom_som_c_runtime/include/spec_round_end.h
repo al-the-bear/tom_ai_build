@@ -3,8 +3,8 @@
  * data and the `change-report/1.0` DocSpecs Markdown with its embedded YAML
  * section, then every release change mark of the documents removed while
  * reviewers' proposals stay; and the base-to-release report of a release
- * (§RCY-MRK-REP). A port of the Dart reference `spec_round_end.dart` (with
- * `specPlanningWrites` of `spec_dep_update.dart`).
+ * (§RCY-MRK-REP). A port of the Dart reference `spec_round_end.dart`; the
+ * planning writes it reports are spec_planning_writes of spec_dep_update.
  *
  * Strings answered are owned unless said otherwise. */
 #ifndef SPEC_ROUND_END_H
@@ -12,6 +12,7 @@
 
 #include "som_json.h"
 #include "som_util.h"
+#include "spec_dep_update.h"
 #include "spec_document.h"
 #include "spec_document_set.h"
 #include "spec_embedded.h"
@@ -31,20 +32,6 @@
 /* The media type of a change report's embedded section. */
 #define SPEC_CHANGE_REPORT_MEDIA_TYPE                                          \
   "application/vnd.tom.tomspecs.change-report+yaml"
-/* The media type of the dependency changes (`DEPCH`). */
-#define SPEC_DEP_CHANGES_MEDIA_TYPE                                            \
-  "application/vnd.tom.tomspecs.dependency-changes+yaml"
-
-/* The planning places of a dependency change entry. */
-extern const char *const SPEC_DEP_PLANNING_PLACES[];
-#define SPEC_DEP_PLANNING_PLACES_COUNT 5
-
-/* The planning writes among `changes` (spec_diff_embedded_values of a value
- * of the content `def`, may be NULL): by index, ascending, into `out`
- * (`*out_len`; owned, NULL when none). */
-void spec_planning_writes(const SpecEmbeddedContent *def,
-                          const SpecEmbeddedChanges *changes, size_t **out,
-                          size_t *out_len);
 
 /* Why a round is not ended. */
 typedef enum {

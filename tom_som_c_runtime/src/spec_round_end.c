@@ -13,43 +13,6 @@
 #include "spec_reflection.h"
 #include "spec_review_annotations.h"
 
-const char *const SPEC_DEP_PLANNING_PLACES[] = {
-    "/spec/generated", "/spec/state", "/spec/plannedAvailability",
-    "/spec/providerRelease", "/spec/providerReleaseStatus"};
-
-static int at_place(const char *pointer) {
-  for (int i = 0; i < SPEC_DEP_PLANNING_PLACES_COUNT; i++) {
-    if (rcy_under(pointer, SPEC_DEP_PLANNING_PLACES[i]))
-      return 1;
-  }
-  return 0;
-}
-
-void spec_planning_writes(const SpecEmbeddedContent *def,
-                          const SpecEmbeddedChanges *changes, size_t **out,
-                          size_t *out_len) {
-  *out = NULL;
-  *out_len = 0;
-  if (def == NULL || def->media_type == NULL ||
-      strcmp(def->media_type, SPEC_DEP_CHANGES_MEDIA_TYPE) != 0)
-    return;
-  SomMap mixed;
-  som_map_init(&mixed);
-  for (size_t i = 0; i < changes->len; i++) {
-    const SpecEmbeddedChange *c = &changes->items[i];
-    if (c->key != NULL && !at_place(c->pointer))
-      som_map_set(&mixed, c->key, "");
-  }
-  for (size_t i = 0; i < changes->len; i++) {
-    const SpecEmbeddedChange *c = &changes->items[i];
-    if (c->key == NULL || som_map_get(&mixed, c->key) != NULL)
-      continue;
-    *out = realloc(*out, (*out_len + 1) * sizeof(size_t));
-    (*out)[(*out_len)++] = i;
-  }
-  som_map_free(&mixed);
-}
-
 static int idx_has(const size_t *a, size_t n, size_t v) {
   for (size_t i = 0; i < n; i++) {
     if (a[i] == v)
