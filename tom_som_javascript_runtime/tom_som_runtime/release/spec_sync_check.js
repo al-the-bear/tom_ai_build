@@ -762,7 +762,8 @@ function _relativeKey(doc, model, section, p) {
 
 /**
  * An extract: `document` holding the section at `path` and the `referenced`
- * entries; `external` the ids named but not found.
+ * entries of its own document, `fragments` the entries of the other
+ * documents of the set, `external` the ids named but found in no document.
  */
 class SpecSectionExtract {
   constructor(
@@ -770,27 +771,150 @@ class SpecSectionExtract {
     document,
     /** The section's path. */
     path,
-    /** The paths of the referenced entries included. */
+    /** The paths of the referenced entries of the section's own document. */
     referenced,
-    /** The ids referenced that the document holds no entry of. */
+    /** The ids referenced that no document holds an entry of. */
     external,
+    /**
+     * `fragments`: a fragment per other document of the set holding
+     * referenced entries, in the set's order.
+     */
+    { fragments = [] } = {},
   ) {
     this.document = document;
     this.path = path;
     this.referenced = referenced;
     this.external = external;
+    this.fragments = fragments;
   }
+}
+
+/**
+ * A fragment of an extract (SOM §12.9): the document `name` of the set (its
+ * root `rootType`) with only the `referenced` entries kept, in their own
+ * model places.
+ */
+class SpecExtractFragment {
+  constructor(
+    /** The document's name in the set. */
+    name,
+    /** The root type the document populates. */
+    rootType,
+    /** The document with only the referenced entries kept. */
+    document,
+    /** The paths of the referenced entries. */
+    referenced,
+  ) {
+    this.name = name;
+    this.rootType = rootType;
+    this.document = document;
+    this.referenced = referenced;
+  }
+}
+
+/**
+ * The documents of an extract's text (SOM §12.9), in order: the text split
+ * at each line that is `---` alone (a YAML document separator), each part as
+ * written; a text without one is one document. The first is the fragment of
+ * the section's own document, each later one a fragment of another document
+ * of the set holding its referenced entries.
+ */
+function extractBodyDocuments(text) {
+  const parts = text.split(/^---$\n?/m);
+  return [parts[0], ...parts.slice(1).filter((p) => p.trim().length > 0)];
 }
 
 /**
  * The extract of the section at `path` of `doc` (`tom_specs_model_rules.md`
  * §9.7.1; SOM §12.9): a document holding the section's subtree and, one
- * level deep, the list entries of `doc` its reference fields name. The ids
- * referenced but not found in `doc` are answered in
+ * level deep, the list entries its reference fields name.
+ *
+ * An id `doc` holds no entry of is looked up in the other documents of
+ * `set` (the release's documents; `doc` itself, when the set holds it, is
+ * passed over): the first document that holds it gives the entry, the
+ * Blueprint looked in last, since a Phase 3 document holds the full entry of
+ * an id the Blueprint summarises. Each document that gives an entry becomes
+ * a fragment of its own ({@link SpecSectionExtract.fragments}, in the set's
+ * order): the document with only those entries kept, in their own model
+ * places. The ids no document holds are answered in
  * {@link SpecSectionExtract.external}.
  */
-function sectionExtract(model, doc, path) {
+function sectionExtract(model, doc, path, { set = null } = {}) {
   const refl = new SpecReflection(model);
+
+  // The ids the section's reference fields name.
+  const ids = [];
+  for (const p of doc.formPaths) {
+    if (!(p === path || p.startsWith(`${path}/`) || _itemOf(p, path))) continue;
+    const f = refl.resolve(p)?.field ?? null;
+    const specs = f?.formFields ?? [];
+    for (const spec of specs) {
+      if (spec.refersTo.length === 0) continue;
+      const v = doc.formField(p, spec.name) ?? '';
+      for (const id of v.split(',')) {
+        const t = id.trim();
+        if (t.length > 0 && !ids.includes(t)) ids.push(t);
+      }
+    }
+  }
+  const referenced = [];
+  const missing = [];
+  for (const id of ids) {
+    const at = _itemWithId(doc, model, id);
+    if (at === null) {
+      missing.push(id);
+    } else if (!(at === path || at.startsWith(`${path}/`) || _itemOf(at, path))) {
+      referenced.push(at);
+    }
+  }
+
+  // The ids the section's own document does not hold, from the other
+  // documents of the set.
+  const hasSet = set !== null && set !== undefined;
+  const blueprint = !hasSet || set.blueprintRoot === null ? null : set.nameOf(set.blueprintRoot);
+  const others = [];
+  if (hasSet) {
+    for (const n of set.names) {
+      if (n !== blueprint && set.get(n) !== doc) others.push(n);
+    }
+    if (blueprint !== null && set.get(blueprint) !== doc) others.push(blueprint);
+  }
+  const found = new Map();
+  const external = [];
+  for (const id of missing) {
+    let holder = null;
+    for (const n of others) {
+      const at = _itemWithId(set.get(n), model, id);
+      if (at === null) continue;
+      if (!found.has(n)) found.set(n, []);
+      found.get(n).push(at);
+      holder = n;
+      break;
+    }
+    if (holder === null) external.push(id);
+  }
+  const fragments = [];
+  if (hasSet) {
+    for (const n of set.names) {
+      const paths = found.get(n);
+      if (paths === undefined) continue;
+      fragments.push(new SpecExtractFragment(n, set.rootOf(n), _keepOnly(set.get(n), new Set(paths)), paths));
+    }
+  }
+  return new SpecSectionExtract(
+    _keepOnly(doc, new Set([path, ...referenced])),
+    path,
+    referenced,
+    external,
+    { fragments },
+  );
+}
+
+/**
+ * A copy of `doc` holding only the subtrees at `roots` and the list
+ * structure that holds them.
+ */
+function _keepOnly(doc, roots) {
   const out = new SpecDocument();
   out.modelVersion = doc.modelVersion;
   out.loadJson(doc.toJson());
@@ -809,35 +933,8 @@ function sectionExtract(model, doc, path) {
     return false;
   };
 
-  // The ids the section's reference fields name.
-  const ids = [];
-  for (const p of doc.formPaths) {
-    if (!(p === path || p.startsWith(`${path}/`) || _itemOf(p, path))) continue;
-    const f = refl.resolve(p)?.field ?? null;
-    const specs = f?.formFields ?? [];
-    for (const spec of specs) {
-      if (spec.refersTo.length === 0) continue;
-      const v = doc.formField(p, spec.name) ?? '';
-      for (const id of v.split(',')) {
-        const t = id.trim();
-        if (t.length > 0 && !ids.includes(t)) ids.push(t);
-      }
-    }
-  }
-  const referenced = [];
-  const external = [];
-  for (const id of ids) {
-    const at = _itemWithId(doc, model, id);
-    if (at === null) {
-      external.push(id);
-    } else if (!(at === path || at.startsWith(`${path}/`) || _itemOf(at, path))) {
-      referenced.push(at);
-    }
-  }
-  const roots = new Set([path, ...referenced]);
-
-  // Keep the section, the referenced entries and the list structure that
-  // holds them; drop everything else.
+  // Keep the subtrees and the list structure that holds them; drop
+  // everything else.
   for (const p of Array.from(out.contentPaths)) {
     if (!keep(p, roots)) out.setContent(p, '');
   }
@@ -868,7 +965,7 @@ function sectionExtract(model, doc, path) {
       out.removeListItem(item);
     }
   }
-  return new SpecSectionExtract(out, path, referenced, external);
+  return out;
 }
 
 /**
@@ -945,6 +1042,8 @@ module.exports = {
   resolveSharedSection,
   sharedSectionValues,
   SpecSectionExtract,
+  SpecExtractFragment,
   sectionExtract,
+  extractBodyDocuments,
   alignExtract,
 };

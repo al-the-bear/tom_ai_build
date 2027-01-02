@@ -426,10 +426,11 @@ pub use spec_section_id::{
 };
 pub use spec_serialization_order::{SpecSerializationOrder, SERIALIZATION_UNORDERED_FALLBACK};
 pub use spec_sync_check::{
-    align_extract, resolve_shared_section, section_extract, shared_section_values,
-    shared_sections_of, sync_check, SpecResolvedSection, SpecSectionExtract, SpecSharedSection,
-    SpecSyncAgreed, SpecSyncDiffEntry, SpecSyncResult, SpecSyncSectionResult, SpecSyncSide,
-    SpecSyncVerdict, K_BLUEPRINT_SECTION_ID, K_SHARED_SECTIONS_LIST_ID, K_SYNC_CLEAN_VERDICTS,
+    align_extract, extract_body_documents, resolve_shared_section, section_extract,
+    section_extract_in, shared_section_values, shared_sections_of, sync_check, SpecExtractFragment,
+    SpecResolvedSection, SpecSectionExtract, SpecSharedSection, SpecSyncAgreed, SpecSyncDiffEntry,
+    SpecSyncResult, SpecSyncSectionResult, SpecSyncSide, SpecSyncVerdict, K_BLUEPRINT_SECTION_ID,
+    K_SHARED_SECTIONS_LIST_ID, K_SYNC_CLEAN_VERDICTS,
 };
 pub use spec_take_in::{
     take_in, take_in_flows_forward, SpecTakeInMark, SpecTakeInOptions, SpecTakeInOverlap,

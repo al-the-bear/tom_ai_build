@@ -453,17 +453,23 @@ static int drift_of(const DepCheck *c, const SpecDependencyChange *d,
   if (c->iis == NULL || t->body == NULL || t->body_type == NULL ||
       strcmp(t->body_type, SPEC_DEP_FRAGMENT_MEDIA_TYPE) != 0)
     return 0;
+  /* The interface's own fragment: the first document of the body; the
+   * fragments of other documents after it hold referenced entries only. */
+  SomStrList parts;
+  spec_extract_body_documents(t->body, &parts);
+  const char *own = parts.items[0];
   char *err = NULL;
-  SpecDocument *body = spec_document_from_yaml(t->body, c->tree, &err);
+  SpecDocument *body = spec_document_from_yaml(own, c->tree, &err);
   if (body == NULL) {
     *side = "unknown";
     *detail = rcy_fmt("the body is no interface extract that reads: %s",
                       err == NULL ? "" : err);
     free(err);
+    som_strlist_free(&parts);
     return 1;
   }
   SomStrList keys, values;
-  header_of(t->body, &keys, &values);
+  header_of(own, &keys, &values);
   const char *hp = header_get(&keys, &values, "path");
   char *path = som_strdup(hp != NULL ? hp : or_null(d->interface_path));
   /* A body taken before extracts kept the items ahead of a kept one holds the
@@ -508,6 +514,7 @@ static int drift_of(const DepCheck *c, const SpecDependencyChange *d,
   free(path);
   som_strlist_free(&keys);
   som_strlist_free(&values);
+  som_strlist_free(&parts);
   spec_document_free(body);
   free(body);
   return out;

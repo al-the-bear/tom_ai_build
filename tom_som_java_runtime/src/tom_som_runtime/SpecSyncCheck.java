@@ -683,16 +683,30 @@ public final class SpecSyncCheck {
   }
 
   /**
-   * The extract of the section at {@code path} of {@code doc} ({@code tom_specs_model_rules.md}
-   * §9.7.1; SOM §12.9): a document holding the section's subtree and, one level deep, the list
-   * entries of {@code doc} its reference fields name; the ids referenced but not found are
-   * answered in {@link SpecSectionExtract#external}.
+   * The extract of the section at {@code path} of {@code doc} without a set: {@link
+   * #sectionExtract(SpecModel, SpecDocument, String, SpecDocumentSet)} with {@code set} {@code
+   * null}, every id {@code doc} holds no entry of answered in {@link SpecSectionExtract#external}.
    */
   public static SpecSectionExtract sectionExtract(SpecModel model, SpecDocument doc, String path) {
+    return sectionExtract(model, doc, path, null);
+  }
+
+  /**
+   * The extract of the section at {@code path} of {@code doc} ({@code tom_specs_model_rules.md}
+   * §9.7.1; SOM §12.9): a document holding the section's subtree and, one level deep, the list
+   * entries its reference fields name.
+   *
+   * <p>An id {@code doc} holds no entry of is looked up in the other documents of {@code set} (the
+   * release's documents; {@code doc} itself, when the set holds it, is passed over): the first
+   * document that holds it gives the entry, the Blueprint looked in last, since a Phase 3 document
+   * holds the full entry of an id the Blueprint summarises. Each document that gives an entry
+   * becomes a fragment of its own ({@link SpecSectionExtract#fragments}, in the set's order): the
+   * document with only those entries kept, in their own model places. The ids no document holds
+   * are answered in {@link SpecSectionExtract#external}.
+   */
+  public static SpecSectionExtract sectionExtract(
+      SpecModel model, SpecDocument doc, String path, SpecDocumentSet set) {
     SpecReflection refl = new SpecReflection(model);
-    SpecDocument out = new SpecDocument();
-    out.setModelVersion(doc.modelVersion());
-    out.loadJson(doc.toJson());
 
     List<String> ids = new ArrayList<>();
     for (String p : doc.formPaths()) {
@@ -717,19 +731,70 @@ public final class SpecSyncCheck {
       }
     }
     List<String> referenced = new ArrayList<>();
-    List<String> external = new ArrayList<>();
+    List<String> missing = new ArrayList<>();
     for (String id : ids) {
       String at = itemWithId(doc, model, id);
       if (at == null) {
-        external.add(id);
+        missing.add(id);
       } else if (!(at.equals(path) || at.startsWith(path + "/") || itemOf(at, path))) {
         referenced.add(at);
+      }
+    }
+
+    // The ids the section's own document does not hold, from the other documents of the set.
+    String blueprint =
+        set == null || set.blueprintRoot == null ? null : set.nameOf(set.blueprintRoot);
+    List<String> others = new ArrayList<>();
+    if (set != null) {
+      for (String n : set.names()) {
+        if (!n.equals(blueprint) && set.get(n) != doc) {
+          others.add(n);
+        }
+      }
+      if (blueprint != null && set.get(blueprint) != doc) {
+        others.add(blueprint);
+      }
+    }
+    Map<String, List<String>> found = new HashMap<>();
+    List<String> external = new ArrayList<>();
+    for (String id : missing) {
+      String holder = null;
+      for (String n : others) {
+        String at = itemWithId(set.get(n), model, id);
+        if (at == null) {
+          continue;
+        }
+        found.computeIfAbsent(n, k -> new ArrayList<>()).add(at);
+        holder = n;
+        break;
+      }
+      if (holder == null) {
+        external.add(id);
+      }
+    }
+    List<SpecExtractFragment> fragments = new ArrayList<>();
+    if (set != null) {
+      for (String n : set.names()) {
+        List<String> paths = found.get(n);
+        if (paths != null) {
+          fragments.add(
+              new SpecExtractFragment(
+                  n, set.rootOf(n), keepOnly(set.get(n), new LinkedHashSet<>(paths)), paths));
+        }
       }
     }
     Set<String> roots = new LinkedHashSet<>();
     roots.add(path);
     roots.addAll(referenced);
+    return new SpecSectionExtract(keepOnly(doc, roots), path, referenced, external, fragments);
+  }
 
+  /** A copy of {@code doc} holding only the subtrees at {@code roots} and the list structure that holds them. */
+  private static SpecDocument keepOnly(SpecDocument doc, Set<String> roots) {
+    SpecDocument out = new SpecDocument();
+    out.setModelVersion(doc.modelVersion());
+    out.loadJson(doc.toJson());
+    // Keep the subtrees and the list structure that holds them; drop everything else.
     for (String p : new ArrayList<>(out.contentPaths())) {
       if (!keep(p, roots)) {
         out.setContent(p, "");
@@ -773,8 +838,28 @@ public final class SpecSyncCheck {
         out.removeListItem(item);
       }
     }
-    return new SpecSectionExtract(out, path, referenced, external);
+    return out;
   }
+
+  /**
+   * The documents of an extract's text (SOM §12.9), in order: the text split at each line that is
+   * {@code ---} alone (a YAML document separator), each part as written; a text without one is one
+   * document. The first is the fragment of the section's own document, each later one a fragment
+   * of another document of the set holding its referenced entries.
+   */
+  public static List<String> extractBodyDocuments(String text) {
+    String[] parts = BODY_SEPARATOR.split(text, -1);
+    List<String> out = new ArrayList<>();
+    out.add(parts[0]);
+    for (int i = 1; i < parts.length; i++) {
+      if (!parts[i].strip().isEmpty()) {
+        out.add(parts[i]);
+      }
+    }
+    return out;
+  }
+
+  private static final Pattern BODY_SEPARATOR = Pattern.compile("^---$\n?", Pattern.MULTILINE);
 
   private static boolean keep(String p, Set<String> roots) {
     for (String r : roots) {

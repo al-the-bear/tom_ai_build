@@ -155,7 +155,9 @@ unpublished_drift:
     without test counts (tom_specs 14_rcy2); the candidates sync reads what
     blocks a candidate from the release documents' dependency changes
     (neededBy.deferred, dependency-change 1.5 and todo 1.5 bundled; tom_specs
-    rcyfin1). Published with the runtime's next release.
+    rcyfin1); sectionExtract takes the release's document set and the
+    dependency check reads a multi-document body's first fragment (tom_specs
+    rcyfin2). Published with the runtime's next release.
   tom_specs_clitool: >-
     Since 0.51.0: the dependency update's tracking flow and plan schema
     (tom_specs depgroupflow1); the parity register narrowed as the C++, Go
@@ -163,11 +165,14 @@ unpublished_drift:
     marks, and :som-generate's packaging hook realigns a runtime README's
     version statement (tom_specs 14_rcy2); dependency-change 1.5 and todo 1.5
     bundled, the candidates sync test names the blockers in a release
-    document (tom_specs rcyfin1). Published with the package's next release.
+    document (tom_specs rcyfin1); :spec-dep-update's interface extract takes
+    entries from the other documents of the release, --document (tom_specs
+    rcyfin2). Published with the package's next release.
   tom_som_dart_scripting: >-
     Since 0.1.3: the runtime bridges regenerated for the dependency update's
-    API (tom_specs depgroupflow1) and for neededBy.deferred (tom_specs
-    rcyfin1). Published with the package's next release.
+    API (tom_specs depgroupflow1), for neededBy.deferred (tom_specs rcyfin1)
+    and for the extract across documents (tom_specs rcyfin2). Published with
+    the package's next release.
   tom_specs_core: >-
     Since its published version: the README's ecosystem table no longer names
     the retired citation gates (tom_specs checksplit8); no code change.

@@ -767,53 +767,15 @@ SpecSyncResult syncCheck(const SpecSyncSide& ours, const SpecSyncSide* partner,
 
 /* ---- the extract --------------------------------------------------------- */
 
-SpecSectionExtract sectionExtract(const SpecModel& model,
-                                  const SpecDocument& doc,
-                                  const std::string& path) {
-  SpecReflection refl(model);
+namespace {
+
+/* A copy of `doc` holding only the subtrees at `roots` and the list structure
+ * that holds them. */
+SpecDocument keepOnly(const SpecDocument& doc,
+                      const std::vector<std::string>& roots) {
   SpecDocument out;
   out.modelVersion = doc.modelVersion;
   out.loadJson(doc.toJson());
-
-  // The ids the section's reference fields name.
-  std::vector<std::string> ids;
-  for (const std::string& p : doc.formPaths()) {
-    if (!under(p, path))
-      continue;
-    std::optional<SpecResolution> r = refl.resolve(p);
-    if (!r || r->field == nullptr)
-      continue;
-    for (const FormFieldSpec& spec : r->field->formFields) {
-      if (spec.refersTo.empty())
-        continue;
-      const std::string v = doc.formField(p, spec.name);
-      std::size_t from = 0;
-      for (;;) {
-        std::size_t comma = v.find(',', from);
-        const std::string t =
-            trim(v.substr(from, comma == std::string::npos ? std::string::npos
-                                                           : comma - from));
-        if (!t.empty() && std::find(ids.begin(), ids.end(), t) == ids.end())
-          ids.push_back(t);
-        if (comma == std::string::npos)
-          break;
-        from = comma + 1;
-      }
-    }
-  }
-  std::vector<std::string> referenced, external;
-  for (const std::string& id : ids) {
-    std::optional<std::string> at = itemWithId(doc, model, id);
-    if (!at)
-      external.push_back(id);
-    else if (!under(*at, path))
-      referenced.push_back(*at);
-  }
-  std::vector<std::string> roots = {path};
-  for (const std::string& r : referenced) {
-    if (std::find(roots.begin(), roots.end(), r) == roots.end())
-      roots.push_back(r);
-  }
   auto keep = [&](const std::string& p) {
     for (const std::string& r : roots) {
       if (p == r || startsWith(p, r + "/") || itemOf(p, r) ||
@@ -823,6 +785,8 @@ SpecSectionExtract sectionExtract(const SpecModel& model,
     return false;
   };
 
+  // Keep the subtrees and the list structure that holds them; drop
+  // everything else.
   for (const std::string& p : out.contentPaths()) {
     if (!keep(p))
       out.setContent(p, "");
@@ -857,7 +821,135 @@ SpecSectionExtract sectionExtract(const SpecModel& model,
       out.removeListItem(*it);
     }
   }
-  return SpecSectionExtract{std::move(out), path, referenced, external};
+  return out;
+}
+
+} // namespace
+
+SpecSectionExtract sectionExtract(const SpecModel& model,
+                                  const SpecDocument& doc,
+                                  const std::string& path,
+                                  const SpecDocumentSet* set) {
+  SpecReflection refl(model);
+
+  // The ids the section's reference fields name.
+  std::vector<std::string> ids;
+  for (const std::string& p : doc.formPaths()) {
+    if (!under(p, path))
+      continue;
+    std::optional<SpecResolution> r = refl.resolve(p);
+    if (!r || r->field == nullptr)
+      continue;
+    for (const FormFieldSpec& spec : r->field->formFields) {
+      if (spec.refersTo.empty())
+        continue;
+      const std::string v = doc.formField(p, spec.name);
+      std::size_t from = 0;
+      for (;;) {
+        std::size_t comma = v.find(',', from);
+        const std::string t =
+            trim(v.substr(from, comma == std::string::npos ? std::string::npos
+                                                           : comma - from));
+        if (!t.empty() && std::find(ids.begin(), ids.end(), t) == ids.end())
+          ids.push_back(t);
+        if (comma == std::string::npos)
+          break;
+        from = comma + 1;
+      }
+    }
+  }
+  std::vector<std::string> referenced, missing;
+  for (const std::string& id : ids) {
+    std::optional<std::string> at = itemWithId(doc, model, id);
+    if (!at)
+      missing.push_back(id);
+    else if (!under(*at, path))
+      referenced.push_back(*at);
+  }
+
+  // The ids the section's own document does not hold, from the other
+  // documents of the set: in the set's order, the Blueprint last, the
+  // section's own document passed over.
+  std::vector<std::string> others;
+  if (set != nullptr) {
+    std::optional<std::string> blueprint;
+    if (!set->blueprintRoot().empty())
+      blueprint = set->nameOf(set->blueprintRoot());
+    for (const std::string& n : set->names()) {
+      if ((!blueprint || n != *blueprint) && set->get(n) != &doc)
+        others.push_back(n);
+    }
+    if (blueprint && set->get(*blueprint) != &doc)
+      others.push_back(*blueprint);
+  }
+  std::map<std::string, std::vector<std::string>> found;
+  std::vector<std::string> external;
+  for (const std::string& id : missing) {
+    bool held = false;
+    for (const std::string& n : others) {
+      std::optional<std::string> at = itemWithId(*set->get(n), model, id);
+      if (!at)
+        continue;
+      found[n].push_back(*at);
+      held = true;
+      break;
+    }
+    if (!held)
+      external.push_back(id);
+  }
+  std::vector<SpecExtractFragment> fragments;
+  if (set != nullptr) {
+    for (const std::string& n : set->names()) {
+      auto f = found.find(n);
+      if (f == found.end())
+        continue;
+      std::vector<std::string> roots;
+      for (const std::string& r : f->second) {
+        if (std::find(roots.begin(), roots.end(), r) == roots.end())
+          roots.push_back(r);
+      }
+      fragments.push_back(SpecExtractFragment{
+          n, set->rootOf(n), keepOnly(*set->get(n), roots), f->second});
+    }
+  }
+
+  std::vector<std::string> roots = {path};
+  for (const std::string& r : referenced) {
+    if (std::find(roots.begin(), roots.end(), r) == roots.end())
+      roots.push_back(r);
+  }
+  return SpecSectionExtract{keepOnly(doc, roots), path, referenced, external,
+                            std::move(fragments)};
+}
+
+std::vector<std::string> extractBodyDocuments(const std::string& text) {
+  // Split at each line that is `---` alone, the line break after it taken
+  // with it.
+  std::vector<std::string> parts;
+  std::size_t start = 0;
+  for (std::size_t i = 0; i <= text.size();) {
+    const bool lineStart = i == 0 || text[i - 1] == '\n';
+    if (lineStart && text.compare(i, 3, "---") == 0 &&
+        (i + 3 == text.size() || text[i + 3] == '\n')) {
+      parts.push_back(text.substr(start, i - start));
+      i += 3;
+      if (i < text.size())
+        i++;
+      start = i;
+      continue;
+    }
+    const std::size_t nl = text.find('\n', i);
+    if (nl == std::string::npos)
+      break;
+    i = nl + 1;
+  }
+  parts.push_back(text.substr(start));
+  std::vector<std::string> out = {parts.front()};
+  for (std::size_t k = 1; k < parts.size(); k++) {
+    if (!trim(parts[k]).empty())
+      out.push_back(parts[k]);
+  }
+  return out;
 }
 
 SpecDocument& alignExtract(const SpecModel& model, SpecDocument& fragment,

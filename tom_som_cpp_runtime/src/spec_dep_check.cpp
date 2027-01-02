@@ -381,14 +381,17 @@ private:
         t.bodyType != SpecOptStr(kDepFragmentMediaType) || !tree_) {
       return std::nullopt;
     }
+    // The interface's own fragment: the first document of the body; the
+    // fragments of other documents after it hold referenced entries only.
+    const std::string own = extractBodyDocuments(*t.body).front();
     SpecYamlContents contents;
     std::string err;
-    if (!decodeYaml(*t.body, *tree_, &contents, &err)) {
+    if (!decodeYaml(own, *tree_, &contents, &err)) {
       return Drift{"unknown",
                    "the body is no interface extract that reads: " + err};
     }
     SpecDocument& body = contents.document;
-    const std::map<std::string, std::string> header = fragmentHeader(*t.body);
+    const std::map<std::string, std::string> header = fragmentHeader(own);
     auto hp = header.find("path");
     const std::string path =
         hp != header.end() ? hp->second : orNull(d.interfacePath);

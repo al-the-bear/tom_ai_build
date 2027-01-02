@@ -1159,23 +1159,92 @@ static char *item_with_id(const SpecDocument *doc, const SpecModel *model,
   return found;
 }
 
-void spec_section_extract(const SpecModel *model, const SpecDocument *doc,
-                          const char *path, SpecSectionExtract *out) {
-  SpecReflection refl = spec_reflection_make(model);
+/* A copy of `doc` holding only the subtrees at `roots` and the list
+ * structure that holds them. Owned. */
+static SpecDocument *keep_only(const SpecDocument *doc,
+                               const SomStrList *roots) {
   DocumentJson j;
   spec_document_to_json(doc, &j);
-  out->document = calloc(1, sizeof(SpecDocument));
-  spec_document_init(out->document);
-  spec_document_load_json(out->document, &j);
+  SpecDocument *x = calloc(1, sizeof(SpecDocument));
+  spec_document_init(x);
+  spec_document_load_json(x, &j);
   document_json_free(&j);
-  free(out->document->model_version);
-  out->document->model_version =
+  free(x->model_version);
+  x->model_version =
       som_strdup(doc->model_version != NULL ? doc->model_version : "");
+
+  SomStrList paths;
+  spec_document_content_paths(x, &paths);
+  for (size_t i = 0; i < paths.len; i++)
+    if (!keep(paths.items[i], roots))
+      spec_document_set_content(x, paths.items[i], "");
+  som_strlist_free(&paths);
+  spec_document_form_paths(x, &paths);
+  for (size_t i = 0; i < paths.len; i++) {
+    if (keep(paths.items[i], roots))
+      continue;
+    SomStrList names;
+    spec_document_form_field_names(x, paths.items[i], &names);
+    for (size_t n = 0; n < names.len; n++)
+      spec_document_set_form_field(x, paths.items[i], names.items[n], "");
+    som_strlist_free(&names);
+  }
+  som_strlist_free(&paths);
+  spec_document_headline_paths(x, &paths);
+  for (size_t i = 0; i < paths.len; i++)
+    if (!keep(paths.items[i], roots))
+      spec_document_set_headline(x, paths.items[i], "");
+  som_strlist_free(&paths);
+  spec_document_code_spec_paths(x, &paths);
+  for (size_t i = 0; i < paths.len; i++)
+    if (!keep(paths.items[i], roots))
+      spec_document_set_code_spec(x, paths.items[i], "");
+  som_strlist_free(&paths);
+  spec_document_units_paths(x, &paths);
+  for (size_t i = 0; i < paths.len; i++)
+    if (!keep(paths.items[i], roots))
+      spec_document_set_units(x, paths.items[i], "");
+  som_strlist_free(&paths);
+  spec_document_changes_paths(x, &paths);
+  for (size_t i = 0; i < paths.len; i++)
+    if (!keep(paths.items[i], roots))
+      spec_document_set_changes(x, paths.items[i], NULL);
+  som_strlist_free(&paths);
+  spec_document_list_paths(x, &paths);
+  for (size_t l = 0; l < paths.len; l++) {
+    const SomStrList *live = spec_document_list_items(x, paths.items[l]);
+    if (live == NULL)
+      continue;
+    SomStrList items;
+    som_strlist_copy(&items, live);
+    for (size_t k = items.len; k > 0; k--) {
+      const char *item = items.items[k - 1];
+      if (keep(item, roots) || spec_document_has_values_under(x, item))
+        break;
+      spec_document_remove_list_item(x, item);
+    }
+    som_strlist_free(&items);
+  }
+  som_strlist_free(&paths);
+  return x;
+}
+
+void spec_section_extract(const SpecModel *model, const SpecDocument *doc,
+                          const char *path, SpecSectionExtract *out) {
+  spec_section_extract_in_set(model, doc, path, NULL, out);
+}
+
+void spec_section_extract_in_set(const SpecModel *model,
+                                 const SpecDocument *doc, const char *path,
+                                 const SpecDocumentSet *set,
+                                 SpecSectionExtract *out) {
+  SpecReflection refl = spec_reflection_make(model);
+  memset(out, 0, sizeof *out);
   out->path = som_strdup(path);
   som_strlist_init(&out->referenced);
   som_strlist_init(&out->external);
-  SpecDocument *x = out->document;
 
+  /* The ids the section's reference fields name. */
   SomStrList ids, paths;
   som_strlist_init(&ids);
   spec_document_form_paths(doc, &paths);
@@ -1209,74 +1278,84 @@ void spec_section_extract(const SpecModel *model, const SpecDocument *doc,
     }
   }
   som_strlist_free(&paths);
+  SomStrList missing;
+  som_strlist_init(&missing);
   for (size_t i = 0; i < ids.len; i++) {
     char *at = item_with_id(doc, model, ids.items[i]);
     if (at == NULL)
-      som_strlist_push_copy(&out->external, ids.items[i]);
+      som_strlist_push_copy(&missing, ids.items[i]);
     else if (!under(at, path))
       som_strlist_push_copy(&out->referenced, at);
     free(at);
   }
   som_strlist_free(&ids);
+
+  /* The ids the section's own document does not hold, from the other
+   * documents of the set: in the set's name order, the Blueprint last. */
+  SomStrList names, others;
+  som_strlist_init(&names);
+  som_strlist_init(&others);
+  if (set != NULL) {
+    som_strlist_free(&names);
+    spec_document_set_names(set, &names);
+    const char *blueprint =
+        set->blueprint_root != NULL && set->blueprint_root[0] != '\0'
+            ? spec_document_set_name_of(set, set->blueprint_root)
+            : NULL;
+    for (size_t i = 0; i < names.len; i++) {
+      const char *n = names.items[i];
+      if (!eq(n, blueprint) && spec_document_set_get(set, n) != doc)
+        som_strlist_push_copy(&others, n);
+    }
+    if (blueprint != NULL && spec_document_set_get(set, blueprint) != doc)
+      som_strlist_push_copy(&others, blueprint);
+  }
+  /* The entries found, per document of `others`. */
+  SomStrList *found = calloc(others.len + 1, sizeof(SomStrList));
+  for (size_t k = 0; k < others.len; k++)
+    som_strlist_init(&found[k]);
+  for (size_t i = 0; i < missing.len; i++) {
+    int held = 0;
+    for (size_t k = 0; k < others.len && !held; k++) {
+      char *at = item_with_id(spec_document_set_get(set, others.items[k]),
+                              model, missing.items[i]);
+      if (at == NULL)
+        continue;
+      som_strlist_push(&found[k], at);
+      held = 1;
+    }
+    if (!held)
+      som_strlist_push_copy(&out->external, missing.items[i]);
+  }
+  som_strlist_free(&missing);
+
+  /* A fragment per document giving entries, in the set's name order. */
+  out->fragments = calloc(others.len + 1, sizeof(SpecExtractFragment));
+  for (size_t i = 0; i < names.len; i++) {
+    for (size_t k = 0; k < others.len; k++) {
+      if (strcmp(others.items[k], names.items[i]) != 0 || found[k].len == 0)
+        continue;
+      SpecExtractFragment *f = &out->fragments[out->fragments_len++];
+      f->name = som_strdup(names.items[i]);
+      f->root_type = som_strdup(spec_document_set_root_of(set, names.items[i]));
+      f->document =
+          keep_only(spec_document_set_get(set, names.items[i]), &found[k]);
+      som_strlist_copy(&f->referenced, &found[k]);
+    }
+  }
+  for (size_t k = 0; k < others.len; k++)
+    som_strlist_free(&found[k]);
+  free(found);
+  som_strlist_free(&others);
+  som_strlist_free(&names);
+
   SomStrList roots;
   som_strlist_init(&roots);
   som_strlist_push_copy(&roots, path);
   for (size_t i = 0; i < out->referenced.len; i++)
     if (!som_strlist_contains(&roots, out->referenced.items[i]))
       som_strlist_push_copy(&roots, out->referenced.items[i]);
-
-  spec_document_content_paths(x, &paths);
-  for (size_t i = 0; i < paths.len; i++)
-    if (!keep(paths.items[i], &roots))
-      spec_document_set_content(x, paths.items[i], "");
-  som_strlist_free(&paths);
-  spec_document_form_paths(x, &paths);
-  for (size_t i = 0; i < paths.len; i++) {
-    if (keep(paths.items[i], &roots))
-      continue;
-    SomStrList names;
-    spec_document_form_field_names(x, paths.items[i], &names);
-    for (size_t n = 0; n < names.len; n++)
-      spec_document_set_form_field(x, paths.items[i], names.items[n], "");
-    som_strlist_free(&names);
-  }
-  som_strlist_free(&paths);
-  spec_document_headline_paths(x, &paths);
-  for (size_t i = 0; i < paths.len; i++)
-    if (!keep(paths.items[i], &roots))
-      spec_document_set_headline(x, paths.items[i], "");
-  som_strlist_free(&paths);
-  spec_document_code_spec_paths(x, &paths);
-  for (size_t i = 0; i < paths.len; i++)
-    if (!keep(paths.items[i], &roots))
-      spec_document_set_code_spec(x, paths.items[i], "");
-  som_strlist_free(&paths);
-  spec_document_units_paths(x, &paths);
-  for (size_t i = 0; i < paths.len; i++)
-    if (!keep(paths.items[i], &roots))
-      spec_document_set_units(x, paths.items[i], "");
-  som_strlist_free(&paths);
-  spec_document_changes_paths(x, &paths);
-  for (size_t i = 0; i < paths.len; i++)
-    if (!keep(paths.items[i], &roots))
-      spec_document_set_changes(x, paths.items[i], NULL);
-  som_strlist_free(&paths);
-  spec_document_list_paths(x, &paths);
-  for (size_t l = 0; l < paths.len; l++) {
-    const SomStrList *live = spec_document_list_items(x, paths.items[l]);
-    if (live == NULL)
-      continue;
-    SomStrList items;
-    som_strlist_copy(&items, live);
-    for (size_t k = items.len; k > 0; k--) {
-      const char *item = items.items[k - 1];
-      if (keep(item, &roots) || spec_document_has_values_under(x, item))
-        break;
-      spec_document_remove_list_item(x, item);
-    }
-    som_strlist_free(&items);
-  }
-  som_strlist_free(&paths);
+  out->document = keep_only(doc, &roots);
   som_strlist_free(&roots);
 }
 
@@ -1285,10 +1364,70 @@ void spec_section_extract_free(SpecSectionExtract *e) {
     spec_document_free(e->document);
     free(e->document);
   }
+  for (size_t i = 0; i < e->fragments_len; i++) {
+    SpecExtractFragment *f = &e->fragments[i];
+    free(f->name);
+    free(f->root_type);
+    if (f->document != NULL) {
+      spec_document_free(f->document);
+      free(f->document);
+    }
+    som_strlist_free(&f->referenced);
+  }
+  free(e->fragments);
   free(e->path);
   som_strlist_free(&e->referenced);
   som_strlist_free(&e->external);
   memset(e, 0, sizeof *e);
+}
+
+/* `s` holds nothing but white space. */
+static int blank(const char *s) {
+  for (; *s != '\0'; s++)
+    if (!isspace((unsigned char)*s))
+      return 0;
+  return 1;
+}
+
+/* Adds a part of a body: the first always, a later one when not blank. */
+static void body_part(SomStrList *out, const char *from, size_t n) {
+  char *piece = som_strdup_n(from, n);
+  if (out->len == 0 || !blank(piece))
+    som_strlist_push(out, piece);
+  else
+    free(piece);
+}
+
+void spec_extract_body_documents(const char *text, SomStrList *out) {
+  som_strlist_init(out);
+  const char *part = text;
+  const char *p = text;
+  int parts = 0;
+  for (;;) {
+    /* `p` is at the start of a line. */
+    if (strncmp(p, "---", 3) == 0 &&
+        (p[3] == '\0' || p[3] == '\n' || p[3] == '\r')) {
+      if (parts++ == 0)
+        som_strlist_push(out, som_strdup_n(part, (size_t)(p - part)));
+      else
+        body_part(out, part, (size_t)(p - part));
+      p += 3;
+      if (*p == '\n')
+        p++;
+      part = p;
+      if (*p == '\0')
+        break;
+      continue;
+    }
+    const char *nl = strchr(p, '\n');
+    if (nl == NULL)
+      break;
+    p = nl + 1;
+  }
+  if (parts == 0)
+    som_strlist_push(out, som_strdup(part));
+  else
+    body_part(out, part, strlen(part));
 }
 
 SpecDocument *spec_align_extract(const SpecModel *model, SpecDocument *fragment,

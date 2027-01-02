@@ -86,6 +86,25 @@ Map<String, Object?> sectionExtractMeta() {
       {...fields[i], 'serializationOrder': i},
   ];
   classes['IisExternalInterfaceEntry'] = entry;
+  // As in the model: the integration specification is based on the
+  // Blueprint, which makes the Blueprint the set's `blueprintRoot` (looked
+  // in last for an entry).
+  final iis = Map<String, Object?>.of(
+    classes[_iisRoot] as Map<String, Object?>,
+  );
+  iis['annotations'] = [
+    for (final a in (iis['annotations'] as List).cast<Map<String, Object?>>())
+      a['name'] == 'Document'
+          ? {
+              ...a,
+              'arguments': {
+                ...(a['arguments'] as Map<String, Object?>),
+                'basedOn': ['D00SolutionBlueprint'],
+              },
+            }
+          : a,
+  ];
+  classes[_iisRoot] = iis;
   return {
     ...meta,
     'modelVersionLabel': 'section-extract-1.0',

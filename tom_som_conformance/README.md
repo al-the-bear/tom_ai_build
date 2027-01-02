@@ -2223,6 +2223,35 @@ byte-identical: a header, `FORMAT 1`, then per case a `CASE` line, a
 `-`) and a `CLARIFICATIONS` line. Fields are separated by a tab, text escaped
 (`\\`, `\n`, `\r`, `\t`).
 
+[`corpus/section_extract_cases.json`](corpus/section_extract_cases.json) pins
+the interface extract across the documents of a set (SOM §12.9,
+`tom_specs_model_rules.md` §9.7.1; tom_specs rcyfin2): `sectionExtract` keeps
+the section and, one level deep, the entries its reference fields name; an id
+its own document does not hold is taken from another document of the set (the
+Blueprint looked in last), which becomes a fragment of its own, and `external`
+lists only the ids no document holds. Its model
+[`corpus/section_extract.meta.json`](corpus/section_extract.meta.json) is the
+dependency check's with an interface form that refers to the Blueprint's
+features, to the interfaces of its own document and to error codes no document
+holds; its documents are
+[`corpus/section_extract/section_extract.iis.tomspecs.yaml`](corpus/section_extract/section_extract.iis.tomspecs.yaml)
+and the release tier's Blueprint. The cases: the extract across the two
+documents, the same without the set, an interface that names nothing. Each
+`expect` holds the extract rendered with the SOM renderer, the section's own
+document and each fragment of its root. The dependency check's tier has a case
+with such a multi-document body (`depBodyDrift-none-with-a-fragment-of-another-document`):
+only its first document is compared. All nine runtimes replay both; the
+parity table of `tom_som_dart_runtime`'s `conformance:` section names all nine.
+
+<!-- markdownlint-capture -->
+<!-- markdownlint-disable MD013 -->
+
+| Inputs | `expect` |
+| --- | --- |
+| `documents` (the set), `document` (the section's), `path`, `set` (pass the set) | `referenced`, `external`, `fragments` [{`name`, `rootType`, `referenced`}], `markdown` {`document`, `fragments` {name: rendition}} |
+
+<!-- markdownlint-restore -->
+
 [`corpus/yaml_reader_cases.json`](corpus/yaml_reader_cases.json) pins that
 every runtime's YAML reader reads every line of a text or refuses the text
 (tom_specs yamlstrict1): a line of a mapping without a key, and text left after

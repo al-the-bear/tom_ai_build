@@ -928,7 +928,10 @@ came from, and the entry lists the todos it was filed as, with their state.
 A dependency todo carries an **interface extract** as its body: the interface
 section with the closure of what it references (data entities, error codes,
 operations), as a self-contained fragment of the specification with the source,
-path, model version and commit it was taken at. The todo is the whole message;
+path, model version and commit it was taken at. An entry another document of
+the release holds — an entity of the information model, a feature of the
+Blueprint — travels in a fragment of that document after the interface's own
+(SOM §12.9). The todo is the whole message;
 no separate document needs tracking, and readers see it rendered as the
 specification shows it.
 

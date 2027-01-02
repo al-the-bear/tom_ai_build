@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- The interface extract takes referenced entries from the other documents
+  of the set (tom_specs rcyfin2): `sectionExtract(model, doc, path, {set})`
+  looks an id `doc` holds no entry of up in the other documents of `set`
+  (in the set's order, the Blueprint last, `doc` itself passed over); each
+  document that gives entries becomes a `SpecExtractFragment` (`name`,
+  `rootType`, `document`, `referenced`) in `SpecSectionExtract.fragments`,
+  and `external` lists only the ids no document holds. Without `set` it
+  answers as before. `extractBodyDocuments(text)` splits an extract body at
+  each `---` line; the dependency check's body drift reads the body's first
+  document only. Both are exported at the package root. The conformance
+  runner replays `section_extract_cases.json`;
+  `tests/section_extract.test.js` covers the set lookup and the split.
+
 - The YAML reader (`tom_som_runtime/yaml.js` `parse`) reads every line of a
   text or refuses the text, as the TypeScript runtime's does (tom_specs
   yamlstrict1): a line of a mapping without a key and a line left after the

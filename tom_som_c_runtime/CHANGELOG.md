@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- The interface extract takes referenced entries from the other documents
+  of the set (tom_specs rcyfin2): new `spec_section_extract_in_set` (the set
+  may be NULL; `spec_section_extract` passes none) looks an id the section's
+  own document holds no entry of up in the other documents of the set, in
+  the set's name order with the Blueprint last, the section's own document
+  passed over; the first document holding the id gives its entry. Each
+  document that gives entries is a `SpecExtractFragment` (`name`,
+  `root_type`, the document with only those entries kept, `referenced`) in
+  `SpecSectionExtract.fragments`, in the set's name order, freed with the
+  extract; `external` lists only the ids no document holds. New
+  `spec_extract_body_documents` splits a body at each line that is `---`
+  alone (the first part always, later parts when not blank); the
+  dependency check's body drift decodes and reads the header of the first
+  part only. The harness replays `section_extract_cases.json`;
+  `golden/dep_check/c.log` gains the case
+  `depBodyDrift-none-with-a-fragment-of-another-document`;
+  `tests/spec_section_extract_test.c` pins the set lookup and the split.
+
 - The YAML reader reads every line of a text or refuses it (tom_specs
   yamlstrict1): a line of a mapping without a key, and a line left after the
   top-level node (a dedent back past it), are refused, never skipped —

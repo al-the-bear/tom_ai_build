@@ -1534,7 +1534,10 @@
         {
           "name": "Document",
           "arguments": {
-            "title": "Integration & Interface Specification"
+            "title": "Integration & Interface Specification",
+            "basedOn": [
+              "D00SolutionBlueprint"
+            ]
           }
         },
         {

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- The interface extract takes referenced entries from the other documents
+  of the set (tom_specs rcyfin2): `sectionExtract(model, doc, path, {set})`
+  looks an id the section's own document holds no entry of up in the other
+  documents of the `SpecDocumentSet` (in the set's order, the Blueprint
+  last, the document identical to `doc` passed over); each document that
+  gives entries becomes a `SpecExtractFragment` (`name`, `rootType`,
+  `document` with only those entries kept, `referenced`) in
+  `SpecSectionExtract.fragments`, and `external` lists only the ids no
+  document holds. `extractBodyDocuments(text)` splits a multi-document body
+  at each `---` line; the dependency check's body drift reads the
+  interface's own (first) fragment. Conformance tier
+  `section_extract_cases.json` (`tests/section_extract_case_runner.ts`).
+
 - The candidates sync (`planCandidatesSync`) reads what blocks a candidate
   from the release documents' dependency changes, no longer from the
   Blueprint (model 1.32.0 removes its `dependencyChanges` fields): an entry

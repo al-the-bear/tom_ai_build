@@ -22,7 +22,7 @@ const {
   releaseRegistryIds,
 } = require('./spec_release_checks');
 const { SpecDiffRefusal, specDiff } = require('./spec_diff');
-const { alignExtract } = require('./spec_sync_check');
+const { alignExtract, extractBodyDocuments } = require('./spec_sync_check');
 
 /** The code of a double-check finding. */
 const SpecDepCheckCode = Object.freeze({
@@ -414,9 +414,12 @@ class _DepCheck {
     if (this.iis === null || t.body === null || t.bodyType !== K_DEP_FRAGMENT_MEDIA_TYPE) return null;
     let body;
     let header;
+    // The interface's own fragment: the first document of the body; the
+    // fragments of other documents after it hold referenced entries only.
+    const own = extractBodyDocuments(t.body)[0];
     try {
-      body = decode(t.body, this.tree).document;
-      header = _header(t.body);
+      body = decode(own, this.tree).document;
+      header = _header(own);
     } catch (e) {
       return ['unknown', `the body is no interface extract that reads: ${e instanceof Error ? e.message : String(e)}`];
     }

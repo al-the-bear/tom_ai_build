@@ -69,8 +69,10 @@
  *     (`consolidate_cases.json`), the history reset at a major
  *     (`major_baseline_cases.json`), the clarification merge
  *     (`clarification_cases.json`), release views and traces
- *     (`release_views_cases.json`) and the defect tools' document side
- *     (`defect_criteria_cases.json`); each tier's runner is
+ *     (`release_views_cases.json`), the defect tools' document side
+ *     (`defect_criteria_cases.json`) and the section extract across the
+ *     documents of a set (`section_extract_cases.json`, no log); each tier's
+ *     runner is
  *     `tests/<table>_case_runner.js` and its log
  *     `golden/<table>/javascript.log` is byte-equal to `golden/<table>/dart.log`
  *     (the runner's `UPDATE_<TABLE>=1` rewrites it);
@@ -109,6 +111,7 @@ const { runMajorBaselineTier } = require('./major_baseline_case_runner');
 const { runClarificationTier } = require('./clarification_case_runner');
 const { runReleaseViewsTier } = require('./release_views_case_runner');
 const { runDefectCriteriaTier } = require('./defect_criteria_case_runner');
+const { runSectionExtractTier } = require('./section_extract_case_runner');
 
 const _HERE = __dirname;
 const _PKG_ROOT = path.dirname(_HERE); // tom_som_javascript_runtime
@@ -4729,6 +4732,7 @@ function main() {
   runClarificationTier(_check);
   runReleaseViewsTier(_check);
   runDefectCriteriaTier(_check);
+  runSectionExtractTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

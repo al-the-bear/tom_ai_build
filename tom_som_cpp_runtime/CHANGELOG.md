@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- The interface extract (`sectionExtract`) takes an optional
+  `const SpecDocumentSet*` (default none): an id the section's own document
+  holds no entry of is looked up in the other documents of the set, in the
+  set's name order with the Blueprint's document last, the section's own
+  document passed over; the first document holding it gives the entry. Each
+  document that gives entries becomes a `SpecExtractFragment` (`name`,
+  `rootType`, `document` with only those entries kept, `referenced`) in
+  `SpecSectionExtract::fragments`, in the set's order; `external` lists only
+  the ids no document holds. `extractBodyDocuments` splits an extract's text
+  at each line that is `---` alone (the first part always, later parts when
+  not blank), and the dependency check reads a body's drift from its first
+  part only. `tests/spec_section_extract_test.cpp` pins the set lookup and
+  the split; the conformance runner replays `section_extract_cases.json`
+  (tom_specs rcyfin2).
+
 - The document codec's YAML reader (`yamlParse`) reads every line of a text
   or refuses it: a line of a mapping without a key, and a line left after the
   top-level node (a dedent back past it), throw the new `YamlSyntaxError`

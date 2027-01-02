@@ -13,6 +13,7 @@ package somruntime
 
 import (
 	"regexp"
+	"sort"
 	"strings"
 )
 
@@ -840,33 +841,54 @@ func syncRelativeKey(doc *SpecDocument, model *SpecModel, section, p string) str
 }
 
 // SpecSectionExtract is an extract: Document holding the section at Path and
-// the Referenced entries; External the ids named but not found.
+// the Referenced entries of its own document, Fragments the entries of the
+// other documents of the set, External the ids named but found in no
+// document.
 type SpecSectionExtract struct {
 	Document   *SpecDocument
 	Path       string
 	Referenced []string
 	External   []string
+	// Fragments is a fragment per other document of the set holding
+	// referenced entries, in the set's order.
+	Fragments []SpecExtractFragment
+}
+
+// SpecExtractFragment is a fragment of an extract (SOM §12.9): the document
+// Name of the set (its root RootType) with only the Referenced entries kept,
+// in their own model places.
+type SpecExtractFragment struct {
+	// Name is the document's name in the set.
+	Name string
+	// RootType is the root type the document populates.
+	RootType string
+	// Document is the document with only the referenced entries kept.
+	Document *SpecDocument
+	// Referenced is the paths of the referenced entries.
+	Referenced []string
 }
 
 // SectionExtract is the extract of the section at path of doc
 // (`tom_specs_model_rules.md` §9.7.1; SOM §12.9): a document holding the
 // section's subtree and, one level deep, the list entries of doc its
 // reference fields name. The ids referenced but not found in doc are
-// answered in External.
+// answered in External. SectionExtractInSet looks them up in the other
+// documents of a set.
 func SectionExtract(model *SpecModel, doc *SpecDocument, path string) *SpecSectionExtract {
+	return SectionExtractInSet(model, doc, path, nil)
+}
+
+// SectionExtractInSet is SectionExtract with the other documents of set (the
+// release's documents; nil: none): an id doc holds no entry of is looked up
+// in them (doc itself, when the set holds it, is passed over): the first
+// document that holds it gives the entry, the Blueprint looked in last, since
+// a Phase 3 document holds the full entry of an id the Blueprint summarises.
+// Each document that gives an entry becomes a fragment of its own
+// (Fragments, in the set's order): the document with only those entries
+// kept, in their own model places. The ids no document holds are answered in
+// External.
+func SectionExtractInSet(model *SpecModel, doc *SpecDocument, path string, set *SpecDocumentSet) *SpecSectionExtract {
 	refl := NewSpecReflection(model)
-	out := NewSpecDocument()
-	out.ModelVersion = doc.ModelVersion
-	out.LoadJSON(doc.ToJSON())
-	keep := func(p string, roots []string) bool {
-		for _, r := range roots {
-			if p == r || strings.HasPrefix(p, r+"/") || syncItemOf(p, r) || strings.HasPrefix(r, p+"/") ||
-				syncItemOf(r, p) {
-				return true
-			}
-		}
-		return false
-	}
 	inSection := func(p string) bool {
 		return p == path || strings.HasPrefix(p, path+"/") || syncItemOf(p, path)
 	}
@@ -892,17 +914,92 @@ func SectionExtract(model *SpecModel, doc *SpecDocument, path string) *SpecSecti
 		}
 	}
 	referenced := []string{}
-	external := []string{}
+	var missing []string
 	for _, id := range ids {
 		at, ok := syncItemWithID(doc, model, id)
 		if !ok {
-			external = append(external, id)
+			missing = append(missing, id)
 		} else if !inSection(at) {
 			referenced = append(referenced, at)
 		}
 	}
-	roots := append([]string{path}, referenced...)
 
+	// The ids the section's own document does not hold, from the other
+	// documents of the set.
+	var others []string
+	if set != nil {
+		blueprint := ""
+		if set.BlueprintRoot != "" {
+			blueprint, _ = set.NameOf(set.BlueprintRoot)
+		}
+		for _, n := range set.Names() {
+			if n != blueprint && set.Get(n) != doc {
+				others = append(others, n)
+			}
+		}
+		if blueprint != "" && set.Get(blueprint) != doc {
+			others = append(others, blueprint)
+		}
+	}
+	found := map[string][]string{}
+	external := []string{}
+	for _, id := range missing {
+		held := false
+		for _, n := range others {
+			at, ok := syncItemWithID(set.Get(n), model, id)
+			if !ok {
+				continue
+			}
+			found[n] = append(found[n], at)
+			held = true
+			break
+		}
+		if !held {
+			external = append(external, id)
+		}
+	}
+	fragments := []SpecExtractFragment{}
+	if set != nil {
+		for _, n := range set.Names() {
+			paths, ok := found[n]
+			if !ok {
+				continue
+			}
+			fragments = append(fragments, SpecExtractFragment{
+				Name:       n,
+				RootType:   set.RootOf(n),
+				Document:   syncKeepOnly(set.Get(n), paths),
+				Referenced: paths,
+			})
+		}
+	}
+	return &SpecSectionExtract{
+		Document:   syncKeepOnly(doc, append([]string{path}, referenced...)),
+		Path:       path,
+		Referenced: referenced,
+		External:   external,
+		Fragments:  fragments,
+	}
+}
+
+// syncKeepOnly is a copy of doc holding only the subtrees at roots and the
+// list structure that holds them.
+func syncKeepOnly(doc *SpecDocument, roots []string) *SpecDocument {
+	out := NewSpecDocument()
+	out.ModelVersion = doc.ModelVersion
+	out.LoadJSON(doc.ToJSON())
+	keep := func(p string, roots []string) bool {
+		for _, r := range roots {
+			if p == r || strings.HasPrefix(p, r+"/") || syncItemOf(p, r) || strings.HasPrefix(r, p+"/") ||
+				syncItemOf(r, p) {
+				return true
+			}
+		}
+		return false
+	}
+
+	// Keep the subtrees and the list structure that holds them; drop
+	// everything else.
 	for _, p := range out.ContentPaths() {
 		if !keep(p, roots) {
 			_ = out.SetContent(p, "")
@@ -936,7 +1033,12 @@ func SectionExtract(model *SpecModel, doc *SpecDocument, path string) *SpecSecti
 			out.SetChanges(p, []string{})
 		}
 	}
-	for _, l := range out.ListPaths() {
+	// Only the trailing items a list does not keep go, outer lists first (in
+	// path order, as the stores are read): an item before a kept one stays,
+	// empty, so the kept item keeps the position its path names.
+	lists := out.ListPaths()
+	sort.Strings(lists)
+	for _, l := range lists {
 		items := out.ListItems(l)
 		for i := len(items) - 1; i >= 0; i-- {
 			item := items[i]
@@ -946,8 +1048,26 @@ func SectionExtract(model *SpecModel, doc *SpecDocument, path string) *SpecSecti
 			out.RemoveListItem(item)
 		}
 	}
-	return &SpecSectionExtract{Document: out, Path: path, Referenced: referenced, External: external}
+	return out
 }
+
+// ExtractBodyDocuments is the documents of an extract's text (SOM §12.9),
+// in order: the text split at each line that is `---` alone (a YAML document
+// separator), each part as written; a text without one is one document. The
+// first is the fragment of the section's own document, each later one a
+// fragment of another document of the set holding its referenced entries.
+func ExtractBodyDocuments(text string) []string {
+	parts := syncDocumentSeparator.Split(text, -1)
+	out := []string{parts[0]}
+	for _, p := range parts[1:] {
+		if strings.TrimSpace(p) != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+var syncDocumentSeparator = regexp.MustCompile(`(?m)^---$\n?`)
 
 // AlignExtract is fragment, an extract of the section at path, with each
 // list item along path at the position path names: each such item is found

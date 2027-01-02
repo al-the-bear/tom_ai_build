@@ -687,7 +687,9 @@ from .release.spec_sync_check import (
     resolve_shared_section,
     shared_section_values,
     SpecSectionExtract,
+    SpecExtractFragment,
     section_extract,
+    extract_body_documents,
     align_extract,
 )
 from .release.spec_consolidate import (
@@ -1374,7 +1376,9 @@ __all__ = [
     "resolve_shared_section",
     "shared_section_values",
     "SpecSectionExtract",
+    "SpecExtractFragment",
     "section_extract",
+    "extract_body_documents",
     "align_extract",
     "SpecConsolidationFindingCode",
     "SpecConsolidationFinding",

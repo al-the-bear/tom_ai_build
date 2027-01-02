@@ -337,7 +337,7 @@ spec_sync_result_free(&r);
 | `spec_sync_check(ours, partner, partner_product, agreed, agreed_len, only, &out)` | One verdict per shared section (`SpecSyncVerdict`; `partner` NULL: `partnerUnavailable`); `spec_sync_result_clean`, `spec_sync_result_to_json` |
 | `spec_resolve_shared_section(set, path, &document, &section_path)` | The document and storage path a register path names (list items by position or section id) |
 | `spec_shared_section_values(model, doc, path, &map)` | A section's values keyed relative to it, as the release has them |
-| `spec_section_extract(model, doc, path, &extract)` / `spec_align_extract(model, fragment, reference, path)` | The agreed extract of a section with the entries its references name (`SpecSectionExtract`) |
+| `spec_section_extract(model, doc, path, &extract)` / `spec_section_extract_in_set(model, doc, path, set, &extract)` / `spec_align_extract(model, fragment, reference, path)` | The agreed extract of a section with the entries its references name (`SpecSectionExtract`; with a set, the entries of the other documents as `fragments`, the Blueprint looked in last) |
 | `spec_release_view_features(release, &features)` | The features a release delivers |
 | `spec_release_view_build(documents, len, features, later, path, &view)` | The documents filtered by the features: other items marked `(later)` / `(deferred)` or omitted (`SpecReleaseViewLater`, `SpecReleaseViewState`; `SpecReleaseView`, `spec_release_view_to_json`) |
 | `spec_release_notes(release, diff)` | The notes' JSON: the change set, the delivered items, the `SpecDiff` summary |

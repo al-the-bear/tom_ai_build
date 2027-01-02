@@ -53,7 +53,10 @@ golden byte-for-byte and matches every behavioural case:
   * the document-level release tools (``tom_specs_release_cycles.md``), one
     runner each, ``tests/<table>_case_runner.py`` over
     ``<table>_cases.json``: release_folder, round_end, section_history, diff, impact_set, release_report, change_set, three_way_merge, take_in, replay, sync_check, consolidate, major_baseline, clarification, release_views, defect_criteria, dep_check, dep_update, candidates_sync —
-    each log ``golden/<table>/python.log`` byte-equal to ``dart.log``.
+    each log ``golden/<table>/python.log`` byte-equal to ``dart.log``;
+    section_extract (the interface extract across the documents of a set,
+    ``tests/section_extract_case_runner.py``), every case against its
+    ``expect`` (it has no log).
 
 Run with: ``python3 tests/conformance_runner.py``. Exit code 0 == all green.
 """
@@ -101,6 +104,7 @@ from defect_criteria_case_runner import run_defect_criteria_tier  # noqa: E402
 from dep_check_case_runner import run_dep_check_tier  # noqa: E402
 from dep_update_case_runner import run_dep_update_tier  # noqa: E402
 from candidates_sync_case_runner import run_candidates_sync_tier  # noqa: E402
+from section_extract_case_runner import run_section_extract_tier  # noqa: E402
 
 from tom_som_runtime import (  # noqa: E402
     SpecDocumentStrip,
@@ -1419,6 +1423,13 @@ def test_candidates_sync() -> None:
     ``expect`` and ``golden/candidates_sync/python.log`` byte-equal to ``dart.log``
     (``tests/candidates_sync_case_runner.py``)."""
     run_candidates_sync_tier(_check)
+
+
+def test_section_extract() -> None:
+    """The release-tools tier of the interface extract across the documents of a set
+    (section_extract_cases.json): every case against its ``expect``
+    (``tests/section_extract_case_runner.py``)."""
+    run_section_extract_tier(_check)
 
 def test_notation() -> None:
     """The reading notation (``notation_cases.json``): each text value scanned
@@ -4615,6 +4626,7 @@ def main() -> int:
     test_dep_check()
     test_dep_update()
     test_candidates_sync()
+    test_section_extract()
 
     total = _passed + len(_failed)
     if _failed:

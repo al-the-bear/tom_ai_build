@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- The interface extract takes referenced entries from the other documents of
+  the set (tom_specs rcyfin2): `SectionExtractInSet(model, doc, path, set)`
+  looks an id the section's own document holds no entry of up in the other
+  documents of the set, in the set's order with the Blueprint last (the
+  document that is `doc` passed over); each document that gives entries is a
+  `SpecExtractFragment` (`Name`, `RootType`, `Document` with only those
+  entries kept, `Referenced`) in `SpecSectionExtract.Fragments`, and
+  `External` lists only the ids no document holds. `SectionExtract` is the
+  call without a set. The kept copy drops a list's trailing items outer lists
+  first, in path order. `ExtractBodyDocuments` splits an extract's text at
+  each `---` line; the dependency check compares the first document only.
+  Pinned by the conformance tier `section_extract_cases.json`, the
+  `dep_check_cases.json` case with a fragment of another document, and
+  `tests/conformance_section_extract_test.go`.
+
 - The YAML reader reads every line of a text or refuses it (tom_specs
   yamlstrict1): a line of a mapping without a key, and a line left after the
   top-level node (a dedent back past it), are a `*YamlSyntaxError` naming the

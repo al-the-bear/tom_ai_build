@@ -47,7 +47,7 @@ paths.
 | `:spec-merge-driver` | `<base> <ours> <theirs> <path>`, or `(--install \| --install-hook \| --check \| --uninstall \| --render-merged [--from <rev>]) --repo <dir> [--json]` | The git merge driver of `*.tomspecs.yaml`: merges the three versions git passes with the three-way merge, or registers the driver in a clone, checks, uninstalls, or regenerates the renditions of the merged documents; see [The git merge driver](#the-git-merge-driver). |
 | `:spec-take-in` | `--release <folder> --from <folder> --base <folder> [--impact <file>] [--phase <n>] [--releases <dir>] [--report <file.md>] [--date <date>] [--author <id>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Takes another line's released release into a release in work; see [The take-in](#the-take-in). |
 | `:spec-replay` | `--items <folder> --onto <folder> --to <folder> --version <version> [--line <line>] [--select <item>]... [--releases <dir>] [--stage-folder <dir>] [--dry-run] [--json]`, or `--owe --release <folder> --items <folder> [--date <date>] [--stage-folder <dir>] [--dry-run] [--json]` | Sets up another line's released release as a new patch release, or records in a release in work that it owes that replay; see [The replay](#the-replay). |
-| `:spec-dep-update` | `--prm <file> --quests-root <dir> --owner-quest <quest> [--blueprint <file>] [--integration <file>] [--prm-set <file>…] [--provider-prm <file>…] [--root <dir>] [--prm-source <path>] [--phase-date <phase>=<date>…] [--gate <id>] (--plan-out <file> \| --applied <file>) [--stage-folder <dir>] [--expected-revision <rev>] [--dry-run] [--json]` | The dependency update: plans what is to be filed, back-syncs the filed todos, checks, writes the planning state into the `PRM` and lists what a person decides; see [The dependency update](#the-dependency-update). |
+| `:spec-dep-update` | `--prm <file> --quests-root <dir> --owner-quest <quest> [--blueprint <file>] [--integration <file>] [--document <file>…] [--prm-set <file>…] [--provider-prm <file>…] [--root <dir>] [--prm-source <path>] [--phase-date <phase>=<date>…] [--gate <id>] (--plan-out <file> \| --applied <file>) [--stage-folder <dir>] [--expected-revision <rev>] [--dry-run] [--json]` | The dependency update: plans what is to be filed, back-syncs the filed todos, checks, writes the planning state into the `PRM` and lists what a person decides; see [The dependency update](#the-dependency-update). |
 | `:spec-candidates-sync` | `--blueprint <file> --quests-root <dir> --quest <quest> --product <product> [--prm <file>…] [--root <dir>] [--blueprint-source <path>] [--plan-out <file>] [--json]` | Plans what keeps a product's candidates group level with the specification's open scope: the deferred features and the features of stages not delivered; see [The candidates sync](#the-candidates-sync). |
 
 Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
@@ -1142,9 +1142,25 @@ dependency_update}, {when: member_added, action: dependency_update}]`.
 The interface extract is the section the entry names in `--integration`, as a
 fragment of type `application/vnd.tom.tomspecs.fragment+yaml`: a `fragment:`
 header (source file, section path, model stamp, the commit `git rev-parse`
-reads, the entries referenced) and the section with the entries it references,
-one level deep — the extract `:spec-sync-check` writes. Without
-`--integration` todos are filed without a body.
+reads, the entries referenced, the ids no document holds as `external`) and
+the section with the entries it references, one level deep — the extract
+`:spec-sync-check` writes. Without `--integration` todos are filed without a
+body.
+
+An entry the integration specification does not hold is taken from another
+document of the release (SOM §12.9): every `*.tomspecs.yaml` beside
+`--integration`, `--blueprint`, and each `--document <file>`, read as one set
+(a folder whose files form no set, or hold one that does not read, leaves the
+named files alone; named files that form none are refused, `setRefused`). The
+first document that holds the id gives the entry, the Blueprint looked in last:
+a Phase 3 document holds the full entry of an id the Blueprint summarises. The
+body is then a YAML stream: the interface's own fragment, its header listing
+the other documents (`documents`), and after a `---` line one fragment per
+other document, in the set's order, each of its own root with its own header —
+its `source` file, the section it serves (`referencedBy`), its model stamp and
+commit, and the entries it holds (`referenced`). `external` lists only the ids
+no document holds. The dependency check compares a body's first fragment with
+the section; the later ones only carry the entries to the provider.
 
 `--prm-source` is the `PRM` as a `source` names it (default: `--prm` relative
 to `--root`, the folder holding `_ai`). `--phase-date phase<n>=<date>` gives

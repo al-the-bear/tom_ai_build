@@ -781,39 +781,86 @@ def _relative_key(doc: SpecDocument, model: Any, section: str, p: str) -> str:
 
 class SpecSectionExtract:
     """An extract: *document* holding the section at *path* and the
-    *referenced* entries; *external* the ids named but not found."""
+    *referenced* entries of its own document, *fragments* the entries of the
+    other documents of the set, *external* the ids named but found in no
+    document."""
 
     def __init__(
-        self, document: SpecDocument, path: str, referenced: list[str], external: list[str]
+        self,
+        document: SpecDocument,
+        path: str,
+        referenced: list[str],
+        external: list[str],
+        fragments: Optional[list["SpecExtractFragment"]] = None,
     ) -> None:
+        #: The extract's document.
         self.document = document
+        #: The section's path.
         self.path = path
+        #: The paths of the referenced entries of the section's own document.
         self.referenced = referenced
+        #: The ids referenced that no document holds an entry of.
         self.external = external
+        #: A fragment per other document of the set holding referenced
+        #: entries, in the set's order.
+        self.fragments: list[SpecExtractFragment] = list(fragments or [])
 
 
-def section_extract(model: Any, doc: SpecDocument, path: str) -> SpecSectionExtract:
+class SpecExtractFragment:
+    """A fragment of an extract (SOM §12.9): the document *name* of the set
+    (its root *root_type*) with only the *referenced* entries kept, in their
+    own model places."""
+
+    def __init__(
+        self,
+        name: str,
+        root_type: Optional[str],
+        document: SpecDocument,
+        referenced: list[str],
+    ) -> None:
+        #: The document's name in the set.
+        self.name = name
+        #: The root type the document populates.
+        self.root_type = root_type
+        #: The document with only the referenced entries kept.
+        self.document = document
+        #: The paths of the referenced entries.
+        self.referenced = referenced
+
+
+def extract_body_documents(text: str) -> list[str]:
+    """The documents of an extract's text (SOM §12.9), in order: the text
+    split at each line that is ``---`` alone (a YAML document separator), each
+    part as written; a text without one is one document. The first is the
+    fragment of the section's own document, each later one a fragment of
+    another document of the set holding its referenced entries."""
+    parts = re.split(r"^---$\n?", text, flags=re.M)
+    return [parts[0]] + [p for p in parts[1:] if p.strip() != ""]
+
+
+def section_extract(
+    model: Any,
+    doc: SpecDocument,
+    path: str,
+    set: Optional[Any] = None,  # noqa: A002 - the Dart runtime's name
+) -> SpecSectionExtract:
     """The extract of the section at *path* of *doc*
     (``tom_specs_model_rules.md`` §9.7.1; SOM §12.9): a document holding the
-    section's subtree and, one level deep, the list entries of *doc* its
-    reference fields name."""
+    section's subtree and, one level deep, the list entries its reference
+    fields name.
+
+    An id *doc* holds no entry of is looked up in the other documents of
+    *set* (a :class:`SpecDocumentSet`, the release's documents; *doc* itself,
+    when the set holds it, is passed over): the first document that holds it
+    gives the entry, the Blueprint looked in last, since a Phase 3 document
+    holds the full entry of an id the Blueprint summarises. Each document
+    that gives an entry becomes a fragment of its own
+    (:attr:`SpecSectionExtract.fragments`, in the set's order): the document
+    with only those entries kept, in their own model places. The ids no
+    document holds are answered in :attr:`SpecSectionExtract.external`."""
     refl = SpecReflection(model)
-    out = SpecDocument()
-    out.model_version = doc.model_version
-    out.load_json(doc.to_json())
 
-    def keep(p: str, roots: list[str]) -> bool:
-        for r in roots:
-            if (
-                p == r
-                or p.startswith(f"{r}/")
-                or _item_of(p, r)
-                or r.startswith(f"{p}/")
-                or _item_of(r, p)
-            ):
-                return True
-        return False
-
+    # The ids the section's reference fields name.
     ids: list[str] = []
     for p in doc.form_paths:
         if not (p == path or p.startswith(f"{path}/") or _item_of(p, path)):
@@ -830,41 +877,102 @@ def section_extract(model: Any, doc: SpecDocument, path: str) -> SpecSectionExtr
                 if t and t not in ids:
                     ids.append(t)
     referenced: list[str] = []
-    external: list[str] = []
+    missing: list[str] = []
     for id_ in ids:
         at = _item_with_id(doc, model, id_)
         if at is None:
-            external.append(id_)
+            missing.append(id_)
         elif not (at == path or at.startswith(f"{path}/") or _item_of(at, path)):
             referenced.append(at)
-    roots: list[str] = list(dict.fromkeys([path] + referenced))
 
+    # The ids the section's own document does not hold, from the other
+    # documents of the set.
+    blueprint = (
+        None if set is None or set.blueprint_root is None else set.name_of(set.blueprint_root)
+    )
+    others: list[str] = []
+    if set is not None:
+        others = [n for n in set.names if n != blueprint and set[n] is not doc]
+        if blueprint is not None and set[blueprint] is not doc:
+            others.append(blueprint)
+    found: dict[str, list[str]] = {}
+    external: list[str] = []
+    for id_ in missing:
+        holder: Optional[str] = None
+        for n in others:
+            at = _item_with_id(set[n], model, id_)
+            if at is None:
+                continue
+            found.setdefault(n, []).append(at)
+            holder = n
+            break
+        if holder is None:
+            external.append(id_)
+    fragments: list[SpecExtractFragment] = []
+    if set is not None:
+        for n in set.names:
+            paths = found.get(n)
+            if paths is not None:
+                fragments.append(
+                    SpecExtractFragment(n, set.root_of(n), _keep_only(set[n], paths), paths)
+                )
+    return SpecSectionExtract(
+        _keep_only(doc, [path] + referenced),
+        path,
+        referenced,
+        external,
+        fragments,
+    )
+
+
+def _keep_only(doc: SpecDocument, roots: list[str]) -> SpecDocument:
+    """A copy of *doc* holding only the subtrees at *roots* and the list
+    structure that holds them."""
+    roots = list(dict.fromkeys(roots))
+    out = SpecDocument()
+    out.model_version = doc.model_version
+    out.load_json(doc.to_json())
+
+    def keep(p: str) -> bool:
+        for r in roots:
+            if (
+                p == r
+                or p.startswith(f"{r}/")
+                or _item_of(p, r)
+                or r.startswith(f"{p}/")
+                or _item_of(r, p)
+            ):
+                return True
+        return False
+
+    # Keep the subtrees and the list structure that holds them; drop
+    # everything else.
     for p in list(out.content_paths):
-        if not keep(p, roots):
+        if not keep(p):
             out.set_content(p, "")
     for p in list(out.form_paths):
-        if keep(p, roots):
+        if keep(p):
             continue
         for n in list(out.form_field_names(p)):
             out.set_form_field(p, n, "")
     for p in list(out.headline_paths):
-        if not keep(p, roots):
+        if not keep(p):
             out.set_headline(p, "")
     for p in list(out.code_spec_paths):
-        if not keep(p, roots):
+        if not keep(p):
             out.set_code_spec(p, "")
     for p in list(out.units_paths):
-        if not keep(p, roots):
+        if not keep(p):
             out.set_units(p, "")
     for p in list(out.changes_paths):
-        if not keep(p, roots):
+        if not keep(p):
             out.set_changes(p, [])
     for l in list(out.list_paths):
         for item in list(reversed(out.list_items(l))):
-            if keep(item, roots) or out.has_values_under(item):
+            if keep(item) or out.has_values_under(item):
                 break
             out.remove_list_item(item)
-    return SpecSectionExtract(out, path, referenced, external)
+    return out
 
 
 def align_extract(model: Any, fragment: SpecDocument, reference: SpecDocument, path: str) -> SpecDocument:

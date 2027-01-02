@@ -27,7 +27,7 @@ from .spec_release_checks import (
     dependency_change_available,
     release_registry_ids,
 )
-from .spec_sync_check import align_extract
+from .spec_sync_check import align_extract, extract_body_documents
 
 
 class SpecDepCheckCode:
@@ -511,9 +511,12 @@ class _DepCheck:
     def drift_of(self, d: SpecDependencyChange, t: SpecDepTodo) -> Optional[tuple[str, str]]:
         if self.iis is None or t.body is None or t.body_type != K_DEP_FRAGMENT_MEDIA_TYPE:
             return None
+        # The interface's own fragment: the first document of the body; the
+        # fragments of other documents after it hold referenced entries only.
+        own = extract_body_documents(t.body)[0]
         try:
-            body = decode(t.body, self.tree).document
-            header = _header(t.body)
+            body = decode(own, self.tree).document
+            header = _header(own)
         except Exception as e:  # noqa: BLE001 - any failure to read is the finding
             return ("unknown", f"the body is no interface extract that reads: {e}")
         path = header.get("path")

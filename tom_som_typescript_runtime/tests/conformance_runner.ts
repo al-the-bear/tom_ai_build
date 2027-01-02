@@ -167,7 +167,11 @@
  *     `specCriteria` — every criterion and example with its item and origin,
  *     every criterion list kind covered — with the log
  *     `golden/defect_criteria/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_DEFECT_CRITERIA=1` rewrites it).
+ *     (`UPDATE_DEFECT_CRITERIA=1` rewrites it);
+ *   * the interface extract across the documents of a set
+ *     (`section_extract_cases.json`): `sectionExtract` — the section's own
+ *     entries, the fragments of the other documents (the Blueprint last),
+ *     the ids no document holds, each extract rendered with the SOM renderer.
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -329,6 +333,7 @@ import { runMajorBaselineTier } from './major_baseline_case_runner';
 import { runClarificationTier } from './clarification_case_runner';
 import { runReleaseViewsTier } from './release_views_case_runner';
 import { runDefectCriteriaTier } from './defect_criteria_case_runner';
+import { runSectionExtractTier } from './section_extract_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -5056,6 +5061,9 @@ export function main(): number {
   // golden/defect_criteria/typescript.log, byte-equal to
   // golden/defect_criteria/dart.log.
   runDefectCriteriaTier(_check);
+  // The interface extract across the documents of a set:
+  // section_extract_cases.json.
+  runSectionExtractTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

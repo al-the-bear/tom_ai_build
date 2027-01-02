@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 62 files
-// Generated: 2027-01-02T07:50:21.966718 by tom_d4rt_generator 1.86.5
+// Generated: 2027-01-02T15:38:00.704748 by tom_d4rt_generator 1.86.5
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -323,6 +323,7 @@ class SomRuntimeBridge {
       _createSpecSyncResultBridge(),
       _createSpecResolvedSectionBridge(),
       _createSpecSectionExtractBridge(),
+      _createSpecExtractFragmentBridge(),
       _createSpecImpactSetRefusalBridge(),
       _createSpecImpactVerdictBridge(),
       _createSpecImpactVerdictsBridge(),
@@ -653,6 +654,7 @@ class SomRuntimeBridge {
       'SpecSyncResult': _createSpecSyncResultBridge,
       'SpecResolvedSection': _createSpecResolvedSectionBridge,
       'SpecSectionExtract': _createSpecSectionExtractBridge,
+      'SpecExtractFragment': _createSpecExtractFragmentBridge,
       'SpecImpactSetRefusal': _createSpecImpactSetRefusalBridge,
       'SpecImpactVerdict': _createSpecImpactVerdictBridge,
       'SpecImpactVerdicts': _createSpecImpactVerdictsBridge,
@@ -982,6 +984,7 @@ class SomRuntimeBridge {
       'SpecSyncResult': $tom_som_dart_runtime_20.SpecSyncResult,
       'SpecResolvedSection': $tom_som_dart_runtime_20.SpecResolvedSection,
       'SpecSectionExtract': $tom_som_dart_runtime_20.SpecSectionExtract,
+      'SpecExtractFragment': $tom_som_dart_runtime_20.SpecExtractFragment,
       'SpecImpactSetRefusal': $tom_som_dart_runtime_11.SpecImpactSetRefusal,
       'SpecImpactVerdict': $tom_som_dart_runtime_11.SpecImpactVerdict,
       'SpecImpactVerdicts': $tom_som_dart_runtime_11.SpecImpactVerdicts,
@@ -1312,6 +1315,7 @@ class SomRuntimeBridge {
       'SpecSyncResult': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
       'SpecResolvedSection': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
       'SpecSectionExtract': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
+      'SpecExtractFragment': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
       'SpecImpactSetRefusal': 'package:tom_som_dart_runtime/src/release/spec_impact_set.dart',
       'SpecImpactVerdict': 'package:tom_som_dart_runtime/src/release/spec_impact_set.dart',
       'SpecImpactVerdicts': 'package:tom_som_dart_runtime/src/release/spec_impact_set.dart',
@@ -3722,7 +3726,8 @@ class SomRuntimeBridge {
         final model = D4.getRequiredArg<$tom_som_dart_runtime_46.SpecModel>(positional, 0, 'model', 'sectionExtract');
         final doc = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 1, 'doc', 'sectionExtract');
         final path = D4.getRequiredArg<String>(positional, 2, 'path', 'sectionExtract');
-        return $tom_som_dart_runtime_20.sectionExtract(model, doc, path);
+        final set = D4.getOptionalNamedArg<$tom_som_dart_runtime_32.SpecDocumentSet?>(named, 'set');
+        return $tom_som_dart_runtime_20.sectionExtract(model, doc, path, set: set);
       },
       'alignExtract': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 4, 'alignExtract');
@@ -3731,6 +3736,11 @@ class SomRuntimeBridge {
         final reference = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 2, 'reference', 'alignExtract');
         final path = D4.getRequiredArg<String>(positional, 3, 'path', 'alignExtract');
         return $tom_som_dart_runtime_20.alignExtract(model, fragment, reference, path);
+      },
+      'extractBodyDocuments': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'extractBodyDocuments');
+        final text = D4.getRequiredArg<String>(positional, 0, 'text', 'extractBodyDocuments');
+        return $tom_som_dart_runtime_20.extractBodyDocuments(text);
       },
       'readImpactTestsMap': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'readImpactTestsMap');
@@ -4400,6 +4410,7 @@ class SomRuntimeBridge {
       'sharedSectionValues': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
       'sectionExtract': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
       'alignExtract': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
+      'extractBodyDocuments': 'package:tom_som_dart_runtime/src/release/spec_sync_check.dart',
       'readImpactTestsMap': 'package:tom_som_dart_runtime/src/release/spec_impact_set.dart',
       'codeSpecsIrDocument': 'package:tom_som_dart_runtime/src/release/spec_impact_set.dart',
       'impactSet': 'package:tom_som_dart_runtime/src/release/spec_impact_set.dart',
@@ -4607,8 +4618,9 @@ class SomRuntimeBridge {
       'syncCheck': 'SpecSyncResult syncCheck(SpecSyncSide ours, SpecSyncSide? partner, {required String partnerProduct, Map<String, SpecSyncAgreed> agreed = const {}, List<String>? only})',
       'resolveSharedSection': 'SpecResolvedSection? resolveSharedSection(SpecDocumentSet set, String? path)',
       'sharedSectionValues': 'Map<String, String> sharedSectionValues(SpecModel model, SpecDocument doc, String path)',
-      'sectionExtract': 'SpecSectionExtract sectionExtract(SpecModel model, SpecDocument doc, String path)',
+      'sectionExtract': 'SpecSectionExtract sectionExtract(SpecModel model, SpecDocument doc, String path, {SpecDocumentSet? set})',
       'alignExtract': 'SpecDocument alignExtract(SpecModel model, SpecDocument fragment, SpecDocument reference, String path)',
+      'extractBodyDocuments': 'List<String> extractBodyDocuments(String text)',
       'readImpactTestsMap': 'List<SpecImpactTestMapping> readImpactTestsMap(String text)',
       'codeSpecsIrDocument': 'String codeSpecsIrDocument(CodeSpecsArea area)',
       'impactSet': 'SpecImpactSet impactSet({required List<SpecImpactRootWalk> walk, required SpecImpactVerdicts verdicts, required CodeSpecsAreaCatalog catalog, List<CodeSpecsExtract>? extracts, Map<String, Object?>? backlinks, List<SpecImpactTestMapping>? tests, String? product, String? version})',
@@ -7710,6 +7722,7 @@ BridgedClass _createSpecReviewMergeResultBridge() {
           case $tom_som_dart_runtime_37.SpecEmbeddedParse _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_37.SpecEmbeddedParse>(merged, report);
           case $tom_som_dart_runtime_16.SpecEscapedChange _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_16.SpecEscapedChange>(merged, report);
           case $tom_som_dart_runtime_13.SpecEvidenceRun _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_13.SpecEvidenceRun>(merged, report);
+          case $tom_som_dart_runtime_20.SpecExtractFragment _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_20.SpecExtractFragment>(merged, report);
           case $tom_som_dart_runtime_46.SpecExtractsLinks _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_46.SpecExtractsLinks>(merged, report);
           case $tom_som_dart_runtime_13.SpecFeatureStatus _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_13.SpecFeatureStatus>(merged, report);
           case $tom_som_dart_runtime_13.SpecGapClosure _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_13.SpecGapClosure>(merged, report);
@@ -19136,7 +19149,10 @@ BridgedClass _createSpecSectionExtractBridge() {
           throw ArgumentError('SpecSectionExtract: Missing required argument "external" at position 3');
         }
         final external = D4.coerceList<String>(positional[3], 'external');
-        return $tom_som_dart_runtime_20.SpecSectionExtract(document, path, referenced, external);
+        final fragments = named.containsKey('fragments') && named['fragments'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_20.SpecExtractFragment>(named['fragments'], 'fragments')
+            : const <$tom_som_dart_runtime_20.SpecExtractFragment>[];
+        return $tom_som_dart_runtime_20.SpecSectionExtract(document, path, referenced, external, fragments: fragments);
       },
     },
     getters: {
@@ -19144,15 +19160,57 @@ BridgedClass _createSpecSectionExtractBridge() {
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_20.SpecSectionExtract>(target, 'SpecSectionExtract').path,
       'referenced': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_20.SpecSectionExtract>(target, 'SpecSectionExtract').referenced,
       'external': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_20.SpecSectionExtract>(target, 'SpecSectionExtract').external,
+      'fragments': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_20.SpecSectionExtract>(target, 'SpecSectionExtract').fragments,
     },
     constructorSignatures: {
-      '': 'const SpecSectionExtract(SpecDocument document, String path, List<String> referenced, List<String> external)',
+      '': 'const SpecSectionExtract(SpecDocument document, String path, List<String> referenced, List<String> external, {List<SpecExtractFragment> fragments = const []})',
     },
     getterSignatures: {
       'document': 'SpecDocument get document',
       'path': 'String get path',
       'referenced': 'List<String> get referenced',
       'external': 'List<String> get external',
+      'fragments': 'List<SpecExtractFragment> get fragments',
+    },
+  );
+}
+
+// =============================================================================
+// SpecExtractFragment Bridge
+// =============================================================================
+
+BridgedClass _createSpecExtractFragmentBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_20.SpecExtractFragment,
+    name: 'SpecExtractFragment',
+    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecExtractFragment,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 4, 'SpecExtractFragment');
+        final name = D4.getRequiredArg<String>(positional, 0, 'name', 'SpecExtractFragment');
+        final rootType = D4.getRequiredArg<String?>(positional, 1, 'rootType', 'SpecExtractFragment');
+        final document = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 2, 'document', 'SpecExtractFragment');
+        if (positional.length <= 3) {
+          throw ArgumentError('SpecExtractFragment: Missing required argument "referenced" at position 3');
+        }
+        final referenced = D4.coerceList<String>(positional[3], 'referenced');
+        return $tom_som_dart_runtime_20.SpecExtractFragment(name, rootType, document, referenced);
+      },
+    },
+    getters: {
+      'name': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_20.SpecExtractFragment>(target, 'SpecExtractFragment').name,
+      'rootType': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_20.SpecExtractFragment>(target, 'SpecExtractFragment').rootType,
+      'document': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_20.SpecExtractFragment>(target, 'SpecExtractFragment').document,
+      'referenced': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_20.SpecExtractFragment>(target, 'SpecExtractFragment').referenced,
+    },
+    constructorSignatures: {
+      '': 'const SpecExtractFragment(String name, String? rootType, SpecDocument document, List<String> referenced)',
+    },
+    getterSignatures: {
+      'name': 'String get name',
+      'rootType': 'String? get rootType',
+      'document': 'SpecDocument get document',
+      'referenced': 'List<String> get referenced',
     },
   );
 }

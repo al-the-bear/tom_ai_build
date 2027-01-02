@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- `section_extract(model, doc, path, set=...)` takes the release's document
+  set: an id the section's own document holds no entry of is looked up in the
+  other documents of the set, in the set's name order with the Blueprint's
+  document last, passing over the document identical to `doc`; the first
+  that holds it gives the entry. Each document that gives entries becomes a
+  `SpecExtractFragment` (`name`, `root_type`, `document` with only those
+  entries kept, `referenced`) in `SpecSectionExtract.fragments`, in the set's
+  name order; `external` lists only the ids no document holds. Without `set`
+  the extract is as before. `extract_body_documents(text)` splits an
+  extract's text at each line that is `---` alone (the first part always,
+  later parts when not blank); the dependency check reads the body drift from
+  the first part, the interface's own fragment. Both exported, with
+  `SpecExtractFragment`. The conformance runner replays the new tier
+  `section_extract_cases.json` and the dep_check case
+  `depBodyDrift-none-with-a-fragment-of-another-document`;
+  `tests/spec_section_extract_test.py` covers the set lookup and the split
+  (tom_specs rcyfin2).
 - The document codec's YAML reading is `read_yaml_text` (exported): the load
   `decode` uses (PyYAML, the YAML 1.2 core schema; an empty text reads as
   `{}`). Text it cannot read — a line of a mapping without a key, text left

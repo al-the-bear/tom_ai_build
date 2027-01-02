@@ -4264,9 +4264,24 @@ is a fragment in the `*.tomspecs.yaml` form with a header:
   one level only: the referenced entries are included, never what they refer
   to in turn.
 
-A reader assembles it with `SpecDocument.assemble` (the subtrees are fragments
-of the roots they come from) and renders it with the SOM renderer (§11), so the
-extract reads as the specification reads. A stamp newer than the reader's model
+`sectionExtract` builds it in all nine runtimes. Given the document set of the
+release, an id the section's own document holds no entry of is taken from the
+first other document that holds it, the Blueprint looked in last (a Phase 3
+document holds the full entry of an id the Blueprint summarises); each document
+that gives entries is a **fragment of its own**, of its own root, with only
+those entries kept in their model places. What no document holds is listed in
+the header's `external` by id. The text is then a YAML stream: the section's
+own fragment first, its header naming the other documents (`documents`), then
+after a `---` line each other fragment with its own header (its `source`, the
+section it serves as `referencedBy`, its stamp, commit and `referenced`
+entries). `extractBodyDocuments` splits the stream; a tool comparing an extract
+with its section reads the first document only.
+
+A reader assembles each fragment with `SpecDocument.assemble` (the subtrees are
+fragments of the roots they come from) and renders it with the SOM renderer
+(§11), so the extract reads as the specification reads; the conformance tier
+`section_extract_cases.json` pins the extract across two documents and its
+rendering in all nine runtimes. A stamp newer than the reader's model
 is refused by the §4.2 version rule. Producing an extract is the dependency
 tooling's, not the runtime's.
 

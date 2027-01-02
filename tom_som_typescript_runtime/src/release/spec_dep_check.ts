@@ -20,7 +20,7 @@ import { K_TAKEN_ITEM_STATUSES } from './spec_consolidate';
 import { SpecDependencyChange, SpecGeneratedTodo, SpecRelease } from './spec_release';
 import { K_LEFT_ITEM_STATUSES, dependencyChangeAvailable, releaseRegistryIds } from './spec_release_checks';
 import { SpecDiffRefusal, specDiff } from './spec_diff';
-import { alignExtract } from './spec_sync_check';
+import { alignExtract, extractBodyDocuments } from './spec_sync_check';
 
 /** The code of a double-check finding. */
 export const SpecDepCheckCode = {
@@ -449,9 +449,12 @@ class _DepCheck {
     if (this.iis === null || t.body === null || t.bodyType !== K_DEP_FRAGMENT_MEDIA_TYPE) return null;
     let body: SpecDocument;
     let header: Map<string, string>;
+    // The interface's own fragment: the first document of the body; the
+    // fragments of other documents after it hold referenced entries only.
+    const own = extractBodyDocuments(t.body)[0];
     try {
-      body = decode(t.body, this.tree as SomMetaTree).document;
-      header = _header(t.body);
+      body = decode(own, this.tree as SomMetaTree).document;
+      header = _header(own);
     } catch (e) {
       return ['unknown', `the body is no interface extract that reads: ${e instanceof Error ? e.message : String(e)}`];
     }

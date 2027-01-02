@@ -3955,6 +3955,7 @@ static som::SpecQuestionDraft draft_from_json(const som::JsonRef& j) {
 #include "conformance_sync_check.hpp"
 #include "conformance_release_views.hpp"
 #include "conformance_dep_check.hpp"
+#include "conformance_section_extract.hpp"
 #include "conformance_dep_update.hpp"
 #include "conformance_candidates_sync.hpp"
 
@@ -4999,6 +5000,7 @@ int main(int argc, char** argv) {
   test_sync_check(c);
   test_release_views(c);
   test_dep_check(c);
+  test_section_extract(c);
   test_dep_update(c);
   test_candidates_sync(c);
 

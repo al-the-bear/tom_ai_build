@@ -151,20 +151,50 @@ int spec_resolve_shared_section(const SpecDocumentSet *set, const char *path,
 void spec_shared_section_values(const SpecModel *model, const SpecDocument *doc,
                                 const char *path, SomMap *out);
 
+/* A fragment of an extract (SOM §12.9): the document `name` of the set (its
+ * root `root_type`) with only the `referenced` entries kept, in their own
+ * model places. Owned. */
+typedef struct {
+  char *name;
+  char *root_type;
+  SpecDocument *document;
+  SomStrList referenced;
+} SpecExtractFragment;
+
 /* An extract: `document` holding the section at `path` and the `referenced`
- * entries; `external` the ids named but not found. Owned. */
+ * entries of its own document, `fragments` the entries of the other
+ * documents of the set (in the set's name order), `external` the ids named
+ * but found in no document. Owned. */
 typedef struct {
   SpecDocument *document;
   char *path;
   SomStrList referenced, external;
+  SpecExtractFragment *fragments;
+  size_t fragments_len;
 } SpecSectionExtract;
 
 /* The extract of the section at `path` of `doc` (`tom_specs_model_rules.md`
  * §9.7.1; SOM §12.9): the section's subtree and, one level deep, the list
- * entries its reference fields name. */
+ * entries its reference fields name; ids `doc` holds no entry of are
+ * `external`. */
 void spec_section_extract(const SpecModel *model, const SpecDocument *doc,
                           const char *path, SpecSectionExtract *out);
+/* As spec_section_extract, with the document set `set` (NULL: none): an id
+ * `doc` holds no entry of is looked up in the other documents of the set, in
+ * the set's name order with the Blueprint last (`doc` itself passed over);
+ * the first document holding it gives the entry. Each document giving
+ * entries becomes a fragment; `external` lists the ids no document holds. */
+void spec_section_extract_in_set(const SpecModel *model,
+                                 const SpecDocument *doc, const char *path,
+                                 const SpecDocumentSet *set,
+                                 SpecSectionExtract *out);
 void spec_section_extract_free(SpecSectionExtract *e);
+
+/* The documents of an extract's text (SOM §12.9), in order: the text split at
+ * each line that is `---` alone, each part as written; the first part
+ * always, a later one only when not blank. The first is the fragment of the
+ * section's own document. `*out` initialised by the callee. */
+void spec_extract_body_documents(const char *text, SomStrList *out);
 
 /* `fragment`, an extract of the section at `path`, with each list item along
  * `path` at the position `path` names (found by the stored section id

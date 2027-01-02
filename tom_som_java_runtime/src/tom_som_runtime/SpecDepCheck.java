@@ -326,9 +326,12 @@ public final class SpecDepCheck {
       }
       SpecDocument body;
       Map<String, String> header;
+      // The interface's own fragment: the first document of the body; the fragments of other
+      // documents after it hold referenced entries only.
+      String own = SpecSyncCheck.extractBodyDocuments(t.body).get(0);
       try {
-        body = SpecDocumentYaml.decode(t.body, tree).document;
-        header = header(t.body);
+        body = SpecDocumentYaml.decode(own, tree).document;
+        header = header(own);
       } catch (RuntimeException e) {
         return new String[] {
           "unknown", "the body is no interface extract that reads: " + e.getMessage()

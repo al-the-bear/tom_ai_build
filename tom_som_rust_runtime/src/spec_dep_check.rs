@@ -24,7 +24,7 @@ use crate::spec_release::{SpecDependencyChange, SpecGeneratedTodo, SpecRelease};
 use crate::spec_release_checks::{
     dependency_change_available, release_registry_ids, SPEC_LEFT_ITEM_STATUSES,
 };
-use crate::spec_sync_check::align_extract;
+use crate::spec_sync_check::{align_extract, extract_body_documents};
 
 /// The code of a double-check finding.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -752,6 +752,10 @@ impl<'x, 's, 'm> DepCheck<'x, 's, 'm> {
         if t.body_type.as_deref() != Some(SPEC_DEP_FRAGMENT_MEDIA_TYPE) {
             return None;
         }
+        // The interface's own fragment: the first document of the body; the
+        // fragments of other documents after it hold referenced entries only.
+        let own = extract_body_documents(text).swap_remove(0);
+        let text = own.as_str();
         let mut body = match SpecDocument::from_yaml(text, tree) {
             Ok(b) => b,
             Err(e) => {

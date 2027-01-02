@@ -74,6 +74,8 @@
 //!   - the dependency double check of a release against its todos
 //!     (dep_check_cases.json; `conformance_dep_check/mod.rs`), its log
 //!     byte-equal to the Dart reference's;
+//!   - the section extract across the documents of a set
+//!     (section_extract_cases.json; `conformance_section_extract/mod.rs`);
 //!   - the dependency update of a release — the plan, the back-sync, the
 //!     applied record and the refusals (dep_update_cases.json;
 //!     `conformance_dep_update/mod.rs`), its log byte-equal to the Dart
@@ -175,6 +177,7 @@ mod conformance_rendition;
 mod conformance_replay;
 mod conformance_round_end;
 mod conformance_section_history;
+mod conformance_section_extract;
 mod conformance_sync_check;
 mod conformance_take_in;
 mod conformance_three_way_merge;
@@ -345,6 +348,15 @@ fn conformance_defect_criteria() {
 fn conformance_dep_check() {
     let mut c = Checker::new();
     conformance_dep_check::test_dep_check(&mut c);
+    c.finish();
+}
+
+/// The section extract across the documents of a set
+/// (`section_extract_cases.json`).
+#[test]
+fn conformance_section_extract() {
+    let mut c = Checker::new();
+    conformance_section_extract::test_section_extract(&mut c);
     c.finish();
 }
 

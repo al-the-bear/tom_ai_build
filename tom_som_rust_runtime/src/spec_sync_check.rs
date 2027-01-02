@@ -1000,36 +1000,88 @@ fn relative_key(doc: &SpecDocument, model: &SpecModel, section: &str, p: &str) -
 }
 
 /// An extract: `document` holding the section at `path` and the
-/// `referenced` entries; `external` the ids named but not found.
+/// `referenced` entries of its own document, `fragments` the entries of the
+/// other documents of the set, `external` the ids named but found in no
+/// document.
 #[derive(Debug, Clone)]
 pub struct SpecSectionExtract {
     /// The extract's document.
     pub document: SpecDocument,
     /// The section's path.
     pub path: String,
-    /// The paths of the referenced entries included.
+    /// The paths of the referenced entries of the section's own document.
     pub referenced: Vec<String>,
-    /// The ids referenced that the document holds no entry of.
+    /// The ids referenced that no document holds an entry of.
     pub external: Vec<String>,
+    /// A fragment per other document of the set holding referenced entries,
+    /// in the set's order.
+    pub fragments: Vec<SpecExtractFragment>,
+}
+
+/// A fragment of an extract (SOM §12.9): the document `name` of the set (its
+/// root `root_type`) with only the `referenced` entries kept, in their own
+/// model places.
+#[derive(Debug, Clone)]
+pub struct SpecExtractFragment {
+    /// The document's name in the set.
+    pub name: String,
+    /// The root type the document populates.
+    pub root_type: Option<String>,
+    /// The document with only the referenced entries kept.
+    pub document: SpecDocument,
+    /// The paths of the referenced entries.
+    pub referenced: Vec<String>,
+}
+
+/// The documents of an extract's text (SOM §12.9), in order: the text split
+/// at each line that is `---` alone (a YAML document separator), each part
+/// as written; a text without one is one document. The first is the
+/// fragment of the section's own document, each later one a fragment of
+/// another document of the set holding its referenced entries.
+pub fn extract_body_documents(text: &str) -> Vec<String> {
+    let mut parts: Vec<String> = Vec::new();
+    let mut current = String::new();
+    for line in text.split_inclusive('\n') {
+        if line.strip_suffix('\n').unwrap_or(line) == "---" {
+            parts.push(std::mem::take(&mut current));
+        } else {
+            current.push_str(line);
+        }
+    }
+    parts.push(current);
+    let mut out = vec![parts[0].clone()];
+    out.extend(parts.into_iter().skip(1).filter(|p| !p.trim().is_empty()));
+    out
 }
 
 /// The extract of the section at `path` of `doc` (`tom_specs_model_rules.md`
 /// §9.7.1; SOM §12.9): a document holding the section's subtree and, one
 /// level deep, the list entries of `doc` its reference fields name.
 pub fn section_extract(model: &SpecModel, doc: &SpecDocument, path: &str) -> SpecSectionExtract {
+    section_extract_in(model, doc, path, None)
+}
+
+/// [`section_extract`] with the release's documents: an id `doc` holds no
+/// entry of is looked up in the other documents of `set` (`doc` itself,
+/// when the set holds it, is passed over): the first document that holds it
+/// gives the entry, the Blueprint looked in last, since a Phase 3 document
+/// holds the full entry of an id the Blueprint summarises. Each document
+/// that gives an entry becomes a fragment of its own
+/// ([`SpecSectionExtract::fragments`], in the set's order): the document
+/// with only those entries kept, in their own model places. The ids no
+/// document holds are answered in [`SpecSectionExtract::external`].
+pub fn section_extract_in(
+    model: &SpecModel,
+    doc: &SpecDocument,
+    path: &str,
+    set: Option<&SpecDocumentSet<'_>>,
+) -> SpecSectionExtract {
     let refl = SpecReflection::new(model);
-    let mut out = doc.clone();
-    let within = |p: &str, r: &str| p == r || p.starts_with(&format!("{}/", r)) || item_of(p, r);
-    let keep = |p: &str, roots: &[String]| {
-        roots
-            .iter()
-            .any(|r| within(p, r) || r.starts_with(&format!("{}/", p)) || item_of(r, p))
-    };
 
     // The ids the section's reference fields name.
     let mut ids: Vec<String> = Vec::new();
     for p in doc.form_paths() {
-        if !within(&p, path) {
+        if !extract_within(&p, path) {
             continue;
         }
         let Some(f) = refl.resolve(&p).and_then(|r| r.field) else {
@@ -1049,31 +1101,105 @@ pub fn section_extract(model: &SpecModel, doc: &SpecDocument, path: &str) -> Spe
         }
     }
     let mut referenced: Vec<String> = Vec::new();
-    let mut external: Vec<String> = Vec::new();
+    let mut missing: Vec<String> = Vec::new();
     for id in &ids {
         match item_with_id(doc, model, id) {
-            None => external.push(id.clone()),
+            None => missing.push(id.clone()),
             Some(at) => {
-                if !within(&at, path) {
+                if !extract_within(&at, path) {
                     referenced.push(at);
                 }
             }
         }
     }
+
+    // The ids the section's own document does not hold, from the other
+    // documents of the set.
+    let names = set.map(|s| s.names()).unwrap_or_default();
+    let mut others: Vec<String> = Vec::new();
+    if let Some(s) = set {
+        let is_doc = |n: &str| s.get(n).is_some_and(|d| std::ptr::eq(d, doc));
+        let blueprint = s.name_of(&s.blueprint_root);
+        for n in &names {
+            if Some(n) != blueprint.as_ref() && !is_doc(n) {
+                others.push(n.clone());
+            }
+        }
+        if let Some(b) = blueprint {
+            if !is_doc(&b) {
+                others.push(b);
+            }
+        }
+    }
+    let mut found: HashMap<String, Vec<String>> = HashMap::new();
+    let mut external: Vec<String> = Vec::new();
+    for id in &missing {
+        let holder = set.and_then(|s| {
+            others.iter().find_map(|n| {
+                let at = item_with_id(s.get(n)?, model, id)?;
+                Some((n.clone(), at))
+            })
+        });
+        match holder {
+            Some((n, at)) => found.entry(n).or_default().push(at),
+            None => external.push(id.clone()),
+        }
+    }
+    let mut fragments: Vec<SpecExtractFragment> = Vec::new();
+    if let Some(s) = set {
+        for n in &names {
+            let (Some(paths), Some(d)) = (found.get(n), s.get(n)) else {
+                continue;
+            };
+            let root = s.root_of(n);
+            fragments.push(SpecExtractFragment {
+                name: n.clone(),
+                root_type: (!root.is_empty()).then_some(root),
+                document: keep_only(d, paths),
+                referenced: paths.clone(),
+            });
+        }
+    }
+
     let mut roots: Vec<String> = vec![path.to_string()];
     for r in &referenced {
         if !roots.contains(r) {
             roots.push(r.clone());
         }
     }
+    SpecSectionExtract {
+        document: keep_only(doc, &roots),
+        path: path.to_string(),
+        referenced,
+        external,
+        fragments,
+    }
+}
 
+/// Whether `p` lies at or below `r` (or in an item of the list `r`).
+fn extract_within(p: &str, r: &str) -> bool {
+    p == r || p.starts_with(&format!("{}/", r)) || item_of(p, r)
+}
+
+/// A copy of `doc` holding only the subtrees at `roots` and the list
+/// structure that holds them.
+fn keep_only(doc: &SpecDocument, roots: &[String]) -> SpecDocument {
+    let mut out = doc.clone();
+    let keep = |p: &str| {
+        roots
+            .iter()
+            .any(|r| extract_within(p, r) || r.starts_with(&format!("{}/", p)) || item_of(r, p))
+    };
+
+    // Keep the subtrees and the list structure that holds them; drop
+    // everything else.
     for p in out.content_paths() {
-        if !keep(&p, &roots) {
+        if !keep(&p) {
             out.set_content(&p, "");
         }
     }
     for p in out.form_paths() {
-        if keep(&p, &roots) {
+        if keep(&p) {
             continue;
         }
         for n in out.form_field_names(&p) {
@@ -1081,22 +1207,22 @@ pub fn section_extract(model: &SpecModel, doc: &SpecDocument, path: &str) -> Spe
         }
     }
     for p in out.headline_paths() {
-        if !keep(&p, &roots) {
+        if !keep(&p) {
             out.set_headline(&p, "");
         }
     }
     for p in out.code_spec_paths() {
-        if !keep(&p, &roots) {
+        if !keep(&p) {
             out.set_code_spec(&p, "");
         }
     }
     for p in out.units_paths() {
-        if !keep(&p, &roots) {
+        if !keep(&p) {
             out.set_units(&p, "");
         }
     }
     for p in out.changes_paths() {
-        if !keep(&p, &roots) {
+        if !keep(&p) {
             out.set_changes(&p, &[]);
         }
     }
@@ -1104,18 +1230,13 @@ pub fn section_extract(model: &SpecModel, doc: &SpecDocument, path: &str) -> Spe
     for l in out.list_paths() {
         let items = out.list_items(&l);
         for item in items.iter().rev() {
-            if keep(item, &roots) || out.has_values_under(item) {
+            if keep(item) || out.has_values_under(item) {
                 break;
             }
             out.remove_list_item(item);
         }
     }
-    SpecSectionExtract {
-        document: out,
-        path: path.to_string(),
-        referenced,
-        external,
-    }
+    out
 }
 
 /// `fragment`, an extract of the section at `path`, with each list item

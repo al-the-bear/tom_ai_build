@@ -1,4 +1,4 @@
-// Generated: 2027-01-02T07:50:23.808690 by tom_d4rt_generator 1.86.5
+// Generated: 2027-01-02T15:38:01.079536 by tom_d4rt_generator 1.86.5
 /// D4rt Bridges for tom_som_dart_scripting
 library;
 

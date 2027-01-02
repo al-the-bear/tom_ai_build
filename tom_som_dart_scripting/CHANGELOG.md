@@ -5,6 +5,8 @@
 - The SOM runtime's bridges regenerated for the dependency update's API
   (tom_specs depgroupflow1) and for `SpecDependencyChange.neededByDeferred`
   and `kDeferredRegistry` (dependency-change 1.5; tom_specs rcyfin1).
+- The SOM runtime's bridges regenerated for `sectionExtract`'s document set,
+  `SpecExtractFragment` and `extractBodyDocuments` (tom_specs rcyfin2).
 
 ## 0.1.3
 

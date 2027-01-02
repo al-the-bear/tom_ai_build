@@ -703,7 +703,9 @@ const {
   resolveSharedSection,
   sharedSectionValues,
   SpecSectionExtract,
+  SpecExtractFragment,
   sectionExtract,
+  extractBodyDocuments,
   alignExtract,
 } = require('./release/spec_sync_check');
 const {
@@ -1417,7 +1419,9 @@ module.exports = {
   resolveSharedSection,
   sharedSectionValues,
   SpecSectionExtract,
+  SpecExtractFragment,
   sectionExtract,
+  extractBodyDocuments,
   alignExtract,
   // the dependency double check
   SpecDepCheckCode,

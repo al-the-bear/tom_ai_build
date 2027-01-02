@@ -120,7 +120,7 @@ editable routes and how to pin.
 | `release.spec_impact_set` | The impact set of a release (`impact_set`) from the impact walk and the verdicts, with its size measure, the tests map (`read_impact_tests_map`) and the evaluation (`impact_evaluation_markdown`); `code_specs_ir_document`. |
 | `release.spec_change_set` | The change set's operations on the `PRM` (`apply_change_set_ops`: add, remove, move, confirm items; `SpecChangeSetError`). |
 | `release.spec_replay` | A released release's change items replayed onto another line (`replay`), a replay owed (`owe_replay`) and the owed replays' states (`owed_replay_states`); `SpecReplayRefusalCode`. |
-| `release.spec_sync_check` | The cross-product check over shared sections (`sync_check`, one `SpecSyncVerdict` per section): `shared_sections_of`, `resolve_shared_section`, `shared_section_values`, `section_extract`, `align_extract`. |
+| `release.spec_sync_check` | The cross-product check over shared sections (`sync_check`, one `SpecSyncVerdict` per section): `shared_sections_of`, `resolve_shared_section`, `shared_section_values`, `section_extract` (with `set`, a `SpecDocumentSet`: the ids the section's own document does not hold are taken from the set's other documents, the Blueprint last, each giving a `SpecExtractFragment`), `extract_body_documents` (the documents of an extract's text, split at `---`), `align_extract`. |
 | `release.spec_consolidate` | A major's releases consolidated (`consolidate`: delivered and not delivered items, open dependency changes, `SpecConsolidationFindingCode` findings); `release_minor_line`. |
 | `release.spec_major_baseline` | The history reset of a new major (`major_baseline`: the baseline revision entry per document, `SpecBaselineStatus`, `SpecMajorBaselineRefusalCode`; `revision_list_path`, `spec_item_id_of`, `release_major_of`, `baseline_entry_id`) and the clarification merge (`clarification_worklist`, `test_mappings_of_backlinks`, `check_clarifications` with `SpecClarificationFindingCode`, `SpecClarificationOutcome`). |
 | `release.spec_release_views` | What the documents say for a release (`release_view_features`, `release_view` with `SpecReleaseViewLater`, `SpecReleaseViewState`), its notes (`release_notes`) and the trace of a change item or a section (`spec_trace`, `SpecTraceState`). |
@@ -215,7 +215,9 @@ The document-level release tools have one runner each,
 `release_views`, `defect_criteria`, `dep_check`, `dep_update` and
 `candidates_sync` (`UPDATE_<TABLE>=1`, e.g.
 `UPDATE_DIFF=1`, rewrites one; `UPDATE_CORPUS=1` every one but
-`release_folder`).
+`release_folder`). `tests/section_extract_case_runner.py` replays
+`corpus/section_extract_cases.json` (the interface extract across the
+documents of a set), every case against its `expect`; it has no log.
 
 ### Writing in a release
 

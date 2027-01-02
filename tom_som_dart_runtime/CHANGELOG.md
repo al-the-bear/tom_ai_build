@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `sectionExtract(model, doc, path, set: …)` takes the release's
+  `SpecDocumentSet`: an id the section's own document holds no entry of is
+  taken from the first other document that holds it (the Blueprint last),
+  each such document a `SpecExtractFragment` of its own root in
+  `SpecSectionExtract.fragments`; `external` lists only the ids no document
+  holds. `extractBodyDocuments` splits an extract's multi-document text; the
+  dependency check compares a body's first document only (SOM §12.9;
+  tom_specs rcyfin2).
 - The candidates sync (`planCandidatesSync`) reads what blocks a candidate
   from the release documents' dependency changes, no longer from the
   Blueprint (model 1.32.0 removes its `dependencyChanges` fields): an entry

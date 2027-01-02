@@ -598,12 +598,15 @@ func (c *depCheck) driftOf(d SpecDependencyChange, t *SpecDepTodo) (side, detail
 	if c.tree == nil {
 		return "unknown", "the body is no interface extract that reads: no meta tree of the integration specification", true
 	}
-	decoded, err := DecodeYaml(*t.Body, c.tree)
+	// The interface's own fragment: the first document of the body; the
+	// fragments of other documents after it hold referenced entries only.
+	own := ExtractBodyDocuments(*t.Body)[0]
+	decoded, err := DecodeYaml(own, c.tree)
 	if err != nil {
 		return "unknown", "the body is no interface extract that reads: " + err.Error(), true
 	}
 	body := decoded.Document
-	header := depHeader(*t.Body)
+	header := depHeader(own)
 	path, ok := header["path"]
 	if !ok {
 		path = depOr(d.InterfacePath, "null")

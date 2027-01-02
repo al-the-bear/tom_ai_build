@@ -187,21 +187,49 @@ std::map<std::string, std::string> sharedSectionValues(const SpecModel& model,
                                                        const SpecDocument& doc,
                                                        const std::string& path);
 
+/* A fragment of an extract (SOM §12.9): the document `name` of the set (its
+ * root `rootType`) with only the `referenced` entries kept, in their own model
+ * places. */
+struct SpecExtractFragment {
+  std::string name;
+  std::string rootType;
+  SpecDocument document;
+  std::vector<std::string> referenced;
+};
+
 /* An extract: `document` holding the section at `path` and the `referenced`
- * entries; `external` the ids named but not found. */
+ * entries of its own document, `fragments` the entries of the other documents
+ * of the set, `external` the ids named but found in no document. */
 struct SpecSectionExtract {
   SpecDocument document;
   std::string path;
   std::vector<std::string> referenced;
   std::vector<std::string> external;
+  /* A fragment per other document of the set holding referenced entries, in
+   * the set's order. */
+  std::vector<SpecExtractFragment> fragments;
 };
 
 /* The extract of the section at `path` of `doc` (`tom_specs_model_rules.md`
  * §9.7.1; SOM §12.9): a document holding the section's subtree and, one level
- * deep, the list entries of `doc` its reference fields name. */
+ * deep, the list entries its reference fields name.
+ *
+ * An id `doc` holds no entry of is looked up in the other documents of `set`
+ * (the release's documents; `doc` itself, when the set holds it, is passed
+ * over): the first document that holds it gives the entry, the Blueprint
+ * looked in last. Each document that gives an entry becomes a fragment of its
+ * own, in the set's order: the document with only those entries kept. The ids
+ * no document holds are answered in `external`. */
 SpecSectionExtract sectionExtract(const SpecModel& model,
                                   const SpecDocument& doc,
-                                  const std::string& path);
+                                  const std::string& path,
+                                  const SpecDocumentSet* set = nullptr);
+
+/* The documents of an extract's text (SOM §12.9), in order: the text split at
+ * each line that is `---` alone (a YAML document separator), each part as
+ * written; a text without one is one document. The first part is always
+ * answered, a later one only when it is not blank. */
+std::vector<std::string> extractBodyDocuments(const std::string& text);
 
 /* `fragment`, an extract of the section at `path`, with each list item along
  * `path` at the position `path` names (found by the stored section id

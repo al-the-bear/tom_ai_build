@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `:spec-dep-update`: the interface extract takes an entry the integration
+  specification does not hold from another document of the release — every
+  `*.tomspecs.yaml` beside `--integration`, `--blueprint` and the new
+  `--document <file>` — and the body carries one fragment per such document
+  after the interface's own (a YAML stream, `---`), each with its header
+  (`source`, `referencedBy`, `referenced`); `external` lists only the ids no
+  document holds (SOM §12.9; tom_specs rcyfin2).
 - `:som-generate`: the packaging hook also rewrites a runtime README's
   `Version **X.Y.Z**` statement to the version its manifest declares
   (`alignReadmeVersionContent`), so the README cannot name an older version.

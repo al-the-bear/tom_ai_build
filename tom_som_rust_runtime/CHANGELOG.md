@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- The section extract takes referenced entries from the other documents of
+  the set (tom_specs rcyfin2): the new `section_extract_in(model, doc, path,
+  set)` (`section_extract` is it without a set) looks an id the section's own
+  document holds no entry of up in the set's other documents, in the set's
+  order with the Blueprint last (`doc` itself passed over); each document
+  that gives entries becomes a `SpecExtractFragment` (`name`, `root_type`,
+  `document`, `referenced`) in `SpecSectionExtract::fragments`, and
+  `external` lists only the ids no document holds. The new
+  `extract_body_documents` splits a body at each `---` line; the dependency
+  check's body drift reads the first (the interface's own) fragment. The
+  conformance runner replays `section_extract_cases.json`.
+
 - The YAML reader (`yaml`) reads every line of a text or refuses the text
   (tom_specs yamlstrict1): a line of a mapping without a key, and text left
   after the top-level node (a dedent back past it), are refused with the new

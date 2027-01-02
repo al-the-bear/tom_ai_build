@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- The interface extract takes referenced entries from the other documents of
+  the set (tom_specs rcyfin2): `SpecSyncCheck.sectionExtract(model, doc, path,
+  set)` looks an id the section's own document holds no entry of up in the
+  other documents of the `SpecDocumentSet`, in the set's order with the
+  Blueprint last and `doc` itself passed over; each document that gives
+  entries becomes a `SpecExtractFragment` (name, root type, the document with
+  only those entries kept, their paths) in `SpecSectionExtract.fragments`, and
+  `external` lists only the ids no document holds. The three-argument form is
+  unchanged. `SpecSyncCheck.extractBodyDocuments` splits a body at each line
+  that is `---` alone; the dependency check's body drift reads the first part
+  only. `tests/SectionExtractCaseRunner.java` replays
+  `section_extract_cases.json`; `tests/SpecSectionExtractTest.java` pins the
+  set lookup and the body split.
+
 - The codec's YAML reader (`Yaml.parse`) reads every line of a text or
   refuses the text (tom_specs yamlstrict1): a line of a mapping without a
   key, and text left after the top-level node (a dedent back past it), throw

@@ -997,10 +997,12 @@ export {
   resolveSharedSection,
   sharedSectionValues,
   SpecSectionExtract,
+  SpecExtractFragment,
   sectionExtract,
+  extractBodyDocuments,
   alignExtract,
 } from './release/spec_sync_check';
-export type { SpecSyncVerdictValue, SyncCheckOptions } from './release/spec_sync_check';
+export type { SectionExtractOptions, SpecSyncVerdictValue, SyncCheckOptions } from './release/spec_sync_check';
 // the impact set of a release's change set: the sections written and relied
 // on, their CodeSpecs areas, tests and code, per change item (RC-T4,
 // tom_specs_release_cycles.md §RCY-PTH-P0)
