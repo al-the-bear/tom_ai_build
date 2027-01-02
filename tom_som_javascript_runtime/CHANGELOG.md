@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- The dependency update (`release/spec_dep_update.js`), as the Dart and
+  TypeScript runtimes have it (tom_specs 14_rcy4b): `planDependencyUpdate`
+  and `applyDependencyUpdate` over a `SpecRelease` and a todo snapshot
+  (`SpecDepTodo`) with the options `ownerQuest`, `prmSource`,
+  `interfaceBodies`, `providerReleases` and `phaseDates`, answering a
+  `SpecDepUpdateResult` (the plan `SpecDepUpdatePlan`, `writeTo`) or a
+  `SpecDepUpdateRefusal`; `SpecDepProposalKind`, `depUpdateIdStem` and the
+  plan, applied-record, tracking-flow, `on_event` and entry-state constants.
+  `specPlanningWrites` stays in the same module, which the round end reads;
+  all of them are exported at the package root. The conformance runner
+  replays every case of `dep_update_cases.json`
+  (`tests/dep_update_case_runner.js`); its log
+  `golden/dep_update/javascript.log` is byte-equal to `dart.log`.
+
 - The dependency double check (`release/spec_dep_check.js`), as the Dart
   and TypeScript runtimes have it (tom_specs 14_rcy4): `checkDependencies`
   over a `SpecRelease` and a todo snapshot (`SpecDepTodo`,

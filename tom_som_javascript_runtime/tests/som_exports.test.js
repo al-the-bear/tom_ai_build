@@ -72,30 +72,6 @@ test('every name TS index.ts exports exists here (workspace checkout only)', (t)
  * TS names this runtime does not have yet, each with the todo that ports it.
  */
 const PENDING_PARITY = new Set([
-  // The dependency update (release/spec_dep_update.ts; this runtime's
-  // release/spec_dep_update.js holds only the planning-write reader the round
-  // end uses, not exported at the package root) — ported by
-  // 14_rcy4b_alll-dependency-update-other-seven-runtimes.
-  'specPlanningWrites',
-  'K_DEP_UPDATE_PLAN_FORMAT',
-  'K_DEP_UPDATE_PLAN_VERSION',
-  'K_DEP_UPDATE_PLAN_SCHEMA_ID',
-  'K_DEP_UPDATE_APPLIED_FORMAT',
-  'K_DEP_TRACKING_FLOW',
-  'K_DEP_CHANGES_MEDIA_TYPE',
-  'K_DEP_PLANNING_PLACES',
-  'K_DEP_UPDATE_ON_EVENT',
-  'K_DEP_ENTRY_STATES',
-  'K_DEP_AGREED_STATES',
-  'K_DEP_REFUSED_FLOW_STATUSES',
-  'K_DEP_NEGOTIATION_OUTCOMES',
-  'SpecDepProposalKind',
-  'SpecDepUpdateRefusal',
-  'SpecDepUpdatePlan',
-  'SpecDepUpdateResult',
-  'depUpdateIdStem',
-  'planDependencyUpdate',
-  'applyDependencyUpdate',
   // The candidates sync (release/spec_candidates_sync.ts) — ported by
   // 14_rcy4c_allu-candidates-sync-other-seven-runtimes.
   'K_CANDIDATES_SYNC_PLAN_FORMAT',
