@@ -136,6 +136,7 @@ install / JDK-only `build_jar.sh` routes and how to pin.
 | `SpecMajorBaseline`, `SpecBaselineDocument`, `SpecBaselineStatus`, `SpecDroppedRevision`, `SpecMajorBaselineRefusal`, `SpecMajorBaselineRefusalCode`, `SpecClarification*` | `majorBaseline`: the history reset of a new major (the baseline revision entry, the dropped entries); `revisionListPath`, `specItemIdOf`, `releaseMajorOf`, `baselineEntryId`; the clarification merge `clarificationWorklist`, `testMappingsOfBacklinks`, `checkClarifications` (`SpecClarificationFindingCode`, `SpecClarificationOutcome`). |
 | `SpecReleaseViews`, `SpecReleaseView`, `SpecReleaseViewItem`, `SpecReleaseViewLater`, `SpecReleaseViewState`, `SpecReleaseNotes`, `SpecTrace`, `SpecTraceState`, … | `releaseViewFeatures`, `releaseView` (the documents as a release delivers them), `releaseNotes`, `specTrace` (a change item to its sections, codeSpecs, tests, implementation and verification). |
 | `SpecDefectTools`, `SpecCriterion` | `specCriteria`: every criterion and example of a document (the lists `CRITERION_LISTS`), for the defect checks. |
+| `SpecDepCheck`, `SpecDepCheckOptions`, `SpecDepCheckResult`, `SpecDepCheckFinding`, `SpecDepCheckCode`, `SpecDepTodo`, `SpecDepTodoProcess` | `checkDependencies`: the dependency double check (`tomspecs :spec-dep-check`) — a release's `PRM` (its dependency changes and change items) against a todo snapshot (`SpecDepTodo.fromJson`), read-only; the options `otherReleases`, `excusedEntries`, `gate`, `prmFile`, `integrationAt` (and `unreadable`); `phaseAfterGate`, `DEP_FRAGMENT_MEDIA_TYPE`, `DEP_AGREED_FLOW_STATUSES`, `OPEN_TODO_STATUSES`. |
 | `SpecSchemaValidation` | `validateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
 | `Yaml` | The YAML reader the codec uses (`Yaml.parse`, typed for the review pass, SOM §12.5). |
 
@@ -285,7 +286,8 @@ case and writing `golden/<table>/java.log` (`UPDATE_<TABLE>=1` or
 (`replay`), `SyncCheckCaseRunner` (`sync_check`), `ConsolidateCaseRunner`
 (`consolidate`), `MajorBaselineCaseRunner` (`major_baseline`),
 `ClarificationCaseRunner` (`clarification`), `ReleaseViewsCaseRunner`
-(`release_views`) and `DefectCriteriaCaseRunner` (`defect_criteria`); the case
+(`release_views`), `DefectCriteriaCaseRunner` (`defect_criteria`) and
+`DepCheckCaseRunner` (`dep_check`); the case
 documents are built by `tests/CaseDocuments.java`. The conformance runner runs
 them all, so its build names them:
 `javac -Xlint:all -d build src/tom_som_runtime/*.java tests/ConformanceRunner.java tests/CaseDocuments.java tests/*CaseRunner.java`.

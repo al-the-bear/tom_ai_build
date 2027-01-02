@@ -2892,6 +2892,7 @@ public final class ConformanceRunner {
     ClarificationCaseRunner.run(corpus, ConformanceRunner::check);
     ReleaseViewsCaseRunner.run(corpus, ConformanceRunner::check);
     DefectCriteriaCaseRunner.run(corpus, ConformanceRunner::check);
+    DepCheckCaseRunner.run(corpus, ConformanceRunner::check);
   }
 
   /**

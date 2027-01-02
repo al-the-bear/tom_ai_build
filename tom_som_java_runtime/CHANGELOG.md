@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- The dependency double check, as the Dart and TypeScript runtimes have it
+  (tom_specs 14_rcy4): `SpecDepCheck.checkDependencies` compares a release's
+  `PRM` — its dependency changes and change items — with a todo snapshot
+  (`SpecDepTodo`, `SpecDepTodoProcess`), read-only, and answers a
+  `SpecDepCheckResult` of `SpecDepCheckFinding`s (`SpecDepCheckCode`:
+  `depNotFiled`, `depOrphanTodo`, `depStateMismatch`, `depBodyDrift`,
+  `depAddedTodo`, `depNotAvailable`, `depUnneeded`, `depMissing`,
+  `depRefDeleted`, `ciNoTodo`, `ciTodoNotInSet`, `ciStateMismatch`,
+  `ciTwoTodos`, `todoFileUnreadable`); the options (`SpecDepCheckOptions`)
+  `otherReleases`, `excusedEntries`, `gate`, `prmFile`, `integrationAt`;
+  `phaseAfterGate`. `DepCheckCaseRunner` replays `dep_check_cases.json`; its
+  `java.log` equals the Dart reference's.
+
 - The document-level release tools, as the Dart and TypeScript runtimes have
   them (tom_specs 14_rcy3): `SpecVersionCompare` (`compareSpecVersions`,
   `diffEmbeddedValues`) and `SpecDiff` (`specDiff`, `specDiffMarkdown`: the

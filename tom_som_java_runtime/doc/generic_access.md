@@ -150,6 +150,7 @@ methods with its result types beside it, as the Dart reference has them
 | `SpecMajorBaseline` | `majorBaseline`, `revisionListPath`, `specItemIdOf`, `releaseMajorOf`, `baselineEntryId`, `clarificationWorklist`, `testMappingsOfBacklinks`, `checkClarifications` |
 | `SpecReleaseViews` | `releaseViewFeatures`, `releaseView`, `releaseNotes`, `specTrace` (`SpecImpactSet.codeSpecsIrDocument`) |
 | `SpecDefectTools` | `specCriteria` (`CRITERION_LISTS`) |
+| `SpecDepCheck` | `checkDependencies` (a release against a todo snapshot, `SpecDepCheckOptions`: `otherReleases`, `excusedEntries`, `gate`, `prmFile`, `integrationAt`), `phaseAfterGate` |
 
 A refusal is an exception carrying its code (`SpecDiffRefusal`,
 `SpecRoundEndRefusal`, `SpecTakeInRefusal`, `SpecReplayRefusal`, ...), each
