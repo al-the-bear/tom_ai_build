@@ -7249,6 +7249,40 @@ static void test_typed_values(Checker *c) {
 
 #include "conformance_review_form.h"
 
+/* The document-level release tools (tom_specs 14_rcy3), one header per corpus
+ * table. CONF_ONLY_GROUP with CONF_GROUP_<A|B|C|D> compiles one group alone
+ * (a scratch build while the others are written); CONFORMANCE_ONLY=<table>
+ * runs that table of them alone and skips every other tier. */
+static int conf_tier_wanted(const char *table) {
+  const char *only = getenv("CONFORMANCE_ONLY");
+  return only == NULL || only[0] == '\0' || strcmp(only, table) == 0;
+}
+
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_A)
+#include "conformance_diff.h"
+#include "conformance_round_end.h"
+#include "conformance_section_history.h"
+#include "conformance_release_report.h"
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_B)
+#include "conformance_three_way_merge.h"
+#include "conformance_take_in.h"
+#include "conformance_replay.h"
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_C)
+#include "conformance_release_folder.h"
+#include "conformance_change_set.h"
+#include "conformance_consolidate.h"
+#include "conformance_sync_check.h"
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_D)
+#include "conformance_impact_set.h"
+#include "conformance_major_baseline.h"
+#include "conformance_clarification.h"
+#include "conformance_defect_criteria.h"
+#include "conformance_release_views.h"
+#endif
+
 int main(int argc, char **argv) {
   if (argc > 1) {
     snprintf(g_corpus_dir, sizeof(g_corpus_dir), "%s", argv[1]);
@@ -7266,67 +7300,134 @@ int main(int argc, char **argv) {
     return 2;
   }
 
-  test_model_meta(&c, model);
-  test_stamp(&c, model);
-  test_editability(&c);
-  test_state_round_trip(&c);
-  test_yaml_encode(&c, tree);
-  test_yaml_decode_round_trip(&c, tree);
-  test_markdown_export(&c, model);
-  test_markdown_round_trip(&c, model);
-  test_markdown_memory_landing(&c, model);
-  test_markdown_import_rejections(&c, model);
-  test_markdown_apply(&c, model);
-  test_yaml_review(&c, model, tree);
-  test_reflection(&c, model);
-  test_validation(&c, model);
-  test_operations(&c);
-  test_editor(&c, model);
-  test_deprecated_fields(&c);
-  test_preamble_prose(&c);
-  test_section_id(&c);
-  test_schema_id(&c);
-  test_serialization_order(&c);
-  test_docspecs(&c);
-  test_embedded(&c);
-  test_release(&c);
-  test_release_change_marks(&c);
-  test_notation(&c);
-  test_strip(&c, model);
-  test_strip_merge(&c, model);
-  test_docspecs_replace(&c);
-  test_docspecs_path(&c, model);
-  test_text_pattern(&c);
-  test_query(&c, model);
-  test_projection(&c, model);
-  test_codespecs_extract(&c, model);
-  test_codespecs_records(&c);
-  test_codespecs_gate(&c);
-  test_cursor(&c, model);
-  test_node_creation_cases(&c, model);
-  test_node_creation_script(&c, model);
-  test_assembly(&c);
-  test_list_move(&c, model);
-  test_annotations(&c, model, tree);
-  test_team_annotations(&c, model, tree);
-  test_review_merge(&c, model);
-  test_review_form(&c, model, tree);
-  test_inline_marks(&c, model, tree);
-  test_change_marks(&c, model, tree);
-  test_answers(&c, model);
-  test_value_markdown(&c, model);
-  test_generation_units(&c, model);
-  test_impact_walk(&c);
-  test_typed_values(&c);
-  test_link_readers(&c);
-  test_link_validation(&c);
-  test_document_set(&c);
-  test_derive_fields(&c);
-  test_prefill_backfill(&c);
-  test_link_rendition(&c);
-  test_set_rendition(&c);
-  test_rendition_schema_tier(&c);
-  ds_release_real_model();
+  const char *only = getenv("CONFORMANCE_ONLY");
+  if (only == NULL || only[0] == '\0') {
+    test_model_meta(&c, model);
+    test_stamp(&c, model);
+    test_editability(&c);
+    test_state_round_trip(&c);
+    test_yaml_encode(&c, tree);
+    test_yaml_decode_round_trip(&c, tree);
+    test_markdown_export(&c, model);
+    test_markdown_round_trip(&c, model);
+    test_markdown_memory_landing(&c, model);
+    test_markdown_import_rejections(&c, model);
+    test_markdown_apply(&c, model);
+    test_yaml_review(&c, model, tree);
+    test_reflection(&c, model);
+    test_validation(&c, model);
+    test_operations(&c);
+    test_editor(&c, model);
+    test_deprecated_fields(&c);
+    test_preamble_prose(&c);
+    test_section_id(&c);
+    test_schema_id(&c);
+    test_serialization_order(&c);
+    test_docspecs(&c);
+    test_embedded(&c);
+    test_release(&c);
+    test_release_change_marks(&c);
+    test_notation(&c);
+    test_strip(&c, model);
+    test_strip_merge(&c, model);
+    test_docspecs_replace(&c);
+    test_docspecs_path(&c, model);
+    test_text_pattern(&c);
+    test_query(&c, model);
+    test_projection(&c, model);
+    test_codespecs_extract(&c, model);
+    test_codespecs_records(&c);
+    test_codespecs_gate(&c);
+    test_cursor(&c, model);
+    test_node_creation_cases(&c, model);
+    test_node_creation_script(&c, model);
+    test_assembly(&c);
+    test_list_move(&c, model);
+    test_annotations(&c, model, tree);
+    test_team_annotations(&c, model, tree);
+    test_review_merge(&c, model);
+    test_review_form(&c, model, tree);
+    test_inline_marks(&c, model, tree);
+    test_change_marks(&c, model, tree);
+    test_answers(&c, model);
+    test_value_markdown(&c, model);
+    test_generation_units(&c, model);
+    test_impact_walk(&c);
+    test_typed_values(&c);
+    test_link_readers(&c);
+    test_link_validation(&c);
+    test_document_set(&c);
+    test_derive_fields(&c);
+    test_prefill_backfill(&c);
+    test_link_rendition(&c);
+    test_set_rendition(&c);
+    test_rendition_schema_tier(&c);
+    ds_release_real_model();
+  }
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_C)
+  if (conf_tier_wanted("release_folder"))
+    test_release_folder(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_A)
+  if (conf_tier_wanted("round_end"))
+    test_round_end(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_A)
+  if (conf_tier_wanted("section_history"))
+    test_section_history(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_A)
+  if (conf_tier_wanted("diff"))
+    test_diff(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_D)
+  if (conf_tier_wanted("impact_set"))
+    test_impact_set(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_A)
+  if (conf_tier_wanted("release_report"))
+    test_release_report(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_C)
+  if (conf_tier_wanted("change_set"))
+    test_change_set(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_B)
+  if (conf_tier_wanted("three_way_merge"))
+    test_three_way_merge(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_B)
+  if (conf_tier_wanted("take_in"))
+    test_take_in(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_B)
+  if (conf_tier_wanted("replay"))
+    test_replay(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_C)
+  if (conf_tier_wanted("sync_check"))
+    test_sync_check(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_C)
+  if (conf_tier_wanted("consolidate"))
+    test_consolidate(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_D)
+  if (conf_tier_wanted("major_baseline"))
+    test_major_baseline(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_D)
+  if (conf_tier_wanted("clarification"))
+    test_clarification(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_D)
+  if (conf_tier_wanted("release_views"))
+    test_release_views(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_D)
+  if (conf_tier_wanted("defect_criteria"))
+    test_defect_criteria(&c);
+#endif
 
   int rc = checker_finish(&c);
   som_meta_tree_free(tree);

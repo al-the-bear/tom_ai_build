@@ -18,6 +18,9 @@ this guide cites it and never restates it. The typed half is
 - [Driving a document by path](#driving-a-document-by-path)
 - [The model as data](#the-model-as-data)
 - [Embedded members and heading change ids](#embedded-members-and-heading-change-ids)
+- [Release folders, change sets, consolidation](#release-folders-change-sets-consolidation)
+- [Impact set, major baseline and defect criteria](#impact-set-major-baseline-and-defect-criteria)
+- [Shared sections and release views](#shared-sections-and-release-views)
 - [When to prefer the generic path](#when-to-prefer-the-generic-path)
 - [Building and testing](#building-and-testing)
 - [The API reference](#the-api-reference)
@@ -245,6 +248,100 @@ list `changes:` after `units` in YAML; `spec_changes_problem` says why a list
 is malformed (`changesMalformed`). A release in work writes them through
 `SpecChangeWriter` (the README, *Writing in a release*); `SpecEditor` takes
 one in `changes`.
+
+## Release folders, change sets, consolidation
+
+`spec_release_folder.h`, `spec_change_set.h` and `spec_consolidate.h` port the
+Dart reference's `release/spec_release_folder.dart`,
+`release/spec_change_set.dart` and `release/spec_consolidate.dart`. All three
+are pure: they take documents and releases as data and answer what to write;
+reading and writing files is the `tomspecs` commands'.
+
+| Function | Answers | Refusals |
+| --- | --- | --- |
+| `spec_create_release_folder(model, &request, &folder, &refusal)` | 1 with a `SpecReleaseFolder`: `prm_name`, `prm`, `documents` by the base's file names (stripped of heading change ids), `stripped`, `release` (the part in `SPEC_RELEASE_FOLDER_PART_KEYS`' order), carried / left dependency changes and synchronization points, carried providers; `spec_release_folder_to_json`. `SpecReleaseFolderRequest`: product, version, kind, line, base (`SpecReleaseFolderBase`: documents, `prm_name`, `prm`; NULL for the initial development), the product's other releases, `prm_name`, schemas, date, author | 0 with `SpecReleaseFolderRefusal` (`code`, `concerns`, `set`, `message`; `_to_json`), the first check of `SpecReleaseFolderRefusalCode` that fails |
+| `spec_compare_release_versions(a, b)` | negative / 0 / positive by Semantic Versioning precedence (build ignored, numbers by digits) | — |
+| `spec_release_version_bump(base, version)` | `major`, `minor`, `patch` or NULL | — |
+| `spec_apply_change_set_ops(model, prm, ops, len, blueprint, &result, &error)` | 1 with a `SpecChangeSetResult`: `ops` (`SpecChangeSetOpResult` each), `prm` (set only when every operation applied), the feature check (`run` / `notRun`; not run with `blueprint` NULL) | per operation `SpecChangeSetRefusalCode`; 0 with `error` when `prm` holds no release (`prmInvalid`, `spec_change_set_error_to_json`) |
+| `spec_change_set_op_from_json(json, &op)` | an operation read as written (`links` a list or a comma-separated text); `spec_change_set_op_to_json` | refused when applied (`invalidOp`) |
+| `spec_consolidate(releases, len, &out)` | `SpecConsolidation`: product, major, releases, left out, features / requirements / stages (`SpecConsolidatedEntry`), items (`SpecConsolidatedItem`), not delivered (`SpecNotDeliveredItem`, `SpecNotDeliveredFeature`), open dependency changes (`SpecOpenDependencyChange`), findings (`SpecConsolidationFinding`, `SpecConsolidationFindingCode`) | — |
+| `spec_release_minor_line(version)` | `<major>.<minor>` (owned) or NULL | — |
+| `spec_release_registry_ids(model, docs, len, &ids)`, `spec_release_registry_declares(ids, registry, id)` (`spec_release.h`) | the ids every registry of a release's documents declares, first declared first | — |
+
+Constants: `SPEC_FINISHED_DEPENDENCY_CHANGE_STATUSES`,
+`SPEC_OPEN_SYNC_POINT_STATES`, `SPEC_RELEASE_FOLDER_AUTHOR`,
+`SPEC_NEW_RELEASE_STATUS`, `SPEC_CHANGE_CATEGORY_LETTERS`,
+`SPEC_CHANGE_SOURCES`, `SPEC_CHANGE_LINK_FIELDS`,
+`SPEC_REMOVABLE_ITEM_STATUSES`, `SPEC_TAKEN_ITEM_STATUSES`. Every JSON form
+keeps the Dart reference's key order; `spec_change_item_to_json`
+(`spec_release.h`) writes one change item.
+
+## Impact set, major baseline and defect criteria
+
+The release tools that work on a document set given to them; reading and
+writing the files is the `tomspecs` command's.
+
+| Function | Answers |
+| --- | --- |
+| `spec_impact_verdicts_read(text, &verdicts, &refusal)` | The change analyst's verdicts of `impact/verdicts.yaml` (`SpecImpactVerdicts`; `SpecImpactSetRefusal`, `verdictsInvalid`) |
+| `spec_read_impact_tests_map(text, &tests, &refusal)` | The Phase 5 test mapping (`SpecImpactTestMappingList`; `testsMapInvalid`) |
+| `spec_impact_set(&input, &set)` | `SpecImpactSet`: the findings (`SpecImpactFinding`), else the set (`data`: written, reliedOn, areas, tests, code, byChangeItem, measure, notes); `SpecImpactSetInput` carries the walk, the verdicts, the area catalogue, the extracts, the back-link index, the test mapping, product and version; `spec_impact_set_to_json` |
+| `spec_impact_evaluation_markdown(verdicts, set, product, version)` | `impact/evaluation.md` |
+| `spec_codespecs_ir_document(area)` | `<CE-CODE>_<canonical id in snake case>.ir.yaml` |
+| `spec_major_baseline(model, documents, len, release, previous, reachable, ctx, delivery_record, date, author, &out, &refusal)` | `SpecMajorBaseline` — per document (`SpecBaselineDocument`) `written`, `unchanged` or `noRevisionHistory` (`SpecBaselineStatus`) with the written copy, the dropped entries (`SpecDroppedRevision`); `reachable` (`SpecRevisionReachable`) answers whether a revision is reachable at the previous major's tag; refused with `SpecMajorBaselineRefusal` (`releaseReleased`, `notMajor`, `previousNotReleased`, `previousNoTag`, `unreachableRevision`) |
+| `spec_revision_list_path(model, doc)`, `spec_baseline_entry_id(major)`, `spec_release_major_of(version, &major)`, `spec_item_id_of(doc, item)` | The revision list, the baseline entry's id (`SPEC_BASELINE_ENTRY_STEM`), a version's major, a list item's id (stored, else positional) |
+| `spec_clarification_worklist(documents, len, tests, change_item)` | The clarification worklist as JSON (format `SPEC_CLARIFICATION_WORKLIST_FORMAT`) |
+| `spec_test_mappings_of_backlinks(backlinks, &tests)` | A back-link index read as the test mapping |
+| `spec_check_clarifications(documents, len, worklist, tests)` | `{clarifications, findings}`: each clarification `folded`, `combined`, `kept` or `notFolded` (`SpecClarificationOutcome`), the findings `clarificationNotFolded` and `clarificationTestUnmapped` (`SpecClarificationFindingCode`) |
+| `spec_criteria(documents, len, &out)` | Every criterion and example (`SpecCriterion`) of the lists `SPEC_CRITERION_LISTS` names, with its item and origin; one with an origin is a clarification (`spec_criterion_is_clarification`) |
+
+```c
+SpecImpactVerdicts verdicts;
+SpecImpactSetRefusal refusal;
+if (spec_impact_verdicts_read(verdicts_yaml, &verdicts, &refusal)) {
+  SpecImpactSetInput input = {0};
+  input.walk = &walk;
+  input.verdicts = &verdicts;
+  input.catalog = catalog;
+  SpecImpactSet set;
+  spec_impact_set(&input, &set);
+  SomJson *json = spec_impact_set_to_json(&set); /* impact/impact_set.yaml */
+  som_json_free(json);
+  spec_impact_set_free(&set);
+  spec_impact_verdicts_free(&verdicts);
+} else {
+  spec_impact_set_refusal_free(&refusal);
+}
+```
+
+## Shared sections and release views
+
+Two products that share an interface each hold it in their own specification;
+their shared sections registers (`SHSEC`) declare the pair. `spec_sync_check`
+compares the two copies and, when there is one, the agreed version:
+
+```c
+SpecSyncSide ours = {"tom_uam", &our_set, NULL};
+SpecSyncSide partner = {"tom_core", &partner_set, NULL};
+SpecSyncResult r;
+spec_sync_check(&ours, &partner, "tom_core", NULL, 0, NULL, &r);
+for (size_t i = 0; i < r.sections_len; i++)
+  printf("%s %s\n", r.sections[i].section,
+         spec_sync_verdict_name(r.sections[i].verdict));
+spec_sync_result_free(&r);
+```
+
+| Call | Does |
+| --- | --- |
+| `spec_shared_sections_of(set, &out)` | The register entries (`SpecSharedSection`), the Blueprint's first, each id once |
+| `spec_sync_check(ours, partner, partner_product, agreed, agreed_len, only, &out)` | One verdict per shared section (`SpecSyncVerdict`; `partner` NULL: `partnerUnavailable`); `spec_sync_result_clean`, `spec_sync_result_to_json` |
+| `spec_resolve_shared_section(set, path, &document, &section_path)` | The document and storage path a register path names (list items by position or section id) |
+| `spec_shared_section_values(model, doc, path, &map)` | A section's values keyed relative to it, as the release has them |
+| `spec_section_extract(model, doc, path, &extract)` / `spec_align_extract(model, fragment, reference, path)` | The agreed extract of a section with the entries its references name (`SpecSectionExtract`) |
+| `spec_release_view_features(release, &features)` | The features a release delivers |
+| `spec_release_view_build(documents, len, features, later, path, &view)` | The documents filtered by the features: other items marked `(later)` / `(deferred)` or omitted (`SpecReleaseViewLater`, `SpecReleaseViewState`; `SpecReleaseView`, `spec_release_view_to_json`) |
+| `spec_release_notes(release, diff)` | The notes' JSON: the change set, the delivered items, the `SpecDiff` summary |
+| `spec_trace(documents, len, &input, &err)` | The trace's JSON from a change item or a section, with the trace strip (`SpecTraceState`, `SPEC_TRACE_STRIP_COLUMNS`; inputs in `SpecTraceInput`) |
 
 ## When to prefer the generic path
 

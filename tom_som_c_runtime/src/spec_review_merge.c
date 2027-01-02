@@ -17,6 +17,7 @@
 #include "spec_document_markdown.h"
 #include "spec_paths.h"
 #include "spec_reflection.h"
+#include "spec_review_merge_internal.h"
 #include "spec_section_id.h"
 
 #define PUSH(arr, len, cap, val)                                               \
@@ -1792,16 +1793,8 @@ char *spec_review_merge_markdown(const char *base,
 
 /* ---- SOM documents: values by model path, list items by section id ------- */
 
-/* A document's paths with every list item named by its section id instead of
- * its position (`DEMO/CARD-LST#CARD-BETA/content`), so the same item has the
- * same name in the base, in every copy and in the merged document. */
-typedef struct {
-  const SpecDocument *doc;
-  SomMap list_of;      /* item → its list */
-  SomMap ids;          /* item → the section id it is matched by */
-  SomMap by_canonical; /* canonical item path → item */
-  SomMap memo;         /* path → canonical path */
-} CanonicalPaths;
+/* CanonicalPaths (spec_review_merge_internal.h): a document's paths with
+ * every list item named by its section id. */
 
 static char *canonical_of(CanonicalPaths *cp, const char *path);
 
@@ -1894,7 +1887,9 @@ static char *canonical_path_of(const CanonicalPaths *cp,
     const char *item = som_map_get(&cp->by_canonical, prefix);
     if (item != NULL) {
       char *rest = join_range(&segs, "/", k, segs.len);
-      out = rest[0] == '\0' ? som_strdup(item) : fmt("%s/%s", item, rest);
+      /* An item below it the document lacks: no path. */
+      if (strchr(rest, '#') == NULL)
+        out = rest[0] == '\0' ? som_strdup(item) : fmt("%s/%s", item, rest);
       free(rest);
       found = 1;
     }
@@ -2275,7 +2270,7 @@ static void copy_item(const SpecDocument *src, const char *from,
       continue;
     const char *value = spec_document_content(src, paths.items[i]);
     char *target = remap_path(&moved, paths.items[i]);
-    char *text = is_text_value(refl, paths.items[i], NULL)
+    char *text = members != NULL && is_text_value(refl, paths.items[i], NULL)
                      ? as_insertion(value, members)
                      : som_strdup(value);
     /* An embedded member's YAML is kept canonical when it still reads (SOM
@@ -2301,7 +2296,8 @@ static void copy_item(const SpecDocument *src, const char *from,
     for (size_t f = 0; f < fields.len; f++) {
       const char *value =
           spec_document_form_field(src, paths.items[i], fields.items[f]);
-      char *text = is_text_value(refl, paths.items[i], fields.items[f])
+      char *text = members != NULL &&
+                           is_text_value(refl, paths.items[i], fields.items[f])
                        ? as_insertion(value, members)
                        : som_strdup(value);
       spec_document_set_form_field(dst, target, fields.items[f], text);
@@ -3260,4 +3256,64 @@ int spec_review_merge_documents(
     return 0;
   }
   return 1;
+}
+
+/* ---- shared with the three-way merge (spec_review_merge_internal.h) ------ */
+
+void spec_rm_canonical_init(CanonicalPaths *cp, const SpecDocument *doc,
+                            const SpecReflection *refl) {
+  canonical_init(cp, doc, refl);
+}
+
+void spec_rm_canonical_free(CanonicalPaths *cp) { canonical_free(cp); }
+
+const char *spec_rm_canonical_id(const CanonicalPaths *cp, const char *item) {
+  return canonical_id(cp, item);
+}
+
+char *spec_rm_canonical_of(CanonicalPaths *cp, const char *path) {
+  return canonical_of(cp, path);
+}
+
+char *spec_rm_canonical_path_of(const CanonicalPaths *cp,
+                                const char *canonical) {
+  return canonical_path_of(cp, canonical);
+}
+
+int spec_rm_under(const char *path, const char *item) {
+  return under(path, item);
+}
+
+int spec_rm_is_text(const SpecReflection *refl, const char *path,
+                    const char *field) {
+  return is_text_value(refl, path, field);
+}
+
+char *spec_rm_block_home(const SpecDocument *doc, const SpecReflection *refl,
+                         const char *path, int own_first) {
+  return block_home(doc, refl, path, own_first);
+}
+
+void spec_rm_copy_item(const SpecDocument *src, const char *from,
+                       SpecDocument *dst, const char *to,
+                       const SomStrList *members, const SpecReflection *refl) {
+  copy_item(src, from, dst, to, members, refl);
+}
+
+char *spec_rm_item_signature(const SpecDocument *doc, const char *item) {
+  return item_signature(doc, item);
+}
+
+unsigned char *spec_rm_moved_flags(const SomStrList *order,
+                                   const SomStrList *ids) {
+  return moved_flags(order, ids);
+}
+
+const SpecField *spec_rm_class_field(const SpecClass *cls, const char *name,
+                                     const char *kind) {
+  return class_field(cls, name, kind);
+}
+
+char *spec_rm_root_of(const SpecDocument *doc, const SpecModel *model) {
+  return root_of(doc, model);
 }

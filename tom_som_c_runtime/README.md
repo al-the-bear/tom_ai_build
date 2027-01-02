@@ -124,6 +124,22 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_change_items.c` | The change items of a release as the documents name them (SOM §11.2 `changes`): `CHI-ITEM-<n>` or `<version>:CHI-ITEM-<n>` (`spec_is_change_item`, `spec_parse_change_item`), the release version pattern (`spec_is_release_version`), and `spec_changes_problem` — why a heading's change ids are no list of distinct change items (`changesMalformed`). |
 | `spec_release.c`, `spec_release_checks.c` | The release document `PRM` read with its Solution Blueprint (`tom_specs_model_rules.md` §2.7): `spec_release_read` answers typed views of the release (its taken-in releases, replays and owed replays), its change set, providers, dependency changes (the embedded list `DEPCH`), synchronization points, impact set and delivery record (`spec_release_to_json`). `spec_release_checks(…, at_gate)`: references resolve, categories fit the kind (`spec_release_category_table_json`, `spec_release_category_condition`), a category C feature is not blocked, every heading change id names an item of the change set or a qualified taken-in item, a category F item at a gate is complete, delivered only when the delivery record's conditions hold; `spec_release_line_findings` checks versions, bases and the releases in work per line (`SpecReleaseFinding`). |
 | `spec_change_marks.c` | The write path of a release in work (SOM §11.9.3 *Release change marks*, SOM §11.2 `changes`): `SpecChangeContext` (the change items, author and time a write is attributed to), `SpecChangeWriter` (`spec_change_writer_new` / `_for_release`: values marked against their round original, structure recorded in the heading change ids, embedded prose marked inside its strings, `spec_change_writer_adopt` of a whole operation's result), `spec_change_mode` and `spec_release_of_prm` (whether a release marks its writes), `spec_release_view`, `SpecChangeRefusal` (`releasedFolder`, `noActiveChangeItems`, `changeItemInvalid`, `reviewMarkInTheWay`), and `spec_rename_id_in_release`. |
+| `spec_version_compare.c` | Two versions of one document compared value by value (`spec_compare_spec_versions`, `SpecVersionComparison`, `SpecVersionChange`, `SpecVersionChangeKind`, `SpecVersionValueKind`, `SpecCompareView`): content values, form fields, headlines, `codeSpec`, `units`, list items matched by section id, embedded values by entry (`spec_diff_embedded_values`, `SpecEmbeddedChange`, `spec_embedded_values_equal`); `spec_compare_view_text`, `spec_round_original_text`, `spec_list_item_section_id`, `spec_list_of_item`. (`spec_compare_versions` of `spec_model_links.h` is the version-string compare.) |
+| `spec_diff.c` | The semantic diff of two document sets (`spec_diff`, `SpecDiff`, `SpecDiffDocument`, `SpecDiffChange`, `SpecDiffChangeKind`, `SpecDiffMarks`, `SpecDiffRefusal`): added, removed, moved, changed by document path, the word diff of a changed text, embedded values by key, the heading change ids beside each change, fragments assembled first; `spec_diff_counts`, `spec_diff_markdown` writes the report. |
+| `spec_round_end.c` | The end of a review round of a release (§RCY-MRK-RND, the change report format): `spec_round_end` — the round's changes with their change items and attribution (`SpecRoundChange`, `spec_round_end_unattributed`), the changed sections as they stood and stand (`SpecRoundSection`), the `change-report/1.0` DocSpecs Markdown with its embedded YAML section (`change-report/1.2` with the dependency update's planning writes, `SpecPlanningWrite`, `spec_planning_writes`), and the documents with every release change mark accepted while reviewers' proposals stay (`SpecRoundEndCleaned`, `SpecRemovedMarks`); `spec_base_to_release_report` (a release against its base, attributed by heading change ids); `spec_section_chain`; refusals `SpecRoundEndRefusal` (`prmInvalid`, `notInWork`, `fromDocuments`, `toDocuments`). |
+| `spec_section_history.c` | One section's history through a release: `spec_change_report_read` (a round report's embedded section checked against `change-report/1.1`, its changed sections, `SpecChangeReport`), `spec_section_history` — the section followed by path and section-id chain through the round reports, the history document with every change of the release marked and the rounds one by one (`SpecSectionHistory`, `SpecSectionRound`); `SpecSectionHistoryRefusal` (`reportInvalid`, `notRound`, `mixedReleases`). |
+| `spec_release_report.c` | A release's change report (BP-9, §RCY-MRK-REP): `spec_release_report` — the round reports in order (`SpecNamedReport`), the base-to-release report, the semantic diff's counts, the completeness check (`spec_escaped_change_to_json`; not in an initial development), part two's coverage (`SpecReleaseArtefactPart`) and the index (`change-report/1.1`, `Kind: release`; `SpecReleaseReport`, `SpecReleaseReportRefusal`). |
+| `spec_three_way_merge.c` | The three-way merge of two versions of a document against their common base (`tom_specs_release_cycles.md` §RCY-PAR-TAK): `spec_merge_three_way` (`SpecThreeWayOptions`, `SpecThreeWayResult`, `SpecThreeWayReport`: items added, removed and moved by section id, values per paragraph, form field, typed value and headline, embedded YAML by key, heading change ids as sets, conflicts as `X-<n>` blocks) and `spec_split_into_fragments`. It shares the review merge's engine (`src/spec_review_merge_internal.h`, not installed). |
+| `spec_take_in.c` | A take-in (§RCY-PAR-TAK): `spec_take_in` merges another line's released release into a release in work as release change marks naming qualified items (`1.0.2:CHI-ITEM-1`), records it in the `PRM`'s `takenIn`, runs the set checks and the overlap with the impact set (`SpecTakeInSide`, `SpecTakeInOptions`, `SpecTakeInResult`); `spec_take_in_flows_forward`, `SpecTakeInRefusalCode`. |
+| `spec_replay.c` | A replay (§RCY-PAR-REP): `spec_replay` sets up a patch release replaying a released release's change items (`SpecReplayRequest`, `SpecReplayResult`); `spec_owe_replay` records the debt in a release in work, `spec_owed_replay_states` says which are settled; `SpecReplayRefusalCode`. |
+| `spec_release_folder.c` | A new release folder (`spec_create_release_folder`, `SpecReleaseFolderRequest`, `SpecReleaseFolder`, `SpecReleaseFolderRefusal`, `SpecReleaseFolderRefusalCode`): the base's documents with their heading change ids stripped and a new `PRM` carrying the base's open state; `spec_compare_release_versions`, `spec_release_version_bump`. |
+| `spec_change_set.c` | A release's change set written all or nothing (`spec_apply_change_set_ops`: `add`, `take`, `remove`, `drop`, `move`; `SpecChangeSetOp`, `SpecChangeSetResult`, `SpecChangeSetRefusalCode`, the error `prmInvalid`). |
+| `spec_consolidate.c` | The consolidation of a major (`spec_consolidate`, `SpecConsolidation`, `SpecConsolidationFindingCode`, `spec_release_minor_line`; the registries read with `spec_release_registry_ids` of `spec_release.h`). |
+| `spec_impact_set.c` | The impact set of a release's change set (RC-T4): `spec_impact_verdicts_read` (`impact/verdicts.yaml`, per subtree), `spec_read_impact_tests_map`, `spec_impact_set` — the sections written and relied on, the CodeSpecs areas and IR documents (`spec_codespecs_ir_document`), the tests and the code per change item and in total, the size measure (`measure`: subtrees, sections, documents, new documents); the findings `missingVerdict`, `unknownPath`, `invalidVerdict`, `unknownChangeItem`, `duplicateVerdict`, `noChangeItems` (`SpecImpactFinding`) and the refusals `verdictsInvalid`, `testsMapInvalid` (`SpecImpactSetRefusal`); `spec_impact_evaluation_markdown` writes `impact/evaluation.md`. Pure (no IO). |
+| `spec_major_baseline.c` | The history reset at a major (§RCY-MAJ): `spec_major_baseline` writes the baseline entry `RVENT-REVS-BASELINE-<major>` (`spec_baseline_entry_id`) into each document's revision list (`spec_revision_list_path`) and drops the previous major's entries once the `SpecRevisionReachable` callback confirms each revision at the tag (`SpecMajorBaseline`, `SpecBaselineDocument`, `SpecBaselineStatus`, `SpecDroppedRevision`; refusals `SpecMajorBaselineRefusalCode`); `spec_release_major_of`, `spec_item_id_of`. The clarification merge (§RCY-DEF-MRG): `spec_clarification_worklist`, `spec_test_mappings_of_backlinks`, `spec_check_clarifications` (`SpecClarificationOutcome`, `SpecClarificationFindingCode`). |
+| `spec_defect_tools.c` | The document side of the defect tools: `spec_criteria` lists every criterion and example of a document set (`SPEC_CRITERION_LISTS`: `FACRIT`, `FAEXM`, `ACE`, `RQTSC`, `RULEXM`, `INTESC`) with its kind, the item it belongs to and its origin (`SpecCriterion`, `spec_criterion_is_clarification`). |
+| `spec_sync_check.c` | The cross-product check over shared sections (`tom_specs_model_rules.md` §9.7.1, `tom_specs_release_cycles.md` §RCY-SYN-CHK): `spec_shared_sections_of` (the `SHSEC` register, `SpecSharedSection`), `spec_sync_check` (each of our entries paired with the partner's, the two copies compared value by value, list items by stored section id, derived places left out, texts as the release has them, with the agreed version: `SpecSyncVerdict` `equal`, `changedHere`, `changedThere`, `conflict`, `oneSided`, `notComparable`, `partnerUnavailable`; `SpecSyncSide`, `SpecSyncAgreed`, `SpecSyncResult`), `spec_resolve_shared_section`, `spec_shared_section_values`, `spec_section_extract` (`SpecSectionExtract`) and `spec_align_extract`. |
+| `spec_release_views.c` | Release views and traces: `spec_release_view_features` (the features a release delivers), `spec_release_view_build` (the documents filtered by feature membership — `SpecReleaseViewState` `release` / `later` / `deferred`, later items marked in their headline or omitted, `SpecReleaseViewLater` — optionally restricted to a path; `spec_release_view` of `spec_change_marks.h` is the release's view of a document), `spec_release_notes` (the change set, what the delivery record says was delivered, the base-to-release `SpecDiff` summarised per document) and `spec_trace` (from a change item, own or qualified, or a section to its sections, the routed areas and IR documents, the extract entries, the back-link declarations and the mapped tests, with the trace strip `specified` / `codeSpecs` / `test` / `implemented` / `verified`, `SpecTraceState`; inputs in `SpecTraceInput`). |
 
 ## Quick start
 
@@ -250,6 +266,19 @@ its outcome log and checking it byte for byte against
 `release_marks`, `change_write`; `UPDATE_EMBEDDED=1`, `UPDATE_RELEASE=1`,
 `UPDATE_CHANGE_MARKS=1` rewrite them) and against `dart.log`.
 
+The release tools replay their tables the same way, each against
+`golden/<area>/c.log` and `dart.log`: `diff_cases.json`
+(`tests/conformance_diff.h`), `three_way_merge_cases.json`, `take_in_cases.json`,
+`replay_cases.json`, `round_end_cases.json`, `section_history_cases.json`,
+`release_report_cases.json`, `release_folder_cases.json`, `change_set_cases.json`,
+`consolidate_cases.json`, `impact_set_cases.json`, `major_baseline_cases.json`,
+`clarification_cases.json`, `defect_criteria_cases.json`, `sync_check_cases.json`
+and `release_views_cases.json` (`tests/conformance_<area>.h`; `UPDATE_<AREA>=1`
+rewrites a log, e.g. `UPDATE_THREE_WAY_MERGE=1`, and `UPDATE_CORPUS=1` all of
+them). The round-end and release-report tiers also check every report they
+write against the change-report DocSpecs schemas (1.0, 1.1, 1.2) of
+`tom_specs_clitool/schemas` when that folder is there.
+
 ### Writing in a release
 
 Once a release is in work, every change a writer makes to its documents is a
@@ -315,6 +344,38 @@ report it as skipped, `changeMark`; an explicit decision is refused). With a
 change writer, deciding marks, accepting all marks and removing all
 annotations write an accepted proposal as a release change mark; removing all
 annotations keeps the release change marks and refuses a conflict block.
+
+### The release tools
+
+The release tools of the Dart reference (`tom_specs_release_cycles.md`) are
+ported as pure functions: they take documents and releases as data and answer
+what to write; reading and writing files is the `tomspecs` commands'.
+
+- **Comparing versions**: `spec_compare_spec_versions` compares two versions
+  of one document value by value, `spec_diff` two document sets (the report by
+  `spec_diff_markdown`).
+- **Review rounds**: `spec_round_end` writes a round's change report and
+  clears the release change marks, `spec_base_to_release_report` compares a
+  release with its base, `spec_section_history` follows one section through
+  the round reports (`spec_change_report_read`), `spec_release_report` puts
+  the release's change report together.
+- **Lines**: `spec_merge_three_way` merges two versions against their base,
+  `spec_take_in` takes another line's released release into a release in
+  work, `spec_replay` / `spec_owe_replay` replay one as a new patch release.
+- **The release's documents**: `spec_create_release_folder`,
+  `spec_apply_change_set_ops`, `spec_consolidate` (a major), `spec_impact_set`,
+  `spec_major_baseline` and the clarification merge, `spec_criteria`.
+- **Across products and for readers**: `spec_sync_check` over shared
+  sections, `spec_release_view_build`, `spec_release_notes`, `spec_trace`.
+
+Every answer has an owned C form with its `_free` and a canonical JSON form
+(`_to_json`) that keeps the Dart reference's key order; a refusal comes back in
+a `Spec…Refusal` out-parameter with its code and `_to_json`.
+[`doc/review_annotations.md`](doc/review_annotations.md) (*Comparing versions
+and the semantic diff*, *Three-way merges, take-ins and replays*, *Ending a
+review round*) and [`doc/generic_access.md`](doc/generic_access.md) (*Release
+folders, change sets, consolidation*, *Impact set, major baseline and defect
+criteria*, *Shared sections and release views*) list the calls.
 
 The corpus directory can be overridden:
 

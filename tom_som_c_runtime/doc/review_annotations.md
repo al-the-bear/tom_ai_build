@@ -14,10 +14,13 @@ value byte for byte as it was.
 - [Operations](#operations)
 - [Reviewing inline marks](#reviewing-inline-marks)
 - [Release change marks](#release-change-marks)
+- [Comparing versions and the semantic diff](#comparing-versions-and-the-semantic-diff)
 - [Comments on changes](#comments-on-changes)
 - [Extracting answers for a step folder](#extracting-answers-for-a-step-folder)
 - [Team reviews](#team-reviews)
+- [Three-way merges, take-ins and replays](#three-way-merges-take-ins-and-replays)
 - [Change times](#change-times)
+- [Ending a review round](#ending-a-review-round)
 - [Validation](#validation)
 - [Error Handling](#error-handling)
 - [Memory and Ownership](#memory-and-ownership)
@@ -255,6 +258,62 @@ validation reports a change-item token without a mark
 (`changeTokenWithoutMark`), a malformed one (`changeTokenMalformed`) and an
 item of neither form (`changeItemInvalid`).
 
+## Comparing versions and the semantic diff
+
+`spec_compare_spec_versions` (`spec_version_compare.h`) compares two versions
+of one document per document and per section, never on the whole text:
+
+| Change (`SpecVersionValueKind`, `SPEC_VERSION_VALUE_*`; its name) | What it is about |
+| --- | --- |
+| `content`, `formField`, `headline`, `codeSpec`, `units` | one value; an empty value is no value, a Markdown value differing only in form is no change |
+| `item` | a list item of one version only (its values are not listed again) |
+| `itemId` | a matched item whose section id changed |
+| `order` | a list whose matched items stand in another order |
+
+Items match by section id (stored, else the one the list's pattern gives
+their position), then by path; `renamed_from` / `renamed_to`
+(`spec_version_comparison_renamed`) map the earlier item paths to the later
+ones. An embedded value's change carries `embedded`: its changes by entry
+(`spec_diff_embedded_values`, entries matched by the member's item key,
+`spec_embedded_values_equal` comparing data). `spec_compare_view_text` and
+`spec_round_original_text` read a value as a view (`SpecCompareView`,
+`SPEC_COMPARE_VIEW_RELEASE` or `_RAW`) and as the round began;
+`spec_list_item_section_id` and `spec_list_of_item` name an item's id and its
+list. (`spec_compare_versions` of `spec_model_links.h` compares version
+strings.)
+
+```c
+SpecVersionComparison cmp;
+spec_compare_spec_versions(&before, &after, model, SPEC_COMPARE_VIEW_RAW,
+                           NULL, &cmp);
+for (size_t i = 0; i < cmp.len; i++) {
+  char *json = spec_version_change_to_json(&cmp.changes[i]);
+  printf("%s\n", json);
+  free(json);
+}
+spec_version_comparison_free(&cmp);
+```
+
+`spec_diff` builds the semantic diff of two document sets on it (the files of
+one root are fragments, assembled first; a side that is no set is refused,
+`SpecDiffRefusal` `fromDocuments` / `toDocuments`):
+
+- each side's marks are read first (`SpecDiffMarks`: accept, reject, keep);
+- each change is `added`, `removed`, `moved` or `changed` at its path
+  (`SpecDiffChange`, `SpecDiffChangeKind`): a moved item gives `from` / `to`
+  — also an item of one side only whose stored section id the other side
+  holds in another list, its values then compared by their place inside it;
+  a renamed item `@sectionId`; an embedded value one change per entry
+  (`#<key><pointer>`);
+- a changed text carries its word diff, every change the heading change ids
+  of its section;
+- `path` keeps the changes at or below a document path.
+
+`spec_diff_counts` / `spec_diff_counts_json` count the changes by kind,
+`spec_diff_to_json` writes the diff, `spec_diff_markdown` the report: the two
+sides and the counts, then per document and per section its changes with old,
+new and diff (a value of several lines fenced).
+
 ## Comments on changes
 
 A change comment is a comment mark that starts with a quote of the change it
@@ -453,6 +512,26 @@ A unit whose copy no longer holds more than 16 of the base's marks as written
 is read as an edit (step 4 of SOM §11.9.9): the decision combinations would
 grow past 65536.
 
+## Three-way merges, take-ins and replays
+
+The team review merge's engine also merges two versions of a specification
+against their common base (`tom_specs_release_cycles.md` §RCY-PAR-TAK). Where
+the review merge writes each copy's change as an attributed mark, the
+three-way merge takes a change as written.
+
+| Function | What it does |
+| --- | --- |
+| `spec_merge_three_way(base, ours, theirs, &options, &result)` (`spec_three_way_merge.h`) | Ours with their changes taken: list items matched by section id (added, removed, moved within a list or to another one), values merged per paragraph, form field (by name), typed value and headline, embedded YAML as data by the section type's item key, heading change ids as sets; a value both sides changed differently keeps the base's (or ours, `conflict_keeps_ours`) beside an `X-<n>` conflict block. `SpecThreeWayOptions` (`spec_three_way_options_init`): `model`, `ours_label`, `theirs_label`, `path` (only their changes at or below it), `view` (how texts are compared), `merge_change_ids`. Answers `SpecThreeWayResult` (`merged`, `report`: merged, conflicts, added, removed, moved, renamed; `spec_three_way_result_clean`, `spec_three_way_report_to_json`). |
+| `spec_split_into_fragments(model, merged, fragments, n, out)` | A merged assembly cut back into its fragments, every value to the fragment holding it or its nearest ancestor, by section id. |
+| `spec_take_in(model, &release, &from, &base, &options, &result, &refusal)` (`spec_take_in.h`) | Another line's released release taken into a release in work (`SpecTakeInSide` each): merged per root with the release's change marks accepted for comparison and kept, every taken change written as release change marks naming the qualified items of its section in `from` (`1.0.2:CHI-ITEM-1`, `SpecTakeInMark`), the `PRM`'s `takenIn` entry, the set checks and the overlap with the impact set (`SpecTakeInOptions.impact`, `SpecTakeInOverlap`). Refused with `SpecTakeInRefusal` (`noBase`, `pastPhase3`, `notReleased`, `wrongDirection`, `baseMismatch`, `prmInvalid`); a version taken in already answers `already_taken_in`. |
+| `spec_take_in_flows_forward(from, into)` | Whether results may flow from one release into another (§RCY-PAR-FWD). |
+| `spec_replay(model, &request, &result, &refusal, &folder_refusal, &which)` (`spec_replay.h`) | A new patch release on the released release `onto` (`spec_create_release_folder`) whose change set replays the items of the released release `items` (`replaces: <version>:<item>`, status `proposed`) and whose `replays` names the version (`SpecReplayRequest`, `SpecReplayResult`, `SpecReplayedItem`). Refused with `SpecReplayRefusal` (`SpecReplayRefusalCode`) or `SpecReleaseFolderRefusal`; `which` says which. |
+| `spec_owe_replay(model, release, items, date, &result, &refusal)` | Records in a release in work that it owes a replay (`owedReplays`, `SpecOweReplayResult`); `already_owed` when it does. |
+| `spec_owed_replay_states(release, product, n, &states, &len)` | Each owed replay of the release (`SpecOwedReplayState`), settled once a release of the product names the version in its `replays`. |
+
+The conformance corpus pins them in `three_way_merge_cases.json`,
+`take_in_cases.json` and `replay_cases.json`.
+
 ## Change times
 
 Every annotation records when it was last changed, next to its author, so a
@@ -511,6 +590,58 @@ spec_review_annotations_edit_comment(&review, id, "Why 15 and not 20?",
 free(id);
 spec_review_annotation_error_free(&err);
 ```
+
+## Ending a review round
+
+When a review round of a release in work ends, `spec_round_end`
+(`spec_round_end.h`) writes the round change report and clears the release
+change marks. It takes the release document and the documents as they were at
+the round start and as they are now (`SpecNamedDocument`: file name and
+document; the files of one root are fragments):
+
+```c
+SpecRoundEnd r;
+SpecRoundEndRefusal refusal;
+if (spec_round_end(model, prm, at_start, at_start_len, now, now_len,
+                   "round-2", "03_review", from_commit, to_commit, 0, NULL,
+                   &r, &refusal)) {
+  /* r.report: change-report/1.0 Markdown, its CHANGES YAML section
+   * r.changes: SpecRoundChange — the change, chain, change items
+   * r.cleaned: the documents with every release change mark accepted */
+  spec_round_end_free(&r);
+} else {
+  spec_round_end_refusal_free(&refusal);
+}
+```
+
+- A change's change items are the tokens of the release change marks in its
+  value, else (an item, an order, `codeSpec`, `units`, a key of an embedded
+  value that is no prose) the heading change ids of its section. A value
+  whose text with every mark rejected differs from the round start's, or a
+  recorded change whose heading names no id, is unattributed
+  (`spec_round_end_unattributed`) — never in the initial development.
+- The dependency update's planning writes (`spec_planning_writes`) are listed
+  apart (`planning_writes`, the report's `PLANNING` section,
+  `change-report/1.2`) and never unattributed.
+- Reviewers' proposals and heading change ids stay in `cleaned`; only the
+  release change marks are accepted (`SpecRemovedMarks`). `report_only`
+  writes the report alone.
+- Refusals: `SpecRoundEndRefusal` — `prmInvalid`, `notInWork`,
+  `fromDocuments`, `toDocuments` (the set's refusal with it).
+
+`spec_base_to_release_report` compares a release with its base the same way
+(`kind: base-to-release`), each change attributed by its section's heading
+change ids. `spec_change_report_read` (`spec_section_history.h`) reads a
+report back into a `SpecChangeReport` (its embedded section checked against
+`change-report/1.1`); `spec_section_history` follows one section through a
+release's round reports — by path, then by its section-id chain
+(`spec_section_chain`), whose renames the reports record — and writes its
+history: the section at the release's base with every change of the release
+marked, then round by round (`SpecSectionHistory`, `SpecSectionRound`;
+refusals `reportInvalid`, `notRound`, `mixedReleases`). `spec_release_report`
+(`spec_release_report.h`) puts the round reports, the base-to-release report,
+the completeness check (`spec_escaped_change_to_json`) and the index together
+(`SpecReleaseReport`).
 
 ## Validation
 

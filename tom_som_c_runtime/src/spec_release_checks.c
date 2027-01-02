@@ -291,6 +291,20 @@ static void registry_ids(const SpecModel *model,
   }
 }
 
+void spec_release_registry_ids(const SpecModel *model,
+                               const SpecDocument *const *docs, size_t len,
+                               SomStrList *out) {
+  registry_ids(model, docs, len, out);
+}
+
+int spec_release_registry_declares(const SomStrList *ids, const char *registry,
+                                   const char *id) {
+  char *key = fmt("%s\x1f%s", registry, id);
+  int found = som_strlist_contains(ids, key);
+  free(key);
+  return found;
+}
+
 /* ---- findings --------------------------------------------------------------
  */
 

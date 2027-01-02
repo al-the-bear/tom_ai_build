@@ -440,6 +440,10 @@ char *spec_release_to_json(const SpecRelease *r) {
   return jw_close(&w);
 }
 
+char *spec_change_item_to_json(const SpecChangeItem *item) {
+  return item_json(item);
+}
+
 char *spec_dependency_change_address(const SpecDependencyChange *d) {
   SomBuf b;
   som_buf_init(&b);

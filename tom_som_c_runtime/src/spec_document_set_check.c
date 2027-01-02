@@ -214,16 +214,17 @@ char *spec_sync_place_to_json(const SpecSyncPlace *p) {
   som_buf_init(&b);
   int first = 1;
   som_buf_putc(&b, '{');
-  jkey(&b, &first, "root");
-  jstr(&b, p->root);
-  jkey(&b, &first, "path");
-  jstr(&b, p->path);
+  /* The Dart reference's key order: document, root, path, .... */
   jkey(&b, &first, "document");
   if (p->document != NULL) {
     jstr(&b, p->document);
   } else {
     som_buf_puts(&b, "null");
   }
+  jkey(&b, &first, "root");
+  jstr(&b, p->root);
+  jkey(&b, &first, "path");
+  jstr(&b, p->path);
   if (has_text(p->field)) {
     jkey(&b, &first, "field");
     jstr(&b, p->field);

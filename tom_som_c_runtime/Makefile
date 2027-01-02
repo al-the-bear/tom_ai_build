@@ -30,15 +30,19 @@ PKGCONFIGDIR ?= $(LIBDIR)/pkgconfig
 
 NAME := tom_som_c_runtime
 
+# The build folder; another one keeps a second build apart (e.g. a scratch
+# build beside the default one).
+BUILD ?= build
+
 SRC := $(wildcard src/*.c)
-OBJ := $(patsubst src/%.c,build/%.o,$(SRC))
+OBJ := $(patsubst src/%.c,$(BUILD)/%.o,$(SRC))
 # Position-independent objects for the shared library (separate suffix so the
 # static and shared builds never share objects with different flags).
-PICOBJ := $(patsubst src/%.c,build/%.pic.o,$(SRC))
-DEP := $(OBJ:.o=.d) $(PICOBJ:.o=.d) build/conformance.d
+PICOBJ := $(patsubst src/%.c,$(BUILD)/%.pic.o,$(SRC))
+DEP := $(OBJ:.o=.d) $(PICOBJ:.o=.d) $(BUILD)/conformance.d
 
-STATIC := build/lib$(NAME).a
-SHARED := build/lib$(NAME).so
+STATIC := $(BUILD)/lib$(NAME).a
+SHARED := $(BUILD)/lib$(NAME).so
 # soname carries only the major version (ABI compatibility boundary).
 SONAME := lib$(NAME).so.$(firstword $(subst ., ,$(VERSION)))
 # Apple's ld spells the soname option -install_name; GNU ld uses -soname.
@@ -47,15 +51,15 @@ SONAME_FLAG := -Wl,-install_name,$(SONAME)
 else
 SONAME_FLAG := -Wl,-soname,$(SONAME)
 endif
-PC     := build/$(NAME).pc
+PC     := $(BUILD)/$(NAME).pc
 
-HARNESS := build/conformance
+HARNESS := $(BUILD)/conformance
 CORPUS ?= ../tom_som_conformance/corpus
 HEADERS := $(wildcard include/*.h)
 
 # Standalone unit tests (each links the static lib; no corpus needed).
 UNIT_SRC  := $(wildcard tests/*_test.c) tests/facade_editability.c
-UNIT_BIN  := $(patsubst tests/%.c,build/%,$(UNIT_SRC))
+UNIT_BIN  := $(patsubst tests/%.c,$(BUILD)/%,$(UNIT_SRC))
 DEP += $(UNIT_BIN:=.d)
 
 .PHONY: all test unit unit-bins unit-list memcheck clean install dist FORCE
@@ -64,13 +68,13 @@ all: $(STATIC) $(SHARED) $(PC)
 
 FORCE:
 
-build:
-	mkdir -p build
+$(BUILD):
+	mkdir -p $(BUILD)
 
-build/%.o: src/%.c | build
+$(BUILD)/%.o: src/%.c | $(BUILD)
 	$(CC) $(CFLAGS) $(DEPFLAGS) $(INCLUDE) -c $< -o $@
 
-build/%.pic.o: src/%.c | build
+$(BUILD)/%.pic.o: src/%.c | $(BUILD)
 	$(CC) $(CFLAGS) $(PICFLAGS) $(DEPFLAGS) $(INCLUDE) -c $< -o $@
 
 $(STATIC): $(OBJ)
@@ -81,7 +85,7 @@ $(SHARED): $(PICOBJ)
 
 # pkg-config metadata; Version tracks the TomSpecs model version. Regenerated on
 # every build (FORCE) so an install-time PREFIX override is reflected in the .pc.
-$(PC): FORCE | build
+$(PC): FORCE | $(BUILD)
 	@printf '%s\n' \
 	  'prefix=$(PREFIX)' \
 	  'exec_prefix=$${prefix}' \
@@ -96,9 +100,9 @@ $(PC): FORCE | build
 	  > $@
 
 $(HARNESS): tests/conformance.c $(STATIC)
-	$(CC) $(CFLAGS) $(DEPFLAGS) -MF build/conformance.d $(INCLUDE) tests/conformance.c $(STATIC) -o $@
+	$(CC) $(CFLAGS) $(DEPFLAGS) -MF $(BUILD)/conformance.d $(INCLUDE) tests/conformance.c $(STATIC) -o $@
 
-build/%: tests/%.c $(STATIC) | build
+$(BUILD)/%: tests/%.c $(STATIC) | $(BUILD)
 	$(CC) $(CFLAGS) $(DEPFLAGS) -MF $@.d $(INCLUDE) $< $(STATIC) -o $@
 
 test: $(HARNESS)
@@ -121,7 +125,7 @@ unit-list:
 # report. AddressSanitizer + UBSan (memory errors, not leaks) is a separate
 # build: make clean && make CFLAGS="-std=c11 -Wall -Wextra -O1 -g
 # -fsanitize=address,undefined" unit test.
-MEMCHECK_LOG := build/memcheck.log
+MEMCHECK_LOG := $(BUILD)/memcheck.log
 memcheck: $(UNIT_BIN) $(HARNESS)
 	@if [ "$$(uname -s)" = Darwin ] && command -v leaks >/dev/null 2>&1; then \
 	  check='leaks --quiet --atExit --'; \
@@ -154,13 +158,13 @@ DIST_FILES := Makefile \
   $(wildcard README.md LICENSE CHANGELOG.md readme_howtointegrate.md)
 DIST_DIRS := src include tests
 dist:
-	rm -rf build/$(DIST) build/$(DIST).tar.gz
-	mkdir -p build/$(DIST)
-	cp -r $(DIST_DIRS) $(DIST_FILES) build/$(DIST)/
-	tar -czf build/$(DIST).tar.gz -C build $(DIST)
-	rm -rf build/$(DIST)
+	rm -rf $(BUILD)/$(DIST) $(BUILD)/$(DIST).tar.gz
+	mkdir -p $(BUILD)/$(DIST)
+	cp -r $(DIST_DIRS) $(DIST_FILES) $(BUILD)/$(DIST)/
+	tar -czf $(BUILD)/$(DIST).tar.gz -C $(BUILD) $(DIST)
+	rm -rf $(BUILD)/$(DIST)
 
 clean:
-	rm -rf build
+	rm -rf $(BUILD)
 
 -include $(DEP)

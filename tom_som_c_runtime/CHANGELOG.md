@@ -2,6 +2,97 @@
 
 ## Unreleased
 
+- The release tools of the Dart reference ported to C (tom_specs 14_rcy3),
+  each a new module with its header in the umbrella header; every conformance
+  log below is byte-identical to `dart.log`.
+- New `spec_version_compare` (`spec_compare_spec_versions`,
+  `SpecVersionComparison`, `SpecVersionChange`, `SpecVersionChangeKind`,
+  `SpecVersionValueKind`, `SpecCompareView`, `SpecEmbeddedChange`,
+  `spec_diff_embedded_values`, `spec_embedded_values_equal`,
+  `spec_compare_view_text`, `spec_round_original_text`,
+  `spec_list_item_section_id`, `spec_list_of_item`): two versions of one
+  document compared value by value, list items by section id, embedded values
+  by entry. The Dart `compareSpecVersions` is `spec_compare_spec_versions`
+  (`spec_compare_versions` is the version-string compare of
+  `spec_model_links.h`).
+- New `spec_diff` (`spec_diff`, `SpecDiff`, `SpecDiffDocument`,
+  `SpecDiffChange`, `SpecDiffChangeKind`, `SpecDiffMarks`, `SpecDiffRefusal`,
+  `spec_diff_counts`, `spec_diff_markdown`): the semantic diff of two
+  document sets; the conformance harness replays `diff_cases.json`
+  (`golden/diff/c.log`, `UPDATE_DIFF=1`).
+- The end of a review round: new `spec_round_end` (`spec_round_end`,
+  `spec_base_to_release_report`, `SpecRoundEnd`, `SpecRoundChange`,
+  `SpecRoundSection`, `SpecRemovedMarks`, `SpecPlanningWrite`,
+  `spec_planning_writes`, `spec_section_chain`, `SpecRoundEndRefusal`),
+  `spec_section_history` (`spec_change_report_read`, `SpecChangeReport`,
+  `spec_section_history`, `SpecSectionHistoryRefusal`) and
+  `spec_release_report` (`spec_release_report`, `SpecReleaseReport`,
+  `SpecNamedReport`, `SpecReleaseArtefactPart`). The harness replays
+  `round_end_cases.json`, `section_history_cases.json` and
+  `release_report_cases.json` (`UPDATE_ROUND_END`, `UPDATE_SECTION_HISTORY`,
+  `UPDATE_RELEASE_REPORT`) and checks every written report against the
+  change-report DocSpecs schemas of `tom_specs_clitool/schemas` when that
+  folder is there.
+- New `spec_three_way_merge` (`spec_merge_three_way`, `SpecThreeWayOptions`,
+  `spec_three_way_options_init`, `SpecThreeWayResult`, `SpecThreeWayReport`,
+  `spec_split_into_fragments`): the three-way merge of two versions of a
+  document against their common base on the review merge's engine
+  (`tom_specs_release_cycles.md` §RCY-PAR-TAK), which it shares through
+  `src/spec_review_merge_internal.h` (not installed); the review merge's
+  canonical path of a rest still naming an item is none, and an item is
+  copied as written without members, as in the Dart reference.
+- New `spec_take_in` (`spec_take_in`, `spec_take_in_flows_forward`,
+  `SpecTakeInSide`, `SpecTakeInOptions`, `SpecTakeInResult`,
+  `SpecTakeInRefusal`) and `spec_replay` (`spec_replay`, `spec_owe_replay`,
+  `spec_owed_replay_states`, `SpecReplayRequest`, `SpecReplayResult`,
+  `SpecReplayRefusalCode`): another line's released release taken into a
+  release in work as marks naming qualified items, or replayed as a new patch
+  release (§RCY-PAR-TAK, §RCY-PAR-REP). The harness replays
+  `three_way_merge_cases.json`, `take_in_cases.json` and `replay_cases.json`
+  (`UPDATE_THREE_WAY_MERGE`, `UPDATE_TAKE_IN`, `UPDATE_REPLAY`).
+- `spec_sync_place_to_json` writes `document` first, as the Dart reference.
+- Release folders: new `spec_release_folder` (`spec_create_release_folder`,
+  `SpecReleaseFolderRequest`, `SpecReleaseFolder`,
+  `SpecReleaseFolderRefusalCode`, `spec_compare_release_versions`,
+  `spec_release_version_bump`); change sets: new `spec_change_set`
+  (`spec_apply_change_set_ops`, `SpecChangeSetOp`, `SpecChangeSetResult`,
+  `SpecChangeSetRefusalCode`); the consolidation of a major: new
+  `spec_consolidate` (`spec_consolidate`, `SpecConsolidation`,
+  `SpecConsolidationFindingCode`, `spec_release_minor_line`).
+  `spec_release.h` adds `spec_release_registry_ids`,
+  `spec_release_registry_declares` and `spec_change_item_to_json`. The
+  harness replays `release_folder_cases.json`, `change_set_cases.json` and
+  `consolidate_cases.json` (`UPDATE_RELEASE_FOLDER`, `UPDATE_CHANGE_SET`,
+  `UPDATE_CONSOLIDATE`).
+- The cross-product check over shared sections (§RCY-SYN-CHK): new
+  `spec_sync_check` — `spec_shared_sections_of`, `spec_sync_check`
+  (`SpecSyncVerdict`, `SpecSyncSide`, `SpecSyncAgreed`, `SpecSyncResult`),
+  `spec_resolve_shared_section`, `spec_shared_section_values`,
+  `spec_section_extract`, `spec_align_extract`; the harness replays
+  `sync_check_cases.json` (`UPDATE_SYNC_CHECK`).
+- The impact set of a release (RC-T4): new `spec_impact_set`
+  (`spec_impact_verdicts_read`, `spec_read_impact_tests_map`,
+  `spec_impact_set` with its size measure, `spec_impact_evaluation_markdown`,
+  `spec_codespecs_ir_document`); the harness replays `impact_set_cases.json`
+  (`UPDATE_IMPACT_SET`).
+- The history reset at a major and the clarification merge: new
+  `spec_major_baseline` (`spec_major_baseline`,
+  `SpecMajorBaselineRefusalCode`, `SpecBaselineStatus`,
+  `spec_revision_list_path`, `spec_item_id_of`, `spec_release_major_of`,
+  `spec_baseline_entry_id`, `spec_clarification_worklist`,
+  `spec_test_mappings_of_backlinks`, `spec_check_clarifications`); the
+  document side of the defect tools: new `spec_defect_tools`
+  (`spec_criteria`, `SpecCriterion`, `SPEC_CRITERION_LISTS`). The harness
+  replays `major_baseline_cases.json`, `clarification_cases.json` and
+  `defect_criteria_cases.json` (`UPDATE_MAJOR_BASELINE`,
+  `UPDATE_CLARIFICATION`, `UPDATE_DEFECT_CRITERIA`).
+- Release views and traces: new `spec_release_views` —
+  `spec_release_view_features`, `spec_release_view_build` (the Dart
+  `releaseView`; `spec_release_view` is the release's view of a document in
+  `spec_change_marks.h`), `spec_release_notes`, `spec_trace`
+  (`SpecReleaseViewLater`, `SpecReleaseViewState`, `SpecTraceState`,
+  `SpecTraceInput`); the harness replays `release_views_cases.json`
+  (`UPDATE_RELEASE_VIEWS`).
 - A set rendition's pair note for an element the other document lacks reads
   `Held only here, not in <ROOT>` (SOM §11.11; tom_specs specauthz3).
 - The document set's `crossReferenceDangling`, as the Dart runtime has it: a

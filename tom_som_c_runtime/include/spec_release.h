@@ -219,6 +219,9 @@ const SpecDocument *spec_release_prm(const SpecRelease *r);
 const SpecDocument *spec_release_blueprint(const SpecRelease *r);
 /* The change item `id`, or NULL. */
 const SpecChangeItem *spec_release_item(const SpecRelease *r, const char *id);
+/* The canonical JSON form of a change item, as spec_release_to_json writes
+ * it in `changeItems`. Owned. */
+char *spec_change_item_to_json(const SpecChangeItem *item);
 /* `<product>@<version>`, the release's name in a product's line. Owned. */
 char *spec_release_label(const SpecRelease *r);
 /* The canonical JSON form the corpus compares. Owned. */
@@ -323,5 +326,17 @@ char *spec_release_line_of(const SpecReleasePart *release);
  * `planned_release` (may be NULL). */
 int spec_dependency_change_available(const SpecDependencyChange *d,
                                      const char *planned_release);
+
+/* The ids the list entries of `docs` declare, by the section id of their
+ * element class (`FPE`, `FRE`, `STAGE`, …): each entry's stored id, else its
+ * positional one, in list order (lists sorted by path) — Dart's
+ * `releaseRegistryIds`. Written into `*out` (initialised by the callee) as
+ * `<sectionId>\x1f<id>` entries, each once, in the order first declared. */
+void spec_release_registry_ids(const SpecModel *model,
+                               const SpecDocument *const *docs, size_t len,
+                               SomStrList *out);
+/* Whether `ids` (spec_release_registry_ids) has `id` in `registry`. */
+int spec_release_registry_declares(const SomStrList *ids, const char *registry,
+                                   const char *id);
 
 #endif /* SPEC_RELEASE_H */
