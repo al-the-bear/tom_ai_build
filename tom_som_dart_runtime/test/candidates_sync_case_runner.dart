@@ -55,6 +55,7 @@ const _product = 'tom_uam';
 const _bpSource = 'tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml';
 const _depPrm = 'tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml';
 const _depTodo = 'tom_uam/uamdep110_alma-audit-feed';
+const _stageDepTodo = 'tom_uam/uamdep110_alma-bulk-user-api';
 
 /// The description of `candidates_sync_cases.json`.
 const candidatesSyncCasesDescription =
@@ -97,9 +98,10 @@ List<Map<String, Object?>> _ordered(List<Map<String, Object?>> fields) => [
 ];
 
 /// `candidates_sync.meta.json`: the release tier's model; a feature carries
-/// its description (`FEID`), its stage assignment (`FESTAS`) and its
-/// dependency changes (`FEDEIN`), a stage names its features, and the
-/// Blueprint holds a deferred list (`DFSCP`).
+/// its description (`FEID`) and its stage assignment (`FESTAS`), a stage
+/// names its features, and the Blueprint holds a deferred list (`DFSCP`).
+/// What needs a dependency change is named by the release document's
+/// entries (`neededBy`), not by the Blueprint.
 Map<String, Object?> candidatesSyncMeta() {
   final meta = releaseMeta();
   final classes = Map<String, Object?>.of(
@@ -115,7 +117,6 @@ Map<String, Object?> candidatesSyncMeta() {
     _form('stageAssignment', [
       _ff('targetStage', refersTo: ['STAGE.@sectionId']),
     ], sectionId: 'FESTAS'),
-    _form('dependencies', [_ff('dependencyChanges')], sectionId: 'FEDEIN'),
   ]);
   classes['FeaturePriorityEntry'] = feature;
 
@@ -159,7 +160,6 @@ Map<String, Object?> candidatesSyncMeta() {
         _ff('feature', refersTo: ['FPE.@sectionId']),
         _ff('targetPhase'),
         _ff('deferralReason'),
-        _ff('dependencyChanges'),
       ]),
     ]),
   };
@@ -208,17 +208,12 @@ SpecDocument candidatesSyncBlueprint() {
     });
     assert(d.listItemCount('SBP/STAGE-STAG-LST') == n);
   }
-  void feature(
-    String name,
-    String? stage, {
-    String? description,
-    String? deps,
-  }) => _item(d, 'SBP/FPE-ITEM-LST', {
-    'content': {'name': name},
-    if (description != null) 'FEID': {'featureDescription': description},
-    if (stage != null) 'FESTAS': {'targetStage': stage},
-    if (deps != null) 'FEDEIN': {'dependencyChanges': deps},
-  });
+  void feature(String name, String? stage, {String? description}) =>
+      _item(d, 'SBP/FPE-ITEM-LST', {
+        'content': {'name': name},
+        if (description != null) 'FEID': {'featureDescription': description},
+        if (stage != null) 'FESTAS': {'targetStage': stage},
+      });
   feature(
     'Tenant export',
     'STAGE-STAG-1',
@@ -233,7 +228,6 @@ SpecDocument candidatesSyncBlueprint() {
     'Audit feed',
     'STAGE-STAG-2',
     description: 'The audit feed streams every change to the auditors.',
-    deps: '$_depPrm#DEP-1',
   );
   feature(
     'Bulk import',
@@ -254,15 +248,63 @@ SpecDocument candidatesSyncBlueprint() {
     },
   });
   _item(d, 'SBP/DFSCP-DEFE-LST', {
-    'content': {
-      'itemDescription': 'Offline mode',
-      'dependencyChanges': '$_depPrm#DEP-2',
-    },
+    'content': {'itemDescription': 'Offline mode'},
   });
   return d;
 }
 
+/// The dependency changes of the release in work: `DEP-1`, which the audit
+/// feed (`FPE-ITEM-3`) needs, filed as [generated]; `DEP-2`, which the
+/// deferred offline mode (`DFSCP-DEFE-2`) waits for, not filed yet; and, with
+/// [stage], `DEP-3`, which the stage Imports (`STAGE-STAG-3`) needs, filed as
+/// [_stageDepTodo].
+List<Map<String, Object?>> _depch({
+  List<String> generated = const [_depTodo],
+  bool stage = false,
+}) {
+  Map<String, Object?> entry(
+    String id,
+    String title,
+    Map<String, Object?> neededBy,
+    List<String> todos,
+  ) => {
+    'id': id,
+    'title': title,
+    'description': 'The interface $title serves.',
+    'status': todos.isEmpty ? 'not-started' : 'in-progress',
+    'item_types': ['dependency-change'],
+    'spec': {
+      'provider': 'PRV-PROV-1',
+      'form': 'candidate',
+      'interface': 'IIS/externalInterfaces/EIE-INTE-LST-4',
+      'neededBy': neededBy,
+      if (todos.isNotEmpty)
+        'generated': [
+          for (final t in todos) {'todo': t},
+        ],
+    },
+  };
+  return [
+    entry('DEP-1', 'Audit stream in tom_core_server', {
+      'features': ['FPE-ITEM-3'],
+    }, generated),
+    entry('DEP-2', 'Offline sync in tom_core_server', {
+      'deferred': ['DFSCP-DEFE-2'],
+    }, const []),
+    if (stage)
+      entry(
+        'DEP-3',
+        'Bulk user API in tom_core_server',
+        {
+          'stages': ['STAGE-STAG-3'],
+        },
+        const [_stageDepTodo],
+      ),
+  ];
+}
+
 SpecDocument _prm(
+  SpecModel model,
   String version,
   String status, {
   required bool delivered,
@@ -316,6 +358,7 @@ SpecDocument _prm(
         'content': {'feature': 'FPE-ITEM-3', 'status': 'Not in this release'},
       });
     }
+    d.setEmbedded('PRM/dependencyChanges/content', _depch(), model: model);
   }
   return d;
 }
@@ -334,15 +377,15 @@ Map<String, String> candidatesSyncCorpusFiles() {
       'D00SolutionBlueprint',
     ),
     candidatesSyncPrm100File: yaml(
-      _prm('1.0.0', 'released', delivered: true),
+      _prm(model, '1.0.0', 'released', delivered: true),
       'D14ProductReleaseManagement',
     ),
     candidatesSyncPrm110File: yaml(
-      _prm('1.1.0', 'inWork', delivered: false),
+      _prm(model, '1.1.0', 'inWork', delivered: false),
       'D14ProductReleaseManagement',
     ),
     candidatesSyncPrm110ScopeFile: yaml(
-      _prm('1.1.0', 'inWork', delivered: false, scope: true),
+      _prm(model, '1.1.0', 'inWork', delivered: false, scope: true),
       'D14ProductReleaseManagement',
     ),
   };
@@ -384,6 +427,22 @@ const _releases = [
   {
     'documents': [candidatesSyncPrm110File],
     'edits': <Object?>[],
+  },
+];
+
+/// The releases with the release in work's dependency changes replaced.
+List<Map<String, Object?>> _releasesWithDepch(List<Map<String, Object?>> v) => [
+  _releases.first,
+  {
+    'documents': [candidatesSyncPrm110File],
+    'edits': [
+      {
+        'op': 'embedded',
+        'document': candidatesSyncPrm110File.split('/').last,
+        'path': 'PRM/dependencyChanges/content',
+        'value': v,
+      },
+    ],
   },
 ];
 
@@ -508,12 +567,13 @@ List<Map<String, Object?>> candidatesSyncCaseInputs() {
   final releases = [
     SpecRelease.read(
       SpecDocumentSet.fromFragments(model, {
-        _prm100: _prm('1.0.0', 'released', delivered: true),
+        _prm100: _prm(model, '1.0.0', 'released', delivered: true),
       }),
     )!,
     SpecRelease.read(
       SpecDocumentSet.fromFragments(model, {
         'candidates_sync_110.prm.tomspecs.yaml': _prm(
+          model,
           '1.1.0',
           'inWork',
           delivered: false,
@@ -677,6 +737,9 @@ List<Map<String, Object?>> candidatesSyncCaseInputs() {
     // --- A blocking todo of another quest joins: the candidate names it.
     _case(
       'blocked-again',
+      releases: _releasesWithDepch(
+        _depch(generated: [_depTodo, 'tom_core/coredep_alma-audit-api']),
+      ),
       todos: [
         ...levelWith({
           f3: {'status': 'not-started'},
@@ -687,6 +750,41 @@ List<Map<String, Object?>> candidatesSyncCaseInputs() {
           'source': 'tomspecs:$_depPrm#DEP-1',
         },
       ],
+    ),
+
+    // --- An entry names a stage: every feature of the stage is blocked by
+    // its open todo.
+    _case(
+      'stage-blocked',
+      releases: _releasesWithDepch(_depch(stage: true)),
+      todos: [
+        ...level,
+        {
+          'ref': _stageDepTodo,
+          'status': 'in-progress',
+          'source': 'tomspecs:$_depPrm#DEP-3',
+        },
+      ],
+    ),
+
+    // --- A withdrawn release's entries block nothing.
+    _case(
+      'withdrawn-release',
+      releases: [
+        _releases.first,
+        {
+          'documents': [candidatesSyncPrm110File],
+          'edits': [
+            _form2(
+              'PRM/release/content',
+              'status',
+              'withdrawn',
+              document: candidatesSyncPrm110File.split('/').last,
+            ),
+          ],
+        },
+      ],
+      todos: level,
     ),
 
     // --- A release in work has features in its scope (its delivery record

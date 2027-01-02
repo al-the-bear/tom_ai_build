@@ -402,6 +402,10 @@ class SpecDependencyChange {
   /// and the phases by which.
   final List<String> neededByChangeItems, neededByFeatures, neededByStages;
 
+  /// `spec.neededBy.deferred` (dependency change 1.5): the Blueprint's
+  /// deferred scope items (`DFSCP-…`) that wait for the change.
+  final List<String> neededByDeferred;
+
   /// `spec.neededBy.byContract` and `byImplementation`.
   final String? byContract, byImplementation;
 
@@ -444,6 +448,7 @@ class SpecDependencyChange {
     this.neededByChangeItems = const [],
     this.neededByFeatures = const [],
     this.neededByStages = const [],
+    this.neededByDeferred = const [],
     this.byContract,
     this.byImplementation,
     this.neededByRelease,
@@ -496,6 +501,7 @@ class SpecDependencyChange {
       'changeItems': neededByChangeItems,
       'features': neededByFeatures,
       'stages': neededByStages,
+      'deferred': neededByDeferred,
       'byContract': byContract,
       'byImplementation': byImplementation,
       'release': neededByRelease,
@@ -1138,6 +1144,7 @@ class _Reader {
       neededByChangeItems: strs(neededBy['changeItems']),
       neededByFeatures: strs(neededBy['features']),
       neededByStages: strs(neededBy['stages']),
+      neededByDeferred: strs(neededBy['deferred']),
       byContract: str(neededBy['byContract']),
       byImplementation: str(neededBy['byImplementation']),
       neededByRelease: str(neededBy['release']),

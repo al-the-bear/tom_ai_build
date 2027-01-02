@@ -496,6 +496,6 @@ the cases naming it, the real model of `tom_som_dart_v0/meta/`.
 
 ## Status
 
-Version **1.31.1**, tracking the TomSpecs model version. Requires Node.js ≥ 18.
+Version **1.32.0**, tracking the TomSpecs model version. Requires Node.js ≥ 18.
 `testkit :test` runs its suites and the conformance runner against the shared
 corpus; the counts are in its output, not here.

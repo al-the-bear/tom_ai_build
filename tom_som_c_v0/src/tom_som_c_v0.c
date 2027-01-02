@@ -84334,13 +84334,6 @@ char *deferred_scope_item_entry_content_form_dependencies(const DeferredScopeIte
 void deferred_scope_item_entry_content_form_set_dependencies(DeferredScopeItemEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "dependencies", value);
 }
-char *deferred_scope_item_entry_content_form_dependency_changes(const DeferredScopeItemEntryContentForm *self) {
-  const char *v = spec_document_form_field(self->node.doc, self->node.path, "dependencyChanges");
-  return som_strdup(v != NULL ? v : "");
-}
-void deferred_scope_item_entry_content_form_set_dependency_changes(DeferredScopeItemEntryContentForm *self, const char *value) {
-  spec_document_set_form_field(self->node.doc, self->node.path, "dependencyChanges", value);
-}
 char *deferred_scope_item_entry_content_form_estimated_effort(const DeferredScopeItemEntryContentForm *self) {
   const char *v = spec_document_form_field(self->node.doc, self->node.path, "estimatedEffort");
   return som_strdup(v != NULL ? v : "");
@@ -97783,13 +97776,6 @@ char *feature_priority_entry_dependencies_form_external_dependencies(const Featu
 }
 void feature_priority_entry_dependencies_form_set_external_dependencies(FeaturePriorityEntryDependenciesForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "externalDependencies", value);
-}
-char *feature_priority_entry_dependencies_form_dependency_changes(const FeaturePriorityEntryDependenciesForm *self) {
-  const char *v = spec_document_form_field(self->node.doc, self->node.path, "dependencyChanges");
-  return som_strdup(v != NULL ? v : "");
-}
-void feature_priority_entry_dependencies_form_set_dependency_changes(FeaturePriorityEntryDependenciesForm *self, const char *value) {
-  spec_document_set_form_field(self->node.doc, self->node.path, "dependencyChanges", value);
 }
 char *feature_priority_entry_dependencies_form_dependency_critical_path(const FeaturePriorityEntryDependenciesForm *self) {
   const char *v = spec_document_form_field(self->node.doc, self->node.path, "dependencyCriticalPath");

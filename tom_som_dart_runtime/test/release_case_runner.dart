@@ -46,12 +46,13 @@ import 'dart:io';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
 /// The `$id` of the dependency changes' schema (bundled with the runtime):
-/// the model's, 1.4, which carries the planning state the dependency update
-/// writes and the later release that needs an entry (1.3) and the todo id
-/// pattern without a lookahead (1.4).
+/// the model's, 1.5, which carries the planning state the dependency update
+/// writes, the later release that needs an entry (1.3), the todo id pattern
+/// without a lookahead (1.4) and the deferred items that need an entry
+/// (1.5).
 const _depchSchema =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/'
-    'dependency-change/1.4/dependency-change.schema.json';
+    'dependency-change/1.5/dependency-change.schema.json';
 
 /// The corpus files of the documents, relative to the corpus folder.
 const releaseSbpFile = 'release/release.sbp.tomspecs.yaml';

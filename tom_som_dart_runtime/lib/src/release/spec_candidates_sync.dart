@@ -29,8 +29,13 @@
 ///   never touched.
 /// - **Removed or delivered:** the candidate is cancelled with a note, never
 ///   deleted.
-/// - **Blocked:** a feature's dependency changes (`<prm path>#DEP-<n>`)
-///   whose generated todos are still open name those todos in `blocked_by`.
+/// - **Blocked:** the dependency changes of the product's releases (the
+///   `PRM`s' `DEPCH` entries, a withdrawn release's left out) that name a
+///   feature in `neededBy.features`, its target stage in `neededBy.stages`
+///   or a deferred item in `neededBy.deferred` block its candidate: the
+///   entry's generated todos (`generated`) that are still open go into
+///   `blocked_by`; an entry that names it but has no generated todo yet is
+///   the finding `unfiledDependency`.
 library;
 
 import '../spec_document.dart';
@@ -155,8 +160,9 @@ String candidatesFileOf(String quest) => 'candidates.$quest.todo.yaml';
 /// - [quest]: the product's quest; every candidate is created there.
 /// - [blueprintSource]: the Blueprint as a candidate's `source` names it
 ///   (`tomspecs:<blueprintSource>#<feature id>`).
-/// - [releases]: the product's releases; only those with status `released`
-///   count, for the stages and features they delivered.
+/// - [releases]: the product's releases: those with status `released`
+///   count for the stages and features they delivered, those in work for
+///   their scope, and every one not withdrawn for its dependency changes.
 /// - [todos]: the snapshot of the quests' todos.
 SpecCandidatesSyncPlan planCandidatesSync(
   SpecDocument blueprint,
@@ -198,7 +204,17 @@ class _Wanted {
 
   /// The key of its group (`stage/<id>` or `deferred`).
   final String group;
-  final List<String> dependencies;
+
+  /// The dependency changes that need it, in the order found.
+  final List<_Need> dependencies;
+}
+
+/// A dependency change that needs a candidate: the entry as the findings
+/// name it (`<product>@<version>#DEP-<n>`) and the todos filed for it.
+class _Need {
+  _Need(this.label, this.todos);
+  final String label;
+  final List<String> todos;
 }
 
 class _Sync {
@@ -310,6 +326,41 @@ class _Sync {
       }
     }
 
+    // --- The dependency changes of the product's releases, by what they
+    // name in `neededBy`.
+    final needsFeature = <String, List<_Need>>{};
+    final needsStage = <String, List<_Need>>{};
+    final needsDeferred = <String, List<_Need>>{};
+    void needs(Map<String, List<_Need>> m, String id, _Need n) =>
+        m.putIfAbsent(id, () => []).add(n);
+    for (final r in releases) {
+      if (r.release.status == 'withdrawn' || r.release.product != product) {
+        continue;
+      }
+      for (final d in r.dependencyChanges) {
+        final n = _Need('${r.label}#${d.id}', [
+          for (final g in d.generated)
+            if (g.todo != null) g.todo!,
+        ]);
+        for (final f in d.neededByFeatures) {
+          needs(needsFeature, f, n);
+        }
+        for (final st in d.neededByStages) {
+          needs(needsStage, st, n);
+        }
+        for (final x in d.neededByDeferred) {
+          needs(needsDeferred, x, n);
+        }
+      }
+    }
+    List<_Need> merged(Iterable<_Need> a, Iterable<_Need> b) {
+      final out = <_Need>[];
+      for (final n in [...a, ...b]) {
+        if (!out.any((o) => o.label == n.label)) out.add(n);
+      }
+      return out;
+    }
+
     // --- The candidates the specification asks for, and why the others
     // are not.
     final wanted = <_Wanted>[];
@@ -354,7 +405,10 @@ class _Sync {
           title: doc.headline(f.path) ?? _field(f.path, 'name') ?? f.id,
           description: _field(f.path, 'featureDescription'),
           group: 'stage/$target',
-          dependencies: _list(_field(f.path, 'dependencyChanges')),
+          dependencies: merged(
+            needsFeature[f.id] ?? const [],
+            needsStage[target] ?? const [],
+          ),
         ),
       );
     }
@@ -388,11 +442,10 @@ class _Sync {
               if (deferredText != null) 'Deferred item ${d.id}: $deferredText',
             ].join('\n\n'),
             group: w.group,
-            dependencies: [
-              ...w.dependencies,
-              for (final x in _list(_field(d.path, 'dependencyChanges')))
-                if (!w.dependencies.contains(x)) x,
-            ],
+            dependencies: merged(
+              w.dependencies,
+              needsDeferred[d.id] ?? const [],
+            ),
           );
           notWanted[d.id] = 'it is the feature $linked, whose candidate it is';
           continue;
@@ -413,7 +466,7 @@ class _Sync {
               d.id,
           description: _deferredDescription(d.path, text),
           group: 'deferred',
-          dependencies: _list(_field(d.path, 'dependencyChanges')),
+          dependencies: needsDeferred[d.id] ?? const [],
         ),
       );
     }
@@ -716,26 +769,24 @@ class _Sync {
     return lines.isEmpty ? null : lines.join('\n\n');
   }
 
-  /// The open generated todos of the dependency changes [w] references, as
-  /// `blocked_by` names them; a reference no todo was filed for is a
-  /// finding.
+  /// The open generated todos of the dependency changes that need [w], as
+  /// `blocked_by` names them; an entry no todo was filed for yet is a
+  /// finding. A generated todo the snapshot does not hold blocks nothing
+  /// (the dependency check reports it).
   List<String> _blockers(_Wanted w) {
     final out = <String>{};
     for (final dep in w.dependencies) {
-      final src = 'tomspecs:$dep';
-      final filed = [
-        for (final t in todos)
-          if (!t.deleted && t.source == src) t,
-      ];
-      if (filed.isEmpty) {
+      if (dep.todos.isEmpty) {
         _finding(
           'unfiledDependency',
-          'the dependency change $dep has no generated todo yet',
+          'the dependency change ${dep.label} has no generated todo yet',
           item: w.id,
         );
         continue;
       }
-      for (final t in filed) {
+      for (final ref in dep.todos) {
+        final t = byRef[ref];
+        if (t == null || t.deleted) continue;
         if (kCandidateClosedStatuses.contains(t.status)) continue;
         out.add(_local(t.ref));
       }

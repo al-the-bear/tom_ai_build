@@ -35,6 +35,36 @@ document:
             STAGE-STAG-3
           status: |2-
             taken
+    DEPCH dependencyChanges:
+      content:
+        - id: DEP-1
+          title: Audit stream in tom_core_server
+          description: The interface Audit stream in tom_core_server serves.
+          status: in-progress
+          item_types:
+            - dependency-change
+          spec:
+            provider: PRV-PROV-1
+            form: candidate
+            interface: IIS/externalInterfaces/EIE-INTE-LST-4
+            neededBy:
+              features:
+                - FPE-ITEM-3
+            generated:
+              - todo: tom_uam/uamdep110_alma-audit-feed
+        - id: DEP-2
+          title: Offline sync in tom_core_server
+          description: The interface Offline sync in tom_core_server serves.
+          status: not-started
+          item_types:
+            - dependency-change
+          spec:
+            provider: PRV-PROV-1
+            form: candidate
+            interface: IIS/externalInterfaces/EIE-INTE-LST-4
+            neededBy:
+              deferred:
+                - DFSCP-DEFE-2
     DLR deliveryRecord:
       content:
         stagesDelivered: |2-

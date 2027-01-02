@@ -215,6 +215,9 @@ const List<String> kRequirementRegistries = ['FRE', 'TERQ', 'SECRQ', 'ORRQ'];
 /// The stage registry.
 const List<String> kStageRegistry = ['STAGE'];
 
+/// The deferred scope register of the Blueprint.
+const List<String> kDeferredRegistry = ['DFSCP'];
+
 /// The shared sections register.
 const List<String> kSharedSectionRegistry = ['SHSEC'];
 
@@ -655,6 +658,13 @@ class _Checks {
         d.neededByStages,
         kStageRegistry,
         'stage',
+      );
+      registry(
+        at,
+        'spec.neededBy.deferred',
+        d.neededByDeferred,
+        kDeferredRegistry,
+        'deferred item',
       );
       final own = '${rel.product}@${rel.version}#';
       for (final q in d.changeItems) {

@@ -35,9 +35,6 @@ document:
         FESTAS stageAssignment:
           targetStage: |2-
             STAGE-STAG-2
-        FEDEIN dependencies:
-          dependencyChanges: |2-
-            tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1
       FPE-ITEM-4:
         content:
           name: |2-
@@ -97,5 +94,3 @@ document:
         content:
           itemDescription: |2-
             Offline mode
-          dependencyChanges: |2-
-            tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2

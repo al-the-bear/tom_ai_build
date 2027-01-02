@@ -31113,9 +31113,8 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("feature", "String", "Feature (when the item is a feature of the register)", false, "The feature of the feature register this deferred item is, when it is one (FPE-ITEM-…); the candidates sync then files one candidate for both", 2, java.util.List.of(), java.util.List.of("FPE.@sectionId")),
             new SomFormFieldMeta("targetPhase", "String", "Target Phase (when this will be addressed)", false, "Which future phase will address this item", 3),
             new SomFormFieldMeta("deferralReason", "String", "Deferral Reason (why not in current scope)", false, "Why this item is not in the current scope", 4),
-            new SomFormFieldMeta("dependencies", "String", "Dependencies (what must be done before this can be addressed)", false, "What must be done before this can be addressed that is no dependency change of a release; those go in dependencyChanges", 5),
-            new SomFormFieldMeta("dependencyChanges", "String", "Dependency Changes", false, "The dependency changes of a release document this item waits for, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)", 6),
-            new SomFormFieldMeta("estimatedEffort", "String", "Estimated Effort (rough sizing for planning purposes)", false, "Rough sizing for planning purposes", 7)));
+            new SomFormFieldMeta("dependencies", "String", "Dependencies (what must be done before this can be addressed)", false, "What must be done before this can be addressed that is no dependency change of a release; those are entries of the release document's dependency changes naming this item in `neededBy.deferred`", 5),
+            new SomFormFieldMeta("estimatedEffort", "String", "Estimated Effort (rough sizing for planning purposes)", false, "Rough sizing for planning purposes", 6)));
         out.add(n);
       }
       return out;
@@ -31978,7 +31977,7 @@ public final class TomSomV0Meta {
         SomMetaNode n = new SomMetaNode("DependencyChanges", SomMetaKind.CONTENT, "String");
         n.memberName = "content";
         n.serializationOrder = 0;
-        n.contentType = new SomContentTypeMeta("Embedded", "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", "application/vnd.tom.tomspecs.dependency-changes+yaml", "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json", "list", "id");
+        n.contentType = new SomContentTypeMeta("Embedded", "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", "application/vnd.tom.tomspecs.dependency-changes+yaml", "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.5/dependency-change.schema.json", "list", "id");
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         out.add(n);
       }
@@ -43661,9 +43660,8 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("dependsOnFeatures", "String", "Depends on Features", false, "Derived from the feature dependency rows (FDE) whose source is this feature: the features it requires; edit the rows, not this field. Each names this feature back in its blocksFeatures.", 0, java.util.List.of(), java.util.List.of("FPE.@sectionId")),
             new SomFormFieldMeta("blocksFeatures", "String", "Blocks Features", false, "Derived from the feature dependency rows (FDE) whose target is this feature: the features blocked until it completes; edit the rows, not this field. Each names this feature back in its dependsOnFeatures.", 1, java.util.List.of(), java.util.List.of("FPE.@sectionId")),
-            new SomFormFieldMeta("externalDependencies", "String", "External Dependencies", false, "External systems, APIs, vendors, or approvals that are no dependency change of a release; those go in dependencyChanges", 2),
-            new SomFormFieldMeta("dependencyChanges", "String", "Dependency Changes", false, "The dependency changes of a release document this feature needs, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)", 3),
-            new SomFormFieldMeta("dependencyCriticalPath", "String", "On Dependency Critical Path", false, "Yes / No", 4)));
+            new SomFormFieldMeta("externalDependencies", "String", "External Dependencies", false, "External systems, APIs, vendors, or approvals that are no dependency change of a release; those are entries of the release document's dependency changes naming this feature in `neededBy.features`", 2),
+            new SomFormFieldMeta("dependencyCriticalPath", "String", "On Dependency Critical Path", false, "Yes / No", 3)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance covers scope prioritization and dependency management", "ISO 21502:2020 — the guidance on project management defines scope, dependency, and delivery-sequence management"), "connotation", "Captures which features a priority entry depends on or blocks, its external dependencies, and critical-path membership.")));
         out.add(n);
       }

@@ -421,6 +421,6 @@ let round = round_end(&model, &prm, round_start, now, &options)?;
 
 ## Status
 
-Version **1.31.1**, tracking the TomSpecs model version.
+Version **1.32.0**, tracking the TomSpecs model version.
 `testkit :test` runs its suites and the conformance runner against the shared
 corpus; the counts are in its output, not here.

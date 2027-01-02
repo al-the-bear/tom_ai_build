@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.32.0
+
+- The Blueprint names no dependency changes: the fields `dependencyChanges`
+  of a feature's dependencies (`FEDEIN`) and of a deferred scope item
+  (`DFSCP`) are removed. The release document's dependency changes are the
+  one place: an entry names what needs it in `neededBy` — `features`,
+  `stages` and, new, `deferred` (`DFSCP-…`). The release document's
+  dependency changes (`DEPCH`) name the dependency-change schema 1.5, which
+  adds `neededBy.deferred`; the schema source
+  `schemas/dependency-change/1.5/`. The hints of `externalDependencies` and
+  of a deferred item's `dependencies` point at the release document's
+  entries (tom_specs rcyfin1).
+- `deliveryStatus` and `changeHistory` stay deprecated until the next model
+  major (`doc/tom_specs_model_rules.md` §2.7).
+
 ## 1.31.1
 
 - The release document's dependency changes (`DEPCH`) name the

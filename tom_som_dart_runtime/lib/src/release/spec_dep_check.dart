@@ -646,14 +646,18 @@ class _DepCheck {
         features.contains(f) || (bpIds?['FPE']?.contains(f) ?? false);
     bool stageNeeds(String s) =>
         bpIds == null || (bpIds['STAGE']?.contains(s) ?? false);
+    bool deferredNeeds(String x) =>
+        bpIds == null || (bpIds['DFSCP']?.contains(x) ?? false);
     final needed =
         d.neededByChangeItems.any(itemNeeds) ||
         d.neededByFeatures.any(featureNeeds) ||
-        d.neededByStages.any(stageNeeds);
+        d.neededByStages.any(stageNeeds) ||
+        d.neededByDeferred.any(deferredNeeds);
     if (!needed) {
       add(
         SpecDepCheckCode.depUnneeded,
-        'no change item, feature or stage needs the dependency change any more',
+        'no change item, feature, stage or deferred item needs the dependency '
+        'change any more',
         entry: d.id,
       );
     }

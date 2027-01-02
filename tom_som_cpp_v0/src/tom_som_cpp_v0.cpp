@@ -47328,12 +47328,6 @@ std::string DeferredScopeItemEntryContentForm::dependencies() const {
 void DeferredScopeItemEntryContentForm::setDependencies(const std::string& value) {
   doc().setFormField(path(), "dependencies", value);
 }
-std::string DeferredScopeItemEntryContentForm::dependencyChanges() const {
-  return doc().formField(path(), "dependencyChanges");
-}
-void DeferredScopeItemEntryContentForm::setDependencyChanges(const std::string& value) {
-  doc().setFormField(path(), "dependencyChanges", value);
-}
 std::string DeferredScopeItemEntryContentForm::estimatedEffort() const {
   return doc().formField(path(), "estimatedEffort");
 }
@@ -58030,12 +58024,6 @@ std::string FeaturePriorityEntryDependenciesForm::externalDependencies() const {
 }
 void FeaturePriorityEntryDependenciesForm::setExternalDependencies(const std::string& value) {
   doc().setFormField(path(), "externalDependencies", value);
-}
-std::string FeaturePriorityEntryDependenciesForm::dependencyChanges() const {
-  return doc().formField(path(), "dependencyChanges");
-}
-void FeaturePriorityEntryDependenciesForm::setDependencyChanges(const std::string& value) {
-  doc().setFormField(path(), "dependencyChanges", value);
 }
 std::string FeaturePriorityEntryDependenciesForm::dependencyCriticalPath() const {
   return doc().formField(path(), "dependencyCriticalPath");

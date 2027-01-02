@@ -72,6 +72,12 @@ const _depch14Id =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json';
 const _todo14 =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.4/todo.schema.json';
+
+/// The bundled `$id` of the dependency changes 1.5: `spec.neededBy.deferred`,
+/// the Blueprint's deferred scope items that wait for an entry (tom_specs
+/// rcyfin1).
+const _depch15Id =
+    'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.5/dependency-change.schema.json';
 const _todo10 =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json';
 const _todo11 =
@@ -118,6 +124,12 @@ const Map<String, Map<String, Object?>> _contents = {
   'depch14': {
     'mediaType': 'application/vnd.tom.tomspecs.dependency-changes+yaml',
     'schema': _depch14Id,
+    'shape': 'list',
+    'itemKey': 'id',
+  },
+  'depch15': {
+    'mediaType': 'application/vnd.tom.tomspecs.dependency-changes+yaml',
+    'schema': _depch15Id,
     'shape': 'list',
     'itemKey': 'id',
   },
@@ -578,6 +590,23 @@ todos:
     status: completed
 ''';
 
+/// A dependency change of dependency-change 1.5 a deferred scope item of
+/// the Blueprint waits for: `spec.neededBy.deferred`.
+const _depchDeferred = '''
+- id: DEP-3
+  title: Offline sync in tom_core_server
+  status: not-started
+  item_types:
+    - dependency-change
+  spec:
+    provider: PRV-PROV-1
+    form: candidate
+    interface: IIS/externalInterfaces/EIE-INTE-LST-5
+    neededBy:
+      deferred:
+        - DFSCP-DEFE-2
+      byContract: phase4''';
+
 const _depchNextRelease = '''
 - id: DEP-2
   title: Audit stream in tom_core_server
@@ -844,6 +873,21 @@ List<Map<String, Object?>> embeddedCaseInputs() {
       'content': _contents['depch14'],
       'sectionId': 'DEPCH',
       'text': _depchNextRelease,
+    }),
+    c('check-valid-depch15-needed-by-deferred', 'check', {
+      'content': _contents['depch15'],
+      'sectionId': 'DEPCH',
+      'text': _depchDeferred,
+    }),
+    c('check-depch15-needed-by-deferred-invalid', 'check', {
+      'content': _contents['depch15'],
+      'sectionId': 'DEPCH',
+      'text': _depchDeferred.replaceAll('- DFSCP-DEFE-2', '- FPE-ITEM-2'),
+    }),
+    c('check-depch14-has-no-needed-by-deferred', 'check', {
+      'content': _contents['depch14'],
+      'sectionId': 'DEPCH',
+      'text': _depchDeferred,
     }),
     c('check-todo14-ids', 'check', {
       'content': _contents['todos14'],
@@ -1192,6 +1236,7 @@ ${_depchCanonical.split('\n').map((l) => l.isEmpty ? '' : '        $l').join('\n
     c('resolve-bundled-todo-1.1', 'resolve', {'schema': _todo11}),
     c('resolve-bundled-todo-1.4', 'resolve', {'schema': _todo14}),
     c('resolve-bundled-depch-1.4', 'resolve', {'schema': _depch14Id}),
+    c('resolve-bundled-depch-1.5', 'resolve', {'schema': _depch15Id}),
     c('resolve-todo-2.0-not-found', 'resolve', {'schema': _todo20}),
     c('resolve-override', 'resolve', {'schema': _settingsId}),
     c('resolve-override-wins', 'resolve', {

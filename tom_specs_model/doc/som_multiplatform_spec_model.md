@@ -4312,7 +4312,7 @@ One DocSpecs schema per document root, generated from the §7 tree:
      format: yaml
      content:
        media-type: application/vnd.tom.tomspecs.dependency-changes+yaml
-       schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json
+       schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.5/dependency-change.schema.json
        shape: list
        item-key: id
    ```

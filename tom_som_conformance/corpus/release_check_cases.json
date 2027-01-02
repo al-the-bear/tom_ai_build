@@ -441,6 +441,7 @@
                 "stages": [
                   "STAGE-STAG-2"
                 ],
+                "deferred": [],
                 "byContract": "phase4",
                 "byImplementation": null,
                 "release": null
@@ -805,6 +806,7 @@
                 "stages": [
                   "STAGE-STAG-2"
                 ],
+                "deferred": [],
                 "byContract": "phase4",
                 "byImplementation": null,
                 "release": null

@@ -73,7 +73,7 @@ COUNT	1
 CASE	27	neededBy-release-later-not-unneeded
 COUNT	0
 CASE	28	depUnneeded
-F	depUnneeded	DEP-1	-	-	-	no change item, feature or stage needs the dependency change any more
+F	depUnneeded	DEP-1	-	-	-	no change item, feature, stage or deferred item needs the dependency change any more
 COUNT	1
 CASE	29	depUnneeded-a-stage-needs-it
 COUNT	0

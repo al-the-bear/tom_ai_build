@@ -1378,16 +1378,9 @@ class DeferredScopeItemEntry extends DocSpecsSection {
       'Dependencies (what must be done before this can be addressed)',
       hint:
           'What must be done before this can be addressed that is no '
-          'dependency change of a release; those go in dependencyChanges',
-    ),
-    Field(
-      'dependencyChanges',
-      String,
-      'Dependency Changes',
-      hint:
-          'The dependency changes of a release document this item waits '
-          'for, comma-separated, each `<prm path>#DEP-<n>` (the release '
-          'document\'s path and the entry\'s key in its dependency changes)',
+          'dependency change of a release; those are entries of the release '
+          'document\'s dependency changes naming this item in '
+          '`neededBy.deferred`',
     ),
     Field(
       'estimatedEffort',

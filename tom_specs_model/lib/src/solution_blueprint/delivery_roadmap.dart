@@ -3986,16 +3986,9 @@ class FeaturePriorityEntry extends DocSpecsSection {
       'External Dependencies',
       hint:
           'External systems, APIs, vendors, or approvals that are no '
-          'dependency change of a release; those go in dependencyChanges',
-    ),
-    Field(
-      'dependencyChanges',
-      String,
-      'Dependency Changes',
-      hint:
-          'The dependency changes of a release document this feature needs, '
-          'comma-separated, each `<prm path>#DEP-<n>` (the release '
-          'document\'s path and the entry\'s key in its dependency changes)',
+          'dependency change of a release; those are entries of the release '
+          'document\'s dependency changes naming this feature in '
+          '`neededBy.features`',
     ),
     Field(
       'dependencyCriticalPath',

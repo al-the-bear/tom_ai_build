@@ -4093,7 +4093,7 @@
           {
             "code": "depUnneeded",
             "entry": "DEP-1",
-            "detail": "no change item, feature or stage needs the dependency change any more"
+            "detail": "no change item, feature, stage or deferred item needs the dependency change any more"
           }
         ]
       }

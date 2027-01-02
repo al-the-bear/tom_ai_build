@@ -1,7 +1,8 @@
 /// `tomspecs :spec-candidates-sync` end to end over a fixture workspace on
 /// the real model: a Blueprint with two stages (the first delivered by the
-/// released 1.0.0), features in both (one blocked by a dependency change's
-/// generated todo) and a deferred feature; the first plan, its schema, the
+/// released 1.0.0), features in both (one blocked by the generated todo of
+/// a dependency change of 1.1.0, in work, that names it) and a deferred
+/// feature; the first plan, its schema, the
 /// plan applied as the extension applies it and a second run planning
 /// nothing; a changed and a removed feature, a taken candidate left alone;
 /// and the refusals. Every rule of the sync, each with its case, is the
@@ -35,7 +36,7 @@ SomMetaTree _tree(String root) =>
     buildSomMetaTree(somSpecModel, rootType: root);
 
 /// The Blueprint: stage 1 (delivered by 1.0.0) with `Tenant export`, stage 2
-/// with `Invoice export` and `Audit feed` (blocked by DEP-1), a deferred
+/// with `Invoice export` and `Audit feed` (1.1.0's DEP-1 needs it), a deferred
 /// `Mobile app`. [invoice] is the invoice export's description; [audit]
 /// false leaves the audit feed out.
 String _blueprint({
@@ -49,26 +50,19 @@ String _blueprint({
       ..setHeadline(s, name)
       ..setFormField('$s/content', 'stageNumber', '$n');
   }
-  void feature(int n, String name, String stage, String text, {String? dep}) {
+  void feature(int n, String name, String stage, String text) {
     final f = d.addListItem(_features, sectionId: 'FPE-ITEM-$n');
     d
       ..setHeadline(f, name)
       ..setFormField('$f/content', 'priorityRank', '$n')
       ..setFormField('$f/FEID', 'featureDescription', text)
       ..setFormField('$f/FESTAS', 'targetStage', stage);
-    if (dep != null) d.setFormField('$f/FEDEIN', 'dependencyChanges', dep);
   }
 
   feature(1, 'Tenant export', 'STAGE-STAG-1', 'A tenant export.');
   feature(2, 'Invoice export', 'STAGE-STAG-2', invoice);
   if (audit) {
-    feature(
-      3,
-      'Audit feed',
-      'STAGE-STAG-2',
-      'The audit feed.',
-      dep: '$_depPrm#DEP-1',
-    );
+    feature(3, 'Audit feed', 'STAGE-STAG-2', 'The audit feed.');
   }
   final x = d.addListItem(_deferred, sectionId: 'DFSCP-DEFE-1');
   d.setFormField('$x/content', 'itemDescription', 'Mobile app');
@@ -93,6 +87,41 @@ String _prm100() {
       'stagesDelivered',
       'STAGE-STAG-1',
     );
+  return SpecDocumentYaml.encode(document: d, tree: tree);
+}
+
+/// 1.1.0, in work: its dependency change DEP-1, which the audit feed
+/// (`FPE-ITEM-3`) needs, filed as `tom_uam/uamdep110_audit`.
+String _prm110() {
+  final tree = _tree('D14ProductReleaseManagement');
+  final d = SpecDocumentYaml.decode(
+    File(_corpusPrm).readAsStringSync(),
+    tree,
+  ).document;
+  d
+    ..setFormField('PRM/release/content', 'version', '1.1.0')
+    ..setFormField('PRM/release/content', 'status', 'inWork')
+    ..removeValuesUnder('PRM/deliveryRecord')
+    ..setEmbedded('PRM/dependencyChanges/content', [
+      {
+        'id': 'DEP-1',
+        'title': 'Audit API in tom_core',
+        'description': 'The audit stream the audit feed reads.',
+        'status': 'in-progress',
+        'item_types': ['dependency-change'],
+        'spec': {
+          'provider': 'PRV-PROV-1',
+          'form': 'candidate',
+          'interface': 'IIS/externalInterfaces/EIE-INTE-LST-4',
+          'neededBy': {
+            'features': ['FPE-ITEM-3'],
+          },
+          'generated': [
+            {'todo': 'tom_uam/uamdep110_audit'},
+          ],
+        },
+      },
+    ], model: somSpecModel);
   return SpecDocumentYaml.encode(document: d, tree: tree);
 }
 
@@ -170,6 +199,7 @@ void main() {
     planOut = p.join(root.path, 'plan.json');
     write(_bpRel, _blueprint());
     write('tom_uam/releases/1.0.0/tom_uam.prm.tomspecs.yaml', _prm100());
+    write(_depPrm, _prm110());
     write(
       '_ai/quests/tom_uam/todos.tom_uam.todo.yaml',
       _todoFile([
@@ -200,6 +230,8 @@ void main() {
         'tom_uam',
         '--prm',
         prm,
+        '--prm',
+        p.join(root.path, _depPrm),
         ...extra,
       ],
       out: out,

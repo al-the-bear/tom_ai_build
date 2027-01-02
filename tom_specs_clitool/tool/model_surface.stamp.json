@@ -1,5 +1,5 @@
 {
-  "fingerprint": "680af434da11dba1e9f931265f6826cc2600aadbc787668063f70dcb5fcec67c",
+  "fingerprint": "9f74b78f616f38144d172ab721f9a82b6721b020575166d06ea087e5c12b4931",
   "fileCount": 47,
   "declarationCount": 1368,
   "packages": [
@@ -13,6 +13,6 @@
     "tom_som_rust_v0",
     "tom_som_typescript_v0"
   ],
-  "modelHash": "ddfc17c4032a54e07f255520bfb16478a307820e94b8fc6ce9bc6b24221ad8c0",
-  "modelVersion": "1.31.1"
+  "modelHash": "c372ba466eb85d3428e0955b00a6087b0264045100ac995773445116209ecc2f",
+  "modelVersion": "1.32.0"
 }

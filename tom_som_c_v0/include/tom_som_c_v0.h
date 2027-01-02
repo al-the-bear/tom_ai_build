@@ -1576,35 +1576,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.31"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.32"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.31"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.32"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.31"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.32"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.31"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.32"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.31"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.32"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.31"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.32"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.31"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.32"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.31"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.32"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.31"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.32"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.31"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.32"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.31"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.32"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.31"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.32"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.31"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.32"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.31"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.32"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.31"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.32"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -45166,8 +45166,6 @@ char *deferred_scope_item_entry_content_form_deferral_reason(const DeferredScope
 void deferred_scope_item_entry_content_form_set_deferral_reason(DeferredScopeItemEntryContentForm *self, const char *value);
 char *deferred_scope_item_entry_content_form_dependencies(const DeferredScopeItemEntryContentForm *self);
 void deferred_scope_item_entry_content_form_set_dependencies(DeferredScopeItemEntryContentForm *self, const char *value);
-char *deferred_scope_item_entry_content_form_dependency_changes(const DeferredScopeItemEntryContentForm *self);
-void deferred_scope_item_entry_content_form_set_dependency_changes(DeferredScopeItemEntryContentForm *self, const char *value);
 char *deferred_scope_item_entry_content_form_estimated_effort(const DeferredScopeItemEntryContentForm *self);
 void deferred_scope_item_entry_content_form_set_estimated_effort(DeferredScopeItemEntryContentForm *self, const char *value);
 
@@ -49985,8 +49983,6 @@ char *feature_priority_entry_dependencies_form_blocks_features(const FeaturePrio
 void feature_priority_entry_dependencies_form_set_blocks_features(FeaturePriorityEntryDependenciesForm *self, const char *value);
 char *feature_priority_entry_dependencies_form_external_dependencies(const FeaturePriorityEntryDependenciesForm *self);
 void feature_priority_entry_dependencies_form_set_external_dependencies(FeaturePriorityEntryDependenciesForm *self, const char *value);
-char *feature_priority_entry_dependencies_form_dependency_changes(const FeaturePriorityEntryDependenciesForm *self);
-void feature_priority_entry_dependencies_form_set_dependency_changes(FeaturePriorityEntryDependenciesForm *self, const char *value);
 char *feature_priority_entry_dependencies_form_dependency_critical_path(const FeaturePriorityEntryDependenciesForm *self);
 void feature_priority_entry_dependencies_form_set_dependency_critical_path(FeaturePriorityEntryDependenciesForm *self, const char *value);
 

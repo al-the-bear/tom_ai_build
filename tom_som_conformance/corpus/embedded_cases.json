@@ -591,6 +591,84 @@
       }
     },
     {
+      "name": "check-valid-depch15-needed-by-deferred",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.5/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-3\n  title: Offline sync in tom_core_server\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-5\n    neededBy:\n      deferred:\n        - DFSCP-DEFE-2\n      byContract: phase4",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0]: Property \"description\" is required."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-depch15-needed-by-deferred-invalid",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.5/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-3\n  title: Offline sync in tom_core_server\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-5\n    neededBy:\n      deferred:\n        - FPE-ITEM-2\n      byContract: phase4",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0]: Property \"description\" is required."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 12,
+            "message": "$[0].spec.neededBy.deferred[0]: Text must match the pattern \"^DFSCP-[A-Z0-9]+(-[A-Z0-9]+)*$\"."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-depch14-has-no-needed-by-deferred",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-3\n  title: Offline sync in tom_core_server\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-5\n    neededBy:\n      deferred:\n        - DFSCP-DEFE-2\n      byContract: phase4",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0]: Property \"description\" is required."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 11,
+            "message": "$[0].spec.neededBy: Additional property \"deferred\" is not allowed."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 11,
+            "message": "$[0].spec.neededBy: Additional property \"deferred\" is not allowed."
+          }
+        ]
+      }
+    },
+    {
       "name": "check-todo14-ids",
       "kind": "check",
       "content": {
@@ -2101,6 +2179,16 @@
         "found": true,
         "source": "bundled",
         "uri": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.4/dependency-change.schema.json"
+      }
+    },
+    {
+      "name": "resolve-bundled-depch-1.5",
+      "kind": "resolve",
+      "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.5/dependency-change.schema.json",
+      "expect": {
+        "found": true,
+        "source": "bundled",
+        "uri": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.5/dependency-change.schema.json"
       }
     },
     {
