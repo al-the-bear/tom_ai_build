@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The dependency double check, as the Dart and TypeScript runtimes have it,
+  in `tom_som_runtime.release.spec_dep_check`: `check_dependencies` over a
+  `SpecRelease` and a todo snapshot (`SpecDepTodo`, `SpecDepTodoProcess`;
+  options `other_releases`, `excused_entries`, `gate`, `prm_file`,
+  `integration_at`), answering a `SpecDepCheckResult` of
+  `SpecDepCheckFinding`s with a `SpecDepCheckCode`; `phase_after_gate`. The
+  runner `tests/dep_check_case_runner.py` replays `dep_check_cases.json`; its
+  log equals the Dart reference (tom_specs 14_rcy4).
 - The document-level release tools (`tom_specs_release_cycles.md`), as the
   Dart and TypeScript runtimes have them, in `tom_som_runtime.release`:
   `compare_spec_versions` and `spec_diff` (the semantic diff of two document

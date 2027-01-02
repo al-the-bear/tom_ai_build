@@ -535,7 +535,7 @@ from .release.spec_release_checks import (
 # semantic diff, the three-way merge, the round end and its reports, the
 # take-in and replay, the release folder, the impact set, the change set, the
 # cross-product sync check, the consolidation, the major baseline, the
-# release views and the defect criteria.
+# release views, the defect criteria and the dependency double check.
 from .release.spec_version_compare import (
     SpecCompareView,
     SpecVersionChangeKind,
@@ -750,6 +750,18 @@ from .release.spec_defect_tools import (
     K_CRITERION_LISTS,
     SpecCriterion,
     spec_criteria,
+)
+from .release.spec_dep_check import (
+    SpecDepCheckCode,
+    SpecDepTodoProcess,
+    SpecDepTodo,
+    SpecDepCheckFinding,
+    SpecDepCheckResult,
+    K_DEP_FRAGMENT_MEDIA_TYPE,
+    K_DEP_AGREED_FLOW_STATUSES,
+    K_OPEN_TODO_STATUSES,
+    phase_after_gate,
+    check_dependencies,
 )
 
 __all__ = [
@@ -1378,4 +1390,14 @@ __all__ = [
     "K_CRITERION_LISTS",
     "SpecCriterion",
     "spec_criteria",
+    "SpecDepCheckCode",
+    "SpecDepTodoProcess",
+    "SpecDepTodo",
+    "SpecDepCheckFinding",
+    "SpecDepCheckResult",
+    "K_DEP_FRAGMENT_MEDIA_TYPE",
+    "K_DEP_AGREED_FLOW_STATUSES",
+    "K_OPEN_TODO_STATUSES",
+    "phase_after_gate",
+    "check_dependencies",
 ]

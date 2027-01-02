@@ -155,7 +155,9 @@ two versions value by value), `merge_three_way` and `split_into_fragments`,
 `apply_change_set_ops`, `replay` and `owe_replay`, `sync_check`,
 `consolidate`, `major_baseline` and the clarification merge
 (`clarification_worklist`, `check_clarifications`), `release_view`,
-`release_notes`, `spec_trace` and `spec_criteria`. A refusal is an exception
+`release_notes`, `spec_trace`, `spec_criteria` and `check_dependencies` (the
+dependency double check of a release against a todo snapshot,
+`SpecDepTodo`; its findings carry a `SpecDepCheckCode`). A refusal is an exception
 carrying a `code` (`SpecDiffRefusal`, `SpecRoundEndRefusal`,
 `SpecTakeInRefusal`, ...); every result has a `to_json` form.
 

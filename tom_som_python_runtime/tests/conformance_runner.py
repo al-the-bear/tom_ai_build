@@ -52,7 +52,7 @@ golden byte-for-byte and matches every behavioural case:
     each writing ``golden/<area>/python.log`` byte-equal to ``dart.log``;
   * the document-level release tools (``tom_specs_release_cycles.md``), one
     runner each, ``tests/<table>_case_runner.py`` over
-    ``<table>_cases.json``: release_folder, round_end, section_history, diff, impact_set, release_report, change_set, three_way_merge, take_in, replay, sync_check, consolidate, major_baseline, clarification, release_views, defect_criteria —
+    ``<table>_cases.json``: release_folder, round_end, section_history, diff, impact_set, release_report, change_set, three_way_merge, take_in, replay, sync_check, consolidate, major_baseline, clarification, release_views, defect_criteria, dep_check —
     each log ``golden/<table>/python.log`` byte-equal to ``dart.log``.
 
 Run with: ``python3 tests/conformance_runner.py``. Exit code 0 == all green.
@@ -98,6 +98,7 @@ from major_baseline_case_runner import run_major_baseline_tier  # noqa: E402
 from clarification_case_runner import run_clarification_tier  # noqa: E402
 from release_views_case_runner import run_release_views_tier  # noqa: E402
 from defect_criteria_case_runner import run_defect_criteria_tier  # noqa: E402
+from dep_check_case_runner import run_dep_check_tier  # noqa: E402
 
 from tom_som_runtime import (  # noqa: E402
     SpecDocumentStrip,
@@ -1354,6 +1355,13 @@ def test_defect_criteria() -> None:
     ``expect`` and ``golden/defect_criteria/python.log`` byte-equal to ``dart.log``
     (``tests/defect_criteria_case_runner.py``)."""
     run_defect_criteria_tier(_check)
+
+
+def test_dep_check() -> None:
+    """The release-tools tier of the dependency double check (dep_check_cases.json): every case against its
+    ``expect``, every finding code covered, and ``golden/dep_check/python.log`` byte-equal to ``dart.log``
+    (``tests/dep_check_case_runner.py``)."""
+    run_dep_check_tier(_check)
 
 def test_notation() -> None:
     """The reading notation (``notation_cases.json``): each text value scanned
@@ -4546,6 +4554,7 @@ def main() -> int:
     test_clarification()
     test_release_views()
     test_defect_criteria()
+    test_dep_check()
 
     total = _passed + len(_failed)
     if _failed:
