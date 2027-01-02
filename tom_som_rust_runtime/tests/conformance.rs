@@ -107,6 +107,7 @@ use tom_som_rust_runtime::spec_document::{DocumentJson, SpecDocument, SpecListMo
 use tom_som_rust_runtime::spec_document_markdown::{SpecDocumentMarkdown, SpecMarkdownResult};
 use tom_som_rust_runtime::spec_document_yaml::{
     decode_yaml, encode_yaml, encode_yaml_with_review, rekey_review, stale_review_paths,
+    SpecYamlError,
 };
 use tom_som_rust_runtime::spec_editor::{SomValue, SpecEditor};
 use tom_som_rust_runtime::spec_meta::SomMetaTree;
@@ -139,7 +140,7 @@ use tom_som_rust_runtime::spec_validator::{
 use tom_som_rust_runtime::spec_value_markdown::{
     spec_normalize_url_value, spec_normalize_value_markdown, spec_url_autolink,
 };
-use tom_som_rust_runtime::yaml::{YamlMap, YamlValue};
+use tom_som_rust_runtime::yaml::{yaml_parse, YamlMap, YamlValue};
 use tom_som_rust_runtime::{
     merge_stripped_value, scan_notation, spec_default_units, spec_generation_units,
     spec_impact_document_files, spec_impact_level, spec_impact_walk, spec_impact_walk_markdown,
@@ -445,6 +446,7 @@ fn conformance() {
     test_assembly(&mut c);
     test_list_move(&mut c, &model);
     test_yaml_review(&mut c, &model, &tree);
+    test_yaml_reader(&mut c, &model);
     test_reflection(&mut c, &model);
     test_validation(&mut c, &model);
     test_annotations(&mut c, &model, &tree);
@@ -1214,6 +1216,61 @@ fn typed_review(v: &YamlValue) -> String {
 /// like the Dart reference's `_runYamlReviewCase`: `roundTrip` re-encodes the
 /// decoded document with its decoded stamp and review pass; `stale` removes the
 /// named list items, then asks which review entries no longer resolve.
+/// The YAML reader reads every line of a text or refuses it, never skipping a
+/// line it cannot place (yaml_reader_cases.json, tom_specs yamlstrict1). A
+/// `parse` case runs [`yaml_parse`], a `decode` case the document decoder with
+/// the tree of the case's `rootType`; a refusal must be the reader's
+/// [`tom_som_rust_runtime::yaml::YamlSyntaxError`] or the decoder's format
+/// error, never a value. The line a refusal names is pinned by the reader's
+/// own test (`src/yaml.rs`).
+fn test_yaml_reader(c: &mut Checker, model: &SpecModel) {
+    let table = read_json("yaml_reader_cases.json");
+    for kase in table.get("cases").and_then(|v| v.as_array()).unwrap_or(&[]) {
+        let tag = format!("yamlReader[{}]", kase.str_or("name"));
+        let text = kase.str_or("text");
+        let expect = kase.get("expect").expect("an expect");
+        // The value read as JSON, or `Err(true)` for an accepted refusal and
+        // `Err(false)` with its text for any other error.
+        let read: Result<Json, (bool, String)> = match kase.str_or("kind").as_str() {
+            "parse" => yaml_parse(&text)
+                .map(|v| yaml_to_json(&v))
+                .map_err(|e| (true, e.to_string())),
+            "decode" => {
+                let tree = build_som_meta_tree(model, &kase.str_or("rootType")).expect("meta tree");
+                match decode_yaml(&text, &tree) {
+                    Ok(_) => Ok(Json::Str("a decoded document".to_string())),
+                    Err(e @ (SpecYamlError::Syntax(_) | SpecYamlError::Format(_))) => {
+                        Err((true, e.to_string()))
+                    }
+                    Err(e) => Err((false, e.to_string())),
+                }
+            }
+            k => {
+                c.check(&tag, false, &format!("unknown kind {}", k));
+                continue;
+            }
+        };
+        if expect.bool_or("refused") {
+            let detail = match &read {
+                Ok(v) => format!("read {:?}", v),
+                Err((accepted, e)) if !accepted => format!("refused with another error: {}", e),
+                Err(_) => String::new(),
+            };
+            c.check(&tag, matches!(read, Err((true, _))), &detail);
+        } else {
+            let want = expect.get("value").expect("an expected value");
+            match read {
+                Ok(got) => c.check(
+                    &tag,
+                    json_eq(&got, want),
+                    &format!("got {:?} want {:?}", got, want),
+                ),
+                Err((_, e)) => c.check(&tag, false, &e),
+            }
+        }
+    }
+}
+
 fn test_yaml_review(c: &mut Checker, model: &SpecModel, tree: &SomMetaTree) {
     let table = read_json("yaml_review_cases.json");
     for kase in table.get("cases").and_then(|v| v.as_array()).unwrap_or(&[]) {

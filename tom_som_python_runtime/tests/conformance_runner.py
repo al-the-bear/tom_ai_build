@@ -186,6 +186,8 @@ from tom_som_runtime import (  # noqa: E402
     stale_review_paths,
     yaml_decode,
     yaml_encode,
+    read_yaml_text,
+    SpecYamlFormatException,
     K_SPEC_STANDARD_EMITTERS,
     spec_default_units,
     spec_generation_units,
@@ -522,6 +524,45 @@ def test_yaml_review(model: SpecModel, tree) -> None:
             _check(name, got == case["expect"], _byte_diff(name, got, case["expect"]))
         else:
             _check(name, got == case["expect"], _json_mismatch(got, case["expect"]))
+
+
+def test_yaml_reader(model: SpecModel) -> None:
+    """``yaml_reader_cases.json``: the YAML reader reads every line of a text
+    or refuses it (tom_specs yamlstrict1). ``parse`` runs the load the document
+    decoder uses (``read_yaml_text``, an empty text ``{}``); ``decode`` runs the
+    document decoder with the tree of the case's ``rootType``. A refusal must be
+    the reader's YAML error or the decoder's format error (the syntax error is
+    one), never a value; the line it names is pinned by
+    ``tests/yaml_reader_test.py``."""
+    trees: dict = {}
+    for case in _read_json("yaml_reader_cases.json")["cases"]:
+        name = f"yamlReader[{case['name']}]"
+        text = case["text"]
+        expect = case["expect"]
+
+        def read(case=case, text=text):
+            if case["kind"] == "parse":
+                return read_yaml_text(text)
+            if case["kind"] == "decode":
+                root = case["rootType"]
+                if root not in trees:
+                    trees[root] = build_som_meta_tree(model, root)
+                return yaml_decode(text, trees[root]).document.to_json()
+            raise ValueError(f"unknown kind {case['kind']}")
+
+        if expect.get("refused") is True:
+            try:
+                got = read()
+            except SpecYamlFormatException:
+                _check(name, True)
+            except Exception as e:  # noqa: BLE001 - another error fails the case
+                _check(name, False, f"refused with {type(e).__name__}: {e}")
+            else:
+                _check(name, False, f"read a value: {json.dumps(got)[:200]}")
+        else:
+            got = read()
+            _check(name, json.loads(json.dumps(got)) == expect["value"],
+                   _json_mismatch(got, expect["value"]))
 
 
 # The layout this runtime emits: `tables` (SOM §11.4, §11.5). Its export
@@ -4500,6 +4541,7 @@ def main() -> int:
     test_yaml_encode(tree)
     test_yaml_decode_round_trip(tree)
     test_yaml_review(model, tree)
+    test_yaml_reader(model)
     test_markdown_export(model)
     test_markdown_round_trip(model)
     test_markdown_lands_in_shared_memory(model)

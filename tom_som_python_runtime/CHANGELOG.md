@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- The document codec's YAML reading is `read_yaml_text` (exported): the load
+  `decode` uses (PyYAML, the YAML 1.2 core schema; an empty text reads as
+  `{}`). Text it cannot read — a line of a mapping without a key, text left
+  after the top-level node — raises `SpecYamlSyntaxError` (a
+  `SpecYamlFormatException`, exported) naming the 1-based line (PyYAML's
+  context mark when set, else its problem mark) as
+  `line <n> cannot be read: <why>: <text>`; `decode` raised PyYAML's own error
+  before, which named no line in the runtime's terms. No YAML reading path of
+  the runtime reads such text as a shorter document.
+  `tests/yaml_reader_test.py` pins YR-1..5 of the TypeScript runtime's
+  `tests/yaml_test.ts`; the conformance runner replays the new tier
+  `yaml_reader_cases.json` (tom_specs yamlstrict1).
 - The candidates sync (`plan_candidates_sync`) reads what blocks a
   candidate from the release documents' dependency changes, no longer from
   the Blueprint (model 1.32.0 removes its `dependencyChanges` fields): an

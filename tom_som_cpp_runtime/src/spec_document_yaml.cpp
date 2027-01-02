@@ -166,7 +166,12 @@ static std::optional<std::string> literalBlock(const std::string& value) {
 /* Reports whether re-parsing `_v: <block>` yields exactly `value`. */
 static bool roundTrips(const std::string& block, const std::string& value) {
   std::string probe = "_v: " + block + "\n";
-  YamlPtr parsed = yamlParse(probe);
+  YamlPtr parsed;
+  try {
+    parsed = yamlParse(probe);
+  } catch (const YamlSyntaxError&) {
+    return false;
+  }
   YamlRef v = yamlGet(parsed, "_v");
   const std::string* s = yamlAsStr(v);
   return s != nullptr && *s == value;
@@ -2183,7 +2188,13 @@ bool decodeYaml(const std::string& yamlText, const SomMetaTree& tree,
   }
   YamlPtr root;
   if (p < yamlText.size()) {
-    root = yamlParse(yamlText);
+    // A text the reader cannot read is refused, never read shorter.
+    try {
+      root = yamlParse(yamlText);
+    } catch (const YamlSyntaxError& e) {
+      setErr(err, e.what());
+      return false;
+    }
   }
   if (root == nullptr || root->type != YamlType::Map) {
     setErr(err,

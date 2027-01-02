@@ -45,7 +45,9 @@
  *     golden log `golden/embedded/c.log`);
  *   - the release PRM, its checks and line findings (`golden/release/`);
  *   - release change marks and the change writer (`golden/release_marks/`,
- *     `golden/change_write/`).
+ *     `golden/change_write/`);
+ *   - the YAML reader reads every line or refuses the text
+ *     (`yaml_reader_cases.json`).
  *
  * The corpus directory is argv[1], defaulting to
  * "../tom_som_conformance/corpus" relative to the runner's cwd. Exit 0 == all
@@ -7284,6 +7286,7 @@ static int conf_tier_wanted(const char *table) {
 #include "conformance_clarification.h"
 #include "conformance_defect_criteria.h"
 #include "conformance_release_views.h"
+#include "conformance_yaml_reader.h"
 #endif
 
 int main(int argc, char **argv) {
@@ -7442,6 +7445,10 @@ int main(int argc, char **argv) {
 #if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_D)
   if (conf_tier_wanted("defect_criteria"))
     test_defect_criteria(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_D)
+  if (conf_tier_wanted("yaml_reader"))
+    test_yaml_reader(&c, model);
 #endif
 
   int rc = checker_finish(&c);

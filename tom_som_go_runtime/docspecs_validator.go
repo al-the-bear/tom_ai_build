@@ -575,7 +575,11 @@ func (e *docspecsSchemaError) Error() string {
 // DocSpecsSchemaFromYamlText loads a schema from YAML text. Unknown keys warn;
 // a non-map root returns an error (the other ports' throw).
 func DocSpecsSchemaFromYamlText(text string) (*DocSpecsSchema, error) {
-	data, ok := YamlParse(text).(*YamlMap)
+	parsed, err := YamlParse(text)
+	if err != nil {
+		return nil, err
+	}
+	data, ok := parsed.(*YamlMap)
 	if !ok || data.Len() == 0 && strings.TrimSpace(text) != "" &&
 		!strings.Contains(text, ":") {
 		return nil, &docspecsSchemaError{}

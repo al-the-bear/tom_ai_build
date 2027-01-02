@@ -16,8 +16,53 @@
 //! parser. [`yaml_parse_typed`] additionally reads plain scalars by the YAML 1.2
 //! core schema (SOM §12.5: null, bool, int, float) — used for the uninterpreted
 //! `review:` pass.
+//!
+//! Every line of a text is read, or the text is refused with a
+//! [`YamlSyntaxError`] naming the line: a line of a mapping without a key, and
+//! text left after the top-level node (a dedent back past it). Skipping such a
+//! line would read a shorter document than the file holds.
+
+use std::fmt;
 
 use crate::json::Json;
+
+/// Text the reader cannot read: a line of a mapping without a key, or text
+/// left after the top-level node — the port of `YamlSyntaxError` of the
+/// TypeScript `yaml.ts`. [`fmt::Display`] reads `line <n> cannot be read:
+/// <why>: <the line's text>`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct YamlSyntaxError {
+    /// The message, naming the line, why it cannot be read and its text.
+    pub message: String,
+    /// The 1-based line the reader stopped at.
+    pub line: usize,
+}
+
+impl fmt::Display for YamlSyntaxError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.message)
+    }
+}
+
+impl std::error::Error for YamlSyntaxError {}
+
+/// The refusal of line `i` (0-based) of `lines`: the 1-based line, why, and
+/// the line's trimmed text (cut at 80 characters with `…`).
+fn yaml_unread_line(lines: &[String], i: usize, why: &str) -> YamlSyntaxError {
+    let text = lines[i].trim();
+    let shown = if text.chars().count() > 80 {
+        format!("{}…", text.chars().take(79).collect::<String>())
+    } else {
+        text.to_string()
+    };
+    YamlSyntaxError {
+        message: format!("line {} cannot be read: {}: {}", i + 1, why, shown),
+        line: i + 1,
+    }
+}
+
+/// The result of a read: the value, or the line the reader cannot read.
+pub type YamlResult = Result<YamlValue, YamlSyntaxError>;
 
 /// An insertion-ordered string-keyed mapping, the Rust mirror of the Go
 /// `YamlMap`: keys iterate in the order they first appeared in the source, and
@@ -223,15 +268,15 @@ impl YamlReader {
         None
     }
 
-    fn parse_node(&mut self, min_indent: usize) -> YamlValue {
+    fn parse_node(&mut self, min_indent: usize) -> YamlResult {
         let i = match self.next_significant(self.idx) {
             Some(i) => i,
-            None => return YamlValue::empty_map(),
+            None => return Ok(YamlValue::empty_map()),
         };
         let line = &self.lines[i];
         let indent = yaml_leading(line);
         if indent < min_indent {
-            return YamlValue::empty_map();
+            return Ok(YamlValue::empty_map());
         }
         let content = &line[indent..];
         if content == "-" || content.starts_with("- ") {
@@ -241,7 +286,7 @@ impl YamlReader {
         }
     }
 
-    fn parse_mapping(&mut self, indent: usize) -> YamlValue {
+    fn parse_mapping(&mut self, indent: usize) -> YamlResult {
         let mut m = YamlMap::new();
         while let Some(i) = self.next_significant(self.idx) {
             let line = self.lines[i].clone();
@@ -253,12 +298,20 @@ impl YamlReader {
             let content = &line[indent..];
             let colon = match yaml_find_colon(content) {
                 Some(c) => c,
-                None => continue, // not a mapping entry — tolerate and skip.
+                // A line of a mapping without a key: refused, never skipped —
+                // skipping it reads a shorter document than the file holds.
+                None => {
+                    return Err(yaml_unread_line(
+                        &self.lines,
+                        i,
+                        "a mapping entry needs a key",
+                    ))
+                }
             };
             let key = yaml_parse_scalar_key(content[..colon].trim());
             let rest = content[colon + 1..].trim().to_string();
             let value = if rest.is_empty() {
-                match self.parse_nested_after_key(indent) {
+                match self.parse_nested_after_key(indent)? {
                     // An empty value is null (YAML 1.2 core schema).
                     YamlValue::Map(m) if self.typed && m.is_empty() => YamlValue::Null,
                     v => v,
@@ -270,10 +323,10 @@ impl YamlReader {
             };
             m.insert(key, value);
         }
-        YamlValue::Map(m)
+        Ok(YamlValue::Map(m))
     }
 
-    fn parse_sequence(&mut self, indent: usize) -> YamlValue {
+    fn parse_sequence(&mut self, indent: usize) -> YamlResult {
         let mut list = Vec::new();
         while let Some(i) = self.next_significant(self.idx) {
             let line = self.lines[i].clone();
@@ -292,7 +345,7 @@ impl YamlReader {
                 content[2..].trim().to_string()
             };
             if item_text.is_empty() {
-                list.push(self.parse_nested_after_key(indent));
+                list.push(self.parse_nested_after_key(indent)?);
             } else if item_text.starts_with('|') || item_text.starts_with('>') {
                 list.push(self.block_value(&item_text, indent));
             } else {
@@ -306,23 +359,23 @@ impl YamlReader {
                 if is_map_entry {
                     self.idx = i;
                     self.lines[i] = format!("{}{}", " ".repeat(indent + 2), &line[indent + 2..]);
-                    list.push(self.parse_mapping(indent + 2));
+                    list.push(self.parse_mapping(indent + 2)?);
                 } else {
                     list.push(self.parse_flow_scalar(&item_text));
                 }
             }
         }
-        YamlValue::Seq(list)
+        Ok(YamlValue::Seq(list))
     }
 
-    fn parse_nested_after_key(&mut self, parent_indent: usize) -> YamlValue {
+    fn parse_nested_after_key(&mut self, parent_indent: usize) -> YamlResult {
         let i = match self.next_significant(self.idx) {
             Some(i) => i,
-            None => return YamlValue::empty_map(),
+            None => return Ok(YamlValue::empty_map()),
         };
         let child_indent = yaml_leading(&self.lines[i]);
         if child_indent <= parent_indent {
-            return YamlValue::empty_map();
+            return Ok(YamlValue::empty_map());
         }
         self.parse_node(child_indent)
     }
@@ -457,8 +510,9 @@ impl YamlReader {
     }
 }
 
-/// Parses `text` into the value model (a map or sequence).
-pub fn yaml_parse(text: &str) -> YamlValue {
+/// Parses `text` into the value model (a map or sequence); refused with a
+/// [`YamlSyntaxError`] when a line cannot be read.
+pub fn yaml_parse(text: &str) -> YamlResult {
     yaml_parse_with(text, false, false)
 }
 
@@ -467,7 +521,7 @@ pub fn yaml_parse(text: &str) -> YamlValue {
 /// instead of keeping them as strings — the reading the uninterpreted
 /// `review:` pass needs to keep its values' types (SOM §12.5). Quoted and
 /// block scalars stay strings.
-pub fn yaml_parse_typed(text: &str) -> YamlValue {
+pub fn yaml_parse_typed(text: &str) -> YamlResult {
     yaml_parse_with(text, false, true)
 }
 
@@ -608,11 +662,11 @@ fn yaml_from_json(j: &Json) -> YamlValue {
 /// The default mode decodes a quoted scalar and leaves a plain one as text, so
 /// `null` and `"null"` read the same; a reader that has to tell them apart —
 /// the CodeSpecs record reader — types the scalars itself from this form.
-pub fn yaml_parse_raw_scalars(text: &str) -> YamlValue {
+pub fn yaml_parse_raw_scalars(text: &str) -> YamlResult {
     yaml_parse_with(text, true, false)
 }
 
-fn yaml_parse_with(text: &str, raw: bool, typed: bool) -> YamlValue {
+fn yaml_parse_with(text: &str, raw: bool, typed: bool) -> YamlResult {
     let lines: Vec<String> = text.split('\n').map(|s| s.to_string()).collect();
     let mut y = YamlReader {
         lines,
@@ -621,15 +675,27 @@ fn yaml_parse_with(text: &str, raw: bool, typed: bool) -> YamlValue {
         typed,
     };
     if y.next_significant(0).is_none() {
-        return YamlValue::empty_map();
+        return Ok(YamlValue::empty_map());
     }
-    y.parse_node(0)
+    let value = y.parse_node(0)?;
+    // Every line is read, or the text is refused: a line the reader cannot
+    // place (a dedent back past the top-level node) would otherwise drop it and
+    // all after it without a word.
+    if let Some(left) = y.next_significant(y.idx) {
+        return Err(yaml_unread_line(
+            &y.lines,
+            left,
+            "it is not inside the document's top-level node",
+        ));
+    }
+    Ok(value)
 }
 
-/// Parses `text`, returning a map (empty when not a mapping).
-pub fn yaml_parse_map(text: &str) -> YamlValue {
-    match yaml_parse(text) {
-        v @ YamlValue::Map(_) => v,
-        _ => YamlValue::empty_map(),
+/// Parses `text`, returning a map (empty when not a mapping); refused like
+/// [`yaml_parse`].
+pub fn yaml_parse_map(text: &str) -> YamlResult {
+    match yaml_parse(text)? {
+        v @ YamlValue::Map(_) => Ok(v),
+        _ => Ok(YamlValue::empty_map()),
     }
 }

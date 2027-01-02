@@ -181,6 +181,39 @@ public:
   }
 };
 
+/* The refusal of line `i` (0-based) of `lines`: the 1-based line, why, and
+ * the line's trimmed text, cut at 80 characters with `…`. */
+YamlSyntaxError unreadLine(const std::vector<std::string>& lines, std::size_t i,
+                           const std::string& why) {
+  const std::string text = trimStr(lines[i]);
+  std::string shown;
+  // Cut at 80 characters (code points): 79 of them, then `…`.
+  std::size_t chars = 0;
+  for (std::size_t p = 0; p < text.size(); p++) {
+    if ((static_cast<unsigned char>(text[p]) & 0xC0) != 0x80) {
+      chars++;
+    }
+  }
+  if (chars > 80) {
+    std::size_t kept = 0, p = 0;
+    for (; p < text.size(); p++) {
+      if ((static_cast<unsigned char>(text[p]) & 0xC0) != 0x80) {
+        if (kept == 79) {
+          break;
+        }
+        kept++;
+      }
+    }
+    shown = text.substr(0, p) + "\xE2\x80\xA6";
+  } else {
+    shown = text;
+  }
+  const int line = static_cast<int>(i) + 1;
+  return YamlSyntaxError("line " + std::to_string(line) +
+                             " cannot be read: " + why + ": " + shown,
+                         line);
+}
+
 YamlPtr parseNode(YamlReader& r, std::size_t minIndent);
 YamlPtr parseMapping(YamlReader& r, std::size_t indent);
 YamlPtr parseSequence(YamlReader& r, std::size_t indent);
@@ -222,7 +255,10 @@ YamlPtr parseMapping(YamlReader& r, std::size_t indent) {
     std::string content = line.substr(indent);
     long colon = findColon(content);
     if (colon < 0) {
-      continue; // not a mapping entry — tolerate and skip.
+      // A line of a mapping without a key: refused, never skipped — skipping
+      // it reads a shorter document than the file holds.
+      throw unreadLine(r.lines, static_cast<std::size_t>(i),
+                       "a mapping entry needs a key");
     }
     std::string keyPart =
         trimStr(content.substr(0, static_cast<std::size_t>(colon)));
@@ -457,7 +493,16 @@ YamlPtr yamlParse(const std::string& text) {
   if (r.nextSignificant(0) < 0) {
     return yamlNewMap();
   }
-  return parseNode(r, 0);
+  YamlPtr value = parseNode(r, 0);
+  // Every line is read, or the text is refused: a line the reader cannot
+  // place (a dedent back past the top-level node) would otherwise drop it and
+  // all after it without a word.
+  const long left = r.nextSignificant(r.idx);
+  if (left >= 0) {
+    throw unreadLine(r.lines, static_cast<std::size_t>(left),
+                     "it is not inside the document's top-level node");
+  }
+  return value;
 }
 
 YamlPtr yamlParseMap(const std::string& text) {

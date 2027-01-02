@@ -1,0 +1,67 @@
+{
+  "description": "The YAML reader of every runtime reads every line of a text or refuses the text (tom_specs yamlstrict1, found by vscode_extension markedold1): a line of a mapping without a key, and text left after the top-level node (a dedent back past it), are refused as invalid YAML, never skipped: skipping them read a shorter document than the file holds, and a save then dropped the rest. A `parse` case runs the runtime's YAML reader on `text`; a `decode` case runs the document decoder (`*.tomspecs.yaml`, the runtime's tree of `model.meta.json`, root `rootType`; the document is `expected.tomspecs.yaml` with one unindented line inserted after a block scalar), which reads the text before it looks at the tree. `expect.refused: true`: the text is refused as invalid YAML (the runner accepts only the runtime's YAML syntax error or the document decoder's format error, never a value). The line a refusal names is pinned by each runtime's own test, not here: the hand-written readers and PyYAML name the line they cannot read, package:yaml (Dart) the line where its scanner notices the problem. `expect.value`: the value read, compared as JSON (every scalar a string, so no runtime's scalar typing enters).",
+  "cases": [
+    {
+      "name": "keyless-line",
+      "kind": "parse",
+      "text": "a: 1\nno key here\nb: 2\n",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "text-after-top-level-node",
+      "kind": "parse",
+      "text": "  a: 1\nb: 2\n",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "block-scalar-ended-by-unindented-line",
+      "kind": "parse",
+      "text": "a:\n  b:\n    source: |2-\n      first\n      BQ-421{++;\nDQ-219 (a) — x++}\n    rationale: |2-\n      r\n  c: |2-\n    Proposed\n",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "well-formed",
+      "kind": "parse",
+      "text": "# a comment\na:\n  b: |2-\n    one\n\n    two\n  # inside\n  c: plain\nlist:\n  - x: one\n    y: two\n  - z\nd: |2-\n  last\n",
+      "expect": {
+        "value": {
+          "a": {
+            "b": "one\n\ntwo",
+            "c": "plain"
+          },
+          "list": [
+            {
+              "x": "one",
+              "y": "two"
+            },
+            "z"
+          ],
+          "d": "last"
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "parse",
+      "text": "",
+      "expect": {
+        "value": {}
+      }
+    },
+    {
+      "name": "document-with-a-stray-line",
+      "kind": "decode",
+      "rootType": "Demo",
+      "text": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  DEMO Demo:\n    TTL title:\n      codeSpec: |2-\n        DemoTitle\nDQ-219 (a) — a line a script left unindented\n      units: |2-\n        demo_server\n      content: |2-\n        Hello\n    SUM summary:\n      headline: |2-\n        Executive Summary\n      content: |2-\n        Line one\n        Line two\n\n        Line four\n    PRI priority: high\n    CNT count: 3\n    DET details:\n      headline: |2-\n        Details & Contacts\n      content: |2-\n        Captured during the November review.\n        Owner: this line is prose, not the field.\n      owner: |2-\n        Bob\n      contact: |2-\n        bob@example.com\n        - on call: weekdays\n        - backup: alice@example.com\n      estimate: 8\n      weight: 2.5\n      active: true\n      priority: |2-\n        high\n      pattern: |2-\n        ^[a-z0-9](-?[a-z0-9]){1,62}$\n    items:\n      headline: |2-\n        Work Items\n      items-1:\n        label: |2-\n          First\n        STS status: open\n      items-2:\n        label: |2-\n          Second line A\n          with ```triple``` ticks\n        STS status: done\n    REF-LST refs:\n      REF-SPEC:\n        headline: |2-\n          Reference to the Spec\n        content: spec §1.2\n      REF-2: ADR7\n    CARD-LST cards:\n      CARD-ALPHA:\n        headline: |2-\n          Alpha Card\n        content:\n          note: |2-\n            first card\n      CARD-2:\n        content:\n          note: |2-\n            second card\n    META meta:\n      OWNR owner: |2-\n        alice\n      tags:\n        tags-1: |2-\n          on\n        tags-2: |2-\n          no\n        tags-3: |2-\n          1:30\n        tags-4: plain\n    CTRL control:\n      CTRL-SUM summary: |2-\n        Controlled summary\n      owner: |2-\n        ctrl-owner\n    NOTE notes:\n      units: |2-\n        demo_client,demo_server\n      NOTE-BDY body: |2-\n        Section-kind body\n      remarks:\n        content: |2-\n          Wrapper-section text\n    MIX mixed:\n      headline: |2-\n        Mixed\n        slots\n      content:\n        content: |2-\n          *Extrapolated.*\n        lead: |2-\n          Ada\n        risk: |2-\n          low\n      narrative: |2-\n        First narrative.\n\n        After a blank line.\n        Lead: label-shaped prose\n      tail: |2-\n        Tail text.\n      alt:\n        lead: |2-\n          Bob\n    DLV-LST deliverables:\n      DLV-1:\n        content:\n          unitId: |2-\n            demo_client\n          kind: |2-\n            client\n          component: |2-\n            ARCM-COMP-UI\n        DLR-LST routes:\n          DLR-1:\n            content:\n              area: |2-\n                CE-NV\n              mapping: |2-\n                dart-tom\n      DLV-2:\n        content:\n          unitId: |2-\n            demo_server\n          kind: |2-\n            server\n          deploymentTarget: |2-\n            DEPTAR-DEPL-API\n        DLR-LST routes:\n          DLR-1:\n            content:\n              area: |2-\n                CE-DB\n              mapping: |2-\n                dart-tom\n          DLR-2:\n            content:\n              area: |2-\n                CE-NV\n              mapping: |2-\n                dart-tom\n        DLE-LST emitters:\n          DLE-1:\n            content:\n              emitter: |2-\n                openapi\n",
+      "expect": {
+        "refused": true
+      }
+    }
+  ]
+}

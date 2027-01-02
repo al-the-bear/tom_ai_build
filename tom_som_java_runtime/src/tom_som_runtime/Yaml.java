@@ -20,6 +20,10 @@ import java.util.Map;
  * (a plain integer outside the {@code int} range stays its text) — or, in the
  * typed reading, the YAML 1.2 core-schema scalars of SOM §12.5 (see
  * {@link #parse(String, boolean)}).
+ *
+ * <p>Every line of a text is read, or the text is refused with a
+ * {@link YamlSyntaxException} naming the line: a line of a mapping without a
+ * key, and text left after the top-level node.
  */
 public final class Yaml {
   private final List<String> lines;
@@ -65,7 +69,25 @@ public final class Yaml {
     if (first == -1) {
       return new LinkedHashMap<String, Object>();
     }
-    return y.parseNode(0);
+    Object value = y.parseNode(0);
+    // Every line is read, or the text is refused: a line the reader cannot
+    // place (a dedent back past the top-level node) would otherwise drop it and
+    // all after it without a word.
+    int left = y.nextSignificant(y.idx);
+    if (left != -1) {
+      throw unreadLine(raw, left, "it is not inside the document's top-level node");
+    }
+    return value;
+  }
+
+  /** The refusal of line {@code i} (0-based) of {@code lines}: the 1-based line, why, and its text. */
+  private static YamlSyntaxException unreadLine(List<String> lines, int i, String why) {
+    String text = lines.get(i).trim();
+    if (text.length() > 80) {
+      text = text.substring(0, 79) + "\u2026";
+    }
+    return new YamlSyntaxException(
+        "line " + (i + 1) + " cannot be read: " + why + ": " + text, i + 1);
   }
 
   @SuppressWarnings("unchecked")
@@ -123,7 +145,9 @@ public final class Yaml {
       String content = line.substring(indent);
       int colon = findColon(content);
       if (colon < 0) {
-        continue; // not a mapping entry — tolerate and skip.
+        // A line of a mapping without a key: refused, never skipped — skipping
+        // it reads a shorter document than the file holds.
+        throw unreadLine(lines, i, "a mapping entry needs a key");
       }
       String key = parseScalarKey(content.substring(0, colon).trim());
       String rest = content.substring(colon + 1).trim();

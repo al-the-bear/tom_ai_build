@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -70,10 +71,30 @@ public:
   }
 };
 
-/* Parses `text` into the value model (a map or sequence). Owned result. */
+/* A text the reader cannot read: the reason and its 1-based line. The reader
+ * reads every line of a text or refuses it — a line of a mapping without a
+ * key, or a line left after the top-level node (a dedent back past it), is
+ * refused, never skipped: skipping it read a shorter document than the file
+ * holds, and a save dropped the rest. `what()` is the message,
+ * `line <n> cannot be read: <why>: <the line's text>`. */
+class YamlSyntaxError : public std::runtime_error {
+public:
+  YamlSyntaxError(const std::string& message, int line)
+      : std::runtime_error(message), line_(line) {}
+
+  /* The 1-based line the reader could not read. */
+  int line() const { return line_; }
+
+private:
+  int line_;
+};
+
+/* Parses `text` into the value model (a map or sequence). Owned result.
+ * Throws YamlSyntaxError for a line it cannot read. */
 YamlPtr yamlParse(const std::string& text);
 
-/* Parses `text`, returning a map (an empty map when not a mapping). */
+/* Parses `text`, returning a map (an empty map when not a mapping). Throws
+ * YamlSyntaxError as yamlParse does. */
 YamlPtr yamlParseMap(const std::string& text);
 
 /* Returns the value at `key` when `v` is a map, else null. */

@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- The YAML reader (`yaml`) reads every line of a text or refuses the text
+  (tom_specs yamlstrict1): a line of a mapping without a key, and text left
+  after the top-level node (a dedent back past it), are refused with the new
+  `YamlSyntaxError` (`line`, the 1-based line; `message`, `line <n> cannot be
+  read: <why>: <the line's text>`), never skipped — skipping them read a
+  shorter document than the file holds, and a save dropped the rest.
+  `yaml_parse`, `yaml_parse_typed`, `yaml_parse_raw_scalars` and
+  `yaml_parse_map` answer `Result<YamlValue, YamlSyntaxError>` (`YamlResult`);
+  the document decoder refuses such a text with the new
+  `SpecYamlError::Syntax`, the DocSpecs schema loader and the CodeSpecs record
+  readers with their own errors. `tests/yaml_reader.rs` pins the lines
+  (YR-1..5).
+- The conformance runner replays `yaml_reader_cases.json` (`parse` cases on
+  the reader, `decode` cases on the document decoder; a refusal must be the
+  reader's syntax error or the decoder's format error).
+
 - The candidates sync (`plan_candidates_sync`) reads what blocks a candidate
   from the release documents' dependency changes, no longer from the
   Blueprint (model 1.32.0 removes its `dependencyChanges` fields): an entry

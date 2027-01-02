@@ -794,7 +794,7 @@ impl DocSpecsSchema {
     /// Loads a schema from YAML text. Unknown keys warn; a non-map root
     /// returns an error (the other ports' throw).
     pub fn from_yaml_text(text: &str) -> Result<DocSpecsSchema, String> {
-        let parsed = yaml_parse(text);
+        let parsed = yaml_parse(text).map_err(|e| e.to_string())?;
         let data = match &parsed {
             YamlValue::Map(m) => m,
             _ => return Err("docspecs schema must be a YAML map".to_string()),

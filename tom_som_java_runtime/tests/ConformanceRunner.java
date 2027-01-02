@@ -78,6 +78,8 @@ import tom_som_runtime.SpecDocument;
 import tom_som_runtime.SpecDocumentAssembly;
 import tom_som_runtime.SpecDocumentMarkdown;
 import tom_som_runtime.SpecDocumentYaml;
+import tom_som_runtime.Yaml;
+import tom_som_runtime.YamlSyntaxException;
 import tom_som_runtime.SpecEditor;
 import tom_som_runtime.SpecField;
 import tom_som_runtime.SpecGenerationUnit;
@@ -94,6 +96,7 @@ import tom_som_runtime.SpecMarkdownRejection;
 import tom_som_runtime.SpecMarkdownResult;
 import tom_som_runtime.SpecMatchSpan;
 import tom_som_runtime.SpecModel;
+import tom_som_runtime.SpecYamlFormatException;
 import tom_som_runtime.SpecModelStampCheck;
 import tom_som_runtime.SpecNodeCreator;
 import tom_som_runtime.SpecNodeKind;
@@ -765,6 +768,54 @@ public final class ConformanceRunner {
         "yaml.decode.reencode",
         actual.equals(expected),
         byteDiff("yaml.decode.reencode", actual, expected));
+  }
+
+  /**
+   * {@code yaml_reader_cases.json}: the YAML reader reads every line of a text
+   * or refuses the text. A {@code parse} case runs {@link Yaml#parse} on
+   * {@code text}, a {@code decode} case {@link SpecDocumentYaml#decode} with the
+   * tree of {@code model.meta.json} at {@code rootType}; {@code expect.refused}
+   * accepts only a {@link YamlSyntaxException} or a {@link
+   * SpecYamlFormatException}, {@code expect.value} compares the value read as
+   * JSON (every scalar a string).
+   */
+  @SuppressWarnings("unchecked")
+  private static void testYamlReaderCases(SpecModel model) throws IOException {
+    Map<String, Object> table = readJsonObject("yaml_reader_cases.json");
+    for (Object caseObj : (List<Object>) table.get("cases")) {
+      Map<String, Object> c = (Map<String, Object>) caseObj;
+      String name = "yamlReader[" + c.get("name") + "]";
+      String kind = (String) c.get("kind");
+      String text = (String) c.get("text");
+      Map<String, Object> expect = (Map<String, Object>) c.get("expect");
+      Object value;
+      String refusal = null;
+      try {
+        if ("parse".equals(kind)) {
+          value = Yaml.parse(text);
+        } else if ("decode".equals(kind)) {
+          SomMetaTree tree = SomMetaBridge.buildSomMetaTree(model, (String) c.get("rootType"));
+          value = SpecDocumentYaml.decode(text, tree).document.toJson();
+        } else {
+          check(name, false, "unknown kind " + kind);
+          continue;
+        }
+      } catch (YamlSyntaxException | SpecYamlFormatException e) {
+        value = null;
+        refusal = e.getClass().getSimpleName() + ": " + e.getMessage();
+      } catch (RuntimeException e) {
+        check(name, false, "threw " + e);
+        continue;
+      }
+      if (Boolean.TRUE.equals(expect.get("refused"))) {
+        check(name, refusal != null, "read a value: " + Json.write(value));
+      } else if (refusal != null) {
+        check(name, false, refusal);
+      } else {
+        Object got = Json.parse(Json.write(value));
+        check(name, got.equals(expect.get("value")), jsonMismatch(got, expect.get("value")));
+      }
+    }
   }
 
   /**
@@ -5988,6 +6039,7 @@ public final class ConformanceRunner {
     testYamlEncode(tree);
     testYamlDecodeRoundTrip(tree);
     testYamlReviewCases(model, tree);
+    testYamlReaderCases(model);
     testMarkdownExport(model);
     testMarkdownRoundTrip(model);
     testMarkdownMemoryLanding(model);

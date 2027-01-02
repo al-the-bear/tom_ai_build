@@ -69,7 +69,7 @@ use crate::spec_reflection::{
     SpecReflection, SPEC_NODE_KIND_LIST_ITEM_COMPLEX, SPEC_NODE_KIND_LIST_ITEM_SCALAR,
 };
 use crate::spec_section_id::SpecSectionIdError;
-use crate::yaml::{yaml_parse, yaml_parse_typed, YamlMap, YamlValue};
+use crate::yaml::{yaml_parse, yaml_parse_typed, YamlMap, YamlSyntaxError, YamlValue};
 
 /// The on-disk format version (independent of the model-version stamp).
 /// Version 2 is the hierarchical tree format; version-1 flat files are rejected
@@ -103,6 +103,9 @@ pub enum SpecYamlError {
     Format(SpecYamlFormatException),
     /// A section-id error raised while materialising a decoded list item.
     SectionId(SpecSectionIdError),
+    /// A line the YAML reader cannot read (the text is refused, never read
+    /// as a shorter document).
+    Syntax(YamlSyntaxError),
 }
 
 impl fmt::Display for SpecYamlError {
@@ -110,6 +113,7 @@ impl fmt::Display for SpecYamlError {
         match self {
             SpecYamlError::Format(e) => write!(f, "{}", e),
             SpecYamlError::SectionId(e) => write!(f, "{}", e),
+            SpecYamlError::Syntax(e) => write!(f, "{}", e),
         }
     }
 }
@@ -281,7 +285,7 @@ fn literal_block(value: &str) -> Option<String> {
 /// emitter's correctness guard).
 fn round_trips(block: &str, value: &str) -> bool {
     let parsed = yaml_parse(&format!("_v: {}\n", block));
-    matches!(parsed.get("_v"), Some(YamlValue::Str(s)) if s == value)
+    matches!(parsed.as_ref().ok().and_then(|p| p.get("_v")), Some(YamlValue::Str(s)) if s == value)
 }
 
 /// Returns the scalar representation of `value`: a literal block at relative
@@ -1637,7 +1641,7 @@ pub fn decode_yaml_with_schemas(
     let root = if yaml_text.trim().is_empty() {
         None
     } else {
-        Some(yaml_parse(yaml_text))
+        Some(yaml_parse(yaml_text).map_err(SpecYamlError::Syntax)?)
     };
     let root_map = match root.as_ref().and_then(|r| r.as_map()) {
         Some(m) => m,
@@ -1684,10 +1688,15 @@ re-save the document in the hierarchical v2 format"
     // An absent key stays `None` so encode writes no pass; a present one —
     // `review: {}`, or a bare `review:` — is a pass, and is written back.
     let review = if root_map.has("review") {
-        Some(match yaml_parse_typed(yaml_text).get("review") {
-            Some(YamlValue::Map(m)) => m.clone(),
-            _ => YamlMap::new(),
-        })
+        Some(
+            match yaml_parse_typed(yaml_text)
+                .map_err(SpecYamlError::Syntax)?
+                .get("review")
+            {
+                Some(YamlValue::Map(m)) => m.clone(),
+                _ => YamlMap::new(),
+            },
+        )
     } else {
         None
     };

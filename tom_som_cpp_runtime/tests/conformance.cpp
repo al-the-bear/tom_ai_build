@@ -10,6 +10,8 @@
  *   - YAML encode == expected.tomspecs.yaml (byte-for-byte);
  *   - YAML decode -> memory -> encode is byte-stable + preserves the stamp;
  *   - the YAML `review:` pass (write-back round trip + stale review paths);
+ *   - the YAML reader reads every line or refuses the text
+ *     (yaml_reader_cases.json);
  *   - Markdown export == expected.tables.md (byte-for-byte);
  *   - Markdown parse -> memory -> export is clean + byte-stable;
  *   - the Markdown route lands the fixture in the same memory as the YAML
@@ -3812,6 +3814,92 @@ static std::string json_text_canon(const std::string& text) {
   return v == nullptr ? "(unparsable: " + err + ")" : json_canon(v);
 }
 
+/* yaml_reader_cases.json: the YAML reader reads every line of a text or
+ * refuses the text (tom_specs yamlstrict1). A `parse` case runs yamlParse on
+ * `text`, a `decode` case decodeYaml with the tree of the corpus model at
+ * `rootType`. `expect.refused`: the call fails with the reader's
+ * YamlSyntaxError or the decoder's format error (decodeYaml answering false),
+ * never a value; `expect.value`: the value read, compared as JSON with every
+ * scalar a string. The line a refusal names is pinned by the unit test
+ * (tests/yaml_reader_test.cpp), not here. */
+static std::string yaml_value_json(const som::YamlRef& v) {
+  if (v == nullptr) {
+    return "null";
+  }
+  if (v->type == som::YamlType::Map) {
+    std::string b = "{";
+    for (std::size_t i = 0; i < v->map.size(); i++) {
+      b += (i == 0 ? "" : ",") + som::jsonEncodeStr(v->map[i].first) + ":" +
+           yaml_value_json(v->map[i].second);
+    }
+    return b + "}";
+  }
+  if (v->type == som::YamlType::Seq) {
+    std::string b = "[";
+    for (std::size_t i = 0; i < v->seq.size(); i++) {
+      b += (i == 0 ? "" : ",") + yaml_value_json(v->seq[i]);
+    }
+    return b + "]";
+  }
+  return som::jsonEncodeStr(som::yamlScalarString(v));
+}
+
+static void test_yaml_reader(Checker& c, const som::SpecModel& model) {
+  som::JsonPtr table = read_json("yaml_reader_cases.json");
+  som::JsonRef cases = som::jsonGet(table, "cases");
+  std::size_t n = som::jsonArrayLen(cases);
+  c.check("yamlReader.cases", n > 0, "no cases in yaml_reader_cases.json");
+  for (std::size_t i = 0; i < n; i++) {
+    som::JsonRef kase = som::jsonArrayAt(cases, i);
+    const std::string name = "yamlReader[" + som::jsonStrOr(kase, "name") + "]";
+    const std::string kind = som::jsonStrOr(kase, "kind");
+    const std::string text = som::jsonStrOr(kase, "text");
+    som::JsonRef expect = som::jsonGet(kase, "expect");
+    const som::JsonRef refusedFlag = som::jsonGet(expect, "refused");
+    const bool refused = refusedFlag != nullptr &&
+                         refusedFlag->type == som::JsonType::Bool &&
+                         refusedFlag->boolean;
+    // The outcome: the value read as JSON, or `refused: <why>`, or
+    // `error: <what>` for anything else the call threw.
+    std::string got;
+    bool wasRefused = false;
+    try {
+      if (kind == "parse") {
+        got = json_text_canon(yaml_value_json(som::yamlParse(text)));
+      } else if (kind == "decode") {
+        std::string err;
+        auto tree = som::somBuildMetaTree(
+            model, som::jsonStrOr(kase, "rootType"), &err);
+        if (tree == nullptr) {
+          c.check(name, false, "meta tree: " + err);
+          continue;
+        }
+        som::SpecYamlContents contents;
+        if (som::decodeYaml(text, *tree, &contents, &err)) {
+          got = som::documentJsonToCanonicalJson(contents.document.toJson());
+        } else {
+          wasRefused = true;
+          got = "refused: " + err;
+        }
+      } else {
+        c.check(name, false, "unknown kind " + kind);
+        continue;
+      }
+    } catch (const som::YamlSyntaxError& e) {
+      wasRefused = true;
+      got = std::string("refused: ") + e.what();
+    } catch (const std::exception& e) {
+      got = std::string("error: ") + e.what();
+    }
+    if (refused) {
+      c.check(name, wasRefused, "not refused: " + got);
+    } else {
+      const std::string want = json_canon(som::jsonGet(expect, "value"));
+      c.check(name, !wasRefused && got == want, "got " + got + " want " + want);
+    }
+  }
+}
+
 static std::string doc_canonical(const som::SpecDocument& doc) {
   return som::documentJsonToCanonicalJson(doc.toJson());
 }
@@ -4841,6 +4929,7 @@ int main(int argc, char** argv) {
   test_yaml_encode(c, *tree);
   test_yaml_decode_round_trip(c, *tree);
   test_yaml_review(c, *model, *tree);
+  test_yaml_reader(c, *model);
   test_markdown_export(c, *model);
   test_markdown_round_trip(c, *model);
   test_markdown_memory_landing(c, *model);

@@ -172,6 +172,49 @@ class SpecYamlFormatException(Exception):
         return f"SpecYamlFormatException: {self.message}"
 
 
+class SpecYamlSyntaxError(SpecYamlFormatException):
+    """Text the YAML reader cannot read, naming its 1-based :attr:`line`
+    (``line <n> cannot be read: <why>: <text>``). A line of a mapping without
+    a key, or text left after the top-level node (a dedent back past it), is
+    refused so, never skipped: skipping it would read a shorter document than
+    the file holds, and a save would drop the rest (tom_specs yamlstrict1)."""
+
+    def __init__(self, line: Optional[int], why: str, text: str) -> None:
+        shown = text if len(text) <= 80 else text[:79] + "\u2026"
+        super().__init__(
+            f"line {line} cannot be read: {why}: {shown}"
+            if line is not None
+            else f"the text cannot be read: {why}"
+        )
+        #: The 1-based line the reader cannot read (``None`` when the YAML
+        #: error names none).
+        self.line = line
+        #: Why, as the YAML reader says it.
+        self.why = why
+
+
+def read_yaml_text(yaml_text: str) -> Any:
+    """Reads *yaml_text* as the document decoder does (PyYAML, the YAML 1.2
+    core schema of :func:`_core_loader`): an empty (or blank) text is ``{}``;
+    text PyYAML refuses raises :class:`SpecYamlSyntaxError` naming the line
+    (its ``context_mark`` when set — the line it started to read, e.g. the
+    line without a key —, else its ``problem_mark``)."""
+    if yaml_text.strip() == "":
+        return {}
+    y = _require_yaml()
+    try:
+        return y.load(yaml_text, Loader=_core_loader())
+    except y.MarkedYAMLError as e:
+        mark = e.context_mark if e.context_mark is not None else e.problem_mark
+        line = None if mark is None else mark.line + 1
+        why = " ".join(p for p in (e.context, e.problem) if p) or str(e)
+        lines = yaml_text.split("\n")
+        text = lines[line - 1] if line is not None and line <= len(lines) else ""
+        raise SpecYamlSyntaxError(line, why, text) from e
+    except y.YAMLError as e:
+        raise SpecYamlSyntaxError(None, str(e), "") from e
+
+
 class SpecYamlContents:
     """The decoded passes of a ``*.tomspecs.yaml`` file: the ``document:``
     pass as a populated :class:`SpecDocument`, the ``review:`` pass as a raw
@@ -1178,11 +1221,9 @@ def decode(
     # every other port reads it: PyYAML's 1.1 resolver would read a plain `no`
     # or `on` as a bool, `1:30` as a sexagesimal int and `1e+300` or `0o17` as
     # strings, so a document value would come back changed.
-    root = (
-        None
-        if yaml_text.strip() == ""
-        else _require_yaml().load(yaml_text, Loader=_core_loader())
-    )
+    # Text the reader cannot read is refused naming its line
+    # (SpecYamlSyntaxError), never read as a shorter document.
+    root = None if yaml_text.strip() == "" else read_yaml_text(yaml_text)
     if not isinstance(root, dict):
         raise SpecYamlFormatException(
             "not a *.tomspecs.yaml mapping (expected version/document keys)"

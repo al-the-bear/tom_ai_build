@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- The document codec's YAML reader (`yamlParse`) reads every line of a text
+  or refuses it: a line of a mapping without a key, and a line left after the
+  top-level node (a dedent back past it), throw the new `YamlSyntaxError`
+  (`line()`, the 1-based line; message `line <n> cannot be read: <why>:
+  <the line's text>`) instead of being skipped, which read a block scalar
+  ended by an unindented line as a shorter document and let a save drop the
+  rest. `decodeYaml` answers such a text as its format error,
+  `docspecsSchemaFromYamlText` as its error and the CodeSpecs record readers
+  as theirs. `tests/yaml_reader_test.cpp` pins the lines (YR-1 to YR-5); the
+  conformance runner replays `yaml_reader_cases.json` (tom_specs
+  yamlstrict1).
+
 - The candidates sync (`planCandidatesSync`) reads what blocks a candidate
   from the release documents' dependency changes, no longer from the
   Blueprint (model 1.32.0 removes its `dependencyChanges` fields): an entry

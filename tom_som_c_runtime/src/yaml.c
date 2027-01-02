@@ -362,7 +362,19 @@ static int line_is_blank_or_comment(const char *line) {
 typedef struct {
   SomStrList lines;
   size_t idx;
+  /* The first refusal (0-based line, owned why); once set, every loop stops
+   * and the parse returns NULL. */
+  long err_line;
+  const char *err_why;
 } YamlReader;
+
+/* Records the refusal of line `i` unless one is recorded already. */
+static void reader_refuse(YamlReader *r, long i, const char *why) {
+  if (r->err_why == NULL) {
+    r->err_line = i;
+    r->err_why = why;
+  }
+}
 
 static long next_significant(YamlReader *r, size_t from) {
   for (size_t i = from; i < r->lines.len; i++) {
@@ -414,7 +426,10 @@ static YamlValue *parse_mapping(YamlReader *r, size_t indent) {
     const char *content = line + indent;
     long colon = find_colon(content);
     if (colon < 0) {
-      continue; /* not a mapping entry — tolerate and skip. */
+      /* A line of a mapping without a key: refused, never skipped — skipping
+       * it reads a shorter document than the text holds (yamlstrict1). */
+      reader_refuse(r, i, "a mapping entry needs a key");
+      break;
     }
     char *key_part = trim_dup(content, (size_t)colon);
     char *key = parse_quoted(key_part, 1);
@@ -431,6 +446,9 @@ static YamlValue *parse_mapping(YamlReader *r, size_t indent) {
     map_set(m, key, value);
     free(key);
     free(rest);
+    if (r->err_why != NULL) {
+      break;
+    }
   }
   return m;
 }
@@ -475,6 +493,9 @@ static YamlValue *parse_sequence(YamlReader *r, size_t indent) {
       /* leave r->idx at this line so parse_mapping re-reads it */
       seq_push(list, parse_mapping(r, indent + 2));
       free(item_text);
+      if (r->err_why != NULL) {
+        break;
+      }
       continue;
     }
     r->idx = (size_t)i + 1;
@@ -486,6 +507,9 @@ static YamlValue *parse_sequence(YamlReader *r, size_t indent) {
       seq_push(list, parse_flow_scalar(item_text));
     }
     free(item_text);
+    if (r->err_why != NULL) {
+      break;
+    }
   }
   return list;
 }
@@ -671,22 +695,97 @@ static void split_lines(const char *text, SomStrList *out) {
   }
 }
 
-YamlValue *yaml_parse(const char *text) {
+void yaml_syntax_error_free(YamlSyntaxError *e) {
+  if (e == NULL) {
+    return;
+  }
+  free(e->message);
+  e->message = NULL;
+  e->line = 0;
+}
+
+/* The refusal message of line `i` (0-based) of `lines`: the 1-based line, why,
+ * and the line's trimmed text, cut at 80 characters (code points) with `…`.
+ * Owned. */
+static char *unread_line_message(const SomStrList *lines, long i,
+                                 const char *why) {
+  const char *l = lines->items[i];
+  char *text = trim_dup(l, strlen(l));
+  size_t chars = 0;
+  size_t cut = 0; /* byte offset after the 79th character */
+  for (size_t b = 0; text[b] != '\0'; b++) {
+    if (((unsigned char)text[b] & 0xC0) != 0x80) {
+      if (chars == 79) {
+        cut = b;
+      }
+      chars++;
+    }
+  }
+  if (chars > 80) {
+    text[cut] = '\0';
+  }
+  SomBuf out;
+  som_buf_init(&out);
+  char head[64];
+  snprintf(head, sizeof(head), "line %ld cannot be read: ", i + 1);
+  som_buf_puts(&out, head);
+  som_buf_puts(&out, why);
+  som_buf_puts(&out, ": ");
+  som_buf_puts(&out, text);
+  if (chars > 80) {
+    som_buf_puts(&out, "\xE2\x80\xA6"); /* … */
+  }
+  free(text);
+  return som_buf_take(&out);
+}
+
+YamlValue *yaml_parse_checked(const char *text, YamlSyntaxError *err) {
+  if (err != NULL) {
+    err->line = 0;
+    err->message = NULL;
+  }
   YamlReader r;
   split_lines(text, &r.lines);
   r.idx = 0;
+  r.err_line = -1;
+  r.err_why = NULL;
   YamlValue *result;
   if (next_significant(&r, 0) < 0) {
     result = yaml_new_map();
   } else {
     result = parse_node(&r, 0);
+    /* Every line is read, or the text is refused: a line the reader cannot
+     * place (a dedent back past the top-level node) would otherwise drop it
+     * and all after it without a word (yamlstrict1). */
+    if (r.err_why == NULL) {
+      long left = next_significant(&r, r.idx);
+      if (left >= 0) {
+        reader_refuse(&r, left,
+                      "it is not inside the document's top-level node");
+      }
+    }
+  }
+  if (r.err_why != NULL) {
+    if (err != NULL) {
+      err->line = (size_t)r.err_line + 1;
+      err->message = unread_line_message(&r.lines, r.err_line, r.err_why);
+    }
+    yaml_value_free(result);
+    result = NULL;
   }
   som_strlist_free(&r.lines);
   return result;
 }
 
+YamlValue *yaml_parse(const char *text) {
+  return yaml_parse_checked(text, NULL);
+}
+
 YamlValue *yaml_parse_map(const char *text) {
   YamlValue *v = yaml_parse(text);
+  if (v == NULL) {
+    return NULL;
+  }
   if (v->type == YAML_MAP) {
     return v;
   }

@@ -2223,6 +2223,32 @@ byte-identical: a header, `FORMAT 1`, then per case a `CASE` line, a
 `-`) and a `CLARIFICATIONS` line. Fields are separated by a tab, text escaped
 (`\\`, `\n`, `\r`, `\t`).
 
+[`corpus/yaml_reader_cases.json`](corpus/yaml_reader_cases.json) pins that
+every runtime's YAML reader reads every line of a text or refuses the text
+(tom_specs yamlstrict1): a line of a mapping without a key, and text left after
+the top-level node (a dedent back past it), are refused as invalid YAML, never
+skipped. Skipping them read a shorter document than the file held, and a save
+then dropped the rest. A `parse` case runs the runtime's YAML reader; a `decode`
+case runs the document decoder on `expected.tomspecs.yaml` with one unindented
+line inserted after a block scalar. The cases: the three refused texts (a
+keyless line, a text after the top-level node, a block scalar ended by an
+unindented line), a well-formed text and an empty one read to their values,
+and the document refused. The case pins only the refusal: the line a refusal
+names is pinned by each runtime's own test, because the readers differ there —
+the hand-written readers and PyYAML name the line they cannot read,
+`package:yaml` (Dart) the line where its scanner notices the problem. All nine
+runtimes replay it; the parity table of `tom_som_dart_runtime`'s `conformance:`
+section names all nine.
+
+<!-- markdownlint-capture -->
+<!-- markdownlint-disable MD013 -->
+
+| Inputs | `expect` |
+| --- | --- |
+| `kind` (`parse` or `decode`), `text`; `rootType` (decode) | `refused: true` (the runtime's YAML syntax error or the decoder's format error, never a value), or `value` (compared as JSON, every scalar a string) |
+
+<!-- markdownlint-restore -->
+
 ##### Proving a table is load-bearing: `testkit :parity`
 
 Nine green suites do not show that nine runners read a table, and check counts

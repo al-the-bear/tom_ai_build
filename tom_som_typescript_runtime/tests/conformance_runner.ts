@@ -250,6 +250,7 @@ import {
   deprecatedFieldFindings,
   preambleProseFindings,
   yamlDecode,
+  SpecYamlFormatException,
   yamlEncode,
   staleReviewPaths,
   validateSpecDocument,
@@ -301,6 +302,7 @@ import {
   renderSpecDocumentSet,
 } from '../src/index';
 import type { SpecNodeKindValue, SpecStateFilterValue } from '../src/index';
+import { YamlSyntaxError, parse as yamlParse } from '../src/yaml';
 import { runEmbeddedTier } from './embedded_case_runner';
 import { runReleaseTier } from './release_case_runner';
 import {
@@ -3202,6 +3204,50 @@ function testTypedValues(): void {
   }
 }
 
+// The YAML reader reads every line (`yaml_reader_cases.json`, tom_specs
+// yamlstrict1): a `parse` case runs the YAML reader on `text`, a `decode` case
+// the document decoder with the tree of `rootType`. A refusal must be the YAML
+// syntax error or the decoder's format error, never a value or another error.
+function testYamlReader(model: SpecModel): void {
+  const table = _readJson('yaml_reader_cases.json');
+  for (const c of table.cases) {
+    const name = `yamlReader[${c.name}]`;
+    const text = c.text as string;
+    const read = (): any => {
+      switch (c.kind) {
+        case 'parse':
+          return yamlParse(text);
+        case 'decode':
+          return yamlDecode(text, buildSomMetaTree(model, c.rootType as string)).document;
+        default:
+          throw new Error(`unknown kind ${c.kind}`);
+      }
+    };
+    if (c.expect.refused === true) {
+      let outcome: string;
+      try {
+        const v = read();
+        outcome = `read a value: ${JSON.stringify(v)}`;
+      } catch (e) {
+        outcome =
+          e instanceof YamlSyntaxError || e instanceof SpecYamlFormatException
+            ? 'refused'
+            : `threw ${e instanceof Error ? e.name : typeof e}: ${String(e)}`;
+      }
+      _check(name, outcome === 'refused', outcome);
+    } else {
+      let got: any;
+      try {
+        got = JSON.parse(JSON.stringify(read()));
+      } catch (e) {
+        _check(name, false, `threw ${String(e)}`);
+        continue;
+      }
+      _check(name, _deepEqual(got, c.expect.value), _jsonMismatch(got, c.expect.value));
+    }
+  }
+}
+
 function testNodeCreationCases(model: SpecModel): void {
   const cases = _readJson('node_creation_cases.json');
   const covered = new Set<string>();
@@ -4905,6 +4951,7 @@ export function main(): number {
   testNodeCreationScript(model);
   testGenerationUnits(model);
   testTypedValues();
+  testYamlReader(model);
   testImpactWalk();
   testLinkReaders();
   testLinkValidation();

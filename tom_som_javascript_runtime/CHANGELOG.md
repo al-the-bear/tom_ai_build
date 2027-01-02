@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- The YAML reader (`tom_som_runtime/yaml.js` `parse`) reads every line of a
+  text or refuses the text, as the TypeScript runtime's does (tom_specs
+  yamlstrict1): a line of a mapping without a key and a line left after the
+  top-level node (a dedent back past it) throw `YamlSyntaxError` naming the
+  1-based line, `line <n> cannot be read: <why>: <the line>`, instead of
+  being skipped, so a block scalar ended by an unindented line no longer
+  reads as a shorter document that a save would truncate.
+  `tests/yaml.test.js` pins the lines (YR-1 to YR-5); the conformance runner
+  replays `yaml_reader_cases.json` (`parse` cases on the reader, `decode`
+  cases on the document decoder).
+
 - The candidates sync (`planCandidatesSync`) reads what blocks a candidate
   from the release documents' dependency changes, no longer from the
   Blueprint (model 1.32.0 removes its `dependencyChanges` fields): an entry

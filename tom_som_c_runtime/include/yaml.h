@@ -73,10 +73,31 @@ struct YamlValue {
   } as;
 };
 
-/* Parses `text` into the value model (a map or sequence). Owned result. */
+/* The reader's refusal of a text: `line` is the 1-based line it cannot read,
+ * `message` (owned) reads `line <n> cannot be read: <why>: <the line's trimmed
+ * text, cut at 80 characters with …>`. */
+typedef struct {
+  size_t line;
+  char *message;
+} YamlSyntaxError;
+
+/* Frees the message of `e` (NULL-safe) and clears it. */
+void yaml_syntax_error_free(YamlSyntaxError *e);
+
+/* Parses `text` into the value model (a map or sequence; an empty map for a
+ * text without a significant line). Every line is read, or the text is
+ * refused: a line of a mapping without a key, and a line left after the
+ * top-level node (a dedent back past it), are never skipped — skipping them
+ * read a shorter document than the text holds. A refused text returns NULL
+ * and, when `err` is non-NULL, fills it (free it with
+ * `yaml_syntax_error_free`). Owned result. */
+YamlValue *yaml_parse_checked(const char *text, YamlSyntaxError *err);
+
+/* `yaml_parse_checked` without the error: NULL when the text is refused. */
 YamlValue *yaml_parse(const char *text);
 
-/* Parses `text`, returning a map (an empty map when not a mapping). */
+/* Parses `text`, returning a map (an empty map when not a mapping); NULL when
+ * the text is refused. */
 YamlValue *yaml_parse_map(const char *text);
 
 void yaml_value_free(YamlValue *v);

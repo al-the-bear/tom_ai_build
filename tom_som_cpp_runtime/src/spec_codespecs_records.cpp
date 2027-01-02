@@ -223,7 +223,12 @@ bool yamlTextIsEmpty(const std::string& text) {
 std::pair<YamlPtr, YamlRef> rootMapping(const std::string& text,
                                         const std::string& name,
                                         const std::string& key) {
-  YamlPtr doc = yamlParse(text);
+  YamlPtr doc;
+  try {
+    doc = yamlParse(text);
+  } catch (const YamlSyntaxError& e) {
+    fail(name + ": " + e.what());
+  }
   if (doc == nullptr || doc->type != YamlType::Map || yamlTextIsEmpty(text)) {
     fail(name + " does not hold a YAML mapping");
   }

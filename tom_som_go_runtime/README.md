@@ -127,7 +127,7 @@ tag / path-`replace` routes and how to pin.
 | `spec_major_baseline.go` | `MajorBaseline` — the history reset of a new major (the baseline entry `BaselineEntryID`, the dropped revision entries; `SpecMajorBaselineRefusalCode`, `SpecBaselineStatus`), `RevisionListPath`, `SpecItemIDOf`, `ReleaseMajorOf`; the clarification merge: `ClarificationWorklist`, `TestMappingsOfBacklinks`, `CheckClarifications` (`SpecClarificationFindingCode`, `SpecClarificationOutcome`). |
 | `spec_release_views.go`, `spec_defect_tools.go` | What the documents say for a release: `ReleaseViewFeatures`, `ReleaseView` (items of undelivered features marked or omitted, `SpecReleaseViewLater`, `SpecReleaseViewState`; the result type `SpecReleaseViewResult`, Dart `SpecReleaseView`), `ReleaseNotes`, `SpecTraceOf` (Dart `specTrace`; `SpecTrace`, `SpecTraceState`); `SpecCriteria` lists every criterion and example (`SpecCriterion`, `CriterionLists`). |
 | `spec_schema_validation.go` | `ValidateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
-| `yaml.go` | The YAML reader the codec uses (`YamlParse`, `YamlParseMap`) and the insertion-ordered `YamlMap` the review pass is read into. |
+| `yaml.go` | The YAML reader the codec uses (`YamlParse`, `YamlParseMap`; a line it cannot place is a `*YamlSyntaxError`, never skipped) and the insertion-ordered `YamlMap` the review pass is read into. |
 | `yaml_full.go` | The full YAML 1.2 reader of embedded sections (`ParseYamlNode`): flow collections, anchors and aliases, quoted and block scalars, each `YamlNode` with its place in the text. |
 
 ## Quick start

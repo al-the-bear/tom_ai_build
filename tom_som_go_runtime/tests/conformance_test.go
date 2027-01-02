@@ -11,6 +11,8 @@
 //     (byte-for-byte);
 //   - YAML decode → memory equals state.json, and → encode is byte-stable +
 //     preserves the stamp;
+//   - the YAML reader reads every line of a text or refuses it
+//     (yaml_reader_cases.json);
 //   - the SOM §4.2/§21 editability contract (classification + refusal message);
 //   - reflection resolution cases;
 //   - validation cases;
@@ -220,6 +222,7 @@ func TestConformance(t *testing.T) {
 	testYamlEncode(c, t, tree)
 	testYamlDecodeRoundTrip(c, t, tree)
 	testYamlReview(c, t, model, tree)
+	testYamlReader(c, t, model)
 	testMarkdownExport(c, t, model)
 	testMarkdownRoundTrip(c, t, model)
 	testMarkdownMemoryLanding(c, t, model)
@@ -599,6 +602,106 @@ func testYamlReview(c *checker, t *testing.T, model *som.SpecModel, tree *som.So
 		default:
 			c.check(tag, false, "unknown op "+rc.Op)
 		}
+	}
+}
+
+// yamlReaderCaseTable mirrors corpus/yaml_reader_cases.json (tom_specs
+// yamlstrict1): the YAML reader reads every line of a text or refuses it.
+type yamlReaderCaseTable struct {
+	Cases []struct {
+		Name     string `json:"name"`
+		Kind     string `json:"kind"`
+		RootType string `json:"rootType"`
+		Text     string `json:"text"`
+		Expect   struct {
+			Refused bool            `json:"refused"`
+			Value   json.RawMessage `json:"value"`
+		} `json:"expect"`
+	} `json:"cases"`
+}
+
+// testYamlReader runs each yaml_reader_cases.json case like the Dart
+// reference's group `yaml_reader_cases.json`: a `parse` case reads `text` with
+// the runtime's YAML reader, a `decode` case with the document decoder. A
+// refused case accepts only a *YamlSyntaxError or a *SpecYamlFormatException,
+// never a value; a value case compares the value read as JSON, every scalar a
+// string. The line a refusal names is pinned by tests/yaml_test.go.
+func testYamlReader(c *checker, t *testing.T, model *som.SpecModel) {
+	var table yamlReaderCaseTable
+	readJSON(t, "yaml_reader_cases.json", &table)
+	c.check("yamlReader.cases", len(table.Cases) > 0, "no cases in yaml_reader_cases.json")
+	for _, rc := range table.Cases {
+		tag := "yamlReader[" + rc.Name + "]"
+		var value interface{}
+		var err error
+		switch rc.Kind {
+		case "parse":
+			value, err = som.YamlParse(rc.Text)
+		case "decode":
+			tree, terr := som.BuildSomMetaTree(model, rc.RootType)
+			if terr != nil {
+				c.check(tag, false, "BuildSomMetaTree: "+terr.Error())
+				continue
+			}
+			var contents *som.SpecYamlContents
+			if contents, err = som.DecodeYaml(rc.Text, tree); err == nil {
+				value = contents.Document.ToJSON()
+			}
+		default:
+			c.check(tag, false, "unknown kind "+rc.Kind)
+			continue
+		}
+		if rc.Expect.Refused {
+			var se *som.YamlSyntaxError
+			var fe *som.SpecYamlFormatException
+			switch {
+			case err == nil:
+				c.check(tag, false, "read a value, expected a refusal")
+			case errors.As(err, &se), errors.As(err, &fe):
+				c.check(tag, true, "")
+			default:
+				c.check(tag, false, "refused with another error: "+err.Error())
+			}
+			continue
+		}
+		if err != nil {
+			c.check(tag, false, err.Error())
+			continue
+		}
+		var want interface{}
+		if jerr := json.Unmarshal(rc.Expect.Value, &want); jerr != nil {
+			c.check(tag, false, "bad expect: "+jerr.Error())
+			continue
+		}
+		got := toGenericJSON(t, yamlStrings(value))
+		c.check(tag, reflect.DeepEqual(got, want), canonJSON(t, got)+" != "+canonJSON(t, want))
+	}
+}
+
+// yamlStrings is a value of the YAML reader with every mapping a
+// map[string]interface{} and every scalar its text, for the JSON comparison of
+// yaml_reader_cases.json.
+func yamlStrings(v interface{}) interface{} {
+	switch x := v.(type) {
+	case *som.YamlMap:
+		out := map[string]interface{}{}
+		for _, k := range x.Keys() {
+			out[k] = yamlStrings(x.GetOr(k))
+		}
+		return out
+	case []interface{}:
+		out := make([]interface{}, len(x))
+		for i, e := range x {
+			out[i] = yamlStrings(e)
+		}
+		return out
+	case string:
+		return x
+	case nil:
+		return nil
+	default:
+		b, _ := json.Marshal(x)
+		return string(b)
 	}
 }
 

@@ -841,7 +841,11 @@ func (s *CodeSpecsExtractSet) EntriesAtPath(path string) []CodeSpecsExtractEntry
 // ---------------------------------------------------------------------------
 
 func csrRootMapping(text, name, key string) (*YamlMap, error) {
-	document, ok := YamlParseTyped(text).(*YamlMap)
+	parsed, err := YamlParseTyped(text)
+	if err != nil {
+		return nil, csrErr(name + " does not read as YAML: " + err.Error())
+	}
+	document, ok := parsed.(*YamlMap)
 	if !ok {
 		return nil, csrErr(name + " does not hold a YAML mapping")
 	}

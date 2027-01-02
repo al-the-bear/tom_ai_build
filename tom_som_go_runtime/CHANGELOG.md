@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- The YAML reader reads every line of a text or refuses it (tom_specs
+  yamlstrict1): a line of a mapping without a key, and a line left after the
+  top-level node (a dedent back past it), are a `*YamlSyntaxError` naming the
+  1-based line (`line <n> cannot be read: <why>: <the line>`), no longer
+  skipped. Skipping them read a block scalar ended by an unindented line as a
+  shorter document, and a save dropped the rest. `YamlParse` and
+  `YamlParseTyped` answer `(value, error)`, `YamlParseMap` `(*YamlMap, error)`;
+  `DecodeYaml` refuses such a text with the `*YamlSyntaxError`. Pinned by
+  `tests/yaml_test.go` (YR-1..5) and the conformance tier
+  `yaml_reader_cases.json`.
+
 - The candidates sync (`PlanCandidatesSync`) reads what blocks a candidate
   from the release documents' dependency changes, no longer from the
   Blueprint (model 1.32.0 removes its `dependencyChanges` fields): an entry

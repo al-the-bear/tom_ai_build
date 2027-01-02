@@ -76,7 +76,8 @@ UNIT_SRC := tests/version_check_test.cpp tests/facade_editability_test.cpp \
             tests/spec_document_markdown_generated_test.cpp \
             tests/mark_change_text_test.cpp \
             tests/spec_value_markdown_test.cpp \
-            tests/spec_change_items_test.cpp
+            tests/spec_change_items_test.cpp \
+            tests/yaml_reader_test.cpp
 UNIT_BIN := $(patsubst tests/%.cpp,build/%,$(UNIT_SRC))
 DEP      += $(UNIT_BIN:=.d)
 

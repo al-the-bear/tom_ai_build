@@ -317,7 +317,9 @@ func (y *yamlReader) parseMapping(indent int) interface{} {
 		content := line[indent:]
 		colon := yamlFindColon(content)
 		if colon < 0 {
-			continue // not a mapping entry — tolerate and skip.
+			// A line of a mapping without a key: refused, never skipped —
+			// skipping it reads a shorter document than the file holds.
+			panic(yamlUnreadLine(y.lines, i, "a mapping entry needs a key"))
 		}
 		key := yamlParseScalarKey(strings.TrimSpace(content[:colon]))
 		rest := strings.TrimSpace(content[colon+1:])
@@ -503,8 +505,11 @@ func (y *yamlReader) parseBlockScalar(header string, keyIndent int) string {
 	return clipped + "\n"
 }
 
-// YamlParse parses text into the value model (a *YamlMap or []interface{}).
-func YamlParse(text string) interface{} {
+// YamlParse parses text into the value model (a *YamlMap or []interface{};
+// an empty text is an empty mapping). Every line is read, or the text is
+// refused: a mapping line without a key, or a line left after the top-level
+// node (a dedent back past it), is a *YamlSyntaxError naming its 1-based line.
+func YamlParse(text string) (interface{}, error) {
 	return yamlParse(text, false)
 }
 
@@ -512,26 +517,61 @@ func YamlParse(text string) interface{} {
 // YAML 1.2 core schema (SOM §12.5, see yamlTypedPlain: null, booleans, int and
 // float64 kept distinct, JSON flow collections; an empty value is nil) instead
 // of keeping them as strings — the reading the uninterpreted
-// `review:` pass needs to round-trip its values' types.
-func YamlParseTyped(text string) interface{} {
+// `review:` pass needs to round-trip its values' types. A text that does not
+// read is refused as by YamlParse.
+func YamlParseTyped(text string) (interface{}, error) {
 	return yamlParse(text, true)
 }
 
-func yamlParse(text string, typed bool) interface{} {
+func yamlParse(text string, typed bool) (value interface{}, err error) {
 	lines := strings.Split(text, "\n")
 	y := &yamlReader{lines: lines, idx: 0, typed: typed}
 	first := y.nextSignificant(0)
 	if first == -1 {
-		return yamlNewMap()
+		return yamlNewMap(), nil
 	}
-	return y.parseNode(0)
+	defer func() {
+		if rec := recover(); rec != nil {
+			se, ok := rec.(*YamlSyntaxError)
+			if !ok {
+				panic(rec)
+			}
+			value, err = nil, se
+		}
+	}()
+	value = y.parseNode(0)
+	// Every line is read, or the text is refused: a line the reader cannot
+	// place (a dedent back past the top-level node) would otherwise drop it
+	// and all after it without a word.
+	if left := y.nextSignificant(y.idx); left != -1 {
+		panic(yamlUnreadLine(lines, left,
+			"it is not inside the document's top-level node"))
+	}
+	return value, nil
 }
 
-// YamlParseMap parses text, returning a mapping (empty when not a mapping).
-func YamlParseMap(text string) *YamlMap {
-	v := YamlParse(text)
-	if m, ok := v.(*YamlMap); ok {
-		return m
+// yamlUnreadLine is the refusal of line i (0-based) of lines: the 1-based
+// line, why, and the line's trimmed text (cut at 80 characters with …).
+func yamlUnreadLine(lines []string, i int, why string) *YamlSyntaxError {
+	text := strings.TrimSpace(lines[i])
+	if r := []rune(text); len(r) > 80 {
+		text = string(r[:79]) + "…"
 	}
-	return yamlNewMap()
+	return &YamlSyntaxError{
+		Message: "line " + strconv.Itoa(i+1) + " cannot be read: " + why + ": " + text,
+		Line:    i + 1,
+	}
+}
+
+// YamlParseMap parses text, returning a mapping (empty when not a mapping);
+// a text that does not read is refused as by YamlParse.
+func YamlParseMap(text string) (*YamlMap, error) {
+	v, err := YamlParse(text)
+	if err != nil {
+		return nil, err
+	}
+	if m, ok := v.(*YamlMap); ok {
+		return m, nil
+	}
+	return yamlNewMap(), nil
 }

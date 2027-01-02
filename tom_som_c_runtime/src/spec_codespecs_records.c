@@ -340,7 +340,13 @@ static int yaml_text_is_empty(const char *text) {
 static const YamlValue *root_mapping(const char *text, const char *name,
                                      const char *key, YamlValue **doc,
                                      CodeSpecsRecordError *err) {
-  *doc = yaml_parse(text != NULL ? text : "");
+  YamlSyntaxError syntax;
+  *doc = yaml_parse_checked(text != NULL ? text : "", &syntax);
+  if (*doc == NULL) {
+    fail(err, "%s is not valid YAML: %s", name, syntax.message);
+    yaml_syntax_error_free(&syntax);
+    return NULL;
+  }
   if ((*doc)->type != YAML_MAP ||
       yaml_text_is_empty(text != NULL ? text : "")) {
     yaml_value_free(*doc);

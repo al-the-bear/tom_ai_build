@@ -22,7 +22,9 @@
   top-level node. A block scalar ended by an unindented line (a mark written with
   a line break by a script) was read as a shorter document: the fields after it
   read empty, and a save dropped them (vscode_extension markedold1). PyYAML and
-  the Dart runtime's `package:yaml` refuse such a file too.
+  the Dart runtime's `package:yaml` refuse such a file too; the conformance
+  tier `yaml_reader_cases.json` pins the refusal across the runtimes (tom_specs
+  yamlstrict1).
 - The dependency update (`planDependencyUpdate`, `applyDependencyUpdate`):
   a filed todo's tracking flow takes its entry's state mapped onto the flow's
   statuses (`K_DEP_TRACKING_STATUS_OF_STATE`: `agreed` is `accepted`, `available`

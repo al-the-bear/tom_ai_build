@@ -255,7 +255,10 @@ func literalBlock(value string) (string, bool) {
 // roundTrips reports whether re-parsing "_v: <block>" yields exactly value
 // (the emitter's correctness guard).
 func roundTrips(block, value string) bool {
-	parsed := YamlParse("_v: " + block + "\n")
+	parsed, err := YamlParse("_v: " + block + "\n")
+	if err != nil {
+		return false
+	}
 	m, ok := parsed.(*YamlMap)
 	if !ok {
 		return false
@@ -1400,7 +1403,9 @@ func sortStrings(s []string) {
 // Returns a *SpecYamlFormatException for a missing/unsupported `version:`
 // (version 1 is rejected explicitly — the flat format has no compatibility
 // path), for any key the metadata tree cannot place, and for malformed value
-// shapes. A missing/empty `document:` pass decodes as an empty document.
+// shapes. A missing/empty `document:` pass decodes as an empty document. A
+// text that does not read as YAML (a line the reader cannot place) is refused
+// with its *YamlSyntaxError before the tree is looked at.
 func DecodeYaml(yamlText string, tree *SomMetaTree) (*SpecYamlContents, error) {
 	return DecodeYamlWithSchemas(yamlText, tree, nil)
 }
@@ -1413,7 +1418,10 @@ func DecodeYaml(yamlText string, tree *SomMetaTree) (*SpecYamlContents, error) {
 func DecodeYamlWithSchemas(yamlText string, tree *SomMetaTree, schemas *SpecSchemaResolver) (*SpecYamlContents, error) {
 	var root interface{}
 	if strings.TrimSpace(yamlText) != "" {
-		root = YamlParse(yamlText)
+		var err error
+		if root, err = YamlParse(yamlText); err != nil {
+			return nil, err
+		}
 	}
 	rootMap, ok := root.(*YamlMap)
 	if !ok {
@@ -1446,7 +1454,11 @@ func DecodeYamlWithSchemas(yamlText string, tree *SomMetaTree, schemas *SpecSche
 	// distinct), so it is read with the typed parser.
 	var rev *YamlMap
 	if rootMap.Has("review") {
-		if typedRoot, ok := YamlParseTyped(yamlText).(*YamlMap); ok {
+		typed, err := YamlParseTyped(yamlText)
+		if err != nil {
+			return nil, err
+		}
+		if typedRoot, ok := typed.(*YamlMap); ok {
 			rev, _ = typedRoot.GetOr("review").(*YamlMap)
 		}
 	}

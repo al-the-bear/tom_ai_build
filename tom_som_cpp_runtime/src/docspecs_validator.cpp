@@ -1120,7 +1120,15 @@ DocSpecsSchema::resolveSectionType(const std::string& id) const {
 
 std::optional<DocSpecsSchema>
 docspecsSchemaFromYamlText(const std::string& text, std::string* err) {
-  YamlPtr data = yamlParse(text);
+  YamlPtr data;
+  try {
+    data = yamlParse(text);
+  } catch (const YamlSyntaxError& e) {
+    if (err != nullptr) {
+      *err = e.what();
+    }
+    return std::nullopt;
+  }
   bool isMap = data != nullptr && data->type == YamlType::Map;
   /* mirror the Go guard: a non-map root, or an empty parse of a non-blank text
    * that carries no `:` at all, is "not a YAML map". */

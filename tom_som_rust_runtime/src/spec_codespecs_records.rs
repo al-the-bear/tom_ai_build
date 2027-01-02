@@ -924,7 +924,10 @@ fn root_mapping(text: &str, name: &str, key: &str) -> RecordResult<RecMap> {
         let t = l.trim();
         !t.is_empty() && !t.starts_with('#')
     });
-    let document = match typed(yaml_parse_raw_scalars(text)) {
+    let document = match yaml_parse_raw_scalars(text)
+        .map_err(|e| e.to_string())
+        .and_then(typed)
+    {
         Ok(v) => v,
         Err(message) => return err(format!("{} is not valid YAML: {}", name, message)),
     };

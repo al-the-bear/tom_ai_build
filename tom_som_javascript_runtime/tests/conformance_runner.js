@@ -232,6 +232,8 @@ const {
   preambleProseFindings,
 } = require(path.join(_PKG_ROOT, 'tom_som_runtime', 'index.js'));
 const { YamlFloat, formatYamlFloat } = require(path.join(_PKG_ROOT, 'tom_som_runtime', 'index.js'));
+const { parse: yamlParse, YamlSyntaxError } = require(path.join(_PKG_ROOT, 'tom_som_runtime', 'yaml.js'));
+const { SpecYamlFormatException } = require(path.join(_PKG_ROOT, 'tom_som_runtime', 'index.js'));
 
 const _MODEL_VERSION = '1.0';
 
@@ -487,6 +489,50 @@ function testYamlEncode(tree) {
   const expected = _read('expected.tomspecs.yaml');
   const actual = yamlEncode(doc, tree, _MODEL_VERSION);
   _check('yaml.encode', actual === expected, _byteDiff('yaml.encode', actual, expected));
+}
+
+/**
+ * `yaml_reader_cases.json` (tom_specs yamlstrict1): the YAML reader reads every
+ * line of a text or refuses the text. A `parse` case runs the runtime's YAML
+ * reader on `text`, a `decode` case the document decoder with the runtime's
+ * tree of the corpus model, rooted at the case's `rootType`. `expect.refused`:
+ * only the YAML syntax error or the decoder's format error counts, never a
+ * value; `expect.value`: the value read, compared as JSON. The line a refusal
+ * names is pinned by `tests/yaml.test.js`.
+ */
+function testYamlReaderCases(model) {
+  const table = _readJson('yaml_reader_cases.json');
+  for (const c of table.cases) {
+    const name = `yaml reader: ${c.name}`;
+    let read;
+    if (c.kind === 'parse') {
+      read = () => yamlParse(c.text);
+    } else if (c.kind === 'decode') {
+      const caseTree = buildSomMetaTree(model, c.rootType);
+      read = () => yamlDecode(c.text, caseTree).document.toJson();
+    } else {
+      _check(name, false, `unknown kind ${c.kind}`);
+      continue;
+    }
+    if (c.expect.refused === true) {
+      let outcome;
+      try {
+        outcome = `a value ${JSON.stringify(read())}`;
+      } catch (e) {
+        outcome = e instanceof YamlSyntaxError || e instanceof SpecYamlFormatException ? '' : `another error ${e && e.name}: ${e && e.message}`;
+      }
+      _check(name, outcome === '', outcome);
+    } else {
+      let actual;
+      try {
+        actual = JSON.parse(JSON.stringify(read()));
+      } catch (e) {
+        _check(name, false, `threw ${e && e.name}: ${e && e.message}`);
+        continue;
+      }
+      _check(name, _deepEqual(actual, c.expect.value), _jsonMismatch(actual, c.expect.value));
+    }
+  }
 }
 
 function testYamlDecodeRoundTrip(tree) {
@@ -4594,6 +4640,7 @@ function main() {
   testStateRoundTrip();
   testYamlEncode(tree);
   testYamlDecodeRoundTrip(tree);
+  testYamlReaderCases(model);
   testYamlReview(model, tree);
   testMarkdownExport(model);
   testMarkdownRoundTrip(model);

@@ -2431,7 +2431,14 @@ int decode_yaml_with_schemas(const char *yaml_text, const SomMetaTree *tree,
   }
   YamlValue *root = NULL;
   if (*p != '\0') {
-    root = yaml_parse(yaml_text);
+    /* The text is read before the tree is looked at: a line the reader cannot
+     * read refuses the document (yamlstrict1), never a shorter document. */
+    YamlSyntaxError syntax;
+    root = yaml_parse_checked(yaml_text, &syntax);
+    if (root == NULL) {
+      set_err(err, syntax.message);
+      return 0;
+    }
   }
   if (root == NULL || root->type != YAML_MAP) {
     yaml_value_free(root);

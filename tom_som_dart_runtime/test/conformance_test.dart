@@ -1848,6 +1848,36 @@ void main() {
     }
   });
 
+  // tom_specs yamlstrict1: the YAML reader reads every line of a text or
+  // refuses it; it never skips a line it cannot place. Dart reads with
+  // package:yaml, whose refusal names the line where its scanner notices the
+  // problem (the line itself is pinned by each runtime's own test).
+  group('yaml_reader_cases.json (the YAML reader reads every line)', () {
+    final table =
+        jsonDecode(read('yaml_reader_cases.json')) as Map<String, dynamic>;
+    for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
+      test('yaml reader: ${c['name']}', () {
+        final text = c['text'] as String;
+        final expected = c['expect'] as Map<String, dynamic>;
+        Object? read() => switch (c['kind']) {
+          'parse' => text.trim().isEmpty ? <String, Object?>{} : loadYaml(text),
+          'decode' => SpecDocumentYaml.decode(text, tree).document,
+          final k => throw ArgumentError('unknown kind $k'),
+        };
+        if (expected['refused'] == true) {
+          expect(
+            read,
+            throwsA(
+              anyOf(isA<YamlException>(), isA<SpecYamlFormatException>()),
+            ),
+          );
+        } else {
+          expect(jsonDecode(jsonEncode(read())), expected['value']);
+        }
+      });
+    }
+  });
+
   group('assembly_cases.json (assembling a document from fragments)', () {
     final table = update
         ? assemblyCases
