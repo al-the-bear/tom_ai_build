@@ -69,23 +69,10 @@ test('every name TS index.ts exports exists here (workspace checkout only)', (t)
 });
 
 /**
- * TS names this runtime does not have yet, each with the todo that ports it.
+ * TS names this runtime does not have yet, each with the todo that ports it
+ * (none at present).
  */
-const PENDING_PARITY = new Set([
-  // The candidates sync (release/spec_candidates_sync.ts) — ported by
-  // 14_rcy4c_allu-candidates-sync-other-seven-runtimes.
-  'K_CANDIDATES_SYNC_PLAN_FORMAT',
-  'K_CANDIDATES_SYNC_PLAN_VERSION',
-  'K_CANDIDATES_SYNC_PLAN_SCHEMA_ID',
-  'K_CANDIDATE_FLOW',
-  'K_CANDIDATE_FLOW_ACCEPTED',
-  'K_CANDIDATE_CATEGORY_FEATURE',
-  'K_CANDIDATE_CLOSED_STATUSES',
-  'SpecCandidatesSyncPlan',
-  'candidatesSyncIdStem',
-  'candidatesFileOf',
-  'planCandidatesSync',
-]);
+const PENDING_PARITY = new Set([]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {
   const present = [...PENDING_PARITY].filter((n) => n in R);

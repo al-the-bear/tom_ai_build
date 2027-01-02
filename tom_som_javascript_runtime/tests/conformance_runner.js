@@ -64,7 +64,8 @@
  *     (`take_in_cases.json`), the replay (`replay_cases.json`), the
  *     cross-product check (`sync_check_cases.json`), the dependency double
  *     check (`dep_check_cases.json`), the dependency update
- *     (`dep_update_cases.json`), the consolidation
+ *     (`dep_update_cases.json`), the candidates sync
+ *     (`candidates_sync_cases.json`), the consolidation
  *     (`consolidate_cases.json`), the history reset at a major
  *     (`major_baseline_cases.json`), the clarification merge
  *     (`clarification_cases.json`), release views and traces
@@ -102,6 +103,7 @@ const { runReplayTier } = require('./replay_case_runner');
 const { runSyncCheckTier } = require('./sync_check_case_runner');
 const { runDepCheckTier } = require('./dep_check_case_runner');
 const { runDepUpdateTier } = require('./dep_update_case_runner');
+const { runCandidatesSyncTier } = require('./candidates_sync_case_runner');
 const { runConsolidateTier } = require('./consolidate_case_runner');
 const { runMajorBaselineTier } = require('./major_baseline_case_runner');
 const { runClarificationTier } = require('./clarification_case_runner');
@@ -4674,6 +4676,7 @@ function main() {
   runSyncCheckTier(_check);
   runDepCheckTier(_check);
   runDepUpdateTier(_check);
+  runCandidatesSyncTier(_check);
   runConsolidateTier(_check);
   runMajorBaselineTier(_check);
   runClarificationTier(_check);

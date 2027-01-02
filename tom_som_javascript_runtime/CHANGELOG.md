@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- The candidates sync (`release/spec_candidates_sync.js`), as the Dart and
+  TypeScript runtimes have it (tom_specs 14_rcy4c): `planCandidatesSync`
+  over the Solution Blueprint, the product's releases (`SpecRelease`) and a
+  todo snapshot (`SpecDepTodo`) with the options `quest`, `product` and
+  `blueprintSource`, answering the plan `SpecCandidatesSyncPlan`
+  (`candidates-sync-plan/1.0`, `isEmpty`); `candidatesSyncIdStem`,
+  `candidatesFileOf` and the plan, candidate-flow, category and
+  closed-status constants, all exported at the package root. The
+  conformance runner replays every case of `candidates_sync_cases.json`
+  (`tests/candidates_sync_case_runner.js`); its log
+  `golden/candidates_sync/javascript.log` is byte-equal to `dart.log`. The
+  pending-parity list of `tests/som_exports.test.js` is empty.
+
 - The dependency update (`release/spec_dep_update.js`), as the Dart and
   TypeScript runtimes have it (tom_specs 14_rcy4b): `planDependencyUpdate`
   and `applyDependencyUpdate` over a `SpecRelease` and a todo snapshot
