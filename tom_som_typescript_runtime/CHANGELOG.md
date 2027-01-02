@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The document codec's YAML reader (`parse` in `yaml.ts`) refuses text it
+  cannot read with a `YamlSyntaxError` naming the line, instead of skipping a
+  mapping line without a key and leaving out everything after a dedent past the
+  top-level node. A block scalar ended by an unindented line (a mark written with
+  a line break by a script) was read as a shorter document: the fields after it
+  read empty, and a save dropped them (vscode_extension markedold1). PyYAML and
+  the Dart runtime's `package:yaml` refuse such a file too.
 - The dependency update (`planDependencyUpdate`, `applyDependencyUpdate`):
   a filed todo's tracking flow takes its entry's state mapped onto the flow's
   statuses (`K_DEP_TRACKING_STATUS_OF_STATE`: `agreed` is `accepted`, `available`

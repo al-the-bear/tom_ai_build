@@ -238,7 +238,9 @@ class _Yaml {
       const content = line.slice(indent);
       const colon = _findColon(content);
       if (colon < 0) {
-        continue; // not a mapping entry — tolerate and skip.
+        // A line of a mapping without a key: refused, never skipped — skipping
+        // it reads a shorter document than the file holds (markedold1).
+        throw _unreadLine(this.lines, i, 'a mapping entry needs a key');
       }
       const key = _parseScalarKey(content.slice(0, colon).trim());
       const rest = content.slice(colon + 1).trim();
@@ -437,7 +439,24 @@ export function parse(text: string, typed = false): YamlValue {
   if (first === -1) {
     return _newMap();
   }
-  return y.parseNode(0);
+  const value = y.parseNode(0);
+  // Every line is read, or the text is refused: a line the reader cannot place
+  // (a dedent back past the top-level node) would otherwise drop it and all
+  // after it without a word (markedold1).
+  const left = y._nextSignificant(y.idx);
+  if (left !== -1) {
+    throw _unreadLine(lines, left, 'it is not inside the document\'s top-level node');
+  }
+  return value;
+}
+
+/** The refusal of line `i` (0-based) of `lines`: the 1-based line, why, and the line's text. */
+function _unreadLine(lines: string[], i: number, why: string): YamlSyntaxError {
+  const text = lines[i].trim();
+  return new YamlSyntaxError(
+    `line ${i + 1} cannot be read: ${why}: ${text.length > 80 ? text.slice(0, 79) + '…' : text}`,
+    i + 1,
+  );
 }
 
 /** Parses `text`, returning a mapping object (empty when not a mapping). */
