@@ -343,6 +343,36 @@ spec_sync_result_free(&r);
 | `spec_release_notes(release, diff)` | The notes' JSON: the change set, the delivered items, the `SpecDiff` summary |
 | `spec_trace(documents, len, &input, &err)` | The trace's JSON from a change item or a section, with the trace strip (`SpecTraceState`, `SPEC_TRACE_STRIP_COLUMNS`; inputs in `SpecTraceInput`) |
 
+## The dependency double check
+
+`spec_check_dependencies` (`spec_dep_check.h`, Dart's `checkDependencies`)
+compares the two records of every dependency change and change item: the
+release's `PRM` and a snapshot of the todo files, which the caller reads. It
+reads no file; the integration specification (`IIS`) and the Blueprint come
+from the release's set when it holds them.
+
+```c
+SpecDepTodo todo;
+spec_dep_todo_from_json(todo_json, &todo);
+SpecDepCheckOptions opts = {0};
+opts.gate = "G3.2";
+opts.prm_file = "tom_uam.prm.tomspecs.yaml";
+SpecDepCheckResult r;
+spec_check_dependencies(&release, &todo, 1, &opts, &r);
+for (size_t i = 0; i < r.len; i++)
+  printf("%s %s\n", spec_dep_check_code_name(r.findings[i].code),
+         r.findings[i].detail);
+spec_dep_check_result_free(&r);
+spec_dep_todo_free(&todo);
+```
+
+| Call | Does |
+| --- | --- |
+| `spec_check_dependencies(release, todos, len, options, &out)` | The findings in check order (`SpecDepCheckFinding`, `SpecDepCheckCode`); `spec_dep_check_result_outcome`, `spec_dep_check_result_to_json` |
+| `SpecDepCheckOptions` | `unreadable`, `other_releases` (Dart's `otherReleases`), `excused_entries`, `gate`, `prm_file` (`prmFile`), `integration_at` (`integrationAt`, `SpecDepIntegrationAt`) |
+| `spec_dep_todo_from_json(json, &todo)` / `spec_dep_todo_free(&todo)` | A todo of the snapshot (`SpecDepTodo`, `SpecDepTodoProcess`) |
+| `spec_phase_after_gate(gate)` | The phase a gate leads to (`G3.1` 3, `G3.2` 4, `GR` 9; -1 for none) |
+
 ## When to prefer the generic path
 
 | Prefer the **typed facade** when | Prefer the **generic store** when |

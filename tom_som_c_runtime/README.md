@@ -139,6 +139,7 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_major_baseline.c` | The history reset at a major (§RCY-MAJ): `spec_major_baseline` writes the baseline entry `RVENT-REVS-BASELINE-<major>` (`spec_baseline_entry_id`) into each document's revision list (`spec_revision_list_path`) and drops the previous major's entries once the `SpecRevisionReachable` callback confirms each revision at the tag (`SpecMajorBaseline`, `SpecBaselineDocument`, `SpecBaselineStatus`, `SpecDroppedRevision`; refusals `SpecMajorBaselineRefusalCode`); `spec_release_major_of`, `spec_item_id_of`. The clarification merge (§RCY-DEF-MRG): `spec_clarification_worklist`, `spec_test_mappings_of_backlinks`, `spec_check_clarifications` (`SpecClarificationOutcome`, `SpecClarificationFindingCode`). |
 | `spec_defect_tools.c` | The document side of the defect tools: `spec_criteria` lists every criterion and example of a document set (`SPEC_CRITERION_LISTS`: `FACRIT`, `FAEXM`, `ACE`, `RQTSC`, `RULEXM`, `INTESC`) with its kind, the item it belongs to and its origin (`SpecCriterion`, `spec_criterion_is_clarification`). |
 | `spec_sync_check.c` | The cross-product check over shared sections (`tom_specs_model_rules.md` §9.7.1, `tom_specs_release_cycles.md` §RCY-SYN-CHK): `spec_shared_sections_of` (the `SHSEC` register, `SpecSharedSection`), `spec_sync_check` (each of our entries paired with the partner's, the two copies compared value by value, list items by stored section id, derived places left out, texts as the release has them, with the agreed version: `SpecSyncVerdict` `equal`, `changedHere`, `changedThere`, `conflict`, `oneSided`, `notComparable`, `partnerUnavailable`; `SpecSyncSide`, `SpecSyncAgreed`, `SpecSyncResult`), `spec_resolve_shared_section`, `spec_shared_section_values`, `spec_section_extract` (`SpecSectionExtract`) and `spec_align_extract`. |
+| `spec_dep_check.c` | The dependency double check (`tom_specs_release_cycles.md`, the dependency changes; `tomspecs :spec-dep-check`): `spec_check_dependencies` (Dart's `checkDependencies`) compares the `PRM`'s dependency changes and change set with a todo snapshot (`SpecDepTodo`, `SpecDepTodoProcess`, `spec_dep_todo_from_json`) under `SpecDepCheckOptions` (`other_releases`, `excused_entries`, `gate`, `prm_file`, `integration_at`) into `SpecDepCheckResult` (`SpecDepCheckFinding`, `SpecDepCheckCode`: `depNotFiled`, `depOrphanTodo`, `depStateMismatch`, `depBodyDrift`, `depAddedTodo`, `depNotAvailable`, `depUnneeded`, `depMissing`, `depRefDeleted`, `ciNoTodo`, `ciTodoNotInSet`, `ciStateMismatch`, `ciTwoTodos`, `todoFileUnreadable`); `spec_phase_after_gate` (Dart's `phaseAfterGate`). Reads no file. |
 | `spec_release_views.c` | Release views and traces: `spec_release_view_features` (the features a release delivers), `spec_release_view_build` (the documents filtered by feature membership — `SpecReleaseViewState` `release` / `later` / `deferred`, later items marked in their headline or omitted, `SpecReleaseViewLater` — optionally restricted to a path; `spec_release_view` of `spec_change_marks.h` is the release's view of a document), `spec_release_notes` (the change set, what the delivery record says was delivered, the base-to-release `SpecDiff` summarised per document) and `spec_trace` (from a change item, own or qualified, or a section to its sections, the routed areas and IR documents, the extract entries, the back-link declarations and the mapped tests, with the trace strip `specified` / `codeSpecs` / `test` / `implemented` / `verified`, `SpecTraceState`; inputs in `SpecTraceInput`). |
 
 ## Quick start
@@ -272,8 +273,8 @@ The release tools replay their tables the same way, each against
 `replay_cases.json`, `round_end_cases.json`, `section_history_cases.json`,
 `release_report_cases.json`, `release_folder_cases.json`, `change_set_cases.json`,
 `consolidate_cases.json`, `impact_set_cases.json`, `major_baseline_cases.json`,
-`clarification_cases.json`, `defect_criteria_cases.json`, `sync_check_cases.json`
-and `release_views_cases.json` (`tests/conformance_<area>.h`; `UPDATE_<AREA>=1`
+`clarification_cases.json`, `defect_criteria_cases.json`, `sync_check_cases.json`,
+`dep_check_cases.json` and `release_views_cases.json` (`tests/conformance_<area>.h`; `UPDATE_<AREA>=1`
 rewrites a log, e.g. `UPDATE_THREE_WAY_MERGE=1`, and `UPDATE_CORPUS=1` all of
 them). The round-end and release-report tiers also check every report they
 write against the change-report DocSpecs schemas (1.0, 1.1, 1.2) of
@@ -366,7 +367,7 @@ what to write; reading and writing files is the `tomspecs` commands'.
   `spec_apply_change_set_ops`, `spec_consolidate` (a major), `spec_impact_set`,
   `spec_major_baseline` and the clarification merge, `spec_criteria`.
 - **Across products and for readers**: `spec_sync_check` over shared
-  sections, `spec_release_view_build`, `spec_release_notes`, `spec_trace`.
+  sections, `spec_check_dependencies` (the dependency double check), `spec_release_view_build`, `spec_release_notes`, `spec_trace`.
 
 Every answer has an owned C form with its `_free` and a canonical JSON form
 (`_to_json`) that keeps the Dart reference's key order; a refusal comes back in

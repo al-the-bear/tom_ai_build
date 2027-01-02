@@ -7274,6 +7274,7 @@ static int conf_tier_wanted(const char *table) {
 #include "conformance_change_set.h"
 #include "conformance_consolidate.h"
 #include "conformance_sync_check.h"
+#include "conformance_dep_check.h"
 #endif
 #if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_D)
 #include "conformance_impact_set.h"
@@ -7411,6 +7412,10 @@ int main(int argc, char **argv) {
 #if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_C)
   if (conf_tier_wanted("consolidate"))
     test_consolidate(&c);
+#endif
+#if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_C)
+  if (conf_tier_wanted("dep_check"))
+    test_dep_check(&c);
 #endif
 #if !defined(CONF_ONLY_GROUP) || defined(CONF_GROUP_D)
   if (conf_tier_wanted("major_baseline"))

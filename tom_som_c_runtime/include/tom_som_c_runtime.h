@@ -75,6 +75,7 @@
 #include "spec_change_set.h"
 #include "spec_consolidate.h"
 #include "spec_sync_check.h"
+#include "spec_dep_check.h"
 #include "spec_impact_set.h"
 #include "spec_major_baseline.h"
 #include "spec_defect_tools.h"

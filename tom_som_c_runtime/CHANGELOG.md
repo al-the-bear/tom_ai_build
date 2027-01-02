@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The dependency double check (tom_specs 14_rcy4, `tomspecs
+  :spec-dep-check`): new `spec_dep_check` — `spec_check_dependencies` (the
+  Dart `checkDependencies`) over a release and a todo snapshot
+  (`SpecDepTodo`, `SpecDepTodoProcess`, `spec_dep_todo_from_json`) with
+  `SpecDepCheckOptions` (`other_releases`, `excused_entries`, `gate`,
+  `prm_file`, `integration_at`), answering `SpecDepCheckResult`
+  (`SpecDepCheckFinding`, `SpecDepCheckCode`), and `spec_phase_after_gate`;
+  the header is in the umbrella header. The harness replays
+  `dep_check_cases.json` (`UPDATE_DEP_CHECK`); `golden/dep_check/c.log` is
+  byte-identical to `dart.log`.
 - The release tools of the Dart reference ported to C (tom_specs 14_rcy3),
   each a new module with its header in the umbrella header; every conformance
   log below is byte-identical to `dart.log`.
