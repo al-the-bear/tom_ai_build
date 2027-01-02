@@ -397,6 +397,8 @@ var (
 	relFeatureRegistry       = []string{"FPE"}
 	relRequirementRegistries = []string{"FRE", "TERQ", "SECRQ", "ORRQ"}
 	relStageRegistry         = []string{"STAGE"}
+	// relDeferredRegistry is the deferred scope register of the Blueprint.
+	relDeferredRegistry      = []string{"DFSCP"}
 	relSharedSectionRegistry = []string{"SHSEC"}
 )
 
@@ -676,6 +678,8 @@ func (c *relChecks) references() {
 			relFeatureRegistry, "feature")
 		c.registry(blueprintChecked, at, "spec.neededBy.stages", d.NeededByStages,
 			relStageRegistry, "stage")
+		c.registry(blueprintChecked, at, "spec.neededBy.deferred", d.NeededByDeferred,
+			relDeferredRegistry, "deferred item")
 		// As Dart interpolates it: a missing product or version reads `null`.
 		product, version := "null", "null"
 		if rel.Product != nil {

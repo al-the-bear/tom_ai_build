@@ -412,10 +412,16 @@ public final class SpecDepCheck {
                 || bpIds == null
                 || (bpIds.containsKey("STAGE") && bpIds.get("STAGE").contains(s));
       }
+      for (String x : d.neededByDeferred) {
+        needed =
+            needed
+                || bpIds == null
+                || (bpIds.containsKey("DFSCP") && bpIds.get("DFSCP").contains(x));
+      }
       if (!needed) {
         add(
             SpecDepCheckCode.DEP_UNNEEDED,
-            "no change item, feature or stage needs the dependency change any more",
+            "no change item, feature, stage or deferred item needs the dependency change any more",
             d.id,
             null,
             null,

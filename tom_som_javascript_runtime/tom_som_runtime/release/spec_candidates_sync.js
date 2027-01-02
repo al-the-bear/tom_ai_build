@@ -31,8 +31,13 @@
  *   with one, is taken and never touched.
  * - **Removed or delivered:** the candidate is cancelled with a note, never
  *   deleted.
- * - **Blocked:** a feature's dependency changes (`<prm path>#DEP-<n>`) whose
- *   generated todos are still open name those todos in `blocked_by`.
+ * - **Blocked:** the dependency changes of the product's releases (the
+ *   `PRM`s' `DEPCH` entries, a withdrawn release's left out) that name a
+ *   feature in `neededBy.features`, its target stage in `neededBy.stages` or
+ *   a deferred item in `neededBy.deferred` block its candidate: the entry's
+ *   generated todos (`generated`) that are still open go into `blocked_by`;
+ *   an entry that names it but has no generated todo yet is the finding
+ *   `unfiledDependency`.
  */
 
 const { SpecReflection } = require('../spec_reflection');
@@ -159,7 +164,9 @@ function candidatesFileOf(quest) {
  * {@link SpecDocument} of `model`). `options`: `quest` (the product's quest;
  * every candidate is created there), `product`, `blueprintSource` (the
  * Blueprint as a candidate's `source` names it), `releases` (the product's
- * {@link SpecRelease}s; only those with status `released` count) and `todos`
+ * {@link SpecRelease}s: those with status `released` count for the stages
+ * and features they delivered, those in work for their scope, and every one
+ * not withdrawn for its dependency changes) and `todos`
  * (the snapshot of the quests' todos, {@link SpecDepTodo}).
  *
  * @returns {SpecCandidatesSyncPlan}
@@ -250,6 +257,40 @@ class _Sync {
       }
     }
 
+    // --- The dependency changes of the product's releases, by what they
+    // name in `neededBy`: each a need `{label, todos}`, the label
+    // `<product>@<version>#DEP-<n>`.
+    const needsFeature = new Map();
+    const needsStage = new Map();
+    const needsDeferred = new Map();
+    const needs = (m, id, n) => {
+      let l = m.get(id);
+      if (l === undefined) {
+        l = [];
+        m.set(id, l);
+      }
+      l.push(n);
+    };
+    for (const r of this.releases) {
+      if (r.release.status === 'withdrawn' || r.release.product !== this.product) continue;
+      for (const d of r.dependencyChanges) {
+        const n = {
+          label: `${r.label}#${d.id}`,
+          todos: d.generated.filter((g) => g.todo !== null && g.todo !== undefined).map((g) => g.todo),
+        };
+        for (const f of d.neededByFeatures) needs(needsFeature, f, n);
+        for (const st of d.neededByStages) needs(needsStage, st, n);
+        for (const x of d.neededByDeferred) needs(needsDeferred, x, n);
+      }
+    }
+    const merged = (a, b) => {
+      const out = [];
+      for (const n of [...a, ...b]) {
+        if (!out.some((o) => o.label === n.label)) out.push(n);
+      }
+      return out;
+    };
+
     // --- The candidates the specification asks for, and why the others are
     // not.
     const wanted = [];
@@ -288,7 +329,7 @@ class _Sync {
         title: doc.headline(f.path) ?? this.field(f.path, 'name') ?? f.id,
         description: this.field(f.path, 'featureDescription'),
         group: `stage/${target}`,
-        dependencies: splitReleaseList(this.field(f.path, 'dependencyChanges')),
+        dependencies: merged(needsFeature.get(f.id) ?? [], needsStage.get(target) ?? []),
       });
     }
     const featureIds = new Set(features.map((f) => f.id));
@@ -317,12 +358,7 @@ class _Sync {
             title: w.title,
             description: parts.join('\n\n'),
             group: w.group,
-            dependencies: [
-              ...w.dependencies,
-              ...splitReleaseList(this.field(d.path, 'dependencyChanges')).filter(
-                (x) => !w.dependencies.includes(x),
-              ),
-            ],
+            dependencies: merged(w.dependencies, needsDeferred.get(d.id) ?? []),
           };
           notWanted.set(d.id, `it is the feature ${linked}, whose candidate it is`);
           continue;
@@ -339,7 +375,7 @@ class _Sync {
         title: doc.headline(d.path) ?? (text === null ? null : text.split('\n')[0].trim()) ?? d.id,
         description: this.deferredDescription(d.path, text),
         group: 'deferred',
-        dependencies: splitReleaseList(this.field(d.path, 'dependencyChanges')),
+        dependencies: needsDeferred.get(d.id) ?? [],
       });
     }
     const deferredListId = deferred.length === 0 ? null : deferred[0].listId;
@@ -613,16 +649,22 @@ class _Sync {
     return lines.length === 0 ? null : lines.join('\n\n');
   }
 
+  /**
+   * The open generated todos of the dependency changes that need `w`, as
+   * `blocked_by` names them; an entry no todo was filed for yet is a
+   * finding. A generated todo the snapshot does not hold blocks nothing (the
+   * dependency check reports it).
+   */
   blockers(w) {
     const out = new Set();
     for (const dep of w.dependencies) {
-      const src = `tomspecs:${dep}`;
-      const filed = this.todos.filter((t) => !t.deleted && t.source === src);
-      if (filed.length === 0) {
-        this.finding('unfiledDependency', `the dependency change ${dep} has no generated todo yet`, w.id);
+      if (dep.todos.length === 0) {
+        this.finding('unfiledDependency', `the dependency change ${dep.label} has no generated todo yet`, w.id);
         continue;
       }
-      for (const t of filed) {
+      for (const ref of dep.todos) {
+        const t = this.byRef.get(ref);
+        if (t === undefined || t === null || t.deleted) continue;
         if (K_CANDIDATE_CLOSED_STATUSES.includes(t.status ?? '')) continue;
         out.add(this.local(t.ref));
       }

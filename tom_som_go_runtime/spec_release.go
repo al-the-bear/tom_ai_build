@@ -252,11 +252,15 @@ type SpecDependencyChange struct {
 	Path, ID                                              string
 	Title, Status, Due, Provider, Form, InterfacePath     *string
 	NeededByChangeItems, NeededByFeatures, NeededByStages []string
-	ByContract, ByImplementation, NeededByRelease, State  *string
-	PlannedAvailability, ProviderRelease                  *string
-	ProviderReleaseStatus                                 *string
-	ChangeItems                                           []string
-	Generated                                             []SpecGeneratedTodo
+	// NeededByDeferred is `spec.neededBy.deferred` (dependency change 1.5):
+	// the Blueprint's deferred scope items (`DFSCP-…`) that wait for the
+	// change.
+	NeededByDeferred                                     []string
+	ByContract, ByImplementation, NeededByRelease, State *string
+	PlannedAvailability, ProviderRelease                 *string
+	ProviderReleaseStatus                                *string
+	ChangeItems                                          []string
+	Generated                                            []SpecGeneratedTodo
 	// Entry is the entry as read (a *YamlMap).
 	Entry interface{}
 }
@@ -305,6 +309,7 @@ func (d SpecDependencyChange) ToJSON() string {
 		",\"neededBy\":{\"changeItems\":" + relJL(d.NeededByChangeItems) +
 		",\"features\":" + relJL(d.NeededByFeatures) +
 		",\"stages\":" + relJL(d.NeededByStages) +
+		",\"deferred\":" + relJL(d.NeededByDeferred) +
 		",\"byContract\":" + relJS(d.ByContract) +
 		",\"byImplementation\":" + relJS(d.ByImplementation) +
 		",\"release\":" + relJS(d.NeededByRelease) + "},\"state\":" + relJS(d.State) +
@@ -671,6 +676,7 @@ func relDependencyChange(path string, entry interface{}) SpecDependencyChange {
 	d.NeededByChangeItems = relStrs(relGet(neededBy, "changeItems"))
 	d.NeededByFeatures = relStrs(relGet(neededBy, "features"))
 	d.NeededByStages = relStrs(relGet(neededBy, "stages"))
+	d.NeededByDeferred = relStrs(relGet(neededBy, "deferred"))
 	d.ByContract = relScalar(relGet(neededBy, "byContract"))
 	d.ByImplementation = relScalar(relGet(neededBy, "byImplementation"))
 	d.NeededByRelease = relScalar(relGet(neededBy, "release"))

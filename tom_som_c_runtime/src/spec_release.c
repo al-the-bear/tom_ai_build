@@ -326,6 +326,7 @@ static char *dependency_json(const void *p) {
   jw_strs(&n, "changeItems", d->needed_by_change_items);
   jw_strs(&n, "features", d->needed_by_features);
   jw_strs(&n, "stages", d->needed_by_stages);
+  jw_strs(&n, "deferred", d->needed_by_deferred);
   jw_str(&n, "byContract", d->by_contract);
   jw_str(&n, "byImplementation", d->by_implementation);
   jw_str(&n, "release", d->needed_by_release);
@@ -630,6 +631,7 @@ static void read_dependency(SpecRelease *r, const char *path,
   d->needed_by_change_items = rstrs(r, som_json_get(needed, "changeItems"));
   d->needed_by_features = rstrs(r, som_json_get(needed, "features"));
   d->needed_by_stages = rstrs(r, som_json_get(needed, "stages"));
+  d->needed_by_deferred = rstrs(r, som_json_get(needed, "deferred"));
   d->by_contract = rstr(r, som_json_get(needed, "byContract"));
   d->by_implementation = rstr(r, som_json_get(needed, "byImplementation"));
   d->needed_by_release = rstr(r, som_json_get(needed, "release"));

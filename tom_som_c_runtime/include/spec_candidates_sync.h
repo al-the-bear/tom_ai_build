@@ -24,9 +24,13 @@
  *   candidate's title and description. A candidate with `change_item`, or
  *   inside a group with one, is taken and never touched.
  * - Removed or delivered: the candidate is cancelled with a note.
- * - Blocked: a feature's dependency changes (`<prm path>#DEP-<n>`) whose
- *   generated todos are still open name those todos in `blocked_by`; one
- *   without a generated todo is the finding `unfiledDependency`.
+ * - Blocked: the dependency changes of the product's releases (the `PRM`s'
+ *   `DEPCH` entries, a withdrawn release's left out) that name a feature in
+ *   `neededBy.features`, its target stage in `neededBy.stages` or a deferred
+ *   item in `neededBy.deferred` block its candidate: the entry's generated
+ *   todos (`generated`) that are still open go into `blocked_by`; an entry
+ *   that names it but has no generated todo yet is the finding
+ *   `unfiledDependency` (`<product>@<version>#DEP-<n>`).
  *
  * A port of the Dart reference `release/spec_candidates_sync.dart`: its
  * `planCandidatesSync` is spec_plan_candidates_sync, `candidatesSyncIdStem`
@@ -110,9 +114,9 @@ typedef struct {
   /* The Blueprint as a candidate's `source` names it, `tomspecs:<blueprint
    * source>#<id>` (`blueprintSource`). */
   const char *blueprint_source;
-  /* The product's releases; only those with status `released` count, for
-   * the stages and features they delivered; those `inWork` for their
-   * scope. */
+  /* The product's releases: those with status `released` count for the
+   * stages and features they delivered, those `inWork` for their scope,
+   * and every one not `withdrawn` for its dependency changes. */
   const SpecRelease *const *releases;
   size_t releases_len;
   /* The snapshot of the quests' todos. */

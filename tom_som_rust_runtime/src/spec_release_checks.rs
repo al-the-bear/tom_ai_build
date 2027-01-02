@@ -442,6 +442,7 @@ const CODE_ONLY_ROOT_CAUSES: [&str; 2] = ["f1TestNotDerived", "f2TestWrong"];
 const FEATURE_REGISTRY: [&str; 1] = ["FPE"];
 const REQUIREMENT_REGISTRIES: [&str; 4] = ["FRE", "TERQ", "SECRQ", "ORRQ"];
 const STAGE_REGISTRY: [&str; 1] = ["STAGE"];
+const DEFERRED_REGISTRY: [&str; 1] = ["DFSCP"];
 
 /// The change item statuses from `specified` on (Dart's
 /// `kChangedItemStatuses`).
@@ -460,6 +461,10 @@ pub const SPEC_REQUIREMENT_REGISTRIES: [&str; 4] = REQUIREMENT_REGISTRIES;
 
 /// The registry of the stages (Dart's `kStageRegistry`).
 pub const SPEC_STAGE_REGISTRY: [&str; 1] = STAGE_REGISTRY;
+
+/// The deferred scope register of the Blueprint (Dart's
+/// `kDeferredRegistry`).
+pub const SPEC_DEFERRED_REGISTRY: [&str; 1] = DEFERRED_REGISTRY;
 const SHARED_SECTION_REGISTRY: [&str; 1] = ["SHSEC"];
 
 fn in_list(v: &[&str], s: Option<&str>) -> bool {
@@ -923,6 +928,14 @@ impl<'a, 's, 'm> Checks<'a, 's, 'm> {
                 &d.needed_by_stages,
                 &STAGE_REGISTRY,
                 "stage",
+            );
+            self.registry(
+                blueprint_checked,
+                &at,
+                "spec.neededBy.deferred",
+                &d.needed_by_deferred,
+                &DEFERRED_REGISTRY,
+                "deferred item",
             );
             // As Dart interpolates it: a missing product or version reads `null`.
             let own = format!(

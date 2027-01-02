@@ -239,13 +239,13 @@ class SpecDependencyChange(_View):
     _FIELDS = (
         "path", "id", "title", "status", "due", "provider", "form", "interface",
         "needed_by_change_items", "needed_by_features", "needed_by_stages",
-        "by_contract", "by_implementation", "needed_by_release", "state",
+        "needed_by_deferred", "by_contract", "by_implementation", "needed_by_release", "state",
         "planned_availability", "provider_release", "provider_release_status",
         "change_items", "generated", "entry",
     )
     _LISTS = (
         "needed_by_change_items", "needed_by_features", "needed_by_stages",
-        "change_items", "generated",
+        "needed_by_deferred", "change_items", "generated",
     )
 
     def __init__(self, **kw: Any) -> None:
@@ -297,6 +297,7 @@ class SpecDependencyChange(_View):
                 "changeItems": self.needed_by_change_items,
                 "features": self.needed_by_features,
                 "stages": self.needed_by_stages,
+                "deferred": self.needed_by_deferred,
                 "byContract": self.by_contract,
                 "byImplementation": self.by_implementation,
                 "release": self.needed_by_release,
@@ -821,6 +822,7 @@ def _dependency_change(path: str, entry: dict[str, Any]) -> SpecDependencyChange
         needed_by_change_items=_strs(needed_by.get("changeItems")),
         needed_by_features=_strs(needed_by.get("features")),
         needed_by_stages=_strs(needed_by.get("stages")),
+        needed_by_deferred=_strs(needed_by.get("deferred")),
         by_contract=_str(needed_by.get("byContract")),
         by_implementation=_str(needed_by.get("byImplementation")),
         needed_by_release=_str(needed_by.get("release")),

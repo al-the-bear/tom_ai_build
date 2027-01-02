@@ -570,15 +570,20 @@ class _DepCheck:
         def stage_needs(s: str) -> bool:
             return bp_ids is None or s in bp_ids.get("STAGE", {})
 
+        def deferred_needs(x: str) -> bool:
+            return bp_ids is None or x in bp_ids.get("DFSCP", {})
+
         needed = (
             any(item_needs(c) for c in d.needed_by_change_items)
             or any(feature_needs(f) for f in d.needed_by_features)
             or any(stage_needs(s) for s in d.needed_by_stages)
+            or any(deferred_needs(x) for x in d.needed_by_deferred)
         )
         if not needed:
             self.add(
                 SpecDepCheckCode.DEP_UNNEEDED,
-                "no change item, feature or stage needs the dependency change any more",
+                "no change item, feature, stage or deferred item needs the dependency "
+                "change any more",
                 entry=d.id,
             )
 

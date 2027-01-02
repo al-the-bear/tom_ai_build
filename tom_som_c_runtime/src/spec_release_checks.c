@@ -41,6 +41,8 @@ static const char *const FEATURE_REGISTRY[] = {"FPE", NULL};
 static const char *const REQUIREMENT_REGISTRIES[] = {"FRE", "TERQ", "SECRQ",
                                                      "ORRQ", NULL};
 static const char *const STAGE_REGISTRY[] = {"STAGE", NULL};
+/* The deferred scope register of the Blueprint. */
+static const char *const DEFERRED_REGISTRY[] = {"DFSCP", NULL};
 static const char *const SHARED_SECTION_REGISTRY[] = {"SHSEC", NULL};
 
 static char *fmt(const char *f, ...) {
@@ -752,6 +754,8 @@ static void references(Checks *c) {
              d->needed_by_features, FEATURE_REGISTRY, "feature");
     registry(c, blueprint_checked, at, "spec.neededBy.stages",
              d->needed_by_stages, STAGE_REGISTRY, "stage");
+    registry(c, blueprint_checked, at, "spec.neededBy.deferred",
+             d->needed_by_deferred, DEFERRED_REGISTRY, "deferred item");
     /* As Dart interpolates it: a missing product or version reads `null`. */
     char *own = fmt("%s@%s#", rel->product != NULL ? rel->product : "null",
                     rel->version != NULL ? rel->version : "null");

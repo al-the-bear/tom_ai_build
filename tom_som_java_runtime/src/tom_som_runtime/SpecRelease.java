@@ -545,6 +545,7 @@ public final class SpecRelease {
         strs(neededBy.get("changeItems")),
         strs(neededBy.get("features")),
         strs(neededBy.get("stages")),
+        strs(neededBy.get("deferred")),
         str(neededBy.get("byContract")),
         str(neededBy.get("byImplementation")),
         str(neededBy.get("release")),

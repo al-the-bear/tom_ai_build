@@ -626,11 +626,15 @@ static void check_needed(DepCheck *c, const SpecDependencyChange *d) {
     needed = bp == NULL || spec_release_registry_declares(
                                &ids, "STAGE", d->needed_by_stages.items[k]);
   }
+  for (size_t k = 0; !needed && k < d->needed_by_deferred.len; k++) {
+    needed = bp == NULL || spec_release_registry_declares(
+                               &ids, "DFSCP", d->needed_by_deferred.items[k]);
+  }
   som_strlist_free(&ids);
   if (!needed) {
     add(c, SPEC_DEP_CHECK_DEP_UNNEEDED,
-        som_strdup("no change item, feature or stage needs the dependency "
-                   "change any more"),
+        som_strdup("no change item, feature, stage or deferred item needs the "
+                   "dependency change any more"),
         d->id, NULL, NULL, NULL);
   }
 }

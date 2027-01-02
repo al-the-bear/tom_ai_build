@@ -7,7 +7,7 @@
  * The sync computes; it writes nothing. The plan (SpecCandidatesSyncPlan,
  * format `candidates-sync-plan/1.0`) is applied by the extension through its
  * todo writers (`tomAi_syncSpecTodos`). Like the dependency update it reads
- * no file: the todos are a SpecDepTodo snapshot and the released `PRM`s are
+ * no file: the todos are a SpecDepTodo snapshot and the product's `PRM`s are
  * given as SpecReleases, so it runs alike in every runtime.
  *
  * - What becomes a candidate: every deferred feature (`DFSCP`), and every
@@ -28,8 +28,13 @@
  *   never touched.
  * - Removed or delivered: the candidate is cancelled with a note, never
  *   deleted.
- * - Blocked: a feature's dependency changes (`<prm path>#DEP-<n>`) whose
- *   generated todos are still open name those todos in `blocked_by`.
+ * - Blocked: the dependency changes of the product's releases (the `PRM`s'
+ *   `DEPCH` entries, a withdrawn release's left out) that name a feature in
+ *   `neededBy.features`, its target stage in `neededBy.stages` or a deferred
+ *   item in `neededBy.deferred` block its candidate: the entry's generated
+ *   todos (`generated`) that are still open go into `blocked_by`; an entry
+ *   that names it but has no generated todo yet is the finding
+ *   `unfiledDependency`.
  *
  * A port of the Dart reference `release/spec_candidates_sync.dart`; the JSON
  * forms are the corpus's, key order included. */
@@ -107,8 +112,9 @@ struct SpecCandidatesSyncOptions {
   /* The Blueprint as a candidate's `source` names it
    * (`tomspecs:<blueprintSource>#<feature id>`). */
   std::string blueprintSource;
-  /* The product's releases; only those with status `released` count, for the
-   * stages and features they delivered (a release `inWork` for its scope). */
+  /* The product's releases: those with status `released` count for the
+   * stages and features they delivered, those in work for their scope, and
+   * every one not withdrawn for its dependency changes. */
   std::vector<SpecRelease> releases;
   /* The snapshot of the quests' todos. */
   std::vector<SpecDepTodo> todos;

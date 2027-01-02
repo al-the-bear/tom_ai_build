@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The SOM runtime's bridges regenerated for the dependency update's API
+  (tom_specs depgroupflow1) and for `SpecDependencyChange.neededByDeferred`
+  and `kDeferredRegistry` (dependency-change 1.5; tom_specs rcyfin1).
+
 ## 0.1.3
 
 - The SOM runtime's bridges regenerated on tom_som_dart_runtime 1.43.0

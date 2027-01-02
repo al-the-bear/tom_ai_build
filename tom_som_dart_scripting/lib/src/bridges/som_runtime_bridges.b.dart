@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 62 files
-// Generated: 2027-01-01T16:26:59.257051 by tom_d4rt_generator 1.86.5
+// Generated: 2027-01-02T07:50:21.966718 by tom_d4rt_generator 1.86.5
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -2568,6 +2568,13 @@ class SomRuntimeBridge {
       interpreter.registerGlobalVariable('kStageRegistry', $tom_som_dart_runtime_14.kStageRegistry, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_release_checks.dart');
     } catch (e) {
       errors.add('Failed to register variable "kStageRegistry": $e');
+    }
+    }
+    if (include == null || include('package:tom_som_dart_runtime/src/release/spec_release_checks.dart')) {
+    try {
+      interpreter.registerGlobalVariable('kDeferredRegistry', $tom_som_dart_runtime_14.kDeferredRegistry, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_release_checks.dart');
+    } catch (e) {
+      errors.add('Failed to register variable "kDeferredRegistry": $e');
     }
     }
     if (include == null || include('package:tom_som_dart_runtime/src/release/spec_release_checks.dart')) {
@@ -20532,6 +20539,9 @@ BridgedClass _createSpecDependencyChangeBridge() {
         final neededByStages = named.containsKey('neededByStages') && named['neededByStages'] != null
             ? D4.coerceList<String>(named['neededByStages'], 'neededByStages')
             : const <String>[];
+        final neededByDeferred = named.containsKey('neededByDeferred') && named['neededByDeferred'] != null
+            ? D4.coerceList<String>(named['neededByDeferred'], 'neededByDeferred')
+            : const <String>[];
         final byContract = D4.getOptionalNamedArg<String?>(named, 'byContract');
         final byImplementation = D4.getOptionalNamedArg<String?>(named, 'byImplementation');
         final neededByRelease = D4.getOptionalNamedArg<String?>(named, 'neededByRelease');
@@ -20548,7 +20558,7 @@ BridgedClass _createSpecDependencyChangeBridge() {
         final entry = named.containsKey('entry') && named['entry'] != null
             ? D4.coerceMap<String, Object?>(named['entry'], 'entry')
             : const <String, Object?>{};
-        return $tom_som_dart_runtime_13.SpecDependencyChange(path: path, id: id, title: title, status: status, due: due, provider: provider, form: form, interface: interface, neededByChangeItems: neededByChangeItems, neededByFeatures: neededByFeatures, neededByStages: neededByStages, byContract: byContract, byImplementation: byImplementation, neededByRelease: neededByRelease, state: state, plannedAvailability: plannedAvailability, providerRelease: providerRelease, providerReleaseStatus: providerReleaseStatus, changeItems: changeItems, generated: generated, entry: entry);
+        return $tom_som_dart_runtime_13.SpecDependencyChange(path: path, id: id, title: title, status: status, due: due, provider: provider, form: form, interface: interface, neededByChangeItems: neededByChangeItems, neededByFeatures: neededByFeatures, neededByStages: neededByStages, neededByDeferred: neededByDeferred, byContract: byContract, byImplementation: byImplementation, neededByRelease: neededByRelease, state: state, plannedAvailability: plannedAvailability, providerRelease: providerRelease, providerReleaseStatus: providerReleaseStatus, changeItems: changeItems, generated: generated, entry: entry);
       },
     },
     getters: {
@@ -20563,6 +20573,7 @@ BridgedClass _createSpecDependencyChangeBridge() {
       'neededByChangeItems': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_13.SpecDependencyChange>(target, 'SpecDependencyChange').neededByChangeItems,
       'neededByFeatures': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_13.SpecDependencyChange>(target, 'SpecDependencyChange').neededByFeatures,
       'neededByStages': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_13.SpecDependencyChange>(target, 'SpecDependencyChange').neededByStages,
+      'neededByDeferred': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_13.SpecDependencyChange>(target, 'SpecDependencyChange').neededByDeferred,
       'byContract': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_13.SpecDependencyChange>(target, 'SpecDependencyChange').byContract,
       'byImplementation': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_13.SpecDependencyChange>(target, 'SpecDependencyChange').byImplementation,
       'neededByRelease': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_13.SpecDependencyChange>(target, 'SpecDependencyChange').neededByRelease,
@@ -20590,7 +20601,7 @@ BridgedClass _createSpecDependencyChangeBridge() {
       },
     },
     constructorSignatures: {
-      '': 'const SpecDependencyChange({required String path, required String id, String? title, String? status, String? due, String? provider, String? form, String? interface, List<String> neededByChangeItems = const [], List<String> neededByFeatures = const [], List<String> neededByStages = const [], String? byContract, String? byImplementation, String? neededByRelease, String? state, String? plannedAvailability, String? providerRelease, String? providerReleaseStatus, List<String> changeItems = const [], List<SpecGeneratedTodo> generated = const [], Map<String, Object?> entry = const {}})',
+      '': 'const SpecDependencyChange({required String path, required String id, String? title, String? status, String? due, String? provider, String? form, String? interface, List<String> neededByChangeItems = const [], List<String> neededByFeatures = const [], List<String> neededByStages = const [], List<String> neededByDeferred = const [], String? byContract, String? byImplementation, String? neededByRelease, String? state, String? plannedAvailability, String? providerRelease, String? providerReleaseStatus, List<String> changeItems = const [], List<SpecGeneratedTodo> generated = const [], Map<String, Object?> entry = const {}})',
     },
     methodSignatures: {
       'neededByOtherRelease': 'bool neededByOtherRelease(String? version)',
@@ -20608,6 +20619,7 @@ BridgedClass _createSpecDependencyChangeBridge() {
       'neededByChangeItems': 'List<String> get neededByChangeItems',
       'neededByFeatures': 'List<String> get neededByFeatures',
       'neededByStages': 'List<String> get neededByStages',
+      'neededByDeferred': 'List<String> get neededByDeferred',
       'byContract': 'String? get byContract',
       'byImplementation': 'String? get byImplementation',
       'neededByRelease': 'String? get neededByRelease',

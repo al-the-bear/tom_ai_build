@@ -120,6 +120,9 @@ public final class SpecReleaseChecks {
   /** The stage registry. */
   public static final List<String> STAGE_REGISTRY = List.of("STAGE");
 
+  /** The deferred scope register of the Blueprint. */
+  public static final List<String> DEFERRED_REGISTRY = List.of("DFSCP");
+
   /** The shared sections register. */
   public static final List<String> SHARED_SECTION_REGISTRY = List.of("SHSEC");
 
@@ -615,6 +618,9 @@ public final class SpecReleaseChecks {
             "feature");
         registry(
             blueprintChecked, at, "spec.neededBy.stages", d.neededByStages, STAGE_REGISTRY, "stage");
+        registry(
+            blueprintChecked, at, "spec.neededBy.deferred", d.neededByDeferred, DEFERRED_REGISTRY,
+            "deferred item");
         // As Dart interpolates it: a missing product or version reads `null`.
         String own = rel.product + "@" + rel.version + "#";
         for (String q : d.changeItems) {

@@ -215,12 +215,15 @@ void main() {
       }
       // setUpInstallation is reachable by the operations role only, which the
       // application screen does not admit.
-      final broken = _once(
-        yaml,
-        'Makes one of the application\'s presets its guest preset through\n'
-            '                          `updatePreset`',
-        'Makes one of the application\'s presets its guest preset through\n'
-            '                          `setUpInstallation`',
+      // Why: matched across any line wrapping — tom_uam's Blueprint is
+      // written by its own process and rewraps this value.
+      final action = RegExp(
+        r"presets its guest preset through(\s+)`updatePreset`",
+      );
+      expect(action.allMatches(yaml).length, 1, reason: 'expected once');
+      final broken = yaml.replaceFirstMapped(
+        action,
+        (m) => 'presets its guest preset through${m[1]}`setUpInstallation`',
       );
       final r = crossCheckAuthorization(broken, config);
       expect(

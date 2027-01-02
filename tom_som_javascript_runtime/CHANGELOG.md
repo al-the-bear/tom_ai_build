@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- The candidates sync (`planCandidatesSync`) reads what blocks a candidate
+  from the release documents' dependency changes, no longer from the
+  Blueprint (model 1.32.0 removes its `dependencyChanges` fields): an entry
+  of a release that is not withdrawn blocks the candidate of every feature
+  it names in `neededBy.features`, of every feature whose target stage it
+  names in `neededBy.stages`, and of every deferred item it names in
+  `neededBy.deferred`, by its generated todos (`generated`) that are still
+  open; an entry that has none is the finding `unfiledDependency`, named
+  `<product>@<version>#DEP-<n>`.
+- `SpecDependencyChange.neededByDeferred` reads `spec.neededBy.deferred`
+  (dependency change 1.5, bundled; `deferred` in the canonical JSON after
+  `stages`); the release checks refer it into the Blueprint's deferred
+  scope (`K_DEFERRED_REGISTRY`, `DFSCP`, exported at the package root), and
+  the dependency check counts a deferred item of the Blueprint as a need
+  (`depUnneeded`). The logs of the candidates sync, dependency check,
+  embedded and release tiers are byte-equal to `dart.log` again.
+
 - The candidates sync (`release/spec_candidates_sync.js`), as the Dart and
   TypeScript runtimes have it (tom_specs 14_rcy4c): `planCandidatesSync`
   over the Solution Blueprint, the product's releases (`SpecRelease`) and a

@@ -39,8 +39,12 @@ import java.util.regex.Pattern;
  *       description. A candidate with {@code change_item}, or inside a group with one, is taken
  *       and never touched.
  *   <li><b>Removed or delivered:</b> the candidate is cancelled with a note, never deleted.
- *   <li><b>Blocked:</b> a feature's dependency changes ({@code <prm path>#DEP-<n>}) whose generated
- *       todos are still open name those todos in {@code blocked_by}.
+ *   <li><b>Blocked:</b> the dependency changes of the product's releases (the {@code PRM}s'
+ *       {@code DEPCH} entries, a withdrawn release's left out) that name a feature in {@code
+ *       neededBy.features}, its target stage in {@code neededBy.stages} or a deferred item in
+ *       {@code neededBy.deferred} block its candidate: the entry's generated todos ({@code
+ *       generated}) that are still open go into {@code blocked_by}; an entry that names it but has
+ *       no generated todo yet is the finding {@code unfiledDependency}.
  * </ul>
  */
 public final class SpecCandidatesSync {
@@ -113,6 +117,34 @@ public final class SpecCandidatesSync {
     }
   }
 
+  /**
+   * A dependency change that needs a candidate: the entry as the findings name it ({@code
+   * <product>@<version>#DEP-<n>}) and the todos filed for it.
+   */
+  private static final class Need {
+    final String label;
+    final List<String> todos;
+
+    Need(String label, List<String> todos) {
+      this.label = label;
+      this.todos = todos;
+    }
+  }
+
+  /** The needs of {@code a} then {@code b}, each label once, in the order found. */
+  private static List<Need> merged(List<Need> a, List<Need> b) {
+    List<Need> out = new ArrayList<>();
+    Set<String> seen = new HashSet<>();
+    for (List<Need> l : List.of(a, b)) {
+      for (Need n : l) {
+        if (seen.add(n.label)) {
+          out.add(n);
+        }
+      }
+    }
+    return out;
+  }
+
   /** A wanted candidate; compared by identity. */
   private static final class Wanted {
     final String kind;
@@ -120,7 +152,8 @@ public final class SpecCandidatesSync {
     final String title;
     final String description;
     final String group;
-    final List<String> dependencies;
+    /** The dependency changes that need it, in the order found. */
+    final List<Need> dependencies;
 
     Wanted(
         String kind,
@@ -128,7 +161,7 @@ public final class SpecCandidatesSync {
         String title,
         String description,
         String group,
-        List<String> dependencies) {
+        List<Need> dependencies) {
       this.kind = kind;
       this.id = id;
       this.title = title;
@@ -270,6 +303,34 @@ public final class SpecCandidatesSync {
         }
       }
 
+      // --- The dependency changes of the product's releases, by what they name in `neededBy`.
+      Map<String, List<Need>> needsFeature = new HashMap<>();
+      Map<String, List<Need>> needsStage = new HashMap<>();
+      Map<String, List<Need>> needsDeferred = new HashMap<>();
+      for (SpecRelease r : releases) {
+        if ("withdrawn".equals(r.release.status) || !Objects.equals(r.release.product, product)) {
+          continue;
+        }
+        for (SpecDependencyChange d : r.dependencyChanges) {
+          List<String> filed = new ArrayList<>();
+          for (SpecGeneratedTodo g : d.generated) {
+            if (g.todo != null) {
+              filed.add(g.todo);
+            }
+          }
+          Need n = new Need(r.label() + "#" + d.id, filed);
+          for (String f : d.neededByFeatures) {
+            needsFeature.computeIfAbsent(f, k -> new ArrayList<>()).add(n);
+          }
+          for (String st : d.neededByStages) {
+            needsStage.computeIfAbsent(st, k -> new ArrayList<>()).add(n);
+          }
+          for (String x : d.neededByDeferred) {
+            needsDeferred.computeIfAbsent(x, k -> new ArrayList<>()).add(n);
+          }
+        }
+      }
+
       // --- The candidates the specification asks for, and why the others are not.
       List<Wanted> wanted = new ArrayList<>();
       Map<String, String> notWanted = new HashMap<>();
@@ -316,7 +377,9 @@ public final class SpecCandidatesSync {
                 firstNonNull(doc.headline(f.path), field(f.path, "name"), f.id),
                 field(f.path, "featureDescription"),
                 "stage/" + target,
-                SpecRelease.splitReleaseList(field(f.path, "dependencyChanges"))));
+                merged(
+                    needsFeature.getOrDefault(f.id, List.of()),
+                    needsStage.getOrDefault(target, List.of()))));
       }
       Set<String> featureIds = new HashSet<>();
       for (Item f : features) {
@@ -355,12 +418,8 @@ public final class SpecCandidatesSync {
             if (deferredText != null) {
               parts.add("Deferred item " + d.id + ": " + deferredText);
             }
-            List<String> deps = new ArrayList<>(w.dependencies);
-            for (String x : SpecRelease.splitReleaseList(field(d.path, "dependencyChanges"))) {
-              if (!w.dependencies.contains(x)) {
-                deps.add(x);
-              }
-            }
+            List<Need> deps =
+                merged(w.dependencies, needsDeferred.getOrDefault(d.id, List.of()));
             wanted.set(
                 i, new Wanted(w.kind, w.id, w.title, String.join("\n\n", parts), w.group, deps));
             notWanted.put(d.id, "it is the feature " + linked + ", whose candidate it is");
@@ -386,7 +445,7 @@ public final class SpecCandidatesSync {
                 title,
                 deferredDescription(d.path, text),
                 "deferred",
-                SpecRelease.splitReleaseList(field(d.path, "dependencyChanges"))));
+                needsDeferred.getOrDefault(d.id, List.of())));
       }
       String deferredListId = deferred.isEmpty() ? null : deferred.get(0).listId;
 
@@ -766,26 +825,25 @@ public final class SpecCandidatesSync {
       return lines.isEmpty() ? null : String.join("\n\n", lines);
     }
 
+    /**
+     * The open generated todos of the dependency changes that need {@code w}, as {@code
+     * blocked_by} names them; an entry no todo was filed for yet is a finding. A generated todo
+     * the snapshot does not hold blocks nothing (the dependency check reports it).
+     */
     private List<String> blockers(Wanted w) {
       TreeSet<String> out = new TreeSet<>();
-      for (String dep : w.dependencies) {
-        String src = "tomspecs:" + dep;
-        List<SpecDepTodo> filed = new ArrayList<>();
-        for (SpecDepTodo t : todos) {
-          if (!t.deleted && src.equals(t.source)) {
-            filed.add(t);
-          }
-        }
-        if (filed.isEmpty()) {
+      for (Need dep : w.dependencies) {
+        if (dep.todos.isEmpty()) {
           finding(
               "unfiledDependency",
-              "the dependency change " + dep + " has no generated todo yet",
+              "the dependency change " + dep.label + " has no generated todo yet",
               w.id,
               null);
           continue;
         }
-        for (SpecDepTodo t : filed) {
-          if (closed(t.status)) {
+        for (String ref : dep.todos) {
+          SpecDepTodo t = byRef.get(ref);
+          if (t == null || t.deleted || closed(t.status)) {
             continue;
           }
           out.add(local(t.ref));

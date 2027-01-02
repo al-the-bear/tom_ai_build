@@ -120,14 +120,45 @@ struct Item {
   std::string kind, id, path, listId;
 };
 
+/* A dependency change that needs a candidate: the entry as the findings
+ * name it (`<product>@<version>#DEP-<n>`) and the todos filed for it. */
+struct Need {
+  std::string label;
+  std::vector<std::string> todos;
+};
+
 /* One candidate the specification asks for. */
 struct Wanted {
   std::string kind, id, title;
   SpecOptStr description;
   /* The key of its group (`stage/<id>` or `deferred`). */
   std::string group;
-  std::vector<std::string> dependencies;
+  /* The dependency changes that need it, in the order found. */
+  std::vector<Need> dependencies;
 };
+
+/* `a` then `b`, each label once, in the order found. */
+std::vector<Need> mergedNeeds(const std::vector<Need>& a,
+                              const std::vector<Need>& b) {
+  std::vector<Need> out;
+  for (const std::vector<Need>* v : {&a, &b}) {
+    for (const Need& n : *v) {
+      if (std::none_of(out.begin(), out.end(),
+                       [&n](const Need& o) { return o.label == n.label; }))
+        out.push_back(n);
+    }
+  }
+  return out;
+}
+
+/* The needs of `id` in `m`, or none. */
+const std::vector<Need>&
+needsOf(const std::map<std::string, std::vector<Need>>& m,
+        const std::string& id) {
+  static const std::vector<Need> none;
+  auto it = m.find(id);
+  return it == m.end() ? none : it->second;
+}
 
 /* The live todo of an id the sync manages, or null; `taken` when one is
  * taken (or done), so nothing is planned for it. */
@@ -304,24 +335,25 @@ SpecOptStr Sync::deferredDescription(const std::string& path,
   return out;
 }
 
-/* The open generated todos of the dependency changes `w` references, as
- * `blocked_by` names them; a reference no todo was filed for is a finding. */
+/* The open generated todos of the dependency changes that need `w`, as
+ * `blocked_by` names them; an entry no todo was filed for yet is a finding.
+ * A generated todo the snapshot does not hold blocks nothing (the dependency
+ * check reports it). */
 std::vector<std::string> Sync::blockers(const Wanted& w) {
   std::set<std::string> out;
-  for (const std::string& dep : w.dependencies) {
-    const std::string src = "tomspecs:" + dep;
-    std::vector<const SpecDepTodo*> filed;
-    for (const SpecDepTodo& t : todos_) {
-      if (!t.deleted && is(t.source, src.c_str()))
-        filed.push_back(&t);
-    }
-    if (filed.empty()) {
+  for (const Need& dep : w.dependencies) {
+    if (dep.todos.empty()) {
       finding("unfiledDependency",
-              "the dependency change " + dep + " has no generated todo yet",
+              "the dependency change " + dep.label +
+                  " has no generated todo yet",
               w.id);
       continue;
     }
-    for (const SpecDepTodo* t : filed) {
+    for (const std::string& ref : dep.todos) {
+      auto it = byRef_.find(ref);
+      if (it == byRef_.end() || it->second->deleted)
+        continue;
+      const SpecDepTodo* t = it->second;
       if (isClosed(t->status))
         continue;
       out.insert(local(t->ref));
@@ -507,6 +539,29 @@ SpecCandidatesSyncPlan Sync::run() {
     }
   }
 
+  // --- The dependency changes of the product's releases, by what they name
+  // in `neededBy`.
+  std::map<std::string, std::vector<Need>> needsFeature, needsStage,
+      needsDeferred;
+  for (const SpecRelease& r : releases_) {
+    if (is(r.release.status, "withdrawn") ||
+        !is(r.release.product, product_.c_str()))
+      continue;
+    for (const SpecDependencyChange& d : r.dependencyChanges) {
+      Need n{r.label() + "#" + d.id, {}};
+      for (const SpecGeneratedTodo& g : d.generated) {
+        if (g.todo)
+          n.todos.push_back(*g.todo);
+      }
+      for (const std::string& f : d.neededByFeatures)
+        needsFeature[f].push_back(n);
+      for (const std::string& st : d.neededByStages)
+        needsStage[st].push_back(n);
+      for (const std::string& x : d.neededByDeferred)
+        needsDeferred[x].push_back(n);
+    }
+  }
+
   // --- The candidates the specification asks for, and why the others are
   // not.
   std::vector<Wanted> wanted;
@@ -551,7 +606,8 @@ SpecCandidatesSyncPlan Sync::run() {
     wanted.push_back({"feature", f->id,
                       h ? *h : field(f->path, "name").value_or(f->id),
                       field(f->path, "featureDescription"), "stage/" + *target,
-                      splitReleaseList(field(f->path, "dependencyChanges"))});
+                      mergedNeeds(needsOf(needsFeature, f->id),
+                                  needsOf(needsStage, *target))});
   }
   for (const Item* d : deferred) {
     auto dd = deliveredFeatures.find(d->id);
@@ -581,13 +637,8 @@ SpecCandidatesSyncPlan Sync::run() {
         for (std::size_t i = 0; i < parts.size(); i++)
           description += (i == 0 ? "" : "\n\n") + parts[i];
         wi->description = description;
-        std::vector<std::string> deps = wi->dependencies;
-        for (const std::string& x :
-             splitReleaseList(field(d->path, "dependencyChanges"))) {
-          if (!contains(wi->dependencies, x))
-            deps.push_back(x);
-        }
-        wi->dependencies = deps;
+        wi->dependencies =
+            mergedNeeds(wi->dependencies, needsOf(needsDeferred, d->id));
         notWanted[d->id] =
             "it is the feature " + *linked + ", whose candidate it is";
         continue;
@@ -609,7 +660,7 @@ SpecCandidatesSyncPlan Sync::run() {
     }
     wanted.push_back({"deferred", d->id, title,
                       deferredDescription(d->path, text), "deferred",
-                      splitReleaseList(field(d->path, "dependencyChanges"))});
+                      needsOf(needsDeferred, d->id)});
   }
   const SpecOptStr deferredListId =
       deferred.empty() ? SpecOptStr() : SpecOptStr(deferred.front()->listId);

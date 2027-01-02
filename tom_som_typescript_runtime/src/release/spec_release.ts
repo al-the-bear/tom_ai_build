@@ -507,6 +507,11 @@ export class SpecDependencyChange {
   readonly neededByChangeItems: readonly string[];
   readonly neededByFeatures: readonly string[];
   readonly neededByStages: readonly string[];
+  /**
+   * `spec.neededBy.deferred` (dependency change 1.5): the Blueprint's
+   * deferred scope items (`DFSCP-…`) that wait for the change.
+   */
+  readonly neededByDeferred: readonly string[];
   /** `spec.neededBy.byContract` and `byImplementation`. */
   readonly byContract: string | null;
   readonly byImplementation: string | null;
@@ -547,6 +552,7 @@ export class SpecDependencyChange {
     neededByChangeItems?: readonly string[];
     neededByFeatures?: readonly string[];
     neededByStages?: readonly string[];
+    neededByDeferred?: readonly string[];
     byContract?: string | null;
     byImplementation?: string | null;
     neededByRelease?: string | null;
@@ -569,6 +575,7 @@ export class SpecDependencyChange {
     this.neededByChangeItems = p.neededByChangeItems ?? [];
     this.neededByFeatures = p.neededByFeatures ?? [];
     this.neededByStages = p.neededByStages ?? [];
+    this.neededByDeferred = p.neededByDeferred ?? [];
     this.byContract = p.byContract ?? null;
     this.byImplementation = p.byImplementation ?? null;
     this.neededByRelease = p.neededByRelease ?? null;
@@ -628,6 +635,7 @@ export class SpecDependencyChange {
         changeItems: this.neededByChangeItems,
         features: this.neededByFeatures,
         stages: this.neededByStages,
+        deferred: this.neededByDeferred,
         byContract: this.byContract,
         byImplementation: this.byImplementation,
         release: this.neededByRelease,
@@ -1339,6 +1347,7 @@ function _dependencyChange(path: string, entry: Map<unknown, unknown>): SpecDepe
     neededByChangeItems: _strs(neededBy.get('changeItems')),
     neededByFeatures: _strs(neededBy.get('features')),
     neededByStages: _strs(neededBy.get('stages')),
+    neededByDeferred: _strs(neededBy.get('deferred')),
     byContract: _str(neededBy.get('byContract')),
     byImplementation: _str(neededBy.get('byImplementation')),
     neededByRelease: _str(neededBy.get('release')),

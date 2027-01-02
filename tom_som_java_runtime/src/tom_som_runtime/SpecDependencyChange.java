@@ -35,6 +35,11 @@ public final class SpecDependencyChange {
   public final List<String> neededByFeatures;
   /** {@code spec.neededBy.stages}. */
   public final List<String> neededByStages;
+  /**
+   * {@code spec.neededBy.deferred} (dependency change 1.5): the Blueprint's
+   * deferred scope items ({@code DFSCP-…}) that wait for the change.
+   */
+  public final List<String> neededByDeferred;
   /** {@code spec.neededBy.byContract}. */
   public final String byContract;
   /** {@code spec.neededBy.byImplementation}. */
@@ -69,6 +74,7 @@ public final class SpecDependencyChange {
       List<String> neededByChangeItems,
       List<String> neededByFeatures,
       List<String> neededByStages,
+      List<String> neededByDeferred,
       String byContract,
       String byImplementation,
       String neededByRelease,
@@ -90,6 +96,7 @@ public final class SpecDependencyChange {
     this.neededByChangeItems = List.copyOf(neededByChangeItems);
     this.neededByFeatures = List.copyOf(neededByFeatures);
     this.neededByStages = List.copyOf(neededByStages);
+    this.neededByDeferred = List.copyOf(neededByDeferred);
     this.byContract = byContract;
     this.byImplementation = byImplementation;
     this.neededByRelease = neededByRelease;
@@ -152,6 +159,7 @@ public final class SpecDependencyChange {
     neededBy.put("changeItems", neededByChangeItems);
     neededBy.put("features", neededByFeatures);
     neededBy.put("stages", neededByStages);
+    neededBy.put("deferred", neededByDeferred);
     neededBy.put("byContract", byContract);
     neededBy.put("byImplementation", byImplementation);
     neededBy.put("release", neededByRelease);

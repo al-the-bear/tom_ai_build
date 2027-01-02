@@ -116,6 +116,9 @@ typedef struct {
   const char *id;
   const char *title, *status, *due, *provider, *form, *interface_path;
   SpecStrs needed_by_change_items, needed_by_features, needed_by_stages;
+  /* `spec.neededBy.deferred` (dependency change 1.5): the Blueprint's
+   * deferred scope items (`DFSCP-…`) that wait for the change. */
+  SpecStrs needed_by_deferred;
   const char *by_contract, *by_implementation, *needed_by_release, *state,
       *planned_availability, *provider_release, *provider_release_status;
   SpecStrs change_items;

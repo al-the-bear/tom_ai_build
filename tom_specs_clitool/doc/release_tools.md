@@ -1331,14 +1331,16 @@ phase and deferral reason), `source: tomspecs:<blueprint>#<feature id>`
   release in work gets its candidate cancelled with a note
   (`Cancelled by the candidates sync: …`), never deleted. A group left without
   an open member is cancelled the same way.
-- **Blocked:** a feature's `dependencyChanges` (`<prm path>#DEP-<n>`) name
-  the dependency changes it waits for. Their generated todos (the todos whose
-  `source` is `tomspecs:<prm path>#DEP-<n>`) that are not completed or
-  cancelled go into the candidate's `blocked_by`, and the candidate is
-  `blocked`; when they are done, the next sync clears `blocked_by` and sets
-  it `not-started` (the blocked-todo mechanism does the same on its own). A
-  dependency change with no generated todo yet is the finding
-  `unfiledDependency`.
+- **Blocked:** the dependency changes of the product's releases given with
+  `--prm` (a withdrawn release's left out) name what waits for them in
+  `neededBy`: a feature in `features`, a stage in `stages` (every feature
+  whose target stage it is), a deferred item in `deferred`. The Blueprint
+  names none. An entry's generated todos (`generated`) that are not
+  completed or cancelled go into the candidate's `blocked_by`, and the
+  candidate is `blocked`; when they are done, the next sync clears
+  `blocked_by` and sets it `not-started` (the blocked-todo mechanism does the
+  same on its own). An entry with no generated todo yet is the finding
+  `unfiledDependency`, naming it `<product>@<version>#DEP-<n>`.
 
 A second run on an unchanged specification plans nothing.
 

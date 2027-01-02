@@ -32,6 +32,8 @@ const std::vector<std::string> kFeatureRegistry = {"FPE"};
 const std::vector<std::string> kRequirementRegistries = {"FRE", "TERQ", "SECRQ",
                                                          "ORRQ"};
 const std::vector<std::string> kStageRegistry = {"STAGE"};
+/* The deferred scope register of the Blueprint. */
+const std::vector<std::string> kDeferredRegistry = {"DFSCP"};
 const std::vector<std::string> kSharedSectionRegistry = {"SHSEC"};
 
 bool contains(const std::vector<std::string>& v, const SpecOptStr& s) {
@@ -619,6 +621,8 @@ public:
                d.neededByFeatures, kFeatureRegistry, "feature");
       registry(blueprintChecked, at, "spec.neededBy.stages", d.neededByStages,
                kStageRegistry, "stage");
+      registry(blueprintChecked, at, "spec.neededBy.deferred",
+               d.neededByDeferred, kDeferredRegistry, "deferred item");
       // As Dart interpolates it: a missing product or version reads `null`.
       const std::string own = rel.product.value_or("null") + "@" +
                               rel.version.value_or("null") + "#";

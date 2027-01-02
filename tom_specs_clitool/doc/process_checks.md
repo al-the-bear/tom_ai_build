@@ -874,8 +874,9 @@ scope, and may also say what a particular release delivers; the two cannot be
 told apart mechanically, so every non-empty one is listed (`SCOPE`) and stays.
 The free-text dependencies of a feature (`externalDependencies`) and of a
 deferred item (`dependencies`) are listed too (`DEPENDS`): a dependency change
-of a release goes into the field beside them, `dependencyChanges`
-(`<prm path>#DEP-<n>`).
+of a release is an entry of the `PRM`'s dependency changes, which names the
+feature (`neededBy.features`) or the deferred item (`neededBy.deferred`) it
+is needed by.
 
 **Conflicts.** A value the `PRM` already holds differently is reported
 (`CONFLICT`) and both documents keep their value; the run exits `1`. A value the

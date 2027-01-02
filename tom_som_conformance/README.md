@@ -1949,23 +1949,26 @@ the specification's open scope in the candidates group
 candidates group level with the Solution Blueprint — the groups to make sure
 of (the candidates group, one group per open stage, the deferred group), the
 candidates to create (category C, the candidate process at `accepted`,
-`blocked` with `blocked_by` while a dependency change's generated todo is
+`blocked` with `blocked_by` while a generated todo of a dependency change
+that names the feature, its stage or the deferred item in `neededBy` is
 open), the fields to update, the candidates to move to another stage's group
 and the todos to cancel with a note. Its model
 [`corpus/candidates_sync.meta.json`](corpus/candidates_sync.meta.json) is the
-release tier's with a feature carrying its description, stage assignment and
-dependency changes, a stage naming its features, and a deferred list; its
+release tier's with a feature carrying its description and stage assignment,
+a stage naming its features, and a deferred list; its
 documents are
 [`corpus/candidates_sync/candidates_sync.sbp.tomspecs.yaml`](corpus/candidates_sync/candidates_sync.sbp.tomspecs.yaml)
 (three stages, six features, two deferred features),
 [`corpus/candidates_sync/candidates_sync_100.prm.tomspecs.yaml`](corpus/candidates_sync/candidates_sync_100.prm.tomspecs.yaml)
 (released, delivering the first stage and one feature) and
 [`corpus/candidates_sync/candidates_sync_110.prm.tomspecs.yaml`](corpus/candidates_sync/candidates_sync_110.prm.tomspecs.yaml)
-(in work, so it delivers nothing). The cases: the first sync; the same
+(in work, so it delivers nothing; its dependency changes name the audit feed
+and a deferred feature). The cases: the first sync; the same
 specification again (nothing planned), also with the group members named
 by their id alone as a todo file names them; a changed, a moved, a removed and a
 delivered feature; a taken candidate and a taken stage group, left alone; a
-candidate unblocked and blocked again; and the Blueprint of the next release
+candidate unblocked and blocked again; a stage an entry names, blocking its
+features; a withdrawn release, whose entries block nothing; and the Blueprint of the next release
 folder. The snapshot of every case after the first is the first plan applied,
 and the Dart runner checks that every plan, applied, leaves nothing to plan.
 All nine runtimes replay it, each writing its golden log byte-identical

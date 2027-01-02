@@ -303,6 +303,8 @@ class SpecDependencyChange {
     this.neededByChangeItems = p.neededByChangeItems ?? [];
     this.neededByFeatures = p.neededByFeatures ?? [];
     this.neededByStages = p.neededByStages ?? [];
+    /** `spec.neededBy.deferred` (dependency change 1.5): the Blueprint's deferred scope items (`DFSCP-…`) that wait for the change. */
+    this.neededByDeferred = p.neededByDeferred ?? [];
     this.byContract = p.byContract ?? null;
     this.byImplementation = p.byImplementation ?? null;
     this.neededByRelease = p.neededByRelease ?? null;
@@ -362,6 +364,7 @@ class SpecDependencyChange {
         changeItems: this.neededByChangeItems,
         features: this.neededByFeatures,
         stages: this.neededByStages,
+        deferred: this.neededByDeferred,
         byContract: this.byContract,
         byImplementation: this.byImplementation,
         release: this.neededByRelease,
@@ -925,6 +928,7 @@ function _dependencyChange(path, entry) {
     neededByChangeItems: _strs(neededBy.get('changeItems')),
     neededByFeatures: _strs(neededBy.get('features')),
     neededByStages: _strs(neededBy.get('stages')),
+    neededByDeferred: _strs(neededBy.get('deferred')),
     byContract: _str(neededBy.get('byContract')),
     byImplementation: _str(neededBy.get('byImplementation')),
     neededByRelease: _str(neededBy.get('release')),

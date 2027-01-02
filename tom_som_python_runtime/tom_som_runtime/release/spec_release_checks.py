@@ -172,6 +172,9 @@ K_REQUIREMENT_REGISTRIES: tuple[str, ...] = ("FRE", "TERQ", "SECRQ", "ORRQ")
 #: The stage registry.
 K_STAGE_REGISTRY: tuple[str, ...] = ("STAGE",)
 
+#: The deferred scope register of the Blueprint.
+K_DEFERRED_REGISTRY: tuple[str, ...] = ("DFSCP",)
+
 #: The shared sections register.
 K_SHARED_SECTION_REGISTRY: tuple[str, ...] = ("SHSEC",)
 
@@ -570,6 +573,13 @@ class _Checks:
                 at, "spec.neededBy.features", d.needed_by_features, K_FEATURE_REGISTRY, "feature"
             )
             registry(at, "spec.neededBy.stages", d.needed_by_stages, K_STAGE_REGISTRY, "stage")
+            registry(
+                at,
+                "spec.neededBy.deferred",
+                d.needed_by_deferred,
+                K_DEFERRED_REGISTRY,
+                "deferred item",
+            )
             # As Dart interpolates it: a missing product or version reads
             # `null`.
             own = f"{_js(rel.product)}@{_js(rel.version)}#"

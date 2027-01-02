@@ -10,7 +10,11 @@ public final class SpecCandidatesSyncOptions {
   public final String product;
   /** The Blueprint as a candidate's {@code source} names it. */
   public final String blueprintSource;
-  /** The product's releases; only those with status {@code released} count. */
+  /**
+   * The product's releases: those with status {@code released} count for the stages and features
+   * they delivered, those in work for their scope, and every one not withdrawn for its dependency
+   * changes.
+   */
   public final List<SpecRelease> releases;
   /** The snapshot of the quests' todos. */
   public final List<SpecDepTodo> todos;

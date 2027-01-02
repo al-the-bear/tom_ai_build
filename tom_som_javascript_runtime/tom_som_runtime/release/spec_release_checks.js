@@ -244,6 +244,9 @@ const K_REQUIREMENT_REGISTRIES = Object.freeze([
 /** The stage registry. */
 const K_STAGE_REGISTRY = Object.freeze(['STAGE']);
 
+/** The deferred scope register of the Blueprint. */
+const K_DEFERRED_REGISTRY = Object.freeze(['DFSCP']);
+
 /** The shared sections register. */
 const K_SHARED_SECTION_REGISTRY = Object.freeze(['SHSEC']);
 
@@ -662,6 +665,7 @@ class _Checks {
       }
       registry(at, 'spec.neededBy.features', d.neededByFeatures, K_FEATURE_REGISTRY, 'feature');
       registry(at, 'spec.neededBy.stages', d.neededByStages, K_STAGE_REGISTRY, 'stage');
+      registry(at, 'spec.neededBy.deferred', d.neededByDeferred, K_DEFERRED_REGISTRY, 'deferred item');
       // As Dart interpolates it: a missing product or version reads `null`.
       const own = `${rel.product}@${rel.version}#`;
       for (const q of d.changeItems) {
@@ -1035,6 +1039,7 @@ module.exports = {
   K_FEATURE_REGISTRY,
   K_REQUIREMENT_REGISTRIES,
   K_STAGE_REGISTRY,
+  K_DEFERRED_REGISTRY,
   K_SHARED_SECTION_REGISTRY,
   releaseRegistryIds,
   releaseChecks,

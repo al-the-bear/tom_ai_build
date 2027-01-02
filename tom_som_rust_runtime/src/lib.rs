@@ -361,8 +361,9 @@ pub use spec_release_checks::{
     dependency_change_available, release_category_condition, release_category_table_json,
     release_checks, release_findings, release_line_findings, release_line_of, release_registry_ids,
     sort_release_findings, SpecReleaseFinding, SpecReleaseFindingCode, RELEASE_CATEGORY_TABLE,
-    SPEC_CHANGED_ITEM_STATUSES, SPEC_CHANGE_CATEGORIES, SPEC_FEATURE_REGISTRY,
-    SPEC_LEFT_ITEM_STATUSES, SPEC_RELEASE_KINDS, SPEC_REQUIREMENT_REGISTRIES, SPEC_STAGE_REGISTRY,
+    SPEC_CHANGED_ITEM_STATUSES, SPEC_CHANGE_CATEGORIES, SPEC_DEFERRED_REGISTRY,
+    SPEC_FEATURE_REGISTRY, SPEC_LEFT_ITEM_STATUSES, SPEC_RELEASE_KINDS,
+    SPEC_REQUIREMENT_REGISTRIES, SPEC_STAGE_REGISTRY,
 };
 pub use spec_release_folder::{
     compare_release_versions, create_release_folder, release_version_bump, SpecReleaseFolder,

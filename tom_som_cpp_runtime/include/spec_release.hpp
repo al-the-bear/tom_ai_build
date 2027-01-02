@@ -126,6 +126,9 @@ struct SpecDependencyChange {
   SpecOptStr title, status, due, provider, form, interfacePath;
   std::vector<std::string> neededByChangeItems, neededByFeatures,
       neededByStages;
+  /* `spec.neededBy.deferred` (dependency change 1.5): the Blueprint's
+   * deferred scope items (`DFSCP-…`) that wait for the change. */
+  std::vector<std::string> neededByDeferred;
   SpecOptStr byContract, byImplementation, neededByRelease, state,
       plannedAvailability, providerRelease, providerReleaseStatus;
   std::vector<std::string> changeItems;

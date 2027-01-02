@@ -176,8 +176,25 @@ typedef struct {
   const char *kind; /* `feature` or `deferred` */
   char *id, *title, *description;
   char *group; /* `stage/<id>` or `deferred` */
+  /* The labels of the dependency changes that need it, in the order
+   * found. */
   SomStrList dependencies;
 } Wanted;
+
+/* A dependency change that needs a candidate: the entry as the findings
+ * name it (`<product>@<version>#DEP-<n>`) and the todos filed for it. */
+typedef struct {
+  char *label;
+  SomStrList todos;
+} Need;
+
+/* What a dependency change names in `neededBy`: a feature (`f`), a stage
+ * (`s`) or a deferred item (`d`), and the need (an index of the needs). */
+typedef struct {
+  char kind;
+  const char *id; /* borrowed from the release */
+  size_t need;
+} NeedRef;
 
 /* The todos the sync owns for one Blueprint id, sorted by ref. */
 typedef struct {
@@ -199,6 +216,10 @@ typedef struct {
   StrMap parent_of;
   Owned *owned;
   size_t owned_len, owned_cap;
+  Need *needs;
+  size_t needs_len, needs_cap;
+  NeedRef *need_refs;
+  size_t need_refs_len, need_refs_cap;
   SomJson *ensure_groups, *create, *update, *move, *cancel, *findings;
 } Sync;
 
@@ -377,32 +398,96 @@ static void finding(Sync *s, const char *code, char *detail_owned,
   som_json_array_push(s->findings, f);
 }
 
-/* The open generated todos of the dependency changes `w` references, as
- * `blocked_by` names them, sorted (`*out` initialised here); a reference no
- * todo was filed for is a finding. */
+/* Records the dependency changes of the product's releases that are not
+ * withdrawn, by what they name in `neededBy`. */
+static void needs_of(Sync *s) {
+  for (size_t ri = 0; ri < s->releases_len; ri++) {
+    const SpecRelease *r = s->releases[ri];
+    if (rcy_eq(r->release.status, "withdrawn") ||
+        !rcy_eq(r->release.product, s->product))
+      continue;
+    char *label = spec_release_label(r);
+    for (size_t k = 0; k < r->dependency_changes_len; k++) {
+      const SpecDependencyChange *d = &r->dependency_changes[k];
+      if (s->needs_len == s->needs_cap) {
+        s->needs_cap = s->needs_cap ? s->needs_cap * 2 : 8;
+        s->needs = realloc(s->needs, s->needs_cap * sizeof(Need));
+      }
+      Need *n = &s->needs[s->needs_len];
+      n->label = rcy_fmt("%s#%s", label, d->id != NULL ? d->id : "null");
+      som_strlist_init(&n->todos);
+      for (size_t g = 0; g < d->generated_len; g++) {
+        if (d->generated[g].todo != NULL)
+          som_strlist_push_copy(&n->todos, d->generated[g].todo);
+      }
+      const SpecStrs *named[3] = {&d->needed_by_features, &d->needed_by_stages,
+                                  &d->needed_by_deferred};
+      const char kinds[3] = {'f', 's', 'd'};
+      for (int x = 0; x < 3; x++) {
+        for (size_t i = 0; i < named[x]->len; i++) {
+          if (s->need_refs_len == s->need_refs_cap) {
+            s->need_refs_cap = s->need_refs_cap ? s->need_refs_cap * 2 : 8;
+            s->need_refs =
+                realloc(s->need_refs, s->need_refs_cap * sizeof(NeedRef));
+          }
+          NeedRef *nr = &s->need_refs[s->need_refs_len++];
+          nr->kind = kinds[x];
+          nr->id = named[x]->items[i];
+          nr->need = s->needs_len;
+        }
+      }
+      s->needs_len++;
+    }
+    free(label);
+  }
+}
+
+/* Adds the labels of the needs of the `kind` item `id` to `out`, in the
+ * order found, each label once. */
+static void add_needs(const Sync *s, char kind, const char *id,
+                      SomStrList *out) {
+  if (id == NULL)
+    return;
+  for (size_t i = 0; i < s->need_refs_len; i++) {
+    const NeedRef *nr = &s->need_refs[i];
+    if (nr->kind == kind && rcy_eq(nr->id, id))
+      rcy_add(out, s->needs[nr->need].label);
+  }
+}
+
+/* The first need with `label`, or NULL. */
+static const Need *need_of(const Sync *s, const char *label) {
+  for (size_t i = 0; i < s->needs_len; i++) {
+    if (strcmp(s->needs[i].label, label) == 0)
+      return &s->needs[i];
+  }
+  return NULL;
+}
+
+/* The open generated todos of the dependency changes that need `w`, as
+ * `blocked_by` names them, sorted (`*out` initialised here); an entry no
+ * todo was filed for yet is a finding. A generated todo the snapshot does
+ * not hold blocks nothing (the dependency check reports it). */
 static void blockers_of(Sync *s, const Wanted *w, SomStrList *out) {
   som_strlist_init(out);
   for (size_t d = 0; d < w->dependencies.len; d++) {
-    const char *dep = w->dependencies.items[d];
-    char *src = rcy_fmt("tomspecs:%s", dep);
-    int filed = 0;
-    for (size_t i = 0; i < s->todos_len; i++) {
-      const SpecDepTodo *t = &s->todos[i];
-      if (t->deleted || !rcy_eq(t->source, src))
-        continue;
-      filed = 1;
-      if (is_closed(t->status))
+    const char *label = w->dependencies.items[d];
+    const Need *n = need_of(s, label);
+    if (n == NULL || n->todos.len == 0) {
+      finding(
+          s, "unfiledDependency",
+          rcy_fmt("the dependency change %s has no generated todo yet", label),
+          w->id, NULL);
+      continue;
+    }
+    for (size_t i = 0; i < n->todos.len; i++) {
+      const SpecDepTodo *t = by_ref(s, n->todos.items[i]);
+      if (t == NULL || t->deleted || is_closed(t->status))
         continue;
       char *l = local_ref(s, t->ref);
       rcy_add(out, l);
       free(l);
     }
-    free(src);
-    if (!filed)
-      finding(
-          s, "unfiledDependency",
-          rcy_fmt("the dependency change %s has no generated todo yet", dep),
-          w->id, NULL);
   }
   rcy_sort_strs(out);
 }
@@ -753,6 +838,10 @@ void spec_plan_candidates_sync(const SpecDocument *blueprint,
     free(label);
   }
 
+  /* --- The dependency changes of the product's releases, by what they name
+   * in `neededBy`. */
+  needs_of(s);
+
   /* --- The candidates the specification asks for, and why the others are
    * not. */
   Wanted *wanted = calloc(items_len + 1, sizeof(Wanted));
@@ -823,7 +912,9 @@ void spec_plan_candidates_sync(const SpecDocument *blueprint,
     free(name);
     w->description = field_of(s, f->path, "featureDescription");
     w->group = rcy_fmt("stage/%s", target);
-    split_field(s, f->path, "dependencyChanges", &w->dependencies);
+    som_strlist_init(&w->dependencies);
+    add_needs(s, 'f', f->id, &w->dependencies);
+    add_needs(s, 's', target, &w->dependencies);
     free(target);
   }
   for (size_t i = 0; i < items_len; i++) {
@@ -863,17 +954,7 @@ void spec_plan_candidates_sync(const SpecDocument *blueprint,
         free(w->description);
         w->description = som_strlist_join(&parts, "\n\n");
         som_strlist_free(&parts);
-        SomStrList more;
-        split_field(s, d->path, "dependencyChanges", &more);
-        size_t had = w->dependencies.len;
-        for (size_t k = 0; k < more.len; k++) {
-          int known = 0;
-          for (size_t x = 0; x < had && !known; x++)
-            known = strcmp(w->dependencies.items[x], more.items[k]) == 0;
-          if (!known)
-            som_strlist_push_copy(&w->dependencies, more.items[k]);
-        }
-        som_strlist_free(&more);
+        add_needs(s, 'd', d->id, &w->dependencies);
         map_set(&not_wanted, d->id,
                 rcy_fmt("it is the feature %s, whose candidate it is", linked));
         done = 1;
@@ -906,7 +987,8 @@ void spec_plan_candidates_sync(const SpecDocument *blueprint,
       }
       w->description = deferred_description(s, d->path, text);
       w->group = som_strdup("deferred");
-      split_field(s, d->path, "dependencyChanges", &w->dependencies);
+      som_strlist_init(&w->dependencies);
+      add_needs(s, 'd', d->id, &w->dependencies);
     }
     free(text);
     free(linked);
@@ -1231,6 +1313,12 @@ void spec_plan_candidates_sync(const SpecDocument *blueprint,
     free(s->owned[i].todos);
   }
   free(s->owned);
+  for (size_t i = 0; i < s->needs_len; i++) {
+    free(s->needs[i].label);
+    som_strlist_free(&s->needs[i].todos);
+  }
+  free(s->needs);
+  free(s->need_refs);
   map_free(&s->parent_of);
   som_strlist_free(&s->forms);
   free(s->file);

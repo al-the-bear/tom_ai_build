@@ -46,7 +46,7 @@ pub enum SpecDepCheckCode {
     /// A taken item or feature needs a dependency change that is not ready by
     /// the gate (or, without a gate, not planned available by the release).
     DepNotAvailable,
-    /// An entry no change item, feature or stage needs.
+    /// An entry no change item, feature, stage or deferred item needs.
     DepUnneeded,
     /// An interface of the integration specification naming a provider, with
     /// no dependency change for it and not offered as is.
@@ -850,13 +850,16 @@ impl<'x, 's, 'm> DepCheck<'x, 's, 'm> {
         };
         let feature_needs = |f: &String| features.contains(f.as_str()) || has("FPE", f);
         let stage_needs = |s: &String| bp_ids.is_none() || has("STAGE", s);
+        let deferred_needs = |x: &String| bp_ids.is_none() || has("DFSCP", x);
         let needed = d.needed_by_change_items.iter().any(item_needs)
             || d.needed_by_features.iter().any(feature_needs)
-            || d.needed_by_stages.iter().any(stage_needs);
+            || d.needed_by_stages.iter().any(stage_needs)
+            || d.needed_by_deferred.iter().any(deferred_needs);
         if !needed {
             self.add(
                 SpecDepCheckCode::DepUnneeded,
-                "no change item, feature or stage needs the dependency change any more".into(),
+                "no change item, feature, stage or deferred item needs the dependency change any more"
+                    .into(),
                 Some(&d.id),
                 None,
                 None,

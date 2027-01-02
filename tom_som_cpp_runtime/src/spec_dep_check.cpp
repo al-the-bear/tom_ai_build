@@ -467,16 +467,21 @@ private:
     auto stageNeeds = [&](const std::string& s) {
       return !bpIds || contains(idsOf("STAGE"), s);
     };
+    auto deferredNeeds = [&](const std::string& x) {
+      return !bpIds || contains(idsOf("DFSCP"), x);
+    };
     const bool isNeeded = std::any_of(d.neededByChangeItems.begin(),
                                       d.neededByChangeItems.end(), itemNeeds) ||
                           std::any_of(d.neededByFeatures.begin(),
                                       d.neededByFeatures.end(), featureNeeds) ||
                           std::any_of(d.neededByStages.begin(),
-                                      d.neededByStages.end(), stageNeeds);
+                                      d.neededByStages.end(), stageNeeds) ||
+                          std::any_of(d.neededByDeferred.begin(),
+                                      d.neededByDeferred.end(), deferredNeeds);
     if (!isNeeded) {
       add(SpecDepCheckCode::DepUnneeded,
-          "no change item, feature or stage needs the dependency change any "
-          "more",
+          "no change item, feature, stage or deferred item needs the "
+          "dependency change any more",
           d.id);
     }
   }

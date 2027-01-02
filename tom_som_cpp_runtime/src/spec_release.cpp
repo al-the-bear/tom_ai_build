@@ -160,6 +160,7 @@ std::string SpecDependencyChange::toJson() const {
          ",\"neededBy\":{\"changeItems\":" + jl(neededByChangeItems) +
          ",\"features\":" + jl(neededByFeatures) +
          ",\"stages\":" + jl(neededByStages) +
+         ",\"deferred\":" + jl(neededByDeferred) +
          ",\"byContract\":" + js(byContract) +
          ",\"byImplementation\":" + js(byImplementation) +
          ",\"release\":" + js(neededByRelease) + "},\"state\":" + js(state) +
@@ -358,6 +359,7 @@ SpecDependencyChange dependencyChange(const std::string& path,
   d.neededByChangeItems = strs(get(neededBy, "changeItems"));
   d.neededByFeatures = strs(get(neededBy, "features"));
   d.neededByStages = strs(get(neededBy, "stages"));
+  d.neededByDeferred = strs(get(neededBy, "deferred"));
   d.byContract = str(get(neededBy, "byContract"));
   d.byImplementation = str(get(neededBy, "byImplementation"));
   d.neededByRelease = str(get(neededBy, "release"));

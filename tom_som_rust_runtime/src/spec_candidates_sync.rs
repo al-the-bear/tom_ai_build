@@ -27,8 +27,13 @@
 //!   with one, is taken and never touched.
 //! - **Removed or delivered:** the candidate is cancelled with a note, never
 //!   deleted.
-//! - **Blocked:** a feature's dependency changes (`<prm path>#DEP-<n>`) whose
-//!   generated todos are still open name those todos in `blocked_by`.
+//! - **Blocked:** the dependency changes of the product's releases (the
+//!   `PRM`s' `DEPCH` entries, a withdrawn release's left out) that name a
+//!   feature in `neededBy.features`, its target stage in `neededBy.stages`
+//!   or a deferred item in `neededBy.deferred` block its candidate: the
+//!   entry's generated todos (`generated`) that are still open go into
+//!   `blocked_by`; an entry that names it but has no generated todo yet is
+//!   the finding `unfiledDependency`.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -157,7 +162,9 @@ pub struct CandidatesSyncOptions<'a> {
     pub product: String,
     /// The Blueprint as a candidate's `source` names it.
     pub blueprint_source: String,
-    /// The product's releases; only those with status `released` count.
+    /// The product's releases: those with status `released` count for the
+    /// stages and features they delivered, those in work for their scope,
+    /// and every one not withdrawn for its dependency changes.
     pub releases: Vec<&'a SpecRelease>,
     /// The snapshot of the quests' todos.
     pub todos: Vec<SpecDepTodo>,
@@ -186,7 +193,27 @@ struct Wanted {
     title: String,
     description: Option<String>,
     group: String,
-    dependencies: Vec<String>,
+    /// The dependency changes that need it, in the order found.
+    dependencies: Vec<Need>,
+}
+
+/// A dependency change that needs a candidate: the entry as the findings
+/// name it (`<product>@<version>#DEP-<n>`) and the todos filed for it.
+#[derive(Clone)]
+struct Need {
+    label: String,
+    todos: Vec<String>,
+}
+
+/// `a` then `b`, each label once, in the order found.
+fn merged_needs(a: &[Need], b: &[Need]) -> Vec<Need> {
+    let mut out: Vec<Need> = Vec::new();
+    for n in a.iter().chain(b) {
+        if !out.iter().any(|o| o.label == n.label) {
+            out.push(n.clone());
+        }
+    }
+    out
 }
 
 struct Sync<'a> {
@@ -345,6 +372,36 @@ impl<'a> Sync<'a> {
             }
         }
 
+        // --- The dependency changes of the product's releases, by what they
+        // name in `neededBy`.
+        let mut needs_feature: HashMap<String, Vec<Need>> = HashMap::new();
+        let mut needs_stage: HashMap<String, Vec<Need>> = HashMap::new();
+        let mut needs_deferred: HashMap<String, Vec<Need>> = HashMap::new();
+        for r in self.releases {
+            if r.release.status.as_deref() == Some("withdrawn")
+                || r.release.product.as_deref() != Some(self.product.as_str())
+            {
+                continue;
+            }
+            let label = r.label();
+            for d in &r.dependency_changes {
+                let n = Need {
+                    label: format!("{}#{}", label, d.id),
+                    todos: d.generated.iter().filter_map(|g| g.todo.clone()).collect(),
+                };
+                for f in &d.needed_by_features {
+                    needs_feature.entry(f.clone()).or_default().push(n.clone());
+                }
+                for st in &d.needed_by_stages {
+                    needs_stage.entry(st.clone()).or_default().push(n.clone());
+                }
+                for x in &d.needed_by_deferred {
+                    needs_deferred.entry(x.clone()).or_default().push(n.clone());
+                }
+            }
+        }
+        let none: Vec<Need> = Vec::new();
+
         // --- The candidates the specification asks for, and why the others
         // are not.
         let mut wanted: Vec<Wanted> = Vec::new();
@@ -406,7 +463,10 @@ impl<'a> Sync<'a> {
                     .unwrap_or_else(|| f.id.clone()),
                 description: self.field(&f.path, "featureDescription"),
                 group: format!("stage/{}", target),
-                dependencies: split_release_list(&self.field(&f.path, "dependencyChanges")),
+                dependencies: merged_needs(
+                    needs_feature.get(&f.id).unwrap_or(&none),
+                    needs_stage.get(&target).unwrap_or(&none),
+                ),
             });
         }
         let feature_ids: HashSet<&str> = features.iter().map(|f| f.id.as_str()).collect();
@@ -439,12 +499,10 @@ impl<'a> Sync<'a> {
                         if let Some(dt) = deferred_text {
                             parts.push(format!("Deferred item {}: {}", d.id, dt));
                         }
-                        let mut dependencies = w.dependencies.clone();
-                        for x in split_release_list(&self.field(&d.path, "dependencyChanges")) {
-                            if !w.dependencies.contains(&x) {
-                                dependencies.push(x);
-                            }
-                        }
+                        let dependencies = merged_needs(
+                            &w.dependencies,
+                            needs_deferred.get(&d.id).unwrap_or(&none),
+                        );
                         wanted[i] = Wanted {
                             kind: w.kind,
                             id: w.id.clone(),
@@ -484,7 +542,7 @@ impl<'a> Sync<'a> {
                 title,
                 description: self.deferred_description(&d.path, &text),
                 group: "deferred".into(),
-                dependencies: split_release_list(&self.field(&d.path, "dependencyChanges")),
+                dependencies: needs_deferred.get(&d.id).cloned().unwrap_or_default(),
             });
         }
         let deferred_list_id: String = deferred
@@ -917,29 +975,30 @@ impl<'a> Sync<'a> {
         }
     }
 
-    /// The open generated todos of the dependency changes `w` references, as
-    /// `blocked_by` names them; a reference no todo was filed for is a
-    /// finding.
+    /// The open generated todos of the dependency changes that need `w`, as
+    /// `blocked_by` names them; an entry no todo was filed for yet is a
+    /// finding. A generated todo the snapshot does not hold blocks nothing
+    /// (the dependency check reports it).
     fn blockers(&mut self, w: &Wanted) -> Vec<String> {
         let mut out: BTreeSet<String> = BTreeSet::new();
         for dep in &w.dependencies {
-            let src = format!("tomspecs:{}", dep);
-            let filed: Vec<&SpecDepTodo> = self
-                .todos
-                .iter()
-                .filter(|t| !t.deleted && t.source.as_deref() == Some(src.as_str()))
-                .collect();
-            if filed.is_empty() {
+            if dep.todos.is_empty() {
                 self.finding(
                     "unfiledDependency",
-                    &format!("the dependency change {} has no generated todo yet", dep),
+                    &format!(
+                        "the dependency change {} has no generated todo yet",
+                        dep.label
+                    ),
                     Some(&w.id),
                     None,
                 );
                 continue;
             }
-            for t in filed {
-                if is_closed(&t.status) {
+            for r in &dep.todos {
+                let Some(t) = self.by_ref.get(r).copied() else {
+                    continue;
+                };
+                if t.deleted || is_closed(&t.status) {
                     continue;
                 }
                 out.insert(self.local(&t.ref_));

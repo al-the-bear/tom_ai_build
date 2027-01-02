@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-31T12:10:49.075056 by tom_d4rt_generator 1.86.5
+// Generated: 2027-01-02T09:37:55.220604 by tom_d4rt_generator 1.86.5
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -183418,7 +183418,6 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
       'targetPhase': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').targetPhase,
       'deferralReason': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').deferralReason,
       'dependencies': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').dependencies,
-      'dependencyChanges': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').dependencyChanges,
       'estimatedEffort': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').estimatedEffort,
       'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').doc,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').path,
@@ -183443,8 +183442,6 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').deferralReason = D4.extractBridgedArg<String>(value, 'deferralReason'),
       'dependencies': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').dependencies = D4.extractBridgedArg<String>(value, 'dependencies'),
-      'dependencyChanges': (visitor, target, value) => 
-        D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').dependencyChanges = D4.extractBridgedArg<String>(value, 'dependencyChanges'),
       'estimatedEffort': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(target, 'DeferredScopeItemEntryContentForm').estimatedEffort = D4.extractBridgedArg<String>(value, 'estimatedEffort'),
       '\$sectionId': (visitor, target, value) => 
@@ -183468,7 +183465,6 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
       'targetPhase': 'String get targetPhase',
       'deferralReason': 'String get deferralReason',
       'dependencies': 'String get dependencies',
-      'dependencyChanges': 'String get dependencyChanges',
       'estimatedEffort': 'String get estimatedEffort',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
@@ -183486,7 +183482,6 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
       'targetPhase': 'set targetPhase(String value)',
       'deferralReason': 'set deferralReason(String value)',
       'dependencies': 'set dependencies(String value)',
-      'dependencyChanges': 'set dependencyChanges(String value)',
       'estimatedEffort': 'set estimatedEffort(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
@@ -211105,7 +211100,6 @@ BridgedClass _createFeaturePriorityEntryDependenciesFormBridge() {
       'dependsOnFeatures': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').dependsOnFeatures,
       'blocksFeatures': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').blocksFeatures,
       'externalDependencies': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').externalDependencies,
-      'dependencyChanges': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').dependencyChanges,
       'dependencyCriticalPath': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').dependencyCriticalPath,
       'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').doc,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').path,
@@ -211124,8 +211118,6 @@ BridgedClass _createFeaturePriorityEntryDependenciesFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').blocksFeatures = D4.extractBridgedArg<String>(value, 'blocksFeatures'),
       'externalDependencies': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').externalDependencies = D4.extractBridgedArg<String>(value, 'externalDependencies'),
-      'dependencyChanges': (visitor, target, value) => 
-        D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').dependencyChanges = D4.extractBridgedArg<String>(value, 'dependencyChanges'),
       'dependencyCriticalPath': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm>(target, 'FeaturePriorityEntryDependenciesForm').dependencyCriticalPath = D4.extractBridgedArg<String>(value, 'dependencyCriticalPath'),
       '\$sectionId': (visitor, target, value) => 
@@ -211146,7 +211138,6 @@ BridgedClass _createFeaturePriorityEntryDependenciesFormBridge() {
       'dependsOnFeatures': 'String get dependsOnFeatures',
       'blocksFeatures': 'String get blocksFeatures',
       'externalDependencies': 'String get externalDependencies',
-      'dependencyChanges': 'String get dependencyChanges',
       'dependencyCriticalPath': 'String get dependencyCriticalPath',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
@@ -211161,7 +211152,6 @@ BridgedClass _createFeaturePriorityEntryDependenciesFormBridge() {
       'dependsOnFeatures': 'set dependsOnFeatures(String value)',
       'blocksFeatures': 'set blocksFeatures(String value)',
       'externalDependencies': 'set externalDependencies(String value)',
-      'dependencyChanges': 'set dependencyChanges(String value)',
       'dependencyCriticalPath': 'set dependencyCriticalPath(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',

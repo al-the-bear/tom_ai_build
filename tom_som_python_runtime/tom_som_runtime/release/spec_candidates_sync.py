@@ -28,8 +28,13 @@ writers (``tomAi_syncSpecTodos``).
   with one, is taken and never touched.
 - **Removed or delivered:** the candidate is cancelled with a note, never
   deleted.
-- **Blocked:** a feature's dependency changes (``<prm path>#DEP-<n>``) whose
-  generated todos are still open name those todos in ``blocked_by``.
+- **Blocked:** the dependency changes of the product's releases (the
+  PRMs' ``DEPCH`` entries, a withdrawn release's left out) that name a
+  feature in ``neededBy.features``, its target stage in ``neededBy.stages``
+  or a deferred item in ``neededBy.deferred`` block its candidate: the
+  entry's generated todos (``generated``) that are still open go into
+  ``blocked_by``; an entry that names it but has no generated todo yet is
+  the finding ``unfiledDependency``.
 """
 
 from __future__ import annotations
@@ -171,8 +176,9 @@ def plan_candidates_sync(
     - *quest*: the product's quest; every candidate is created there.
     - *product*: the product.
     - *blueprint_source*: the Blueprint as a candidate's ``source`` names it.
-    - *releases*: the product's releases; only those with status
-      ``released`` count (and those ``inWork`` for their scope).
+    - *releases*: the product's releases: those with status ``released``
+      count for the stages and features they delivered, those in work for
+      their scope, and every one not withdrawn for its dependency changes.
     - *todos*: the snapshot of the quests' todos.
     """
     return _Sync(blueprint, model, quest, product, blueprint_source, releases, todos).run()
@@ -198,14 +204,34 @@ class _Wanted:
         title: str,
         description: Optional[str],
         group: str,
-        dependencies: list[str],
+        dependencies: list[_Need],
     ) -> None:
         self.kind = kind
         self.id = id
         self.title = title
         self.description = description
         self.group = group
+        #: The dependency changes that need it, in the order found.
         self.dependencies = dependencies
+
+
+class _Need:
+    """A dependency change that needs a candidate: the entry as the findings
+    name it (``<product>@<version>#DEP-<n>``) and the todos filed for it."""
+
+    __slots__ = ("label", "todos")
+
+    def __init__(self, label: str, todos: list[str]) -> None:
+        self.label = label
+        self.todos = todos
+
+
+def _merged(a: Iterable[_Need], b: Iterable[_Need]) -> list[_Need]:
+    out: list[_Need] = []
+    for n in [*a, *b]:
+        if not any(o.label == n.label for o in out):
+            out.append(n)
+    return out
 
 
 def _first(*values: Optional[str]) -> Optional[str]:
@@ -299,6 +325,26 @@ class _Sync:
                 if f.feature is not None and status != "" and status != "notinthisrelease":
                     in_work_features.setdefault(f.feature, r.label)
 
+        # --- The dependency changes of the product's releases, by what they
+        # name in `neededBy`.
+        needs_feature: dict[str, list[_Need]] = {}
+        needs_stage: dict[str, list[_Need]] = {}
+        needs_deferred: dict[str, list[_Need]] = {}
+        for r in self.releases:
+            if r.release.status == "withdrawn" or r.release.product != self.product:
+                continue
+            for dc in r.dependency_changes:
+                n = _Need(
+                    f"{r.label}#{dc.id}",
+                    [g.todo for g in dc.generated if g.todo is not None],
+                )
+                for x in dc.needed_by_features:
+                    needs_feature.setdefault(x, []).append(n)
+                for x in dc.needed_by_stages:
+                    needs_stage.setdefault(x, []).append(n)
+                for x in dc.needed_by_deferred:
+                    needs_deferred.setdefault(x, []).append(n)
+
         # --- The candidates the specification asks for, and why the others
         # are not.
         wanted: list[_Wanted] = []
@@ -334,7 +380,7 @@ class _Sync:
                     _first(doc.headline(f.path), self.field(f.path, "name"), f.id),
                     self.field(f.path, "featureDescription"),
                     f"stage/{target}",
-                    split_release_list(self.field(f.path, "dependencyChanges")),
+                    _merged(needs_feature.get(f.id, ()), needs_stage.get(target, ())),
                 )
             )
         feature_ids = {f.id for f in features}
@@ -366,12 +412,7 @@ class _Sync:
                         w.title,
                         "\n\n".join(parts),
                         w.group,
-                        w.dependencies
-                        + [
-                            x
-                            for x in split_release_list(self.field(d.path, "dependencyChanges"))
-                            if x not in w.dependencies
-                        ],
+                        _merged(w.dependencies, needs_deferred.get(d.id, ())),
                     )
                     not_wanted[d.id] = f"it is the feature {linked}, whose candidate it is"
                     continue
@@ -390,7 +431,7 @@ class _Sync:
                     ),
                     self.deferred_description(d.path, text),
                     "deferred",
-                    split_release_list(self.field(d.path, "dependencyChanges")),
+                    list(needs_deferred.get(d.id, ())),
                 )
             )
         deferred_list_id = deferred[0].list_id if deferred else None
@@ -677,14 +718,23 @@ class _Sync:
         return "\n\n".join(lines) if lines else None
 
     def blockers(self, w: _Wanted) -> list[str]:
+        """The open generated todos of the dependency changes that need *w*,
+        as ``blocked_by`` names them; an entry no todo was filed for yet is a
+        finding. A generated todo the snapshot does not hold blocks nothing
+        (the dependency check reports it)."""
         out: set[str] = set()
         for dep in w.dependencies:
-            src = f"tomspecs:{dep}"
-            filed = [t for t in self.todos if not t.deleted and t.source == src]
-            if not filed:
-                self.finding("unfiledDependency", f"the dependency change {dep} has no generated todo yet", w.id)
+            if not dep.todos:
+                self.finding(
+                    "unfiledDependency",
+                    f"the dependency change {dep.label} has no generated todo yet",
+                    w.id,
+                )
                 continue
-            for t in filed:
+            for ref in dep.todos:
+                t = self.by_ref.get(ref)
+                if t is None or t.deleted:
+                    continue
                 if (t.status or "") in K_CANDIDATE_CLOSED_STATUSES:
                     continue
                 out.add(self.local(t.ref))

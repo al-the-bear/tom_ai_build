@@ -393,6 +393,9 @@ pub struct SpecDependencyChange {
     pub needed_by_change_items: Vec<String>,
     pub needed_by_features: Vec<String>,
     pub needed_by_stages: Vec<String>,
+    /// `spec.neededBy.deferred` (dependency change 1.5): the Blueprint's
+    /// deferred scope items (`DFSCP-…`) that wait for the change.
+    pub needed_by_deferred: Vec<String>,
     pub by_contract: Option<String>,
     pub by_implementation: Option<String>,
     pub needed_by_release: Option<String>,
@@ -441,7 +444,7 @@ impl SpecDependencyChange {
         format!(
             "{{\"id\":{},\"title\":{},\"status\":{},\"due\":{},\"provider\":{},\"form\":{},\
              \"interface\":{},\"neededBy\":{{\"changeItems\":{},\"features\":{},\"stages\":{},\
-             \"byContract\":{},\"byImplementation\":{},\"release\":{}}},\"state\":{},\
+             \"deferred\":{},\"byContract\":{},\"byImplementation\":{},\"release\":{}}},\"state\":{},\
              \"plannedAvailability\":{},\"providerRelease\":{},\"providerReleaseStatus\":{},\
              \"changeItems\":{},\"generated\":{}}}",
             js(&self.id),
@@ -454,6 +457,7 @@ impl SpecDependencyChange {
             rel_jl(&self.needed_by_change_items),
             rel_jl(&self.needed_by_features),
             rel_jl(&self.needed_by_stages),
+            rel_jl(&self.needed_by_deferred),
             rel_js(&self.by_contract),
             rel_js(&self.by_implementation),
             rel_js(&self.needed_by_release),
@@ -859,6 +863,7 @@ fn dependency_change(path: &str, entry: &Json) -> SpecDependencyChange {
         needed_by_change_items: strs(get(needed_by, "changeItems")),
         needed_by_features: strs(get(needed_by, "features")),
         needed_by_stages: strs(get(needed_by, "stages")),
+        needed_by_deferred: strs(get(needed_by, "deferred")),
         by_contract: scalar(get(needed_by, "byContract")),
         by_implementation: scalar(get(needed_by, "byImplementation")),
         needed_by_release: scalar(get(needed_by, "release")),

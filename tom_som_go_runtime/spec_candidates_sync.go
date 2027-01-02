@@ -29,8 +29,13 @@ package somruntime
 //     group with one, is taken and never touched.
 //   - Removed or delivered: the candidate is cancelled with a note, never
 //     deleted.
-//   - Blocked: a feature's dependency changes (`<prm path>#DEP-<n>`) whose
-//     generated todos are still open name those todos in `blocked_by`.
+//   - Blocked: the dependency changes of the product's releases (the `PRM`s'
+//     `DEPCH` entries, a withdrawn release's left out) that name a feature in
+//     `neededBy.features`, its target stage in `neededBy.stages` or a
+//     deferred item in `neededBy.deferred` block its candidate: the entry's
+//     generated todos (`generated`) that are still open go into
+//     `blocked_by`; an entry that names it but has no generated todo yet is
+//     the finding `unfiledDependency`.
 
 import (
 	"regexp"
@@ -145,8 +150,9 @@ type CandidatesSyncOptions struct {
 	// BlueprintSource is the Blueprint as a candidate's `source` names it
 	// (`blueprintSource`).
 	BlueprintSource string
-	// Releases are the product's releases; only those with status
-	// `released` count.
+	// Releases are the product's releases: those with status `released`
+	// count for the stages and features they delivered, those in work for
+	// their scope, and every one not withdrawn for its dependency changes.
 	Releases []*SpecRelease
 	// Todos is the snapshot of the quests' todos.
 	Todos []SpecDepTodo
@@ -170,7 +176,38 @@ type csWanted struct {
 	kind, id, title string
 	description     *string
 	group           string
-	dependencies    []string
+	// dependencies are the dependency changes that need it, in the order
+	// found.
+	dependencies []csNeed
+}
+
+// csNeed is a dependency change that needs a candidate: the entry as the
+// findings name it (`<product>@<version>#DEP-<n>`) and the todos filed for
+// it.
+type csNeed struct {
+	label string
+	todos []string
+}
+
+// csMergedNeeds is a followed by the needs of b it does not hold yet (by
+// label).
+func csMergedNeeds(a, b []csNeed) []csNeed {
+	out := []csNeed{}
+	for _, lists := range [][]csNeed{a, b} {
+		for _, n := range lists {
+			seen := false
+			for _, o := range out {
+				if o.label == n.label {
+					seen = true
+					break
+				}
+			}
+			if !seen {
+				out = append(out, n)
+			}
+		}
+	}
+	return out
 }
 
 type csManaged struct {
@@ -287,6 +324,34 @@ func (s *csSync) run() *SpecCandidatesSyncPlan {
 		}
 	}
 
+	// --- The dependency changes of the product's releases, by what they
+	// name in `neededBy`.
+	needsFeature := map[string][]csNeed{}
+	needsStage := map[string][]csNeed{}
+	needsDeferred := map[string][]csNeed{}
+	for _, r := range s.releases {
+		if csIs(r.Release.Status, "withdrawn") || !csIs(r.Release.Product, s.product) {
+			continue
+		}
+		for _, d := range r.DependencyChanges {
+			n := csNeed{label: r.Label() + "#" + d.ID, todos: []string{}}
+			for _, g := range d.Generated {
+				if g.Todo != nil {
+					n.todos = append(n.todos, *g.Todo)
+				}
+			}
+			for _, f := range d.NeededByFeatures {
+				needsFeature[f] = append(needsFeature[f], n)
+			}
+			for _, st := range d.NeededByStages {
+				needsStage[st] = append(needsStage[st], n)
+			}
+			for _, x := range d.NeededByDeferred {
+				needsDeferred[x] = append(needsDeferred[x], n)
+			}
+		}
+	}
+
 	// --- The candidates the specification asks for, and why the others are
 	// not.
 	wanted := []*csWanted{}
@@ -333,7 +398,7 @@ func (s *csSync) run() *SpecCandidatesSyncPlan {
 			title:        s.title(f.path, nil, true, f.id),
 			description:  s.field(f.path, "featureDescription"),
 			group:        "stage/" + *target,
-			dependencies: SplitReleaseList(s.field(f.path, "dependencyChanges")),
+			dependencies: csMergedNeeds(needsFeature[f.id], needsStage[*target]),
 		})
 	}
 	featureIDs := map[string]bool{}
@@ -369,12 +434,7 @@ func (s *csSync) run() *SpecCandidatesSyncPlan {
 					parts = append(parts, "Deferred item "+d.id+": "+*deferredText)
 				}
 				description := strings.Join(parts, "\n\n")
-				deps := append([]string{}, w.dependencies...)
-				for _, x := range SplitReleaseList(s.field(d.path, "dependencyChanges")) {
-					if !csContains(w.dependencies, x) {
-						deps = append(deps, x)
-					}
-				}
+				deps := csMergedNeeds(w.dependencies, needsDeferred[d.id])
 				wanted[at] = &csWanted{kind: w.kind, id: w.id, title: w.title, description: &description,
 					group: w.group, dependencies: deps}
 				notWanted[d.id] = "it is the feature " + *linked + ", whose candidate it is"
@@ -396,7 +456,7 @@ func (s *csSync) run() *SpecCandidatesSyncPlan {
 			title:        s.title(d.path, firstLine, false, d.id),
 			description:  s.deferredDescription(d.path, text),
 			group:        "deferred",
-			dependencies: SplitReleaseList(s.field(d.path, "dependencyChanges")),
+			dependencies: csMergedNeeds(needsDeferred[d.id], nil),
 		})
 	}
 	deferredListID := ""
@@ -810,23 +870,20 @@ func (s *csSync) deferredDescription(path string, text *string) *string {
 	return &out
 }
 
+// blockers are the open generated todos of the dependency changes that need
+// w, as `blocked_by` names them; an entry no todo was filed for yet is a
+// finding. A generated todo the snapshot does not hold blocks nothing (the
+// dependency check reports it).
 func (s *csSync) blockers(w *csWanted) []string {
 	out := map[string]bool{}
 	for _, dep := range w.dependencies {
-		src := "tomspecs:" + dep
-		filed := []*SpecDepTodo{}
-		for i := range s.todos {
-			t := &s.todos[i]
-			if !t.Deleted && csIs(t.Source, src) {
-				filed = append(filed, t)
-			}
-		}
-		if len(filed) == 0 {
-			s.finding("unfiledDependency", "the dependency change "+dep+" has no generated todo yet", w.id, "")
+		if len(dep.todos) == 0 {
+			s.finding("unfiledDependency", "the dependency change "+dep.label+" has no generated todo yet", w.id, "")
 			continue
 		}
-		for _, t := range filed {
-			if csClosed(t.Status) {
+		for _, ref := range dep.todos {
+			t := s.byRef[ref]
+			if t == nil || t.Deleted || csClosed(t.Status) {
 				continue
 			}
 			out[s.local(t.Ref)] = true

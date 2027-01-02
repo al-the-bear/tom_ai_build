@@ -20,7 +20,7 @@ public enum SpecDepCheckCode {
   /** A taken item or feature needs a dependency change that is not ready by the gate (or, without a gate, not planned available by the release). */
   DEP_NOT_AVAILABLE("depNotAvailable"),
 
-  /** An entry no change item, feature or stage needs. */
+  /** An entry no change item, feature, stage or deferred item needs. */
   DEP_UNNEEDED("depUnneeded"),
 
   /** An interface of the integration specification naming a provider, with no dependency change for it and not offered as is. */

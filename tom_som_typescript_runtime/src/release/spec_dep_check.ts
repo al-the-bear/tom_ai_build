@@ -500,10 +500,15 @@ class _DepCheck {
     const bpIds = bp === null ? null : releaseRegistryIds(this.model, [bp]);
     const featureNeeds = (f: string): boolean => features.has(f) || (bpIds?.get('FPE')?.has(f) ?? false);
     const stageNeeds = (s: string): boolean => bpIds === null || (bpIds.get('STAGE')?.has(s) ?? false);
+    const deferredNeeds = (x: string): boolean => bpIds === null || (bpIds.get('DFSCP')?.has(x) ?? false);
     const needed =
-      d.neededByChangeItems.some(itemNeeds) || d.neededByFeatures.some(featureNeeds) || d.neededByStages.some(stageNeeds);
+      d.neededByChangeItems.some(itemNeeds) ||
+      d.neededByFeatures.some(featureNeeds) ||
+      d.neededByStages.some(stageNeeds) ||
+      d.neededByDeferred.some(deferredNeeds);
     if (!needed) {
-      this.add(SpecDepCheckCode.depUnneeded, 'no change item, feature or stage needs the dependency change any more', {
+      const message = 'no change item, feature, stage or deferred item needs the dependency change any more';
+      this.add(SpecDepCheckCode.depUnneeded, message, {
         entry: d.id,
       });
     }

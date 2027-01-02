@@ -39,8 +39,8 @@ const (
 	// SpecDepCheckDepNotAvailable: a taken change item needs an entry that is
 	// not available (or agreed) in time.
 	SpecDepCheckDepNotAvailable SpecDepCheckCode = "depNotAvailable"
-	// SpecDepCheckDepUnneeded: no change item, feature or stage needs the
-	// entry any more.
+	// SpecDepCheckDepUnneeded: no change item, feature, stage or deferred
+	// item needs the entry any more.
 	SpecDepCheckDepUnneeded SpecDepCheckCode = "depUnneeded"
 	// SpecDepCheckDepMissing: an interface of the integration specification
 	// uses a provider and has no dependency change.
@@ -669,6 +669,7 @@ func (c *depCheck) needed(d SpecDependencyChange) {
 		return features[f] || (bpIDs != nil && relContains(bpIDs["FPE"], f))
 	}
 	stageNeeds := func(s string) bool { return bpIDs == nil || relContains(bpIDs["STAGE"], s) }
+	deferredNeeds := func(x string) bool { return bpIDs == nil || relContains(bpIDs["DFSCP"], x) }
 	needed := false
 	for _, x := range d.NeededByChangeItems {
 		needed = needed || itemNeeds(x)
@@ -679,8 +680,12 @@ func (c *depCheck) needed(d SpecDependencyChange) {
 	for _, x := range d.NeededByStages {
 		needed = needed || stageNeeds(x)
 	}
+	for _, x := range d.NeededByDeferred {
+		needed = needed || deferredNeeds(x)
+	}
 	if !needed {
-		c.add(SpecDepCheckDepUnneeded, "no change item, feature or stage needs the dependency change any more",
+		c.add(SpecDepCheckDepUnneeded,
+			"no change item, feature, stage or deferred item needs the dependency change any more",
 			depPtr(d.ID), nil, nil, nil)
 	}
 }
