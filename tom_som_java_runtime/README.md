@@ -120,6 +120,22 @@ install / JDK-only `build_jar.sh` routes and how to pin.
 | `SpecRelease`, `SpecReleasePart`, `SpecChangeItem`, `SpecDefectDetail`, `SpecDependencyChange`, `SpecSyncPoint`, `SpecDeliveryRecord`, `SpecDeliveredItem`, `SpecProvider`, … | The release document `PRM` read with its Solution Blueprint (`tom_specs_model_rules.md` §2.7): `SpecRelease.read(set)` answers typed views of the release (with its taken-in releases, replays and owed replays), its change set, providers, dependency changes (from the embedded `DEPCH` member; the JSON key `interface` is `SpecDependencyChange.interfacePath`), synchronization points, impact set and delivery record; every value as written, each view with `toJson()`. |
 | `SpecReleaseChecks`, `SpecReleaseFinding`, `SpecReleaseFindingCode`, `SpecReleaseSeverity` | The checks of a release: `releaseChecks(set, atGate)` (references resolve, categories fit the kind by `RELEASE_CATEGORY_TABLE` / `releaseCategoryCondition`, a category C feature not blocked, every heading change id names an item of the change set or a qualified taken-in item, a category F item complete at a gate, delivered only when the delivery record's conditions hold) and `releaseLineFindings(releases)` (version and base rules, one release in work per line), sorted by code, then path, field, concerns and message. |
 | `SpecChangeWriter`, `SpecChangeMarks`, `SpecChangeContext`, `SpecChangeMode`, `SpecChangeRefusal`, `SpecChangeRefusalCode` | The write path of a release in work (SOM §11.9.3 *Release change marks*, SOM §11.2 `changes`): `SpecChangeContext` (the change items, author and time a write is attributed to), `SpecChangeWriter` (values marked against their round original, structure recorded in the heading change ids, `releaseView` / `adopt` for whole operations), `SpecChangeMarks.specChangeMode` / `specReleaseOfPrm` (whether a release marks its writes) and `SpecChangeRefusal` (`releasedFolder`, `noActiveChangeItems`, `changeItemInvalid`, `reviewMarkInTheWay`). See *Writing in a release* below. |
+| `SpecVersionCompare`, `SpecVersionComparison`, `SpecVersionChange`, `SpecVersionChangeKind`, `SpecEmbeddedChange` | The comparison of two versions of one document (`tom_specs_release_cycles.md` §RCY-MRK-RND): `compareSpecVersions` by document path — sections, list items matched by section id, form fields added, removed, moved and changed, a changed text's word diff; `diffEmbeddedValues` / `embeddedValuesEqual` compare embedded YAML by key; `specCompareViewText`, `specRoundOriginalText`, `specListItemSectionId`, `specListOfItem`. |
+| `SpecDiff`, `SpecDiffDocument`, `SpecDiffChange`, `SpecDiffChangeKind`, `SpecDiffMarks`, `SpecDiffRefusal`, `SpecDiffRefusalCode` | The semantic diff of two document sets (RC-T1): `specDiff(model, from, to, ...)` — fragments assembled first, document by document, every change `added`, `removed`, `moved` or `changed` with its old and new value, the word diff and its section's heading change ids, embedded values by entry, different model stamps as added / removed, the marks modes `accept` / `reject` / `keep`, a subtree — and `specDiffMarkdown`, the report. |
+| `SpecThreeWayMerge`, `SpecThreeWayOptions`, `SpecThreeWayResult`, `SpecThreeWayReport`, `SpecThreeWayConflict`, `SpecThreeWayChange`, `SpecThreeWayRename` | The three-way merge of two versions against their common base, on the review merge engine (`SpecReviewMerge`): `mergeThreeWay` — added, removed and moved list items and sections, embedded YAML merged by key, conflicts written as `X-<n>` blocks whose targets include `<path> codeSpec` / `<path> units` (applied by `SpecReviewAnnotations`) — and `splitIntoFragments`. |
+| `SpecRoundEnd`, `SpecChangeReport`, `SpecRoundChange`, `SpecRoundSection`, `SpecRemovedMarks`, `SpecPlanningWrite`, `SpecRoundEndRefusal`, `SpecRoundEndRefusalCode`, … | The end of a review round (`tom_specs_change_report.md`): `roundEnd` — the round change report's data and its `change-report/1.0` DocSpecs Markdown with the embedded YAML section, then every inline change mark removed while reviewers' proposals stay; `baseToReleaseReport`, `specRoundEndRelease`, `specSectionChain`; `SpecDepUpdate.specPlanningWrites` (the planning writes of a dependency-changes value). |
+| `SpecSectionHistory`, `SpecSectionRound`, `SpecSectionHistoryRefusal`, `SpecSectionHistoryRefusalCode` | `sectionHistory`: one section's history through a release, round by round, from the round change reports. |
+| `SpecReleaseReport`, `SpecReleaseArtefactPart`, `SpecEscapedChange` | `releaseReport`: a release's change report — the round reports, the base-to-release report, the completeness check and the generated artefacts' changes. |
+| `SpecTakeIn`, `SpecTakeInSide`, `SpecTakeInMark`, `SpecTakeInOverlap`, `SpecTakeInResult`, `SpecTakeInRefusal`, `SpecTakeInRefusalCode` | `takeIn`: another line's released release taken into a release in work — change marks naming qualified items (`1.4.1:CHI-ITEM-2`), conflicts as `X-<n>` blocks, the overlap with an impact set; `takeInFlowsForward`. |
+| `SpecReleaseFolder`, `SpecReleaseFolderBase`, `SpecReleaseFolderRefusal`, `SpecReleaseFolderRefusalCode` | `createReleaseFolder`: a release's documents and `PRM` from its base release's (or the initial development's); `compareReleaseVersions`, `releaseVersionBump`. |
+| `SpecImpactSet`, `SpecImpactVerdicts`, `SpecImpactVerdict`, `SpecImpactVerdictKind`, `SpecImpactFinding`, `SpecImpactFindingCode`, `SpecImpactTestMapping`, `SpecImpactSetRefusal`, `SpecImpactSetRefusalCode` | `impactSet`: a release's impact set from its impact walk and verdicts, with its size measure; `impactEvaluationMarkdown`, `readImpactTestsMap`, `codeSpecsIrDocument`. |
+| `SpecChangeSet`, `SpecChangeSetOp`, `SpecChangeSetOpResult`, `SpecChangeSetResult`, `SpecChangeSetError`, `SpecChangeSetRefusalCode` | `applyChangeSetOps`: a release's change set planned — items added, removed, moved, confirmed — in its `PRM`. |
+| `SpecReplay`, `SpecReplayResult`, `SpecReplayedItem`, `SpecOweReplayResult`, `SpecOwedReplayState`, `SpecReplayRefusal`, `SpecReplayRefusalCode` | `replay` (another line's released release replayed onto a new patch release), `oweReplay`, `owedReplayStates`; the release part's `owedReplays` (`SpecOwedReplay`). |
+| `SpecSyncCheck`, `SpecSyncResult`, `SpecSyncSectionResult`, `SpecSyncVerdict`, `SpecSharedSection`, `SpecResolvedSection`, `SpecSectionExtract`, … | `syncCheck`: a release's shared sections against a partner's, one verdict per section; `sharedSectionsOf`, `resolveSharedSection`, `sharedSectionValues`, `sectionExtract`, `alignExtract`. |
+| `SpecConsolidate`, `SpecConsolidation`, `SpecConsolidatedItem`, `SpecConsolidatedEntry`, `SpecNotDelivered`, `SpecConsolidationFinding`, `SpecConsolidationFindingCode` | `consolidate`: a major of a product over its released releases — what each delivered and what not, the open dependency changes, the findings; `releaseMinorLine`, `TAKEN_ITEM_STATUSES` (the registry ids: `SpecReleaseChecks.releaseRegistryIds`). |
+| `SpecMajorBaseline`, `SpecBaselineDocument`, `SpecBaselineStatus`, `SpecDroppedRevision`, `SpecMajorBaselineRefusal`, `SpecMajorBaselineRefusalCode`, `SpecClarification*` | `majorBaseline`: the history reset of a new major (the baseline revision entry, the dropped entries); `revisionListPath`, `specItemIdOf`, `releaseMajorOf`, `baselineEntryId`; the clarification merge `clarificationWorklist`, `testMappingsOfBacklinks`, `checkClarifications` (`SpecClarificationFindingCode`, `SpecClarificationOutcome`). |
+| `SpecReleaseViews`, `SpecReleaseView`, `SpecReleaseViewItem`, `SpecReleaseViewLater`, `SpecReleaseViewState`, `SpecReleaseNotes`, `SpecTrace`, `SpecTraceState`, … | `releaseViewFeatures`, `releaseView` (the documents as a release delivers them), `releaseNotes`, `specTrace` (a change item to its sections, codeSpecs, tests, implementation and verification). |
+| `SpecDefectTools`, `SpecCriterion` | `specCriteria`: every criterion and example of a document (the lists `CRITERION_LISTS`), for the defect checks. |
 | `SpecSchemaValidation` | `validateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
 | `Yaml` | The YAML reader the codec uses (`Yaml.parse`, typed for the review pass, SOM §12.5). |
 
@@ -224,7 +240,7 @@ uses (`SOM §19`):
 
 ```bash
 ./build_jar.sh        # JDK-only jar build
-javac -Xlint:all -d build src/tom_som_runtime/*.java tests/ConformanceRunner.java
+javac -Xlint:all -d build src/tom_som_runtime/*.java tests/ConformanceRunner.java tests/CaseDocuments.java tests/*CaseRunner.java
 java -cp build ConformanceRunner ../tom_som_conformance/corpus   # → "OK: N checks passed"
 testkit :test         # conformance + the per-module suites
 ```
@@ -258,6 +274,21 @@ its outcome log to `tom_som_conformance/golden/<area>/java.log` (`embedded`,
 `UPDATE_RELEASE=1`, `UPDATE_CHANGE_MARKS=1` rewrite them) and checking it
 byte for byte against the committed file and against `dart.log`. Each runner
 also runs alone (`java -cp build EmbeddedCaseRunner`, …).
+
+The document-level release tools have a runner per table, each replaying every
+case and writing `golden/<table>/java.log` (`UPDATE_<TABLE>=1` or
+`UPDATE_CORPUS=1` rewrite it): `DiffCaseRunner` (`diff`), `ThreeWayMergeCaseRunner`
+(`three_way_merge`), `RoundEndCaseRunner` (`round_end`), `SectionHistoryCaseRunner`
+(`section_history`), `TakeInCaseRunner` (`take_in`), `ReleaseFolderCaseRunner`
+(`release_folder`), `ImpactSetCaseRunner` (`impact_set`), `ReleaseReportCaseRunner`
+(`release_report`), `ChangeSetCaseRunner` (`change_set`), `ReplayCaseRunner`
+(`replay`), `SyncCheckCaseRunner` (`sync_check`), `ConsolidateCaseRunner`
+(`consolidate`), `MajorBaselineCaseRunner` (`major_baseline`),
+`ClarificationCaseRunner` (`clarification`), `ReleaseViewsCaseRunner`
+(`release_views`) and `DefectCriteriaCaseRunner` (`defect_criteria`); the case
+documents are built by `tests/CaseDocuments.java`. The conformance runner runs
+them all, so its build names them:
+`javac -Xlint:all -d build src/tom_som_runtime/*.java tests/ConformanceRunner.java tests/CaseDocuments.java tests/*CaseRunner.java`.
 `SpecEmbeddedTest`, `SpecChangeItemsTest` and `SpecChangeMarksTest` hold the
 Java surface around them.
 

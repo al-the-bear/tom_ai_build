@@ -21,7 +21,7 @@ conformance:
       needs: npm
     java:
       dir: ../tom_som_java_runtime
-      build: [rm -rf build, mkdir -p build, javac -Xlint:all -d build src/tom_som_runtime/*.java tests/ConformanceRunner.java tests/EmbeddedCaseRunner.java tests/ReleaseCaseRunner.java tests/ChangeMarkCaseRunner.java]
+      build: [rm -rf build, mkdir -p build, javac -Xlint:all -d build src/tom_som_runtime/*.java tests/ConformanceRunner.java tests/CaseDocuments.java tests/*CaseRunner.java]
       command: java -cp build ConformanceRunner {corpus}
       needs: javac
     go:

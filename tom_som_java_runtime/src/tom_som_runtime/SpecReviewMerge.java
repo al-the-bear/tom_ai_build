@@ -1154,7 +1154,7 @@ public final class SpecReviewMerge {
    * ({@code DEMO/CARD-LST#CARD-BETA/content}), so the same item has the same name in the base, in
    * every copy and in the merged document.
    */
-  private static final class CanonicalPaths {
+  static final class CanonicalPaths {
     final SpecDocument doc;
     private final Map<String, String> listOf = new LinkedHashMap<>();
     private final Map<String, String> ids = new HashMap<>();
@@ -1235,16 +1235,16 @@ public final class SpecReviewMerge {
     }
   }
 
-  private static String join(String[] segs, int from, int to) {
+  static String join(String[] segs, int from, int to) {
     return String.join("/", Arrays.asList(segs).subList(from, to));
   }
 
   /** Whether canonical {@code path} is {@code item} or lies under it. */
-  private static boolean under(String path, String item) {
+  static boolean under(String path, String item) {
     return path.equals(item) || path.startsWith(item + "/");
   }
 
-  private static boolean underAny(String path, Set<String> items) {
+  static boolean underAny(String path, Set<String> items) {
     for (String a : items) {
       if (under(path, a)) {
         return true;
@@ -1273,7 +1273,7 @@ public final class SpecReviewMerge {
     }
   }
 
-  private static SpecDocument copyDocument(SpecDocument doc) {
+  static SpecDocument copyDocument(SpecDocument doc) {
     SpecDocument out = new SpecDocument();
     out.loadJson(Json.parseObject(Json.write(doc.toJson())));
     return out;
@@ -1298,7 +1298,7 @@ public final class SpecReviewMerge {
    * value (a form's preamble included) or a String form field that is not code. Scalar and enum
    * leaves, and typed or code fields, are not.
    */
-  private static boolean isText(SpecReflection refl, String path, String field) {
+  static boolean isText(SpecReflection refl, String path, String field) {
     if (field != null) {
       FormFieldSpec spec = formField(refl, path, field);
       return spec == null || ("String".equals(spec.type) && !spec.code);
@@ -1350,7 +1350,7 @@ public final class SpecReviewMerge {
    * value at or below it in document order; else the first node at or below it that can hold
    * content; else its nearest ancestor's own.
    */
-  private static String blockHome(
+  static String blockHome(
       SpecDocument doc, SpecReflection refl, String path, boolean ownFirst) {
     if (ownFirst) {
       List<String> existing = new ArrayList<>();
@@ -1424,7 +1424,7 @@ public final class SpecReviewMerge {
   }
 
   /** The ids of {@code ids} that are not in their longest common subsequence with {@code order}. */
-  private static Set<String> moved(List<String> order, List<String> ids) {
+  static Set<String> moved(List<String> order, List<String> ids) {
     Set<String> stay = new HashSet<>();
     for (Map.Entry<Integer, Integer> e : align(order, ids, x -> x).entrySet()) {
       stay.add(order.get(e.getKey()));
@@ -1477,7 +1477,7 @@ public final class SpecReviewMerge {
   }
 
   /** Copies item {@code from} of {@code src}, with everything under it, to item {@code to} of {@code dst}. */
-  private static void copyItem(
+  static void copyItem(
       SpecDocument src,
       String from,
       SpecDocument dst,
@@ -1532,7 +1532,7 @@ public final class SpecReviewMerge {
    * once. Paths are written relative to the item, since the item's own path is a position.
    */
   @SuppressWarnings("unchecked")
-  private static String itemSignature(SpecDocument doc, String item) {
+  static String itemSignature(SpecDocument doc, String item) {
     Map<String, Object> json = doc.toJson();
     List<Object> parts = new ArrayList<>();
     for (String store : new String[] {"content", "forms", "headlines", "lists"}) {
@@ -1917,7 +1917,7 @@ public final class SpecReviewMerge {
   }
 
   /** The class field of {@code cls} named {@code name} with kind {@code kind}, or null. */
-  private static SpecField classField(SpecClass cls, String name, SpecFieldKind kind) {
+  static SpecField classField(SpecClass cls, String name, SpecFieldKind kind) {
     SpecField f = cls == null ? null : cls.fieldNamed(name);
     return f != null && f.kind == kind ? f : null;
   }
@@ -2076,7 +2076,7 @@ public final class SpecReviewMerge {
 
   /** The root segment of a document: the first segment of its paths. */
   @SuppressWarnings("unchecked")
-  private static String rootOf(SpecDocument doc, SpecReflection refl) {
+  static String rootOf(SpecDocument doc, SpecReflection refl) {
     Map<String, Object> json = doc.toJson();
     for (String store : new String[] {"content", "forms", "lists", "headlines"}) {
       Object raw = json.get(store);

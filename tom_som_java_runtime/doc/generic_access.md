@@ -128,6 +128,43 @@ member is written canonically or refused with a `SpecEmbeddedException`.
 The heading change ids of a release (SOM §11.2 `changes`) are a store of
 their own: `changes(path)`, `setChanges(path, items)` and `changesPaths()`.
 
+### The document-level release tools
+
+The release tools work on the document sets given to them; git access and
+the file layout stay in the `tomspecs` commands. Each is a class of static
+methods with its result types beside it, as the Dart reference has them
+(`tom_specs_release_cycles.md`):
+
+| Class | Methods |
+| --- | --- |
+| `SpecVersionCompare` | `compareSpecVersions` (two versions of one document by path), `diffEmbeddedValues`, `embeddedValuesEqual` |
+| `SpecDiff` | `specDiff` (two document sets, fragments assembled first; marks `accept` / `reject` / `keep`; a subtree), `specDiffMarkdown` |
+| `SpecThreeWayMerge` | `mergeThreeWay` (conflicts as `X-<n>` blocks), `splitIntoFragments` |
+| `SpecRoundEnd` | `roundEnd` (the round change report and its `change-report/1.0` Markdown, then the change marks removed), `baseToReleaseReport` |
+| `SpecSectionHistory`, `SpecReleaseReport` | `sectionHistory`, `releaseReport` |
+| `SpecTakeIn` | `takeIn` (qualified change items `1.4.1:CHI-ITEM-2`, the impact-set overlap), `takeInFlowsForward` |
+| `SpecReleaseFolder`, `SpecImpactSet`, `SpecChangeSet` | `createReleaseFolder`, `compareReleaseVersions`, `releaseVersionBump`; `impactSet`; `applyChangeSetOps` |
+| `SpecReplay` | `replay`, `oweReplay`, `owedReplayStates` |
+| `SpecSyncCheck` | `syncCheck`, `sharedSectionsOf`, `resolveSharedSection`, `sharedSectionValues`, `sectionExtract` |
+| `SpecConsolidate` | `consolidate`, `releaseMinorLine` |
+| `SpecMajorBaseline` | `majorBaseline`, `revisionListPath`, `specItemIdOf`, `releaseMajorOf`, `baselineEntryId`, `clarificationWorklist`, `testMappingsOfBacklinks`, `checkClarifications` |
+| `SpecReleaseViews` | `releaseViewFeatures`, `releaseView`, `releaseNotes`, `specTrace` (`SpecImpactSet.codeSpecsIrDocument`) |
+| `SpecDefectTools` | `specCriteria` (`CRITERION_LISTS`) |
+
+A refusal is an exception carrying its code (`SpecDiffRefusal`,
+`SpecRoundEndRefusal`, `SpecTakeInRefusal`, `SpecReplayRefusal`, ...), each
+result has the `toJson()` the conformance corpus compares:
+
+```java
+SpecDiff diff = SpecDiff.specDiff(model, fromDocs, toDocs); // file name -> document
+System.out.println(diff.counts());
+System.out.println(SpecDiff.specDiffMarkdown(diff));
+
+SpecThreeWayResult merged =
+    SpecThreeWayMerge.mergeThreeWay(base, ours, theirs, new SpecThreeWayOptions(model));
+SpecDocument result = merged.merged; // conflicts as X-<n> blocks, merged.report
+```
+
 ## The model as data
 
 The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).

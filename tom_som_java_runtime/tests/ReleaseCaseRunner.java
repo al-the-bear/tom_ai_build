@@ -93,7 +93,7 @@ public final class ReleaseCaseRunner {
   }
 
   /** What every case of the corpus is replayed with. */
-  private static final class Ctx {
+  static final class Ctx {
     final Path corpusDir;
     final SpecModel model;
     private final Map<String, SomMetaTree> trees = new HashMap<>();

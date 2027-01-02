@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- The document-level release tools, as the Dart and TypeScript runtimes have
+  them (tom_specs 14_rcy3): `SpecVersionCompare` (`compareSpecVersions`,
+  `diffEmbeddedValues`) and `SpecDiff` (`specDiff`, `specDiffMarkdown`: the
+  semantic diff of two document sets by path, embedded YAML by key, model
+  stamps as added / removed); `SpecThreeWayMerge` (`mergeThreeWay`,
+  `splitIntoFragments`) on the review merge engine, whose conflict targets
+  `<path> codeSpec` / `<path> units` the annotation apply step writes;
+  `SpecRoundEnd` (`roundEnd`: the round change report and its
+  `change-report/1.0` Markdown, the change marks removed, reviewers'
+  proposals kept), `SpecSectionHistory`, `SpecReleaseReport`; `SpecTakeIn`
+  (`takeIn`, `takeInFlowsForward`); `SpecReleaseFolder`
+  (`createReleaseFolder`, `compareReleaseVersions`), `SpecImpactSet`,
+  `SpecChangeSet`; `SpecReplay` (`replay`, `oweReplay`, `owedReplayStates`);
+  `SpecSyncCheck` (`syncCheck`, `sharedSectionsOf`, `resolveSharedSection`,
+  `sharedSectionValues`, `sectionExtract`); `SpecConsolidate`
+  (`consolidate`, `releaseMinorLine`); `SpecMajorBaseline` (`majorBaseline`
+  and the clarification merge `clarificationWorklist` /
+  `checkClarifications`); `SpecReleaseViews` (`releaseView`,
+  `releaseNotes`, `specTrace`); `SpecDefectTools` (`specCriteria`);
+  `SpecDepUpdate.specPlanningWrites`. Sixteen case runners replay their
+  corpus tables; their `java.log` files equal the Dart reference's.
+
 - The bundled schemas gain `todo` 1.4 and `dependency-change` 1.4 (the todo
   id pattern written without a regex lookahead), and the model names
   dependency-change 1.4 for a release's dependency changes (tom_specs

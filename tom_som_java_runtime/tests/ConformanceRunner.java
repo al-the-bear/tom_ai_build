@@ -2863,6 +2863,37 @@ public final class ConformanceRunner {
     ChangeMarkCaseRunner.run(corpus, ConformanceRunner::check);
   }
 
+  // --- The document-level release tools (tom_specs 14_rcy3) ------------------
+
+  /**
+   * The release-cycle tiers, each replayed by its runner: {@code diff_cases.json}, {@code
+   * three_way_merge_cases.json}, {@code round_end_cases.json}, {@code section_history_cases.json},
+   * {@code take_in_cases.json}, {@code release_folder_cases.json}, {@code impact_set_cases.json},
+   * {@code release_report_cases.json}, {@code change_set_cases.json}, {@code replay_cases.json},
+   * {@code sync_check_cases.json}, {@code consolidate_cases.json}, {@code
+   * major_baseline_cases.json}, {@code clarification_cases.json}, {@code release_views_cases.json}
+   * and {@code defect_criteria_cases.json}: each outcome against the case's {@code expect}, each
+   * log against its {@code java.log} and byte for byte against its {@code dart.log}.
+   */
+  private static void testReleaseToolCases() throws IOException {
+    DiffCaseRunner.run(corpus, ConformanceRunner::check);
+    ThreeWayMergeCaseRunner.run(corpus, ConformanceRunner::check);
+    RoundEndCaseRunner.run(corpus, ConformanceRunner::check);
+    SectionHistoryCaseRunner.run(corpus, ConformanceRunner::check);
+    TakeInCaseRunner.run(corpus, ConformanceRunner::check);
+    ReleaseFolderCaseRunner.run(corpus, ConformanceRunner::check);
+    ImpactSetCaseRunner.run(corpus, ConformanceRunner::check);
+    ReleaseReportCaseRunner.run(corpus, ConformanceRunner::check);
+    ChangeSetCaseRunner.run(corpus, ConformanceRunner::check);
+    ReplayCaseRunner.run(corpus, ConformanceRunner::check);
+    SyncCheckCaseRunner.run(corpus, ConformanceRunner::check);
+    ConsolidateCaseRunner.run(corpus, ConformanceRunner::check);
+    MajorBaselineCaseRunner.run(corpus, ConformanceRunner::check);
+    ClarificationCaseRunner.run(corpus, ConformanceRunner::check);
+    ReleaseViewsCaseRunner.run(corpus, ConformanceRunner::check);
+    DefectCriteriaCaseRunner.run(corpus, ConformanceRunner::check);
+  }
+
   /**
    * The reading notation ({@code notation_cases.json}, DocSpecs specification,
    * Reading Notation RN-1 … RN-13): each text value of {@code cases} scanned
@@ -5981,6 +6012,7 @@ public final class ConformanceRunner {
     testEmbeddedCases();
     testReleaseCases();
     testChangeMarkCases();
+    testReleaseToolCases();
     testNotation();
     testStripCases(model);
     testStripMergeCases(model);
