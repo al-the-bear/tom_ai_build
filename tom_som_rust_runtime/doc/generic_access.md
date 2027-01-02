@@ -376,6 +376,16 @@ let md = impact_evaluation_markdown(&verdicts, &set, Some("tom_uam"), Some("1.2.
 | `dep_group_tracking_status(&statuses)`, `dep_tracking_status_of_state(state)` | A shared group's tracking status; the tracking status of an entry state (`K_DEP_TRACKING_STATUS_OF_STATE`) |
 | `K_DEP_TRACKING_FLOW`, `K_DEP_UPDATE_ON_EVENT` (`dep_update_on_event`), `K_DEP_CHANGES_MEDIA_TYPE`, `K_DEP_PLANNING_PLACES`, `K_DEP_AGREED_STATES`, `K_DEP_REFUSED_FLOW_STATUSES`, `K_DEP_NEGOTIATION_OUTCOMES` | The owner's tracking flow, the events a filed todo raises the update on, the dependency changes' media type and planning places, the agreed entry states, the flow statuses that refuse a todo, a negotiation's outcomes |
 
+### The candidates sync
+
+| Call | Does |
+| --- | --- |
+| `plan_candidates_sync(&blueprint, &model, &CandidatesSyncOptions)` | The plan that keeps a product's candidates group level with the Blueprint's open scope: its deferred features and the features of its stage plan no released release delivered and no release in work has in its scope; one group per stage and one for the deferred features inside the candidates group; a taken candidate (a `change_item`, or its group's) is never touched, a removed or delivered one is cancelled with a note |
+| `CandidatesSyncOptions` | `quest`, `product`, `blueprint_source` (the Blueprint as a candidate's `source` names it), `releases` (the product's `SpecRelease`s; only those with status `released` deliver), `todos` (the `SpecDepTodo` snapshot, with its `title`, `description`, `group_kind`, `product`, `blocked_by`) |
+| `SpecCandidatesSyncPlan` | `is_empty`; `to_json`: `format` `candidates-sync-plan/1.0` (`K_CANDIDATES_SYNC_PLAN_FORMAT`, `K_CANDIDATES_SYNC_PLAN_VERSION`, `K_CANDIDATES_SYNC_PLAN_SCHEMA_ID`), `quest`, `product`, `blueprint`, `idStem`, `candidatesGroup`, `releases`, `ensureGroups`, `create`, `update`, `move`, `cancel`, `findings` (`unknownStage`, `unknownFeature`, `duplicateCandidate`, `unfiledDependency`) |
+| `candidates_sync_id_stem(product)`, `candidates_file_of(quest)` | The id stem of the synced candidates (`tom_uam` → `uamcand`); the file they are created in (`candidates.<quest>.todo.yaml`) |
+| `K_CANDIDATE_FLOW`, `K_CANDIDATE_FLOW_ACCEPTED`, `K_CANDIDATE_CATEGORY_FEATURE`, `K_CANDIDATE_CLOSED_STATUSES` | The candidate flow and the status a synced candidate is written at, its category `C`, the todo statuses at which a candidate is no longer the sync's |
+
 ## When to prefer the generic path
 
 | Prefer the **typed facade** when | Prefer the **generic store** when |

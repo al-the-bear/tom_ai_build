@@ -77,6 +77,10 @@
 //!   - the dependency update of a release — the plan, the back-sync, the
 //!     applied record and the refusals (dep_update_cases.json;
 //!     `conformance_dep_update/mod.rs`), its log byte-equal to the Dart
+//!     reference's;
+//!   - the candidates sync of a product's candidates group with its
+//!     Blueprint (candidates_sync_cases.json;
+//!     `conformance_candidates_sync/mod.rs`), its log byte-equal to the Dart
 //!     reference's.
 //!
 //! `cargo test` is the native runner; exit 0 == all green.
@@ -146,6 +150,7 @@ use tom_som_rust_runtime::{
     SpecStripUsageError, DOCSPECS_ALL_RULES, DOCSPECS_RULE_REJECTED_BLOCK, SPEC_STANDARD_EMITTERS,
 };
 
+mod conformance_candidates_sync;
 mod conformance_case_docs;
 mod conformance_change_marks;
 mod conformance_change_set;
@@ -347,6 +352,14 @@ fn conformance_dep_check() {
 fn conformance_dep_update() {
     let mut c = Checker::new();
     conformance_dep_update::test_dep_update(&mut c);
+    c.finish();
+}
+
+/// The candidates sync (`candidates_sync_cases.json`).
+#[test]
+fn conformance_candidates_sync() {
+    let mut c = Checker::new();
+    conformance_candidates_sync::test_candidates_sync(&mut c);
     c.finish();
 }
 

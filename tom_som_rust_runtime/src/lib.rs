@@ -19,6 +19,7 @@ pub mod som_facade;
 pub mod spec_answers;
 pub mod spec_backfill;
 pub mod spec_bundled_schemas;
+pub mod spec_candidates_sync;
 pub mod spec_change_items;
 pub mod spec_change_marks;
 pub mod spec_change_set;
@@ -125,6 +126,12 @@ pub use spec_backfill::{
     SpecBackfillResult,
 };
 pub use spec_bundled_schemas::{SPEC_BUNDLED_JSON_SCHEMAS, SPEC_BUNDLED_JSON_SCHEMA_IDS};
+pub use spec_candidates_sync::{
+    candidates_file_of, candidates_sync_id_stem, plan_candidates_sync, CandidatesSyncOptions,
+    SpecCandidatesSyncPlan, K_CANDIDATES_SYNC_PLAN_FORMAT, K_CANDIDATES_SYNC_PLAN_SCHEMA_ID,
+    K_CANDIDATES_SYNC_PLAN_VERSION, K_CANDIDATE_CATEGORY_FEATURE, K_CANDIDATE_CLOSED_STATUSES,
+    K_CANDIDATE_FLOW, K_CANDIDATE_FLOW_ACCEPTED,
+};
 pub use spec_change_items::{
     changes_problem, is_change_item, is_change_item_id, is_release_version, parse_change_item,
     SpecChangeItemName,

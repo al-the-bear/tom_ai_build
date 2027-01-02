@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- New `spec_candidates_sync` (tom_specs 14_rcy4c): the candidates sync of
+  the Dart reference — `plan_candidates_sync` over the Solution Blueprint,
+  the product's releases and a todo snapshot (`CandidatesSyncOptions`:
+  `quest`, `product`, `blueprint_source`, `releases`, `todos`), answering
+  the plan `SpecCandidatesSyncPlan` (`candidates-sync-plan/1.0`:
+  `ensure_groups`, `create`, `update`, `move_`, `cancel`, `findings`,
+  `releases`, `candidates_group`, `id_stem`; `is_empty`, `to_json`);
+  `candidates_sync_id_stem`, `candidates_file_of` and the constants
+  (`K_CANDIDATES_SYNC_PLAN_FORMAT`, `K_CANDIDATES_SYNC_PLAN_VERSION`,
+  `K_CANDIDATES_SYNC_PLAN_SCHEMA_ID`, `K_CANDIDATE_FLOW`,
+  `K_CANDIDATE_FLOW_ACCEPTED`, `K_CANDIDATE_CATEGORY_FEATURE`,
+  `K_CANDIDATE_CLOSED_STATUSES`).
+- The conformance runner replays `candidates_sync_cases.json`
+  (`cargo test --test conformance conformance_candidates_sync`); its log
+  `golden/candidates_sync/rust.log` is byte-equal to `dart.log`
+  (`UPDATE_CANDIDATES_SYNC=1` or `UPDATE_CORPUS=1` rewrites it).
 - New `spec_dep_update` (tom_specs 14_rcy4b): the dependency update of the
   Dart reference — `plan_dependency_update` and `apply_dependency_update`
   over a release and its document set (`SpecDepUpdateOptions`: `todos`,
